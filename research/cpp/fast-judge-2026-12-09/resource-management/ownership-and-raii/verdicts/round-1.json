@@ -1,0 +1,329 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "Summary (summarizes roles 1-3; strictest role 3, ranks 1-4)"
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": "envelope (summary list, no check marks)"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines (what its own rules, reasons and examples say)",
+      "rank_basis": "Step 2 rule 2: the guidelines' own published document; every sampled [^cg] claim reports what a named guideline says"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google C++ Style Guide (what the guide itself says)",
+      "rank_basis": "Step 2 rule 2: the style guide's own home; claims report the guide's own rule, pros, cons and decision"
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy (which checks exist)",
+      "rank_basis": "Step 2 rule 2: LLVM project's own documentation of clang-tidy"
+    },
+    {
+      "ref": "[^tip55]",
+      "url": "https://abseil.io/tips/55",
+      "cache": "cache/64d85b282ad8.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Rule 2 does not apply (the claims are about C++ in general, not about the Abseil project); rule 1 not shown in the input; class: a company/project engineering tip series, Rank 4"
+    },
+    {
+      "ref": "[^tip77]",
+      "url": "https://abseil.io/tips/77",
+      "cache": "cache/cd40ab0b833b.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Same as Tip 55: project engineering tip about general C++, Rank 4"
+    },
+    {
+      "ref": "[^cppref-raii]",
+      "url": "https://en.cppreference.com/w/cpp/language/raii",
+      "cache": "cache/b41d38fef74c.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "Community-edited wiki reference; it could be read as a curated reference (3) or a tertiary wiki overview (5); the higher number is taken"
+    },
+    {
+      "ref": "[^cppref-move]",
+      "url": "https://en.cppreference.com/w/cpp/utility/move",
+      "cache": "cache/a8d43fc7622e.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "Same as cppreference RAII page: community wiki, Rank 5 (higher of 3 and 5)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 60,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 35,
+    "checked_role_6": 4,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": "Summary",
+      "claim": "A raw pointer or reference then means \"not the owner\" (R.3, R.4), `unique_ptr` and `shared_ptr` mean \"owner\" (R.20), and `std::move` only marks an object as movable: the move constructor or move assignment does the transfer",
+      "source": "[^tip77]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "Tip 77 (only page cited): \"a call to std::move() isn't actually a move itself, it's just a cast to an rvalue-reference. It's only the use of that reference by a move constructor or move assignment that does the work.\" For the R.3/R.4/R.20 parts: not found (searched \"raw pointer\", \"owner\", \"shared_ptr\", \"R.3\", \"R.20\")",
+      "note": "The std::move half is backed by Tip 77. The raw-pointer/reference non-owning (R.3, R.4) and unique_ptr/shared_ptr owning (R.20) halves appear nowhere in Tip 77, the only source this sentence cites. They are true per the Core Guidelines page, but that page is not cited for this sentence."
+    },
+    {
+      "id": "S2",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "I.11's reason: if there is any doubt whether the caller or the callee owns an object, leaks or premature destruction will occur",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I.11: Never transfer ownership by a raw pointer (T*) or reference (T&) ... Reason: If there is any doubt whether the caller or the callee owns an object, leaks or premature destruction will occur.",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Mental model",
+      "role": 1,
+      "claim": "cppreference states the same idea as a definition: RAII binds the life cycle of a resource that must be acquired before use to the lifetime of an object",
+      "source": "[^cppref-raii]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a C++ programming technique which binds the life cycle of a resource that must be acquired before use (allocated heap memory, ...) to the lifetime of an object.",
+      "note": "Rank 5 in role 1 is allowed."
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "An owner is an entity that is responsible for releasing a resource",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An entity that is responsible for releasing a resource is called an owner.",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Passing a smart pointer transfers or shares ownership and \"should only be used when ownership semantics are intended\"; a function that does not manipulate lifetime should take raw pointers or references",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Passing a smart pointer transfers or shares ownership and should only be used when ownership semantics are intended. A function that does not manipulate lifetime should take raw pointers or references instead.",
+      "note": "Modal SHOULD kept as written."
+    },
+    {
+      "id": "S6",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Two more stated reasons: a smart-pointer parameter restricts the function to callers that use smart pointers, and passing a shared smart pointer implies a run-time cost",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Passing by smart pointer restricts the use of a function to callers that use smart pointers. ... Passing a shared smart pointer (e.g., std::shared_ptr) implies a run-time cost.",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Tip 77 adds that the move constructor or move assignment using that reference does the work, and that a bare `std::move(foo);` statement does nothing",
+      "source": "[^tip77]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's only the use of that reference by a move constructor or move assignment that does the work. ... std::move(foo); // Does nothing.",
+      "note": "Rank 4 allowed in role 3."
+    },
+    {
+      "id": "S8",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Rule: \"Prefer to have single, fixed owners for dynamically allocated objects. Prefer to transfer ownership with smart pointers.\"",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Prefer to have single, fixed owners for dynamically allocated objects. Prefer to transfer ownership with smart pointers.",
+      "note": "Verbatim quote."
+    },
+    {
+      "id": "S9",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "For `const` objects, shared ownership can be a simple and efficient alternative to deep copying",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For const objects, shared ownership can be a simple and efficient alternative to deep copying.",
+      "note": "Listed under Pros, as the doc's table column says."
+    },
+    {
+      "id": "S10",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "If dynamic allocation is necessary, prefer to keep ownership with the code that allocated it",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If dynamic allocation is necessary, prefer to keep ownership with the code that allocated it.",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Line 2: `w` is erased as a name; `p` inside `sink` is the single name. ES.56 comments this call \"ok, give to sink()\". The `Widget` is deleted when the owning `unique_ptr` goes out of scope, here `p` at the end of `sink`",
+      "source": "[^cg] [^tip55] [^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "CG ES.56: \"sink(std::move(w)); // ok, give to sink()\"; Tip 55: \"The call to std::move() is effectively a name-eraser\"; Google: \"the object is deleted when the std::unique_ptr goes out of scope.\"",
+      "note": "Judged against the three cited pages together; \"here p at the end of sink\" applies the Google statement to the example."
+    },
+    {
+      "id": "S12",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "On a `const` object the move is silently transformed into a copy, so ES.56 says never to write it there",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Never write std::move() on a const object, it is silently transformed into a copy (see Item 23 in Meyers15)",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The language already knows the local is a move candidate, and on some compilers the explicit move interferes with RVO",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the language already knows the variable is a move candidate. ... on some compilers it interferes with RVO (the return value optimization)",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The stated reason is performance and ease of programming, on condition that there is enough memory for the largest input and a good error message if there is not",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the optimal strategy (for performance and ease of programming) is sometimes simply never to delete anything. If you have enough memory to handle your largest input, leak away, but be sure to give a good error message if you are wrong.",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "`unique_ptr` (sole owner) gains: Simpler, predictable destruction time, no use count (R.21)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A unique_ptr is conceptually simpler and more predictable (you know when destruction happens) and faster (you don't implicitly maintain a use count).",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "S1: the sentence's only citation is [^tip77], which says nothing about R.3/R.4 (raw pointers and references are non-owning) or R.20 (unique_ptr/shared_ptr represent ownership); searched Tip 77 for \"raw pointer\", \"owner\", \"shared_ptr\", \"R.3\", \"R.20\": not found."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "In the sentence \"A raw pointer or reference then means 'not the owner' (R.3, R.4), unique_ptr and shared_ptr mean 'owner' (R.20), and std::move only marks an object as movable ...\", add ✅[^cg] right after \"(R.20)\" (the Core Guidelines R.3, R.4 and R.20 back those parts), and keep ✅[^tip77] at the end for the std::move part only. Or split it into two sentences, each with its own citation."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

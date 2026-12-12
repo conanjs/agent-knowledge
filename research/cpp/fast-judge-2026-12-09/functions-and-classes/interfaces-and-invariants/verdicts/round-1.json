@@ -1,0 +1,359 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (claims judged as role 3, the strictest role summarized)"
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "### 1. A function signature states its assumptions (Core Guidelines I.1, I.4)",
+      "role": 3
+    },
+    {
+      "heading": "### 2. `class` announces an invariant, `struct` announces none (C.2, C.8, C.9)",
+      "role": 3
+    },
+    {
+      "heading": "### 3. The constructor establishes the invariant (C.40, C.41, C.42, C.46)",
+      "role": 3
+    },
+    {
+      "heading": "### 4. `const` is part of the interface (Con.1, Con.2)",
+      "role": 3
+    },
+    {
+      "heading": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+      "role": 3
+    },
+    {
+      "heading": "### 6. What the Google C++ Style Guide says, with its reasons",
+      "role": 3
+    },
+    {
+      "heading": "### 7. What the LLVM Coding Standards say",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines",
+      "rank_basis": "tier B, rule 2: the project's own published guidelines document; every sampled claim cites it for what the Core Guidelines say"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google C++ Style Guide",
+      "rank_basis": "tier B, rule 2: Google's own style guide site; claims cite it for Google's own rules and reasons"
+    },
+    {
+      "ref": "[^llvm]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LLVM Coding Standards",
+      "rank_basis": "tier B, rule 2: the LLVM project's own docs site; claims cite it for LLVM's own rule"
+    },
+    {
+      "ref": "[^tidy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy checks",
+      "rank_basis": "tier B, rule 2: the clang-tidy project's own docs; cited for check names"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 42,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 25,
+    "checked_role_6": 4,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "that a `class` exist to hold an invariant which its constructor establishes, and a `struct` be used when the members can vary independently (C.2, C.40, C.41)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C.2: Use class if the class has an invariant; use struct if the data members can vary independently ... C.40: Define a constructor if a class has an invariant",
+      "note": "C.2 reason adds that class alerts the programmer to the need for an invariant; C.41 line 5925: a constructor establishes the invariant."
+    },
+    {
+      "id": "S2",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "A constructor `String(int)` makes `String s = 10;` compile and produce a string of size 10, a conversion the author did not intend",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To avoid unintended conversions. Example, bad ... String(int); // BAD ... String s = 10; // surprise: string of size 10",
+      "note": "C.46 example, lines 6255-6266."
+    },
+    {
+      "id": "S3",
+      "section": "## Mental model",
+      "role": 1,
+      "claim": "an invariant is a logical condition on an object's members that a constructor must establish so that the public member functions can assume it",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An invariant is a logical condition for the members of an object that a constructor must establish for the public member functions to assume.",
+      "note": "C.2 note, line 4655."
+    },
+    {
+      "id": "S4",
+      "section": "### 2. `class` announces an invariant, `struct` announces none (C.2, C.8, C.9)",
+      "role": 3,
+      "claim": "If a class has any private data, a user cannot completely initialize an object without a constructor, so the definer provides one and must specify its meaning, which in effect means defining an invariant",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a class has any private data, a user cannot completely initialize an object without the use of a constructor. Hence, the class definer will provide a constructor and must specify its meaning.",
+      "note": "Next line: 'This effectively means the definer needs to define an invariant.'"
+    },
+    {
+      "id": "S5",
+      "section": "### 2. `class` announces an invariant, `struct` announces none (C.2, C.8, C.9)",
+      "role": 3,
+      "claim": "C.8: use `class` rather than `struct` if any member is non-public, to make it clear that something is being hidden",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C.8: Use class rather than struct if any member is non-public ... To make it clear that something is being hidden/abstracted.",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "### 4. `const` is part of the interface (Con.1, Con.2)",
+      "role": 3,
+      "claim": "A `const` member function can still modify a `mutable` member or an object reached through a pointer member (cached string example); constness is not transitive; the class is responsible for doing such mutation only when it fits the invariants offered to users",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A const member function can modify the value of an object that is mutable or accessed through a pointer member ... constness is not transitive ... only when it makes sense according to the semantics (invariants) it offers to its users.",
+      "note": "Con.2 note with the Date string_val cache example, lines 17714-17740."
+    },
+    {
+      "id": "S7",
+      "section": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+      "role": 3,
+      "claim": "Do not use inheritance when simply having a data member will do",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Do not use inheritance when simply having a data member will do.",
+      "note": "C.120 reason, line 7674."
+    },
+    {
+      "id": "S8",
+      "section": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+      "role": 3,
+      "claim": "The rule asks designers to distinguish the two, because implementation details in an interface make it brittle",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C.129: When designing a class hierarchy, distinguish between implementation inheritance and interface inheritance. Reason: Implementation details in an interface make the interface brittle;",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "### 5. Inheritance: interface versus implementation (C.120 to C.122, C.129, C.35, C.128)",
+      "role": 3,
+      "claim": "C.121: if a base class is used as an interface, make it a pure abstract class; interfaces should normally be composed entirely of public pure virtual functions and a default or empty virtual destructor",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C.121: If a base class is used as an interface, make it a pure abstract class ... Interfaces should normally be composed entirely of public pure virtual functions and a default/empty virtual destructor.",
+      "note": "Modal 'should normally' kept."
+    },
+    {
+      "id": "S10",
+      "section": "### 6. What the Google C++ Style Guide says, with its reasons",
+      "role": 3,
+      "claim": "Access control: make classes' data members private unless they are constants; the guide's reason is that this simplifies reasoning about invariants, at the cost of some accessor boilerplate",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Make classes' data members private, unless they are constants. This simplifies reasoning about invariants, at the cost of some easy boilerplate in the form of accessors (usually const) if necessary.",
+      "note": "The test-fixture exception that follows does not narrow the claim as written."
+    },
+    {
+      "id": "S11",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`contains` is `const`, so it can be called through the `const TemperatureRange&` parameter; in the Core Guidelines' own example a getter that was not marked `const` fails to compile when called through a `const` reference",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "void f(const Point& pt) { int x = pt.getx(); // ERROR, doesn't compile because getx was not marked const",
+      "note": "Con.2 example, lines 17676-17684."
+    },
+    {
+      "id": "S12",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Core Guidelines: the idea in the base class has to match all derived types exactly, and inheritance is tight coupling",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Make sure the idea represented in the base class exactly matches all derived types and there is not a better way to express it than using the tight coupling of inheritance.",
+      "note": "C.120 reason."
+    },
+    {
+      "id": "S13",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The calls will not get dispatched to the subclass implementations",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the work calls virtual functions, these calls will not get dispatched to the subclass implementations.",
+      "note": "Doing Work in Constructors, Cons."
+    },
+    {
+      "id": "S14",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "A failed constructor without a signal leaves an object in an unusual state that needs an `IsValid()`-style check, which is easy to forget to call",
+      "source": "[^google]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "If the work fails, we now have an object whose initialization code failed, so it may be an unusual state requiring a bool IsValid() state checking mechanism (or similar) which is easy to forget to call.",
+      "note": "The page hedges with 'may be'; the claim states it as certain ('leaves ... in an unusual state that needs')."
+    },
+    {
+      "id": "S15",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Loses what the guide lists as pros of implicit conversions: a type can be more usable and expressive when naming the type is obviously unnecessary",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Implicit conversions can make a type more usable and expressive by eliminating the need to explicitly name a type when it's obvious.",
+      "note": "Close paraphrase of the first listed pro."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Where to draw the struct/class line (Core Guidelines C.2 invariant test vs Google passive-data rule vs LLVM all-public keyword rule)",
+      "winner": "each source rank 1 within its own scope (its own house rule)",
+      "loser": "none: each rule is attributed to its own guide",
+      "where_loser_is": "## How it works (sections 6 and 7, labelled per guide) and ## Trade-offs",
+      "ok": true
+    },
+    {
+      "topic": "Constructor failure: throw (C.42) vs factory function or Init() where exceptions are forbidden (Google)",
+      "winner": "each source rank 1 within its own scope",
+      "loser": "none: both options presented side by side",
+      "where_loser_is": "## Trade-offs",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Trade-offs",
+      "rule": "grounding",
+      "evidence": "S14: the Google guide says a failed constructor 'may be an unusual state'; the doc writes it as certain."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "The worked example is marked 'Illustrative, not run'; it traces values by hand rather than showing a real run with its output."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Trade-offs",
+      "action": "In the Google factory/Init() row, Costs cell: change 'A failed constructor without a signal leaves an object in an unusual state that needs an `IsValid()`-style check' to 'A constructor whose work fails may leave an object in an unusual state that needs an `IsValid()`-style check', per [^google] Doing Work in Constructors, Cons ('so it may be an unusual state requiring a bool IsValid() ...')."
+    },
+    {
+      "section": "## Worked example",
+      "action": "Optionally compile and run the TemperatureRange example (with a pinned compiler version) and show its actual output, or keep the 'Illustrative, not run' label; no ✅ claim depends on it."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

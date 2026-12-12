@@ -1,0 +1,1105 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^tbok-qa]",
+      "url": "https://tbok.istqb.org/search?q=%22quality%20assurance%22",
+      "cache": "cache/366ac68dbfd5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ISTQB glossary and ISTQB syllabi (what ISTQB defines or states)",
+      "rank_basis": "Rule 2: ISTQB's own Testing Body of Knowledge site, serving the ISTQB Glossary and syllabus text; claims are about ISTQB's definitions"
+    },
+    {
+      "ref": "[^tbok-glossary]",
+      "url": "https://tbok.istqb.org/search?q=%22quality%20control%22%2C%20%22test%20management%22%2C%20...%2C%20%22testing%22",
+      "cache": "cache/81f1673afe47.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ISTQB glossary and ISTQB syllabi",
+      "rank_basis": "Rule 2: ISTQB's own TBOK site; page labelled 'ISTQB Glossary - Official Terminology'"
+    },
+    {
+      "ref": "[^ctfl-1]",
+      "url": "https://tbok.istqb.org/search?q=FL-1",
+      "cache": "cache/7ed0dd806f76.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ISTQB CTFL v4.0.1 syllabus content",
+      "rank_basis": "Rule 2: ISTQB's own TBOK site serving CTFL v4.0.1 chapter 1 text"
+    },
+    {
+      "ref": "[^ctfl-2]",
+      "url": "https://tbok.istqb.org/search?q=FL-2",
+      "cache": "cache/81b159b0562a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ISTQB CTFL v4.0.1 syllabus content",
+      "rank_basis": "Rule 2: ISTQB's own TBOK site serving CTFL v4.0.1 chapter 2 text"
+    },
+    {
+      "ref": "[^ctfl-5]",
+      "url": "https://tbok.istqb.org/search?q=FL-5",
+      "cache": "cache/261c83de2946.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ISTQB CTFL v4.0.1 syllabus content",
+      "rank_basis": "Rule 2: ISTQB's own TBOK site serving CTFL v4.0.1 chapter 5 text"
+    },
+    {
+      "ref": "[^ctfl-principles]",
+      "url": "https://tbok.istqb.org/search?q=FL-",
+      "cache": "cache/e893de2a43ee.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ISTQB CTFL v4.0.1 syllabus content",
+      "rank_basis": "Rule 2: ISTQB's own TBOK site serving CTFL v4.0.1 section 1.3 text"
+    },
+    {
+      "ref": "[^ctfl-defects]",
+      "url": "https://tbok.istqb.org/search?q=%22defect%20report%22",
+      "cache": "cache/8d94e2db0433.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ISTQB CTFL v4.0.1 and other ISTQB syllabi",
+      "rank_basis": "Rule 2: ISTQB's own TBOK site serving CTFL v4.0.1 section 5.5 text"
+    },
+    {
+      "ref": "[^ddat-te]",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/test-engineer",
+      "cache": "cache/98199f90da00.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "UK Government Digital and Data (DDaT) capability framework",
+      "rank_basis": "Rule 2: the framework's own official site (service.gov.uk, Crown copyright); claims are about the framework"
+    },
+    {
+      "ref": "[^ddat-qa]",
+      "url": "https://ddat-capability-framework.service.gov.uk/role/quality-assurance-test-analyst",
+      "cache": "cache/0474378d21de.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "UK Government Digital and Data (DDaT) capability framework",
+      "rank_basis": "Rule 2: the framework's own official site; claims are about the framework"
+    },
+    {
+      "ref": "[^bsi-9000]",
+      "url": "https://knowledge.bsigroup.com/products/quality-management-fundamentals-and-vocabulary-2/standard",
+      "cache": "cache/618395a8fe24.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Publication status and change summary of BS EN ISO 9000:2026",
+      "rank_basis": "Rule 2: product page of the standard's publisher (page shows 'Publisher BSI'); claim is about that edition's status"
+    },
+    {
+      "ref": "[^crispin]",
+      "url": "https://lisacrispin.com/2011/11/08/using-the-agile-testing-quadrants/",
+      "cache": "cache/25c31da027e5.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Class: personal blog. Rule 1 does not fit: the page itself credits Brian Marick with the original matrix ('Brian Marick's original posts'). Doc's References label it Rank 1. Comments from line 103 are Rank 6 too; the cited passage is above that line."
+    },
+    {
+      "ref": "[^gitlab]",
+      "url": "https://handbook.gitlab.com/handbook/product-development/how-we-work/issue-triage/",
+      "cache": "cache/6ae4717998e1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "GitLab's own issue triage policy",
+      "rank_basis": "Rule 2: GitLab's own handbook; claim is about GitLab's policy"
+    },
+    {
+      "ref": "[^pseudo]",
+      "url": "https://arxiv.org/html/1611.07163",
+      "cache": "cache/19fa6ed0b849.txt",
+      "tier": "A",
+      "rank": 2,
+      "rank_basis": "tier A: arxiv.org/"
+    },
+    {
+      "ref": "[^iso9000]",
+      "url": "https://www.era.europa.eu/sites/default/files/glossary_export.csv?t=1735084800013",
+      "cache": "cache/e564ab8f3a87.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "Class: curated reference. EU Agency for Railways glossary that reproduces ISO 9000:2015(en) entries verbatim with attribution; not ISO's own publication, so not Rank 1"
+    },
+    {
+      "ref": "[^tbok-25010]",
+      "url": "https://tbok.istqb.org/search?q=%22ISO%2FIEC%2025010%22",
+      "cache": "cache/f5836bd5ae7c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "What ISTQB syllabi state (including their restatement of ISO/IEC 25010)",
+      "rank_basis": "Rule 2: ISTQB's own TBOK site; the doc's claims are worded as 'ISTQB syllabi state'. For ISO/IEC 25010's own content it would be secondary (Rank 3), which the doc wrote"
+    },
+    {
+      "ref": "[^swe-book]",
+      "url": "https://abseil.io/resources/swe-book/html/ch11.html",
+      "cache": "cache/bbda74d31c85.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "Class: published book (Software Engineering at Google, chapter 11), free online edition"
+    },
+    {
+      "ref": "[^vocke]",
+      "url": "https://martinfowler.com/articles/practical-test-pyramid.html",
+      "cache": "cache/93dce576370c.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Class: article on martinfowler.com, a personal site (the doc itself rates the same site's bliki Rank 6). Could be read as vetted literature (4); when two ranks fit take the higher number: 6. Doc labels it Rank 4"
+    },
+    {
+      "ref": "[^dora]",
+      "url": "https://dora.dev/capabilities/test-automation/",
+      "cache": "cache/79ed833d3ed8.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: company research and engineering literature ('DORA is a program run by Google Cloud'); claims are general practice guidance, not about DORA itself, so rule 2 does not apply"
+    },
+    {
+      "ref": "[^thoughtworks]",
+      "url": "https://www.thoughtworks.com/insights/blog/qa-dead",
+      "cache": "cache/ff1eacef56dd.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: company engineering blog (Thoughtworks Insights)"
+    },
+    {
+      "ref": "[^atlassian]",
+      "url": "https://www.atlassian.com/blog/developers/introducing-atlassian-qa",
+      "cache": "cache/76710a876636.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: company engineering blog (Atlassian developers blog, 2013)"
+    },
+    {
+      "ref": "[^fowler-coverage]",
+      "url": "https://martinfowler.com/bliki/TestCoverage.html",
+      "cache": "cache/0c4e460889fb.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Class: personal blog (bliki); no originator evidence for test coverage in the input"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 4,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 47,
+    "checked_roles_1_5": 47,
+    "claims_role_6": 29,
+    "checked_role_6": 21,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "In ISO 9000:2015, QA is the part of quality management focused on providing confidence that quality requirements will be fulfilled, and QC the part focused on fulfilling quality requirements",
+      "source": "[^iso9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Quality assurance\",\"Part of quality management (3.3.4) focused on providing confidence that quality requirements (3.6.5) will be fulfilled\" ... \"Quality control\",\"Part of quality management (3.3.4) focused on fulfilling quality requirements",
+      "note": "Entries attributed to ISO 9000:2015(en)."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "CTFL calls QA a process-oriented, preventive approach that is the responsibility of everyone on a project, and testing a product-oriented, corrective approach that is a major form of quality control",
+      "source": "[^ctfl-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "QA is a process-oriented, preventive approach ... is the responsibility of everyone on a project. / Testing is a product-oriented, corrective approach ... Testing is a major form of quality control",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "CTFL v4.0.1: testing and QA used interchangeably but not the same; testing product-oriented, corrective, major form of QC alongside formal methods, simulation and prototyping; QA process-oriented, preventive, good process generates good product, applies to development and testing processes",
+      "source": "[^ctfl-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While people often use the terms \"testing\" and \"quality assurance\" (QA) interchangeably, testing and QA are not the same.",
+      "note": "Line 354/356 also cover formal methods, simulation, prototyping and the good-process basis."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "ISO 9000:2015: QA focused on providing confidence that quality requirements will be fulfilled, QC on fulfilling them",
+      "source": "[^iso9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Part of quality management (3.3.4) focused on fulfilling quality requirements (3.6.5)",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "In testing, test results are used to fix defects; in QA, they give feedback on how well the development and test processes are performing",
+      "source": "[^ctfl-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In testing they are used to fix defects, while in QA they provide feedback on how well the development and test processes are performing.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Quality (3.6.2), requirement (3.6.4), quality requirement (3.6.5) definitions",
+      "source": "[^iso9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Quality,\"Degree to which a set of inherent characteristics (3.10.1) of an object (3.6.1) fulfils requirements (3.6.4) ... Requirement,\"Need or expectation that is stated, generally implied or obligatory",
+      "note": "Clause numbers match the cross-references; quality requirement: 'Requirement (3.6.4) related to quality (3.6.2)'."
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Quality management (3.3.4): management with regard to quality; can include quality policies, objectives and processes through quality planning, assurance, control and improvement",
+      "source": "[^iso9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Quality management can include establishing quality policies (3.5.9) and quality objectives (3.7.2), and processes (3.4.1) to achieve these quality objectives through quality planning (3.3.5), quality assurance (3.3.6)",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Quality planning (3.3.5) and quality improvement (3.3.8) definitions",
+      "source": "[^iso9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "focused on setting quality objectives (3.7.2) and specifying necessary operational processes (3.4.1), and related resources ... focused on increasing the ability to fulfil quality requirements",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Nonconformity (3.6.9), defect, conformity (3.6.11); defect/nonconformity distinction important because of legal connotations (product and service liability)",
+      "source": "[^iso9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The distinction between the concepts defect and nonconformity is important as it has legal connotations, particularly those associated with product (3.7.6) and service (3.7.7) liability issues.",
+      "note": "3.6.9 and 3.6.11 confirmed by cross-references (e.g. 'conformity (3.6.11)' in the Inspection entry)."
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "BSI states BS EN ISO 9000:2026 supersedes the 2015 edition, is identical to ISO 9000:2026, and some definitions were modified, without saying which",
+      "source": "[^bsi-9000]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is the latest edition of the standard and supersedes BS EN ISO 9000:2015 ... some definitions modified ... Identical to: EN ISO 9000:2026 ISO 9000:2026",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ISTQB: quality assurance is activities focused on providing confidence that quality requirements will be fulfilled",
+      "source": "[^tbok-qa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Activities focused on providing confidence that quality requirements will be fulfilled.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "QC is activities designed to evaluate the quality of a component or system; testing is the process within the SDLC that evaluates the quality of a component or system and related work products",
+      "source": "[^tbok-glossary]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Activities designed to evaluate the quality of a component or system. ... The process within the software development lifecycle that evaluates the quality of a component or system and related work products.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Errors produce defects which may result in failures; a root cause is a fundamental reason for a problem, identified through root cause analysis",
+      "source": "[^ctfl-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Human beings make errors (mistakes), which produce defects (faults, bugs), which in turn may result in failures.",
+      "note": "Line 386 covers root cause."
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "CTFL's test management role and testing role, their focus, who can perform test management, one person can hold both",
+      "source": "[^ctfl-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the test management role can be performed by a team leader, by a test manager, by a development manager, etc. It is also possible for one person to take on the roles",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "DDaT QAT role family has three roles; a test engineer designs, builds, automates and executes test suites, applies standards, performs exploratory testing",
+      "source": "[^ddat-te]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A test engineer designs, builds, automates and executes comprehensive, robust and maintainable test suites. They apply test engineering standards, perform exploratory testing",
+      "note": "Navigation lists 'Quality assurance testing (QAT) roles': Quality assurance test analyst, Test engineer, Test manager."
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A quality assurance test analyst interprets testing needs, creating and executing appropriate tests to ensure quality and alignment with requirements",
+      "source": "[^ddat-qa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A quality assurance test analyst interprets testing needs, creating and executing appropriate tests to ensure quality and alignment with requirements.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Test strategy and test plan glossary definitions",
+      "source": "[^tbok-glossary]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A description of how to perform testing to reach test objectives under given circumstances. ... Documentation that describes test objectives, means and schedule for achieving test coordination.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Test approach; entry and exit criteria definitions",
+      "source": "[^tbok-glossary]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The manner of implementing test tasks. ... The set of conditions for officially starting a defined task. ... The set of conditions for officially completing a defined task.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Test level and test type definitions",
+      "source": "[^tbok-glossary]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A specific instantiation of a test process. ... A group of test activities based on specific test objectives aimed at specific characteristics of a component or system.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ISTQB syllabi: ISO 25000 family defines product quality model (25010, 2023) with nine characteristics and quality-in-use model (25019, 2023); interaction capability replaces usability in 2023",
+      "source": "[^tbok-25010]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the product quality model, which evaluates the software itself (ISO/IEC 25010, 2023), and the quality-in-use model ... (ISO/IEC 25019, 2023) ... the nine quality characteristics",
+      "note": "Line 186: 'interaction capability is itself a new term that replaces usability in the 2023 version'."
+    },
+    {
+      "id": "C21",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "CTFL v4.0.1 lists the eight non-functional characteristics (with interaction capability, flexibility aliases) and functional completeness, correctness, appropriateness",
+      "source": "[^ctfl-2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Usability (also known as interaction capability) ... Portability (also known as flexibility) ... Safety",
+      "note": "Line 418 covers the three functional characteristics."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A test plan documents means and schedule, communicates with stakeholders, demonstrates adherence to test policy and strategy; typical content list",
+      "source": "[^ctfl-5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Demonstrates that testing will adhere to the existing test policy and test strategy (or explains why the testing will deviate from them)",
+      "note": "Content list (context, assumptions, stakeholders, communication, risk register, test approach, budget and schedule) at lines 232-246."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Test approach components; CTFL points to ISO/IEC/IEEE 29119-3",
+      "source": "[^ctfl-5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Test approach (e.g., test levels, test types, test techniques, test deliverables, entry criteria and exit criteria, independence of testing, metrics to be collected",
+      "note": "Line 248 names 29119-3."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Five test levels; component testing normally by developers; acceptance testing ideally by intended users; four test types applicable at all levels",
+      "source": "[^ctfl-2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Ideally, acceptance testing should be performed by the intended users. ... All the four above mentioned test types can be applied to all test levels",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Shift left is another name for early testing; test earlier without neglecting later testing; listed practices",
+      "source": "[^ctfl-2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The principle of early testing (see section 1.3) is sometimes referred to as shift left ... it does not mean that testing later in the SDLC should be neglected.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Shift left might cost extra training, effort or money earlier and is expected to save effort or costs later",
+      "source": "[^ctfl-2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Shift left might result in extra training, effort and/or costs earlier in the process but is expected to save efforts and/or costs later in the process.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Whole-team approach: any member can perform any task, everyone responsible for quality; testers work with business reps and developers",
+      "source": "[^ctfl-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "any team member with the necessary knowledge and skills can perform any task, and everyone is responsible for quality.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Four levels of independence; usually best to test with multiple levels",
+      "source": "[^ctfl-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For most projects, it is usually best to carry out testing with multiple levels of independence",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Testing quadrants (Marick): business/technology facing, support/critique; contents of Q1-Q4; Q1 should be automated and in CI",
+      "source": "[^ctfl-5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This quadrant contains component tests and component integration tests. These tests should be automated and included in the CI process.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Test pyramid: higher layer means lower granularity and isolation, higher execution time; layer naming varies, Cohn 2009 unit/service/UI",
+      "source": "[^ctfl-5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The number and naming of the layers may differ. For example, the original test pyramid model (Cohn 2009) defines three layers",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Defect management needs at minimum a workflow from discovery to closure and classification rules; anomaly may be false positive or change request",
+      "source": "[^ctfl-defects]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "At a minimum, the defect management process includes a workflow for handling individual defects or anomalies from their discovery to their closure and rules for their classification.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "DORA pipeline: unit tests, then acceptance and likely non-functional tests; builds that pass go to manual exploratory and usability testing; if no errors, releasable",
+      "source": "[^dora]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Any build that passes the acceptance stage is then typically made available for manual exploration and usability testing.",
+      "note": "The doc keeps 'likely' for non-functional tests but drops 'typically' for the manual stage, turning a usual pattern into a fixed step (dropped qualifier)."
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "GWS 2005: >80% pushes buggy at one point; TL required tests run continuously; emergency pushes halved within a year despite record changes",
+      "source": "[^swe-book]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Within a year of instituting this policy, the number of emergency pushes dropped by half. This drop occurred despite the fact that the project was seeing a record number of new changes",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Test Certified Level 1 contents; later levels added 'no releases with broken tests'; replaced in 2015 after helping >1,500 projects",
+      "source": "[^swe-book]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By the time the Test Certified program was replaced by an automated approach in 2015 (more on pH later), it had helped more than 1,500 projects improve their testing culture.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "0.1% flake chance and 10,000 tests a day gives about 10 flakes a day",
+      "source": "[^swe-book]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If each test has even a 0.1% of failing when it should not, and you run 10,000 tests per day, you will be investigating 10 flakes per day.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "As a very rough guideline Google aims for about 80% unit, 15% integration, 5% end-to-end",
+      "source": "[^swe-book]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As a very rough guideline, we tend to aim to have a mix of around 80% of our tests being narrow-scoped unit tests",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "GitLab grades general bugs S1 Blocker to S4 Low; priority indicates importance and guides scheduling as a separate label",
+      "source": "[^gitlab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Broken feature with no workaround or any data-loss. | Broken feature with an unacceptably complex workaround. | Broken feature with a workaround. | Functionality is inconvenient.",
+      "note": "Priority: 'used to indicate the importance and guide the scheduling of the issue'."
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Crispin: most projects start with Q2, but she worked on projects that started with performance testing (Q4) on an architecture spike",
+      "source": "[^crispin]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Most projects would start with Q2 tests ... I have worked on projects where we started out with performance testing (which is in Q4) on a spike of the architecture",
+      "note": "Passage is above the comments line (103). Grounded, but the source is Rank 6 in a role 4 section: see the KB-15 SOFT_WARN."
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Entry and exit criteria should be defined for each test level and differ based on objectives",
+      "source": "[^ctfl-5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Entry criteria and exit criteria should be defined for each test level, and will differ based on the test objectives.",
+      "note": "Modal kept as should."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Typical exit criteria lists; running out of time or budget can be valid if stakeholders accepted the risk",
+      "source": "[^ctfl-5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it can be acceptable to end testing under such circumstances, if the stakeholders have reviewed and accepted the risk to go live without further testing.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "In Agile, exit criteria often called Definition of Done; entry criteria for a user story called Definition of Ready",
+      "source": "[^ctfl-5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In Agile software development, exit criteria are often called Definition of Done ... are called Definition of Ready.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Defect management process must be followed by all involved stakeholders; defect report contents",
+      "source": "[^ctfl-defects]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The process must be followed by all involved stakeholders.",
+      "note": "Report fields at lines 360-382 match the list."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The seven testing principles",
+      "source": "[^ctfl-principles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Testing shows the presence, not the absence of defects. ... Exhaustive testing is impossible. ... Early testing saves time and money. ... Defects cluster together. ... Tests wear out.",
+      "note": "Context dependent and absence-of-defects fallacy at lines 341, 343."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Developers should get automated-test feedback in under ten minutes locally and from CI; no one should declare dev complete unless acceptance tests pass",
+      "source": "[^dora]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Developers should be able to get feedback from automated tests in less than ten minutes both on local workstations and from the continuous integration system.",
+      "note": "Second rule: 'No one should be able to declare their work \"dev complete\" unless automated acceptance tests are passing.'"
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Grades and skill levels; table of role levels, grades and skill levels for test engineer and QA test analyst",
+      "source": "[^ddat-te] [^ddat-qa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Awareness is the first of four ascending skill levels ... This role level is most often performed at the Civil Service job grade of: SEO (Senior Executive Officer) G7 (Grade 7) G6 (Grade 6)",
+      "note": "Every cell checked: TE EO/HEO+SEO/SEO+G7/SEO+G7+G6; QA EO/HEO+SEO/HEO+SEO/G7+G6; QA test engineering at Awareness from level 2 up."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Since 30 May 2025 both roles have the same six skills",
+      "source": "[^ddat-te] [^ddat-qa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "30 May 2025 ... The role has been refreshed with updated skills. The role now includes the new skills 'communicating between the technical and non-technical', 'designing and executing tests'",
+      "note": "Both pages' 30 May 2025 update entries list the same six skills; the shared-skills tables list all six."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Senior TE advocates full team ownership of quality testing, encouraging early engagement; lead TE sets strategy and leads continuous testing",
+      "source": "[^ddat-te]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "advocate for full team ownership of quality testing activities, encouraging early engagement ... lead and implement continuous testing, identifying opportunities to test earlier",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Absence-of-defects fallacy wording",
+      "source": "[^ctfl-principles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Thoroughly testing all the specified requirements and fixing all the defects found could still produce a system that does not fulfill the users' needs and expectations",
+      "note": "Sampled."
+    },
+    {
+      "id": "C49",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Thoughtworks: quality is not the sole responsibility of a QA; without whole-team seriousness releases delayed or buggy software released",
+      "source": "[^thoughtworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Quality is not the sole responsibility of a QA. If the whole team doesn't take quality seriously, the release of new features will always be delayed (or worse, buggy software gets released).",
+      "note": "Sampled."
+    },
+    {
+      "id": "C50",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Early-testing principle: defects removed early don't cause subsequent defects; static and dynamic testing should start as early as possible",
+      "source": "[^ctfl-principles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Defects that are removed early in the process will not cause subsequent defects in derived work products. ... should be started as early as possible.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C51",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Late discovery of non-functional defects can pose a serious threat to project success",
+      "source": "[^ctfl-2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The late discovery of non-functional defects can pose a serious threat to the success of a project.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Code coverage only expresses which part was executed, not effectiveness at detecting regression faults",
+      "source": "[^pseudo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "code coverage only expresses which portion of a system has been executed by tests, but not how effective the tests actually are in detecting regression faults.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Faults in pseudo-tested methods would not be detected and could cause failures",
+      "source": "[^pseudo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Faults in these methods would not be detected and could cause failures.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Fowler (Rank 6): coverage target too easy to reach with low-quality testing; expects upper 80s or 90s; suspicious of 100%",
+      "source": "[^fowler-coverage]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "high coverage numbers are too easy to reach with low quality testing ... I would expect a coverage percentage in the upper 80s or 90s. I would be suspicious of anything like 100%",
+      "note": "Rank 6 source, labelled as such, role 6."
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "About 9-19% pseudo-tested with unit tests vs 6-72% with system tests; usable approximation for unit tests, not valid for system tests",
+      "source": "[^pseudo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "approximately 9% to 19% of the test-executed methods are pseudo-tested in projects with unit tests ... It ranges between 6% and 72%",
+      "note": "Conflict arbitration with Fowler: Rank 2 governs Rank 6."
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Wong et al. found coverage correlates with fault detection better than test-set size; Inozemtseva and Holmes found high coverage does not indicate effectiveness",
+      "source": "[^pseudo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "correlation between fault detection effectiveness and block coverage is higher than between effectiveness and the size of the test set ... \"High levels of coverage do not indicate that a test suite is effective.\"",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Run coverage tools every so often; enough testing when bugs rarely escape and people rarely hesitate to change code",
+      "source": "[^fowler-coverage]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's worth running coverage tools every so often and looking at these bits of untested code. Do they worry you that they aren't being tested?",
+      "note": "Rank 6 source in role 6."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A QA acting as a Quality Controller has to turn new features away because of poor quality",
+      "source": "[^thoughtworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You don't want to be a Quality Controller. You don't want to have to turn new features away because of poor quality",
+      "note": "Sampled."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Citing Hendrickson, testing = checking + exploring; automated tests check known bugs, exploratory testing finds unknown ones",
+      "source": "[^thoughtworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Automated tests check your system for bugs that you already know could exist. It is manual exploratory testing that finds the bugs you don't know about.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Atlassian: notion that testers must be independent creates a wall discouraging developers from caring about quality",
+      "source": "[^atlassian]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the traditional notion that testers need to be independent from developers in order to be effective not only creates a \"wall\" between test and development teams that discourages developers",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Whole-team approach may not always be appropriate, e.g. safety-critical needing high independence",
+      "source": "[^ctfl-1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Depending on the context, the whole team approach may not always be appropriate. For instance, in some situations, such as safety-critical, a high level of test independence may be needed.",
+      "note": "Rank 1 governs Atlassian (Rank 4); arbitration correct."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Reruns trade CPU for engineering time, sensible at low flakiness, only delay root cause; value lost near 1%; Google ~0.15%",
+      "source": "[^swe-book]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "as you approach 1% flakiness, the tests begin to lose value. At Google, our flaky rate hovers around 0.15%",
+      "note": "Rerun passage at line 169."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "DORA says not to tolerate flaky tests",
+      "source": "[^dora]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In particular, don't tolerate flaky tests.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A test automation syllabus says CTFL 2.2.2 characteristics are defined by ISO/IEC 25010:2011",
+      "source": "[^tbok-25010]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The ISO/IEC 25010:2011 defines the quality characteristics that are listed in the ISTQB CTFL Syllabus, section 2.2.2. Test Types.",
+      "note": "Context is a test automation strategy section (TAS, TAEs)."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Practical Test Pyramid calls a centralised QA team a big anti-pattern; suggests community of practice or quality guild for end-to-end tests",
+      "source": "[^vocke]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "having a centralised QA team is a big anti-pattern and shouldn't have a place in a DevOps world where your teams are meant to be truly cross-functional.",
+      "note": "Grounded; rank label disputed (see KB-17 SOFT_WARN)."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "DORA: testers and QA teams continue to have an important role: pairing, exploratory and usability testing, curating suites",
+      "source": "[^dora]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Testers and QA teams continue to have an important role in this way of working.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Thoughtworks keeps the QA title for helping build quality into the development process",
+      "source": "[^thoughtworks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "One facet of the QA role is to help build quality into the process of software development.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Atlassian: everyone responsible for quality, so its QA team provides quality assistance rather than assurance",
+      "source": "[^atlassian]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As a result our QA team doesn't provide quality assurance, but rather quality assistance",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Is coverage a valid quality indicator (Fowler's single 80s-90s range vs test-type dependence)",
+      "winner": "[^pseudo] rank 2",
+      "loser": "[^fowler-coverage] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Flaky tests: rerun as stop-gap vs never tolerate",
+      "winner": "[^swe-book] rank 3",
+      "loser": "[^dora] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Tester independence as a wall vs needed for safety-critical work",
+      "winner": "[^ctfl-1] rank 1",
+      "loser": "[^atlassian] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Does a separate QA team belong in cross-functional teams",
+      "winner": "[^dora] rank 4",
+      "loser": "[^vocke] rank 6 (doc labels it rank 4 and leaves it as a same-rank open conflict)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Quality assurance vs quality assistance as the QA team's label",
+      "winner": "open conflict: [^thoughtworks] rank 4 vs [^atlassian] rank 4",
+      "loser": "none (same rank, marked open conflict)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Which ISO/IEC 25010 edition CTFL uses (2011 per test automation syllabus vs 2023 names in CTFL v4.0.1)",
+      "winner": "[^ctfl-2] rank 1 (CTFL v4.0.1 itself)",
+      "loser": "[^tbok-25010] rank 1 (older test automation syllabus text)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Earlier research on coverage vs effectiveness (Wong et al. vs Inozemtseva and Holmes), both reported by the same paper",
+      "winner": "reported side by side by [^pseudo] rank 2; the paper's own result conditions it on test type",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C32: DORA says a build that passes the acceptance stage is 'typically made available for manual exploration and usability testing'; the doc writes 'builds that pass go to manual exploratory and usability testing', dropping 'typically'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "KB-15",
+      "evidence": "§4.5 rests only on [^crispin], lisacrispin.com, a personal blog (Rank 6). The page credits Brian Marick with the original matrix, so the originator rule does not apply. Role 4 allows 1-5; Rank 6 there is a SOFT_WARN. The References entry labels it 'Rank 1'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "KB-17",
+      "evidence": "The §6.6 '⚖️ open conflict' on a separate QA team treats [^vocke] and [^dora] as same-rank (both 'Rank 4'). [^vocke] is an article on martinfowler.com, a personal site whose bliki the doc itself rates Rank 6. At Rank 6 vs DORA's Rank 4 the conflict is not same-rank, so DORA should be named as the governing side."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "Role 4 mostly holds case reports and a policy catalog (§4.2 Test Certified description, §4.4 GitLab severity labels, which reads as reference material), not runs with real inputs and outputs. Only §4.1 and the flake arithmetic in §4.3 are close to worked examples. Nothing applies the §3/§5 artifacts (a test plan, exit criteria or a defect report) to a concrete case."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "In §3.6, change 'builds that pass go to manual exploratory and usability testing' to 'any build that passes the acceptance stage is then typically made available for manual exploratory and usability testing' [^dora]."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Either mark §4.5 as a Rank 6 first-hand report in its text ('Lisa Crispin (Rank 6, personal blog) reports ...') or move it to §6. In References, change the [^crispin] label from 'Rank 1' to 'Rank 6' (personal blog; the page credits Brian Marick with the original matrix)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In §6.6 'does a QA team belong in a cross-functional team?', relabel The Practical Test Pyramid as Rank 6 (martinfowler.com, the same site as [^fowler-coverage]). Replace the same-rank open-conflict framing with: DORA (Rank 4) governs, so testers and QA teams keep a role (pairing, exploratory and usability testing, curating suites) [^dora]; Vocke's anti-pattern view (Rank 6) holds for a centralised QA team that owns all end-to-end tests [^vocke]. Update the References label for [^vocke] to Rank 6."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Add one worked run that applies the doc's own artifacts: for example, a test level with its exit criteria from §5.1 [^ctfl-5] checked against real numbers, or a defect report filled with the §5.1 fields [^ctfl-defects]. Consider moving the GitLab severity catalog (§4.4) to §5 as reference material [^gitlab]."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 68,
+    "claims": 68,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

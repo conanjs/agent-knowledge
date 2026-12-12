@@ -1,0 +1,134 @@
+{
+ "doc_claims": 78,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Goal & prerequisites": [
+   7,
+   1
+  ],
+  "## Steps": [
+   21,
+   4
+  ],
+  "## Verify": [
+   14,
+   3
+  ],
+  "## Troubleshooting": [
+   33,
+   6
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "Then check the result twice: at compile time with Clang's Thread Safety Analysis (`-Wthread-safety`), which has no run-time overhead ✅[^tsa]",
+   "context": "**TL;DR:** Share as little writable data as you can, keep each mutex next to the data it guards, and lock only through named RAII (resource acquisition is initialization) guard objects, never plain `lock()`/`unlock()` ✅[^cg]. Then check the result twice: at compile time with Clang's Thread Safety Analysis (`-Wthread-safety`), which has no run-time overhead ✅[^tsa], and at run time with ThreadSanitizer (`-fsanitize=thread`), which detects data races at a typical 5x-15x slowdown ✅[^tsan]."
+  },
+  {
+   "id": "S2",
+   "line": 27,
+   "heading": "## Goal & prerequisites",
+   "claim": "- A mutex type the analysis understands: it works with any threading library, but it \"does require that the threading API be wrapped in classes and methods which have the appropriate annotations\" ✅[^tsa]",
+   "context": "- A mutex type the analysis understands: it works with any threading library, but it \"does require that the threading API be wrapped in classes and methods which have the appropriate annotations\" ✅[^tsa]. The Clang page gives a `mutex.h` with such a `Mutex`, a `MutexLocker` guard and the macros ✅[^tsa]."
+  },
+  {
+   "id": "S3",
+   "line": 32,
+   "heading": "## Steps",
+   "claim": "On a helper that expects its caller to hold the lock, put `REQUIRES`: the calling thread must have exclusive access on entry, and still have it on exit ✅[^tsa]",
+   "context": "2. **Declare the mutex together with the data it guards, and say so (CP.50).** The rule: \"Define a mutex together with the data it guards. Use `synchronized_value<T>` where possible\" ✅[^cg]. Its reason: it \"should be obvious to a reader that the data is to be guarded and how\", which lowers the chance that the wrong mutex, or no mutex, is locked ✅[^cg]. Say it in a form the compiler checks: `GUARDED_BY` is an attribute on data members that declares the member is protected by the given capability (the analysis' word for a lock, most commonly a mutex) ✅[^tsa]. On a helper that expects its caller to hold the lock, put `REQUIRES`: the calling thread must have exclusive access on entry, and still have it on exit ✅[^tsa]."
+  },
+  {
+   "id": "S4",
+   "line": 32,
+   "heading": "## Steps",
+   "claim": "Its reason: it \"should be obvious to a reader that the data is to be guarded and how\", which lowers the chance that the wrong mutex, or no mutex, is locked ✅[^cg]",
+   "context": "2. **Declare the mutex together with the data it guards, and say so (CP.50).** The rule: \"Define a mutex together with the data it guards. Use `synchronized_value<T>` where possible\" ✅[^cg]. Its reason: it \"should be obvious to a reader that the data is to be guarded and how\", which lowers the chance that the wrong mutex, or no mutex, is locked ✅[^cg]. Say it in a form the compiler checks: `GUARDED_BY` is an attribute on data members that declares the member is protected by the given capability (the analysis' word for a lock, most commonly a mutex) ✅[^tsa]. On a helper that expects its caller to hold the lock, put `REQUIRES`: the calling thread must have exclusive access on entry, and still have it on exit ✅[^tsa]."
+  },
+  {
+   "id": "S5",
+   "line": 36,
+   "heading": "## Steps",
+   "claim": "The unknown function might call back into the locking function and deadlock on the same mutex, or lock a different mutex and not return in a reasonable time ✅[^cg]",
+   "context": "6. **Never call unknown code while holding a lock (CP.22).** The rule names a callback as the example; its reason: \"If you don't know what a piece of code does, you are risking deadlock.\" ✅[^cg] The unknown function might call back into the locking function and deadlock on the same mutex, or lock a different mutex and not return in a reasonable time ✅[^cg]."
+  },
+  {
+   "id": "S6",
+   "line": 36,
+   "heading": "## Steps",
+   "claim": "**Never call unknown code while holding a lock (CP.22).** The rule names a callback as the example; its reason: \"If you don't know what a piece of code does, you are risking deadlock.\" ✅[^cg]",
+   "context": "6. **Never call unknown code while holding a lock (CP.22).** The rule names a callback as the example; its reason: \"If you don't know what a piece of code does, you are risking deadlock.\" ✅[^cg] The unknown function might call back into the locking function and deadlock on the same mutex, or lock a different mutex and not return in a reasonable time ✅[^cg]."
+  },
+  {
+   "id": "S7",
+   "line": 94,
+   "heading": "## Verify",
+   "claim": "Older macro names (`EXCLUSIVE_LOCKS_REQUIRED` for `REQUIRES`, `LOCKS_EXCLUDED` for `EXCLUDES`, `LOCKABLE` for `CAPABILITY`) are still in use ✅[^tsa]",
+   "context": "- The Clang page strongly advises defining macros for the attributes ✅[^tsa]. Its `mutex.h` maps `GUARDED_BY(...)` to `__attribute__((guarded_by(...)))`, `REQUIRES(...)` to `requires_capability`, `CAPABILITY(x)` to `capability(x)` and `SCOPED_CAPABILITY` to `scoped_lockable` ✅[^tsa]. Older macro names (`EXCLUSIVE_LOCKS_REQUIRED` for `REQUIRES`, `LOCKS_EXCLUDED` for `EXCLUDES`, `LOCKABLE` for `CAPABILITY`) are still in use ✅[^tsa]."
+  },
+  {
+   "id": "S8",
+   "line": 95,
+   "heading": "## Verify",
+   "claim": "- The attributes only control the analysis' assumptions and warnings; they do not affect generated code or run-time behaviour ✅[^tsa]",
+   "context": "- The attributes only control the analysis' assumptions and warnings; they do not affect generated code or run-time behaviour ✅[^tsa]. They are part of a function's formal interface and \"should always go in the header\" ✅[^tsa]."
+  },
+  {
+   "id": "S9",
+   "line": 96,
+   "heading": "## Verify",
+   "claim": "Run-time flags go in the `TSAN_OPTIONS` environment variable, for example `TSAN_OPTIONS=\"history_size=7 halt_on_error=1\" ./myprogram`; `halt_on_error` (default false) exits after the first reported error ✅[^tsan]",
+   "context": "- ThreadSanitizer's stated cost: typical slowdown about 5x-15x and typical memory overhead about 5x-10x ✅[^tsan]. Run-time flags go in the `TSAN_OPTIONS` environment variable, for example `TSAN_OPTIONS=\"history_size=7 halt_on_error=1\" ./myprogram`; `halt_on_error` (default false) exits after the first reported error ✅[^tsan]."
+  },
+  {
+   "id": "S10",
+   "line": 102,
+   "heading": "## Troubleshooting",
+   "claim": "`EXCLUDES` declares that a caller must not hold a capability, and is used to prevent this deadlock ✅[^tsa]",
+   "context": "| A thread hangs inside a callback or virtual call made under a lock | The called code tried to lock the same mutex again (CP.22) ✅[^cg] | Do not call it under the lock. The Core Guidelines add that such a problem \"can often be solved by using a `recursive_mutex`\", and then the object's invariant must hold before the call ✅[^cg]. `EXCLUDES` declares that a caller must not hold a capability, and is used to prevent this deadlock ✅[^tsa] |"
+  },
+  {
+   "id": "S11",
+   "line": 102,
+   "heading": "## Troubleshooting",
+   "claim": "The Core Guidelines add that such a problem \"can often be solved by using a `recursive_mutex`\", and then the object's invariant must hold before the call ✅[^cg]",
+   "context": "| A thread hangs inside a callback or virtual call made under a lock | The called code tried to lock the same mutex again (CP.22) ✅[^cg] | Do not call it under the lock. The Core Guidelines add that such a problem \"can often be solved by using a `recursive_mutex`\", and then the object's invariant must hold before the call ✅[^cg]. `EXCLUDES` declares that a caller must not hold a capability, and is used to prevent this deadlock ✅[^tsa] |"
+  },
+  {
+   "id": "S12",
+   "line": 105,
+   "heading": "## Troubleshooting",
+   "claim": "`NO_THREAD_SAFETY_ANALYSIS` is the page's escape hatch for functions that are thread-safe but too complicated for the analysis; it goes on the function definition, not the declaration ✅[^tsa]",
+   "context": "| `-Wthread-safety` says a mutex is not held on every path, in code that locks under an `if` | The analysis has no conditionally held locks: it must know at every program point whether a lock is held, so such code gives spurious warnings ✅[^tsa] | Restructure so the lock is held unconditionally in its block. `NO_THREAD_SAFETY_ANALYSIS` is the page's escape hatch for functions that are thread-safe but too complicated for the analysis; it goes on the function definition, not the declaration ✅[^tsa] |"
+  },
+  {
+   "id": "S13",
+   "line": 115,
+   "heading": "## Troubleshooting",
+   "claim": "- Lock through the `MutexLock` wrapper, which uses RAII to acquire the mutex and release it when it goes out of scope ✅[^absl]",
+   "context": "- Lock through the `MutexLock` wrapper, which uses RAII to acquire the mutex and release it when it goes out of scope ✅[^absl]."
+  },
+  {
+   "id": "S14",
+   "line": 116,
+   "heading": "## Troubleshooting",
+   "claim": "- Every data object that requires protection from a mutex \"should have an annotation `GUARDED_BY`\", and every mutex \"should have a complementary comment\" naming the variables and non-obvious invariants it protects ✅[^absl]",
+   "context": "- Every data object that requires protection from a mutex \"should have an annotation `GUARDED_BY`\", and every mutex \"should have a complementary comment\" naming the variables and non-obvious invariants it protects ✅[^absl]."
+  },
+  {
+   "id": "S15",
+   "line": 119,
+   "heading": "## Troubleshooting",
+   "claim": "- `absl::Mutex` has its own deadlock detector for mutexes acquired in an inconsistent order: it keeps an acquired-before graph and reports a cycle ✅[^absl]",
+   "context": "- `absl::Mutex` has its own deadlock detector for mutexes acquired in an inconsistent order: it keeps an acquired-before graph and reports a cycle ✅[^absl]. Abseil states it \"can detect deadlock risks that even Clang's Thread Sanitizer misses\" ✅[^absl], that it adds significant overhead, and that it \"should not be enabled in production binaries\" ✅[^absl]."
+  }
+ ]
+}

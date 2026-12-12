@@ -1,0 +1,684 @@
+{
+  "profile": "practitioner",
+  "question": "How Product Backlog ordering is done in practice, with numbers: (1) a worked CD3 calculation with real inputs, the resulting order and the total delay cost under other orderings; (2) a worked WSJF calculation with real inputs; (3) how practitioners weigh value against risk, learning/uncertainty and dependencies; (4) how often and when the order is revisited (refinement, Sprint Review); (5) how a Product Owner orders toward one Product Goal, including items that do not serve the goal.",
+  "terms": [
+    "Product Backlog",
+    "ordered",
+    "Product Backlog item",
+    "Product Backlog refinement",
+    "Product Goal",
+    "MoSCoW",
+    "Cost of Delay",
+    "CD3 (Cost of Delay Divided by Duration)",
+    "Duration",
+    "WSJF (Weighted Shortest Job First)",
+    "user and business value",
+    "time criticality",
+    "risk reduction and/or opportunity enablement",
+    "job size"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://blackswanfarming.com/cost-of-delay/",
+      "cache": "cache/3fb9f4839d7d.txt",
+      "fetched": "2026-12-09T01:03:53Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (consultancy's own site; company blog 4 or personal blog 6 both fit, the higher number taken). Cost of Delay was coined by Reinertsen, not this site, so the originator rule does not apply",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://framework.scaledagile.com/wsjf",
+      "cache": "cache/8bd54b041de5.txt",
+      "fetched": "2026-12-09T01:00:37Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Scaled Agile's SAFe framework site, for facts about SAFe's WSJF); only the definition is public, the rest is behind a login",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://blackswanfarming.com/cost-of-delay-divided-by-duration/",
+      "cache": "cache/6ee4bc431a12.txt",
+      "fetched": "2026-12-09T01:00:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: originator (Joshua J. Arnold, Black Swan Farming, names the CD3 method on this page: 'to ease communication we can shorten this to CD3'), for facts about CD3 only",
+      "seed": false,
+      "provenance_ref": "cache/6ee4bc431a12.txt"
+    },
+    {
+      "id": "S4",
+      "url": "https://scaledagile.com/blog/the-challenge-of-economic-prioritization/",
+      "cache": "cache/f3da36221729.txt",
+      "fetched": "2026-12-09T01:04:33Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (Scaled Agile, Inc. company blog; post by Adam Mattis, SAFe Program Consultant Trainer at Scaled Agile)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://resources.scrumalliance.org/Article/product-backlog-scrum",
+      "cache": "cache/494c28b14c9e.txt",
+      "fetched": "2026-12-09T01:06:08Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (Scrum Alliance resource library, a certifying body's curated article; curated reference 3 or vetted literature 4 fit, the higher number taken)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://www.atlassian.com/agile/scrum/backlogs",
+      "cache": "cache/399de5e3c30a.txt",
+      "fetched": "2026-12-09T01:06:27Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (Atlassian Agile Coach vendor guide, by Dan Radigan, Atlassian; company literature)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Black Swan Farming defines Cost of Delay as a way of communicating the impact of time on outcomes, formally the partial derivative of total expected value with respect to time.",
+      "quote": "Cost of Delay is a way of communicating the impact of time on the outcomes we hope to achieve. More formally, it is the partial derivative of the total expected value with respect to time.",
+      "loc": {
+        "heading": "Cost of Delay",
+        "lines": [
+          19,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The page says Cost of Delay combines urgency and value, and that decisions need both.",
+      "quote": "Cost of Delay combines urgency and value – two things that humans are not very good at distinguishing between. To make decisions, we need to understand not just how valuable something is, but how urgent it is.",
+      "loc": {
+        "heading": "Cost of Delay",
+        "lines": [
+          21,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "In the Maersk Line case study, one feature's Cost of Delay was over $200,000 per week, and its 38 weeks in queues cost nearly $8m in lost revenue.",
+      "quote": "the Cost of Delay for this feature was actually more than $200,000 per week! So, the 38 weeks that this opportunity spent waiting in various queues cost the organisation nearly $8m in lost revenue.",
+      "loc": {
+        "heading": "The incredible cost of queues",
+        "lines": [
+          58,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The page presents CD3 as the way to use Cost of Delay for prioritisation, as an alternative to gut feel, MoSCoW or HiPPO-driven decisions.",
+      "quote": "CD3 (Cost of Delay Divided by Duration) helps you get more of what you want, faster. … If you want to move on from prioritisation by gut-feel, MoSCoW hell or HiPPO-driven decisions, you need to understand",
+      "loc": {
+        "heading": "Improve prioritisation",
+        "lines": [
+          29,
+          31
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "SAFe defines WSJF as a prioritization model for sequencing work, estimated as relative cost of delay divided by relative job duration.",
+      "quote": "Weighted Shortest Job First (WSJF) is a prioritization model used to sequence work for maximum economic benefit. In SAFe, WSJF is estimated as the relative cost of delay divided by the relative job duration.",
+      "loc": {
+        "heading": "Weighted Shortest Job First",
+        "lines": [
+          67,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "SAFe says priorities must be continuously updated in a flow-based system; backlogs are continuously prioritized by WSJF using four inputs: relative user and business value, time criticality, risk reduction and/or opportunity enablement, and job size.",
+      "quote": "In a flow-based system, priorities must be continuously updated to provide the best economic outcomes. … Backlogs are continuously prioritized based on a WSJF algorithm that uses relative user and business value, time criticality, risk reduction and/or opportunity enablement, and job size.",
+      "loc": {
+        "heading": "Weighted Shortest Job First",
+        "lines": [
+          69,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "SAFe states that WSJF ignores sunk costs.",
+      "quote": "WSJF also conveniently and automatically ignores sunk costs, a fundamental principle of Lean economics.",
+      "loc": {
+        "heading": "Weighted Shortest Job First",
+        "lines": [
+          71,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S3",
+      "summary": "CD3 orders work by dividing estimated Cost of Delay by an estimate of duration; a higher score means higher priority.",
+      "quote": "When using CD3, the priority order of features (or initiatives/projects) is determined by dividing the estimated Cost of Delay by some estimate of duration: the higher the resulting score, the higher the priority.",
+      "loc": {
+        "heading": "Cost of Delay Divided by Duration",
+        "lines": [
+          23,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "The page calls CD3 one specific form of WSJF, the one weighted by Cost of Delay; other weights (risk, stakeholder importance, time waiting) are possible.",
+      "quote": "CD3 is one specific form of the “WSJF – Weighted Shortest Job First” queuing method. We could choose weight by other things (risk, stakeholder importance, length of time waiting, etc). In the case of CD3 we are weighting by Cost of Delay.",
+      "loc": {
+        "heading": "Cost of Delay Divided by Duration",
+        "lines": [
+          19,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "Worked example inputs: Feature A has a Cost of Delay of $1,000/week and a Duration of 5 weeks, giving a CD3 score of 200.",
+      "quote": "Feature A | $1,000/week | 5 weeks | 200 |",
+      "loc": {
+        "heading": "Comparing CD3 to other prioritisation methods:",
+        "lines": [
+          34,
+          37
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "Worked example inputs: Feature B is $4,000/week over 1 week (CD3 4,000); Feature C is $5,000/week over 2 weeks (CD3 2,500).",
+      "quote": "Feature B | $4,000/week | 1 week | 4,000 | Feature C | $5,000/week | 2 weeks | 2,500 |",
+      "loc": {
+        "heading": "Comparing CD3 to other prioritisation methods:",
+        "lines": [
+          39,
+          47
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "In first-in-first-out order (A, B, C), the 5 weeks on A incur all three features' Cost of Delay, $10,000/week, i.e. $50,000.",
+      "quote": "For the 5 weeks we are working on Feature A we incur the Cost of Delay of all three features: $5,000/wk + $4,000/wk + $1,000/wk. This adds up to $10,000/week times 5 weeks giving us a total Delay Cost incurred so far of $50,000.",
+      "loc": {
+        "heading": "Comparing CD3 to other prioritisation methods:",
+        "lines": [
+          51,
+          51
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "Under FIFO the total Delay Cost comes to $69,000 (the page's intermediate sentence prints the running total as \"$59\", which its next paragraph gives as $59,000).",
+      "quote": "This is another $10,000 of Delay Cost to add to our previous of $59,000 for a total of $69,000 Delay Cost incurred.",
+      "loc": {
+        "heading": "Comparing CD3 to other prioritisation methods:",
+        "lines": [
+          55,
+          55
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "Ordering by highest CD3 score gives B, then C, then A.",
+      "quote": "If we work on the features based on whichever has the highest CD3 score we would do Feature B first, followed by Feature C, and finally Feature A.",
+      "loc": {
+        "heading": "Or, use CD3: Cost of Delay Divided by Duration",
+        "lines": [
+          59,
+          59
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "In CD3 order the Delay Costs are $10,000 (B, 1 week), $12,000 (C, 2 weeks) and $5,000 (A, 5 weeks): $27,000 in total, which the page calls a 61% decrease versus FIFO.",
+      "quote": "For the 1 week we are working on Feature B we incur Cost of Delay of $(4k+5k+1k)/week. Delay Cost = $10,000 For the 2 weeks we are working on Feature C we incur Cost of Delay of $(5k+1k)/week. Delay Cost = $12,000 For the 5 weeks we are working on Feature A we incur Cost of Delay of $1k/week. Delay Cost = $5,000 … Total Delay Cost using CD3 is $27,000 a 61% decrease in the Delay Cost.",
+      "loc": {
+        "heading": "Or, use CD3: Cost of Delay Divided by Duration",
+        "lines": [
+          61,
+          65
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "Because Duration is the denominator, CD3 rewards breaking work into smaller batches.",
+      "quote": "Because CD3 uses Duration on the denominator, it also has the benefit of encouraging the breakdown of work into smaller batches.",
+      "loc": {
+        "heading": "Cost of Delay Divided by Duration",
+        "lines": [
+          21,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The page limits CD3 to systems whose defining constraint is a scarce resource's time; with other constraints it says CD3 is not suitable and Duration may be ignored.",
+      "quote": "CD3 is useful in environments where the defining constraint of the system is the available time of a scarce resource. … If your system has other defining constraints, then CD3 is not for you. You may be able to safely ignore Duration and focus on Cost of Delay only, or some other set of parameters.",
+      "loc": {
+        "heading": "Why bother with Duration?",
+        "lines": [
+          79,
+          79
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The author says CD3 tolerates noisy duration estimates and advises putting effort into the Cost of Delay numerator rather than Duration.",
+      "quote": "CD3 works perfectly well enough with noisy inputs on the denominator. Is it perfect? No, of course not.",
+      "loc": {
+        "heading": "Why bother with Duration?",
+        "lines": [
+          75,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The author recommends not getting bogged down in Duration and focusing on the Cost of Delay part.",
+      "quote": "I’d strongly recommend you don’t get bogged down in pointless navel-gazing about Duration and focus your energies more on the Cost of Delay part of the equation.",
+      "loc": {
+        "heading": "It’s the Numerator that matters far more",
+        "lines": [
+          83,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "The Scaled Agile post describes WSJF, introduced by Reinertsen and applied by SAFe, as four separate conversations: user-business value, time criticality, risk reduction and/or opportunity enablement, and job size.",
+      "quote": "WSJF, the prioritization tool introduced by Reinertsen and applied by SAFe aims to make this difficult task easier. We consider WSJF in four micro-conversations: … Perceived user-business value … Time criticality … Risk reduction and/or opportunity enablement value … Job size",
+      "loc": {
+        "heading": "WSJF",
+        "lines": [
+          245,
+          253
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "Each element is scored in isolation across all jobs (for example ten), on a modified Fibonacci scale 1, 2, 3, 5, 8, 13, 20, with guardrails drawn from past work; the author uses reference points for 2, 8 and 20.",
+      "quote": "The conversation is facilitated by reviewing each of these elements in isolation from the others. For example, if we have a list of ten jobs, we’ll first determine the user-business value score for each using a modified Fibonacci sequence (1, 2, 3, 5, 8, 13, 20) and scoring guardrails. The guardrails should represent work that has been done previously to ensure consistent estimation. In my experience, I’ve found it helpful to have points of triangulation identified for each element of WSJF that represent a 2, 8, and 20.",
+      "loc": {
+        "heading": "WSJF",
+        "lines": [
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "Cost of delay is the sum of the three value scores, divided by job size; job size is set by the people who deliver the work, independently of the value scores.",
+      "quote": "WSJF is calculated by first determining the cost of delay through the summation of the user-business, time criticality, risk reduction and/or opportunity values, and then divided by job size. Based on the definition of the feature at the time, architects and other people who are responsible for delivering the work, will determine the job size independently of the other values.",
+      "loc": {
+        "heading": "WSJF",
+        "lines": [
+          257,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "The highest WSJF jobs are taken as the highest-value jobs doable in the shortest time.",
+      "quote": "we agree that the jobs with the highest WSJF value represent the highest-value jobs that can be done in the shortest time possible.",
+      "loc": {
+        "heading": "WSJF",
+        "lines": [
+          259,
+          259
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The post says the WSJF order is not final: dependencies and availability of skills must still be considered.",
+      "quote": "It’s also worth noting that the WSJF prioritization isn’t final. We need to keep other factors top of mind, such as dependencies and availability of skills.",
+      "loc": {
+        "heading": "WSJF",
+        "lines": [
+          261,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "The post advises making work small and highly valuable to get it prioritized under WSJF, since small jobs move through faster.",
+      "quote": "If you want your work to get prioritized, make sure that it’s small and highly valuable in the eyes of the customer. Small jobs move through the system (and delight customers) faster.",
+      "loc": {
+        "heading": "Just-enough thinking helps us move faster",
+        "lines": [
+          185,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "Scrum Alliance says the Product Owner is accountable for ordering the backlog so that the order moves the team toward the Product Goal.",
+      "quote": "The product owner on the scrum team is accountable for maintaining the product backlog and ensuring that work is ordered and that this order gets the team closer to the product goal.",
+      "loc": {
+        "heading": "Who is responsible for the product backlog?",
+        "lines": [
+          1200,
+          1200
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "The Product Backlog is linked to the Product Goal as the transparent order of work toward it.",
+      "quote": "The product backlog artifact is inherently linked to the product goal as a way to transparently order the work that needs to be done on the path to that goal.",
+      "loc": {
+        "heading": "What is a product backlog?",
+        "lines": [
+          1196,
+          1196
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "The backlog shows what work will not get done because it does not align with the Product Goal.",
+      "quote": "It also helps people understand what work won’t get done because it doesn’t align with the larger product goal.",
+      "loc": {
+        "heading": "Support focus and transparency with product backlogs",
+        "lines": [
+          1258,
+          1258
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "Not everything on the backlog will be worked on; items can be held as ideas until refined or eliminated when no longer valuable.",
+      "quote": "Not everything on the product backlog will be worked on. It can be a place to gather ideas until they can be fleshed out further (during refinement activities) or eliminated if no longer valuable.",
+      "loc": {
+        "heading": "What is a product backlog?",
+        "lines": [
+          1194,
+          1194
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "The Product Owner's decisions on content and order, including saying no to new requests, should be respected across the organization.",
+      "quote": "The product owner's decisions about the content and order of the product backlog (including whether to say \"no\" to adding new requests to the backlog) should be respected and recognized throughout the organization.",
+      "loc": {
+        "heading": "Who is responsible for the product backlog?",
+        "lines": [
+          1202,
+          1202
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "Refinement is regular and comes in two kinds: strategic (whenever the PO discusses a new feature, a change, or something to remove) and tactical (the team adds detail and splits large items).",
+      "quote": "A product backlog gets refined regularly to add details, and updates, and ensure the relevancy of the product backlog items. Refinement most often takes place in two situations: strategic refinement that takes place whenever the product owner talks with someone else about a new feature, an expected change in the product, or something to remove from the backlog. … The second type of scenario is a tactical refinement in which the scrum team adds more details to PBIs and may split the work into multiple PBIs if the existing items are too large in scope.",
+      "loc": {
+        "heading": "Refining the ordered list of work",
+        "lines": [
+          1206,
+          1208
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "Teams refine the top of the list first so those items are ready to start.",
+      "quote": "Generally, a team refines the items at the top of the list first, working their way down as time allows. Refinement activities ensure that the items at the top of the list are ready for the team to begin working on.",
+      "loc": {
+        "heading": "Refining the ordered list of work",
+        "lines": [
+          1210,
+          1210
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "The backlog should be ordered on a regular basis as priorities change.",
+      "quote": "It should be ordered on a regular basis as priorities change",
+      "loc": {
+        "heading": "Tips and tricks for writing good product backlogs in scrum",
+        "lines": [
+          1252,
+          1252
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Because the backlog reflects the Product Goal, the PO can use it to negotiate whether a new stakeholder request comes in.",
+      "quote": "Because the product backlog is a direct reflection of the product goal, it makes it a lot easier for the product owner to negotiate with a stakeholder or another department when they have requests for the scrum team.",
+      "loc": {
+        "heading": "Benefits of a product backlog",
+        "lines": [
+          1218,
+          1218
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S6",
+      "summary": "Atlassian lists four influences on a Product Owner's ordering: customer priority, urgency of getting feedback, relative implementation difficulty, and relationships between items (B is easier if A is done first).",
+      "quote": "What may influence a product owner's prioritization? Customer priority Urgency of getting feedback Relative implementation difficulty Symbiotic relationships between work items (e.g. B is easier if we do A first)",
+      "loc": {
+        "heading": "Start a product backlog with the two 'R's'",
+        "lines": [
+          2638,
+          2646
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S6",
+      "summary": "Atlassian's steps: put first items that produce actionable insight (for example testing a new feature early), weigh effort against impact, and do foundational work that others depend on first.",
+      "quote": "Step 2. Assess urgency for feedback … Prioritize items that will generate actionable insights for the team or stakeholders. … For example, testing a new feature early can save time and resources later. … Step 3. Consider implementation complexity … Weigh the effort-to-impact ratio to ensure resources are spent wisely. … Step 4. Account for dependencies … Identify tasks that must be completed before others can proceed. … Streamline workflows by handling foundational work first.",
+      "loc": {
+        "heading": "How to prioritize a product backlog",
+        "lines": [
+          2694,
+          2710
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "Atlassian advises Product Owners to review the backlog before each iteration planning meeting so the order reflects feedback from the last iteration, calling this refinement.",
+      "quote": "Product owners should review the backlog before each iteration planning meeting. … This ensures prioritization is correct and feedback from the last iteration has been incorporated. Regular backlog reviews, often referred to as product backlog refinement in Agile circles, ensures tasks are aligned with stakeholder insights.",
+      "loc": {
+        "heading": "How to effectively manage a product backlog",
+        "lines": [
+          2720,
+          2722
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "When the backlog outgrows the team's long-term capacity, Atlassian says closing items the team will never reach is fine, flagged with a resolution such as \"out of scope\".",
+      "quote": "Once the backlog grows beyond the team’s long-term capacity, closing issues the team will never get to is okay. For future research, flag those issues with a specific resolution, like “out of scope,” in the team’s issue tracker.",
+      "loc": {
+        "heading": "How to effectively manage a product backlog",
+        "lines": [
+          2730,
+          2730
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "The PO can re-order based on customer feedback, refined estimates and new requirements, but changes should be minimal once work is in progress.",
+      "quote": "The product owner can re-prioritize work in the backlog based on customer feedback, refining estimates, and new requirements. … However, once work is in progress, changes should be kept to a minimum, as they disrupt the development team and affect focus, flow, and morale.",
+      "loc": {
+        "heading": "How to effectively manage a product backlog",
+        "lines": [
+          2734,
+          2736
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "Atlassian names as an anti-pattern ordering the backlog at project start and not adjusting it as feedback arrives.",
+      "quote": "The product owner prioritizes the backlog at the start of the project but doesn’t adjust it as feedback rolls in from developers and stakeholders.",
+      "loc": {
+        "heading": "Anti-patterns to watch for",
+        "lines": [
+          2740,
+          2740
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "Atlassian says the product manager is responsible for managing the backlog, with the product owner leading the effort.",
+      "quote": "The product manager is responsible for managing the product backlog, ensuring it is up-to-date, prioritized, and aligned with business goals. While the product owner leads this effort, input from the development team and stakeholders is essential for refining and clarifying backlog items.",
+      "loc": {
+        "heading": "Who is responsible for the product backlog?",
+        "lines": [
+          2748,
+          2748
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "Atlassian names MoSCoW and weighted scoring as techniques and says prioritization involves regularly revising and realigning goals.",
+      "quote": "Various backlog prioritization techniques, such as MoSCoW and weighted scoring, can help teams manage and order tasks effectively. The prioritization process involves regularly revising and realigning goals to adapt to a dynamic business environment.",
+      "loc": {
+        "heading": "How to prioritize a product backlog",
+        "lines": [
+          2686,
+          2686
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "are WSJF inputs absolute money and time, or relative scores?",
+      "facts": [
+        "F9",
+        "F10",
+        "F5",
+        "F21"
+      ],
+      "note": "Black Swan's CD3 (a form of WSJF) uses Cost of Delay in $/week and Duration in weeks; SAFe and the Scaled Agile post use relative scores (modified Fibonacci) summed and divided by relative job size"
+    },
+    {
+      "id": "X2",
+      "topic": "who is accountable for the backlog and its order",
+      "facts": [
+        "F26",
+        "F41"
+      ],
+      "note": "Scrum Alliance: the product owner is accountable for ordering; Atlassian: the product manager is responsible for managing the backlog, the product owner leads the effort"
+    },
+    {
+      "id": "X3",
+      "topic": "what to do with items that will not be done",
+      "facts": [
+        "F29",
+        "F38"
+      ],
+      "note": "Scrum Alliance: items are eliminated when no longer valuable; Atlassian: close issues the team will never reach once the backlog exceeds long-term capacity, flagged 'out of scope'. Different triggers (value versus capacity)"
+    },
+    {
+      "id": "X4",
+      "topic": "when the order is revisited",
+      "facts": [
+        "F6",
+        "F33",
+        "F37",
+        "F39"
+      ],
+      "note": "SAFe: continuously; Scrum Alliance: regularly as priorities change; Atlassian: before each iteration planning meeting, with changes kept minimal once work is in progress"
+    }
+  ]
+}

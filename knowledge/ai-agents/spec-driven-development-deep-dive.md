@@ -330,6 +330,8 @@ Two different things get reused, with two different tools:
 
 Analogy: the process is the franchise's operations manual, the starting code is the shop fit-out. A new branch gets both, but the manual is revised far more often than the walls are rebuilt.
 
+The typed reference [GitHub Spec Kit customization](spec-kit-customization-reference.md) keeps the current, versioned facts on presets, extensions, hooks, resolution order and the constitution lifecycle; this section keeps the reuse question.
+
 **Spec Kit's building blocks,** with the job each one is for ✅[^79].
 
 | Block | What it changes | Where it lives | Source |

@@ -1,0 +1,130 @@
+{
+ "doc_claims": 96,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Scope": [
+   2,
+   1
+  ],
+  "## Catalog": [
+   80,
+   12
+  ],
+  "## Lookup notes": [
+   11,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "For containers they say to prefer `vector` by default (SL.con.2) ✅[^cg]",
+   "context": "**TL;DR:** The C++ Core Guidelines open their performance section with \"Don't optimize without reason\" (Per.1), \"Don't optimize prematurely\" (Per.2) and \"Don't make claims about performance without measurements\" (Per.6) ✅[^cg]. For containers they say to prefer `vector` by default (SL.con.2) ✅[^cg], and LLVM's Programmer's Manual calls `std::list` \"an extremely inefficient class that is rarely useful\" ✅[^llvm-pm]. The tables below give each template, `constexpr`, `auto`, `inline` and performance rule with its guide, its id, the verb the guide uses and the guide's own reason."
+  },
+  {
+   "id": "S2",
+   "line": 25,
+   "heading": "## Scope",
+   "claim": "clang-tidy describes the prefixes as: `cppcoreguidelines-` \"Checks related to C++ Core Guidelines\", `llvm-` checks related to the LLVM coding conventions, `performance-` checks that target performance-related issues, `modernize-` checks that advocate modern language constructs ✅[^tidy]",
+   "context": "- **Check column:** a clang-tidy check that the saved check list names. That list gives only check names, alias redirects and an \"Offers fixes\" column, so a check is paired with a rule by its name and prefix; what each check flags was not read. clang-tidy describes the prefixes as: `cppcoreguidelines-` \"Checks related to C++ Core Guidelines\", `llvm-` checks related to the LLVM coding conventions, `performance-` checks that target performance-related issues, `modernize-` checks that advocate modern language constructs ✅[^tidy]."
+  },
+  {
+   "id": "S3",
+   "line": 36,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| Per.2 | Don't optimize prematurely | Elaborately optimized code is usually larger and harder to change than unoptimized code | — | ✅[^cg] |"
+  },
+  {
+   "id": "S4",
+   "line": 47,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| Per.12, Per.13, Per.14, Per.15, Per.17, Per.30 | Eliminate redundant aliases; Eliminate redundant indirections; Minimize the number of allocations and deallocations; Do not allocate on a critical branch; Declare the most used member of a time-critical struct first; Avoid context switches on the critical path | None given: each is a title followed by \"???\" (a placeholder) | — | ✅[^cg] |"
+  },
+  {
+   "id": "S5",
+   "line": 54,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| Core Guidelines SL.con.2 | Prefer using STL `vector` by default unless you have a reason to use a different container | `vector` and `array` are the only standard containers with the fastest general-purpose access, the fastest default access pattern and the lowest space overhead | — | ✅[^cg] |"
+  },
+  {
+   "id": "S6",
+   "line": 77,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| T.21 | Require a complete set of operations for a concept | Ease of comprehension; improved interoperability; helps implementers and maintainers | — | ✅[^cg] |"
+  },
+  {
+   "id": "S7",
+   "line": 88,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| T.40 | Use function objects to pass operations to algorithms | They carry more information through an interface than a plain pointer to function and, in general, give better performance | — | ✅[^cg] |"
+  },
+  {
+   "id": "S8",
+   "line": 110,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| Core Guidelines T.121 | Use template metaprogramming primarily to emulate concepts | Where C++20 is not available, concepts have to be emulated with TMP | — | ✅[^cg] |"
+  },
+  {
+   "id": "S9",
+   "line": 111,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| Core Guidelines T.122 | Use templates (usually template aliases) to compute types at compile time | TMP is the only directly supported and half-way principled way of generating types at compile time | — | ✅[^cg] |"
+  },
+  {
+   "id": "S10",
+   "line": 133,
+   "heading": "## Catalog",
+   "claim": "✅[^google]",
+   "context": "| Google guide, \"Type Deduction (including auto)\" | Use type deduction only if it makes the code clearer to readers who aren't familiar with the project, or if it makes the code safer; do not use it merely to avoid the inconvenience of writing an explicit type | Code is usually clearer when types are explicit, especially when deduction depends on distant code; readers are not necessarily on your team, so types that feel like clutter to you often inform them | — | ✅[^google] |"
+  },
+  {
+   "id": "S11",
+   "line": 142,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| Core Guidelines F.5, exception and note | Do not put an inline function in what is meant to be a stable interface unless you are certain it will not change; consider making functions out of line if they are more than three statements and can be declared out of line | An inline function is part of the ABI | — | ✅[^cg] |"
+  },
+  {
+   "id": "S12",
+   "line": 143,
+   "heading": "## Catalog",
+   "claim": "✅[^google]",
+   "context": "| Google guide, \"Defining Functions in Header Files\" | Only define a function at its public declaration if it is short, \"say, 10 lines or fewer\"; put longer bodies in the `.cc` file unless they must be in the header for performance or technical reasons | A definition in the public API makes the API harder to skim and exposes implementation details | — | ✅[^google] |"
+  },
+  {
+   "id": "S13",
+   "line": 153,
+   "heading": "## Catalog",
+   "claim": "✅[^llvm-cs][^tidy-list]",
+   "context": "| LLVM Coding Standards, \"Avoid std::endl\" | It's better to use a literal `'\\n'` | `std::endl` also flushes the output stream, and most of the time there is no reason to flush | `performance-avoid-endl` | ✅[^llvm-cs][^tidy-list] |"
+  },
+  {
+   "id": "S14",
+   "line": 155,
+   "heading": "## Catalog",
+   "claim": "✅[^llvm-cs]",
+   "context": "| LLVM Coding Standards, \"#include <iostream> is Forbidden\" | `#include <iostream>` in library files is forbidden | Many common implementations transparently inject a static constructor into every translation unit that includes it | — | ✅[^llvm-cs] |"
+  },
+  {
+   "id": "S15",
+   "line": 161,
+   "heading": "## Lookup notes",
+   "claim": "Per.6's notes suggest a few simple microbenchmarks to dispel the most obvious myths, and a profiler to find which parts are performance critical ✅[^cg]",
+   "context": "- **\"Optimize first.\"** Per.1, Per.2 and Per.3 say the opposite, and Per.6 asks for measurements before any claim. Per.6's notes suggest a few simple microbenchmarks to dispel the most obvious myths, and a profiler to find which parts are performance critical ✅[^cg]. Per.3 gives the arithmetic: with 4% of processing time in computation A and 40% in B, a 50% improvement on A is only as impactful as a 5% improvement on B ✅[^cg]."
+  }
+ ]
+}

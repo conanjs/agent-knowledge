@@ -1,0 +1,1786 @@
+{
+ "verdict": "PASS",
+ "overall_score": 4.5,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": 5,
+   "note": "Summary: takes the strictest role it summarizes (Catalog, role 5)"
+  },
+  {
+   "heading": "## Scope",
+   "role": 1
+  },
+  {
+   "heading": "## Catalog",
+   "role": 5
+  },
+  {
+   "heading": "### Functions: definitions (Core Guidelines)",
+   "role": 5
+  },
+  {
+   "heading": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5
+  },
+  {
+   "heading": "### Functions: return values (Core Guidelines)",
+   "role": 5
+  },
+  {
+   "heading": "### Functions: lambdas and default arguments (Core Guidelines)",
+   "role": 5
+  },
+  {
+   "heading": "### Classes and constructors (Core Guidelines)",
+   "role": 5
+  },
+  {
+   "heading": "### Class hierarchies (Core Guidelines)",
+   "role": 5
+  },
+  {
+   "heading": "### Overloaded operators (Core Guidelines)",
+   "role": 5
+  },
+  {
+   "heading": "### `const` (Core Guidelines)",
+   "role": 5
+  },
+  {
+   "heading": "### Enumerations (Core Guidelines)",
+   "role": 5
+  },
+  {
+   "heading": "### Google C++ Style Guide on the same points",
+   "role": 5
+  },
+  {
+   "heading": "### What the LLVM Coding Standards add",
+   "role": 5
+  },
+  {
+   "heading": "## Lookup notes",
+   "role": 6
+  },
+  {
+   "heading": "## Takeaways",
+   "role": 1,
+   "note": "guidance restating the thesis; no verified marks"
+  },
+  {
+   "heading": "## Verification status",
+   "role": "envelope"
+  },
+  {
+   "heading": "## References",
+   "role": "envelope"
+  },
+  {
+   "heading": "## Related",
+   "role": "envelope"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^google]",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: google.github.io/styleguide/cppguide"
+  },
+  {
+   "ref": "[^llvm]",
+   "url": "https://llvm.org/docs/CodingStandards.html",
+   "cache": "cache/d38d82ee5721.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: llvm.org/docs/"
+  },
+  {
+   "ref": "[^tidy-list]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+   "cache": "cache/a7146e59534c.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^tidy]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/",
+   "cache": "cache/1cfcb129aa5d.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "(no footnote)",
+   "url": "research/cpp/sources-2026-12-09/cache/",
+   "cache": "",
+   "tier": "B",
+   "rank": "local",
+   "rank_basis": "local path to saved page texts; carries no footnote and backs no claim"
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 5,
+  "factual_grounding": 4,
+  "diataxis_rigor": 4
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 116,
+  "checked_roles_1_5": 116,
+  "claims_role_6": 25,
+  "checked_role_6": 25,
+  "no_cache": 0,
+  "not_checkable": 0
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "The Core Guidelines and Google's guide agree on many points (return values over output parameters, `explicit` single-argument constructors, no `protected` data) and split on a few: the Core Guidelines prefer default arguments over overloading (F.51)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "F.51: Where there is a choice, prefer default arguments over overloading (cg); google: 'Prefer using return values over output parameters' and 'Note that data members should be private.'",
+   "note": "Sentence closed by this mark is the second sentence of the TL;DR. F.51 matches cg; the agreement list is judged with the sentence's other citation [^google] (return values, data members private). 'no protected data' read as the topic label of C.133 'Avoid protected data'."
+  },
+  {
+   "id": "C2",
+   "section": "## Summary",
+   "role": 5,
+   "claim": "while Google's guide says \"When in doubt, use overloads\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In some other cases, default arguments can improve the readability ... so they are allowed. When in doubt, use overloads.",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Scope",
+   "role": 1,
+   "claim": "A check is paired with a rule here only when its name carries the guide's prefix (`cppcoreguidelines-` is the group of checks \"related to C++ Core Guidelines\", `google-` the group \"related to Google coding conventions\")",
+   "source": "[^tidy]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines- | Checks related to C++ Core Guidelines. ... google- | Checks related to Google coding conventions.",
+   "note": "Claim is the sentence 'A check is paired with a rule here only when its name carries the guide's prefix (...)'; the two quoted group descriptions match the clang-tidy page."
+  },
+  {
+   "id": "C4",
+   "section": "### Functions: definitions (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.1] Factored-out common code is more readable, more likely to be reused, and limits errors from complex code",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Factoring out common code makes code more readable, more likely to be reused, and limit errors from complex code.",
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "section": "### Functions: definitions (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.2] A single-operation function is simpler to understand, test and reuse",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A function that performs a single operation is simpler to understand, test, and reuse.",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "section": "### Functions: definitions (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.3] Large functions are hard to read and more likely to hold complex code and variables in larger than minimal scopes",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Large functions are hard to read, more likely to contain complex code, and more likely to have variables in larger than minimal scopes.",
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "section": "### Functions: definitions (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.4] `constexpr` is needed to tell the compiler to allow compile-time evaluation",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "constexpr is needed to tell the compiler to allow compile-time evaluation.",
+   "note": ""
+  },
+  {
+   "id": "C8",
+   "section": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.15] \"Unusual and clever\" techniques cause surprises, slow other programmers' understanding and encourage bugs",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Using “unusual and clever” techniques causes surprises, slows understanding by other programmers, and encourages bugs.",
+   "note": ""
+  },
+  {
+   "id": "C9",
+   "section": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.16] Both tell the caller the function will not modify the argument, and both allow initialization by rvalues",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Both let the caller know that a function will not modify the argument, and both allow initialization by rvalues.",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.17] Makes it clear to callers that the object is assumed to be modified",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This makes it clear to callers that the object is assumed to be modified.",
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "section": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.18] Efficient, and removes call-site bugs: `X&&` binds to rvalues, so passing an lvalue needs an explicit `std::move`",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It’s efficient and eliminates bugs at the call site: X&& binds to rvalues, which requires an explicit std::move at the call site if passing an lvalue.",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.18] `cppcoreguidelines-rvalue-reference-param-not-moved`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-rvalue-reference-param-not-moved (listed in Clang-Tidy Checks table)",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.19] An object only passed onward should leave the function agnostic to the argument's `const`-ness and rvalue-ness",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If the object is to be passed onward to other code and not directly used by this function, we want to make this function agnostic to the argument const-ness",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.19] `cppcoreguidelines-missing-std-forward`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-missing-std-forward (listed in Clang-Tidy Checks table)",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.20] A return value is self-documenting; a `&` could be in-out or out-only and is liable to be misused",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A return value is self-documenting, whereas an & could be either in-out or out-only and is liable to be misused.",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "section": "### Functions: parameter passing in outline (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.21] A return value is self-documenting as an \"output-only\" value",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A return value is self-documenting as an “output-only” value.",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "section": "### Functions: return values (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.42] That is what pointers are good for; returning a `T*` to transfer ownership is a misuse",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "That’s what pointers are good for. Returning a T* to transfer ownership is a misuse.",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "section": "### Functions: return values (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.43] To avoid the crashes and data corruption that use of such a dangling pointer can cause",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To avoid the crashes and data corruption that can result from the use of such a dangling pointer.",
+   "note": ""
+  },
+  {
+   "id": "C19",
+   "section": "### Functions: return values (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.44] The language guarantees a `T&` refers to an object, so testing for `nullptr` isn't necessary",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The language guarantees that a T& refers to an object, so that testing for nullptr isn’t necessary.",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "### Functions: return values (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.45] It asks to return a reference to a destroyed temporary object",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It’s asking to return a reference to a destroyed temporary object.",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "### Functions: return values (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.46] A language rule, violated through \"language extensions\" so often that it is worth mentioning",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It’s a language rule, but violated through “language extensions” so often that it is worth mentioning.",
+   "note": "Strength 'stated as fact' matches the heading 'int is the return type for main()'."
+  },
+  {
+   "id": "C22",
+   "section": "### Functions: return values (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.47] Consistency with standard-library types; \"do as the ints do\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This ensures consistency with standard-library types and follows the principle of “do as the ints do.”",
+   "note": ""
+  },
+  {
+   "id": "C23",
+   "section": "### Functions: return values (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.47] `cppcoreguidelines-c-copy-assignment-signature`, an alias of `misc-unconventional-assign-operator`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-c-copy-assignment-signature | misc-unconventional-assign-operator",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "### Functions: return values (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.48] Returning a local already moves it implicitly; an explicit `std::move` is \"always a pessimization\" because it prevents RVO",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Returning a local variable implicitly moves it anyway. An explicit std::move is always a pessimization, because it prevents Return Value Optimization (RVO),",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "### Functions: lambdas and default arguments (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.50] Functions can't capture locals or be defined at local scope; lambdas don't overload; if either works, prefer a function",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Functions can’t capture local variables or be defined at local scope; ... lambdas and function objects don’t overload; ... If either will work, prefer writing a function;",
+   "note": ""
+  },
+  {
+   "id": "C26",
+   "section": "### Functions: lambdas and default arguments (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.51] Default arguments give alternative interfaces to a single implementation; overloads carry no guarantee of the same semantics",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Default arguments simply provide alternative interfaces to a single implementation. There is no guarantee that a set of overloaded functions all implement the same semantics.",
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "section": "### Functions: lambdas and default arguments (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.52] Efficiency and correctness: you \"nearly always\" want reference capture when the lambda is used locally",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "For efficiency and correctness, you nearly always want to capture by reference when using the lambda locally.",
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "section": "### Functions: lambdas and default arguments (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.53] Pointers and references to locals shouldn't outlive their scope, and a by-reference capture is one more place to store one",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Pointers and references to locals shouldn’t outlive their scope. Lambdas that capture by reference are just another place to store a reference to a local object,",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "### Functions: lambdas and default arguments (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.54] Confusing: `[=]` looks like capture by value but captures data members by reference, through the `this` pointer",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It’s confusing. Writing [=] in a member function appears to capture by value, but actually captures data members by reference because it actually captures the invisible this pointer by value.",
+   "note": ""
+  },
+  {
+   "id": "C30",
+   "section": "### Functions: lambdas and default arguments (Core Guidelines)",
+   "role": 5,
+   "claim": "[F.54] `cppcoreguidelines-misleading-capture-default-by-value`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-misleading-capture-default-by-value (listed in Clang-Tidy Checks table)",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.2] Readability; `class` alerts the programmer to the need for an invariant",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Readability. Ease of comprehension. The use of class alerts the programmer to the need for an invariant.",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.4] Less coupling, fewer functions that can modify object state, fewer functions to change after a change of representation",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Less coupling than with member functions, fewer functions that can cause trouble by modifying object state, reduces the number of functions that need to be modified",
+   "note": ""
+  },
+  {
+   "id": "C33",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.8] Readability; makes clear that something is hidden or abstracted",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Readability. To make it clear that something is being hidden/abstracted.",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.9] Encapsulation, information hiding, less chance of unintended access",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Encapsulation. Information hiding. Minimize the chance of unintended access.",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.40] \"That's what constructors are for.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "That’s what constructors are for.",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.41] A constructor establishes the invariant; a user should be able to assume a constructed object is usable",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A constructor establishes the invariant for a class. A user of a class should be able to assume that a constructed object is usable.",
+   "note": ""
+  },
+  {
+   "id": "C37",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.42] Leaving behind an invalid object is asking for trouble",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Leaving behind an invalid object is asking for trouble.",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.43] Many language and library facilities rely on default constructors to initialize their elements, for example `T a[10]`",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Many language and library facilities rely on default constructors to initialize their elements, e.g. T a[10] and std::vector<T> v(10).",
+   "note": ""
+  },
+  {
+   "id": "C39",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.44] Setting a value to \"the default\" without operations that might fail simplifies error handling and reasoning about moves",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Being able to set a value to “the default” without operations that might fail simplifies error handling and reasoning about move operations.",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.45] The compiler then generates the function, and the generated one can be more efficient",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Using default member initializers lets the compiler generate the function for you. The compiler-generated function can be more efficient.",
+   "note": "Rule summary list words C.45 as 'use member initializers instead'; the rule heading the doc uses says 'default member initializers'."
+  },
+  {
+   "id": "C41",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.45] `cppcoreguidelines-use-default-member-init`, an alias of `modernize-use-default-member-init`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-use-default-member-init | modernize-use-default-member-init | Yes",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.46] To avoid unintended conversions",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To avoid unintended conversions.",
+   "note": ""
+  },
+  {
+   "id": "C43",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.46] `cppcoreguidelines-explicit-constructor`, an alias of `misc-explicit-constructor`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-explicit-constructor | misc-explicit-constructor | Yes",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.47] That is the order in which initialization happens, whatever the order of the member initializers",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "That is the order in which the initialization happens (independent of the order of member initializers).",
+   "note": ""
+  },
+  {
+   "id": "C45",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.48] States that all constructors use the same value; avoids repetition and maintenance problems",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Makes it explicit that the same value is expected to be used in all constructors. Avoids repetition. Avoids maintenance problems.",
+   "note": ""
+  },
+  {
+   "id": "C46",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.49] Says explicitly that initialization is done, can be more efficient, and prevents \"use before set\" errors",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "An initialization explicitly states that initialization, rather than assignment, is done and can be more elegant and efficient. Prevents “use before set” errors.",
+   "note": ""
+  },
+  {
+   "id": "C47",
+   "section": "### Classes and constructors (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.49] `cppcoreguidelines-prefer-member-initializer`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-prefer-member-initializer (listed in Clang-Tidy Checks table)",
+   "note": ""
+  },
+  {
+   "id": "C48",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.35] To prevent UB: destroying a derived object through a base pointer is undefined if the public base destructor is non-virtual",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To prevent undefined behavior. If the destructor is public, then calling code can attempt to destroy a derived class object through a base class pointer, and the result is undefined",
+   "note": ""
+  },
+  {
+   "id": "C49",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.35] `cppcoreguidelines-virtual-class-destructor`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-virtual-class-destructor (listed in Clang-Tidy Checks table)",
+   "note": ""
+  },
+  {
+   "id": "C50",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.120] Direct representation of ideas in code eases comprehension and maintenance; do not use inheritance when a data member will do",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Direct representation of ideas in code eases comprehension and maintenance. ... Do not use inheritance when simply having a data member will do.",
+   "note": ""
+  },
+  {
+   "id": "C51",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.121] A class is more stable (less brittle) if it does not contain data",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A class is more stable (less brittle) if it does not contain data.",
+   "note": ""
+  },
+  {
+   "id": "C52",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.122] \"Such as on an ABI (link) boundary.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Such as on an ABI (link) boundary.",
+   "note": ""
+  },
+  {
+   "id": "C53",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.126] An abstract class typically has no data for a constructor to initialize",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "An abstract class typically does not have any data for a constructor to initialize.",
+   "note": ""
+  },
+  {
+   "id": "C54",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.127] Such a class is usually used through a pointer to base, and the last user usually has to `delete` through it",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A class with a virtual function is usually (and in general) used via a pointer to base. Usually, the last user has to call delete on a pointer to base,",
+   "note": ""
+  },
+  {
+   "id": "C55",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.128] Self-documenting, and lets the compiler catch type or name mismatches between base and derived; more than one of the three is redundant and a source of errors",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Writing explicit virtual, override, or final is self-documenting and enables the compiler to catch mismatch of types and/or names ... redundant and a potential source of errors.",
+   "note": ""
+  },
+  {
+   "id": "C56",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.128] `cppcoreguidelines-explicit-virtual-functions`, an alias of `modernize-use-override`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-explicit-virtual-functions | modernize-use-override | Yes",
+   "note": ""
+  },
+  {
+   "id": "C57",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.129] Implementation details in an interface make it brittle: users may have to recompile after implementation changes",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Implementation details in an interface make the interface brittle; that is, make its users vulnerable to having to recompile after changes in the implementation.",
+   "note": ""
+  },
+  {
+   "id": "C58",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.130] Copying a polymorphic class is discouraged because of the slicing problem (C.67)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Copying a polymorphic class is discouraged due to the slicing problem, see C.67.",
+   "note": ""
+  },
+  {
+   "id": "C59",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.132] Redundant `virtual` increases run-time and object-code size, and an overridable function is open to mistakes in a derived class",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Redundant virtual increases run-time and object-code size. A virtual function can be overridden and is thus open to mistakes in a derived class.",
+   "note": ""
+  },
+  {
+   "id": "C60",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.133] `protected` data is a source of complexity and errors and complicates the statement of invariants",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "protected data is a source of complexity and errors. protected data complicates the statement of invariants.",
+   "note": ""
+  },
+  {
+   "id": "C61",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.133] `cppcoreguidelines-non-private-member-variables-in-classes`, an alias of `misc-non-private-member-variables-in-classes`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-non-private-member-variables-in-classes | misc-non-private-member-variables-in-classes",
+   "note": ""
+  },
+  {
+   "id": "C62",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.135] Not all classes support all interfaces, and not all callers want to deal with all operations",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Not all classes will necessarily support all interfaces, and not all callers will necessarily want to deal with all operations.",
+   "note": ""
+  },
+  {
+   "id": "C63",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.136] Some forms of mixins have state and often operations on that state",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Some forms of mixins have state and often operations on that state.",
+   "note": ""
+  },
+  {
+   "id": "C64",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.139] Capping a hierarchy with `final` classes is rarely needed for logical reasons and can damage the hierarchy's extensibility",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Capping a hierarchy with final classes is rarely needed for logical reasons and can be damaging to the extensibility of a hierarchy.",
+   "note": ""
+  },
+  {
+   "id": "C65",
+   "section": "### Class hierarchies (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.140] It can cause confusion: an overrider does not inherit default arguments",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "That can cause confusion: An overrider does not inherit default arguments.",
+   "note": ""
+  },
+  {
+   "id": "C66",
+   "section": "### Overloaded operators (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.160] Minimize surprises",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Minimize surprises.",
+   "note": ""
+  },
+  {
+   "id": "C67",
+   "section": "### Overloaded operators (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.161] With member functions you need two; unless `==` is a non-member, `a == b` and `b == a` will be subtly different",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If you use member functions, you need two. Unless you use a non-member function for (say) ==, a == b and b == a will be subtly different.",
+   "note": ""
+  },
+  {
+   "id": "C68",
+   "section": "### Overloaded operators (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.162] Different names for logically equivalent operations confuse, encode type information in names and inhibit generic programming",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Having different names for logically equivalent operations on different argument types is confusing, leads to encoding type information in function names, and inhibits generic programming.",
+   "note": ""
+  },
+  {
+   "id": "C69",
+   "section": "### Overloaded operators (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.163] The same name for logically different functions confuses and leads to errors in generic programming",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Having the same name for logically different functions is confusing and leads to errors when using generic programming.",
+   "note": ""
+  },
+  {
+   "id": "C70",
+   "section": "### Overloaded operators (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.164] Implicit conversions can be essential but often cause surprises",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Implicit conversions can be essential (e.g., double to int) but often cause surprises (e.g., String to C-style string).",
+   "note": ""
+  },
+  {
+   "id": "C71",
+   "section": "### Overloaded operators (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.165] To find function objects and functions defined in a separate namespace that \"customize\" a common function",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To find function objects and functions defined in a separate namespace to “customize” a common function.",
+   "note": ""
+  },
+  {
+   "id": "C72",
+   "section": "### Overloaded operators (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.166] The `&` operator is fundamental in C++, and many parts of the C++ semantics assume its default meaning",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The & operator is fundamental in C++. Many parts of the C++ semantics assume its default meaning.",
+   "note": ""
+  },
+  {
+   "id": "C73",
+   "section": "### Overloaded operators (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.167] Readability, convention, reusability, support for generic code",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Readability. Convention. Reusability. Support for generic code",
+   "note": ""
+  },
+  {
+   "id": "C74",
+   "section": "### Overloaded operators (Core Guidelines)",
+   "role": 5,
+   "claim": "[C.168] Readability; operators can be found using ADL; avoids inconsistent definitions in different namespaces",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Readability. Ability for find operators using ADL. Avoiding inconsistent definition in different namespaces",
+   "note": ""
+  },
+  {
+   "id": "C75",
+   "section": "### `const` (Core Guidelines)",
+   "role": 5,
+   "claim": "[Con.1] Immutable objects are easier to reason about; prevents accidental or hard-to-notice change of value",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Immutable objects are easier to reason about, ... Prevents accidental or hard-to-notice change of value.",
+   "note": ""
+  },
+  {
+   "id": "C76",
+   "section": "### `const` (Core Guidelines)",
+   "role": 5,
+   "claim": "[Con.2] A member function should be `const` unless it changes the object's observable state: more precise intent, more errors caught by the compiler",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A member function should be marked const unless it changes the object’s observable state. This gives a more precise statement of design intent, ... more errors caught by the compiler,",
+   "note": ""
+  },
+  {
+   "id": "C77",
+   "section": "### `const` (Core Guidelines)",
+   "role": 5,
+   "claim": "[Con.3] To avoid a called function unexpectedly changing the value",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To avoid a called function unexpectedly changing the value.",
+   "note": ""
+  },
+  {
+   "id": "C78",
+   "section": "### `const` (Core Guidelines)",
+   "role": 5,
+   "claim": "[Con.4] Prevent surprises from unexpectedly changed object values",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Prevent surprises from unexpectedly changed object values.",
+   "note": ""
+  },
+  {
+   "id": "C79",
+   "section": "### `const` (Core Guidelines)",
+   "role": 5,
+   "claim": "[Con.5] Better performance, better compile-time checking, guaranteed compile-time evaluation, no possibility of race conditions",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Better performance, better compile-time checking, guaranteed compile-time evaluation, no possibility of race conditions.",
+   "note": ""
+  },
+  {
+   "id": "C80",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.1] Macros do not obey scope and type rules, and their names usually don't appear in tools like debuggers",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Macros do not obey scope and type rules. Also, macro names are removed during preprocessing and so usually don’t appear in tools like debuggers.",
+   "note": ""
+  },
+  {
+   "id": "C81",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.1] `cppcoreguidelines-macro-to-enum`, an alias of `modernize-macro-to-enum`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-macro-to-enum | modernize-macro-to-enum | Yes",
+   "note": ""
+  },
+  {
+   "id": "C82",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.2] An enumeration shows the enumerators to be related and can be a named type",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "An enumeration shows the enumerators to be related and can be a named type.",
+   "note": ""
+  },
+  {
+   "id": "C83",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.3] To minimize surprises: traditional enums convert to `int` too readily",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To minimize surprises: traditional enums convert to int too readily.",
+   "note": ""
+  },
+  {
+   "id": "C84",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.3] `cppcoreguidelines-use-enum-class`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-use-enum-class (listed in Clang-Tidy Checks table)",
+   "note": ""
+  },
+  {
+   "id": "C85",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.4] Convenience of use and avoidance of errors",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Convenience of use and avoidance of errors.",
+   "note": ""
+  },
+  {
+   "id": "C86",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.5] Avoid clashes with macros",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Avoid clashes with macros.",
+   "note": ""
+  },
+  {
+   "id": "C87",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.6] If you can't name an enumeration, the values are not related",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If you can’t name an enumeration, the values are not related",
+   "note": ""
+  },
+  {
+   "id": "C88",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.7] The default is the easiest to read and write; `int` is compatible with C enums",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The default is the easiest to read and write. int is the default integer type. int is compatible with C enums.",
+   "note": ""
+  },
+  {
+   "id": "C89",
+   "section": "### Enumerations (Core Guidelines)",
+   "role": 5,
+   "claim": "[Enum.8] It's the simplest, and it avoids duplicate enumerator values",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It’s the simplest. It avoids duplicate enumerator values.",
+   "note": ""
+  },
+  {
+   "id": "C90",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Output parameters (Inputs and Outputs)] They improve readability and often give the same or better performance",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Prefer using return values over output parameters: they improve readability, and often provide the same or better performance.",
+   "note": ""
+  },
+  {
+   "id": "C91",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Parameter kinds (Inputs and Outputs)] References cannot be null",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "non-optional output and input/output parameters should usually be references (which cannot be null).",
+   "note": "Strength cell 'should usually' covers the first two clauses; the optional-pointer clause is imperative in the page ('Use non-const pointers'). The claim itself (the stated reason) is entailed."
+  },
+  {
+   "id": "C92",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Parameter order (Inputs and Outputs)] No reason stated; consistency with related functions may require bending the rule",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This is not a hard-and-fast rule. ... as always, consistency with related functions may require you to bend the rule.",
+   "note": ""
+  },
+  {
+   "id": "C93",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Function length (Write Short Functions)] Short, simple functions are easier for other people to read and modify, and easier to test",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Keeping your functions short and simple makes it easier for other people to read and modify your code. Small functions are also easier to test.",
+   "note": ""
+  },
+  {
+   "id": "C94",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Function length (Write Short Functions)] `google-readability-function-size`, an alias of `readability-function-size`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "google-readability-function-size | readability-function-size",
+   "note": ""
+  },
+  {
+   "id": "C95",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Default Arguments] A virtual call takes its defaults from the static type of the target object, and overrides are not guaranteed to declare the same defaults",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The defaults for arguments in a virtual function call are determined by the static type of the target object, and there’s no guarantee that all overrides ... declare the same",
+   "note": ""
+  },
+  {
+   "id": "C96",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Default Arguments] `google-default-arguments`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "google-default-arguments (listed in Clang-Tidy Checks table)",
+   "note": ""
+  },
+  {
+   "id": "C97",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Implicit Conversions] Implicit conversions can hide type-mismatch bugs and make it less obvious what code is called",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Implicit conversions can hide type-mismatch bugs ... Implicit conversions can make code harder to read, ... by making it less obvious what code is actually getting called.",
+   "note": ""
+  },
+  {
+   "id": "C98",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Implicit Conversions] `google-explicit-constructor`, an alias of `misc-explicit-constructor`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "google-explicit-constructor | misc-explicit-constructor | Yes",
+   "note": ""
+  },
+  {
+   "id": "C99",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Structs vs. Classes] Direct user access to the fields may break such invariants",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The struct type itself must not have invariants that imply relationships between different fields, since direct user access to those fields may break those invariants,",
+   "note": ""
+  },
+  {
+   "id": "C100",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Inheritance] Composition is often more appropriate; with implementation inheritance the code of a sub-class is spread between base and sub-class",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Composition is often more appropriate. ... because the code implementing a sub-class is spread between the base and the sub-class, it can be more difficult to understand an implementation.",
+   "note": ""
+  },
+  {
+   "id": "C101",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Inheritance: overrides] A function marked `override` or `final` that overrides nothing will not compile, and the specifiers serve as documentation",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A function or destructor marked override or final that is not an override of a base class virtual function will not compile, ... The specifiers serve as documentation;",
+   "note": ""
+  },
+  {
+   "id": "C102",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Inheritance: multiple] It often imposes a higher performance overhead and risks \"diamond\" inheritance patterns",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "it often imposes a higher performance overhead ... and because it risks leading to “diamond” inheritance patterns,",
+   "note": ""
+  },
+  {
+   "id": "C103",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Operator Overloading] Unary `&` overloads can change a program's meaning depending on whether the declaration is visible; the other three cannot match the built-in evaluation order",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Overloading unary & can cause the same code to have different meanings depending on whether the overload declaration is visible. Overloads of &&, ||, and , (comma) cannot match",
+   "note": ""
+  },
+  {
+   "id": "C104",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Operator Overloading: binary operators] A member operator applies implicit conversions to the right-hand argument only, so `a + b` may compile while `b + a` doesn't",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "implicit conversions will apply to the right-hand argument, but not the left-hand one. It will confuse your users if a + b compiles but b + a doesn’t.",
+   "note": ""
+  },
+  {
+   "id": "C105",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Access Control] Simplifies reasoning about invariants, at the cost of some accessor boilerplate",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This simplifies reasoning about invariants, at the cost of some easy boilerplate in the form of accessors (usually const) if necessary.",
+   "note": ""
+  },
+  {
+   "id": "C106",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Declaration Order] No reason stated beyond grouping similar declarations with public parts earlier",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Group similar declarations together, placing public parts earlier. A class definition should usually start with a public: section, followed by protected:, then private:.",
+   "note": ""
+  },
+  {
+   "id": "C107",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Doing Work in Constructors] Such calls are not dispatched to the subclass implementations",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If the work calls virtual functions, these calls will not get dispatched to the subclass implementations.",
+   "note": ""
+  },
+  {
+   "id": "C108",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[Use of const] Consistent, mostly compiler-verified documentation of what objects an operation can mutate",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This provides consistent, mostly compiler-verified documentation of what objects an operation can mutate.",
+   "note": ""
+  },
+  {
+   "id": "C109",
+   "section": "### Google C++ Style Guide on the same points",
+   "role": 5,
+   "claim": "[RTTI] RTTI has legitimate uses but is prone to abuse",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "RTTI has legitimate uses but is prone to abuse, so you must be careful when using it.",
+   "note": ""
+  },
+  {
+   "id": "C110",
+   "section": "### What the LLVM Coding Standards add",
+   "role": 5,
+   "claim": "[Use of class and struct Keywords: consistency] No reason stated",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All declarations and definitions of a given class or struct must use the same keyword. (no reason given in the section)",
+   "note": "The section gives an example but no reason, so 'No reason stated' holds."
+  },
+  {
+   "id": "C111",
+   "section": "### What the LLVM Coding Standards add",
+   "role": 5,
+   "claim": "[Use of class and struct Keywords: choice] No reason stated; the only language difference is the default member access",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The only difference is when they are used to declare a class: class makes all members private by default while struct makes all members public by default.",
+   "note": ""
+  },
+  {
+   "id": "C112",
+   "section": "### What the LLVM Coding Standards add",
+   "role": 5,
+   "claim": "[Provide a Virtual Method Anchor for Classes in Headers] Without it the compiler copies the vtable and RTTI into every `.o` file that includes the header, bloating `.o` sizes and increasing link times",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Without this, the compiler will copy the vtable and RTTI into every .o file that #includes the header, bloating .o file sizes and increasing link times.",
+   "note": ""
+  },
+  {
+   "id": "C113",
+   "section": "### What the LLVM Coding Standards add",
+   "role": 5,
+   "claim": "[Do not use RTTI or Exceptions] To reduce code and executable size",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI",
+   "note": ""
+  },
+  {
+   "id": "C114",
+   "section": "### What the LLVM Coding Standards add",
+   "role": 5,
+   "claim": "[Do not use Braced Initializer Lists to Call a Constructor] Those calls should look like function calls with parentheses, not like aggregate initialization",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Those should look like function calls using parentheses rather than like aggregate initialization.",
+   "note": ""
+  },
+  {
+   "id": "C115",
+   "section": "### What the LLVM Coding Standards add",
+   "role": 5,
+   "claim": "[Don't use `inline` when defining a function in a class definition] Such a function is implicitly inline",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A member function defined in a class definition is implicitly inline, so don’t put the inline keyword in this case.",
+   "note": ""
+  },
+  {
+   "id": "C116",
+   "section": "### What the LLVM Coding Standards add",
+   "role": 5,
+   "claim": "[Don't use default labels in fully covered switches over enumerations] With a `default` label, `-Wswitch` no longer fires when new enumerators are added",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If you write a default label on a fully covered switch over an enumeration then the -Wswitch warning won’t fire when new elements are added to that enumeration.",
+   "note": ""
+  },
+  {
+   "id": "C117",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Default arguments versus overloads. The Core Guidelines prefer default arguments where there is a choice (F.51), because they are alternative interfaces to one implementation and can avoid code replication",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Default arguments simply provide alternative interfaces to a single implementation. ... The use of default arguments can avoid code replication.",
+   "note": ""
+  },
+  {
+   "id": "C118",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google allows default arguments only on non-virtual functions with a default that always has the same value, and says \"When in doubt, use overloads\"; its listed costs are that defaults are re-evaluated at each call site, which can bloat the generated code, and that function pointers are confusing when the function signature does not match the call signature",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Default parameters are re-evaluated at each call site, which can bloat the generated code. ... Function pointers are confusing ... since the function signature often doesn’t match the call signature.",
+   "note": "Page allows defaults on non-virtual functions with a fixed value and bans them elsewhere, so 'only' holds; both listed costs are in the Cons."
+  },
+  {
+   "id": "C119",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "On virtual functions the two are close: C.140 forbids *different* defaults in a virtual function and its overrider",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.140: Do not provide different default arguments for a virtual function and an overrider",
+   "note": ""
+  },
+  {
+   "id": "C120",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google bans defaults on virtual functions altogether",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Default arguments are banned on virtual functions, where they don’t work properly,",
+   "note": ""
+  },
+  {
+   "id": "C121",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "`struct` versus `class`: three different tests. The Core Guidelines key on invariants (C.2) and on access (C.8)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.2: Use class if the class has an invariant; ... C.8: Use class rather than struct if any member is non-public",
+   "note": ""
+  },
+  {
+   "id": "C122",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google keys on \"passive objects that carry data\" with all fields public and no cross-field invariants, and allows `struct` for stateless types such as traits \"for consistency with STL\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "structs should be used for passive objects that carry data ... All fields must be public. ... For consistency with STL, you can use struct ... for stateless types",
+   "note": ""
+  },
+  {
+   "id": "C123",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "LLVM keys on access only: `struct` when all members are declared public",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "struct should be used when all members are declared public.",
+   "note": ""
+  },
+  {
+   "id": "C124",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Implicit conversions: \"by default\" versus \"must\". C.46 says \"by default\" and C.164 says \"avoid\", and the Core Guidelines' note asks for explicitly named conversions \"until a serious need is demonstrated\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Prefer explicitly named conversions until a serious need is demonstrated.",
+   "note": ""
+  },
+  {
+   "id": "C125",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google says \"must\", and an implicit conversion between interchangeable types needs a waiver from the project leads; constructors taking a single `std::initializer_list` \"should also omit `explicit`\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "must be marked explicit ... contact your project leads to request a waiver of this rule. ... Constructors that take a single std::initializer_list parameter should also omit explicit,",
+   "note": ""
+  },
+  {
+   "id": "C126",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Multiple implementation inheritance. C.136 tells you to use multiple inheritance for the union of implementation attributes (mixins with state)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.136: Use multiple inheritance to represent the union of implementation attributes ... Some forms of mixins have state and often operations on that state.",
+   "note": ""
+  },
+  {
+   "id": "C127",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google permits multiple inheritance but strongly discourages multiple *implementation* inheritance, citing performance overhead and diamond patterns",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Multiple inheritance is permitted, but multiple implementation inheritance is strongly discouraged.",
+   "note": ""
+  },
+  {
+   "id": "C128",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Both accept multiple *interface* inheritance (C.135)",
+   "source": "[^cg]",
+   "verdict": "unsupported",
+   "severity": "SOFT_WARN",
+   "page_says": "cg: 'C.135: Use multiple inheritance to represent multiple distinct interfaces'. Google's side appears only in the uncited google page: 'Multiple inheritance is permitted, but multiple implementation inheritance is strongly discouraged.'",
+   "note": "'Both' includes Google, but the claim cites only [^cg]. C.135 covers the Core Guidelines side; Google's acceptance is only inferable from the google page ('permitted', with only implementation inheritance discouraged), which this claim does not cite. Searched cg for Google: not applicable; searched google page: no explicit 'interface inheritance' allowance, only the general permission."
+  },
+  {
+   "id": "C129",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "`final` on classes. C.139 says \"sparingly\", because capping a hierarchy can damage its extensibility",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Capping a hierarchy with final classes is rarely needed for logical reasons and can be damaging to the extensibility of a hierarchy.",
+   "note": ""
+  },
+  {
+   "id": "C130",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google says you \"may use `final` on classes when you don't intend to support using them as base classes\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "You may use final on classes when you don’t intend to support using them as base classes.",
+   "note": ""
+  },
+  {
+   "id": "C131",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Overloading unary `&`. C.166 allows it only as part of a system of smart pointers and references",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.166: Overload unary & only as part of a system of smart pointers and references",
+   "note": ""
+  },
+  {
+   "id": "C132",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google's rule has no such allowance: do not overload it",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Do not overload &&, ||, , (comma), or unary &.",
+   "note": ""
+  },
+  {
+   "id": "C133",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "RTTI: three positions. C.146 says to use `dynamic_cast` where class hierarchy navigation is unavoidable, because it \"is checked at run time\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.146: Use dynamic_cast where class hierarchy navigation is unavoidable ... dynamic_cast is checked at run time.",
+   "note": ""
+  },
+  {
+   "id": "C134",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google says to avoid RTTI when possible outside unit tests, and adds \"Do not hand-implement an RTTI-like workaround\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "You may use it freely in unit tests, but avoid it when possible in other code. ... Do not hand-implement an RTTI-like workaround.",
+   "note": ""
+  },
+  {
+   "id": "C135",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "LLVM does not use the language's RTTI, to reduce code and executable size, and does use a hand-rolled, opt-in form (`isa<>`, `cast<>`, `dyn_cast<>`)",
+   "source": "[^llvm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "LLVM does not use exceptions or RTTI ... a hand-rolled form of RTTI that use templates like isa<>, cast<>, and dyn_cast<>. This form of RTTI is opt-in",
+   "note": ""
+  },
+  {
+   "id": "C136",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "A constructor that cannot produce a valid object. C.42 says to throw an exception",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.42: If a constructor cannot construct a valid object, throw an exception",
+   "note": ""
+  },
+  {
+   "id": "C137",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Google's guide lists exceptions as \"forbidden\" in this section, says terminating the program may be an appropriate response, and otherwise points to a factory function or an `Init()` method",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "using exceptions (which are forbidden). ... terminating the program may be an appropriate error handling response. Otherwise, consider a factory function or Init() method",
+   "note": ""
+  },
+  {
+   "id": "C138",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Private inheritance. Google says all inheritance \"should be public\" and that private inheritance should be replaced by a member of the base class type",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All inheritance should be public. If you want to do private inheritance, you should be including an instance of the base class as a member instead.",
+   "note": ""
+  },
+  {
+   "id": "C139",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Check names are not rule ids. The clang-tidy check list gives a name, an alias target and a \"Offers fixes\" flag per check",
+   "source": "[^tidy-list]",
+   "verdict": "overstates",
+   "severity": "SOFT_WARN",
+   "page_says": "Main table columns: 'Name | Offers fixes'; alias table columns: 'Check aliases# Name | Redirect | Offers fixes'. Only alias rows carry a Redirect target.",
+   "note": "Claim says the list gives a name, an alias target and an Offers-fixes flag 'per check'. The main table has only Name and Offers fixes; a Redirect (alias target) exists only for rows of the 'Check aliases' table. Wider scope than the page."
+  },
+  {
+   "id": "C140",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Several `cppcoreguidelines-` and `google-` names are aliases of one shared check: `cppcoreguidelines-explicit-constructor` and `google-explicit-constructor` both redirect to `misc-explicit-constructor`",
+   "source": "[^tidy-list]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-explicit-constructor | misc-explicit-constructor | Yes ... google-explicit-constructor | misc-explicit-constructor | Yes",
+   "note": ""
+  },
+  {
+   "id": "C141",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Rule titles differ slightly inside the Core Guidelines. The rule summary list words Enum.3 as \"Prefer enum classes\" and the rule's own heading as \"Prefer class enums\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Enum.3: Prefer enum classes over “plain” enums (summary list, line 9572) ... Enum.3: Prefer class enums over “plain” enums (rule heading, line 9657)",
+   "note": "Both wordings present in the cache: summary list line 9572, rule heading line 9657."
+  }
+ ],
+ "conflicts": [
+  {
+   "topic": "Default arguments versus overloads (F.51 vs Google Default Arguments)",
+   "winner": "none needed: [^cg] rank 1 and [^google] rank 1 each state their own guide's rule; no factual disagreement",
+   "loser": "n/a",
+   "where_loser_is": "## Lookup notes",
+   "ok": true
+  },
+  {
+   "topic": "struct versus class tests (C.2/C.8 vs Google Structs vs. Classes vs LLVM class/struct keywords)",
+   "winner": "none needed: each rank 1 guide states its own convention, attributed in Catalog and compared in Lookup notes",
+   "loser": "n/a",
+   "where_loser_is": "## Lookup notes",
+   "ok": true
+  },
+  {
+   "topic": "Implicit conversions: 'by default' (C.46) vs 'must' (Google)",
+   "winner": "none needed: policy difference between rank 1 guides, each attributed",
+   "loser": "n/a",
+   "where_loser_is": "## Lookup notes",
+   "ok": true
+  },
+  {
+   "topic": "Multiple implementation inheritance (C.136 vs Google)",
+   "winner": "none needed: policy difference, each attributed",
+   "loser": "n/a",
+   "where_loser_is": "## Lookup notes",
+   "ok": true
+  },
+  {
+   "topic": "final on classes, unary & overloading, RTTI, constructor failure",
+   "winner": "none needed: policy differences between rank 1 guides, each attributed; Lookup notes says no source picks a winner",
+   "loser": "n/a",
+   "where_loser_is": "## Lookup notes",
+   "ok": true
+  }
+ ],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Lookup notes",
+   "rule": "grounding",
+   "evidence": "C128: 'Both accept multiple interface inheritance (C.135) ✅[^cg]' attributes a position to Google but cites only the Core Guidelines; Google's side is only in the uncited google page."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Lookup notes",
+   "rule": "grounding",
+   "evidence": "C139: 'gives a name, an alias target and a \"Offers fixes\" flag per check' - only rows of the 'Check aliases' table have a Redirect target; the main table has Name and Offers fixes only."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Takeaways",
+   "rule": "structure",
+   "evidence": "The third Takeaways bullet repeats the Summary's list of agreement points almost word for word; Lookup notes gives comparisons as prose rather than a decision table."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "## Lookup notes",
+   "action": "In the 'Multiple implementation inheritance' bullet, replace 'Both accept multiple *interface* inheritance (C.135) ✅[^cg].' with 'Both accept multiple *interface* inheritance: C.135 says to use multiple inheritance to represent multiple distinct interfaces ✅[^cg], and Google permits multiple inheritance, discouraging only multiple implementation inheritance ✅[^google].' (google page: 'Multiple inheritance is permitted, but multiple implementation inheritance is strongly discouraged.')"
+  },
+  {
+   "section": "## Lookup notes",
+   "action": "In the 'Check names are not rule ids' bullet, replace 'The clang-tidy check list gives a name, an alias target and a \"Offers fixes\" flag per check ✅[^tidy-list].' with 'The clang-tidy check list gives each check's name and an \"Offers fixes\" flag, and, in its \"Check aliases\" table, the check each alias redirects to ✅[^tidy-list].' (tidy-list: main table 'Name | Offers fixes'; alias table 'Name | Redirect | Offers fixes')."
+  },
+  {
+   "section": "## Takeaways",
+   "action": "Replace the third bullet ('Rules that both the Core Guidelines and Google's guide state, and that are safe defaults: ...') with '- Where the Core Guidelines and Google's guide agree (the four points in the Summary), adopt the rule as a team default and cite both ids. [rule-candidate]', so the list is not repeated; optionally turn the first five Lookup notes bullets into a table with columns Point | Core Guidelines | Google | LLVM."
+  }
+ ]
+}

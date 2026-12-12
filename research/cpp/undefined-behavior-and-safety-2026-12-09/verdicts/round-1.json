@@ -1,0 +1,1307 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "summary (strictest of the sections it summarizes; ranks 1-4 applied)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^draft-defs]",
+      "url": "https://eel.is/c++draft/intro.defs",
+      "cache": "cache/6202d2df0bb2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: Rank 1 spec text (C++ working draft wording: 'this document', 'a conforming implementation shall'); the page is a third-party eel.is rendering and shows no N-number or publisher, so the spec class is applied to the text it reproduces"
+    },
+    {
+      "ref": "[^draft-compl]",
+      "url": "https://eel.is/c++draft/intro.compliance.general",
+      "cache": "cache/ff6ad11205bf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: Rank 1 spec text (C++ working draft wording: 'this document', 'a conforming implementation shall'); the page is a third-party eel.is rendering and shows no N-number or publisher, so the spec class is applied to the text it reproduces"
+    },
+    {
+      "ref": "[^draft-abstract]",
+      "url": "https://eel.is/c++draft/intro.abstract",
+      "cache": "cache/6fa488a8c9e0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: Rank 1 spec text (C++ working draft wording: 'this document', 'a conforming implementation shall'); the page is a third-party eel.is rendering and shows no N-number or publisher, so the spec class is applied to the text it reproduces"
+    },
+    {
+      "ref": "[^draft-ub]",
+      "url": "https://eel.is/c++draft/ub",
+      "cache": "cache/514b8b80f5d5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "class: Rank 1 spec text (C++ working draft wording: 'this document', 'a conforming implementation shall'); the page is a third-party eel.is rendering and shows no N-number or publisher, so the spec class is applied to the text it reproduces"
+    },
+    {
+      "ref": "[^p2795]",
+      "url": "https://www.open-std.org/jtc1/sc22/wg21/docs/papers/2024/p2795r5.html",
+      "cache": "cache/9aa1c63ec573.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "rule 1 originator: the WG21 paper itself says 'This is a novel kind of behaviour ... This is what we call erroneous behaviour' (ISO/IEC JTC1 SC22 WG21 P2795R5)",
+      "rank_scope": "erroneous behaviour for uninitialized reads (the P2795 proposal)"
+    },
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+    },
+    {
+      "ref": "[^cert]",
+      "url": "https://wiki.sei.cmu.edu/confluence/pages/viewpage.action?pageId=88046682",
+      "cache": "cache/d008f4b56390.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "rule 2 project's own home: the page is the SEI CERT C++ Coding Standard's own wiki front page",
+      "rank_scope": "SEI CERT C++ Coding Standard (its status, rules, examples, risk ratings)"
+    },
+    {
+      "ref": "[^cert-exp54]",
+      "url": "https://wiki.sei.cmu.edu/confluence/display/cplusplus/EXP54-CPP.+Do+not+access+an+object+outside+of+its+lifetime",
+      "cache": "cache/6103956aab7d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "rule 2 project's own home: the standard's own rule page",
+      "rank_scope": "SEI CERT C++ Coding Standard (its status, rules, examples, risk ratings)"
+    },
+    {
+      "ref": "[^cert-ctr50]",
+      "url": "https://wiki.sei.cmu.edu/confluence/display/cplusplus/CTR50-CPP.+Guarantee+that+container+indices+and+iterators+are+within+the+valid+range",
+      "cache": "cache/14f804a76c40.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "rule 2 project's own home: the standard's own rule page",
+      "rank_scope": "SEI CERT C++ Coding Standard (its status, rules, examples, risk ratings)"
+    },
+    {
+      "ref": "[^libcxx]",
+      "url": "https://libcxx.llvm.org/Hardening.html",
+      "cache": "cache/d87fa9638834.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: libcxx.llvm.org/"
+    },
+    {
+      "ref": "[^libstdcxx]",
+      "url": "https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_macros.html",
+      "cache": "cache/0bac1e563d96.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: gcc.gnu.org/onlinedocs/"
+    },
+    {
+      "ref": "[^gcc6]",
+      "url": "https://gcc.gnu.org/gcc-6/changes.html",
+      "cache": "cache/4e6b15f1cd47.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "rule 2 project's own home: GCC's official release notes ('GCC 6 Release Series - Changes, New Features, and Fixes - GNU Project')",
+      "rank_scope": "GCC and its libstdc++"
+    },
+    {
+      "ref": "[^gcc-warn]",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "cache": "cache/14554ce3fafa.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: gcc.gnu.org/onlinedocs/"
+    },
+    {
+      "ref": "[^gcc-instr]",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html",
+      "cache": "cache/88e621f8d758.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: gcc.gnu.org/onlinedocs/"
+    },
+    {
+      "ref": "[^asan]",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "cache": "cache/2943f06c7bde.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/docs/"
+    },
+    {
+      "ref": "[^ubsan]",
+      "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+      "cache": "cache/7e2542a2d987.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/docs/"
+    },
+    {
+      "ref": "[^msan]",
+      "url": "https://clang.llvm.org/docs/MemorySanitizer.html",
+      "cache": "cache/488edf30fbf1.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/docs/"
+    },
+    {
+      "ref": "[^clang-manual]",
+      "url": "https://clang.llvm.org/docs/UsersManual.html",
+      "cache": "cache/260084f7b674.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/docs/"
+    },
+    {
+      "ref": "[^arxiv]",
+      "url": "https://arxiv.org/html/2606.12064v1",
+      "cache": "cache/9d4a6920904f.txt",
+      "tier": "A",
+      "rank": 2,
+      "rank_basis": "tier A: arxiv.org/"
+    },
+    {
+      "ref": "[^cppref]",
+      "url": "https://en.cppreference.com/w/cpp/language/ub",
+      "cache": "cache/3e7cc7dd3d32.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "class: authoritative secondary curated language reference, same class as MDN (community-edited but curated); no originator or project-home rule applies"
+    },
+    {
+      "ref": "[^llvm1]",
+      "url": "https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html",
+      "cache": "cache/51510be452c7.txt",
+      "tier": "A",
+      "rank": 4,
+      "rank_basis": "tier A: blog.llvm.org/"
+    },
+    {
+      "ref": "[^llvm2]",
+      "url": "https://blog.llvm.org/2011/05/what-every-c-programmer-should-know_14.html",
+      "cache": "cache/610cdc4ccae5.txt",
+      "tier": "A",
+      "rank": 4,
+      "rank_basis": "tier A: blog.llvm.org/"
+    },
+    {
+      "ref": "[^oldnewthing]",
+      "url": "https://devblogs.microsoft.com/oldnewthing/20140627-00/?p=633",
+      "cache": "cache/a2eab93bc8d7.txt",
+      "tier": "A",
+      "rank": 4,
+      "rank_basis": "tier A: devblogs.microsoft.com/oldnewthing/ (lines from 280 on are reader comments, Rank 6; every cited passage is above line 280)"
+    },
+    {
+      "ref": "[^regehr2010]",
+      "url": "https://blog.regehr.org/archives/213",
+      "cache": "cache/40ea5e1d6cd7.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "class: personal blog (Embedded in Academia); not the originator of the claims' subject"
+    },
+    {
+      "ref": "[^regehr2017]",
+      "url": "https://blog.regehr.org/archives/1520",
+      "cache": "cache/65b34165e7a9.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "class: personal blog (Embedded in Academia, jointly authored by Pascal Cuoq and John Regehr)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 54,
+    "checked_roles_1_5": 54,
+    "claims_role_6": 26,
+    "checked_role_6": 26,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": "summary",
+      "claim": "Undefined behavior (UB) is behavior for which the C++ standard \"imposes no requirements\"",
+      "source": "[^draft-defs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "undefined behavior: behavior for which this document imposes no requirements",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": "summary",
+      "claim": "Because correct programs are free of UB, an optimizing compiler may produce unexpected results for a program that has it",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Because correct C++ programs are free of undefined behavior, compilers may produce unexpected results when a program that actually has UB is compiled with optimization enabled",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": "summary",
+      "claim": "there are lots of tools to find some bugs but no good way to prove that an application is free of UB",
+      "source": "[^llvm2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we have lots of tools in the toolbox to find some bugs, but no good way to prove that an application is free of undefined behavior",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "UB is behavior for which the standard imposes no requirements; permissible UB ranges from ignoring the situation completely with unpredictable results to terminating translation or execution",
+      "source": "[^draft-defs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Permissible undefined behavior ranges from ignoring the situation completely with unpredictable results, ... to terminating a translation or execution",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "knowing that INT_MAX+1 is undefined allows the compiler to optimize X+1 > X to true, and the post presents each kind of UB as enabling better performance",
+      "source": "[^llvm1]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "consider a few specific cases of undefined behavior, and talk about how each enables better performance than a safe language like Java",
+      "note": "Wider scope: the post discusses 'a few specific cases' of UB; the claim says it presents 'each kind of UB' that way. The INT_MAX+1 / X+1 > X part is entailed."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A well-formed program is a C++ program constructed according to the syntax and semantic rules; an ill-formed program is a program that is not well-formed",
+      "source": "[^draft-defs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ill-formed program: program that is not well-formed ... well-formed program: C++ program constructed according to the syntax and semantic rules",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "For a violation of any diagnosable rule, a conforming implementation shall issue at least one diagnostic message",
+      "source": "[^draft-compl]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Otherwise, if a program contains a violation of any diagnosable rule, ... a conforming implementation shall issue at least one diagnostic message.",
+      "note": "Dropped condition: the requirement applies only 'Otherwise', i.e. when the program has no no-diagnostic-required violation (2.2); a program with both carries no requirement."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "IFNDR: a violation of a rule marked \"no diagnostic is required\": the standard places no requirement on implementations with respect to that program",
+      "source": "[^draft-compl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a program contains a violation of a rule for which no diagnostic is required, this document places no requirement on implementations with respect to that program.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Implementation-defined behavior: behavior of a well-formed construct with correct data that depends on the implementation and that each implementation documents",
+      "source": "[^draft-defs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "behavior, for a well-formed program construct and correct data, that depends on the implementation and that each implementation documents",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Unspecified behavior: behavior of a well-formed construct with correct data that depends on the implementation; the implementation is not required to document which behavior occurs",
+      "source": "[^draft-defs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "that depends on the implementation [Note 1: The implementation is not required to document which behavior occurs.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Erroneous behavior (C++26): well-defined behavior the implementation is recommended to diagnose; it is always the consequence of incorrect program code",
+      "source": "[^draft-defs]",
+      "verdict": "overstates",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "erroneous behavior: well-defined behavior that the implementation is recommended to diagnose ... Erroneous behavior is always the consequence of incorrect program code.",
+      "note": "The definition is entailed, but the row labels it C++26 and the cited working-draft page names no version (searched 'C++26' in draft-defs: not found). The label is true per the uncited cppreference page ('(since C++26)'), which does not make the cited page support it. Version gap in role 2."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Undefined behavior: behavior for which the standard imposes no requirements; it may be expected when the standard omits an explicit definition or a program uses an incorrect construct or invalid data",
+      "source": "[^draft-defs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Undefined behavior may be expected when this document omits any explicit definition of behavior or when a program uses an incorrect construct or invalid data.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The Core Guidelines define a profile as a deterministic and portably enforceable subset of rules designed to achieve a specific guarantee, and define three: Pro.type, Pro.bounds, Pro.lifetime",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A “profile” is a set of deterministic and portably enforceable subset of rules (i.e., restrictions) that are designed to achieve a specific guarantee.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "SEI CERT C++ does not currently expose any recommendations, only rules; mature rules are published as official releases, the 2016 Edition is downloadable as a PDF, and the standard references and relies on CERT C",
+      "source": "[^cert]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The CERT C++ Coding Standard does not currently expose any recommendations. ... references and relies on the CERT C Coding Standard.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Annex F documents UB explicitly called out in the standard's clauses; implicit UB is not covered",
+      "source": "[^draft-ub]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This Annex documents undefined behavior explicitly called out in Clause [intro] through Clause [cpp] ... Undefined behavior that is implicit is not covered by this annex.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "conforming implementations are required to emulate only its observable behavior; the defined prefix is the operations that happen before an observable checkpoint which itself happens before every undefined operation",
+      "source": "[^draft-abstract]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "comprises the operations O for which for every undefined operation U there is an observable checkpoint C such that O happens before C and C happens before U.",
+      "note": "Quantifiers swapped: the draft requires, for every undefined operation, some checkpoint between O and it (the checkpoint may differ per operation); the claim requires one checkpoint before every undefined operation, a different definition under the happens-before partial order."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "An implementation must produce the observable behavior of that defined prefix; if the execution contains an undefined operation it may produce arbitrary additional observable behavior afterwards; for erroneous behavior it is permitted to issue a diagnostic and terminate",
+      "source": "[^draft-abstract]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "A conforming implementation executing a well-formed program shall produce the observable behavior of the defined prefix of one of the possible executions",
+      "note": "Dropped qualifier: the guarantee is for 'a conforming implementation executing a well-formed program' and for 'one of the possible executions'; the claim states it for any program. The 'afterwards' and erroneous-behavior parts are entailed."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The compiler removes the test: the page shows foo compiled to xor eax, eax / ret",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Either UB above or this branch is never taken ... may be compiled as (demo) foo(int*): xor eax, eax ret",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "optimizations run in specific orders, change as the compiler evolves and differ between compilers: DCE before RNCE keeps the null check, the reverse deletes it, and both are perfectly valid optimized forms according to the standard",
+      "source": "[^llvm2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "both ... are perfectly valid optimized forms of \"contains_null_check\" according to the standard",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "AddressSanitizer consists of a compiler instrumentation module and a run-time library",
+      "source": "[^asan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It consists of a compiler instrumentation module and a run-time library.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "UBSan modifies the program at compile time to catch various kinds of UB during program execution",
+      "source": "[^ubsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "UBSan modifies the program at compile-time to catch various kinds of undefined behavior during program execution",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "int foo(int x) { return x + 1 > x; } is 'either true or UB due to signed overflow', and cppreference shows it compiled to mov eax, 1 / ret",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "return x + 1 > x; // either true or UB due to signed overflow ... may be compiled as (demo) foo(int): mov eax, 1 ret",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "cppreference's program declares bool p; uninitialized, then if (p) puts(\"p is true\"); if (!p) puts(\"p is false\"); its possible output prints both lines",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "bool p; // uninitialized local variable ... Possible output: p is true p is false",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "ES.48 type-punning example: the author got 3.29048e-321 666 666 and calls it undefined behavior that could also have crashed the program",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I got 3.29048e-321 666 666 Surprised? It is actually undefined behavior, and so could also have crashed the program.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "int *g() { int i = 12; return &i; }, then f() passes the result to h(): CERT's noncompliant example, where reading i through the pointer results in UB",
+      "source": "[^cert-exp54]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the resulting pointer is passed to h() , the lvalue-to-rvalue conversion applied to i results in undefined behavior .",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "UBSan, built with clang++ -fsanitize=undefined test.cc: test.cc:3:5: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+      "source": "[^ubsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "test.cc:3:5: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "ASan on a use-after-free: ERROR: AddressSanitizer heap-use-after-free on address ..., READ of size 4 ... thread T0, #0 ... in main example_UseAfterFree.cc:4",
+      "source": "[^asan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ERROR: AddressSanitizer heap-use-after-free on address 0x7f7ddab8c084 ... READ of size 4 at 0x7f7ddab8c084 thread T0 #0 0x403c8c in main example_UseAfterFree.cc:4",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ub:lifetime.outside.glvalue.access: using a glvalue that refers to an object outside its lifetime to access it; ub:expr.unary.dereference: dereferencing a pointer that does not point to an object or function",
+      "source": "[^draft-ub]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Behavior is undefined if a glvalue referring to an object outside of its lifetime is used to access the object.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ub:basic.indet.value: an evaluation whose result is an indeterminate value (but not just an erroneous value); ub:expr.expr.eval: a result not mathematically defined or not representable in its type",
+      "source": "[^draft-ub]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the result of an evaluation is an indeterminate value (but not just an erroneous value) the behavior is undefined.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ub:expr.add.out.of.bounds: creating an out of bounds pointer; ub:expr.shift.neg.and.width: shifting by a negative amount or by at least the type's bit-width",
+      "source": "[^draft-ub]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Creating an out of bounds pointer has undefined behavior. ... Shifting by a negative amount or equal or greater than the bit-width of a type has undefined behavior.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ub:expr.basic.lvalue.strict.aliasing.violation: accessing an object through a glvalue whose type is not similar to its dynamic type; ub:intro.races.data: any data race",
+      "source": "[^draft-ub]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "through a glvalue whose type is not similar ([conv.qual]) to T (or its corresponding signed or unsigned types) the behavior is undefined.",
+      "note": "Dropped exception: the entry excludes access through the corresponding signed or unsigned type; as written the claim makes that allowed access UB. The data-race part is entailed ('Any such data race results in undefined behavior')."
+    },
+    {
+      "id": "C32",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ES.20 'Always initialize an object', first reason: avoid used-before-set errors and their UB; Type.5 and Type.6",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ES.20: Always initialize an object Reason Avoid used-before-set errors and their associated undefined behavior.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ES.48 'Avoid casts': casts are a well-known source of errors and make some optimizations unreliable; Type.1 bans reinterpret_cast and static_cast for arithmetic types",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Casts are a well-known source of errors and make some optimizations unreliable. ... Don’t use reinterpret_cast; ... Don’t use static_cast for arithmetic types",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ES.42: use gsl::span instead of pointer arithmetic, span is a bounds-checked, safe type; Bounds.1-Bounds.4 as listed",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use gsl::span instead. ... span is a bounds-checked, safe type for accessing arrays of data.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SL.con.3 'Avoid bounds errors': standard types such as vector can be modified to perform bounds-checks under the bounds profile, or used with at()",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Standard types such as vector can be modified to perform bounds-checks under the bounds profile (in a compatible way, such as by adding contracts), or used with at().",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ES.65: dereferencing an invalid pointer such as nullptr is UB, typically leading to crashes, wrong results or memory corruption; Lifetime.1",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dereferencing an invalid pointer, such as nullptr, is undefined behavior, typically leading to immediate crashes, wrong results, or memory corruption.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ES.103 and ES.104 (either can lead to memory corruption and UB; use unsigned types for modular arithmetic); ES.105 'Don't divide by integer zero'",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Incrementing a value beyond a maximum value can lead to memory corruption and undefined behavior. ... Use unsigned types if you really want modular arithmetic.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "An implementation of the type-safety profile 'shall recognize' the listed patterns as non-conforming and issue a diagnostic; enabling a profile is implementation defined, typically set in the analysis tool",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Enabling a profile is implementation defined; typically, it is set in the analysis tool used.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "EXP54-CPP: do not access an object outside of its lifetime; doing so can let an attacker run arbitrary code. Risk: High, Probable, P6, L2",
+      "source": "[^cert-exp54]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can result in an attacker being able to run arbitrary code. ... EXP54-CPP | High | Probable | No | No | P6 | L2 |",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CTR50-CPP: std::vector::at() checks bounds and throws std::out_of_range for an invalid index. Risk: High, Likely, P9, L2",
+      "source": "[^cert-ctr50]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This method provides bounds checking, throwing a std::out_of_range exception if pos is not a valid index value.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "EXP53-CPP, EXP61-CPP, EXP63-CPP rule titles",
+      "source": "[^cert-exp54]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "EXP53-CPP. Do not read uninitialized memory ... EXP63-CPP. Do not rely on the value of a moved-from object",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "-Wall turns on -Warray-bounds=1 (only with -O2), -Wdangling-pointer=2, -Wmaybe-uninitialized, -Wstrict-aliasing, -Wuninitialized, -Wuse-after-free=2; -Wextra adds -Wdangling-reference (C++ only) and -Wshift-negative-value (C++11 to C++17)",
+      "source": "[^gcc-warn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "-Warray-bounds=1 (only with -O2) ... -Wdangling-reference (C++ only) ... -Wshift-negative-value (in C++11 to C++17 and in C99 and newer)",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "-Wmaybe-uninitialized works only in optimizing compilation and is known to miss many cases; -Wstrict-aliasing does not catch all cases; -Wnull-dereference only with -fdelete-null-pointer-checks; -Warray-bounds=2 off by default",
+      "source": "[^gcc-warn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These warnings are only possible in optimizing compilation ... -Wmaybe-uninitialized is known not to warn in many situations (false negatives)",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ASan flags, detected bug kinds, 2x slowdown, exits on first error, memory and stack overhead, 16+ TB virtual, no static linking, runtime not for production",
+      "source": "[^asan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Typical slowdown introduced by AddressSanitizer is 2x. ... AddressSanitizer exits on the first detected error. This is by design",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "UBSan catches the listed kinds; small runtime cost, no impact on address space layout or ABI",
+      "source": "[^ubsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The checks have small runtime cost and no impact on address space layout or ABI.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Clang's undefined group exclusions; bounds is static only; recover, no-recover and trap modes; full runtime for testing, minimal runtime for production; security-sensitive apps: minimal runtime or trap mode",
+      "source": "[^ubsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "-fsanitize=undefined: All of the checks listed above other than float-divide-by-zero, unsigned-integer-overflow, implicit-conversion, local-bounds, vptr and the nullability-* group",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "MSan detects uninitialized memory use; 3x slowdown, 1.5x-2x more with origins; all code must be instrumented incl. libc or false reports; 2x memory (3x with origins); no static linking",
+      "source": "[^msan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This also includes any libraries that the program depends on, even libc. Failing to achieve this may result in false reports.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Clang cannot combine more than one of -fsanitize=address, thread, memory in one program; -fsanitize= must also be given when linking",
+      "source": "[^clang-manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is not possible to combine more than one of the -fsanitize=address, -fsanitize=thread, and -fsanitize=memory checkers in the same program.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GCC: float-cast-overflow not in -fsanitize=undefined; -fsanitize=all not allowed; recovery on by default for UBSan suboptions except unreachable and return; experimental for address",
+      "source": "[^gcc-instr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For these sanitizers error recovery is turned on by default, except -fsanitize=address, for which this feature is experimental.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "In 2011 the LLVM project described the Clang Static Analyzer as a much deeper analysis that finds bugs incl. UB such as null dereferences, but without dynamic information",
+      "source": "[^llvm2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Clang Static Analyzer performs a much deeper analysis to try to find bugs (including use of undefined behavior, like null pointer dereferences).",
+      "note": "Page dated May 14, 2011."
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "libc++ fast, extensive and debug modes: overhead, production use and recommendation as described",
+      "source": "[^libcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "security-critical checks that can be done with relatively little overhead in constant time and are intended to be used in production. We recommend most projects adopt this.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The vendor default is none (unchecked). No ABI impact; per-TU override before any header; in fast and extensive modes a failed check traps immediately, minimal code size, no details beyond the stack trace",
+      "source": "[^libcxx]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "consult with your vendor to determine the level of hardening enabled by default. ... This default behavior can be customized by users via assertion semantics",
+      "note": "Two dropped qualifiers: 'none' is the default of the vendors' LIBCXX_HARDENING_MODE configuration option ('The default value is none'), and the page tells users to consult their vendor for the default they get; trapping is the default behavior in fast/extensive, which users can change via assertion semantics. ABI and ODR parts are entailed."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "_GLIBCXX_ASSERTIONS defined by default with no optimization, undefined with optimization; enables precondition assertions; _GLIBCXX_DEBUG defines it automatically",
+      "source": "[^libstdcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Defined by default when compiling with no optimization, undefined by default when compiling with optimization.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Since GCC 6, its subset of Debug Mode checks has less run-time overhead than _GLIBCXX_DEBUG and does not affect the library ABI, so it can be enabled per translation unit",
+      "source": "[^gcc6]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The subset of checks enabled by the new macro have less run-time overhead than the full _GLIBCXX_DEBUG checks and don't affect the library ABI",
+      "note": ""
+    },
+    {
+      "id": "M1a",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Implementation-defined behavior is behavior each implementation documents, while for UB the standard imposes no requirements",
+      "source": "[^draft-defs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "that depends on the implementation and that each implementation documents",
+      "note": ""
+    },
+    {
+      "id": "M1b",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "implementations need not diagnose UB, and the compiled program is not required to do anything meaningful",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Implementations are not required to diagnose undefined behavior ... and the compiled program is not required to do anything meaningful.",
+      "note": ""
+    },
+    {
+      "id": "M2a",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In Chen's example the compiler rewrote a function so that it skipped ringing a bell rung before the undefined operation; the quoted standard text placed no requirement 'not even with regard to operations preceding the first undefined operation'",
+      "source": "[^oldnewthing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(not even with regard to operations preceding the first undefined operation).",
+      "note": "Line 223, above the comments line 280. Records a disagreement with the current draft."
+    },
+    {
+      "id": "M2b",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The current draft narrows this: the implementation must produce the observable behavior of the defined prefix, and may produce arbitrary additional observable behavior only afterwards",
+      "source": "[^draft-abstract]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "A conforming implementation executing a well-formed program shall produce the observable behavior of the defined prefix",
+      "note": "Same dropped qualifier as C17. The arbitration itself is sound: Rank 1 governs the Rank 4 quote."
+    },
+    {
+      "id": "M2c",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "in a Linux kernel case, dereferencing a pointer before its null check let GCC at -O2 or higher remove the check, potentially creating an exploitable vulnerability; the fix is to move the use after the check",
+      "source": "[^regehr2010]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The check is removed, potentially creating an exploitable security vulnerability.",
+      "note": "Rank 6 source, confined to role 6."
+    },
+    {
+      "id": "M3",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "someone testing the code 'would find no problem unless they specifically tested that error path'",
+      "source": "[^llvm2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Someone testing the code would find no problem unless they specifically tested that error path.",
+      "note": ""
+    },
+    {
+      "id": "M4a",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Sanitizers diagnose UB executed during testing; the worst UBs are those an attacker triggers; ASan and Valgrind can miss UB optimized away before instrumentation",
+      "source": "[^regehr2017]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "they can miss undefined behaviors that get optimized away before the instrumentation has a chance to run",
+      "note": "Rank 6 source, confined to role 6."
+    },
+    {
+      "id": "M4b",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A 2026 study that ran UBSan on desktop tasks states that UBSan is known to miss a lot of UB",
+      "source": "[^arxiv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "UBSan is known to miss a lot of undefined behavior [12].",
+      "note": "Page dated 10 Jun 2026."
+    },
+    {
+      "id": "M4c",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Cuoq and Regehr advise using warnings, ASan and UBSan early and often and investing in broad-based testing",
+      "source": "[^regehr2017]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use these early and often, and (crucially) act upon their findings.",
+      "note": "Rank 6 source, confined to role 6."
+    },
+    {
+      "id": "M5",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "apps broke with a newer LLVM or on moving from GCC, mostly latent bugs; any UB-based optimization can start firing any time; try -O0",
+      "source": "[^llvm2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "just about *any* optimization based on undefined behavior can start being triggered on buggy code at any time in the future",
+      "note": ""
+    },
+    {
+      "id": "M6a",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Regehr answers the CPU-wraps belief with 'THIS IS WRONG'; in GCC overflow behaved one way for years until the optimizer got smarter",
+      "source": "[^regehr2010]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "THIS IS WRONG.",
+      "note": "Rank 6 source, confined to role 6."
+    },
+    {
+      "id": "M6b",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Signed int overflow is undefined, INT_MAX+1 is not guaranteed to be INT_MIN, and Clang and GCC accept -fwrapv (other than INT_MIN / -1)",
+      "source": "[^llvm1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both Clang and GCC accept the \"-fwrapv\" flag ... (other than divide of INT_MIN by -1).",
+      "note": ""
+    },
+    {
+      "id": "M6c",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the fix compares with INT_MAX; even fully defined arithmetic leaves a different class of integer overflow bug",
+      "source": "[^llvm2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "just use \"size == INT_MAX\" or similar.",
+      "note": ""
+    },
+    {
+      "id": "M7",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "'contrary to popular belief', dereferencing a null pointer is undefined, not defined to trap, even if a page is mapped at address 0",
+      "source": "[^llvm1]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "contrary to popular belief, dereferencing a null pointer in C is undefined. It is not defined to trap",
+      "note": "Dropped qualifier 'in C' in a C++ doc; the C++ rule is in [^draft-ub] (ub:expr.unary.dereference), which this sentence does not cite."
+    },
+    {
+      "id": "M8",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Cuoq and Regehr advise knowing the standards and dropping maxims such as 'C is a portable assembly language' and 'trust the programmer'",
+      "source": "[^regehr2017]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid repeating tired maxims like “C is a portable assembly language” and “trust the programmer.”",
+      "note": "Rank 6 source, confined to role 6."
+    },
+    {
+      "id": "M9a",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "some warning flags are not implied by -Wall; some are enabled by -Wextra, but many must be enabled one by one",
+      "source": "[^gcc-warn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Some of them are enabled by -Wextra but many of them must be enabled individually.",
+      "note": ""
+    },
+    {
+      "id": "M9b",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "an unsequenced-modification program built with -Wall printed 0 under gcc-4.8 and 1 under gcc-7, with no warning",
+      "source": "[^regehr2017]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "$ gcc-4.8 -Wall unsequenced.c ; ./a.out 0 $ gcc-7 -Wall unsequenced.c ; ./a.out 1",
+      "note": "Rank 6 source, confined to role 6."
+    },
+    {
+      "id": "M10",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "int& i = *p; with p null then foo(&i) is undefined because a reference to a nonexistent object was created",
+      "source": "[^oldnewthing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the fact that you created a reference to a nonexistent object, even if you never carried through on it, invokes undefined behavior",
+      "note": "Line 246, above the comments line 280."
+    },
+    {
+      "id": "K1a",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "CERT CTR50-CPP's compliant solution declares pos as size_t, which prevents passing negative arguments",
+      "source": "[^cert-ctr50]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the parameter pos is declared as size_t , which prevents the passing of negative arguments.",
+      "note": "One side of the open conflict."
+    },
+    {
+      "id": "K1b",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "ES.107 'Don't use unsigned for subscripts, prefer gsl::index', to avoid signed/unsigned confusion and enable better error detection",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To avoid signed/unsigned confusion. ... To enable better error detection.",
+      "note": "Other side of the open conflict."
+    },
+    {
+      "id": "K2",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "cppreference says the behavior is undefined if such an IFNDR program is executed",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The behavior is undefined if such program is executed.",
+      "note": "Loser (Rank 3) of the IFNDR conflict, kept in role 6."
+    },
+    {
+      "id": "K3a",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "cppreference's optimization example labels reading an uninitialized local bool UB, with no C++26 note on that example",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (p) // UB access to uninitialized scalar",
+      "note": ""
+    },
+    {
+      "id": "K3b",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Under P2795R5 a default-initialized automatic object gets an implementation-defined fixed value, reading it is an error implementations may diagnose or ignore, and [[indeterminate]] restores the previous behavior",
+      "source": "[^p2795]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Default-initialization of an automatic-storage object initializes the object with a fixed value defined by the implementation; however, reading that value is a conceptual error.",
+      "note": ""
+    },
+    {
+      "id": "T1",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "GCC notes that sanitizers increase false positive warnings, most notably -Wmaybe-uninitialized, and recommends against combining -Werror with sanitizers",
+      "source": "[^gcc-instr]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Note that sanitizers tend to increase the rate of false positive warnings, most notably those around -Wmaybe-uninitialized.",
+      "note": "Hedge dropped: 'tend to increase the rate' written as 'increase'."
+    },
+    {
+      "id": "T2",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Continuing after a libc++ hardening check fails is UB; observe eases adoption and should not be used outside the adoption period",
+      "source": "[^libcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Continuing execution after a hardening check fails results in undefined behavior",
+      "note": ""
+    },
+    {
+      "id": "T3",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Debugging tools for strict aliasing violations are weak, warnings catch only easy cases; mitigation is -fno-strict-aliasing",
+      "source": "[^regehr2017]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The state of the art in debugging tools for strict aliasing violations is weak. Compilers warn about some easy cases",
+      "note": "Rank 6 source, confined to role 6."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Is IFNDR undefined only if the program is executed?",
+      "winner": "[^draft-compl] rank 1",
+      "loser": "[^cppref] rank 3",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Does UB void operations before the first undefined operation, or only behavior after the defined prefix?",
+      "winner": "[^draft-abstract] rank 1",
+      "loser": "[^oldnewthing] rank 4 (quoting older standard wording)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Is reading an uninitialized automatic variable UB or erroneous behavior?",
+      "winner": "[^p2795] rank 1 and [^draft-ub] rank 1",
+      "loser": "[^cppref] rank 3 (example labels it UB)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Signed or unsigned subscript type",
+      "winner": "none: [^cert-ctr50] rank 1 vs [^cg] rank 1",
+      "loser": "none (same rank, no Rank 1 arbiter)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (marked open conflict, each side with source and rank)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C11: the 2.1 table row 'Erroneous behavior (C++26)' cites only [^draft-defs], which names no version; 'C++26' appears only in the uncited [^cppref] ('(since C++26)')."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "C5: the post covers 'a few specific cases' of UB, not 'each kind of UB'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C7: the diagnostic requirement applies only 'Otherwise' (no no-diagnostic-required violation); condition dropped."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C16: the defined-prefix definition turns 'for every U there is a C' into 'a C before every U'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C17: drops 'executing a well-formed program' and 'one of the possible executions' from the defined-prefix guarantee."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C31: the strict-aliasing entry drops the '(or its corresponding signed or unsigned types)' exception."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C52: 'vendor default is none' drops that this is the vendor configuration option's default (users must consult their vendor); trapping in fast/extensive is the default semantic, which users can override."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "M2b: the same dropped 'well-formed program' qualifier as C17."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "M7: drops 'in C' from the LLVM post's null-dereference sentence."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "T1: 'tend to increase the rate of false positive warnings' written as 'increase false positive warnings'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.4 gives the CERT code and its verdict but no run output; section 6 has no decision table for choosing tools."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In the 2.1 row 'Erroneous behavior (C++26)', back the C++26 label with [^cppref] (its erroneous-behavior entry is marked '(since C++26)'), or drop '(C++26)'; do the same for the uncited sentence 'Erroneous behavior is new in C++26'."
+    },
+    {
+      "section": "## 1. Mental model",
+      "action": "Replace 'the post presents each kind of UB as enabling better performance' with 'the post walks through a few specific kinds of UB and how each enables better performance' ([^llvm1])."
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In the 2.1 'Well-formed and ill-formed program' row write: 'Unless the program also violates a no-diagnostic-required rule, a violation of any diagnosable rule requires at least one diagnostic message' ([^draft-compl] 2.2-2.3)."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "3.1 step 1: define the defined prefix as 'the operations O such that, for every undefined operation U, some observable checkpoint C has O happen before C and C happen before U' ([^draft-abstract] para 6)."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "3.1 step 2: write 'A conforming implementation executing a well-formed program must produce the observable behavior of the defined prefix of one of the possible executions' ([^draft-abstract] para 6); use the same wording in section 6, misconception 2."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "5.1 'Strict aliasing' row: add '(or its corresponding signed or unsigned type)' after 'not similar to its dynamic type' ([^draft-ub] F.3.2)."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "5.3 libc++: write 'The default of the vendor option LIBCXX_HARDENING_MODE is none (unchecked); ask your vendor which default you get' and 'By default (quick-enforce), a failed check in fast and extensive modes traps immediately; assertion semantics can change this' ([^libcxx])."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Misconception 7: write 'dereferencing a null pointer in C is undefined', as the LLVM post says, and cite [^draft-ub] (ub:expr.unary.dereference) for C++."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Trade-offs, first bullet: write 'sanitizers tend to increase the rate of false positive warnings' ([^gcc-instr])."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: in 4.4 say no tool output is given (the CERT page notes only that some compilers diagnose it); consider a decision table in section 6 mapping each kind of UB to the tool that catches it and its cost."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

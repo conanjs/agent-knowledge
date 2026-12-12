@@ -1,0 +1,334 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3,
+      "note": "Summary: strictest role of the sections it summarizes (How it works, role 3)"
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 3,
+      "note": "summary-like list of rules drawn from How it works; given the strictest role it summarizes"
+    },
+    {
+      "heading": "## Verification status",
+      "role": null,
+      "note": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": null,
+      "note": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": null,
+      "note": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the C++ Core Guidelines' own rules and rationale",
+      "rank_basis": "tier B, rule 2: the guidelines project's own published document, cited for what the guidelines say. Outside that scope, class rank 3 (curated reference)."
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google C++ Style Guide's own rules and reasons",
+      "rank_basis": "tier B, rule 2: the style guide's own home, cited for Google's own rules"
+    },
+    {
+      "ref": "[^llvm]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LLVM project's coding rules",
+      "rank_basis": "tier B, rule 2: LLVM's own docs site, cited for LLVM's own rule"
+    },
+    {
+      "ref": "[^faq]",
+      "url": "https://isocpp.org/wiki/faq/exceptions",
+      "cache": "cache/e1817cfdab99.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B, rule 4 (class): a curated FAQ reference published by the Standard C++ Foundation; not a spec or a project's own docs for a project the claims are about. The doc writes Rank 1; 3 is used here, which is still allowed in every role it is cited in (3, 6)."
+    },
+    {
+      "ref": "[^cppref-exc]",
+      "url": "https://en.cppreference.com/w/cpp/language/exceptions",
+      "cache": "cache/fc4e78fbec75.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B, rule 4 (class): community-edited reference wiki; ranks 3 (curated reference) and 5 (wiki overview) both fit, so the higher number is taken, matching the doc's own Rank 5. Cited only in roles 1, 4 and 6, which allow 5."
+    },
+    {
+      "ref": "[^cppref-noexcept]",
+      "url": "https://en.cppreference.com/w/cpp/language/noexcept_spec",
+      "cache": "cache/44d51ae223dd.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "same as [^cppref-exc]; cited only in roles 4 and 6"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 46,
+    "checked_roles_1_5": 10,
+    "claims_role_6": 27,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Google's guide says \"We do not use C++ exceptions\" because its existing code is not exception-tolerant",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We do not use C++ exceptions. ... Given that Google's existing code is not exception-tolerant, the costs of using exceptions are somewhat greater than the costs in a new project.",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "Google's guide says that introducing exceptions into existing code has implications for all dependent code",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "for existing code, the introduction of exceptions has implications on all dependent code.",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Mental model",
+      "role": 1,
+      "claim": "Strong: if it throws, the program state is rolled back to the state just before the call (example given: std::vector::push_back)",
+      "source": "[^cppref-exc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Strong exception guarantee — If the function throws an exception, the state of the program is rolled back to the state just before the function call (for example, std::vector::push_back).",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "rule E.6 says to use RAII to prevent leaks, because manual release is error-prone; a resource held by a handle such as make_unique is released even when the throw happens inside a called function",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "E.6: Use RAII to prevent leaks ... Manual resource release is error-prone. ... Note that this works even when the throw is implicit because it happened in a called function",
+      "note": "f4 uses make_unique with helper(i) // might throw."
+    },
+    {
+      "id": "S5",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "The caller has to remember to test it, and the Core Guidelines suggest considering [[nodiscard]] to encourage that",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the caller now has to remember to test the return value. To encourage doing so, consider adding a [[nodiscard]].",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "the guidelines' \"fundamental arguments\" are that exceptions clearly separate an erroneous return from an ordinary one, cannot be forgotten or ignored, and can be used systematically",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The fundamental arguments for the use of exceptions are They clearly differentiate between erroneous return and ordinary return They cannot be forgotten or ignored They can be used systematically",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "on their face the benefits of exceptions outweigh the costs, especially in new projects, but most existing C++ code at Google is not prepared to deal with exceptions, so new code that generates them is comparatively difficult to adopt",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On their face, the benefits of using exceptions outweigh the costs, especially in new projects. ... it is comparatively difficult to adopt new code that generates exceptions.",
+      "note": "Also: \"most existing C++ code at Google is not prepared to deal with exceptions\"."
+    },
+    {
+      "id": "S8",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "The LLVM Coding Standards say LLVM does not use exceptions or RTTI, \"in an effort to reduce code and executable size\"",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI (runtime type information, for example, dynamic_cast<>).",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "in cppreference's example, void g() noexcept { f(); throw 42; } is valid code, and the throw 42 is \"effectively a call to std::terminate\"",
+      "source": "[^cppref-noexcept]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "void g() noexcept { f(); // valid, even if f throws throw 42; // valid, effectively a call to std::terminate }",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The Core Guidelines ask \"Compared to what?\" and tell you to compare programs that handle the same errors equivalently",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Exceptions are inefficient: Compared to what? When comparing make sure that the same set of errors are handled and that they are handled equivalently.",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "LLVM's stated cost: code and executable size",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Google's and LLVM's stated costs are different ones: data added to each binary",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Turning on exceptions adds data to each binary produced, increasing compile time (probably slightly) and possibly increasing address space pressure.",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "a failing constructor needs a factory function or Init() method",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Exceptions are the only way for a constructor to fail. We can simulate this with a factory function or an Init() method, but these require heap allocation or a new \"invalid\" state",
+      "note": "Read the constructor section too (\"terminating the program may be an appropriate error handling response. Otherwise, consider a factory function or Init() method\"); terminating is not the constructor reporting failure, so the claim, about a constructor that fails without exceptions, holds."
+    },
+    {
+      "id": "S14",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The program stops: in systems with many processes or computers, crashing leaves error handling to the next level of the system",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In systems where you have lots of processes and/or lots of computers, you need to expect and handle fatal crashes anyway ... \"crashing\" is simply leaving error handling to the next level of the system.",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Takeaways",
+      "role": 3,
+      "claim": "When citing a \"no exceptions\" rule, cite its reason with it: existing exception-intolerant code for Google",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Given that Google's existing code is not exception-tolerant, the costs of using exceptions are somewhat greater than the costs in a new project.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Cost of exceptions: FAQ says all cost is on the throwing path; Google and LLVM name binary/data and code-size costs",
+      "winner": "[^google] rank 1 and [^llvm] rank 1 (for their own stated reasons)",
+      "loser": "[^faq] rank 3 (runtime overhead framing)",
+      "where_loser_is": "## Edge cases",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "The worked example is a reasoning trace over code quoted from the Core Guidelines (not run): steps 1-2 state outcomes for f1(5) and f3(5) without an executed run or captured output. Counted as one weak section (diataxis_rigor 4)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "action": "Optionally add a real run of f1/f3 with i = 5 (for example under a leak checker such as AddressSanitizer's LeakSanitizer) with the exact output and compiler version, cited as a probe, so the section shows inputs and observed outputs rather than a trace."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

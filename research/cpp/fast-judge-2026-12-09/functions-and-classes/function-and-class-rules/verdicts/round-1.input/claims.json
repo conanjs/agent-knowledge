@@ -1,0 +1,130 @@
+{
+ "doc_claims": 141,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   2,
+   1
+  ],
+  "## Scope": [
+   1,
+   0
+  ],
+  "## Catalog": [
+   113,
+   12
+  ],
+  "## Lookup notes": [
+   25,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": ", while Google's guide says \"When in doubt, use overloads\" ✅[^google]",
+   "context": "**TL;DR:** One row per rule for functions, classes, constructors, hierarchies, operators, `const` and enumerations, with the guide, the rule id, the rule's own strength word, the guide's stated reason and a clang-tidy check where the check list has one with a matching name. The Core Guidelines and Google's guide agree on many points (return values over output parameters, `explicit` single-argument constructors, no `protected` data) and split on a few: the Core Guidelines prefer default arguments over overloading (F.51) ✅[^cg], while Google's guide says \"When in doubt, use overloads\" ✅[^google]."
+  },
+  {
+   "id": "S2",
+   "line": 43,
+   "heading": "## Catalog",
+   "claim": "Both tell the caller the function will not modify the argument, and both allow initialization by rvalues ✅[^cg]",
+   "context": "| F.16 | For \"in\" parameters, pass cheaply-copied types by value and others by reference to `const` | imperative | Both tell the caller the function will not modify the argument, and both allow initialization by rvalues ✅[^cg] | |"
+  },
+  {
+   "id": "S3",
+   "line": 70,
+   "heading": "## Catalog",
+   "claim": "Confusing: `[=]` looks like capture by value but captures data members by reference, through the `this` pointer ✅[^cg]",
+   "context": "| F.54 | When writing a lambda that captures `this` or any class data member, don't use `[=]` default capture | don't | Confusing: `[=]` looks like capture by value but captures data members by reference, through the `this` pointer ✅[^cg] | `cppcoreguidelines-misleading-capture-default-by-value` ✅[^tidy-list] |"
+  },
+  {
+   "id": "S4",
+   "line": 77,
+   "heading": "## Catalog",
+   "claim": "Less coupling, fewer functions that can modify object state, fewer functions to change after a change of representation ✅[^cg]",
+   "context": "| C.4 | Make a function a member only if it needs direct access to the representation of a class | only if | Less coupling, fewer functions that can modify object state, fewer functions to change after a change of representation ✅[^cg] | |"
+  },
+  {
+   "id": "S5",
+   "line": 81,
+   "heading": "## Catalog",
+   "claim": "A constructor establishes the invariant; a user should be able to assume a constructed object is usable ✅[^cg]",
+   "context": "| C.41 | A constructor should create a fully initialized object | should | A constructor establishes the invariant; a user should be able to assume a constructed object is usable ✅[^cg] | |"
+  },
+  {
+   "id": "S6",
+   "line": 95,
+   "heading": "## Catalog",
+   "claim": "`cppcoreguidelines-virtual-class-destructor` ✅[^tidy-list]",
+   "context": "| C.35 | A base class destructor should be either public and virtual, or protected and non-virtual | should | To prevent UB: destroying a derived object through a base pointer is undefined if the public base destructor is non-virtual ✅[^cg] | `cppcoreguidelines-virtual-class-destructor` ✅[^tidy-list] |"
+  },
+  {
+   "id": "S7",
+   "line": 108,
+   "heading": "## Catalog",
+   "claim": "Capping a hierarchy with `final` classes is rarely needed for logical reasons and can damage the hierarchy's extensibility ✅[^cg]",
+   "context": "| C.139 | Use `final` on classes sparingly | sparingly | Capping a hierarchy with `final` classes is rarely needed for logical reasons and can damage the hierarchy's extensibility ✅[^cg] | |"
+  },
+  {
+   "id": "S8",
+   "line": 131,
+   "heading": "## Catalog",
+   "claim": "To avoid a called function unexpectedly changing the value ✅[^cg]",
+   "context": "| Con.3 | By default, pass pointers and references to `const`s | by default | To avoid a called function unexpectedly changing the value ✅[^cg] |"
+  },
+  {
+   "id": "S9",
+   "line": 158,
+   "heading": "## Catalog",
+   "claim": "A virtual call takes its defaults from the static type of the target object, and overrides are not guaranteed to declare the same defaults ✅[^google]",
+   "context": "| Default Arguments | Allowed on non-virtual functions when the default is guaranteed to always have the same value; banned on virtual functions | allowed / banned; \"When in doubt, use overloads\" | A virtual call takes its defaults from the static type of the target object, and overrides are not guaranteed to declare the same defaults ✅[^google] | `google-default-arguments` ✅[^tidy-list] |"
+  },
+  {
+   "id": "S10",
+   "line": 158,
+   "heading": "## Catalog",
+   "claim": "`google-default-arguments` ✅[^tidy-list]",
+   "context": "| Default Arguments | Allowed on non-virtual functions when the default is guaranteed to always have the same value; banned on virtual functions | allowed / banned; \"When in doubt, use overloads\" | A virtual call takes its defaults from the static type of the target object, and overrides are not guaranteed to declare the same defaults ✅[^google] | `google-default-arguments` ✅[^tidy-list] |"
+  },
+  {
+   "id": "S11",
+   "line": 160,
+   "heading": "## Catalog",
+   "claim": "Direct user access to the fields may break such invariants ✅[^google]",
+   "context": "| Structs vs. Classes | A `struct` only for passive objects that carry data; all fields public; no invariants that imply relationships between fields; \"If in doubt, make it a `class`\" | must (fields, invariants) | Direct user access to the fields may break such invariants ✅[^google] | |"
+  },
+  {
+   "id": "S12",
+   "line": 161,
+   "heading": "## Catalog",
+   "claim": "Composition is often more appropriate; with implementation inheritance the code of a sub-class is spread between base and sub-class ✅[^google]",
+   "context": "| Inheritance | All inheritance is public; do not overuse implementation inheritance; try to restrict inheritance to the \"is-a\" case | should (public); imperative | Composition is often more appropriate; with implementation inheritance the code of a sub-class is spread between base and sub-class ✅[^google] | |"
+  },
+  {
+   "id": "S13",
+   "line": 178,
+   "heading": "## Catalog",
+   "claim": "Without it the compiler copies the vtable and RTTI into every `.o` file that includes the header, bloating `.o` sizes and increasing link times ✅[^llvm]",
+   "context": "| Provide a Virtual Method Anchor for Classes in Headers | A class defined in a header that has a vtable always has at least one out-of-line virtual method | must | Without it the compiler copies the vtable and RTTI into every `.o` file that includes the header, bloating `.o` sizes and increasing link times ✅[^llvm] |"
+  },
+  {
+   "id": "S14",
+   "line": 187,
+   "heading": "## Lookup notes",
+   "claim": "; Google bans defaults on virtual functions altogether ✅[^google]",
+   "context": "- **Default arguments versus overloads.** The Core Guidelines prefer default arguments where there is a choice (F.51), because they are alternative interfaces to one implementation and can avoid code replication ✅[^cg]. Google allows default arguments only on non-virtual functions with a default that always has the same value, and says \"When in doubt, use overloads\"; its listed costs are that defaults are re-evaluated at each call site, which can bloat the generated code, and that function pointers are confusing when the function signature does not match the call signature ✅[^google]. On virtual functions the two are close: C.140 forbids *different* defaults in a virtual function and its overrider ✅[^cg]; Google bans defaults on virtual functions altogether ✅[^google]."
+  },
+  {
+   "id": "S15",
+   "line": 188,
+   "heading": "## Lookup notes",
+   "claim": "Google keys on \"passive objects that carry data\" with all fields public and no cross-field invariants, and allows `struct` for stateless types such as traits \"for consistency with STL\" ✅[^google]",
+   "context": "- **`struct` versus `class`: three different tests.** The Core Guidelines key on invariants (C.2) and on access (C.8) ✅[^cg]. Google keys on \"passive objects that carry data\" with all fields public and no cross-field invariants, and allows `struct` for stateless types such as traits \"for consistency with STL\" ✅[^google]. LLVM keys on access only: `struct` when all members are declared public ✅[^llvm]. A type with all-public members and a constructor that enforces nothing passes all three; a type with all-public members plus an invariant is a `struct` under LLVM's wording and a `class` under the other two."
+  }
+ ]
+}

@@ -1,0 +1,323 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "summary (strictest summarized role: 3)"
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": "envelope (summary of earlier sections, no citations)"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the C++ Core Guidelines",
+      "rank_basis": "tier B, rule 2: the guidelines' own published site (isocpp.github.io, editors Stroustrup and Sutter); every claim citing it is about the Core Guidelines themselves"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Google C++ Style Guide",
+      "rank_basis": "tier B, rule 2: Google's own published style guide; claims citing it are about that guide"
+    },
+    {
+      "ref": "[^llvm]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the LLVM Coding Standards / LLVM project",
+      "rank_basis": "tier B, rule 2: the LLVM project's own docs site; claims are about LLVM's standards"
+    },
+    {
+      "ref": "[^chromium]",
+      "url": "https://chromium.googlesource.com/chromium/src/+/main/styleguide/c++/c++.md",
+      "cache": "cache/f664903e09b5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Chromium C++ style guide",
+      "rank_basis": "tier B, rule 2: the style guide file in Chromium's own source repository. Its statement that Google style targets C++20 falls outside the scope; by class (another project's official docs, a vetted secondary statement) it would be rank 4 at worst, still allowed in role 3 and role 6"
+    },
+    {
+      "ref": "[^cf]",
+      "url": "https://clang.llvm.org/docs/ClangFormatStyleOptions.html",
+      "cache": "cache/7867cb52c1a5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-format",
+      "rank_basis": "tier B, rule 2: clang-format's own documentation; cited for its own predefined styles"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 55,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 24,
+    "checked_role_6": 4,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "the LLVM Coding Standards describe the standards used in the LLVM project",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This document describes coding standards that are used in the LLVM project.",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Mental model",
+      "role": 1,
+      "claim": "The names are the guides' own examples (LLVM block: TextFileReader, openFile, Leader)",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "start with an upper-case letter (e.g. TextFileReader) ... start with an upper-case letter (e.g. Leader or Boats) ... start with a lowercase letter (e.g. openFile() or isFoo())",
+      "note": "All three LLVM names and the case rules in the code comments match the Naming section."
+    },
+    {
+      "id": "S3",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "No coding standards \"should be regarded as absolute requirements to be followed in all instances\"; its guidance on mechanical formatting and whitespace is \"not fixed standards\"",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Although no coding standards should be regarded as absolute requirements to be followed in all instances ... mechanical formatting issues, whitespace, or other \"microscopic details\", these are not fixed standards.",
+      "note": "Both quotes are verbatim from the Introduction."
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "A description of \"coding standards that are used in the LLVM project\"",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This document describes coding standards that are used in the LLVM project.",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "One listed difference: Chromium style targets C++23, whereas Google style targets C++20 (as of 01/2026)",
+      "source": "[^chromium]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Chromium style targets C++23, whereas Google style targets C++20 (as of 01/2026).",
+      "note": "Verbatim, with the page's own date qualifier kept."
+    },
+    {
+      "id": "S6",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Type names start with a capital letter and have a capital letter for each new word, with no underscores (MyExcitingClass) -- Google, stated as fact",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Type names start with a capital letter and have a capital letter for each new word, with no underscores: MyExcitingClass, MyExcitingEnum.",
+      "note": "The rule's headline sentence is a plain statement, as the strength label says. The elaborating paragraph below repeats it with 'should start', which does not change the headline's form."
+    },
+    {
+      "id": "S7",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "SF.8 reason and Enforcement: flag .h files without #include guards",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SF.8: Use #include guards for all header files ... To avoid files being #included several times. ... Enforcement Flag .h files without #include guards.",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Every source file should have a header that describes the basic purpose of the file -- LLVM, \"should\"",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Every source file should have a header on it that describes the basic purpose of the file.",
+      "note": "Modal matches ('should')."
+    },
+    {
+      "id": "S9",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "In the naming and layout section, the Enforcement of NL.4 is \"Use a tool\", and the Enforcement of NL.10 is \"Impossible\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "NL.4: Maintain a consistent indentation style ... Enforcement Use a tool. ... NL.10: Prefer underscore_style names ... Enforcement Impossible.",
+      "note": "Both rules sit under 'NL: Naming and layout suggestions'."
+    },
+    {
+      "id": "S10",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "E.2 says to throw an exception to signal that a function can't perform its assigned task, to make error handling systematic, robust and non-repetitive",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "E.2: Throw an exception to signal that a function can't perform its assigned task. Reason: To make error handling systematic, robust, and non-repetitive.",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Name: functions ordinarily follow PascalCase; one of the guide's own examples is OpenFileOrDie()",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Ordinarily, functions follow PascalCase: start with a capital letter and have a capital letter for each new word. AddTableEntry() DeleteUrl() OpenFileOrDie()",
+      "note": "The 'ordinarily' qualifier is kept."
+    },
+    {
+      "id": "S12",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The Abstract says \"We are less concerned with low-level issues, such as naming conventions and indentation style\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We are less concerned with low-level issues, such as naming conventions and indentation style.",
+      "note": "The sentence sits in the Abstract (only hit on the page)."
+    },
+    {
+      "id": "S13",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "LLVM says its naming convention is not uniformly followed because it is relatively new; the long-term goal is for the entire code base to follow it, but not through large-scale reformatting patches",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "conventions that are not uniformly followed in the code base (e.g. the naming convention). This is because they are relatively new ... we explicitly do not want patches that do large-scale reformatting",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The Google guide warns that consistency should not generally be used as a justification to do things in an old style without considering the benefits of the new style",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Consistency should not generally be used as a justification to do things in an old style without considering the benefits of the new style",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The Google guide's answer is that the benefit of a rule must be large enough to justify asking all of its engineers to remember it",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The benefit of a style rule must be large enough to justify asking all of our engineers to remember it.",
+      "note": "Calling it the Google guide's 'answer' to the Core Guidelines' dilemma is the doc's own framing; the stated rule matches."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Use of C++ exceptions (Google and LLVM ban them; Core Guidelines E.2 says to throw them)",
+      "winner": "none needed: each rank-1 source states its own project's policy, not a fact about C++",
+      "loser": "none",
+      "where_loser_is": "## Worked example and ## Trade-offs present both sides, each attributed to its own guide",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "The worked example is a lookup of each guide's text for one question rather than a run with inputs and outputs; acceptable for a concept doc but the weakest section. Not a fail."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "action": "Optional: show the result as a concrete artifact (the same failing-open function declared under each guide, with its error path), as the Mental model does for names, so the section holds an input and an output rather than restated rules."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

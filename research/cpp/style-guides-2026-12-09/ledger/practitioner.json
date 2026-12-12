@@ -1,0 +1,1181 @@
+{
+  "profile": "practitioner",
+  "question": "How a C++ style is applied and enforced, from the tools' official docs: clang-format invocation, style selection, include and line-length options, disabling, git/editor integration; clang-tidy invocation, .clang-tidy, check groups, NOLINT; compiler warnings -Wall, -Wextra, -Werror, -Wpedantic.",
+  "terms": [
+    "clang-format",
+    "predefined styles",
+    "BasedOnStyle",
+    "InheritParentConfig",
+    ".clang-format",
+    "_clang-format",
+    "-style=file",
+    "-dump-config",
+    "clang-format off / on",
+    "ColumnLimit",
+    "SortIncludes",
+    "IncludeBlocks",
+    "IncludeCategories",
+    "clang-tidy",
+    "-checks=",
+    "-warnings-as-errors=",
+    ".clang-tidy",
+    "Checks",
+    "WarningsAsErrors",
+    "NOLINT",
+    "NOLINTNEXTLINE",
+    "NOLINTBEGIN / NOLINTEND",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-Wpedantic"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://clang.llvm.org/docs/ClangFormat.html",
+      "cache": "cache/3d525c532e9a.txt",
+      "fetched": "2026-12-09T09:32:47Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "clang.llvm.org/docs/",
+      "rank_basis": "tier A: clang.llvm.org/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://clang.llvm.org/docs/ClangFormatStyleOptions.html",
+      "cache": "cache/7867cb52c1a5.txt",
+      "fetched": "2026-12-09T09:27:36Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "clang.llvm.org/docs/",
+      "rank_basis": "tier A: clang.llvm.org/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "fetched": "2026-12-09T09:27:37Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "clang.llvm.org/extra/clang-tidy/",
+      "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "cache": "cache/14554ce3fafa.txt",
+      "fetched": "2026-12-09T09:32:49Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "gcc.gnu.org/onlinedocs/",
+      "rank_basis": "tier A: gcc.gnu.org/onlinedocs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://clang.llvm.org/docs/UsersManual.html",
+      "cache": "cache/260084f7b674.txt",
+      "fetched": "2026-12-09T09:33:41Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "clang.llvm.org/docs/",
+      "rank_basis": "tier A: clang.llvm.org/docs/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "fetched": "2026-12-09T09:27:38Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "llvm.org/docs/",
+      "rank_basis": "tier A: llvm.org/docs/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "With no file arguments clang-format reads standard input and writes standard output; with files and -i it edits them in place, otherwise it prints the result.",
+      "quote": "If no arguments are specified, it formats the code from standard input and writes the result to the standard output. If <file>s are given, it reformats the files. If -i is specified together with <file>s, the files are edited in-place. Otherwise, the result is written to the standard output.",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          361,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "--Werror turns clang-format formatting warnings into errors.",
+      "quote": "--Werror - If set, changes formatting warnings to errors",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          373,
+          373
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "--dry-run makes no formatting changes.",
+      "quote": "--dry-run - If set, do not actually make the formatting changes",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          399,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "-n is documented as an alias of --dry-run; --ferror-limit is used only with --dry-run or -n.",
+      "quote": "-n - Alias for --dry-run",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          426,
+          426
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "--dump-config prints the configuration to stdout and exits, and can be combined with -style.",
+      "quote": "--dump-config - Dump configuration options to stdout and exit. Can be used with -style option.",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          400,
+          401
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "--fallback-style names the predefined style used when -style=file finds no .clang-format file; it defaults to LLVM, and -fallback-style=none skips formatting.",
+      "quote": "--fallback-style=<string> - The name of the predefined style used as a fallback in case clang-format is invoked with -style=file, but can not find the .clang-format file to use. Defaults to 'LLVM'. Use -fallback-style=none to skip formatting.",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          403,
+          407
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "--style accepts a preset (LLVM, GNU, Google, Chromium, Microsoft, Mozilla, WebKit), file (search parent directories for .clang-format), file:<path>, or an inline {key: value} map; --style=file is the default.",
+      "quote": "--style=<string> - Set coding style. <string> can be: 1. A preset: LLVM, GNU, Google, Chromium, Microsoft, Mozilla, WebKit. 2. 'file' to load style configuration from a .clang-format file in one of the parent directories of the source file (for stdin, see --assume-filename). If no .clang-format file is found, falls back to --fallback-style. --style=file is the default.",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          436,
+          444
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The help text gives an inline style example that bases on llvm and sets IndentWidth 8.",
+      "quote": "--style=\"{BasedOnStyle: llvm, IndentWidth: 8}\"",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          448,
+          448
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "A custom style can go in a .clang-format or _clang-format file in the project directory, used with -style=file; the docs give a one-line command to create a .clang-format by dumping the llvm style.",
+      "quote": "by putting your style configuration in the .clang-format or _clang-format file in your project’s directory and using clang-format -style=file. An easy way to create the .clang-format file is: clang-format -style=llvm -dump-config > .clang-format",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          459,
+          464
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "--sort-includes on the command line overrides the SortIncludes style flag.",
+      "quote": "--sort-includes - If set, overrides the include sorting behavior determined by the SortIncludes style flag",
+      "loc": {
+        "heading": "Standalone Tool",
+        "lines": [
+          434,
+          435
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A .clang-format-ignore file lists path patterns that clang-format should skip; a lower-level file voids higher-level ones.",
+      "quote": "You can create .clang-format-ignore files to make clang-format ignore certain files.",
+      "loc": {
+        "heading": ".clang-format-ignore",
+        "lines": [
+          470,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "git clang-format (the git-clang-format script) formats only the lines touched in git commits.",
+      "quote": "The script clang/tools/clang-format/git-clang-format can be used to format just the lines touched in git commits:",
+      "loc": {
+        "heading": "Git integration",
+        "lines": [
+          590,
+          591
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "The git clang-format help gives example commands for staged changes, the last commit and a branch off main.",
+      "quote": "To format staged changes, i.e everything that's been `git add`ed: git clang-format To also format everything touched in the most recent commit: git clang-format HEAD~1 If you're on a branch off main, to format everything touched on your branch: git clang-format main",
+      "loc": {
+        "heading": "Git integration",
+        "lines": [
+          601,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "clang-format-diff.py reads a unified diff and reformats only the changed lines; the documented git usage pipes git diff -U0 into it with -p1 -i.",
+      "quote": "This script reads input from a unified diff and reformats all the changed lines. This is useful to reformat all the lines touched by a specific patch. Example usage for git/svn users: git diff -U0 --no-color --relative HEAD^ | clang-format-diff.py -p1 -i",
+      "loc": {
+        "heading": "Script for patch reformatting",
+        "lines": [
+          647,
+          651
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "The -U0 option yields a diff without context lines, because the script would otherwise format the context lines too.",
+      "quote": "The option -U0 will create a diff without context lines (the script would format those as well).",
+      "loc": {
+        "heading": "Script for patch reformatting",
+        "lines": [
+          677,
+          678
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Editor integrations are documented for Vim, Emacs, BBEdit, CLion, Visual Studio and VS Code; CLion turns clang-format on automatically when a .clang-format file is under the project root.",
+      "quote": "CLion turns it on automatically when there is a .clang-format file under the project root.",
+      "loc": {
+        "heading": "CLion Integration",
+        "lines": [
+          569,
+          570
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "With -style=file clang-format looks for the .clang-format file in the closest parent directory of each input file; for standard input the search starts at the current directory.",
+      "quote": "When using -style=file, clang-format for each input file will try to find the .clang-format file located in the closest parent directory of the input file. When the standard input is used, the search is started from the current directory.",
+      "loc": {
+        "heading": "Configuring Style with clang-format",
+        "lines": [
+          364,
+          367
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "-style=file:<path> uses the named format file for every input file; the path may be absolute or relative to the working directory.",
+      "quote": "When using -style=file:<format_file_path>, clang-format for each input file will use the format file located at <format_file_path>. The path may be absolute or relative to the working directory.",
+      "loc": {
+        "heading": "Configuring Style with clang-format",
+        "lines": [
+          369,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The .clang-format file is YAML and may hold several sections with a Language key; a first section without Language sets defaults for all languages, and language sections override it.",
+      "quote": "The first section may have no language set, it will set the default style options for all languages. Configuration sections for specific language will override options set in the default section.",
+      "loc": {
+        "heading": "Configuring Style with clang-format",
+        "lines": [
+          383,
+          386
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "The docs give an example multi-language .clang-format that bases on LLVM with IndentWidth 4, forces left pointer alignment for C++, and sets ColumnLimit 100 for JavaScript.",
+      "quote": "BasedOnStyle: LLVM IndentWidth: 4 … DerivePointerAlignment: false PointerAlignment: Left … Language: JavaScript … ColumnLimit: 100",
+      "loc": {
+        "heading": "Configuring Style with clang-format",
+        "lines": [
+          397,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Code between // clang-format off (or the /* */ form) and // clang-format on is left unformatted; the comments themselves are still aligned, and a colon plus text may explain why.",
+      "quote": "The code between a comment // clang-format off or /* clang-format off */ up to a comment // clang-format on or /* clang-format on */ will not be formatted. The comments themselves will be formatted (aligned) normally. Also, a colon (:) and additional text may follow // clang-format off or // clang-format on to explain why clang-format is turned off or back on.",
+      "loc": {
+        "heading": "Disabling Formatting on a Piece of Code",
+        "lines": [
+          432,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "BasedOnStyle sets the style used for every option not set explicitly, and is supported only in clang-format configuration (inline -style or the .clang-format file).",
+      "quote": "The style used for all options not specifically set in the configuration. This option is supported only in the clang-format configuration (both within -style='{...}' and the .clang-format file).",
+      "loc": {
+        "heading": "BasedOnStyle (String)",
+        "lines": [
+          463,
+          466
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "BasedOnStyle values are LLVM, Google, Chromium, Mozilla, WebKit, Microsoft and GNU, each described as complying with that project's guide.",
+      "quote": "LLVM A style complying with the LLVM coding standards Google A style complying with Google’s C++ style guide",
+      "loc": {
+        "heading": "BasedOnStyle (String)",
+        "lines": [
+          470,
+          474
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "BasedOnStyle: InheritParentConfig uses the parent directory's .clang-format (falling back to the fallback style if none is found) and applies the current file's changes on top; it also works on the command line.",
+      "quote": "Not a real style, but allows to use the .clang-format file from the parent directory (or its parent if there is none). If there is no parent file found it falls back to the fallback style, and applies the changes to that. With this option you can overwrite some parts of your main style for your subdirectories.",
+      "loc": {
+        "heading": "BasedOnStyle (String)",
+        "lines": [
+          492,
+          496
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "InheritParentConfig=<directory-path> redirects inheritance to a given directory and is only supported in configuration files.",
+      "quote": "InheritParentConfig=<directory-path> Same as the above except that the inheritance is redirected to <directory-path>. This is only supported in configuration files.",
+      "loc": {
+        "heading": "BasedOnStyle (String)",
+        "lines": [
+          500,
+          502
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "ColumnLimit (since clang-format 3.7) is the column limit; 0 means no limit, in which case clang-format keeps the input's line breaks within statements unless they contradict other rules.",
+      "quote": "A column limit of 0 means that there is no column limit. In this case, clang-format will respect the input’s line breaking decisions within statements unless they contradict other rules.",
+      "loc": {
+        "heading": "ColumnLimit (Unsigned) clang-format 3.7",
+        "lines": [
+          3913,
+          3915
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "IncludeBlocks (since clang-format 6) Regroup merges include blocks, sorts them as one, then splits them by IncludeCategories priority; other values are Preserve, Merge and RegroupByDirectory.",
+      "quote": "IBS_Regroup (in configuration: Regroup) Merge multiple #include blocks together and sort as one. Then split into groups based on category priority. See IncludeCategories.",
+      "loc": {
+        "heading": "IncludeBlocks (IncludeBlocksStyle) clang-format 6",
+        "lines": [
+          4292,
+          4295
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "IncludeBlocks: Preserve sorts each #include block separately.",
+      "quote": "IBS_Preserve (in configuration: Preserve) Sort each #include block separately.",
+      "loc": {
+        "heading": "IncludeBlocks (IncludeBlocksStyle) clang-format 6",
+        "lines": [
+          4276,
+          4277
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "IncludeCategories regexes are matched in order against the include name; includes sort by increasing category number and then alphabetically; no match gets INT_MAX and the main header gets category 0.",
+      "quote": "The value belonging to the first matching regular expression is assigned and #includes are sorted first according to increasing category number and then alphabetically within each category. If none of the regular expressions match, INT_MAX is assigned as category. The main header for a source file automatically gets category 0.",
+      "loc": {
+        "heading": "IncludeCategories (List of IncludeCategories) clang-format 3.8",
+        "lines": [
+          4322,
+          4328
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "The docs give an IncludeCategories YAML example with Regex, Priority, SortPriority and CaseSensitive fields.",
+      "quote": "IncludeCategories: - Regex: '^\"(llvm|llvm-c|clang|clang-c)/' Priority: 2 SortPriority: 2 CaseSensitive: true",
+      "loc": {
+        "heading": "IncludeCategories (List of IncludeCategories) clang-format 3.8",
+        "lines": [
+          4347,
+          4351
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "IncludeIsMainRegex is a regex of allowed suffixes on the header stem for guessing the main include; \"(_test)?$\" makes a.h the main include of both a.cc and a_test.cc.",
+      "quote": "For example, if configured to \"(_test)?$\", then a header a.h would be seen as the “main” include in both a.cc and a_test.cc.",
+      "loc": {
+        "heading": "IncludeIsMainRegex (String) clang-format 3.9",
+        "lines": [
+          4373,
+          4374
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "SortIncludes (since 3.8) controls whether and how includes are sorted, with nested flags; Enabled: true sorts them, and the old value Never is deprecated in favour of Enabled: false.",
+      "quote": "bool Enabled If true, includes are sorted based on the other suboptions below. (Never is deprecated by Enabled: false.)",
+      "loc": {
+        "heading": "SortIncludes (SortIncludesOptions) clang-format 3.8",
+        "lines": [
+          6273,
+          6274
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "The Examples section gives a style similar to the Linux Kernel style based on LLVM, with IndentWidth 8, tabs and Linux braces.",
+      "quote": "A style similar to the Linux Kernel style: BasedOnStyle: LLVM IndentWidth: 8 UseTab: Always BreakBeforeBraces: Linux",
+      "loc": {
+        "heading": "Examples",
+        "lines": [
+          7224,
+          7229
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "clang-tidy is easier to use with a compile command database; compilation options can instead be given on the command line after --.",
+      "quote": "clang-tidy is a LibTooling-based tool, and it’s easier to work with if you set up a compile command database for your project (for an example of how to do this, see How To Setup Tooling For LLVM). You can also specify compilation options on the command line after --: $ clang-tidy test.cpp -- -Imy_project/include -DMY_DEFINES ...",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1292,
+          1297
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "-checks= takes a comma-separated list of positive and negative (prefixed with -) globs; the example disables all default checks and enables clang-analyzer-* except clang-analyzer-cplusplus*.",
+      "quote": "the checks to run can be chosen using the -checks= option, which specifies a comma-separated list of positive and negative (prefixed with -) globs. Positive globs add subsets of checks, and negative globs remove them. For example, $ clang-tidy test.cpp -checks=-*,clang-analyzer-*,-clang-analyzer-cplusplus*",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1306,
+          1311
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "-list-checks lists enabled checks; without -checks= it shows the default ones, and -checks=* shows all available checks.",
+      "quote": "The -list-checks option lists all the enabled checks. When used without -checks=, it shows checks enabled by default. Use -checks=* to see all available checks",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1316,
+          1318
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "Checks are grouped by name prefix; the cppcoreguidelines- group relates to the C++ Core Guidelines.",
+      "quote": "cppcoreguidelines- | Checks related to C++ Core Guidelines.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1378,
+          1381
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "The google- prefix covers Google coding conventions and llvm- covers LLVM coding conventions.",
+      "quote": "google- | Checks related to Google coding conventions. | linuxkernel- | Checks related to the Linux Kernel coding conventions. | llvm- | Checks related to the LLVM coding conventions.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1396,
+          1411
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "modernize- checks advocate modern constructs, where modern currently means C++11.",
+      "quote": "modernize- | Checks that advocate usage of modern (currently “modern” means “C++11”) language constructs.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1426,
+          1430
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "readability- checks target readability issues that do not relate to any particular coding style.",
+      "quote": "readability- | Checks that target readability-related issues that don’t relate to any particular coding style.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1464,
+          1468
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "-checks= cannot turn on Clang warnings that the build does not already enable, and -warnings-as-errors= upgrades warnings from enabled checks to errors without enabling any check itself.",
+      "quote": "However, the -checks= option does not affect compilation arguments, so it cannot turn on Clang warnings which are not already turned on in the build configuration. The -warnings-as-errors= option upgrades any warnings emitted under the -checks= flag to errors (but it does not enable any checks itself).",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1472,
+          1477
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "Clang compiler warnings appear in clang-tidy as clang-diagnostic-<warning-option> checks.",
+      "quote": "Diagnostics which have a corresponding warning option, are named clang-diagnostic-<warning-option>, e.g. Clang warning controlled by -Wliteral-conversion will be reported with check name clang-diagnostic-literal-conversion.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1480,
+          1483
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "--fix applies suggested fixes, but without --fix-errors clang-tidy stops if any compilation errors were found.",
+      "quote": "--fix - Apply suggested fixes. Without -fix-errors clang-tidy will bail out if any compilation errors were found.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1570,
+          1572
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "The --checks value is appended to the Checks option from the .clang-tidy file.",
+      "quote": "This option's value is appended to the value of the 'Checks' option in .clang-tidy file, if any.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1519,
+          1521
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "--warnings-as-errors upgrades warnings to errors, takes the -checks format, and is appended to the WarningsAsErrors option of .clang-tidy.",
+      "quote": "--warnings-as-errors=<string> - Upgrades warnings to errors. Same format as '-checks'. This option's value is appended to the value of the 'WarningsAsErrors' option in .clang-tidy file, if any.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1646,
+          1650
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "--dump-config prints the configuration in YAML, optionally for a given file; combining it with -checks=* includes every check's configuration.",
+      "quote": "--dump-config - Dumps configuration in the YAML format to stdout. This option can be used along with a file name",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1533,
+          1535
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "--header-filter is a regex of headers to report diagnostics from; its default is .* (all non-system headers), the main file is always reported, and it overrides HeaderFilterRegex.",
+      "quote": "The default value is '.*', i.e. diagnostics from all non-system headers are displayed by default.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1595,
+          1597
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "-p names a build path holding compile_commands.json (CMake writes it with -DCMAKE_EXPORT_COMPILE_COMMANDS=ON); without -p clang-tidy searches parent paths of the first input file.",
+      "quote": "For example, it can be a CMake build directory in which a file named compile_commands.json exists (use -DCMAKE_EXPORT_COMPILE_COMMANDS=ON CMake option to get this output). When no build path is specified, a search for compile_commands.json will be attempted through all parent paths of the first input file .",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1654,
+          1658
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "clang-tidy reads a YAML .clang-tidy from the closest parent directory of each source file, and command-line options take precedence over matching config options.",
+      "quote": "clang-tidy attempts to read configuration for each source file from a .clang-tidy file located in the closest parent directory of the source file. The .clang-tidy file is specified in YAML format. If any configuration options have a corresponding command-line option, command-line option takes precedence.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1676,
+          1680
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S3",
+      "summary": "CheckOptions in .clang-tidy is a list of key-value pairs for check-specific options, keyed as check-name.OptionName.",
+      "quote": "CheckOptions - List of key-value pairs defining check-specific options. Example: CheckOptions: some-check.SomeOption: 'some value'",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1684,
+          1687
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S3",
+      "summary": "InheritParentConfig: true in a .clang-tidy applies that file on top of the parent directory's config.",
+      "quote": "InheritParentConfig - If this option is true in a config file, the configuration file in the parent directory (if any exists) will be taken and the current config file will be applied on top of the parent one.",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1703,
+          1707
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S3",
+      "summary": "The docs show a --dump-config output listing Checks, WarningsAsErrors, HeaderFilterRegex, FormatStyle, InheritParentConfig and CheckOptions.",
+      "quote": "$ clang-tidy --dump-config --- Checks: '-*,some-check' WarningsAsErrors: '' HeaderFileExtensions: ['', 'h','hh','hpp','hxx'] ImplementationFileExtensions: ['c','cc','cpp','cxx'] HeaderFilterRegex: '.*' FormatStyle: none InheritParentConfig: true",
+      "loc": {
+        "heading": "Using Clang-Tidy",
+        "lines": [
+          1719,
+          1727
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S3",
+      "summary": "run-clang-tidy.py runs clang-tidy in parallel over the files of a compilation database; an example applies readability fixes.",
+      "quote": "# Run with specific checks and apply fixes $ run-clang-tidy.py -p=build/ -fix -checks=-*,readability-*",
+      "loc": {
+        "heading": "Running Clang-Tidy in Parallel",
+        "lines": [
+          1790,
+          1791
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S3",
+      "summary": "run-clang-tidy.py requires a compile_commands.json, which CMake or Bear can generate.",
+      "quote": "The script requires a compilation database (compile_commands.json) which can be generated by build systems like CMake (using -DCMAKE_EXPORT_COMPILE_COMMANDS=ON) or by tools like Bear.",
+      "loc": {
+        "heading": "Running Clang-Tidy in Parallel",
+        "lines": [
+          1776,
+          1778
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S3",
+      "summary": "clang-tidy-diff.py reports diagnostics only for changed lines, but still analyzes whole files, so it does not improve performance.",
+      "quote": "Importantly, clang-tidy-diff.py only reports diagnostics for changed lines; clang-tidy still analyzes the entire file and filters out unchanged lines after analysis, so this does not improve performance.",
+      "loc": {
+        "heading": "Running Clang-Tidy on Diff",
+        "lines": [
+          1803,
+          1806
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S3",
+      "summary": "Documented clang-tidy-diff.py usage pipes git diff -U0 into it with -p1.",
+      "quote": "$ git diff -U0 --no-color HEAD^ | clang-tidy-diff.py -p1",
+      "loc": {
+        "heading": "Running Clang-Tidy on Diff",
+        "lines": [
+          1823,
+          1823
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S3",
+      "summary": "Relying only on clang-tidy-diff.py can miss issues caused by a change but reported outside the changed lines.",
+      "quote": "relying solely on it may lead to incomplete analysis. Since the script only reports warnings from the modified lines, it may miss issues that are caused by the changes but manifest elsewhere in the code.",
+      "loc": {
+        "heading": "Running Clang-Tidy on Diff",
+        "lines": [
+          1844,
+          1846
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S3",
+      "summary": "NOLINT ignores warnings on its own line only, not on a function or block.",
+      "quote": "The NOLINT comment instructs clang-tidy to ignore warnings on the same line (it doesn’t apply to a function, a block of code or any other language construct; it applies to the line of code it is on).",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics",
+        "lines": [
+          1876,
+          1878
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S3",
+      "summary": "NOLINTNEXTLINE covers the next line, and NOLINTBEGIN/NOLINTEND cover all lines between them.",
+      "quote": "the NOLINTNEXTLINE comment allows suppressing clang-tidy warnings on the next line. The NOLINTBEGIN and NOLINTEND comments allow suppressing clang-tidy warnings on multiple lines (affecting all lines between the two comments).",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics",
+        "lines": [
+          1880,
+          1883
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S3",
+      "summary": "Each NOLINT comment may take a parenthesised list of check names with globbing; negative globs are ignored there.",
+      "quote": "All comments can be followed by an optional list of check names in parentheses (see below for the formal syntax). The list of check names supports globbing, with the same format and semantics as for enabling checks. Note: negative globs are ignored here, as they would effectively re-activate the warning.",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics",
+        "lines": [
+          1885,
+          1888
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S3",
+      "summary": "The docs give NOLINT examples restricted to named checks.",
+      "quote": "Foo(double param); // NOLINT(google-explicit-constructor, google-runtime-int)",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics",
+        "lines": [
+          1900,
+          1900
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S3",
+      "summary": "A space between NOLINT and the opening parenthesis makes the comment a plain NOLINT (suppressing all checks).",
+      "quote": "Note that whitespaces between NOLINT/NOLINTNEXTLINE/NOLINTBEGIN/NOLINTEND and the opening parenthesis are not allowed (in this case the comment will be treated just as NOLINT/NOLINTNEXTLINE/NOLINTBEGIN/NOLINTEND)",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics",
+        "lines": [
+          1957,
+          1960
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S3",
+      "summary": "NOLINTBEGIN and NOLINTEND must pair with matching arguments, otherwise clang-tidy emits a clang-tidy-nolint error.",
+      "quote": "All NOLINTBEGIN comments must be paired by an equal number of NOLINTEND comments. Moreover, a pair of comments must have matching arguments – for example, NOLINTBEGIN(check-name) can be paired with NOLINTEND(check-name) but not with NOLINTEND (zero arguments). clang-tidy will generate a clang-tidy-nolint error diagnostic if any NOLINTBEGIN/NOLINTEND comment violates these requirements.",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics",
+        "lines": [
+          1964,
+          1969
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S4",
+      "summary": "GCC -Werror turns all warnings into errors.",
+      "quote": "-Werror &para; Turn all warnings into errors.",
+      "loc": {
+        "heading": "3.9 Options to Request or Suppress Warnings",
+        "lines": [
+          37,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S4",
+      "summary": "-Werror=foo turns one warning into an error and implies -Wfoo; -Wno-error=foo keeps it a warning under -Werror and implies nothing.",
+      "quote": "Note that specifying -Werror=foo automatically implies -Wfoo. However, -Wno-error=foo does not imply anything.",
+      "loc": {
+        "heading": "3.9 Options to Request or Suppress Warnings",
+        "lines": [
+          57,
+          59
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S4",
+      "summary": "More specific warning options win over less specific ones regardless of command-line position; for equal specificity the last one wins.",
+      "quote": "The combined effect of positive and negative forms is that more specific options have priority over less specific ones, independently of their position in the command line. For options of the same specificity, the last one takes effect.",
+      "loc": {
+        "heading": "3.9 Options to Request or Suppress Warnings",
+        "lines": [
+          81,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S4",
+      "summary": "Some warnings depend on optimization being enabled and may not be issued at all without it.",
+      "quote": "Some other warnings may not be issued at all unless optimization is enabled.",
+      "loc": {
+        "heading": "3.9 Options to Request or Suppress Warnings",
+        "lines": [
+          99,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S4",
+      "summary": "-Wpedantic issues all warnings required by strict ISO C/C++ for the -std in use and diagnoses forbidden extensions.",
+      "quote": "Issue all the warnings demanded by strict ISO C and ISO C++; diagnose all programs that use forbidden extensions, and some other programs that do not follow ISO C and ISO C++. This follows the version of the ISO C or C++ standard specified by any -std option used.",
+      "loc": {
+        "heading": "-Wpedantic",
+        "lines": [
+          110,
+          113
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S4",
+      "summary": "-pedantic-errors is not the same as -Werror=pedantic, which only makes the -Wpedantic diagnostics errors.",
+      "quote": "This is not equivalent to -Werror=pedantic: the latter option is unlikely to be useful, as it only makes errors of the diagnostics that are controlled by -Wpedantic",
+      "loc": {
+        "heading": "-pedantic-errors",
+        "lines": [
+          153,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S4",
+      "summary": "-Wall enables warnings about constructions some users consider questionable and that are easy to avoid, and then lists the flags it turns on.",
+      "quote": "This enables all the warnings about constructions that some users consider questionable, and that are easy to avoid (or modify to prevent the warning), even in conjunction with macros.",
+      "loc": {
+        "heading": "-Wall",
+        "lines": [
+          218,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S4",
+      "summary": "Among the -Wall flags, -Warray-bounds=1 is enabled only with -O2.",
+      "quote": "-Warray-bounds=1 (only with -O2)",
+      "loc": {
+        "heading": "-Wall",
+        "lines": [
+          227,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S4",
+      "summary": "Some warning flags are not implied by -Wall; some are enabled by -Wextra, but many must be enabled individually.",
+      "quote": "Note that some warning flags are not implied by -Wall. Some of them warn about constructions that users generally do not consider questionable, but which occasionally you might wish to check for; others warn about constructions that are necessary or hard to avoid in some cases, and there is no simple way to modify the code to suppress the warning. Some of them are enabled by -Wextra but many of them must be enabled individually.",
+      "loc": {
+        "heading": "-Wall",
+        "lines": [
+          306,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S4",
+      "summary": "-Wextra (formerly -W) enables extra warning flags not enabled by -Wall.",
+      "quote": "This enables some extra warning flags that are not enabled by -Wall. (This option used to be called -W. The older name is still supported, but the newer name is more descriptive.)",
+      "loc": {
+        "heading": "-Wextra",
+        "lines": [
+          318,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S4",
+      "summary": "-Wextra lists -Wunused-parameter as enabled only together with -Wunused or -Wall.",
+      "quote": "-Wunused-parameter (only with -Wunused or -Wall)",
+      "loc": {
+        "heading": "-Wextra",
+        "lines": [
+          349,
+          349
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S5",
+      "summary": "In Clang, -Werror turns warnings into errors, -Werror=foo one warning, and -Wno-error=foo keeps warning foo a warning even under -Werror.",
+      "quote": "-Werror Turn warnings into errors. -Werror=foo# Turn warning “foo” into an error. -Wno-error=foo# Turn warning “foo” into a warning even if -Werror is specified.",
+      "loc": {
+        "heading": "Options to Control Error and Warning Messages",
+        "lines": [
+          470,
+          480
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S5",
+      "summary": "In Clang, -Weverything enables all diagnostics and -pedantic warns on language extensions.",
+      "quote": "-Weverything# Enable all diagnostics. -pedantic# Warn on language extensions.",
+      "loc": {
+        "heading": "Options to Control Error and Warning Messages",
+        "lines": [
+          496,
+          502
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S5",
+      "summary": "The Clang manual does not recommend -Weverything and calls -Wall -Wextra a better choice for most projects.",
+      "quote": "Since -Weverything enables every diagnostic, we generally don’t recommend using it. -Wall -Wextra are a better choice for most projects.",
+      "loc": {
+        "heading": "Enabling All Diagnostics",
+        "lines": [
+          1658,
+          1659
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S5",
+      "summary": "-Weverything works with -Werror and includes -pedantic warnings; users often disable contradictory ones such as -Wno-c++98-compat.",
+      "quote": "This works as expected with -Werror, and also includes the warnings from -pedantic. Some diagnostics contradict each other, therefore, users of -Weverything often disable many diagnostics such as -Wno-c++98-compat and -Wno-c++-compat",
+      "loc": {
+        "heading": "Enabling All Diagnostics",
+        "lines": [
+          1652,
+          1655
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S5",
+      "summary": "The Clang manual section on controlling diagnostics via command-line flags is still a TODO.",
+      "quote": "TODO: -W flags, -pedantic, etc",
+      "loc": {
+        "heading": "Controlling Diagnostics via Command Line Flags",
+        "lines": [
+          1510,
+          1510
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S6",
+      "summary": "The LLVM Coding Standards section \"Treat Compiler Warnings Like Errors\" says warnings are often useful and the unhelpful ones can often be suppressed with a small code change; the section names no compiler flag.",
+      "quote": "Compiler warnings are often useful and help improve the code. Those that are not useful, can be often suppressed with a small code change. For example, an assignment in the if condition is often a typo:",
+      "loc": {
+        "heading": "Treat Compiler Warnings Like Errors",
+        "lines": [
+          1158,
+          1160
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S6",
+      "summary": "The suppression shown for an assignment in an if condition is adding parentheses.",
+      "quote": "Several compilers will print a warning for the code above. It can be suppressed by adding parentheses:",
+      "loc": {
+        "heading": "Treat Compiler Warnings Like Errors",
+        "lines": [
+          1166,
+          1167
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what -pedantic covers",
+      "facts": [
+        "F68",
+        "F76"
+      ],
+      "note": "GCC ties -Wpedantic to strict ISO conformance for the -std in use; the Clang manual summarizes -pedantic only as \"Warn on language extensions\" and drops the -std condition"
+    },
+    {
+      "id": "X2",
+      "topic": "what \"Treat Compiler Warnings Like Errors\" asks for",
+      "facts": [
+        "F80",
+        "F64"
+      ],
+      "note": "the LLVM standard asks to fix or suppress warnings by a code change and names no -Werror flag; GCC -Werror is the mechanical enforcement, so the two should not be merged into one claim"
+    }
+  ]
+}

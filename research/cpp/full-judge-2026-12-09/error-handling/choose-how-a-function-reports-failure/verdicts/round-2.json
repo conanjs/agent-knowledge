@@ -1,0 +1,1132 @@
+{
+ "verdict": "PASS",
+ "overall_score": 4.5,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": "envelope (its claims judged as role 3, the strictest role it summarizes)"
+  },
+  {
+   "heading": "## Goal & prerequisites",
+   "role": 1
+  },
+  {
+   "heading": "## Steps",
+   "role": 3
+  },
+  {
+   "heading": "## Verify",
+   "role": 5
+  },
+  {
+   "heading": "## Troubleshooting",
+   "role": 6
+  },
+  {
+   "heading": "## Takeaways",
+   "role": 1
+  },
+  {
+   "heading": "## Verification status",
+   "role": "envelope"
+  },
+  {
+   "heading": "## References",
+   "role": "envelope"
+  },
+  {
+   "heading": "## Related",
+   "role": "envelope"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^google]",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: google.github.io/styleguide/cppguide"
+  },
+  {
+   "ref": "[^llvm-cs]",
+   "url": "https://llvm.org/docs/CodingStandards.html",
+   "cache": "cache/d38d82ee5721.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: llvm.org/docs/"
+  },
+  {
+   "ref": "[^llvm-pm]",
+   "url": "https://llvm.org/docs/ProgrammersManual.html",
+   "cache": "cache/3b6a83b99da0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: llvm.org/docs/"
+  },
+  {
+   "ref": "[^tidy]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/",
+   "cache": "cache/1cfcb129aa5d.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^tidy-empty]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/empty-catch.html",
+   "cache": "cache/931cc9c779c2.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^tidy-escape]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/exception-escape.html",
+   "cache": "cache/0470a584972f.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^tidy-throw]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/misc/throw-by-value-catch-by-reference.html",
+   "cache": "cache/6443ee7b7f3d.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  },
+  {
+   "ref": "[^faq]",
+   "url": "https://isocpp.org/wiki/faq/exceptions",
+   "cache": "cache/e1817cfdab99.txt",
+   "tier": "A",
+   "rank": 3,
+   "rank_basis": "tier A: isocpp.org/wiki/faq/"
+  },
+  {
+   "ref": "(no footnote)",
+   "url": "research/cpp/sources-2026-12-09/",
+   "cache": null,
+   "tier": "B",
+   "rank": "local",
+   "rank_basis": "local folder of saved page texts; carries no footnote and backs no claim"
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 5,
+  "factual_grounding": 4,
+  "diataxis_rigor": 4
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 60,
+  "checked_roles_1_5": 60,
+  "claims_role_6": 25,
+  "checked_role_6": 25,
+  "no_cache": 0,
+  "not_checkable": 0
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "the C++ Core Guidelines do [use exceptions], while the Google C++ Style Guide and LLVM do not, each for a stated reason",
+   "source": "[^cg] [^google] [^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CG: the primary guideline for error handling is “use exceptions and RAII.”; Google: We do not use C++ exceptions.; LLVM: In an effort to reduce code and executable size, LLVM does not use exceptions",
+   "note": ""
+  },
+  {
+   "id": "C2",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "separate a bug (a violated invariant or API contract, which LLVM asserts) from a failure the caller can handle",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Programmatic errors are violations of program invariants or API contracts ... The fundamental tools for handling programmatic errors are assertions",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "With exceptions, throw a purpose-designed type and let RAII clean up; without them, return an error value and make it hard to ignore: [[nodiscard]], or a type such as LLVM's Error, which must be checked",
+   "source": "[^cg] [^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CG E.25: To encourage doing so, consider adding a [[nodiscard]]. PM: All Error instances, whether success or failure, must be either checked or moved from",
+   "note": "E.14 and E.6 back the exceptions half; I.10 ('It should not be possible to ignore an error') backs 'hard to ignore'."
+  },
+  {
+   "id": "C4",
+   "section": "## Goal & prerequisites",
+   "role": 1,
+   "claim": "a consistent and complete strategy for handling errors and resource leaks \"is hard to retrofit into a system\" (E.1)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A consistent and complete strategy for handling errors and resource leaks is hard to retrofit into a system.",
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "section": "## Goal & prerequisites",
+   "role": 1,
+   "claim": "The Core Guidelines tell you to state both (E.7, E.8), \"to avoid interface errors\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.7: State your preconditions / Reason / To avoid interface errors. E.8: State your postconditions / Reason / To avoid interface errors.",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Their primary guideline for error handling is \"use exceptions and RAII\" (note under E.25)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "(inside E.25) So, the primary guideline for error handling is “use exceptions and RAII.”",
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "They list a few reasons they consider good for not using exceptions, among them 2K memory and hard-real-time without tools; only the first is fundamental (note under E.6)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "We know of only a few good reasons: We are on a system so small that the exception support would eat up most of our 2K memory. ... Only the first of these reasons is fundamental",
+   "note": ""
+  },
+  {
+   "id": "C8",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "\"We do not use C++ exceptions.\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "We do not use C++ exceptions.",
+   "note": ""
+  },
+  {
+   "id": "C9",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "The stated reason is practical: most existing C++ code at Google is not prepared to deal with exceptions, so adopting code that generates them is comparatively difficult",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Because most existing C++ code at Google is not prepared to deal with exceptions, it is comparatively difficult to adopt new code that generates exceptions. ... but practical ones.",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "on their face, the benefits of exceptions outweigh the costs, especially in new projects",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "On their face, the benefits of using exceptions outweigh the costs, especially in new projects.",
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "\"In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI\"",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI (runtime type information",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Programmatic errors are violations of program invariants or API contracts and are bugs in the program itself",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Programmatic errors are violations of program invariants or API contracts, and represent bugs within the program itself.",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Recoverable errors are errors in the program's environment (missing file, dropped connection, malformed input) and should be communicated to a level that can handle them",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Recoverable errors represent an error in the program’s environment ... These errors should be detected and communicated to a level of the program that can handle them",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "The Core Guidelines define an error as the function not being able to achieve its advertised purpose, including establishing its postconditions (I.10)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "An error means that the function cannot achieve its advertised purpose (including establishing postconditions).",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "failing to connect to a remote server is not by itself an error, so the natural thing is to return a result that the caller should always check (I.10)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "not being able to connect to a remote server is not by itself an error: ... so the natural thing is to return a result that the caller should always check.",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "LLVM: \"Use the 'assert' macro to its fullest. Check all of your preconditions and assumptions.\"",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use the “assert” macro to its fullest. Check all of your preconditions and assumptions.",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Put an error message in the assertion statement",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "make sure to put some kind of error message in the assertion statement, which is printed if the assertion is tripped.",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "If user input can trigger the condition, the recoverable error mechanism should be used instead",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If the error condition can be triggered by user input then the recoverable error mechanism described in LLVM Programmer’s Manual should be used instead.",
+   "note": "The page adds that report_fatal_error may be used where this is not practical; the claim keeps the page's SHOULD, so it is not stronger."
+  },
+  {
+   "id": "C19",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "prefer Expects() for expressing preconditions (I.6), to make it clear that the condition is a precondition and to enable tool use",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "I.6: Prefer Expects() for expressing preconditions / Reason / To make it clear that the condition is a precondition and to enable tool use.",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "do not use throw when you discover an unexpected violation of an invariant of your component; use assert or another mechanism to terminate the program",
+   "source": "[^faq]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Do not use throw if you discover unexpected violation of an invariant of your component, use assert or other mechanism to terminate the program.",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.2: throw an exception to signal that a function can't perform its assigned task; reason \"to make error handling systematic, robust, and non-repetitive\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.2: Throw an exception to signal that a function can’t perform its assigned task / Reason / To make error handling systematic, robust, and non-repetitive.",
+   "note": ""
+  },
+  {
+   "id": "C22",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Do not use a throw as simply an alternative way of returning a value from a function (note under E.2)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Note / Don’t use a throw as simply an alternative way of returning a value from a function.",
+   "note": ""
+  },
+  {
+   "id": "C23",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.14: use purpose-designed user-defined types as exceptions, because a user-defined type can better transmit information and is unlikely to clash with other people's exceptions",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A user-defined type can better transmit information about an error to a handler. ... the type is unlikely to clash with other people’s exceptions.",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.14 marks throw 7;, throw \"something bad\"; and throw std::exception{}; as bad",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "throw 7; // bad / throw \"something bad\"; // bad / throw std::exception{}; // bad - no info",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Library types derived from std::exception can be used as generic exceptions if no useful information can be added at the point of detection",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Library types derived from std::exception can be used as generic exceptions if no useful information can be added at the point of detection",
+   "note": ""
+  },
+  {
+   "id": "C26",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Throw by value and catch exceptions from a hierarchy by reference (E.15)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.15: Throw by value, catch exceptions from a hierarchy by reference",
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.6: use RAII to prevent leaks, because manual resource release is error-prone",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.6: Use RAII to prevent leaks / Reason / Leaks are typically unacceptable. Manual resource release is error-prone.",
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.13: never throw while being the direct owner of an object, because \"that would be a leak\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.13: Never throw while being the direct owner of an object / Reason / That would be a leak.",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.17: let an exception propagate until it reaches a function that can handle it",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Let an exception propagate until it reaches a function that can handle it.",
+   "note": ""
+  },
+  {
+   "id": "C30",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "use catch only to specify error handling actions when you know you can handle an error",
+   "source": "[^faq]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use catch only to specify error handling actions when you know you can handle an error",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.12: use noexcept when exiting a function because of a throw is impossible or unacceptable",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.12: Use noexcept when exiting a function because of a throw is impossible or unacceptable",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "F.6: if an exception is not supposed to be thrown, the program cannot be assumed to cope with the error and should be terminated as soon as possible",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If an exception is not supposed to be thrown, the program cannot be assumed to cope with the error and should be terminated as soon as possible.",
+   "note": ""
+  },
+  {
+   "id": "C33",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Google: \"Specify noexcept when it is useful and correct\"; noexcept is hard, if not impossible, to undo because it eliminates a guarantee callers may rely on",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Specify noexcept when it is useful and correct. ... It’s hard, if not impossible, to undo noexcept because it eliminates a guarantee that callers may be relying on",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.16: destructors, deallocation, swap, and exception type copy/move construction must never fail",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.16: Destructors, deallocation, swap, and exception type copy/move construction must never fail",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Deallocation functions and swap functions must be noexcept, and the same note says to make move operations noexcept too",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Deallocation functions, including operator delete, must be noexcept. swap functions must be noexcept. ... Also, make move operations noexcept.",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "C.37: if in doubt, declare a destructor noexcept",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "So, if in doubt, declare a destructor noexcept.",
+   "note": ""
+  },
+  {
+   "id": "C37",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "When a destructor cannot release its resource, the FAQ's answer is: \"Write a message to a log-file. Terminate the process.\" but do not throw",
+   "source": "[^faq]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "How can I handle a destructor that fails? Write a message to a log-file. Terminate the process. Or call Aunt Tilda. But do not throw an exception!",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.25: simulate RAII; the note under E.6: systematically check that objects are valid after construction, and still release all resources in the destructor",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "When exceptions cannot be used, simulate RAII. That is, systematically check that objects are valid after construction and still release all resources in the destructor.",
+   "note": ""
+  },
+  {
+   "id": "C39",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Because the caller then has to remember to test the return value, E.25 says to consider adding a [[nodiscard]]",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The problem is of course that the caller now has to remember to test the return value. To encourage doing so, consider adding a [[nodiscard]].",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.26: if you cannot be systematic, consider crashing; call abort(), quick_exit(), or a similar function that will trigger some sort of system restart",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If you cannot be systematic about error handling, consider “crashing” ... call abort(), quick_exit(), or a similar function that will trigger some sort of system restart.",
+   "note": ""
+  },
+  {
+   "id": "C41",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.27: use error codes systematically, because systematic use of any error-handling strategy minimizes the chance of forgetting to handle an error",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Systematic use of any error-handling strategy minimizes the chance of forgetting to handle an error.",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "E.28: avoid error handling based on global state such as errno",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.28: Avoid error handling based on global state (e.g. errno)",
+   "note": ""
+  },
+  {
+   "id": "C43",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "LLVM models recoverable errors with its Error scheme, which reports errors through function return values and wraps user-defined error types",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Recoverable errors are modeled using LLVM’s Error scheme. This scheme represents errors using function return values ... a lightweight wrapper for user-defined error types",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Return Error::success() on success and make_error<T>(...) on failure, where T inherits from the ErrorInfo utility",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Success values are created by calling Error::success() ... Failure values are constructed using make_error<T>, where T is any class that inherits from the ErrorInfo utility",
+   "note": ""
+  },
+  {
+   "id": "C45",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Expected<T> can be used for a function that can fail but needs to return a value; true on success (opposite of Error); error extracted with takeError()",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Expected<T> values are also implicitly convertible to boolean, but with the opposite convention to Error: true for success ... extracted using the takeError() method.",
+   "note": ""
+  },
+  {
+   "id": "C46",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "all Error instances must be checked or moved from before destruction; discarding an unchecked error aborts where its destructor runs",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All Error instances, whether success or failure, must be either checked or moved from ... Accidentally discarding an unchecked error will cause a program to abort",
+   "note": ""
+  },
+  {
+   "id": "C47",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Library code should never call exit for a recoverable error; in tool code calling exit can be reasonable, and ExitOnError supports that pattern",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Library code should never call exit for a recoverable error; however, in tool code (especially command line tools) this can be a reasonable approach.",
+   "note": ""
+  },
+  {
+   "id": "C48",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "C.42: if a constructor cannot construct a valid object, throw an exception, because \"leaving behind an invalid object is asking for trouble\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "C.42: If a constructor cannot construct a valid object, throw an exception / Reason / Leaving behind an invalid object is asking for trouble.",
+   "note": ""
+  },
+  {
+   "id": "C49",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "you should throw an exception from a constructor whenever you cannot properly initialize the object",
+   "source": "[^faq]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "You should throw an exception from a constructor whenever you cannot properly initialize (construct) an object.",
+   "note": ""
+  },
+  {
+   "id": "C50",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "If a constructor throws, the destructor is not run; what must be undone is remembered by a data member; smart-pointer member example",
+   "source": "[^faq]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If a constructor throws an exception, the object’s destructor is not run. ... must be remembered by a data member inside the object.",
+   "note": ""
+  },
+  {
+   "id": "C51",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Google (no exceptions): avoid initialization that can fail if you can't signal an error; terminating the program may be an appropriate response, otherwise consider a factory function or an Init() method",
+   "source": "[^google]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "Otherwise, consider a factory function or Init() method as described in TotW #42 . Avoid Init() methods on objects with no other states that affect which public methods may be called",
+   "note": "Read past the first match: the same Decision paragraph limits Init() (avoid it on objects with no other states that affect which public methods may be called). The claim offers Init() with no such limit, a dropped condition. It also drops 'If appropriate for your code' before the termination option (the 'may' is kept)."
+  },
+  {
+   "id": "C52",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "LLVM: use the named constructor idiom and return an Expected<T>, so clients receive either a well-formed object or an Error, never an object in an invalid state",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "use the named constructor idiom and return an Expected<T> ... clients attempting to construct a Foo receive either a well-formed Foo or an Error, never an object in an invalid state.",
+   "note": ""
+  },
+  {
+   "id": "C53",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Core Guidelines exception to C.42: in some hard-real-time systems the is_valid() technique must be used; check is_valid() consistently and immediately",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "There the is_valid() technique must be used. In such cases, check is_valid() consistently and immediately to simulate RAII.",
+   "note": ""
+  },
+  {
+   "id": "C54",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "-checks= takes a comma-separated list of positive and negative (prefixed with -) globs, and -* disables all default checks",
+   "source": "[^tidy]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-checks= option, which specifies a comma-separated list of positive and negative (prefixed with -) globs. ... will disable all default checks (-*)",
+   "note": ""
+  },
+  {
+   "id": "C55",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "bugprone-empty-catch: the check detects empty catch statements",
+   "source": "[^tidy-empty]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Detects and suggests addressing issues with empty catch statements.",
+   "note": ""
+  },
+  {
+   "id": "C56",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "bugprone-exception-escape finds destructors, move constructors, move assignment operators, main(), swap() functions, functions marked noexcept and a few other kinds of function that may throw directly or indirectly",
+   "source": "[^tidy-escape]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Finds functions which may throw an exception directly or indirectly, but they should not. ... Functions marked with throw() or noexcept / Other functions given as option",
+   "note": ""
+  },
+  {
+   "id": "C57",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "misc-throw-by-value-catch-by-reference: the check finds violations of that rule",
+   "source": "[^tidy-throw]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Finds violations of the rule “Throw by value, catch by reference”",
+   "note": ""
+  },
+  {
+   "id": "C58",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "E.14's enforcement line: catch any throw of built-in types and of std::exception",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Enforcement / Catch throw of built-in types and std::exception.",
+   "note": ""
+  },
+  {
+   "id": "C59",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "E.16's enforcement line: catch such operations that throw, and such operations that are not noexcept",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Enforcement / Catch destructors, deallocation operations, and swaps that throw. Catch such operations that are not noexcept.",
+   "note": ""
+  },
+  {
+   "id": "C60",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "an unchecked Error aborts the program where its destructor runs",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Accidentally discarding an unchecked error will cause a program to abort at the point where the unchecked value’s destructor is run",
+   "note": ""
+  },
+  {
+   "id": "T1",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "An empty catch block swallows the exception: the exception is not handled properly and the program continues to run as if nothing happened",
+   "source": "[^tidy-empty]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This means that the exception is not handled properly, and the program continues to run as if nothing happened.",
+   "note": ""
+  },
+  {
+   "id": "T2",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "Handle the exception, propagate it up the call stack, or at least log it",
+   "source": "[^tidy-empty]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "fixing the underlying issue that caused the exception or propagating the exception up the call stack ... it should still be logged or reported",
+   "note": ""
+  },
+  {
+   "id": "T3",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "Do not catch at all in a function that cannot take a meaningful recovery action (E.17)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Catching an exception in a function that cannot take a meaningful recovery action leads to complexity and waste.",
+   "note": ""
+  },
+  {
+   "id": "T4",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "I.10 says it should not be possible to ignore an error, and gives printf's negative return value as its bad example",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It should not be possible to ignore an error ... int printf(const char* ...); // bad: return negative number if output fails",
+   "note": ""
+  },
+  {
+   "id": "T5",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "Consider marking the return [[nodiscard]] (E.25)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To encourage doing so, consider adding a [[nodiscard]].",
+   "note": ""
+  },
+  {
+   "id": "T6",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "or use a type that enforces the check, as LLVM's Error does",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All Error instances, whether success or failure, must be either checked or moved from (via std::move or a return) before they are destructed.",
+   "note": ""
+  },
+  {
+   "id": "T7",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "E.15 says throwing by value and catching by reference \"prevents copying, especially slicing base subobjects\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Throwing by value (not by pointer) and catching by reference prevents copying, especially slicing base subobjects.",
+   "note": ""
+  },
+  {
+   "id": "T8",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "The FAQ: catching by value makes a copy, and the copy can have different behaviour from what was thrown",
+   "source": "[^faq]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Avoid catching by value, since that causes a copy to be made and the copy can have different behavior from what was thrown.",
+   "note": ""
+  },
+  {
+   "id": "T9",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "Catch by reference, and E.15 calls a const reference typically better still",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "or - typically better still - a const reference: catch (const base_class& e)",
+   "note": ""
+  },
+  {
+   "id": "T10",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "To rethrow, write throw;, not throw e;",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To rethrow a caught exception use throw; not throw e;.",
+   "note": ""
+  },
+  {
+   "id": "T11",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "A destructor threw during the stack unwinding of another exception; the language guarantees a call to terminate() at that point",
+   "source": "[^faq]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "never throw an exception from a destructor that is being called during the “stack unwinding” process ... the C++ language guarantees that it will call terminate() at this point",
+   "note": ""
+  },
+  {
+   "id": "T12",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "Never let an exception leave a destructor",
+   "source": "[^faq]",
+   "verdict": "overstates",
+   "severity": "SOFT_WARN",
+   "page_says": "The easy way to prevent this is never throw an exception from a destructor. ... the word never should be “in quotes” ... at least 99% of the time this is a good rule of thumb.",
+   "note": "The FAQ itself puts 'never' in quotes and calls it a rule of thumb that holds at least 99% of the time; the claim drops that qualifier. Only [^faq] is cited in this cell (E.16 and C.36 in [^cg] would back an unqualified rule but are not cited here)."
+  },
+  {
+   "id": "T13",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "C.36: if a destructor uses operations that could fail, it can catch the exceptions itself; if at all possible, consider failure to close or clean up a fundamental design error and terminate",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If at all possible, consider failure to close/clean up a fundamental design error and terminate. ... If a destructor uses operations that could fail, it can catch exceptions",
+   "note": ""
+  },
+  {
+   "id": "T14",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "the standard library assumes destructors, deallocation and swap do not throw; if they do, basic standard-library invariants are broken (E.16)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The standard library assumes that destructors, deallocation functions (e.g., operator delete), and swap do not throw. If they do, basic standard-library invariants are broken.",
+   "note": ""
+  },
+  {
+   "id": "T15",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "\"If an exception escapes from a function marked noexcept, the program crashes via std::terminate.\"",
+   "source": "[^google]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If an exception escapes from a function marked noexcept, the program crashes via std::terminate.",
+   "note": ""
+  },
+  {
+   "id": "T16",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "F.6's collect() example: marked noexcept, it crashes the program when it runs out of memory",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "vector<string> collect(istream& is) noexcept ... If collect() runs out of memory, the program crashes.",
+   "note": ""
+  },
+  {
+   "id": "T17",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "E.12: use noexcept when exiting a function because of a throw is impossible or unacceptable",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.12: Use noexcept when exiting a function because of a throw is impossible or unacceptable",
+   "note": ""
+  },
+  {
+   "id": "T18",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "C.42 calls relying on users to check is_valid() before use \"tedious, error-prone, and inefficient\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "relying on users to consistently check an is_valid() function before use is tedious, error-prone, and inefficient.",
+   "note": ""
+  },
+  {
+   "id": "T19",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "a bare mayFail(); always aborts, even when it returns success, because the value is not checked",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the following code will always cause an abort, even if mayFail returns a success value: mayFail();",
+   "note": ""
+  },
+  {
+   "id": "T20",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "Test the value (if (auto Err = mayFail()) return Err;)",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "if (auto Err = mayFail(...)) return Err; // Failure value - move error to caller.",
+   "note": ""
+  },
+  {
+   "id": "T21",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "cantFail only asserts success; in release builds its behaviour for failure values is undefined",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cantFail simply asserts that the result is success. ... In release builds, the behavior of cantFail for failure values is undefined.",
+   "note": ""
+  },
+  {
+   "id": "T22",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "Use cantFail only where the call really cannot fail with the given arguments; it should be rare in library code",
+   "source": "[^llvm-pm]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "clients must be certain that a cantFail wrapped call really can not fail with the given arguments. Use of the cantFail functions should be rare in library code",
+   "note": ""
+  },
+  {
+   "id": "T23",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "open conflict, side 1: LLVM Coding Standards (Rank 1): \"Use the 'assert' macro to its fullest. Check all of your preconditions and assumptions.\"",
+   "source": "[^llvm-cs]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use the “assert” macro to its fullest. Check all of your preconditions and assumptions.",
+   "note": "Records a disagreement; checked against its own source."
+  },
+  {
+   "id": "T24",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "open conflict, side 2: C++ Core Guidelines (Rank 1), note under E.2, lists \"a precondition that cannot be met\" among the exceptional events that exceptions signal",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It is often said that exceptions are meant to signal exceptional events and failures. ... Examples: A precondition that cannot be met",
+   "note": "The E.2 note lists it first among its examples of what is exceptional. Checked against its own source."
+  },
+  {
+   "id": "T25",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "in a Core Guidelines project, state the choice in the project's error-handling strategy (E.1)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "E.1: Develop an error-handling strategy early in a design",
+   "note": ""
+  }
+ ],
+ "conflicts": [
+  {
+   "topic": "An unmet precondition: assert it (LLVM Coding Standards; the isocpp FAQ, Rank 3, says the same for coding errors and invariant violations) or throw (Core Guidelines E.2 note lists 'a precondition that cannot be met' as exceptional)",
+   "winner": "none: [^llvm-cs] rank 1 versus [^cg] rank 1, same rank, no Rank 1 source arbitrates",
+   "loser": "none (open conflict)",
+   "where_loser_is": "## Troubleshooting, row marked open conflict, each side with its own source and rank; Summary, Step 3 and Takeaways point to it and state neither side as fact",
+   "ok": true
+  }
+ ],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "WARN",
+   "section": "## Steps",
+   "rule": "grounding",
+   "evidence": "C51 (step 11, Google bullet) offers 'a factory function or an Init() method' with no limit; the same Decision paragraph of [^google] adds 'Avoid Init() methods on objects with no other states that affect which public methods may be called'. Dropped condition."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Troubleshooting",
+   "rule": "grounding",
+   "evidence": "T12: 'Never let an exception leave a destructor' cites [^faq] only; the FAQ puts 'never' in quotes and calls it a rule of thumb that holds at least 99% of the time."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Goal & prerequisites",
+   "rule": "structure",
+   "evidence": "The unmarked end state says 'Constructors never leave an invalid object behind', but step 11 cites C.42's exception (some hard-real-time systems: 'the is_valid() technique must be used') and Google's Init() option, both of which leave an object that must be checked. Internal inconsistency on a sentence with no check mark."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "## Steps",
+   "action": "Step 11, Google bullet: replace '- Google (no exceptions): avoid initialization that can fail if you can't signal an error; terminating the program may be an appropriate response, otherwise consider a factory function or an `Init()` method ✅[^google].' with '- Google (no exceptions): avoid initialization that can fail if you can't signal an error; if appropriate for your code, terminating the program may be an appropriate response, otherwise consider a factory function or an `Init()` method, but avoid `Init()` methods on objects with no other states that affect which public methods may be called ✅[^google].' Source: Google C++ Style Guide, 'Doing Work in Constructors', Decision."
+  },
+  {
+   "section": "## Troubleshooting",
+   "action": "Row 'The process dies while an exception is being handled', Fix cell: replace 'Never let an exception leave a destructor ✅[^faq].' with 'Do not throw an exception from a destructor; the FAQ calls this a rule of thumb that holds at least 99% of the time ✅[^faq], and E.16 says destructors must never fail ✅[^cg].' Sources: isocpp FAQ 'How can I handle a destructor that fails?'; Core Guidelines E.16."
+  },
+  {
+   "section": "## Goal & prerequisites",
+   "action": "End state: replace 'Constructors never leave an invalid object behind, and destructors never fail.' with 'Constructors do not leave an invalid object behind, except where the project's guide requires a checked validity flag or an Init() step (step 11), and destructors never fail.' Step 11 already carries C.42's exception ✅[^cg] and Google's Init() option ✅[^google]; no new citation needed."
+  }
+ ]
+}

@@ -1,0 +1,296 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## Steps",
+      "role": 3
+    },
+    {
+      "heading": "## Verify",
+      "role": 4
+    },
+    {
+      "heading": "## Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the C++ Core Guidelines (what the guidelines' rules say)",
+      "rank_basis": "tier B, rule 2: the project's own home (the Core Guidelines document itself), for claims about what the guidelines say. For claims about the C++ language itself (e.g. S8 'C++ does not support axioms') the class rule gives a curated authoritative reference, Rank 3, still allowed in every role used."
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Google C++ Style Guide (Google's own rules)",
+      "rank_basis": "tier B, rule 2: the style guide's own published page, for claims about what that guide says; every claim cited to it is about the guide's own rules."
+    },
+    {
+      "ref": "[^cppref-constraints]",
+      "url": "https://en.cppreference.com/w/cpp/language/constraints",
+      "cache": "cache/75ae1542b60e.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B, class rule: cppreference is a community-edited wiki reference; Rank 3 (curated reference) and Rank 5 (tertiary wiki overview) both fit, so the higher number, 5, is taken. Cited only in Summary, Goal & prerequisites (role 1, ranks 1-5 allowed) and Troubleshooting (role 6)."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 43,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 16,
+    "checked_role_6": 4,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "The C++ Core Guidelines say to specify a concept for every template argument (T.10), to take it from the standard library whenever possible (T.11), and, when one must be defined, to give it meaningful semantics and a complete set of operations (T.20, T.21)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "T.10: Specify concepts for all template arguments ... T.11: Whenever possible use standard concepts ... T.20: Avoid “concepts” without meaningful semantics ... T.21: Require a complete set of operations for a concept",
+      "note": "T.11's note says most needed concepts are already defined by the standard library; the four rule titles match."
+    },
+    {
+      "id": "S2",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "Each concept is a predicate evaluated at compile time, and it becomes part of the interface of the template that uses it",
+      "source": "[^cppref-constraints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each concept is a predicate, evaluated at compile time, and becomes a part of the interface of a template where it is used as a constraint",
+      "note": "Rank 5 in role 1 is allowed."
+    },
+    {
+      "id": "S3",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Google's own rule: \"Avoid complicated template programming.\" Its stated reasons: templates used in complicated ways are often unreadable and hard to debug or maintain, and template metaprogramming often leads to extremely poor compile-time error messages",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid complicated template programming. ... Code that uses templates in complicated ways is often unreadable, and is hard to debug or maintain. Template metaprogramming often leads to extremely poor compile time error messages",
+      "note": "The reasons are from the section's Cons list; 'often' kept."
+    },
+    {
+      "id": "S4",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "T.10's note: plain typename (or auto) is the least constraining concept, and should be used only rarely, when nothing more than \"it's a type\" can be assumed",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Plain typename (or auto) is the least constraining concept. It should be used only rarely when nothing more than “it’s a type” can be assumed.",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Google: prefer to leave code as an ordinary template unless you can demonstrate that concepts or constraints give a significant improvement for that particular case, such as in the error messages for a deeply nested or non-obvious requirement",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "prefer to leave code as an ordinary template unless you can demonstrate that concepts or constraints result in significant improvement for that particular case, such as in the resulting error messages for a deeply nested or non-obvious requirement.",
+      "note": "Modal 'prefer' kept."
+    },
+    {
+      "id": "S6",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Google: predefined concepts in the standard library \"should be preferred to type traits, when equivalent ones exist\" (example: std::integral where std::is_integral_v would have been used before C++20)",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Predefined concepts in the standard library should be preferred to type traits, when equivalent ones exist. (e.g., if std::is_integral_v would have been used before C++20, then std::integral should be used",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Its note: concepts with multiple operations have a far lower chance of accidentally matching a type than a single-operation concept",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Concepts with multiple operations have far lower chance of accidentally matching a type than a single-operation concept.",
+      "note": "Note sits under T.20."
+    },
+    {
+      "id": "S8",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "C++ does not support axioms, so the guideline writes them as comments",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently, C++ does not support axioms (even the ISO Concepts TS), so we have to make do with comments for a longish while.",
+      "note": "T.22's example writes the axiom as a '// axiom(...)' comment. The doc's present tense matches the page's 'Currently'. Claim about the language rests on CG at class rank 3, allowed in role 3."
+    },
+    {
+      "id": "S9",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "The guideline's replacement is one unconstrained general template plus one constrained with requires C<T>; the compiler will choose the unconstrained one only when C<T> is unsatisfied",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is better: template<typename T> // general template void f(); ... requires C<T> void f(); The compiler will choose the unconstrained template only when C<T> is unsatisfied.",
+      "note": "T.25 example."
+    },
+    {
+      "id": "S10",
+      "section": "## Verify",
+      "role": 4,
+      "claim": "Review against T.20's enforcement line: flag single-operation concepts when used outside the definition of other concepts",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Enforcement Flag single-operation concepts when used outside the definition of other concepts.",
+      "note": "Under T.20."
+    },
+    {
+      "id": "S11",
+      "section": "## Verify",
+      "role": 4,
+      "claim": "Review against T.25's enforcement line: flag pairs of functions with C<T> and !C<T> constraints",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Enforcement Flag pairs of functions with C<T> and !C<T> constraints",
+      "note": "Under T.25, line 18729."
+    },
+    {
+      "id": "S12",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "The implementation uses an operation that the concept does not guarantee; T.41 says we then \"might get a late compile-time error\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if we use an operation in the implementation that is not guaranteed by concept checking, we might get a late compile-time error.",
+      "note": "Passage sits under T.41 (heading at line 18806)."
+    },
+    {
+      "id": "S13",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "T.24: use tag classes or traits to differentiate concepts that differ only in semantics",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "T.24: Use tag classes or traits to differentiate concepts that differ only in semantics.",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "T.47: an unconstrained template argument is a perfect match for anything, so such a template can be preferred over more specific types that require minor conversions",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An unconstrained template argument is a perfect match for anything so such a template can be preferred over more specific types that require minor conversions.",
+      "note": "Under T.47."
+    },
+    {
+      "id": "S15",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "A single-operation concept matched by accident, as Addable matches strings in T.20",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "auto zz = algo(xx, yy); // zz = \"79\" Maybe the concatenation was expected. More likely, it was an accident.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "How freely to use concepts (CG T.10 'Specify concepts for all template arguments' vs Google 'Use concepts sparingly' / prefer an ordinary template) and which notation to use (CG T.13 shorthand vs Google requires(Concept<T>))",
+      "winner": "none needed: [^cg] rank 1 within its scope, [^google] rank 1 within its scope",
+      "loser": "none",
+      "where_loser_is": "## Steps (both sides, each attributed to its own guide and scoped, e.g. 'for Google's code'); restated in ## Takeaways",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Verify",
+      "rule": "structure",
+      "evidence": "The Verify section (role 4) holds a checklist whose expected results are quoted from the guidelines; the doc states 'No compiler was run for this doc' and the code block above it is 'Illustrative, not run', so there is no real run with observed output."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Verify",
+      "action": "Optional: compile the example block (e.g. with a C++20 compiler) and record the command, compiler version and observed output, including one deliberately failing static_assert, so the section shows a real run; keep the T.150 citation [^cg] for the rule itself."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

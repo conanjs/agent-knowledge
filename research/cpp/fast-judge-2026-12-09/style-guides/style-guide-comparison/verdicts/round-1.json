@@ -1,0 +1,329 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 5
+    },
+    {
+      "heading": "## Scope",
+      "role": 1
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 6
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the C++ Core Guidelines' own rules",
+      "rank_basis": "tier B, rule 2: the guidelines' own official home, cited only for what the guidelines say"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Google C++ Style Guide's own rules",
+      "rank_basis": "tier B, rule 2: the guide's own published home, cited only for what the guide says"
+    },
+    {
+      "ref": "[^llvm]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the LLVM project and its Coding Standards",
+      "rank_basis": "tier B, rule 2: the LLVM project's own docs site"
+    },
+    {
+      "ref": "[^chromium]",
+      "url": "https://chromium.googlesource.com/chromium/src/+/main/styleguide/c++/c++.md",
+      "cache": "cache/f664903e09b5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Chromium project's C++ style",
+      "rank_basis": "tier B, rule 2: the Chromium source repository's own style guide"
+    },
+    {
+      "ref": "[^tidy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B, rule 2: the tool's own docs"
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B, rule 2: the tool's own docs"
+    },
+    {
+      "ref": "[^cf-opts]",
+      "url": "https://clang.llvm.org/docs/ClangFormatStyleOptions.html",
+      "cache": "cache/7867cb52c1a5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-format",
+      "rank_basis": "tier B, rule 2: the tool's own docs"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 83,
+    "checked_roles_1_5": 13,
+    "claims_role_6": 17,
+    "checked_role_6": 2,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "Google and LLVM do not use exceptions",
+      "source": "[^google] [^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Google: \"We do not use C++ exceptions.\" LLVM: \"LLVM does not use exceptions or RTTI\"",
+      "note": "Both marks close the same text; both pages checked."
+    },
+    {
+      "id": "S2",
+      "section": "## Scope",
+      "role": 1,
+      "claim": "a living document that describes itself as written for C++20 and C++17",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"This is a living document under continuous improvement.\" ... \"core guidelines for modern C++ (currently C++20 and C++17)\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Code \"should target C++20, i.e., should not use C++23 features\"; the targeted version \"will advance (aggressively) over time\"",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently, code should target C++20, i.e., should not use C++23 features. The C++ version targeted by this guide will advance (aggressively) over time.",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "`snake_case`; data members of classes (not structs) also get a trailing underscore: `a_class_data_member_`",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "snake_case (all lowercase, with underscores between words). Data members of classes (but not structs) additionally have trailing underscores.",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "The guard \"should be the all-caps path that a user of this header would #include\", with `_` in place of the path separator and extension marker (`LLVM_ANALYSIS_UTILS_LOCAL_H`)",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "should be the all-caps path that a user of this header would #include, using '_' instead of path separator and extension marker ... LLVM_ANALYSIS_UTILS_LOCAL_H",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "\"Do not use #pragma once; instead use the standard Google include guards.\" (stated in the guide's Windows Code section)",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Do not use #pragma once; instead use the standard Google include guards.",
+      "note": "Line 5821 sits inside the Windows Code section that starts at line 5798."
+    },
+    {
+      "id": "S7",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "SF.12 covers the form only: \"Prefer the quoted form of #include for files relative to the including file and the angle bracket form everywhere else\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SF.12: Prefer the quoted form of #include for files relative to the including file and the angle bracket form everywhere else",
+      "note": "Read the whole SF.12 entry; it gives no ordering rule."
+    },
+    {
+      "id": "S8",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "ES.11's example shows `auto` making a copy and `auto&` avoiding it",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "auto z1 = v[3]; // makes copy of DataRecord / auto& z2 = v[3]; // avoids copy",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Reason: references to locals should not outlive their scope (given after F.52 and F.53 together)",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "F.53 Reason: \"Pointers and references to locals shouldn't outlive their scope.\" F.52 Reason: \"For efficiency and correctness, you nearly always want to capture by reference\"",
+      "note": "The sentence matches F.53's reason, but the cell places it after both rules, so it reads as the reason for F.52 too. F.52's stated reason is efficiency and correctness. Wider scope than the page."
+    },
+    {
+      "id": "S10",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "\"Prefer explicit captures when the lambda will escape the current scope.\" Use `[&]` only when the lambda's lifetime is obviously shorter than any potential captures",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Prefer explicit captures when the lambda will escape the current scope. ... Use default capture by reference ([&]) only when the lifetime of the lambda is obviously shorter than any potential captures.",
+      "note": "Body text says \"may escape\"; the quoted summary line says \"will escape\"; both on the page."
+    },
+    {
+      "id": "S11",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "A `using namespace` directive in a header \"pollutes the namespace of any source file\" that includes it",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In header files, adding a 'using namespace XXX' directive pollutes the namespace of any source file that #includes the header",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "\"Every source file should have a header on it that describes the basic purpose of the file.\"",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Every source file should have a header on it that describes the basic purpose of the file.",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "The Google guide says to use it to detect style errors and notes it has both false positives and false negatives",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use cpplint.py to detect style errors. ... It is not perfect, and has both false positives and false negatives",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "The LLVM page says no coding standard should be regarded as an absolute requirement, and its \"golden rule\" is to keep the style already used in the code you are extending or fixing",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "no coding standards should be regarded as absolute requirements ... Always follow the golden rule: If you are extending, enhancing, or bug fixing already implemented code, use the style that is already being used",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "LLVM does not use exceptions, for the stated reason of code and executable size",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Exceptions, naming, using namespace std, include order: the guides give different rules",
+      "winner": "none needed: each Rank 1 source governs its own guide's rules",
+      "loser": "none",
+      "where_loser_is": "## Lookup notes",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Catalog",
+      "rule": "grounding",
+      "evidence": "S9: the Captures row gives \"Reason: references to locals should not outlive their scope\" after both F.52 and F.53; the page gives it as F.53's reason only, and F.52's reason is efficiency and correctness."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Catalog",
+      "action": "In the Captures row, Core Guidelines cell, replace \"Reason: references to locals should not outlive their scope\" with \"F.52's reason: efficiency and correctness. F.53's reason: pointers and references to locals should not outlive their scope\", citing [^cg] (F.52 and F.53 Reason paragraphs)."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

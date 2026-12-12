@@ -1,0 +1,851 @@
+{
+ "profile": "taxonomy",
+ "question": "What exact terms and rule ids do the C++ guides use for designing functions and classes, so later workers search for the right words? Core Guidelines sections I, F, C, Con, Enum (rule ids, parameter kinds, invariant, concrete type, class hierarchy, slicing, interface vs implementation inheritance); Google C++ Style Guide section names (Inputs and Outputs, Implicit Conversions, Structs vs. Classes, Inheritance, Operator Overloading, Access Control); LLVM Coding Standards section names; the C++ standard each guide targets.",
+ "terms": [
+  "I: Interfaces",
+  "F: Functions",
+  "C: Classes and class hierarchies",
+  "Con: Constants and immutability",
+  "Enum: Enumerations",
+  "Parameter passing expression rules",
+  "Parameter passing semantic rules",
+  "Value return semantic rules",
+  "\"in\" parameters",
+  "\"in-out\" parameters",
+  "\"will-move-from\" parameters",
+  "\"forward\" parameters",
+  "\"out\" output values",
+  "invariant",
+  "concrete type",
+  "regular type",
+  "class hierarchy",
+  "C.concrete",
+  "C.ctor",
+  "C.hier",
+  "C.over",
+  "interface inheritance",
+  "implementation inheritance",
+  "pure abstract class",
+  "polymorphic class",
+  "slicing",
+  "enum class",
+  "Inputs and Outputs",
+  "output parameters",
+  "in/out parameters",
+  "Implicit Conversions",
+  "explicit",
+  "Structs vs. Classes",
+  "passive objects that carry data",
+  "Inheritance",
+  "composition",
+  "Operator Overloading",
+  "Access Control",
+  "Use of class and struct Keywords",
+  "Provide a Virtual Method Anchor for Classes in Headers",
+  "Restrict Visibility",
+  "Don't use default labels in fully covered switches over enumerations",
+  "C++ Standard Versions",
+  "C++ Version"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "fetched": "2026-12-09T08:25:17Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (the C++ Core Guidelines' own published document, for facts about its sections and rule ids)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "fetched": "2026-12-09T08:25:18Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Google Style Guides' own published C++ guide, for facts about that guide)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://llvm.org/docs/CodingStandards.html",
+   "cache": "cache/d38d82ee5721.txt",
+   "fetched": "2026-12-09T08:25:19Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (LLVM project's own docs, for facts about LLVM's coding standards)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The Core Guidelines define modern C++ as the ISO standard, currently C++20, with most advice also valid for C++17, C++14 and C++11.",
+   "quote": "By “modern C++” we mean effective use of the ISO C++ standard (currently C++20, but almost all of our recommendations also apply to C++17, C++14 and C++11).",
+   "loc": {
+    "heading": "Abstract",
+    "lines": [
+     286,
+     286
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The introduction states the guidelines target C++20 and C++17.",
+   "quote": "This is a set of core guidelines for modern C++ (currently C++20 and C++17) taking likely future enhancements and ISO Technical Specifications (TSs) into account.",
+   "loc": {
+    "heading": "In: Introduction",
+    "lines": [
+     323,
+     323
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "The table of contents names the sections with letter prefixes: I: Interfaces, F: Functions, C: Classes and class hierarchies, Enum: Enumerations.",
+   "quote": "I: Interfaces F: Functions C: Classes and class hierarchies Enum: Enumerations",
+   "loc": {
+    "heading": "Top",
+    "lines": [
+     11,
+     14
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "The constants section is named Con: Constants and immutability.",
+   "quote": "Con: Constants and immutability",
+   "loc": {
+    "heading": "Top",
+    "lines": [
+     20,
+     20
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "Section I defines an interface as a contract between two parts of a program.",
+   "quote": "An interface is a contract between two parts of a program. Precisely stating what is expected of a supplier of a service and a user of that service is essential.",
+   "loc": {
+    "heading": "I: Interfaces",
+    "lines": [
+     1399,
+     1399
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "Rule I.25 recommends empty abstract classes as interfaces to class hierarchies.",
+   "quote": "I.25: Prefer empty abstract classes as interfaces to class hierarchies",
+   "loc": {
+    "heading": "I: Interfaces",
+    "lines": [
+     1436,
+     1436
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "Section F groups its rules into named subgroups, including 'Function definition rules' and 'Parameter passing expression rules', starting with F.15.",
+   "quote": "Parameter passing expression rules: F.15: Prefer simple and conventional ways of passing information",
+   "loc": {
+    "heading": "F: Functions",
+    "lines": [
+     2588,
+     2590
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "F.16 names the \"in\" parameter kind: cheap-to-copy types by value, others by reference to const.",
+   "quote": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+   "loc": {
+    "heading": "F: Functions",
+    "lines": [
+     2592,
+     2592
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "F.17 names the \"in-out\" parameter kind, passed by reference to non-const.",
+   "quote": "F.17: For “in-out” parameters, pass by reference to non-const",
+   "loc": {
+    "heading": "F: Functions",
+    "lines": [
+     2594,
+     2594
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "F.18 names the \"will-move-from\" parameter kind (not \"sink\"), passed by X&& with std::move.",
+   "quote": "F.18: For “will-move-from” parameters, pass by X&& and std::move the parameter",
+   "loc": {
+    "heading": "F: Functions",
+    "lines": [
+     2596,
+     2596
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "F.19 names the \"forward\" parameter kind, passed by TP&& and only std::forward-ed.",
+   "quote": "F.19: For “forward” parameters, pass by TP&& and only std::forward the parameter",
+   "loc": {
+    "heading": "F: Functions",
+    "lines": [
+     2598,
+     2598
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "F.20 and F.21 name \"out\" output values and prefer return values (a struct for several) over output parameters.",
+   "quote": "F.20: For “out” output values, prefer return values to output parameters F.21: To return multiple “out” values, prefer returning a struct",
+   "loc": {
+    "heading": "F: Functions",
+    "lines": [
+     2600,
+     2602
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "The page uses \"sink\" only as an example function name for a by-value parameter that takes ownership, inside F.16's examples.",
+   "quote": "void sink(unique_ptr<widget>); // input only, and moves ownership of the widget",
+   "loc": {
+    "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+    "lines": [
+     3293,
+     3293
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "Elsewhere the page calls a function that takes ownership via explicit move a \"sink\" function, in quotes.",
+   "quote": "Explicit move is needed to explicitly move an object to another scope, notably to pass it to a “sink” function",
+   "loc": {
+    "heading": "ES.56: Write std::move() only when you need to explicitly move an object to another scope",
+    "lines": [
+     12981,
+     12981
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "Section F also has subgroups 'Parameter passing semantic rules' (F.22 to F.27) and 'Value return semantic rules' (from F.42).",
+   "quote": "Parameter passing semantic rules: F.22: Use T* or owner<T*> to designate a single object",
+   "loc": {
+    "heading": "F: Functions",
+    "lines": [
+     2606,
+     2608
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "The value-return subgroup starts at F.42.",
+   "quote": "Value return semantic rules: F.42: Return a T* to indicate a position (only)",
+   "loc": {
+    "heading": "F: Functions",
+    "lines": [
+     2620,
+     2622
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S1",
+   "summary": "Section C has named subsections with ids C.concrete, C.ctor, C.con, C.lambdas, C.hier, C.over and C.union.",
+   "quote": "C.concrete: Concrete types … C.ctor: Constructors, assignments, and destructors … C.hier: Class hierarchies (OOP) … C.over: Overloading and overloaded operators",
+   "loc": {
+    "heading": "C: Classes and class hierarchies",
+    "lines": [
+     4606,
+     4616
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S1",
+   "summary": "C.2 ties the class/struct choice to whether there is an invariant.",
+   "quote": "C.2: Use class if the class has an invariant; use struct if the data members can vary independently",
+   "loc": {
+    "heading": "C: Classes and class hierarchies",
+    "lines": [
+     4644,
+     4644
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S1",
+   "summary": "C.2's note defines an invariant as a condition on an object's members that a constructor establishes for the public member functions to assume.",
+   "quote": "An invariant is a logical condition for the members of an object that a constructor must establish for the public member functions to assume.",
+   "loc": {
+    "heading": "C.2: Use class if the class has an invariant; use struct if the data members can vary independently",
+    "lines": [
+     4654,
+     4654
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S1",
+   "summary": "C.8 says to use class rather than struct when any member is non-public.",
+   "quote": "C.8: Use class rather than struct if any member is non-public",
+   "loc": {
+    "heading": "C: Classes and class hierarchies",
+    "lines": [
+     4600,
+     4600
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S1",
+   "summary": "The concrete-type subsection's rules are C.10 (prefer concrete types over class hierarchies) and C.11 (make concrete types regular).",
+   "quote": "C.10: Prefer concrete types over class hierarchies C.11: Make concrete types regular",
+   "loc": {
+    "heading": "C.concrete: Concrete types",
+    "lines": [
+     4977,
+     4979
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S1",
+   "summary": "The glossary defines a concrete type as one that is not a base class and whose objects are used directly.",
+   "quote": "concrete type: a type that is not a base class, and objects of the type are intended to be used directly (not only by pointer/indirection), its size is known",
+   "loc": {
+    "heading": "Glossary",
+    "lines": [
+     23962,
+     23962
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S1",
+   "summary": "C.hier introduction names the two uses of hierarchies: implementation inheritance and interface inheritance.",
+   "quote": "There are two major uses for hierarchies, often named implementation inheritance and interface inheritance.",
+   "loc": {
+    "heading": "C.hier: Class hierarchies (OOP)",
+    "lines": [
+     7606,
+     7606
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S1",
+   "summary": "C.129 defines interface inheritance as inheritance used to separate users from implementations.",
+   "quote": "interface inheritance is the use of inheritance to separate users from implementations, in particular to allow derived classes to be added and changed without affecting the users of base classes.",
+   "loc": {
+    "heading": "C.129: When designing a class hierarchy, distinguish between implementation inheritance and interface inheritance",
+    "lines": [
+     7955,
+     7956
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S1",
+   "summary": "C.129 defines implementation inheritance as inheritance that simplifies implementing new facilities, also called programming by difference.",
+   "quote": "implementation inheritance is the use of inheritance to simplify implementation of new facilities by making useful operations available for implementers of related new operations (sometimes called “programming by difference”).",
+   "loc": {
+    "heading": "C.129: When designing a class hierarchy, distinguish between implementation inheritance and interface inheritance",
+    "lines": [
+     7958,
+     7959
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S1",
+   "summary": "C.121 says a base class used as an interface should be a pure abstract class.",
+   "quote": "C.121: If a base class is used as an interface, make it a pure abstract class",
+   "loc": {
+    "heading": "C.hier: Class hierarchies (OOP)",
+    "lines": [
+     7612,
+     7612
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S1",
+   "summary": "C.67 explains slicing: copying a polymorphic object by value copies only its base portion.",
+   "quote": "If it is accidentally passed by value, with the implicitly generated copy constructor and assignment, we risk slicing: only the base portion of a derived object will be copied, and the polymorphic behavior will be corrupted.",
+   "loc": {
+    "heading": "C.67: A polymorphic class should suppress public copy/move",
+    "lines": [
+     6948,
+     6948
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S1",
+   "summary": "ES.63 'Don't slice' defines slicing as copying only part of an object by assignment or initialization.",
+   "quote": "Slicing – that is, copying only part of an object using assignment or initialization – most often leads to errors",
+   "loc": {
+    "heading": "ES.63: Don’t slice",
+    "lines": [
+     13175,
+     13175
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S1",
+   "summary": "C.46 makes single-argument constructors explicit by default; C.164 says to avoid implicit conversion operators.",
+   "quote": "C.46: By default, declare single-argument constructors explicit",
+   "loc": {
+    "heading": "C.ctor: Constructors, assignments, and destructors",
+    "lines": [
+     5258,
+     5258
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S1",
+   "summary": "C.164 in the C.over subsection says to avoid implicit conversion operators.",
+   "quote": "C.164: Avoid implicit conversion operators",
+   "loc": {
+    "heading": "C.over: Overloading and overloaded operators",
+    "lines": [
+     8910,
+     8910
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S1",
+   "summary": "The Con section's rules Con.1 to Con.4 default objects, member functions and pointed-to data to const.",
+   "quote": "Con.1: By default, make objects immutable Con.2: By default, make member functions const Con.3: By default, pass pointers and references to consts",
+   "loc": {
+    "heading": "Con: Constants and immutability",
+    "lines": [
+     17620,
+     17624
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S1",
+   "summary": "The Enum section names two kinds of enumerations, \"plain\" enums and class enums.",
+   "quote": "There are two kinds of enumerations, “plain” enums and class enums.",
+   "loc": {
+    "heading": "Enum: Enumerations",
+    "lines": [
+     9564,
+     9564
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S1",
+   "summary": "Enum.1 to Enum.3 prefer enumerations over macros and enum classes over plain enums.",
+   "quote": "Enum.1: Prefer enumerations over macros … Enum.3: Prefer enum classes over “plain” enums",
+   "loc": {
+    "heading": "Enum: Enumerations",
+    "lines": [
+     9568,
+     9572
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S2",
+   "summary": "Google's guide says code should target C++20 and not use C++23 features.",
+   "quote": "Currently, code should target C++20, i.e., should not use C++23 features.",
+   "loc": {
+    "heading": "C++ Version",
+    "lines": [
+     721,
+     721
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S2",
+   "summary": "Under Functions, the section is titled 'Inputs and Outputs' (anchor Function_Parameter_Ordering) and speaks of output parameters and in/out parameters.",
+   "quote": "Inputs and Outputs {#Function_Parameter_Ordering} The output of a C++ function is naturally provided via a return value and sometimes via output parameters (or in/out parameters).",
+   "loc": {
+    "heading": "Functions",
+    "lines": [
+     2175,
+     2178
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S2",
+   "summary": "Google prefers return values over output parameters.",
+   "quote": "Prefer using return values over output parameters: they improve readability, and often provide the same or better performance.",
+   "loc": {
+    "heading": "Inputs and Outputs {#Function_Parameter_Ordering}",
+    "lines": [
+     2180,
+     2181
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S2",
+   "summary": "Google's parameter vocabulary is inputs, outputs and input/output parameters, with values or const references for inputs and references for outputs.",
+   "quote": "Parameters are either inputs to the function, outputs from the function, or both. Non-optional input parameters should usually be values or const references, while non-optional output and input/output parameters should usually be references (which cannot be null).",
+   "loc": {
+    "heading": "Inputs and Outputs {#Function_Parameter_Ordering}",
+    "lines": [
+     2187,
+     2190
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S2",
+   "summary": "Google orders input-only parameters before output parameters.",
+   "quote": "When ordering function parameters, put all input-only parameters before any output parameters.",
+   "loc": {
+    "heading": "Inputs and Outputs {#Function_Parameter_Ordering}",
+    "lines": [
+     2202,
+     2203
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S2",
+   "summary": "Implicit Conversions section: do not define implicit conversions; use explicit for conversion operators and single-argument constructors.",
+   "quote": "Do not define implicit conversions. Use the explicit keyword for conversion operators and single-argument constructors.",
+   "loc": {
+    "heading": "Implicit Conversions",
+    "lines": [
+     1673,
+     1674
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S2",
+   "summary": "The decision exempts copy and move constructors from being explicit.",
+   "quote": "Type conversion operators, and constructors that are callable with a single argument, must be marked explicit in the class definition. As an exception, copy and move constructors should not be explicit",
+   "loc": {
+    "heading": "Implicit Conversions",
+    "lines": [
+     1748,
+     1750
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S2",
+   "summary": "Structs vs. Classes: a struct is only for passive objects that carry data; everything else is a class.",
+   "quote": "Use a struct only for passive objects that carry data; everything else is a class.",
+   "loc": {
+    "heading": "Structs vs. Classes",
+    "lines": [
+     1910,
+     1911
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S2",
+   "summary": "Google says struct fields must all be public and the struct must not have invariants relating fields.",
+   "quote": "All fields must be public. The struct type itself must not have invariants that imply relationships between different fields",
+   "loc": {
+    "heading": "Structs vs. Classes",
+    "lines": [
+     1918,
+     1919
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S2",
+   "summary": "Inheritance section summary: composition is often more appropriate; inheritance should be public.",
+   "quote": "Composition is often more appropriate than inheritance. When using inheritance, make it public.",
+   "loc": {
+    "heading": "Inheritance",
+    "lines": [
+     1955,
+     1956
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S2",
+   "summary": "Google defines interface inheritance as inheritance from a pure abstract base class with no state or defined methods, and all other inheritance as implementation inheritance.",
+   "quote": "“Interface inheritance” is inheritance from a pure abstract base class (one with no state or defined methods); all other inheritance is “implementation inheritance”.",
+   "loc": {
+    "heading": "Inheritance",
+    "lines": [
+     1961,
+     1963
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S2",
+   "summary": "Google restricts inheritance to the \"is-a\" case.",
+   "quote": "Try to restrict use of inheritance to the “is-a” case",
+   "loc": {
+    "heading": "Inheritance",
+    "lines": [
+     1998,
+     1998
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S2",
+   "summary": "Google requires exactly one of override or final on overrides and forbids virtual on an override.",
+   "quote": "Explicitly annotate overrides of virtual functions or virtual destructors with exactly one of an override or (less frequently) final specifier. Do not use virtual when declaring an override.",
+   "loc": {
+    "heading": "Inheritance",
+    "lines": [
+     2004,
+     2006
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S2",
+   "summary": "Operator Overloading section summary: overload judiciously and use no user-defined literals.",
+   "quote": "Overload operators judiciously. Do not use user-defined literals.",
+   "loc": {
+    "heading": "Operator Overloading",
+    "lines": [
+     2017,
+     2017
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S2",
+   "summary": "Overloaded operators are defined only when their meaning is obvious and consistent with built-in operators.",
+   "quote": "Define overloaded operators only if their meaning is obvious, unsurprising, and consistent with the corresponding built-in operators.",
+   "loc": {
+    "heading": "Operator Overloading",
+    "lines": [
+     2084,
+     2085
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S2",
+   "summary": "Access Control section: data members private unless they are constants, to simplify reasoning about invariants.",
+   "quote": "Make classes’ data members private, unless they are constants. This simplifies reasoning about invariants",
+   "loc": {
+    "heading": "Access Control",
+    "lines": [
+     2128,
+     2129
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S3",
+   "summary": "LLVM's 'C++ Standard Versions' section says LLVM subprojects use standard C++17 unless documented otherwise.",
+   "quote": "Unless otherwise documented, LLVM subprojects are written using standard C++17 code and avoid unnecessary vendor-specific extensions.",
+   "loc": {
+    "heading": "C++ Standard Versions#",
+    "lines": [
+     703,
+     704
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S3",
+   "summary": "LLVM's section 'Use of class and struct Keywords' says the keywords differ only in default member access.",
+   "quote": "class makes all members private by default while struct makes all members public by default.",
+   "loc": {
+    "heading": "Use of class and struct Keywords#",
+    "lines": [
+     1280,
+     1281
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S3",
+   "summary": "LLVM uses struct when all members are public.",
+   "quote": "struct should be used when all members are declared public.",
+   "loc": {
+    "heading": "Use of class and struct Keywords#",
+    "lines": [
+     1295,
+     1295
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S3",
+   "summary": "LLVM's 'Provide a Virtual Method Anchor for Classes in Headers' requires an out-of-line virtual method for header classes with a vtable.",
+   "quote": "it must always have at least one out-of-line virtual method in the class.",
+   "loc": {
+    "heading": "Provide a Virtual Method Anchor for Classes in Headers#",
+    "lines": [
+     1941,
+     1941
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S3",
+   "summary": "LLVM's section on enumerations is 'Don't use default labels in fully covered switches over enumerations', tied to -Wswitch.",
+   "quote": "-Wswitch warns if a switch, without a default label, over an enumeration does not cover every enumeration value.",
+   "loc": {
+    "heading": "Don’t use default labels in fully covered switches over enumerations#",
+    "lines": [
+     1947,
+     1948
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S3",
+   "summary": "LLVM's 'Restrict Visibility' covers access control: most restricted visibility, using private/protected/public for class members.",
+   "quote": "Functions and variables should have the most restricted visibility possible. For class members, that means using appropriate private, protected, or public keyword to restrict their access.",
+   "loc": {
+    "heading": "Restrict Visibility#",
+    "lines": [
+     2154,
+     2157
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S3",
+   "summary": "LLVM's naming section says enum declarations are types and follow type naming.",
+   "quote": "Enum declarations (e.g. enum Foo {...}) are types, so they should follow the naming conventions for types.",
+   "loc": {
+    "heading": "Name Types, Functions, Variables, and Enumerators Properly#",
+    "lines": [
+     1774,
+     1775
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "definition of interface inheritance",
+   "facts": [
+    "F24",
+    "F44"
+   ],
+   "note": "Core Guidelines define it by purpose (separating users from implementations); Google defines it structurally (inheriting from a pure abstract base with no state or defined methods)."
+  },
+  {
+   "id": "X2",
+   "topic": "targeted C++ standard",
+   "facts": [
+    "F1",
+    "F2",
+    "F34",
+    "F50"
+   ],
+   "note": "Core Guidelines say C++20 (abstract) or C++20 and C++17 (introduction); Google targets C++20 without C++23; LLVM uses C++17 unless documented otherwise."
+  },
+  {
+   "id": "X3",
+   "topic": "when to use struct versus class",
+   "facts": [
+    "F18",
+    "F20",
+    "F41",
+    "F52"
+   ],
+   "note": "Core Guidelines key on invariant and non-public members; Google limits struct to passive data carriers; LLVM keys only on all members being public."
+  }
+ ]
+}

@@ -1,0 +1,2565 @@
+{
+ "profile": "ground-truth",
+ "question": "What each main public C++ guide (C++ Core Guidelines, Google C++ Style Guide, LLVM Coding Standards, Chromium C++ style guide) states, with its modal verb, section or rule id and stated reason, on goals and scope, naming, formatting, header files, target C++ standard, language features (exceptions, RTTI, auto, lambdas, macros, namespaces, static/global variables) and comments.",
+ "terms": [
+  "C++ Core Guidelines",
+  "rule reference number",
+  "Reason",
+  "Enforcement",
+  "NL (Naming and layout suggestions)",
+  "SF",
+  "ES",
+  "Google C++ Style Guide",
+  "Style (readability)",
+  "Goals of the Style Guide",
+  "Line Length",
+  "cpplint",
+  "Exceptions to the Rules",
+  "LLVM Coding Standards",
+  "golden rule",
+  "Source Code Width",
+  "clang-format"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "fetched": "2026-12-09T09:27:34Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "isocpp.github.io/cppcoreguidelines/",
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "fetched": "2026-12-09T09:27:37Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "google.github.io/styleguide/cppguide",
+   "rank_basis": "tier A: google.github.io/styleguide/cppguide",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://llvm.org/docs/CodingStandards.html",
+   "cache": "cache/d38d82ee5721.txt",
+   "fetched": "2026-12-09T09:27:38Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "llvm.org/docs/",
+   "rank_basis": "tier A: llvm.org/docs/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://chromium.googlesource.com/chromium/src/+/main/styleguide/c++/c++.md",
+   "cache": "cache/f664903e09b5.txt",
+   "fetched": "2026-12-09T09:32:51Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Chromium's own C++ style guide in the chromium/src repository, for facts about Chromium style)",
+   "seed": true,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The Core Guidelines describe themselves as guidelines for modern C++, currently C++20 and C++17, aiming at simpler, more efficient, more maintainable code.",
+   "quote": "This is a set of core guidelines for modern C++ (currently C++20 and C++17) taking likely future enhancements and ISO Technical Specifications (TSs) into account. … The aim is to help C++ programmers to write simpler, more efficient, more maintainable code.",
+   "loc": {
+    "heading": "In: Introduction",
+    "lines": [
+     323,
+     324
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "In.aims: the purpose is to help developers adopt modern C++ (C++20 and C++17) and reach a more uniform style across code bases.",
+   "quote": "The purpose of this document is to help developers to adopt modern C++ (currently C++20 and C++17) and to achieve a more uniform style across code bases.",
+   "loc": {
+    "heading": "In.aims: Aims",
+    "lines": [
+     346,
+     346
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "The rules emphasize static type safety and resource safety.",
+   "quote": "The rules emphasize static type safety and resource safety.",
+   "loc": {
+    "heading": "In.aims: Aims",
+    "lines": [
+     362,
+     364
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "In.not: the rules are mainly meant as targets for tools that flag violations and link to the violated rule, which gives reasons, examples and remedies.",
+   "quote": "However, their main intended use is to be targets for tools. That is, a tool looks for violations and the tool returns links to violated rules. The rules then provide reasons, examples of potential consequences of the violation, and suggested remedies.",
+   "loc": {
+    "heading": "In.not: Non-aims",
+    "lines": [
+     392,
+     396
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "In.not: the guidelines do not aim to impose an impoverished subset of C++ nor a single one true C++.",
+   "quote": "The rules are not intended to force you to write in an impoverished subset of C++. … They are not meant to define a single “one true C++” language.",
+   "loc": {
+    "heading": "In.not: Non-aims",
+    "lines": [
+     409,
+     411
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "P.2 (Write in ISO Standard C++): the guidelines are for ISO Standard C++.",
+   "quote": "This is a set of guidelines for writing ISO Standard C++.",
+   "loc": {
+    "heading": "P.2: Write in ISO Standard C++",
+    "lines": [
+     726,
+     730
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "P.2 enforcement: use an up-to-date compiler, currently C++20 or C++17, with options that reject extensions.",
+   "quote": "Use an up-to-date C++ compiler (currently C++20 or C++17) with a set of options that do not accept extensions.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     754,
+     756
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "The NL section says consistent naming and layout help, and its rules are offered for when you have no better ideas; the real aim is consistency, not a particular rule set.",
+   "quote": "Consistent naming and layout are helpful. … we present a set of rules that you might use if you have no better ideas, but the real aim is consistency, rather than any particular rule set.",
+   "loc": {
+    "heading": "NL: Naming and layout suggestions",
+    "lines": [
+     22434,
+     22440
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "NL rules are suggested defaults, to follow unless you have reasons not to.",
+   "quote": "These rules are suggested defaults to follow unless you have reasons not to.",
+   "loc": {
+    "heading": "Naming and layout rules:",
+    "lines": [
+     22485,
+     22487
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "NL.1: do not say in comments what code can state, because compilers do not read comments and comments are less precise and less maintained than code.",
+   "quote": "Compilers do not read comments. Comments are less precise than code. Comments are not updated as consistently as code.",
+   "loc": {
+    "heading": "NL.1: Don’t say in comments what can be clearly stated in code",
+    "lines": [
+     22498,
+     22504
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "NL.2: state intent in comments, because code says what is done, not what is supposed to be done.",
+   "quote": "Code says what is done, not what is supposed to be done. Often intent can be stated more clearly and concisely than the implementation.",
+   "loc": {
+    "heading": "NL.2: State intent in comments",
+    "lines": [
+     22514,
+     22518
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "NL.4: maintain a consistent indentation style, for readability and to avoid silly mistakes; it names no indent width.",
+   "quote": "NL.4: Maintain a consistent indentation style … Readability. Avoidance of “silly mistakes.",
+   "loc": {
+    "heading": "NL.4: Maintain a consistent indentation style",
+    "lines": [
+     22550,
+     22554
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "NL.5: Hungarian notation that encodes the type in a name is called unnecessary and actively harmful in C++ because the annotations go stale.",
+   "quote": "Requiring techniques like Hungarian notation to encode a type has been used in untyped languages, but is generally unnecessary and actively harmful in a strongly statically-typed language like C++, because the annotations get out of date",
+   "loc": {
+    "heading": "NL.5: Avoid encoding type information in names",
+    "lines": [
+     22608,
+     22608
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "NL.5 note: marking members (for example a trailing m_) is not harmful and not covered by the rule, since it does not encode type.",
+   "quote": "Some styles distinguish members from local variable, and/or from global variable. … This is not harmful and does not fall under this guideline because it does not encode type information.",
+   "loc": {
+    "heading": "NL.5: Avoid encoding type information in names",
+    "lines": [
+     22627,
+     22634
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "NL.7: name length should grow with scope, because a larger scope raises the chance of confusion and clashes.",
+   "quote": "Rationale: The larger the scope the greater the chance of confusion and of an unintended name clash.",
+   "loc": {
+    "heading": "NL.7: Make the length of a name roughly proportional to the length of its scope",
+    "lines": [
+     22650,
+     22652
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "NL.8: use a consistent naming style; pick a house style but leave imported libraries in their original style.",
+   "quote": "Choose a “house style”, but leave “imported” libraries with their original style.",
+   "loc": {
+    "heading": "NL.8: Use a consistent naming style",
+    "lines": [
+     22676,
+     22679
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S1",
+   "summary": "NL.8: avoid names with double underscores or a leading underscore plus capital letter, because they are reserved for the implementation.",
+   "quote": "Avoid identifier names that contain double underscores __ or that start with an underscore followed by a capital letter (e.g., _Throws). Such identifiers are reserved for the C++ implementation.",
+   "loc": {
+    "heading": "NL.8: Use a consistent naming style",
+    "lines": [
+     22691,
+     22692
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S1",
+   "summary": "NL.9: use ALL_CAPS for macro names only, to avoid confusing macros with names that obey scope and type rules.",
+   "quote": "NL.9: Use ALL_CAPS for macro names only … To avoid confusing macros with names that obey scope and type rules.",
+   "loc": {
+    "heading": "NL.9: Use ALL_CAPS for macro names only",
+    "lines": [
+     22730,
+     22734
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S1",
+   "summary": "NL.10: prefer underscore_style names, because that is the original C and C++ style used in the standard library; it is a default only when you have a choice.",
+   "quote": "NL.10: Prefer underscore_style names … The use of underscores to separate parts of a name is the original C and C++ style and used in the C++ Standard Library. … This rule is a default to use only if you have a choice.",
+   "loc": {
+    "heading": "NL.10: Prefer underscore_style names",
+    "lines": [
+     22756,
+     22764
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S1",
+   "summary": "NL.10 example (Stroustrup style): ISO lower-case underscore style, with upper case for your own types and concepts, e.g. My_map.",
+   "quote": "ISO Standard, but with upper case used for your own types and concepts: int vector My_map",
+   "loc": {
+    "heading": "NL.10: Prefer underscore_style names",
+    "lines": [
+     22773,
+     22780
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S1",
+   "summary": "NL.15: use spaces sparingly, because too much space makes the text larger and distracts.",
+   "quote": "NL.15: Use spaces sparingly … Too much space makes the text larger and distracts.",
+   "loc": {
+    "heading": "NL.15: Use spaces sparingly",
+    "lines": [
+     22818,
+     22822
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S1",
+   "summary": "NL.17: use K&R-derived (Stroustrup) layout, the original C/C++ layout, which saves vertical space and distinguishes constructs.",
+   "quote": "NL.17: Use K&R-derived layout … This is the original C and C++ layout. It preserves vertical space well. It distinguishes different language constructs (such as functions and classes) well. … In the context of C++, this style is often called “Stroustrup",
+   "loc": {
+    "heading": "NL.17: Use K&R-derived layout",
+    "lines": [
+     22918,
+     22926
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S1",
+   "summary": "NL.17 notes: separate lines per statement; class/struct brace on the same line but a function's brace on its own line; capitalize user-defined type names; do not capitalize function names.",
+   "quote": "Use separate lines for each statement, the branches of an if, and the body of a for. … The { for a class and a struct is not on a separate line, but the { for a function is. … Capitalize the names of your user-defined types to distinguish them from standards-library types. … Do not capitalize function names.",
+   "loc": {
+    "heading": "NL.17: Use K&R-derived layout",
+    "lines": [
+     22971,
+     22983
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S1",
+   "summary": "NL.18: put the & or * with the type (T&), because C++ style emphasizes types.",
+   "quote": "NL.18: Use C++-style declarator layout … The C-style layout emphasizes use in expressions and grammar, whereas the C++-style emphasizes types. … T& operator[](size_t); // OK T &operator[](size_t); // just strange",
+   "loc": {
+    "heading": "NL.18: Use C++-style declarator layout",
+    "lines": [
+     22989,
+     22999
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S1",
+   "summary": "NL.20: do not place two statements on one line, because an extra statement is easy to overlook.",
+   "quote": "It is really easy to overlook a statement when there is more on a line.",
+   "loc": {
+    "heading": "NL.20: Don’t place two statements on the same line",
+    "lines": [
+     23030,
+     23035
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S1",
+   "summary": "NL.27: use .cpp for code files and .h for headers as a longstanding convention, but follow the project's existing convention if it differs.",
+   "quote": "NL.27: Use a .cpp suffix for code files and .h for interface files … longstanding convention. But consistency is more important, so if your project uses something else, follow that.",
+   "loc": {
+    "heading": "NL.27: Use a .cpp suffix for code files and .h for interface files",
+    "lines": [
+     23108,
+     23113
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S1",
+   "summary": "SF.6: using-namespace directives are for transition, foundation libraries like std, or local scope only; they can cause clashes, but full qualification can be verbose.",
+   "quote": "SF.6: Use using namespace directives for transition, for foundation libraries (such as std), or within a local scope (only) … using namespace can lead to name clashes, so it should be used sparingly. However, it is not always possible to qualify every name from a namespace in user code (e.g., during transition) and sometimes a namespace is so fundamental and prevalent in a code base, that consistent qualification would be verbose and distracting.",
+   "loc": {
+    "heading": "SF.6: Use using namespace directives for transition, for foundation libraries (such as std), or within a local scope (only)",
+    "lines": [
+     20233,
+     20239
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S1",
+   "summary": "SF.6 note: a .cpp file counts as a local scope.",
+   "quote": "A .cpp file is a form of local scope.",
+   "loc": {
+    "heading": "SF.6: Use using namespace directives for transition, for foundation libraries (such as std), or within a local scope (only)",
+    "lines": [
+     20273,
+     20275
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S1",
+   "summary": "SF.7: never write using namespace at global scope in a header, since it removes includers' ability to disambiguate and makes headers order-dependent.",
+   "quote": "SF.7: Don’t write using namespace at global scope in a header file … Doing so takes away an #includer’s ability to effectively disambiguate and to use alternatives. It also makes #included headers order-dependent as they might have different meaning when included in different orders.",
+   "loc": {
+    "heading": "SF.7: Don’t write using namespace at global scope in a header file",
+    "lines": [
+     20284,
+     20288
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S1",
+   "summary": "SF.7 note: using namespace std::literals is an allowed exception in headers.",
+   "quote": "An exception is using namespace std::literals;. This is necessary to use string literals in header files",
+   "loc": {
+    "heading": "SF.7: Don’t write using namespace at global scope in a header file",
+    "lines": [
+     20306,
+     20310
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S1",
+   "summary": "SF.8: use #include guards in all headers; name the guard with a differentiator such as the library or component, not just the file name.",
+   "quote": "SF.8: Use #include guards for all header files … To avoid files being #included several times. In order to avoid include guard collisions, do not just name the guard after the filename. Be sure to also include a key and good differentiator, such as the name of library or component the header file is part of.",
+   "loc": {
+    "heading": "SF.8: Use #include guards for all header files",
+    "lines": [
+     20316,
+     20324
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S1",
+   "summary": "SF.8 note: #pragma once is a non-standard, non-portable vendor extension; write ISO C++ instead (P.2).",
+   "quote": "Some implementations offer vendor extensions like #pragma once as alternative to include guards. It is not standard and it is not portable. It injects the hosting machine’s filesystem semantics into your program, in addition to locking you down to a vendor. Our recommendation is to write in ISO C++: See rule P.2.",
+   "loc": {
+    "heading": "SF.8: Use #include guards for all header files",
+    "lines": [
+     20338,
+     20343
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S1",
+   "summary": "SF.11: headers should be self-contained, so they work when included alone and clients need not manage their dependencies.",
+   "quote": "SF.11: Header files should be self-contained … Usability, headers should be simple to use and work when included on their own. Headers should encapsulate the functionality they provide. Avoid clients of a header having to manage that header’s dependencies.",
+   "loc": {
+    "heading": "SF.11: Header files should be self-contained",
+    "lines": [
+     20442,
+     20448
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S1",
+   "summary": "SF.12: use quoted #include for files relative to the including file, angle brackets everywhere else.",
+   "quote": "Nevertheless, the guidance is to use the quoted form for including files that exist at a relative path to the file containing the #include statement (from within the same component or project) and to use the angle bracket form everywhere else",
+   "loc": {
+    "heading": "SF.12: Prefer the quoted form of #include for files relative to the including file and the angle bracket form everywhere else",
+    "lines": [
+     20467,
+     20475
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S1",
+   "summary": "SF.21: do not use an unnamed namespace in a header; it is almost always a bug.",
+   "quote": "SF.21: Don’t use an unnamed (anonymous) namespace in a header … It is almost always a bug to mention an unnamed namespace in a header file.",
+   "loc": {
+    "heading": "SF.21: Don’t use an unnamed (anonymous) namespace in a header",
+    "lines": [
+     20539,
+     20543
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S1",
+   "summary": "SF.22: use an unnamed namespace for all internal entities in an implementation file; its bad example uses static functions instead.",
+   "quote": "SF.22: Use an unnamed (anonymous) namespace for all internal/non-exported entities … Nothing external can depend on an entity in a nested unnamed namespace. Consider putting every definition in an implementation source file in an unnamed namespace unless that is defining an “external/exported” entity. … Example; bad static int f();",
+   "loc": {
+    "heading": "SF.22: Use an unnamed (anonymous) namespace for all internal/non-exported entities",
+    "lines": [
+     20572,
+     20581
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S1",
+   "summary": "ES.11: use auto to avoid repeating type names, since repetition is tedious and error-prone and auto puts the name in a fixed position.",
+   "quote": "ES.11: Use auto to avoid redundant repetition of type names … Simple repetition is tedious and error-prone. When you use auto, the name of the declared entity is in a fixed position in the declaration, increasing readability.",
+   "loc": {
+    "heading": "ES.11: Use auto to avoid redundant repetition of type names",
+    "lines": [
+     11277,
+     11283
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S1",
+   "summary": "ES.9: avoid ALL_CAPS names, because they are vulnerable to accidental macro substitution.",
+   "quote": "ES.9: Avoid ALL_CAPS names … Such names are commonly used for macros. Thus, ALL_CAPS name are vulnerable to unintended macro substitution.",
+   "loc": {
+    "heading": "ES.9: Avoid ALL_CAPS names",
+    "lines": [
+     11188,
+     11192
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S1",
+   "summary": "ES.9 note: do not use ALL_CAPS for constants just because constants used to be macros.",
+   "quote": "Do not use ALL_CAPS for constants just because constants used to be macros.",
+   "loc": {
+    "heading": "ES.9: Avoid ALL_CAPS names",
+    "lines": [
+     11211,
+     11213
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S1",
+   "summary": "ES.30: do not use macros for program text manipulation; macros cause bugs, ignore scope and type rules, show readers different code than the compiler sees, and complicate tools.",
+   "quote": "ES.30: Don’t use macros for program text manipulation … Macros are a major source of bugs. Macros don’t obey the usual scope and type rules. Macros ensure that the human reader sees something different from what the compiler sees. Macros complicate tool building.",
+   "loc": {
+    "heading": "ES.30: Don’t use macros for program text manipulation",
+    "lines": [
+     11945,
+     11952
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S1",
+   "summary": "ES.31: do not use macros for constants or functions; enforcement flags any macro not used for source control such as #ifdef.",
+   "quote": "Macros don’t obey the usual scope and type rules. Macros don’t obey the usual rules for argument passing. … Scream when you see a macro that isn’t just used for source control (e.g., #ifdef)",
+   "loc": {
+    "heading": "ES.31: Don’t use macros for constants or “functions”",
+    "lines": [
+     12016,
+     12034
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S1",
+   "summary": "ES.32: use ALL_CAPS for all macro names, for convention, readability and to distinguish macros.",
+   "quote": "ES.32: Use ALL_CAPS for all macro names … Convention. Readability. Distinguishing macros.",
+   "loc": {
+    "heading": "ES.32: Use ALL_CAPS for all macro names",
+    "lines": [
+     12036,
+     12040
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S1",
+   "summary": "ES.33: avoid macros; if forced, use long names with unique prefixes such as the organization's name to lower clash risk.",
+   "quote": "Avoid macros if you can: ES.30, ES.31, and ES.32. … If you are forced to use macros, use long names and supposedly unique prefixes (e.g., your organization’s name) to lower the likelihood of a clash.",
+   "loc": {
+    "heading": "ES.33: If you must use macros, give them unique names",
+    "lines": [
+     12064,
+     12068
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S1",
+   "summary": "Enum.5: do not use ALL_CAPS for enumerators, to avoid clashes with macros.",
+   "quote": "Enum.5: Don’t use ALL_CAPS for enumerators … Avoid clashes with macros.",
+   "loc": {
+    "heading": "Enum.5: Don’t use ALL_CAPS for enumerators",
+    "lines": [
+     9722,
+     9726
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S1",
+   "summary": "C.146: use dynamic_cast where class hierarchy navigation is unavoidable, because it is checked at run time.",
+   "quote": "C.146: Use dynamic_cast where class hierarchy navigation is unavoidable … dynamic_cast is checked at run time.",
+   "loc": {
+    "heading": "C.146: Use dynamic_cast where class hierarchy navigation is unavoidable",
+    "lines": [
+     8630,
+     8634
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S1",
+   "summary": "C.153: prefer virtual functions to casting.",
+   "quote": "C.153: Prefer virtual function to casting",
+   "loc": {
+    "heading": "C.153: Prefer virtual function to casting",
+    "lines": [
+     8879,
+     8879
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S1",
+   "summary": "E.2: throw an exception when a function cannot perform its task, to make error handling systematic, robust and non-repetitive.",
+   "quote": "E.2: Throw an exception to signal that a function can … To make error handling systematic, robust, and non-repetitive.",
+   "loc": {
+    "heading": "E.2: Throw an exception to signal that a function can’t perform its assigned task",
+    "lines": [
+     16629,
+     16633
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S1",
+   "summary": "E.3: use exceptions for error handling only, to keep it apart from ordinary code; implementations are optimized assuming exceptions are rare.",
+   "quote": "E.3: Use exceptions for error handling only … To keep error handling separated from “ordinary code.” C++ implementations tend to be optimized based on the assumption that exceptions are rare.",
+   "loc": {
+    "heading": "E.3: Use exceptions for error handling only",
+    "lines": [
+     16699,
+     16704
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S1",
+   "summary": "NR.3 (a non-rule): the guidelines consider exceptions the best alternative for general-purpose programming, while accepting that they can be inappropriate in e.g. hard-real-time systems.",
+   "quote": "However, we can briefly outline why we consider exceptions the best alternative for general-purpose programming and in the context of these guidelines. … There are specialized applications where exceptions indeed can be inappropriate (e.g., hard-real-time systems without support for reliable estimates of the cost of handling an exception).",
+   "loc": {
+    "heading": "NR.3: Don’t avoid exceptions",
+    "lines": [
+     21589,
+     21593
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S1",
+   "summary": "E.25 to E.27 cover code that cannot throw: simulate RAII, consider failing fast, use error codes systematically.",
+   "quote": "E.25: If you can’t throw exceptions, simulate RAII for resource management E.26: If you can’t throw exceptions, consider failing fast E.27: If you can’t throw exceptions, use error codes systematically",
+   "loc": {
+    "heading": "E: Error handling",
+    "lines": [
+     16611,
+     16615
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S1",
+   "summary": "F.53: avoid reference captures in lambdas used non-locally, because a reference to a local must not outlive its scope.",
+   "quote": "F.53: Avoid capturing by reference in lambdas that will be used non-locally … Pointers and references to locals shouldn’t outlive their scope. Lambdas that capture by reference are just another place to store a reference to a local object, and shouldn’t do so if they (or a copy) outlive the scope.",
+   "loc": {
+    "heading": "F.53: Avoid capturing by reference in lambdas that will be used non-locally, including returned, stored on the heap, or passed to another thread",
+    "lines": [
+     4390,
+     4394
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S1",
+   "summary": "T.43: prefer using over typedef for aliases, for readability (name first) and because using supports template aliases.",
+   "quote": "T.43: Prefer using over typedef for defining aliases … Improved readability: With using, the new name comes first rather than being embedded somewhere in a declaration. Generality: using can be used for template aliases, whereas typedefs can’t easily be templates.",
+   "loc": {
+    "heading": "T.43: Prefer using over typedef for defining aliases",
+    "lines": [
+     18914,
+     18920
+    ]
+   }
+  },
+  {
+   "id": "G1",
+   "source": "S2",
+   "summary": "Google's guide aims to manage C++ complexity by detailing dos and don'ts, keeping the codebase manageable while letting coders use C++ features productively.",
+   "quote": "The goal of this guide is to manage this complexity by describing in detail the dos and don’ts of writing C++ code. These rules exist to keep the codebase manageable while still allowing coders to use C++ language features productively.",
+   "loc": {
+    "heading": "Background",
+    "lines": [
+     581,
+     589
+    ]
+   }
+  },
+  {
+   "id": "G2",
+   "source": "S2",
+   "summary": "Google calls its conventions Style, also known as readability, covering far more than formatting.",
+   "quote": "Style, also known as readability, is what we call the conventions that govern our C++ code. The term Style is a bit of a misnomer, since these conventions cover far more than just source file formatting.",
+   "loc": {
+    "heading": "Background",
+    "lines": [
+     591,
+     593
+    ]
+   }
+  },
+  {
+   "id": "G3",
+   "source": "S2",
+   "summary": "Goal: a style rule's benefit must justify asking all engineers to remember it.",
+   "quote": "The benefit of a style rule must be large enough to justify asking all of our engineers to remember it.",
+   "loc": {
+    "heading": "Style rules should pull their weight",
+    "lines": [
+     622,
+     625
+    ]
+   }
+  },
+  {
+   "id": "G4",
+   "source": "S2",
+   "summary": "Goal: optimize for the reader, maintainer and debugger rather than ease of writing.",
+   "quote": "We explicitly choose to optimize for the experience of our average software engineer reading, maintaining, and debugging code in our codebase rather than ease when writing said code.",
+   "loc": {
+    "heading": "Optimize for the reader, not the writer",
+    "lines": [
+     633,
+     639
+    ]
+   }
+  },
+  {
+   "id": "G5",
+   "source": "S2",
+   "summary": "Goal: be consistent with existing code so attention goes to more important issues.",
+   "quote": "Using one style consistently through our codebase lets us focus on other (more important) issues.",
+   "loc": {
+    "heading": "Be consistent with existing code",
+    "lines": [
+     646,
+     649
+    ]
+   }
+  },
+  {
+   "id": "G6",
+   "source": "S2",
+   "summary": "Google code should target C++20 and not use C++23 features; do not use non-standard extensions.",
+   "quote": "Currently, code should target C++20, i.e., should not use C++23 features. … Do not use non-standard extensions.",
+   "loc": {
+    "heading": "C++ Version",
+    "lines": [
+     719,
+     724
+    ]
+   }
+  },
+  {
+   "id": "G7",
+   "source": "S2",
+   "summary": "Headers should be self-contained and end in .h; a header should have header guards and include all headers it needs.",
+   "quote": "Header files should be self-contained (compile on their own) and end in .h. … Specifically, a header should have header guards and include all other headers it needs.",
+   "loc": {
+    "heading": "Self-contained Headers",
+    "lines": [
+     741,
+     750
+    ]
+   }
+  },
+  {
+   "id": "G8",
+   "source": "S2",
+   "summary": "All headers should have #define guards named <PROJECT>_<PATH>_<FILE>_H_.",
+   "quote": "All header files should have #define guards to prevent multiple inclusion. The format of the symbol name should be <PROJECT>_<PATH>_<FILE>_H_.",
+   "loc": {
+    "heading": "The #define Guard",
+    "lines": [
+     768,
+     772
+    ]
+   }
+  },
+  {
+   "id": "G9",
+   "source": "S2",
+   "summary": "Include what you use: do not rely on transitive inclusions, so unneeded includes can be removed without breaking clients.",
+   "quote": "Do not rely on transitive inclusions. This allows people to remove no-longer-needed #include statements from their headers without breaking clients.",
+   "loc": {
+    "heading": "Include What You Use",
+    "lines": [
+     785,
+     795
+    ]
+   }
+  },
+  {
+   "id": "G10",
+   "source": "S2",
+   "summary": "Avoid forward declarations where possible; include the headers you need.",
+   "quote": "Avoid using forward declarations where possible. Instead, include the headers you need.",
+   "loc": {
+    "heading": "Forward Declarations",
+    "lines": [
+     797,
+     800
+    ]
+   }
+  },
+  {
+   "id": "G11",
+   "source": "S2",
+   "summary": "A stated con: forward declarations can hide a dependency and let user code skip needed recompilation.",
+   "quote": "Forward declarations can hide a dependency, allowing user code to skip necessary recompilation when headers change.",
+   "loc": {
+    "heading": "Cons",
+    "lines": [
+     822,
+     825
+    ]
+   }
+  },
+  {
+   "id": "G12",
+   "source": "S2",
+   "summary": "Decision: never forward-declare entities your project does not own; for owned ones, a forward declaration is allowed when judged the better fix for a slowdown.",
+   "quote": "Do not use forward declarations of entities that your project does not own. … If your best engineering judgment is that a forward declaration is a better way to fix a slowdown, exercise that judgment and use a forward declaration.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     861,
+     874
+    ]
+   }
+  },
+  {
+   "id": "G13",
+   "source": "S2",
+   "summary": "Include order: related header, C system headers, C++ standard library headers, other libraries' headers, your project's headers.",
+   "quote": "Include headers in the following order: Related header, C system headers, C++ standard library headers, other libraries’ headers, your project’s headers.",
+   "loc": {
+    "heading": "Names and Order of Includes",
+    "lines": [
+     961,
+     964
+    ]
+   }
+  },
+  {
+   "id": "G14",
+   "source": "S2",
+   "summary": "Reason for the order: if the related header omits includes, the build of its own .cc breaks first, for the people working on it.",
+   "quote": "With the preferred ordering, if the related header dir2/foo2.h omits any necessary includes, the build of dir/foo.cc or dir/foo_test.cc will break. Thus, this rule ensures that build breaks show up first for the people working on these files, not for innocent people in other packages.",
+   "loc": {
+    "heading": "Names and Order of Includes",
+    "lines": [
+     1011,
+     1015
+    ]
+   }
+  },
+  {
+   "id": "G15",
+   "source": "S2",
+   "summary": "Includes within each section should be alphabetical.",
+   "quote": "Within each section the includes should be ordered alphabetically.",
+   "loc": {
+    "heading": "Names and Order of Includes",
+    "lines": [
+     1026,
+     1027
+    ]
+   }
+  },
+  {
+   "id": "G16",
+   "source": "S2",
+   "summary": "Place code in namespaces with unique project-based names; do not use using-directives; do not use inline namespaces.",
+   "quote": "With few exceptions, place code in a namespace. Namespaces should have unique names based on the project name, and possibly its path. Do not use using-directives (e.g., using namespace foo). Do not use inline namespaces.",
+   "loc": {
+    "heading": "Namespaces",
+    "lines": [
+     1058,
+     1063
+    ]
+   }
+  },
+  {
+   "id": "G17",
+   "source": "S2",
+   "summary": "Stated con: inline namespaces confuse because names are not restricted to their namespace; they only help as part of a versioning policy.",
+   "quote": "Inline namespaces, in particular, can be confusing because names aren’t actually restricted to the namespace where they are declared. They are only useful as part of some larger versioning policy.",
+   "loc": {
+    "heading": "Cons",
+    "lines": [
+     1098,
+     1100
+    ]
+   }
+  },
+  {
+   "id": "G18",
+   "source": "S2",
+   "summary": "Using-directives that bring in all names of a namespace are forbidden because they pollute the namespace.",
+   "quote": "You may not use a using-directive to make all names from a namespace available. … Forbidden -- This pollutes the namespace.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     1167,
+     1171
+    ]
+   }
+  },
+  {
+   "id": "G19",
+   "source": "S2",
+   "summary": "Do not use namespace aliases at namespace scope in headers (except internal-only namespaces), because they become part of the header's public API.",
+   "quote": "Do not use Namespace aliases at namespace scope in header files except in explicitly marked internal-only namespaces, because anything imported into a namespace in a header file becomes part of the public API exported by that file.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     1173,
+     1177
+    ]
+   }
+  },
+  {
+   "id": "G20",
+   "source": "S2",
+   "summary": "Definitions not referenced outside a .cc file get internal linkage via an unnamed namespace or static; never in .h files.",
+   "quote": "When definitions in a .cc file do not need to be referenced outside that file, give them internal linkage by placing them in an unnamed namespace or declaring them static. Do not use either of these constructs in .h files.",
+   "loc": {
+    "heading": "Internal Linkage",
+    "lines": [
+     1221,
+     1225
+    ]
+   }
+  },
+  {
+   "id": "G21",
+   "source": "S2",
+   "summary": "Objects with static storage duration are forbidden unless trivially destructible; rule of thumb: the declaration could be constexpr.",
+   "quote": "Objects with static storage duration are forbidden unless they are trivially destructible. … As a rule of thumb: a global variable satisfies these requirements if its declaration, considered in isolation, could be constexpr.",
+   "loc": {
+    "heading": "Static and Global Variables",
+    "lines": [
+     1334,
+     1349
+    ]
+   }
+  },
+  {
+   "id": "G22",
+   "source": "S2",
+   "summary": "Google: we do not use C++ exceptions.",
+   "quote": "We do not use C++ exceptions.",
+   "loc": {
+    "heading": "Exceptions",
+    "lines": [
+     2593,
+     2595
+    ]
+   }
+  },
+  {
+   "id": "G23",
+   "source": "S2",
+   "summary": "Google concedes that on their face the benefits of exceptions outweigh the costs, especially in new projects.",
+   "quote": "On their face, the benefits of using exceptions outweigh the costs, especially in new projects.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     2649,
+     2652
+    ]
+   }
+  },
+  {
+   "id": "G24",
+   "source": "S2",
+   "summary": "Google's reason is practical: existing Google code is not exception-tolerant, so adopting exception-throwing code is hard.",
+   "quote": "Because most existing C++ code at Google is not prepared to deal with exceptions, it is comparatively difficult to adopt new code that generates exceptions. … Our advice against using exceptions is not predicated on philosophical or moral grounds, but practical ones.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     2655,
+     2666
+    ]
+   }
+  },
+  {
+   "id": "G25",
+   "source": "S2",
+   "summary": "Avoid RTTI.",
+   "quote": "Avoid using run-time type information (RTTI).",
+   "loc": {
+    "heading": "Run-Time Type Information (RTTI)",
+    "lines": [
+     2737,
+     2739
+    ]
+   }
+  },
+  {
+   "id": "G26",
+   "source": "S2",
+   "summary": "Stated con: querying an object's type at run time often signals a flawed class hierarchy design.",
+   "quote": "Querying the type of an object at run-time frequently means a design problem. Needing to know the type of an object at runtime is often an indication that the design of your class hierarchy is flawed.",
+   "loc": {
+    "heading": "Cons",
+    "lines": [
+     2767,
+     2771
+    ]
+   }
+  },
+  {
+   "id": "G27",
+   "source": "S2",
+   "summary": "Decision: RTTI may be used freely in unit tests but avoided when possible elsewhere.",
+   "quote": "RTTI has legitimate uses but is prone to abuse, so you must be careful when using it. You may use it freely in unit tests, but avoid it when possible in other code.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     2777,
+     2781
+    ]
+   }
+  },
+  {
+   "id": "G28",
+   "source": "S2",
+   "summary": "Avoid defining macros, especially in headers; prefer inline functions, enums and const variables; prefix macro names with the project namespace; do not use macros to declare API pieces.",
+   "quote": "Avoid defining macros, especially in headers; prefer inline functions, enums, and const variables. Name macros with your project’s namespace as a prefix. Do not use macros to declare pieces of a C++ API.",
+   "loc": {
+    "heading": "Preprocessor Macros",
+    "lines": [
+     3213,
+     3217
+    ]
+   }
+  },
+  {
+   "id": "G29",
+   "source": "S2",
+   "summary": "Reason: macros make the code you see differ from what the compiler sees, and macros have global scope.",
+   "quote": "Macros mean that the code you see is not the same as the code the compiler sees. This can introduce unexpected behavior, especially since macros have global scope.",
+   "loc": {
+    "heading": "Preprocessor Macros",
+    "lines": [
+     3219,
+     3221
+    ]
+   }
+  },
+  {
+   "id": "G30",
+   "source": "S2",
+   "summary": "Use type deduction only when it makes code clearer to unfamiliar readers or safer, not merely to avoid writing a type.",
+   "quote": "Use type deduction only if it makes the code clearer to readers who aren’t familiar with the project, or if it makes the code safer. Do not use it merely to avoid the inconvenience of writing an explicit type.",
+   "loc": {
+    "heading": "Type Deduction (including auto)",
+    "lines": [
+     3306,
+     3310
+    ]
+   }
+  },
+  {
+   "id": "G31",
+   "source": "S2",
+   "summary": "Reason: readers may not know your project, so types that seem like clutter to you often inform others.",
+   "quote": "When judging whether the code is clearer, keep in mind that your readers are not necessarily on your team, or familiar with your project, so types that you and your reviewer experience as unnecessary clutter will very often provide useful information to others.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     3444,
+     3453
+    ]
+   }
+  },
+  {
+   "id": "G32",
+   "source": "S2",
+   "summary": "Use lambdas where appropriate; prefer explicit captures when the lambda will escape the current scope.",
+   "quote": "Use lambda expressions where appropriate. Prefer explicit captures when the lambda will escape the current scope.",
+   "loc": {
+    "heading": "Lambda Expressions",
+    "lines": [
+     3694,
+     3697
+    ]
+   }
+  },
+  {
+   "id": "G33",
+   "source": "S2",
+   "summary": "Stated con: lambda captures can cause dangling-pointer bugs, especially when the lambda escapes its scope.",
+   "quote": "Variable capture in lambdas can be a source of dangling-pointer bugs, particularly if a lambda escapes the current scope.",
+   "loc": {
+    "heading": "Cons",
+    "lines": [
+     3765,
+     3766
+    ]
+   }
+  },
+  {
+   "id": "G34",
+   "source": "S2",
+   "summary": "In new code prefer using to typedef, for consistent syntax and template support.",
+   "quote": "In new code, using is preferable to typedef, because it provides a more consistent syntax with the rest of C++ and works with templates.",
+   "loc": {
+    "heading": "Definition",
+    "lines": [
+     4184,
+     4185
+    ]
+   }
+  },
+  {
+   "id": "G35",
+   "source": "S2",
+   "summary": "Do not put an alias in a public API just to save typing; only if clients are meant to use it.",
+   "quote": "put an alias in your public API just to save typing in the implementation; do so only if you intend it to be used by your clients.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     4222,
+     4225
+    ]
+   }
+  },
+  {
+   "id": "G36",
+   "source": "S2",
+   "summary": "Naming reason: the style of a name tells the reader what kind of entity it is without finding its declaration.",
+   "quote": "The style of a name immediately informs us what sort of thing the named entity is: a type, a variable, a function, a constant, a macro, etc., without requiring us to search for the declaration of that entity.",
+   "loc": {
+    "heading": "Naming",
+    "lines": [
+     4323,
+     4328
+    ]
+   }
+  },
+  {
+   "id": "G37",
+   "source": "S2",
+   "summary": "Google admits naming rules are arbitrary but holds consistency above preference: the rules are the rules.",
+   "quote": "Style rules about naming are pretty arbitrary, but we feel that consistency is more important than individual preferences in this area, so regardless of whether you find them sensible or not, the rules are the rules.",
+   "loc": {
+    "heading": "Naming",
+    "lines": [
+     4331,
+     4333
+    ]
+   }
+  },
+  {
+   "id": "G38",
+   "source": "S2",
+   "summary": "File names: all lowercase, underscores or dashes; follow the project's convention, else prefer underscore.",
+   "quote": "Filenames should be all lowercase and can include underscores (_) or dashes (-). Follow the convention that your project uses. If there is no consistent local pattern to follow, prefer",
+   "loc": {
+    "heading": "File Names",
+    "lines": [
+     4415,
+     4419
+    ]
+   }
+  },
+  {
+   "id": "G39",
+   "source": "S2",
+   "summary": "C++ files use .cc and headers .h; the _unittest and _regtest suffixes are deprecated.",
+   "quote": "myusefulclass_test.cc // _unittest and _regtest are deprecated. … C++ files should have a .cc filename extension, and header files should have a .h extension.",
+   "loc": {
+    "heading": "File Names",
+    "lines": [
+     4429,
+     4432
+    ]
+   }
+  },
+  {
+   "id": "G40",
+   "source": "S2",
+   "summary": "Type names are PascalCase with no underscores (MyExcitingClass).",
+   "quote": "Type names start with a capital letter and have a capital letter for each new word, with no underscores: MyExcitingClass, MyExcitingEnum.",
+   "loc": {
+    "heading": "Type Names",
+    "lines": [
+     4443,
+     4446
+    ]
+   }
+  },
+  {
+   "id": "G41",
+   "source": "S2",
+   "summary": "Variables, parameters and data members are snake_case; class (not struct) data members add a trailing underscore.",
+   "quote": "The names of variables (including function parameters) and data members are snake_case (all lowercase, with underscores between words). Data members of classes (but not structs) additionally have trailing underscores.",
+   "loc": {
+    "heading": "Variable Names",
+    "lines": [
+     4471,
+     4476
+    ]
+   }
+  },
+  {
+   "id": "G42",
+   "source": "S2",
+   "summary": "Constants fixed for the program's duration are named k plus mixed case (kDaysInAWeek).",
+   "quote": "Variables declared constexpr or const, and whose value is fixed for the duration of the program, are named with a leading “k” followed by mixed case.",
+   "loc": {
+    "heading": "Constant Names",
+    "lines": [
+     4519,
+     4522
+    ]
+   }
+  },
+  {
+   "id": "G43",
+   "source": "S2",
+   "summary": "Functions are ordinarily PascalCase (AddTableEntry).",
+   "quote": "Ordinarily, functions follow PascalCase: start with a capital letter and have a capital letter for each new word.",
+   "loc": {
+    "heading": "Function Names",
+    "lines": [
+     4559,
+     4563
+    ]
+   }
+  },
+  {
+   "id": "G44",
+   "source": "S2",
+   "summary": "Accessors and mutators may be snake_case like variables (count(), set_count()).",
+   "quote": "Accessors and mutators (get and set functions) may be named like variables, in snake_case.",
+   "loc": {
+    "heading": "Function Names",
+    "lines": [
+     4574,
+     4576
+    ]
+   }
+  },
+  {
+   "id": "G45",
+   "source": "S2",
+   "summary": "Namespace names are snake_case.",
+   "quote": "Namespace names are snake_case (all lowercase, with underscores between words).",
+   "loc": {
+    "heading": "Namespace Names",
+    "lines": [
+     4578,
+     4581
+    ]
+   }
+  },
+  {
+   "id": "G46",
+   "source": "S2",
+   "summary": "Enumerators are named like constants (kEnumName), not like macros.",
+   "quote": "Enumerators (for both scoped and unscoped enums) should be named like constants, not like macros. That is, use kEnumName not ENUM_NAME.",
+   "loc": {
+    "heading": "Enumerator Names",
+    "lines": [
+     4597,
+     4601
+    ]
+   }
+  },
+  {
+   "id": "G47",
+   "source": "S2",
+   "summary": "Reason: macro-style enumerator names caused collisions with macros, so since 2009 constant-style naming is preferred.",
+   "quote": "Until January 2009, the style was to name enum values like macros. This caused problems with name collisions between enum values and macros. Hence, the change to prefer constant-style naming was put in place. New code should use constant-style naming.",
+   "loc": {
+    "heading": "Enumerator Names",
+    "lines": [
+     4615,
+     4618
+    ]
+   }
+  },
+  {
+   "id": "G48",
+   "source": "S2",
+   "summary": "Macros, if absolutely needed, are ALL_CAPS with underscores and a project-specific prefix.",
+   "quote": "However, if they are absolutely needed, then they should be named with all capitals and underscores, and with a project-specific prefix.",
+   "loc": {
+    "heading": "Macro Names",
+    "lines": [
+     4627,
+     4635
+    ]
+   }
+  },
+  {
+   "id": "G49",
+   "source": "S2",
+   "summary": "Comment style: // or /* */, as long as consistent; // is much more common.",
+   "quote": "Use either the // or /* */ syntax, as long as you are consistent. … While either syntax is acceptable, // is much more common.",
+   "loc": {
+    "heading": "Comment Style",
+    "lines": [
+     4682,
+     4687
+    ]
+   }
+  },
+  {
+   "id": "G50",
+   "source": "S2",
+   "summary": "Start each file with license boilerplate.",
+   "quote": "Start each file with license boilerplate.",
+   "loc": {
+    "heading": "File Comments",
+    "lines": [
+     4689,
+     4691
+    ]
+   }
+  },
+  {
+   "id": "G51",
+   "source": "S2",
+   "summary": "New files should usually not contain a copyright notice or author line.",
+   "quote": "New files should usually not contain copyright notice or author line.",
+   "loc": {
+    "heading": "Legal Notice and Author Line",
+    "lines": [
+     4706,
+     4714
+    ]
+   }
+  },
+  {
+   "id": "G52",
+   "source": "S2",
+   "summary": "Every non-obvious class or struct needs a comment on what it is for and how to use it.",
+   "quote": "Every non-obvious class or struct declaration should have an accompanying comment that describes what it is for and how it should be used.",
+   "loc": {
+    "heading": "Struct and Class Comments",
+    "lines": [
+     4716,
+     4719
+    ]
+   }
+  },
+  {
+   "id": "G53",
+   "source": "S2",
+   "summary": "Almost every function declaration should be preceded by a comment on what it does and how to use it.",
+   "quote": "Almost every function declaration should have comments immediately preceding it that describe what the function does and how to use it.",
+   "loc": {
+    "heading": "Function Declarations",
+    "lines": [
+     4753,
+     4758
+    ]
+   }
+  },
+  {
+   "id": "G54",
+   "source": "S2",
+   "summary": "TODO format: TODO in caps, followed by a bug ID, name, e-mail or other identifier with the best context.",
+   "quote": "TODOs should include the string TODO in all caps, followed by the bug ID, name, e-mail address, or other identifier of the person or issue with the best context about the problem referenced by the TODO.",
+   "loc": {
+    "heading": "TODO Comments",
+    "lines": [
+     4947,
+     4954
+    ]
+   }
+  },
+  {
+   "id": "G55",
+   "source": "S2",
+   "summary": "Example TODO: // TODO(bug 12345): ...",
+   "quote": "// TODO(bug 12345): remove the \"Last visitors\" feature.",
+   "loc": {
+    "heading": "TODO Comments",
+    "lines": [
+     4960,
+     4960
+    ]
+   }
+  },
+  {
+   "id": "G56",
+   "source": "S2",
+   "summary": "Each line should be at most 80 characters; the rule is called controversial but kept for consistency with existing code.",
+   "quote": "Each line of text in your code should be at most 80 characters long. We recognize that this rule is controversial, but so much existing code already adheres to it, and we feel that consistency is important.",
+   "loc": {
+    "heading": "Line Length",
+    "lines": [
+     4980,
+     4985
+    ]
+   }
+  },
+  {
+   "id": "G57",
+   "source": "S2",
+   "summary": "80 is the maximum; exceptions include comment lines that cannot be split without harming readability.",
+   "quote": "80 characters is the maximum. … A line may exceed 80 characters if it is a comment line which is not feasible to split without harming readability",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     5002,
+     5010
+    ]
+   }
+  },
+  {
+   "id": "G58",
+   "source": "S2",
+   "summary": "Further exceptions to the 80-column limit: include statements, header guards, using-declarations.",
+   "quote": "an include statement. … a header guard. … a using-declaration.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     5026,
+     5030
+    ]
+   }
+  },
+  {
+   "id": "G59",
+   "source": "S2",
+   "summary": "Use only spaces, 2 per indent level; no tabs.",
+   "quote": "Use only spaces, and indent 2 spaces at a time. … Do not use tabs in your code.",
+   "loc": {
+    "heading": "Spaces vs. Tabs",
+    "lines": [
+     5059,
+     5064
+    ]
+   }
+  },
+  {
+   "id": "G60",
+   "source": "S2",
+   "summary": "A function's opening brace goes at the end of the declaration's last line, not on the next line.",
+   "quote": "The open curly brace is always on the end of the last line of the function declaration, not the start of the next line.",
+   "loc": {
+    "heading": "Function Declarations and Definitions",
+    "lines": [
+     5116,
+     5117
+    ]
+   }
+  },
+  {
+   "id": "G61",
+   "source": "S2",
+   "summary": "Controlled statements of if/loops go inside braces.",
+   "quote": "Put any controlled statements inside blocks (i.e., use curly braces).",
+   "loc": {
+    "heading": "Looping and Branching Statements",
+    "lines": [
+     5327,
+     5327
+    ]
+   }
+  },
+  {
+   "id": "G62",
+   "source": "S2",
+   "summary": "Allowed but discouraged exception: braces may be omitted when the whole statement fits on one line or on two lines.",
+   "quote": "For historical reasons, we allow, but discourage, one exception to the above rules: the curly braces for the controlled statement or the line breaks inside the curly braces may be omitted if as a result the entire statement appears on either a single line (in which case there is a space between the closing parenthesis and the controlled statement) or on two lines",
+   "loc": {
+    "heading": "Looping and Branching Statements",
+    "lines": [
+     5380,
+     5385
+    ]
+   }
+  },
+  {
+   "id": "G63",
+   "source": "S2",
+   "summary": "In declarations there must be no space before * or &, and a space between type and name (char* c).",
+   "quote": "you must not place a space before the asterisk/ampersand. Use a space to separate the type from the declared name (if present).",
+   "loc": {
+    "heading": "Pointer and Reference Expressions and Types",
+    "lines": [
+     5462,
+     5465
+    ]
+   }
+  },
+  {
+   "id": "G64",
+   "source": "S2",
+   "summary": "Namespace contents are not indented.",
+   "quote": "The contents of namespaces are not indented.",
+   "loc": {
+    "heading": "Namespace Formatting",
+    "lines": [
+     5655,
+     5657
+    ]
+   }
+  },
+  {
+   "id": "G65",
+   "source": "S2",
+   "summary": "Google states its coding conventions are mandatory.",
+   "quote": "The coding conventions described above are mandatory.",
+   "loc": {
+    "heading": "Exceptions to the Rules",
+    "lines": [
+     5781,
+     5784
+    ]
+   }
+  },
+  {
+   "id": "G66",
+   "source": "S2",
+   "summary": "You may diverge from the rules when working in code that does not follow the guide.",
+   "quote": "You may diverge from the rules when dealing with code that does not conform to this style guide.",
+   "loc": {
+    "heading": "Existing Non-conformant Code",
+    "lines": [
+     5786,
+     5789
+    ]
+   }
+  },
+  {
+   "id": "G67",
+   "source": "S2",
+   "summary": "Use cpplint.py to detect style errors.",
+   "quote": "Use cpplint.py to detect style errors.",
+   "loc": {
+    "heading": "cpplint",
+    "lines": [
+     2391,
+     2393
+    ]
+   }
+  },
+  {
+   "id": "G68",
+   "source": "S2",
+   "summary": "Do not use char16_t and char32_t, since they are for non-UTF-8 text.",
+   "quote": "You shouldn’t use char16_t and char32_t character types, since they’re for non-UTF-8 text.",
+   "loc": {
+    "heading": "Non-ASCII Characters",
+    "lines": [
+     5054,
+     5055
+    ]
+   }
+  },
+  {
+   "id": "L1",
+   "source": "S3",
+   "summary": "LLVM says no coding standard is an absolute requirement, but standards matter for large library-based code bases like LLVM.",
+   "quote": "Although no coding standards should be regarded as absolute requirements to be followed in all instances, coding standards are particularly important for large-scale code bases that follow a library-based design (like LLVM).",
+   "loc": {
+    "heading": "Introduction#",
+    "lines": [
+     659,
+     663
+    ]
+   }
+  },
+  {
+   "id": "L2",
+   "source": "S3",
+   "summary": "Formatting details are not fixed standards; the golden rule is to use the style already used in the code you extend or fix.",
+   "quote": "these are not fixed standards. Always follow the golden rule: If you are extending, enhancing, or bug fixing already implemented code, use the style that is already being used so that the source is uniform and easy to follow.",
+   "loc": {
+    "heading": "Introduction#",
+    "lines": [
+     665,
+     671
+    ]
+   }
+  },
+  {
+   "id": "L3",
+   "source": "S3",
+   "summary": "LLVM wants the whole codebase to follow the conventions eventually but explicitly does not want large-scale reformatting patches.",
+   "quote": "Our long-term goal is for the entire codebase to follow the convention, but we explicitly do not want patches that do large-scale reformatting of existing code.",
+   "loc": {
+    "heading": "Introduction#",
+    "lines": [
+     679,
+     684
+    ]
+   }
+  },
+  {
+   "id": "L4",
+   "source": "S3",
+   "summary": "The ultimate goal is readability and maintainability of the common source base.",
+   "quote": "The ultimate goal of these guidelines is to increase the readability and maintainability of our common source base.",
+   "loc": {
+    "heading": "Introduction#",
+    "lines": [
+     686,
+     687
+    ]
+   }
+  },
+  {
+   "id": "L5",
+   "source": "S3",
+   "summary": "LLVM subprojects are written in standard C++17 unless documented otherwise, avoiding vendor-specific extensions.",
+   "quote": "Unless otherwise documented, LLVM subprojects are written using standard C++17 code and avoid unnecessary vendor-specific extensions.",
+   "loc": {
+    "heading": "C++ Standard Versions#",
+    "lines": [
+     701,
+     704
+    ]
+   }
+  },
+  {
+   "id": "L6",
+   "source": "S3",
+   "summary": "Every source file should have a header describing its basic purpose (license note plus a /// \\file Doxygen comment).",
+   "quote": "Every source file should have a header on it that describes the basic purpose of the file.",
+   "loc": {
+    "heading": "File Headers#",
+    "lines": [
+     808,
+     811
+    ]
+   }
+  },
+  {
+   "id": "L7",
+   "source": "S3",
+   "summary": "The header guard is the all-caps include path with underscores, e.g. LLVM_ANALYSIS_UTILS_LOCAL_H.",
+   "quote": "The header file’s guard should be the all-caps path that a user of this header would #include, using ‘_’ instead of path separator and extension marker. … LLVM_ANALYSIS_UTILS_LOCAL_H",
+   "loc": {
+    "heading": "Header Guard#",
+    "lines": [
+     838,
+     845
+    ]
+   }
+  },
+  {
+   "id": "L8",
+   "source": "S3",
+   "summary": "Every non-trivial class is expected to have a Doxygen comment block.",
+   "quote": "Every non-trivial class is expected to have a doxygen comment block.",
+   "loc": {
+    "heading": "Class overviews#",
+    "lines": [
+     847,
+     852
+    ]
+   }
+  },
+  {
+   "id": "L9",
+   "source": "S3",
+   "summary": "Methods and global functions should be documented: what they do and the edge cases.",
+   "quote": "Methods and global functions should also be documented. A quick note about what it does and a description of the edge cases is all that is necessary here.",
+   "loc": {
+    "heading": "Method information#",
+    "lines": [
+     854,
+     859
+    ]
+   }
+  },
+  {
+   "id": "L10",
+   "source": "S3",
+   "summary": "Prefer C++-style comments (// normal, /// Doxygen); C-style /* */ only in listed cases.",
+   "quote": "In general, prefer C++-style comments (// for normal comments, /// for doxygen documentation comments).",
+   "loc": {
+    "heading": "Comment Formatting#",
+    "lines": [
+     864,
+     868
+    ]
+   }
+  },
+  {
+   "id": "L11",
+   "source": "S3",
+   "summary": "One allowed use of /* */ is documenting constant arguments in a call, such as bool, 0 or nullptr.",
+   "quote": "When documenting the significance of constants used as actual parameters in a call. This is most helpful for bool parameters, or passing 0 or nullptr.",
+   "loc": {
+    "heading": "Comment Formatting#",
+    "lines": [
+     877,
+     879
+    ]
+   }
+  },
+  {
+   "id": "L12",
+   "source": "S3",
+   "summary": "Commenting out large blocks is discouraged; if needed use #if 0 / #endif, which nest properly.",
+   "quote": "Commenting out large blocks of code is discouraged, but if you really have to do this (for documentation purposes or as a suggestion for debug printing), use … These nest properly and are better behaved in general than C-style comments.",
+   "loc": {
+    "heading": "Comment Formatting#",
+    "lines": [
+     888,
+     891
+    ]
+   }
+  },
+  {
+   "id": "L13",
+   "source": "S3",
+   "summary": "Include order: main module header, local/private headers, LLVM project/subproject headers, system includes, each sorted lexicographically by full path.",
+   "quote": "We prefer these #includes to be listed in this order: Main Module Header Local/Private Headers LLVM project/subproject headers (clang/..., lldb/..., llvm/..., etc) System #includes … and each category should be sorted lexicographically by the full path.",
+   "loc": {
+    "heading": "#include Style#",
+    "lines": [
+     1017,
+     1031
+    ]
+   }
+  },
+  {
+   "id": "L14",
+   "source": "S3",
+   "summary": "Reason: including the main module header first ensures it has no hidden dependencies.",
+   "quote": "By including a header file first in the .cpp files that implement the interfaces, we ensure that the header does not have any hidden dependencies which are not explicitly … in the header, but should be.",
+   "loc": {
+    "heading": "#include Style#",
+    "lines": [
+     1033,
+     1039
+    ]
+   }
+  },
+  {
+   "id": "L15",
+   "source": "S3",
+   "summary": "Fit code within 80 columns, so developers can view several files side by side on a modest display.",
+   "quote": "Write your code to fit within 80 columns. … There must be some limit to the width of the code in order to allow developers to have multiple files side-by-side in windows on a modest display.",
+   "loc": {
+    "heading": "Source Code Width#",
+    "lines": [
+     1051,
+     1057
+    ]
+   }
+  },
+  {
+   "id": "L16",
+   "source": "S3",
+   "summary": "Prefer spaces to tabs in all cases, because editors expand tabs to different stops.",
+   "quote": "In all cases, prefer spaces to tabs in source files. People have different preferred indentation levels, and different styles of indentation that they like; this is fine. What isn’t fine is that different editors/viewers expand tabs out to different tab stops.",
+   "loc": {
+    "heading": "Whitespace#",
+    "lines": [
+     1076,
+     1082
+    ]
+   }
+  },
+  {
+   "id": "L17",
+   "source": "S3",
+   "summary": "Format a multi-line lambda like a block of code, at the standard two-space indent.",
+   "quote": "When formatting a multi-line lambda, format it like a block of code. If there is only one multi-line lambda in a statement, and there are no expressions lexically after it in the statement, drop the indent to the standard two space",
+   "loc": {
+    "heading": "Format Lambdas Like Blocks Of Code#",
+    "lines": [
+     1091,
+     1097
+    ]
+   }
+  },
+  {
+   "id": "L18",
+   "source": "S3",
+   "summary": "LLVM does not use exceptions or RTTI, to reduce code and executable size, but uses its own opt-in RTTI (isa<>, cast<>, dyn_cast<>).",
+   "quote": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI (runtime type information, for example, dynamic_cast<>). … That said, LLVM does make extensive use of a hand-rolled form of RTTI that use templates like isa<>, cast<>, and dyn_cast<>.",
+   "loc": {
+    "heading": "Do not use RTTI or Exceptions#",
+    "lines": [
+     1179,
+     1188
+    ]
+   }
+  },
+  {
+   "id": "L19",
+   "source": "S3",
+   "summary": "Static constructors and destructors (globals with non-trivial constructor or destructor) should not be added and should be removed where possible.",
+   "quote": "Static constructors and destructors (e.g., global variables whose types have a constructor or destructor) should not be added to the code base, and should be removed wherever possible.",
+   "loc": {
+    "heading": "Do not use Static Constructors#",
+    "lines": [
+     1204,
+     1210
+    ]
+   }
+  },
+  {
+   "id": "L20",
+   "source": "S3",
+   "summary": "Use auto only if it makes code more readable or maintainable; not almost-always-auto, but yes where the type is obvious, e.g. cast<Foo>(...).",
+   "quote": "Use auto if and only if it makes the code more readable or easier to maintain. Don’t “almost always” use auto, but do use auto with initializers like cast<Foo>(...) or other places where the type is already obvious from the context.",
+   "loc": {
+    "heading": "Use auto Type Deduction to Make Code More Readable#",
+    "lines": [
+     1346,
+     1354
+    ]
+   }
+  },
+  {
+   "id": "L21",
+   "source": "S3",
+   "summary": "Use generic (auto-parameter) lambdas where you would have used a template.",
+   "quote": "Similarly, C++14 adds generic lambda expressions where parameter types can be auto. Use these where you would have used a template.",
+   "loc": {
+    "heading": "Use auto Type Deduction to Make Code More Readable#",
+    "lines": [
+     1356,
+     1357
+    ]
+   }
+  },
+  {
+   "id": "L22",
+   "source": "S3",
+   "summary": "auto copies by default, which is easy to forget, especially in range-for loops.",
+   "quote": "The convenience of auto makes it easy to forget that its default behavior is a copy.",
+   "loc": {
+    "heading": "Beware unnecessary copies with auto#",
+    "lines": [
+     1359,
+     1363
+    ]
+   }
+  },
+  {
+   "id": "L23",
+   "source": "S3",
+   "summary": "Headers should be self-contained and end in .h, with header guards and all includes they need.",
+   "quote": "Header files should be self-contained (compile on their own) and end in .h. … Specifically, a header should have header guards and include all other headers it needs.",
+   "loc": {
+    "heading": "Self-contained Headers#",
+    "lines": [
+     1407,
+     1415
+    ]
+   }
+  },
+  {
+   "id": "L24",
+   "source": "S3",
+   "summary": "#include hurts compile time; do not include unless you must, especially in headers.",
+   "quote": "#include hurts compile time performance. Don’t do it unless you have to, especially in header files.",
+   "loc": {
+    "heading": "#include as Little as Possible#",
+    "lines": [
+     1453,
+     1456
+    ]
+   }
+  },
+  {
+   "id": "L25",
+   "source": "S3",
+   "summary": "For a pointer or reference to a class you do not need its header.",
+   "quote": "If you are using a pointer or reference to a class, you don’t need the header file.",
+   "loc": {
+    "heading": "#include as Little as Possible#",
+    "lines": [
+     1460,
+     1465
+    ]
+   }
+  },
+  {
+   "id": "L26",
+   "source": "S3",
+   "summary": "You must still include every header you use, directly or through another header.",
+   "quote": "You must include all of the header files that you are using — you can include them either directly or indirectly through another header file.",
+   "loc": {
+    "heading": "#include as Little as Possible#",
+    "lines": [
+     1467,
+     1469
+    ]
+   }
+  },
+  {
+   "id": "L27",
+   "source": "S3",
+   "summary": "For out-of-line definitions in a source file, do not open namespace blocks; use qualifiers so the definition must match a declaration.",
+   "quote": "When providing an out-of-line definition for various symbols (variables, functions, opaque classes) in a source file, do not open namespace blocks in the source file. Instead, use namespace qualifiers to help ensure that your definition matches an existing declaration.",
+   "loc": {
+    "heading": "Use Namespace Qualifiers to Define Previously Declared Symbols#",
+    "lines": [
+     1491,
+     1496
+    ]
+   }
+  },
+  {
+   "id": "L28",
+   "source": "S3",
+   "summary": "Names are camel case; type names are nouns starting with an upper-case letter.",
+   "quote": "In general, names should be in camel case (e.g. TextFileReader and isLValue()). Different kinds of declarations have different rules: Type names (including classes, structs, enums, typedefs, etc) should be nouns and start with an upper-case letter (e.g. TextFileReader).",
+   "loc": {
+    "heading": "Name Types, Functions, Variables, and Enumerators Properly#",
+    "lines": [
+     1760,
+     1764
+    ]
+   }
+  },
+  {
+   "id": "L29",
+   "source": "S3",
+   "summary": "Variable names are nouns in camel case starting upper-case (Leader).",
+   "quote": "Variable names should be nouns (as they represent state). The name should be camel case, and start with an upper-case letter (e.g. Leader or Boats).",
+   "loc": {
+    "heading": "Name Types, Functions, Variables, and Enumerators Properly#",
+    "lines": [
+     1766,
+     1768
+    ]
+   }
+  },
+  {
+   "id": "L30",
+   "source": "S3",
+   "summary": "Function names are verb phrases in camel case starting lower-case (openFile()).",
+   "quote": "Function names should be verb phrases (as they represent actions), and command-like function should be imperative. The name should be camel case, and start with a lowercase letter (e.g. openFile() or isFoo()).",
+   "loc": {
+    "heading": "Name Types, Functions, Variables, and Enumerators Properly#",
+    "lines": [
+     1770,
+     1772
+    ]
+   }
+  },
+  {
+   "id": "L31",
+   "source": "S3",
+   "summary": "Enum types follow type naming; enums used as discriminators get a Kind suffix.",
+   "quote": "Enum declarations (e.g. enum Foo {...}) are types, so they should follow the naming conventions for types. A common use for enums is as a discriminator for a union, or an indicator of a subclass. When an enum is used for something like this, it should have a Kind suffix (e.g. ValueKind).",
+   "loc": {
+    "heading": "Name Types, Functions, Variables, and Enumerators Properly#",
+    "lines": [
+     1774,
+     1778
+    ]
+   }
+  },
+  {
+   "id": "L32",
+   "source": "S3",
+   "summary": "Enumerators and public members start upper-case; enumerators outside a class or small namespace take an enum-based prefix (VK_Argument).",
+   "quote": "Enumerators (e.g. enum { Foo, Bar }) and public member variables should start with an upper-case letter, just like types. Unless the enumerators are defined in their own small namespace or inside a class, enumerators should have a prefix corresponding to the enum declaration name. For example, enum ValueKind { ... }; may contain enumerators like VK_Argument, VK_BasicBlock",
+   "loc": {
+    "heading": "Name Types, Functions, Variables, and Enumerators Properly#",
+    "lines": [
+     1780,
+     1785
+    ]
+   }
+  },
+  {
+   "id": "L33",
+   "source": "S3",
+   "summary": "Classes mimicking STL may use STL-style lowercase underscore member names.",
+   "quote": "As an exception, classes that mimic STL classes can have member names in STL’s style of lowercase words separated by underscores (e.g. begin(), push_back(), and empty()).",
+   "loc": {
+    "heading": "Name Types, Functions, Variables, and Enumerators Properly#",
+    "lines": [
+     1794,
+     1796
+    ]
+   }
+  },
+  {
+   "id": "L34",
+   "source": "S3",
+   "summary": "Prefix std:: rather than using namespace std; in headers a using directive pollutes every includer.",
+   "quote": "In LLVM, we prefer to explicitly prefix all identifiers from the standard namespace with an “std::” prefix, rather than rely on “using namespace std;”. In header files, adding a 'using namespace XXX' directive pollutes the namespace of any source file that #includes the header, creating maintenance issues.",
+   "loc": {
+    "heading": "Do Not Use using namespace std#",
+    "lines": [
+     1909,
+     1916
+    ]
+   }
+  },
+  {
+   "id": "L35",
+   "source": "S3",
+   "summary": "Reason: explicit prefixes avoid clashes as libraries and future standards add std symbols; LLVM never uses using namespace std.",
+   "quote": "And more portable, because namespace clashes cannot occur between LLVM code and other namespaces. The portability rule is important because different standard library implementations expose different symbols (potentially ones they shouldn’t), and future revisions to the C++ standard will add more symbols to the std namespace. As such, we never use 'using namespace std;' in LLVM.",
+   "loc": {
+    "heading": "Do Not Use using namespace std#",
+    "lines": [
+     1921,
+     1926
+    ]
+   }
+  },
+  {
+   "id": "L36",
+   "source": "S3",
+   "summary": "A .cpp file implementing code in a namespace may use that namespace and its parents (using namespace llvm), but no others.",
+   "quote": "The general form of this rule is that any .cpp file that implements code in any namespace may use that namespace (and its parents’), but should not use any others.",
+   "loc": {
+    "heading": "Do Not Use using namespace std#",
+    "lines": [
+     1928,
+     1935
+    ]
+   }
+  },
+  {
+   "id": "L37",
+   "source": "S3",
+   "summary": "Do not indent namespace contents, to reduce nesting and fit 80 columns.",
+   "quote": "To facilitate this and avoid some insanely deep nesting on occasion, don’t indent namespaces.",
+   "loc": {
+    "heading": "Namespace Indentation#",
+    "lines": [
+     2119,
+     2124
+    ]
+   }
+  },
+  {
+   "id": "L38",
+   "source": "S3",
+   "summary": "File-local visibility can come from static or an anonymous namespace.",
+   "quote": "Visibility of file-scope non-member variables and functions can be restricted to the current translation unit by using either the static keyword or an anonymous namespace.",
+   "loc": {
+    "heading": "Restrict Visibility#",
+    "lines": [
+     2152,
+     2164
+    ]
+   }
+  },
+  {
+   "id": "L39",
+   "source": "S3",
+   "summary": "Anonymous namespaces encourage indentation and hurt locality, so keep them small and only for class declarations (use static for functions).",
+   "quote": "The problem with anonymous namespaces is that they naturally want to encourage indentation of their body, and they reduce locality of reference: if you see a random function definition in a C++ file, it is easy to see if it is marked static, but seeing if it is in an anonymous namespace requires scanning a big chunk of the file. Because of this, we have a simple guideline: make anonymous namespaces as small as possible, and only use them for class declarations.",
+   "loc": {
+    "heading": "Restrict Visibility#",
+    "lines": [
+     2175,
+     2182
+    ]
+   }
+  },
+  {
+   "id": "L40",
+   "source": "S3",
+   "summary": "Omit braces on simple single-statement if/else/loop bodies, to reduce line noise.",
+   "quote": "When writing the body of an if, else, or for/while loop statement, we aim to reduce unnecessary line noise. … Omit braces when: The body consists of a single simple statement.",
+   "loc": {
+    "heading": "Don’t Use Braces on Simple Single-Statement Bodies of if/else/loop Statements#",
+    "lines": [
+     2225,
+     2232
+    ]
+   }
+  },
+  {
+   "id": "L41",
+   "source": "S3",
+   "summary": "Use braces in other cases: multi-statement bodies, non-hoistable comments, complex bodies, or when one block of an if/else chain needs them.",
+   "quote": "Use braces in all other cases, including: Multi-statement bodies Single-statement bodies with non-hoistable comments Complex single-statement bodies (e.g., deep nesting, complex nested loops) Inconsistent bracing within if/else if/else chains (if one block requires braces, all must)",
+   "loc": {
+    "heading": "Don’t Use Braces on Simple Single-Statement Bodies of if/else/loop Statements#",
+    "lines": [
+     2240,
+     2250
+    ]
+   }
+  },
+  {
+   "id": "C1",
+   "source": "S4",
+   "summary": "Chromium follows the Google C++ Style Guide except for the exceptions listed.",
+   "quote": "Chromium follows the Google C++ Style Guide unless an exception is listed below.",
+   "loc": {
+    "heading": "Chromium C++ style guide",
+    "lines": [
+     10,
+     14
+    ]
+   }
+  },
+  {
+   "id": "C2",
+   "source": "S4",
+   "summary": "By policy, clang-format output is always accepted in code review.",
+   "quote": "By policy, Clang's formatting of code should always be accepted in code reviews.",
+   "loc": {
+    "heading": "Chromium C++ style guide",
+    "lines": [
+     16,
+     16
+    ]
+   }
+  },
+  {
+   "id": "C3",
+   "source": "S4",
+   "summary": "Chromium targets C++23 while Google targets C++20 (as of January 2026); some supported features stay forbidden.",
+   "quote": "Chromium style targets C++23, whereas Google style targets C++20 (as of 01/2026). … Additionally, some features of supported C++ versions remain forbidden.",
+   "loc": {
+    "heading": "Modern C++ features",
+    "lines": [
+     22,
+     24
+    ]
+   }
+  },
+  {
+   "id": "C4",
+   "source": "S4",
+   "summary": "The word Chromium must never appear in code, variable or API names; use Chrome.",
+   "quote": "is the name of the project, not the product, and should never appear in code, variable names, API names etc. Use “Chrome” instead.",
+   "loc": {
+    "heading": "Naming",
+    "lines": [
+     26,
+     28
+    ]
+   }
+  },
+  {
+   "id": "C5",
+   "source": "S4",
+   "summary": "Unlike Google, Chromium keeps the _unittest.cc suffix to tell unit tests from _browsertest.cc browser tests.",
+   "quote": "Despite the Google C++ style guide deprecating the _unittest.cc suffix for unit test files, in Chromium we still use this suffix to distinguish unit tests from browser tests, which are written in files with the _browsertest.cc suffix.",
+   "loc": {
+    "heading": "Tests and Test-only Code",
+    "lines": [
+     38,
+     38
+    ]
+   }
+  },
+  {
+   "id": "C6",
+   "source": "S4",
+   "summary": "Put * and & by the type.",
+   "quote": "Put * and & by the type rather than the variable name.",
+   "loc": {
+    "heading": "Code formatting",
+    "lines": [
+     40,
+     42
+    ]
+   }
+  },
+  {
+   "id": "C7",
+   "source": "S4",
+   "summary": "Prefer (foo == 0) over (0 == foo).",
+   "quote": "Prefer (foo == 0) to (0 == foo).",
+   "loc": {
+    "heading": "Code formatting",
+    "lines": [
+     46,
+     46
+    ]
+   }
+  },
+  {
+   "id": "C8",
+   "source": "S4",
+   "summary": "Use braces on all conditionals and loops.",
+   "quote": "Use {} on all conditionals/loops.",
+   "loc": {
+    "heading": "Code formatting",
+    "lines": [
+     48,
+     48
+    ]
+   }
+  },
+  {
+   "id": "C9",
+   "source": "S4",
+   "summary": "Items local to a .cc file should be in an unnamed namespace, since Linux shared objects export all symbols and unnamed namespaces cut call cost and table size.",
+   "quote": "Items local to a .cc file should be wrapped in an unnamed namespace. While some such items are already file-scope by default in C++, not all are; also, shared objects on Linux builds export all symbols, so unnamed namespaces (which restrict these symbols to the compilation unit) improve function call cost and reduce the size of entry point tables.",
+   "loc": {
+    "heading": "Unnamed namespaces",
+    "lines": [
+     50,
+     52
+    ]
+   }
+  },
+  {
+   "id": "C10",
+   "source": "S4",
+   "summary": "Simple accessors should generally be the only inline functions, named snake_case().",
+   "quote": "Simple accessors should generally be the only inline functions. These should be named using snake_case().",
+   "loc": {
+    "heading": "Inline functions",
+    "lines": [
+     76,
+     78
+    ]
+   }
+  },
+  {
+   "id": "C11",
+   "source": "S4",
+   "summary": "Unlike Google, Chromium uses UTF-16 widely, with std::u16string and char16_t.",
+   "quote": "The Google Style Guide bans UTF-16. For various reasons, Chromium uses UTF-16 extensively. Use std::u16string and char16_t* for 16-bit strings",
+   "loc": {
+    "heading": "Types",
+    "lines": [
+     128,
+     130
+    ]
+   }
+  },
+  {
+   "id": "C12",
+   "source": "S4",
+   "summary": "Unlike Google, Chromium prefers forward declarations to includes where possible, to cut compile time and recompilation.",
+   "quote": "Unlike the Google style guide, Chromium style prefers forward declarations to #includes where possible. This can reduce compile times and result in fewer files needing recompilation when a header changes.",
+   "loc": {
+    "heading": "Forward declarations vs. #includes",
+    "lines": [
+     195,
+     197
+    ]
+   }
+  },
+  {
+   "id": "C13",
+   "source": "S4",
+   "summary": "Do not turn a by-value member into a pointer just to forward-declare its type.",
+   "quote": "However, if it would otherwise make sense to use a type as a member by-value, don't convert it to a pointer just to be able to forward-declare the type.",
+   "loc": {
+    "heading": "Forward declarations vs. #includes",
+    "lines": [
+     199,
+     199
+    ]
+   }
+  },
+  {
+   "id": "C14",
+   "source": "S4",
+   "summary": "Every Chromium file starts with the common 'Copyright $YEAR The Chromium Authors' BSD license header.",
+   "quote": "All files in Chromium start with a common license header.",
+   "loc": {
+    "heading": "File headers",
+    "lines": [
+     205,
+     207
+    ]
+   }
+  },
+  {
+   "id": "C15",
+   "source": "S4",
+   "summary": "Use #include guards in all headers, not #pragma once, which historically was not supported everywhere and does not seem faster.",
+   "quote": "Use standard #include guards in all header files (see the Google style guide sections on these for the naming convention). Do not use #pragma once; historically it was not supported on all platforms, and it does not seem to outperform #include guards even on platforms which do support it.",
+   "loc": {
+    "heading": "File headers",
+    "lines": [
+     221,
+     221
+    ]
+   }
+  },
+  {
+   "id": "C16",
+   "source": "S4",
+   "summary": "Use UTF-8 files with LF line endings.",
+   "quote": "Use UTF-8 file encodings and LF line endings.",
+   "loc": {
+    "heading": "Miscellany",
+    "lines": [
+     261,
+     263
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "function naming",
+   "facts": [
+    "G43",
+    "L30",
+    "F19",
+    "F23"
+   ],
+   "note": "Google: PascalCase functions; LLVM: lowerCamel verb phrases; Core NL.10/NL.17: underscore_style, never capitalize functions."
+  },
+  {
+   "id": "X2",
+   "topic": "variable and data member naming",
+   "facts": [
+    "G41",
+    "L29",
+    "L32",
+    "F19",
+    "F14"
+   ],
+   "note": "Google: snake_case, trailing _ on class members; LLVM: UpperCamel variables and public members; Core NL.10: underscore_style; NL.5 allows member marks."
+  },
+  {
+   "id": "X3",
+   "topic": "enumerator naming",
+   "facts": [
+    "G46",
+    "L32",
+    "F44"
+   ],
+   "note": "Google: kEnumName; LLVM: upper-case with an enum prefix (VK_Argument); all three reject ALL_CAPS (Core Enum.5)."
+  },
+  {
+   "id": "X4",
+   "topic": "exceptions",
+   "facts": [
+    "G22",
+    "G24",
+    "L18",
+    "F47",
+    "F49"
+   ],
+   "note": "Google and LLVM do not use exceptions (Google: existing code not exception-tolerant; LLVM: code size); Core E.2 and NR.3 call exceptions the best choice."
+  },
+  {
+   "id": "X5",
+   "topic": "RTTI / dynamic_cast",
+   "facts": [
+    "G27",
+    "L18",
+    "F45",
+    "F46"
+   ],
+   "note": "Google: avoid outside unit tests; LLVM: never, use isa/dyn_cast; Core C.146: use dynamic_cast where navigation is unavoidable, C.153: prefer virtual functions."
+  },
+  {
+   "id": "X6",
+   "topic": "forward declarations vs includes",
+   "facts": [
+    "G10",
+    "G12",
+    "C12",
+    "L24",
+    "L25"
+   ],
+   "note": "Google avoids forward declarations; Chromium (explicitly differing from Google) and LLVM prefer fewer includes and forward declarations."
+  },
+  {
+   "id": "X7",
+   "topic": "braces on single-statement bodies",
+   "facts": [
+    "G61",
+    "G62",
+    "C8",
+    "L40",
+    "F23"
+   ],
+   "note": "Google: braces, with a discouraged short-form exception; Chromium: braces on all; LLVM: omit braces on simple single statements; Core NL.17 only asks for separate lines."
+  },
+  {
+   "id": "X8",
+   "topic": "unnamed namespace vs static for file-local entities",
+   "facts": [
+    "F36",
+    "C9",
+    "G20",
+    "L39"
+   ],
+   "note": "Core SF.22 and Chromium: unnamed namespace for all internal entities; Google: either; LLVM: anonymous namespaces only for classes, static for functions."
+  },
+  {
+   "id": "X9",
+   "topic": "target C++ standard",
+   "facts": [
+    "G6",
+    "C3",
+    "L5",
+    "F1"
+   ],
+   "note": "Google C++20; Chromium C++23; LLVM C++17 (minimum); Core Guidelines C++20 and C++17."
+  },
+  {
+   "id": "X10",
+   "topic": "include order",
+   "facts": [
+    "G13",
+    "L13"
+   ],
+   "note": "Google: related, C system, C++ std, other libraries, project; LLVM: main module, local, LLVM project, system last."
+  },
+  {
+   "id": "X11",
+   "topic": "using namespace directives",
+   "facts": [
+    "G16",
+    "G18",
+    "L36",
+    "F27",
+    "F28"
+   ],
+   "note": "Google forbids all using-directives; LLVM allows using the namespace a .cpp implements; Core SF.6 allows std, transition or local scope, a .cpp counting as local."
+  },
+  {
+   "id": "X12",
+   "topic": "source file extension",
+   "facts": [
+    "G39",
+    "F26"
+   ],
+   "note": "Google: .cc; Core NL.27: .cpp by default, the project's convention first."
+  },
+  {
+   "id": "X13",
+   "topic": "comment syntax",
+   "facts": [
+    "G49",
+    "L10"
+   ],
+   "note": "Google: // or /* */ if consistent; LLVM: prefer //, /* */ only in listed cases."
+  },
+  {
+   "id": "X14",
+   "topic": "function opening brace placement",
+   "facts": [
+    "G60",
+    "F23"
+   ],
+   "note": "Google: function brace at end of the declaration line; Core NL.17: function brace on its own line."
+  },
+  {
+   "id": "X15",
+   "topic": "license header in new files",
+   "facts": [
+    "G51",
+    "C14"
+   ],
+   "note": "Google: new files usually carry no copyright notice or author line; Chromium: every file starts with the Chromium Authors copyright header."
+  },
+  {
+   "id": "X16",
+   "topic": "unit test file suffix",
+   "facts": [
+    "G39",
+    "C5"
+   ],
+   "note": "Google deprecates _unittest; Chromium keeps _unittest.cc."
+  },
+  {
+   "id": "X17",
+   "topic": "UTF-16 / char16_t",
+   "facts": [
+    "G68",
+    "C11"
+   ],
+   "note": "Google: do not use char16_t; Chromium uses UTF-16 with char16_t widely."
+  },
+  {
+   "id": "X18",
+   "topic": "auto / type deduction",
+   "facts": [
+    "G30",
+    "L20",
+    "F37"
+   ],
+   "note": "Google and LLVM: auto only when it aids readability; Core ES.11: use auto to avoid repeating type names."
+  }
+ ]
+}

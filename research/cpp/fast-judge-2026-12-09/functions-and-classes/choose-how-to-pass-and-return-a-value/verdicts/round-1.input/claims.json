@@ -1,0 +1,134 @@
+{
+ "doc_claims": 76,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Goal & prerequisites": [
+   4,
+   2
+  ],
+  "## Steps": [
+   44,
+   8
+  ],
+  "## Verify": [
+   9,
+   1
+  ],
+  "## Troubleshooting": [
+   16,
+   3
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "Google's guide and Abseil's tips reach the same default for outputs, \"prefer return values\", with their own wording and caveats ✅[^google]",
+   "context": "**TL;DR:** Decide first which way the data flows: in, in-out, out, consumed (\"will-move-from\") or forwarded. The C++ Core Guidelines then give one conventional form per direction (rules F.16 to F.21): by value or `const&` for in, non-const `&` for in-out, `X&&` plus `std::move` for consumed, `TP&&` plus `std::forward` for forwarded, and a return value for out ✅[^cg]. Google's guide and Abseil's tips reach the same default for outputs, \"prefer return values\", with their own wording and caveats ✅[^google] ✅[^tip176]."
+  },
+  {
+   "id": "S2",
+   "line": 23,
+   "heading": "## Goal & prerequisites",
+   "claim": "**Terms used in the steps** (\"in\", \"in-out\", \"out\", \"will-move-from\" and \"forward\" are the Core Guidelines' own names in F.16 to F.21 ✅[^cg]",
+   "context": "**Terms used in the steps** (\"in\", \"in-out\", \"out\", \"will-move-from\" and \"forward\" are the Core Guidelines' own names in F.16 to F.21 ✅[^cg]; \"consume\" is this doc's short label for \"will-move-from\"):"
+  },
+  {
+   "id": "S3",
+   "line": 47,
+   "heading": "## Goal & prerequisites",
+   "claim": "F.15 holds two summary tables, \"Normal parameter passing\" and \"Advanced parameter passing\", and says to use the advanced techniques \"only after demonstrating need\", with that need documented in a comment ✅[^cg]",
+   "context": "- The starting rule, F.15: \"Prefer simple and conventional ways of passing information\", because unusual and clever techniques cause surprises, slow understanding by other programmers and encourage bugs ✅[^cg]. F.15 holds two summary tables, \"Normal parameter passing\" and \"Advanced parameter passing\", and says to use the advanced techniques \"only after demonstrating need\", with that need documented in a comment ✅[^cg]."
+  },
+  {
+   "id": "S4",
+   "line": 55,
+   "heading": "## Steps",
+   "claim": "\"Cheap to copy\" depends on the machine architecture, but \"two or three words (doubles, pointers, references) are usually best passed by value\" ✅[^cg]",
+   "context": "2. **In: pass by value if the type is cheap to copy, otherwise by `const&`** (F.16). Both forms tell the caller that the function will not modify the argument, and both allow initialization by rvalues ✅[^cg]. \"Cheap to copy\" depends on the machine architecture, but \"two or three words (doubles, pointers, references) are usually best passed by value\" ✅[^cg]. For small objects (up to two or three words) by value is also faster than by reference, because access needs no extra indirection ✅[^cg]. F.16's enforcement gives sizes: warn when a by-value parameter is larger than `4 * sizeof(void*)`, and warn when a `const&` parameter is `2 * sizeof(void*)` or smaller ✅[^cg]."
+  },
+  {
+   "id": "S5",
+   "line": 58,
+   "heading": "## Steps",
+   "claim": "Reason: it is efficient and eliminates bugs at the call site, because `X&&` binds to rvalues, so passing an lvalue requires an explicit `std::move` at the call site ✅[^cg]",
+   "context": "5. **Consume: pass by `X&&` and `std::move` the parameter** (F.18). Reason: it is efficient and eliminates bugs at the call site, because `X&&` binds to rvalues, so passing an lvalue requires an explicit `std::move` at the call site ✅[^cg]. Exception in F.18: unique owner types that are move-only and cheap to move, such as `unique_ptr`, can also be passed by value, which is simpler to write and costs one extra cheap move ✅[^cg]."
+  },
+  {
+   "id": "S6",
+   "line": 58,
+   "heading": "## Steps",
+   "claim": "Exception in F.18: unique owner types that are move-only and cheap to move, such as `unique_ptr`, can also be passed by value, which is simpler to write and costs one extra cheap move ✅[^cg]",
+   "context": "5. **Consume: pass by `X&&` and `std::move` the parameter** (F.18). Reason: it is efficient and eliminates bugs at the call site, because `X&&` binds to rvalues, so passing an lvalue requires an explicit `std::move` at the call site ✅[^cg]. Exception in F.18: unique owner types that are move-only and cheap to move, such as `unique_ptr`, can also be passed by value, which is simpler to write and costs one extra cheap move ✅[^cg]."
+  },
+  {
+   "id": "S7",
+   "line": 64,
+   "heading": "## Steps",
+   "claim": "F.21 says to prefer a named struct if possible, and that otherwise a tuple is useful in variadic templates ✅[^cg]",
+   "context": "8. **Several results: return a struct** (F.21, \"prefer returning a struct\"). F.21 says to prefer a named struct if possible, and that otherwise a tuple is useful in variadic templates ✅[^cg]. It limits the \"overly generic\" `pair` and `tuple` to values that represent independent entities rather than an abstraction ✅[^cg], and names `optional<T>` or `expected<T, error_code>` as another option in place of `pair<T, bool>` or `pair<T, error_code>` ✅[^cg]."
+  },
+  {
+   "id": "S8",
+   "line": 67,
+   "heading": "## Steps",
+   "claim": "- **Plain pointer means one object:** F.22, \"Use `T*` or `owner<T*>` to designate a single object\" ✅[^cg]",
+   "context": "- **Plain pointer means one object:** F.22, \"Use `T*` or `owner<T*>` to designate a single object\" ✅[^cg]. A function that does not manipulate lifetime should take raw pointers or references instead of smart pointers (F.7) ✅[^cg]; details in [resource management](../resource-management/index.md)."
+  },
+  {
+   "id": "S9",
+   "line": 72,
+   "heading": "## Steps",
+   "claim": "- **Don't return `std::move(local)`** (F.48): returning a local variable implicitly moves it anyway, and an explicit `std::move` \"is always a pessimization\", because it prevents return value optimization (RVO), which can eliminate the move completely ✅[^cg]",
+   "context": "- **Don't return `std::move(local)`** (F.48): returning a local variable implicitly moves it anyway, and an explicit `std::move` \"is always a pessimization\", because it prevents return value optimization (RVO), which can eliminate the move completely ✅[^cg]."
+  },
+  {
+   "id": "S10",
+   "line": 81,
+   "heading": "## Steps",
+   "claim": "- Tip 176 recommends: prefer return values to output parameters whenever possible, use a struct to return multiple values, and use generic wrappers like `std::optional` for a missing return value ✅[^tip176]",
+   "context": "- Tip 176 recommends: prefer return values to output parameters whenever possible, use a struct to return multiple values, and use generic wrappers like `std::optional` for a missing return value ✅[^tip176]. Its caveat: the approach does not work for in-out parameters ✅[^tip176]."
+  },
+  {
+   "id": "S11",
+   "line": 82,
+   "heading": "## Steps",
+   "claim": "- Tip 117 describes passing by value and moving (`explicit Widget(std::string name) : name_(std::move(name)) {}`) for a parameter that has to be copied: with a temporary argument the copy is elided and the string is only moved once ✅[^tip117]",
+   "context": "- Tip 117 describes passing by value and moving (`explicit Widget(std::string name) : name_(std::move(name)) {}`) for a parameter that has to be copied: with a temporary argument the copy is elided and the string is only moved once ✅[^tip117]. The technique applies only to parameters that need to be copied ✅[^tip117]. The tip keeps the default: passing by const reference is simpler and safer, \"so it’s still a good default choice\" ✅[^tip117]."
+  },
+  {
+   "id": "S12",
+   "line": 92,
+   "heading": "## Verify",
+   "claim": "The check warns when a forwarding reference parameter is not forwarded inside the function body, and its page says it implements F.19 ✅[^tidy-forward]",
+   "context": "| Step 6: every forwarding reference is forwarded | `clang-tidy file.cpp -checks=-*,cppcoreguidelines-missing-std-forward --` | No warning. The check warns when a forwarding reference parameter is not forwarded inside the function body, and its page says it implements F.19 ✅[^tidy-forward] |"
+  },
+  {
+   "id": "S13",
+   "line": 103,
+   "heading": "## Troubleshooting",
+   "claim": "The same tip warns that it can degrade performance: for a copy assignment such as a `set_name()` method, the pass-by-reference version can sometimes avoid a memory allocation by reusing the member's existing buffer ✅[^tip117]",
+   "context": "| A constructor or setter takes `const std::string&` and then copies it into a member; someone proposes by value plus `std::move` | Abseil's tip 117: when the parameter has to be copied, passing by value can sometimes be much more efficient, because a temporary argument is not copied at all ✅[^tip117]. The same tip warns that it can degrade performance: for a copy assignment such as a `set_name()` method, the pass-by-reference version can sometimes avoid a memory allocation by reusing the member's existing buffer ✅[^tip117] | Keep `const&` as the default and switch only with evidence; the tip's advice is \"when in doubt, measure\" ✅[^tip117]. The Core Guidelines' form for this case is the `const&` plus `&&` overload pair of step 3 |"
+  },
+  {
+   "id": "S14",
+   "line": 103,
+   "heading": "## Troubleshooting",
+   "claim": "Keep `const&` as the default and switch only with evidence; the tip's advice is \"when in doubt, measure\" ✅[^tip117]",
+   "context": "| A constructor or setter takes `const std::string&` and then copies it into a member; someone proposes by value plus `std::move` | Abseil's tip 117: when the parameter has to be copied, passing by value can sometimes be much more efficient, because a temporary argument is not copied at all ✅[^tip117]. The same tip warns that it can degrade performance: for a copy assignment such as a `set_name()` method, the pass-by-reference version can sometimes avoid a memory allocation by reusing the member's existing buffer ✅[^tip117] | Keep `const&` as the default and switch only with evidence; the tip's advice is \"when in doubt, measure\" ✅[^tip117]. The Core Guidelines' form for this case is the `const&` plus `&&` overload pair of step 3 |"
+  },
+  {
+   "id": "S15",
+   "line": 105,
+   "heading": "## Troubleshooting",
+   "claim": "Tip 176: such questions cannot be answered from the signature alone, and the compiler cannot enforce the contracts ✅[^tip176]",
+   "context": "| A caller cannot tell from `bool Extract(Doodad d, FooSpec* foo, BarSpec* bar)` whether the pointers may be null or what happens to existing data | Tip 176: such questions cannot be answered from the signature alone, and the compiler cannot enforce the contracts ✅[^tip176] | Return a struct, wrapped in `std::optional` when the result can be missing (steps 8 and 11) |"
+  }
+ ]
+}

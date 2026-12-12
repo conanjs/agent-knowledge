@@ -1,0 +1,382 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 5
+    },
+    {
+      "heading": "## Scope",
+      "role": 1
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5
+    },
+    {
+      "heading": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5
+    },
+    {
+      "heading": "### Containers",
+      "role": 5
+    },
+    {
+      "heading": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5
+    },
+    {
+      "heading": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5
+    },
+    {
+      "heading": "### Template metaprogramming and concepts as a style choice",
+      "role": 5
+    },
+    {
+      "heading": "### `constexpr`",
+      "role": 5
+    },
+    {
+      "heading": "### `auto` and type deduction",
+      "role": 5
+    },
+    {
+      "heading": "### `inline` and functions defined in headers",
+      "role": 5
+    },
+    {
+      "heading": "### Small performance habits (LLVM and Google)",
+      "role": 5
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines (their own rules, reasons and notes)",
+      "rank_basis": "tier B, rule 2: the guidelines' own published document; every cited claim is about the guidelines' own text"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google C++ Style Guide (Google's rules for its own code)",
+      "rank_basis": "tier B, rule 2: the style guide's own home; claims are about what the guide says"
+    },
+    {
+      "ref": "[^llvm-cs]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LLVM project (its coding standards)",
+      "rank_basis": "tier B, rule 2: LLVM project's own docs; claims are about LLVM's rules"
+    },
+    {
+      "ref": "[^llvm-pm]",
+      "url": "https://llvm.org/docs/ProgrammersManual.html",
+      "cache": "cache/3b6a83b99da0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LLVM project (its Programmer's Manual advice)",
+      "rank_basis": "tier B, rule 2: LLVM project's own docs; claims are about what the manual says"
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy (its check names and aliases)",
+      "rank_basis": "tier B, rule 2: clang-tidy's own docs; claims are check names on that list"
+    },
+    {
+      "ref": "[^tidy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy (its check-name prefixes)",
+      "rank_basis": "tier B, rule 2: clang-tidy's own docs; claims describe its prefix table"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 85,
+    "checked_roles_1_5": 14,
+    "claims_role_6": 11,
+    "checked_role_6": 1,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "For containers they say to prefer `vector` by default (SL.con.2)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SL.con.2: Prefer using STL vector by default unless you have a reason to use a different container",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Scope",
+      "role": 1,
+      "claim": "clang-tidy describes the prefixes as: `cppcoreguidelines-` \"Checks related to C++ Core Guidelines\", `llvm-` checks related to the LLVM coding conventions, `performance-` checks that target performance-related issues, `modernize-` checks that advocate modern language constructs",
+      "source": "[^tidy]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Checks that advocate usage of modern (currently “modern” means “C++11”) language constructs.",
+      "note": "The cppcoreguidelines-, llvm- and performance- descriptions match the page. For modernize- the doc drops the page's qualifier that 'modern' currently means C++11, so the scope reads wider than the page states (dropped qualifier, no MUST-level modal)."
+    },
+    {
+      "id": "S3",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.2 | Don't optimize prematurely | Elaborately optimized code is usually larger and harder to change than unoptimized code",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Per.2: Don’t optimize prematurely / Reason / Elaborately optimized code is usually larger and harder to change than unoptimized code.",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.12, Per.13, Per.14, Per.15, Per.17, Per.30 titles; None given: each is a title followed by \"???\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Per.12: Eliminate redundant aliases / ??? ... Per.15: Do not allocate on a critical branch / ??? ... Per.30: Avoid context switches on the critical path / ???",
+      "note": "All six titles match and each body (lines 14821-14877) is only '???'."
+    },
+    {
+      "id": "S5",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "SL.con.2 | Prefer using STL `vector` by default unless you have a reason to use a different container | `vector` and `array` are the only standard containers with the fastest general-purpose access, the fastest default access pattern and the lowest space overhead",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vector and array are the only standard containers that offer the following advantages: the fastest general-purpose access ... the fastest default access pattern ... the lowest space overhead",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.21 | Require a complete set of operations for a concept | Ease of comprehension; improved interoperability; helps implementers and maintainers",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "T.21: Require a complete set of operations for a concept / Reason / Ease of comprehension. Improved interoperability. Helps implementers and maintainers.",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.40 | Use function objects to pass operations to algorithms | They carry more information through an interface than a plain pointer to function and, in general, give better performance",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Function objects can carry more information through an interface than a “plain” pointer to function. In general, passing function objects gives better performance",
+      "note": "The page says function objects 'can carry' more information; the doc states it as plain fact ('They carry'). A 'can' written as a plain statement, not raised to MUST level. The page's note that the performance argument depends on compiler and optimizer technology is only partly kept by 'in general'."
+    },
+    {
+      "id": "S8",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "Core Guidelines T.121 | Use template metaprogramming primarily to emulate concepts | Where C++20 is not available, concepts have to be emulated with TMP",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "T.121: Use template metaprogramming primarily to emulate concepts / Reason / Where C++20 is not available, we need to emulate them using TMP.",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "Core Guidelines T.122 | Use templates (usually template aliases) to compute types at compile time | TMP is the only directly supported and half-way principled way of generating types at compile time",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Template metaprogramming is the only directly supported and half-way principled way of generating types at compile time.",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "### `auto` and type deduction",
+      "role": 5,
+      "claim": "Google guide, \"Type Deduction (including auto)\" | Use type deduction only if it makes the code clearer to readers who aren't familiar with the project, or if it makes the code safer; do not use it merely to avoid the inconvenience of writing an explicit type | Code is usually clearer when types are explicit, especially when deduction depends on distant code; readers are not necessarily on your team, so types that feel like clutter to you often inform them",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C++ code is usually clearer when types are explicit, especially when type deduction would depend on information from distant parts of the code.",
+      "note": "Rule text matches lines 3308-3310; the clutter reason matches 'your readers are not necessarily on your team ... will very often provide useful information to others' (lines 3447-3451)."
+    },
+    {
+      "id": "S11",
+      "section": "### `inline` and functions defined in headers",
+      "role": 5,
+      "claim": "Core Guidelines F.5, exception and note | Do not put an inline function in what is meant to be a stable interface unless you are certain it will not change; consider making functions out of line if they are more than three statements and can be declared out of line | An inline function is part of the ABI",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Do not put an inline function in what is meant to be a stable interface unless you are certain that it will not change. An inline function is part of the ABI.",
+      "note": "The out-of-line note also matches: 'Consider making functions out of line if they are more than three statements and can be declared out of line'."
+    },
+    {
+      "id": "S12",
+      "section": "### `inline` and functions defined in headers",
+      "role": 5,
+      "claim": "Google guide, \"Defining Functions in Header Files\" | Only define a function at its public declaration if it is short, \"say, 10 lines or fewer\"; put longer bodies in the `.cc` file unless they must be in the header for performance or technical reasons | A definition in the public API makes the API harder to skim and exposes implementation details",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only define a function at its public declaration if it is short, say, 10 lines or fewer. Put longer function bodies in the .cc file unless they must be in the header for performance or technical reasons.",
+      "note": "Reason matches the Cons: 'makes the API harder to skim' and 'Public definitions expose implementation details'."
+    },
+    {
+      "id": "S13",
+      "section": "### Small performance habits (LLVM and Google)",
+      "role": 5,
+      "claim": "LLVM Coding Standards, \"Avoid std::endl\" | It's better to use a literal `'\\n'` | `std::endl` also flushes the output stream, and most of the time there is no reason to flush | `performance-avoid-endl`",
+      "source": "[^llvm-cs][^tidy-list]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Most of the time, you probably have no reason to flush the output stream, so it’s better to use a literal '\\n'.",
+      "note": "The doc drops the page's hedge 'probably' and states 'there is no reason to flush' as fact (dropped qualifier, not MUST level). The flush behaviour and the check name performance-avoid-endl (tidy list line 1041) are supported."
+    },
+    {
+      "id": "S14",
+      "section": "### Small performance habits (LLVM and Google)",
+      "role": 5,
+      "claim": "LLVM Coding Standards, \"#include <iostream> is Forbidden\" | `#include <iostream>` in library files is forbidden | Many common implementations transparently inject a static constructor into every translation unit that includes it",
+      "source": "[^llvm-cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The use of #include <iostream> in library files is hereby forbidden, because many common implementations transparently inject a static constructor into every translation unit that includes it.",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Per.6's notes suggest a few simple microbenchmarks to dispel the most obvious myths, and a profiler to find which parts are performance critical",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A few simple microbenchmarks using Unix time or the standard-library <chrono> can help dispel the most obvious myths. ... A profiler can help tell you which parts of your system are performance critical.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "When to use `auto` (Core Guidelines ES.11 vs Google type deduction vs LLVM)",
+      "winner": "none needed: each is that project's own rule, rank 1 within its own scope",
+      "loser": "none",
+      "where_loser_is": "## Lookup notes",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Scope",
+      "rule": "grounding",
+      "evidence": "S2: modernize- described as checks that advocate 'modern language constructs'; the page qualifies 'currently “modern” means “C++11”'."
+    },
+    {
+      "severity": "WARN",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "rule": "grounding",
+      "evidence": "S7: T.40 reason written as 'They carry more information'; the page says function objects 'can carry' more information."
+    },
+    {
+      "severity": "WARN",
+      "section": "### Small performance habits (LLVM and Google)",
+      "rule": "grounding",
+      "evidence": "S13: 'most of the time there is no reason to flush'; the page says 'Most of the time, you probably have no reason to flush'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Lookup notes",
+      "rule": "structure",
+      "evidence": "Role 6 section is a list of corrected misconceptions with no trade-off or decision table; acceptable for a reference doc but weaker than the role's ideal."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Scope",
+      "action": "Change '`modernize-` checks that advocate modern language constructs' to '`modernize-` \"Checks that advocate usage of modern (currently “modern” means “C++11”) language constructs\"' per [^tidy]."
+    },
+    {
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "action": "In the T.40 row's reason, change 'They carry more information' to 'They can carry more information', and optionally add the note that the performance argument depends on compiler and optimizer technology, per [^cg]."
+    },
+    {
+      "section": "### Small performance habits (LLVM and Google)",
+      "action": "In the 'Avoid std::endl' row's reason, change 'most of the time there is no reason to flush' to 'most of the time you probably have no reason to flush', per [^llvm-cs]."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

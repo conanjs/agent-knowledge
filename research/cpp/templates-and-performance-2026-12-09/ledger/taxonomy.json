@@ -1,0 +1,1046 @@
+{
+  "profile": "taxonomy",
+  "question": "What are the exact terms the C++ standard (as documented by cppreference) and the C++ Core Guidelines use for generic and compile-time code, and what does each term mean and not mean?",
+  "terms": [
+    "template",
+    "function template",
+    "class template",
+    "generic programming",
+    "template metaprogramming (TMP)",
+    "concept",
+    "constraint",
+    "requires clause",
+    "requires expression",
+    "concepts library",
+    "constant expression",
+    "constexpr variable",
+    "constexpr function",
+    "consteval",
+    "immediate function",
+    "constinit",
+    "constant initialization",
+    "manifestly constant-evaluated",
+    "constexpr if statement",
+    "consteval if statement",
+    "discarded statement",
+    "inline function",
+    "inline variable",
+    "copy elision",
+    "named return value optimization (NRVO)",
+    "unnamed return value optimization (URVO)",
+    "guaranteed copy elision"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://en.cppreference.com/w/cpp/language/constexpr",
+      "cache": "cache/3563839a22c3.txt",
+      "fetched": "2026-12-09T08:25:23Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference, like MDN)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://en.cppreference.com/w/cpp/language/constraints",
+      "cache": "cache/75ae1542b60e.txt",
+      "fetched": "2026-12-09T08:25:24Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference, like MDN)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "fetched": "2026-12-09T08:25:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (the C++ Core Guidelines' own published document, for facts about what the Guidelines say)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://en.cppreference.com/w/cpp/language/copy_elision",
+      "cache": "cache/c919daf75c8b.txt",
+      "fetched": "2026-12-09T08:26:16Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference, like MDN)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://en.cppreference.com/w/cpp/language/inline",
+      "cache": "cache/8b1f924329c6.txt",
+      "fetched": "2026-12-09T08:26:16Z",
+      "tier": "B",
+      "rank": 3,
+      "rule": null,
+      "rank_basis": "tier B: class (curated reference, like MDN)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://eel.is/c++draft/expr.const",
+      "cache": "cache/ffa6ee948b65.txt",
+      "fetched": "2026-12-09T08:26:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: class (spec: C++ working-draft text, HTML rendering of the committee draft)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://eel.is/c++draft/stmt.if",
+      "cache": "cache/d7e7d49490ad.txt",
+      "fetched": "2026-12-09T08:26:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: class (spec: C++ working-draft text, HTML rendering of the committee draft)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "cppreference titles the constexpr specifier as introduced in C++11.",
+      "quote": "constexpr specifier (since C++11)",
+      "loc": {
+        "heading": "constexpr specifier (since C++11) - cppreference.com",
+        "lines": [
+          35,
+          35
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "constexpr specifies that a variable, structured binding (C++26) or function can appear in constant expressions.",
+      "quote": "constexpr - specifies that the value of a variable, structured binding(since C++26) or function can appear in constant expressions",
+      "loc": {
+        "heading": "constexpr specifier (since C++11)",
+        "lines": [
+          549,
+          549
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "constexpr declares that compile-time evaluation is possible; such entities may then be used where only compile-time constant expressions are allowed, given suitable arguments.",
+      "quote": "The constexpr specifier declares that it is possible to evaluate the value of the entities at compile time. Such entities can then be used where only compile time constant expressions are allowed (provided that appropriate function arguments are given).",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          575,
+          575
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "constexpr on an object declaration implies const; on the first declaration of a function or (since C++17) a static data member it implies inline.",
+      "quote": "A constexpr specifier used in an object declaration or non-static member function(until C++14) implies const. … A constexpr specifier used in the first declaration of a function or static data member(since C++17) implies inline.",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          577,
+          579
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "A constexpr variable (or variable template since C++14) must be a definition, of literal type, initialized by the declaration.",
+      "quote": "A variable or variable template(since C++14) can be declared constexpr if all following conditions are satisfied: … The declaration is a definition. … It is of a literal type. … It is initialized (by the declaration).",
+      "loc": {
+        "heading": "constexpr variable",
+        "lines": [
+          583,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Both functions and function templates can be declared constexpr.",
+      "quote": "A function or function template can be declared constexpr.",
+      "loc": {
+        "heading": "constexpr function",
+        "lines": [
+          614,
+          614
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "A constexpr function call gives the same result as an equivalent non-constexpr call, except that it can appear in a constant expression and copy elision is not performed in a constant expression.",
+      "quote": "An invocation of a constexpr function in a given context produces the same result as an invocation of an equivalent non-constexpr function in the same context in all respects, with the following exceptions: … An invocation of a constexpr function can appear in a constant expression. … Copy elision is not performed in a constant expression.",
+      "loc": {
+        "heading": "constexpr function",
+        "lines": [
+          689,
+          693
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Since C++20, a non-lambda, non-special-member, non-templated constexpr function cannot implicitly become an immediate function; it must be marked consteval explicitly.",
+      "quote": "A non-lambda, non-special-member, and non-templated constexpr function cannot implicitly become an immediate function. Users need to explicitly mark it consteval to make such an intended function definition well-formed.",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          796,
+          796
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "cppreference describes a constant expression as an expression that can be evaluated at compile time.",
+      "quote": "constant expression | defines an expression that can be evaluated at compile time",
+      "loc": {
+        "heading": "See also",
+        "lines": [
+          1112,
+          1114
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "consteval (C++20) makes a function an immediate function: every call to it must be in a constant evaluation.",
+      "quote": "consteval specifier(C++20) … specifies that a function is an immediate function, that is, every call to the function must be in a constant evaluation",
+      "loc": {
+        "heading": "See also",
+        "lines": [
+          1117,
+          1119
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "constinit (C++20) asserts that a variable has static initialization, meaning zero initialization and constant initialization.",
+      "quote": "constinit specifier(C++20) … asserts that a variable has static initialization, i.e. zero initialization and constant initialization",
+      "loc": {
+        "heading": "See also",
+        "lines": [
+          1122,
+          1124
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "cppreference dates constraints and concepts to C++20.",
+      "quote": "Constraints and concepts (since C++20)",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20) - cppreference.com",
+        "lines": [
+          35,
+          35
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "The concepts library is marked C++20 in cppreference navigation.",
+      "quote": "Concepts library (C++20)",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20) - cppreference.com",
+        "lines": [
+          59,
+          59
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Class templates, function templates (including generic lambdas) and other templated functions may carry a constraint, which states requirements on template arguments and is used to pick overloads and specializations.",
+      "quote": "Class templates, function templates (including generic lambdas), and other templated functions (typically members of class templates) might be associated with a constraint … which specifies the requirements on template arguments, which can be used to select the most appropriate function overloads and template specializations.",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20)",
+        "lines": [
+          705,
+          705
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "A concept is a named set of requirements; each concept is a compile-time predicate that becomes part of the interface of the template it constrains.",
+      "quote": "Named sets of such requirements are called concepts … Each concept is a predicate, evaluated at compile time, and becomes a part of the interface of a template where it is used as a constraint",
+      "loc": {
+        "heading": "Constraints and concepts (since C++20)",
+        "lines": [
+          707,
+          707
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "A concept definition must appear at namespace scope.",
+      "quote": "A concept is a named set of requirements. The definition of a concept must appear at namespace scope.",
+      "loc": {
+        "heading": "Concepts",
+        "lines": [
+          798,
+          798
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "A constraint is a sequence of logical operations and operands specifying requirements on template arguments; it can appear in requires expressions or as a concept body.",
+      "quote": "A constraint is a sequence of logical operations and operands that specifies requirements on template arguments. They can appear within requires expressions or directly as bodies of concepts.",
+      "loc": {
+        "heading": "Constraints",
+        "lines": [
+          861,
+          861
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "There are three kinds of constraints until C++26 (conjunctions, disjunctions, atomic constraints) and four since C++26 (adding fold expanded constraints).",
+      "quote": "There are three(until C++26)four(since C++26) types of constraints: … 1) conjunctions … 2) disjunctions … 3) atomic constraints … 4) fold expanded constraints",
+      "loc": {
+        "heading": "Constraints",
+        "lines": [
+          863,
+          871
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The keyword requires introduces a requires clause, which states constraints on template arguments or on a function declaration.",
+      "quote": "The keyword requires is used to introduce a requires clause … which specifies constraints on template arguments or on a function declaration.",
+      "loc": {
+        "heading": "requires clauses",
+        "lines": [
+          1101,
+          1101
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "In a requires clause, requires must be followed by a constant expression (requires true is allowed), though the intent is a named concept, a conjunction/disjunction of them, or a requires expression.",
+      "quote": "the keyword requires must be followed by some constant expression (so it's possible to write requires true), but the intent is that a named concept (as in the example above) or a conjunction/disjunction of named concepts or a requires expression is used.",
+      "loc": {
+        "heading": "requires clauses",
+        "lines": [
+          1109,
+          1109
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "A requires expression (C++20) is a prvalue expression of type bool describing constraints; it is a different construct from a requires clause.",
+      "quote": "Requires expression(C++20) | yields a prvalue expression of type bool that describes the constraints",
+      "loc": {
+        "heading": "See also",
+        "lines": [
+          1278,
+          1280
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "The keywords for this feature are concept, requires and typename.",
+      "quote": "concept, requires, typename",
+      "loc": {
+        "heading": "Keywords",
+        "lines": [
+          1246,
+          1248
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The Core Guidelines define modern C++ as the ISO C++ standard, currently C++20, with most rules also applying to C++17, C++14 and C++11.",
+      "quote": "By “modern C++” we mean effective use of the ISO C++ standard (currently C++20, but almost all of our recommendations also apply to C++17, C++14 and C++11).",
+      "loc": {
+        "heading": "Abstract",
+        "lines": [
+          286,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The introduction states the guidelines target C++20 and C++17, taking future enhancements and ISO TSs into account.",
+      "quote": "This is a set of core guidelines for modern C++ (currently C++20 and C++17) taking likely future enhancements and ISO Technical Specifications (TSs) into account.",
+      "loc": {
+        "heading": "In: Introduction",
+        "lines": [
+          323,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Generic programming is programming with types and algorithms parameterized by types, values and algorithms; in C++ the template mechanisms support it.",
+      "quote": "Generic programming is programming using types and algorithms parameterized by types, values, and algorithms. In C++, generic programming is supported by the template language mechanisms.",
+      "loc": {
+        "heading": "T: Templates and generic programming",
+        "lines": [
+          17822,
+          17823
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Requirements on generic-function arguments are expressed in C++ as compile-time predicates called concepts.",
+      "quote": "Arguments to generic functions are characterized by sets of requirements on the argument types and values involved. In C++, these requirements are expressed by compile-time predicates called concepts.",
+      "loc": {
+        "heading": "T: Templates and generic programming",
+        "lines": [
+          17825,
+          17826
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Templates can also be used for meta-programming, meaning programs that compose code at compile time.",
+      "quote": "Templates can also be used for meta-programming; that is, programs that compose code at compile time.",
+      "loc": {
+        "heading": "T: Templates and generic programming",
+        "lines": [
+          17828,
+          17828
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Concepts were standardized in C++20, after earlier availability in older syntax in GCC 6.1.",
+      "quote": "“Concepts” were standardized in C++20, although they were first made available, in slightly older syntax, in GCC 6.1.",
+      "loc": {
+        "heading": "T: Templates and generic programming",
+        "lines": [
+          17831,
+          17831
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "Metaprogramming is programming where at least one input or result is a type; templates give Turing-complete duck typing at compile time.",
+      "quote": "Metaprogramming is programming where at least one input or one result is a type. Templates offer Turing-complete (modulo memory capacity) duck typing at compile time.",
+      "loc": {
+        "heading": "T.meta: Template metaprogramming (TMP)",
+        "lines": [
+          19669,
+          19670
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "The Guidelines call template metaprogramming hard to get right, slow to compile and often hard to maintain (rule T.120: use it only when really needed).",
+      "quote": "Template metaprogramming is hard to get right, slows down compilation, and is often very hard to maintain.",
+      "loc": {
+        "heading": "T.120: Use template metaprogramming only when you really need to",
+        "lines": [
+          19677,
+          19677
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Where C++20 is not available, concepts have to be emulated with TMP.",
+      "quote": "Where C++20 is not available, we need to emulate them using TMP.",
+      "loc": {
+        "heading": "T.121: Use template metaprogramming primarily to emulate concepts",
+        "lines": [
+          19706,
+          19706
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Traits techniques are mostly replaced by template aliases (for types) and constexpr functions (for values).",
+      "quote": "“Traits” techniques are mostly replaced by template aliases to compute types and constexpr functions to compute values.",
+      "loc": {
+        "heading": "T.123: Use constexpr functions to compute values at compile time",
+        "lines": [
+          19758,
+          19758
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Standard concepts (from the GSL and the ISO standard) are preferred because they are better thought out and improve interoperability.",
+      "quote": "“Standard” concepts (as provided by the GSL and the ISO standard itself) save us the work of thinking up our own concepts, are better thought out than we can manage to do in a hurry, and improve interoperability.",
+      "loc": {
+        "heading": "T.11: Whenever possible use standard concepts",
+        "lines": [
+          18290,
+          18291
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "constexpr does not guarantee compile-time evaluation; it guarantees the function can be evaluated at compile time for constant arguments if the programmer requires it or the compiler chooses to.",
+      "quote": "constexpr does not guarantee compile-time evaluation; it just guarantees that the function can be evaluated at compile time for constant expression arguments if the programmer requires it or the compiler decides to do so to optimize.",
+      "loc": {
+        "heading": "F.4: If a function might have to be evaluated at compile time, declare it constexpr",
+        "lines": [
+          2886,
+          2887
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Example: a plain int initialized from a constexpr call is probably compile-time, a constexpr variable forces compile time, a run-time argument gives run-time evaluation, and forcing it with a run-time argument is an error.",
+      "quote": "int m1 = min(-1, 2); // probably compile-time evaluation … constexpr int m2 = min(-1, 2); // compile-time evaluation … int m3 = min(-1, v); // run-time evaluation … constexpr int m4 = min(-1, v); // error: cannot evaluate at compile time",
+      "loc": {
+        "heading": "F.4: If a function might have to be evaluated at compile time, declare it constexpr",
+        "lines": [
+          2893,
+          2896
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "Rule F.5 presents inline as a hint for very small time-critical functions: specifying it encourages the compiler to inline better.",
+      "quote": "Specifying inline (explicitly, or implicitly when writing member functions inside a class definition) encourages the compiler to do a better job.",
+      "loc": {
+        "heading": "F.5: If a function is very small and time-critical, declare it inline",
+        "lines": [
+          2923,
+          2923
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "An inline function is part of the ABI; constexpr implies inline.",
+      "quote": "An inline function is part of the ABI. … constexpr implies inline.",
+      "loc": {
+        "heading": "F.5: If a function is very small and time-critical, declare it inline",
+        "lines": [
+          2932,
+          2936
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "Returning std::move(local) prevents RVO; returning the local by name gives named RVO (move elision at best, move construction at worst).",
+      "quote": "An explicit std::move is always a pessimization, because it prevents Return Value Optimization (RVO), which can eliminate the move completely. … // Named RVO: move elision at best, move construction at worst",
+      "loc": {
+        "heading": "F.48: Don’t return std::move(local)",
+        "lines": [
+          4227,
+          4243
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "For returning a container by value the Guidelines say most modern compilers will do copy elision.",
+      "quote": "auto v = get_large_vector(); // return by value is ok, most modern compilers will do copy elision",
+      "loc": {
+        "heading": "Discussion: Return containers by value (relying on move or copy elision for efficiency)",
+        "lines": [
+          23840,
+          23840
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Copy elision is omitting the creation of a class object from a same-type source object when certain criteria are met, even if the constructor or destructor has side effects.",
+      "quote": "When certain criteria are met, the creation of a class object from a source object of the same type (ignoring cv-qualification) can be omitted, even if the selected constructor and/or the destructor for the object have side effects. This elision of object creation is called copy elision",
+      "loc": {
+        "heading": "Copy elision",
+        "lines": [
+          439,
+          439
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "NRVO is the permitted (not required) elision when a function returns a named non-volatile automatic object (not a parameter) of class type.",
+      "quote": "Copy elision is permitted in the following circumstances … In a return statement in a function with a class return type, when the operand is the name of a non-volatile object obj with automatic storage duration (other than a function parameter or a handler parameter), the copy-initialization of the result object can be omitted by constructing obj directly into the function call’s result object. This variant of copy elision is known as named return value optimization (NRVO).",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          457,
+          459
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "Initializing from an unbound temporary is URVO; since C++17 URVO is mandatory and no longer counted as copy elision.",
+      "quote": "This variant of copy elision is known as unnamed return value optimization (URVO). Since C++17, URVO is mandatory and no longer considered a form of copy elision; see below.",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          461,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "Since C++17 a prvalue is not materialized until needed and is built directly in its final storage, so no copy/move happens and the type needs no accessible copy/move constructor.",
+      "quote": "Since C++17, a prvalue is not materialized until needed, and then it is constructed directly into the storage of its final destination. This sometimes means that even when the language syntax visually suggests a copy/move (e.g. copy initialization), no copy/move is performed — which means the type need not have an accessible copy/move constructor at all.",
+      "loc": {
+        "heading": "Prvalue semantics (“guaranteed copy elision”)",
+        "lines": [
+          492,
+          492
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "The C++17 prvalue rule is not an optimization and the standard does not formally call it copy elision.",
+      "quote": "Note: This rule does not specify an optimization, and the Standard does not formally describe it as “copy elision” (because nothing is being elided).",
+      "loc": {
+        "heading": "Prvalue semantics (“guaranteed copy elision”)",
+        "lines": [
+          527,
+          527
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "Some compilers do not elide wherever allowed (e.g. debug mode), so programs relying on copy/move constructor or destructor side effects are not portable.",
+      "quote": "Because some compilers do not perform copy elision in every situation where it is allowed (e.g., in debug mode), programs that rely on the side-effects of copy/move constructors and destructors are not portable.",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          534,
+          534
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "Copy elision is never performed in constant expressions and constant initialization.",
+      "quote": "In constant expression and constant initialization, copy elision is never performed.",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          538,
+          538
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "The feature-test macro for guaranteed copy elision is __cpp_guaranteed_copy_elision.",
+      "quote": "__cpp_guaranteed_copy_elision",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          568,
+          568
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "The inline specifier on a function declares an inline function; functions defined inside a class body are implicitly inline (unless attached to a named module, C++20).",
+      "quote": "The inline specifier, when used in a function's decl-specifier-seq, declares the function to be an inline function. … A function defined entirely inside a class/struct/union definition, whether it's a member function or a non-member friend function, is implicitly an inline function unless it is attached to a named module(since C++20).",
+      "loc": {
+        "heading": "inline specifier",
+        "lines": [
+          549,
+          551
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "A function declared constexpr, or consteval (C++20), on its first declaration is implicitly inline.",
+      "quote": "A function declared constexpr or consteval(since C++20) on its first declaration is implicitly an inline function.",
+      "loc": {
+        "heading": "inline specifier",
+        "lines": [
+          553,
+          553
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "Since C++17, inline on a static-storage variable declares an inline variable; a constexpr static data member is implicitly inline.",
+      "quote": "The inline specifier, when used in a decl-specifier-seq of a variable with static storage duration (static class member or namespace-scope variable), declares the variable to be an inline variable. … A static data member declared constexpr on its first declaration is implicitly an inline variable.",
+      "loc": {
+        "heading": "inline specifier",
+        "lines": [
+          560,
+          565
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "An inline function or variable with external linkage may have more than one definition in the program, one per translation unit, all identical.",
+      "quote": "There may be more than one definition of an inline function or variable(since C++17) in the program as long as each definition appears in a different translation unit and (for non-static inline functions and variables(since C++17)) all definitions are identical.",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          589,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "The original intent of inline was a hint to the optimizer to prefer inline substitution over a function call.",
+      "quote": "The original intent of the inline keyword was to serve as an indicator to the optimizer that inline substitution of a function is preferred over function call",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          606,
+          606
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "Inline substitution is unobservable, so compilers may inline functions not marked inline and may call functions marked inline; that does not change the multiple-definition rules.",
+      "quote": "Since inline substitution is unobservable in the standard semantics, compilers are free to use inline substitution for any function that's not marked inline, and are free to generate function calls to any function marked inline. Those optimization choices do not change the rules regarding multiple definitions and shared statics listed above.",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          608,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "Since C++98 inline for functions has come to mean \"multiple definitions are permitted\" rather than \"inlining is preferred\", and C++17 extended that meaning to variables.",
+      "quote": "Because the meaning of the keyword inline for functions came to mean \"multiple definitions are permitted\" rather than \"inlining is preferred\" since C++98, that meaning was extended to variables.",
+      "loc": {
+        "heading": "Explanation",
+        "lines": [
+          610,
+          610
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "An external-linkage inline function or variable defined differently in different translation units makes the program ill-formed, no diagnostic required.",
+      "quote": "If an inline function or variable(since C++17) with external linkage is defined differently in different translation units, the program is ill-formed, no diagnostic required.",
+      "loc": {
+        "heading": "Notes",
+        "lines": [
+          617,
+          617
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "In the working draft, constant expressions are expressions meeting the [expr.const] requirements, judged assuming copy elision is not performed.",
+      "quote": "Expressions that satisfy these requirements, assuming that copy elision ([class.copy.elision]) is not performed, are called constant expressions.",
+      "loc": {
+        "heading": "7.7.1 General [expr.const.general]",
+        "lines": [
+          38,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "Only certain constant expressions are evaluated during translation (compile time).",
+      "quote": "Certain constant expressions are evaluated during translation ([lex.phases]).",
+      "loc": {
+        "heading": "7.7.1 General [expr.const.general]",
+        "lines": [
+          43,
+          43
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "The standard example contrasts an array bound that must be evaluated during translation with the same expression initializing an int, which may be evaluated at run time.",
+      "quote": "char array[1 + int(1 + 0.2 - 0.1 - 0.1)]; // Must be evaluated during translation … int size = 1 + int(1 + 0.2 - 0.1 - 0.1); // May be evaluated at runtime",
+      "loc": {
+        "heading": "7.7.1 General [expr.const.general]",
+        "lines": [
+          62,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "A constant-initializable variable is constant-initialized if it has an initializer or its type is const-default-constructible.",
+      "quote": "A constant-initializable variable is constant-initialized if either it has an initializer or its type is const-default-constructible",
+      "loc": {
+        "heading": "7.7.4 Constant initialization [expr.const.init]",
+        "lines": [
+          958,
+          960
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "An immediate function is one declared consteval, or an immediate-escalating function whose body contains an immediate-escalating expression.",
+      "quote": "An immediate function is a function that is either … declared with the consteval specifier, or … an immediate-escalating function F whose function body contains an immediate-escalating expression whose innermost enclosing non-block scope is F's function parameter scope.",
+      "loc": {
+        "heading": "7.7.5 Immediate functions [expr.const.imm]",
+        "lines": [
+          1137,
+          1146
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "An expression is manifestly constant-evaluated if it is a constant-expression, the condition of a constexpr if statement, a consteval block expression, an immediate invocation, or a constraint-satisfaction substitution.",
+      "quote": "An expression or conversion is manifestly constant-evaluated if it is … a constant-expression, or … the condition of a constexpr if statement ([stmt.if]), or … the expression corresponding to a consteval-block-declaration ([dcl.pre]), or … an immediate invocation, or … the result of substitution into an atomic constraint expression to determine whether it is satisfied ([temp.constr.atomic]), or",
+      "loc": {
+        "heading": "7.7.7 Further definitions [expr.const.defns]",
+        "lines": [
+          1448,
+          1466
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "The initializer of a variable usable in constant expressions or with constant initialization is also manifestly constant-evaluated.",
+      "quote": "the initializer of a variable that is usable in constant expressions or has constant initialization ([basic.start.static]).",
+      "loc": {
+        "heading": "7.7.7 Further definitions [expr.const.defns]",
+        "lines": [
+          1469,
+          1471
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "The standard example shows a constexpr function whose const local is always 13 but whose non-const local can be 13 or 17, depending on whether the call is constant-evaluated.",
+      "quote": "const int n = std::is_constant_evaluated() ? 13 : 17; // n is 13 … int m = std::is_constant_evaluated() ? 13 : 17; // m can be 13 or 17 (see below)",
+      "loc": {
+        "heading": "7.7.7 Further definitions [expr.const.defns]",
+        "lines": [
+          1483,
+          1484
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "In an if constexpr, the condition converted to bool shall be a constant expression; this form is called a constexpr if statement.",
+      "quote": "If the if statement is of the form if constexpr, the value of the condition is contextually converted to bool and the converted expression shall be a constant expression ([expr.const.const]); this form is called a constexpr if statement.",
+      "loc": {
+        "heading": "8.5.2 The if statement [stmt.if]",
+        "lines": [
+          37,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "The branch not taken by a constexpr if is a discarded statement.",
+      "quote": "If the value of the converted condition is false, the first substatement is a discarded statement, otherwise the second substatement, if present, is a discarded statement.",
+      "loc": {
+        "heading": "8.5.2 The if statement [stmt.if]",
+        "lines": [
+          44,
+          47
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "During instantiation of an enclosing templated entity, a discarded substatement is not instantiated when the condition is not value-dependent after instantiation.",
+      "quote": "During the instantiation of an enclosing templated entity ([temp.pre]), if the condition is not value-dependent after its instantiation, the discarded substatement (if any) is not instantiated.",
+      "loc": {
+        "heading": "8.5.2 The if statement [stmt.if]",
+        "lines": [
+          49,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "if consteval is a separate form, the consteval if statement.",
+      "quote": "An if statement of the form if consteval is called a consteval if statement.",
+      "loc": {
+        "heading": "8.5.2 The if statement [stmt.if]",
+        "lines": [
+          117,
+          118
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "The first substatement of a consteval if runs when it is evaluated in a manifestly constant-evaluated context.",
+      "quote": "If a consteval if statement is evaluated in a context that is manifestly constant-evaluated ([expr.const.defns]), the first substatement is executed.",
+      "loc": {
+        "heading": "8.5.2 The if statement [stmt.if]",
+        "lines": [
+          134,
+          136
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what inline means: inlining hint or multiple-definition (ODR) permission",
+      "facts": [
+        "F36",
+        "F53",
+        "F54"
+      ],
+      "note": "Core Guidelines F.5 presents inline as encouraging inlining; cppreference says compilers are free either way and the keyword came to mean multiple definitions are permitted."
+    },
+    {
+      "id": "X2",
+      "topic": "is copy elision guaranteed when returning by value",
+      "facts": [
+        "F39",
+        "F43",
+        "F41"
+      ],
+      "note": "Core Guidelines says most modern compilers will elide; cppreference makes prvalue initialization mandatory since C++17 while NRVO stays only permitted. The Guidelines drop the named/unnamed condition."
+    },
+    {
+      "id": "X3",
+      "topic": "which C++ standard the Core Guidelines target",
+      "facts": [
+        "F23",
+        "F24"
+      ],
+      "note": "Abstract says C++20 with most rules also applying to C++17/14/11; Introduction says C++20 and C++17."
+    },
+    {
+      "id": "X4",
+      "topic": "is every immediate function declared consteval",
+      "facts": [
+        "F10",
+        "F60",
+        "F8"
+      ],
+      "note": "cppreference See-also line ties immediate function to consteval only; the working draft also counts immediate-escalating functions, and cppreference Notes restrict which constexpr functions can escalate."
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": "envelope (summary-like, no ✅ claims)"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "what the C++ Core Guidelines' own rules (T.*, F.4, Per.11) say",
+      "rank_basis": "tier B, step 2 rule 2: the saved page is the C++ Core Guidelines document itself, so it is the project's own home for claims about what the Guidelines say. For claims about C++ language behaviour outside that scope it falls to class: curated reference, Rank 3 (still allowed in every role used here)."
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "what the Google C++ Style Guide's own rules say",
+      "rank_basis": "tier B, step 2 rule 2: the saved page is the Google C++ Style Guide itself; claims are about its own rules."
+    },
+    {
+      "ref": "[^cppref-constexpr]",
+      "url": "https://en.cppreference.com/w/cpp/language/constexpr",
+      "cache": "cache/3563839a22c3.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B, class: community-edited wiki reference; Rank 3 (curated reference) or Rank 5 (tertiary) could fit, the higher number is taken because it is a community wiki, as the doc itself declares."
+    },
+    {
+      "ref": "[^cppref-constraints]",
+      "url": "https://en.cppreference.com/w/cpp/language/constraints",
+      "cache": "cache/75ae1542b60e.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B, class: community-edited wiki reference; Rank 3 or 5 could fit, the higher number is taken."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 4,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 55,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 23,
+    "checked_role_6": 4,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "`constexpr` allows compile-time evaluation and does not guarantee it (F.4)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "constexpr is needed to tell the compiler to allow compile-time evaluation. ... constexpr does not guarantee compile-time evaluation;",
+      "note": "F.4 Reason and Note, lines 2866 and 2886."
+    },
+    {
+      "id": "S2",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "cppreference: violations are detected at compile time, early in template instantiation, which leads to error messages that are easy to follow",
+      "source": "[^cppref-constraints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Violations of constraints are detected at compile time, early in the template instantiation process, which leads to easy to follow error messages",
+      "note": "Line 749. Rank 5 is allowed in role 1."
+    },
+    {
+      "id": "S3",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "The bad alternative shown is a `void*` container with casts, which hides the structure of the program from the type system and the optimizer",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "void* elem; ... ((double*) c.elem)[7] = 9.9; This doesn’t directly express the intent of the programmer and hides the structure of the program from the type system and optimizer.",
+      "note": "T.3 Example, bad, lines 18089-18099."
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "T.20: concepts express semantic notions such as \"a number\" or \"a range\"; simple constraints such as \"has a + operator\" only as building blocks for meaningful concepts, not in user code",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Simple constraints, such as “has a + operator” and “has a > operator” cannot be meaningfully specified in isolation and should be used only as building blocks for meaningful concepts, rather than in user code.",
+      "note": "T.20 Reason, lines 18384-18386; the doc keeps 'should'."
+    },
+    {
+      "id": "S5",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "A concept with several operations has a far lower chance of accidentally matching a type than a single-operation concept",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Concepts with multiple operations have far lower chance of accidentally matching a type than a single-operation concept.",
+      "note": "Line 18439."
+    },
+    {
+      "id": "S6",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "For concepts that differ only in semantics, T.24 says to use tag classes or traits",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "T.24: Use tag classes or traits to differentiate concepts that differ only in semantics.",
+      "note": "Line 18626."
+    },
+    {
+      "id": "S7",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "T.25, \"Avoid complementary constraints\". Reason: clarity and maintainability; functions with complementary requirements expressed using negation are brittle",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "T.25: Avoid complementary constraints Reason Clarity. Maintainability. Functions with complementary requirements expressed using negation are brittle.",
+      "note": "Lines 18666-18671. The table of contents at line 18238 spells it 'complimentary'; the rule heading itself matches the doc."
+    },
+    {
+      "id": "S8",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "T.120: TMP \"is hard to get right, slows down compilation, and is often very hard to maintain\"; real-world examples where it performs better than any alternative short of expert-level assembly code",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Template metaprogramming is hard to get right, slows down compilation, and is often very hard to maintain. However, there are real-world examples where template metaprogramming provides better performance than any alternative short of expert-level assembly code.",
+      "note": "Lines 19677-19678."
+    },
+    {
+      "id": "S9",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "The function can be evaluated at compile time for constant-expression arguments if the programmer requires it or the compiler decides to do so to optimize",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it just guarantees that the function can be evaluated at compile time for constant expression arguments if the programmer requires it or the compiler decides to do so to optimize.",
+      "note": "F.4 Note, line 2887."
+    },
+    {
+      "id": "S10",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Google: \"Use concepts sparingly.\" Only where templates would have been used prior to C++20; avoid new concepts in headers unless marked internal to the library; prefer constraints over template metaprogramming",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use concepts sparingly. In general, concepts and constraints should only be used in cases where templates would have been used prior to C++20. Avoid introducing new concepts in headers, unless the headers are marked as internal",
+      "note": "Lines 3906-3910 also say 'Prefer constraints over template metaprogramming'; doc keeps 'should'."
+    },
+    {
+      "id": "S11",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Called with the strings \"7\" and \"9\", it returns \"79\": string has a + too, so the concept accepts it",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "string xx = \"7\"; string yy = \"9\"; auto zz = algo(xx, yy); // zz = \"79\" Maybe the concatenation was expected. More likely, it was an accident.",
+      "note": "T.20 example, lines 18403-18409; the example compiling shows the concept accepts string."
+    },
+    {
+      "id": "S12",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "F.4: `constexpr` \"does not guarantee compile-time evaluation\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "constexpr does not guarantee compile-time evaluation;",
+      "note": "Line 2886."
+    },
+    {
+      "id": "S13",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "T.23: the compiler determines refinement from the sets of required operations",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "The compiler can determine refinement based on the sets of required operations (here, suffix ++).",
+      "note": "The page says 'can determine'; the claim states it as a plain behaviour. Role 6, so SOFT_WARN."
+    },
+    {
+      "id": "S14",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "the Guidelines' reason is that the ability to specify meaningful semantics is what defines a true concept, as opposed to a syntactic constraint",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The ability to specify meaningful semantics is a defining characteristic of a true concept, as opposed to a syntactic constraint.",
+      "note": "T.20 Note, line 18414."
+    },
+    {
+      "id": "S15",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The Guidelines call the `template<input_iterator Iter>` form equivalent and more succinct (T.10), and T.13 prefers the shorthand notation for simple, single-type argument concepts, for readability",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "or equivalently and more succinctly: template<input_iterator Iter, typename Val> ... T.13: Prefer the shorthand notation for simple, single-type argument concepts Reason Readability.",
+      "note": "T.10 example lines 18265-18267; T.13 lines 18343-18347."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "How widely to use concepts (Core Guidelines T.10 'concepts for all template arguments' vs Google 'use concepts sparingly')",
+      "winner": "none: [^cg] rank 1 and [^google] rank 1, each within its own scope",
+      "loser": "none",
+      "where_loser_is": "## Trade-offs",
+      "ok": true
+    },
+    {
+      "topic": "Concept syntax: Guidelines prefer `template<Concept T>` shorthand (T.10, T.13); Google says avoid it and use `requires(Concept<T>)`",
+      "winner": "none: same rank, unarbitrated",
+      "loser": "none",
+      "where_loser_is": "## Trade-offs",
+      "ok": true
+    },
+    {
+      "topic": "Semantic-only concepts: Guidelines want semantics and axioms (T.20, T.22); Google forbids concepts whose main benefit is an unenforced semantic constraint",
+      "winner": "none: same rank, unarbitrated",
+      "loser": "none",
+      "where_loser_is": "## Edge cases",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Edge cases",
+      "rule": "grounding",
+      "evidence": "S13: 'the compiler determines refinement' where T.23 says 'The compiler can determine refinement based on the sets of required operations'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Trade-offs",
+      "rule": "KB-17",
+      "evidence": "Same-rank disagreements between the Core Guidelines and the Google guide (concept coverage, concept syntax, semantic concepts) are correctly kept in role 6 with each side sourced and 'Neither source rules on the other', but are not marked '⚖️ open conflict'. In roles 1-5 each guide's rule is attributed to that guide, so no unarbitrated conflict is stated as fact there."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## How it works",
+      "rule": "structure",
+      "evidence": "The role-3 section is mostly a rule-by-rule catalog (reference material, role 5) rather than a mechanism or steps; it overlaps with the sibling catalog doc the Summary points to."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Edge cases",
+      "action": "In the 'Two overloads with different constraints' row, change 'T.23: the compiler determines refinement from the sets of required operations' to 'T.23: the compiler can determine refinement based on the sets of required operations' ([^cg], T.23)."
+    },
+    {
+      "section": "## Trade-offs",
+      "action": "Mark the three rows where the guides differ (and the 'Semantic requirements' row in Edge cases) with '⚖️ open conflict', keeping each side's source and rank ([^cg] Rank 1, [^google] Rank 1, each for its own rules)."
+    },
+    {
+      "section": "## How it works",
+      "action": "Optional: shorten the rule-by-rule lists toward the mechanism (what a concept check does at instantiation, what forces compile-time evaluation) and leave the full catalog to template-constexpr-and-performance-rules.md."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

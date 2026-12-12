@@ -1,0 +1,142 @@
+{
+ "doc_claims": 67,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   2,
+   1
+  ],
+  "## Problem": [
+   4,
+   1
+  ],
+  "## Mental model": [
+   2,
+   1
+  ],
+  "## How it works": [
+   31,
+   7
+  ],
+  "## Worked example": [
+   3,
+   1
+  ],
+  "## Edge cases": [
+   12,
+   2
+  ],
+  "## Trade-offs": [
+   13,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": ", that a `class` exist to hold an invariant which its constructor establishes, and a `struct` be used when the members can vary independently (C.2, C.40, C.41) ✅[^cg]",
+   "context": "**TL;DR:** A function signature and a class are promises to the caller. The C++ Core Guidelines ask that the promise be explicit and carried by precise types (I.1, I.4) ✅[^cg], that a `class` exist to hold an invariant which its constructor establishes, and a `struct` be used when the members can vary independently (C.2, C.40, C.41) ✅[^cg]. `const`, `explicit`, `override` and the destructor of a base class are the parts of that promise the compiler can check. The Google C++ Style Guide and the LLVM Coding Standards draw the `struct`/`class` line in slightly different places, each for its own reason."
+  },
+  {
+   "id": "S2",
+   "line": 25,
+   "heading": "## Problem",
+   "claim": "- A constructor `String(int)` makes `String s = 10;` compile and produce a string of size 10, a conversion the author did not intend ✅[^cg]",
+   "context": "- A constructor `String(int)` makes `String s = 10;` compile and produce a string of size 10, a conversion the author did not intend ✅[^cg]."
+  },
+  {
+   "id": "S3",
+   "line": 33,
+   "heading": "## Mental model",
+   "claim": "**Terms:** an invariant is a logical condition on an object's members that a constructor must establish so that the public member functions can assume it ✅[^cg]",
+   "context": "**Terms:** an invariant is a logical condition on an object's members that a constructor must establish so that the public member functions can assume it ✅[^cg]. Every member function called from outside the class must re-establish it on exit ✅[^cg]."
+  },
+  {
+   "id": "S4",
+   "line": 61,
+   "heading": "## How it works",
+   "claim": "- If a class has any private data, a user cannot completely initialize an object without a constructor, so the definer provides one and must specify its meaning, which in effect means defining an invariant ✅[^cg]",
+   "context": "- If a class has any private data, a user cannot completely initialize an object without a constructor, so the definer provides one and must specify its meaning, which in effect means defining an invariant ✅[^cg]."
+  },
+  {
+   "id": "S5",
+   "line": 62,
+   "heading": "## How it works",
+   "claim": "- **C.8:** use `class` rather than `struct` if any member is non-public, to make it clear that something is being hidden ✅[^cg]",
+   "context": "- **C.8:** use `class` rather than `struct` if any member is non-public, to make it clear that something is being hidden ✅[^cg]."
+  },
+  {
+   "id": "S6",
+   "line": 75,
+   "heading": "## How it works",
+   "claim": "- A `const` member function can still modify a `mutable` member or an object reached through a pointer member (the guideline's example is a cached string); the guideline's phrase is that constness is not transitive, and it makes the class responsible for doing such mutation only when it fits the invariants offered to users ✅[^cg]",
+   "context": "- A `const` member function can still modify a `mutable` member or an object reached through a pointer member (the guideline's example is a cached string); the guideline's phrase is that constness is not transitive, and it makes the class responsible for doing such mutation only when it fits the invariants offered to users ✅[^cg]."
+  },
+  {
+   "id": "S7",
+   "line": 78,
+   "heading": "## How it works",
+   "claim": "Do not use inheritance when simply having a data member will do ✅[^cg]",
+   "context": "- **C.120:** use class hierarchies to represent concepts with inherent hierarchical structure (only). Do not use inheritance when simply having a data member will do ✅[^cg]."
+  },
+  {
+   "id": "S8",
+   "line": 79,
+   "heading": "## How it works",
+   "claim": "The rule asks designers to distinguish the two, because implementation details in an interface make it brittle ✅[^cg]",
+   "context": "- **C.129** defines the two uses. Interface inheritance separates users from implementations, so derived classes can be added and changed without affecting users of the base class. Implementation inheritance simplifies implementing new facilities by making useful operations available to implementers. The rule asks designers to distinguish the two, because implementation details in an interface make it brittle ✅[^cg]."
+  },
+  {
+   "id": "S9",
+   "line": 80,
+   "heading": "## How it works",
+   "claim": "- **C.121:** if a base class is used as an interface, make it a pure abstract class; interfaces should normally be composed entirely of public pure virtual functions and a default or empty virtual destructor ✅[^cg]",
+   "context": "- **C.121:** if a base class is used as an interface, make it a pure abstract class; interfaces should normally be composed entirely of public pure virtual functions and a default or empty virtual destructor ✅[^cg]."
+  },
+  {
+   "id": "S10",
+   "line": 89,
+   "heading": "## How it works",
+   "claim": "- **Access control:** make classes' data members private unless they are constants; the guide's reason is that this simplifies reasoning about invariants, at the cost of some accessor boilerplate ✅[^google]",
+   "context": "- **Access control:** make classes' data members private unless they are constants; the guide's reason is that this simplifies reasoning about invariants, at the cost of some accessor boilerplate ✅[^google]."
+  },
+  {
+   "id": "S11",
+   "line": 133,
+   "heading": "## Worked example",
+   "claim": "`contains` is `const`, so it can be called through the `const TemperatureRange&` parameter; in the Core Guidelines' own example a getter that was not marked `const` fails to compile when called through a `const` reference ✅[^cg]",
+   "context": "4. `contains` is `const`, so it can be called through the `const TemperatureRange&` parameter; in the Core Guidelines' own example a getter that was not marked `const` fails to compile when called through a `const` reference ✅[^cg]."
+  },
+  {
+   "id": "S12",
+   "line": 142,
+   "heading": "## Edge cases",
+   "claim": "Core Guidelines: the idea in the base class has to match all derived types exactly, and inheritance is tight coupling ✅[^cg]",
+   "context": "| Misconception: \"inheritance is for code reuse\" | C.120 says not to use inheritance when simply having a data member will do; the Google guide says not to overuse implementation inheritance, since composition is often more appropriate | Core Guidelines: the idea in the base class has to match all derived types exactly, and inheritance is tight coupling ✅[^cg]. Google: with implementation inheritance the code of a sub-class is spread between base and sub-class, which can make an implementation harder to understand ✅[^google] |"
+  },
+  {
+   "id": "S13",
+   "line": 148,
+   "heading": "## Edge cases",
+   "claim": "The calls will not get dispatched to the subclass implementations ✅[^google]",
+   "context": "| A constructor calls a virtual function | Google: constructors should never call virtual functions | The calls will not get dispatched to the subclass implementations ✅[^google] |"
+  },
+  {
+   "id": "S14",
+   "line": 159,
+   "heading": "## Trade-offs",
+   "claim": "A failed constructor without a signal leaves an object in an unusual state that needs an `IsValid()`-style check, which is easy to forget to call ✅[^google]",
+   "context": "| Google: avoid initialization that can fail if you cannot signal an error; consider a factory function or an `Init()` method | Works where exceptions are forbidden, as the guide's text says they are ✅[^google] | A failed constructor without a signal leaves an object in an unusual state that needs an `IsValid()`-style check, which is easy to forget to call ✅[^google] |"
+  },
+  {
+   "id": "S15",
+   "line": 161,
+   "heading": "## Trade-offs",
+   "claim": "Loses what the guide lists as pros of implicit conversions: a type can be more usable and expressive when naming the type is obviously unnecessary ✅[^google]",
+   "context": "| Google: `explicit` is a must; an implicit conversion needs a waiver from the project leads | Removes what the guide lists as a con: no reliable way to tell an intended implicit conversion from a forgotten `explicit` ✅[^google] | Loses what the guide lists as pros of implicit conversions: a type can be more usable and expressive when naming the type is obviously unnecessary ✅[^google] |"
+  }
+ ]
+}

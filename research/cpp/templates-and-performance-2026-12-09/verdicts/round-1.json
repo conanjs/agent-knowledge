@@ -1,0 +1,1210 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines: what the Guidelines' own rules, reasons, examples and notes state",
+      "rank_basis": "tier B rule 2: the project's own published guidelines document; for C++ language facts stated through it (e.g. the class-template instantiation note in 3.3) the class rule gives rank 3 (curated reference edited by Stroustrup and Sutter, named on the page), still allowed in every role"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google C++ Style Guide: what Google's rules state",
+      "rank_basis": "tier B rule 2: the style guide's own home; for the general TMP definition in section 2 the class rule gives rank 4 (company engineering documentation), allowed in role 2"
+    },
+    {
+      "ref": "[^llvm-cs]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LLVM project coding rules",
+      "rank_basis": "tier B rule 2: LLVM's own docs site; the C++ fact that in-class member functions are implicitly inline (3.4) falls outside the scope and takes class rank 4, allowed in role 3"
+    },
+    {
+      "ref": "[^llvm-pm]",
+      "url": "https://llvm.org/docs/ProgrammersManual.html",
+      "cache": "cache/3b6a83b99da0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LLVM project container guidance",
+      "rank_basis": "tier B rule 2: LLVM's own docs site; statements about std::list cost (3.6) are attributed to the manual in the text, and outside the scope take class rank 4, allowed in role 3"
+    },
+    {
+      "ref": "[^tidy-copy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/performance/unnecessary-copy-initialization.html",
+      "cache": "cache/cb6f314ad9e1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy check behaviour",
+      "rank_basis": "tier B rule 2: clang-tidy's own documentation, claims are about that check"
+    },
+    {
+      "ref": "[^tidy-move]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/performance/move-const-arg.html",
+      "cache": "cache/b0fe1762e41c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy check behaviour",
+      "rank_basis": "tier B rule 2: clang-tidy's own documentation, claims are about that check"
+    },
+    {
+      "ref": "[^cppref-constexpr]",
+      "url": "https://en.cppreference.com/w/cpp/language/constexpr",
+      "cache": "cache/3563839a22c3.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "class: curated community reference for the C++ language, same class as MDN"
+    },
+    {
+      "ref": "[^cppref-constraints]",
+      "url": "https://en.cppreference.com/w/cpp/language/constraints",
+      "cache": "cache/75ae1542b60e.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "class: curated reference (cppreference)"
+    },
+    {
+      "ref": "[^cppref-elision]",
+      "url": "https://en.cppreference.com/w/cpp/language/copy_elision",
+      "cache": "cache/c919daf75c8b.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "class: curated reference (cppreference)"
+    },
+    {
+      "ref": "[^cppref-inline]",
+      "url": "https://en.cppreference.com/w/cpp/language/inline",
+      "cache": "cache/8b1f924329c6.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "class: curated reference (cppreference)"
+    },
+    {
+      "ref": "[^draft-if]",
+      "url": "https://eel.is/c++draft/stmt.if",
+      "cache": "cache/d7e7d49490ad.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "class: text of the ISO C++ working draft (spec, rank 1) but served by a third-party rendering site, not ISO; two ranks fit, so the higher number, 3, is taken"
+    },
+    {
+      "ref": "[^abseil-77]",
+      "url": "https://abseil.io/tips/77",
+      "cache": "cache/cd40ab0b833b.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "class: Google/Abseil engineering blog tip; claims are about C++ moves, not about Abseil, so rule 2 does not apply"
+    },
+    {
+      "ref": "[^abseil-232]",
+      "url": "https://abseil.io/tips/232",
+      "cache": "cache/a82e8fbc08f7.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "class: Google/Abseil engineering blog tip"
+    },
+    {
+      "ref": "[^abseil-hints]",
+      "url": "https://abseil.io/fast/hints",
+      "cache": "cache/6b6ce1c483c5.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "class: Google engineering guidance by Jeff Dean and Sanjay Ghemawat (named on the page); not the originator of the concepts cited"
+    },
+    {
+      "ref": "[^redhat-move]",
+      "url": "https://developers.redhat.com/blog/2019/04/12/understanding-when-not-to-stdmove-in-c",
+      "cache": "cache/2e7dc8401c77.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "class: company engineering blog (Red Hat Developer)"
+    },
+    {
+      "ref": "[^msvc-tmp]",
+      "url": "https://devblogs.microsoft.com/cppblog/build-throughput-series-more-efficient-template-metaprogramming/",
+      "cache": "cache/4496acdf2f2f.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "class: Microsoft C++ team engineering blog; lines from 304 on are reader comments (Rank 6), and the doc's claim (C37) is supported by article lines 184-263 only"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 64,
+    "checked_roles_1_5": 64,
+    "claims_role_6": 16,
+    "checked_role_6": 16,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The Core Guidelines define generic programming as programming with types and algorithms parameterized by types, values and algorithms",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Generic programming is programming using types and algorithms parameterized by types, values, and algorithms.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A concept is a named set of requirements on template arguments; each is a compile-time predicate and becomes part of the interface of the template that uses it as a constraint",
+      "source": "[^cppref-constraints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Named sets of such requirements are called concepts. Each concept is a predicate, evaluated at compile time, and becomes a part of the interface of a template where it is used as a constraint",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Per.6: the field is littered with myth and folklore; modern hardware and optimizers defy naive assumptions, and even experts are regularly surprised",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The field of performance is littered with myth and bogus folklore. Modern hardware and optimizers defy naive assumptions; even experts are regularly surprised.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Class templates, function templates (including generic lambdas) and other templated functions may carry a constraint, which states requirements on template arguments and can select the most appropriate overloads and specializations",
+      "source": "[^cppref-constraints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Class templates, function templates (including generic lambdas), and other templated functions ... might be associated with a constraint, which specifies the requirements on template arguments",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A constraint is a sequence of logical operations and operands...; requires introduces a requires clause; a requires expression yields a bool prvalue that describes constraints",
+      "source": "[^cppref-constraints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A constraint is a sequence of logical operations and operands that specifies requirements on template arguments. They can appear within requires expressions or directly as bodies of concepts.",
+      "note": "Lines 1101 and 1280 support the requires clause and the bool prvalue parts."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "TMP: techniques that exploit the fact that template instantiation is Turing complete to perform arbitrary compile-time computation in the type domain",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Template metaprogramming refers to a family of techniques that exploit the fact that the C++ template instantiation mechanism is Turing complete and can be used to perform arbitrary compile-time computation",
+      "note": "A general C++ definition, outside Google's rank-1 scope; class rank 4 is still allowed in role 2."
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "constexpr (C++11) declares it possible to evaluate at compile time; consteval (C++20) makes an immediate function; constinit (C++20) asserts static initialization",
+      "source": "[^cppref-constexpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The constexpr specifier declares that it is possible to evaluate the value of the entities at compile time.",
+      "note": "Title says since C++11; See also rows give consteval(C++20) and constinit(C++20) with the quoted definitions."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "if constexpr: the condition must be a constant expression; when false the first substatement is discarded, otherwise the second (if present) is",
+      "source": "[^draft-if]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the converted expression shall be a constant expression ... If the value of the converted condition is false, the first substatement is a discarded statement, otherwise the second substatement, if present, is a discarded statement.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "An inline function or variable may have more than one definition in a program, one per translation unit, provided the definitions are identical",
+      "source": "[^cppref-inline]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "as long as each definition appears in a different translation unit and (for non-static inline functions and variables(since C++17)) all definitions are identical.",
+      "note": "The identical-definitions condition applies only to non-static inline functions and variables, and inline variables are since C++17; the claim drops both qualifiers."
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "When certain criteria are met, creating a class object from a source object of the same type can be omitted, even if the constructor or destructor has side effects",
+      "source": "[^cppref-elision]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When certain criteria are met, the creation of a class object from a source object of the same type (ignoring cv-qualification) can be omitted, even if the selected constructor and/or the destructor ... have side effects.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Violations are detected at compile time, early in template instantiation, which leads to error messages that are easy to follow",
+      "source": "[^cppref-constraints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Violations of constraints are detected at compile time, early in the template instantiation process, which leads to easy to follow error messages",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "F.4: constexpr does not guarantee compile-time evaluation; it only guarantees the function can be evaluated at compile time for constant-expression arguments if the programmer requires it or the compiler decides to",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "constexpr does not guarantee compile-time evaluation; it just guarantees that the function can be evaluated at compile time for constant expression arguments if the programmer requires it or the compiler decides",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Con.5: constexpr double z = f(2); is an error unless f(2) can be evaluated at compile time; const double y = f(2); allows run-time evaluation",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const double y = f(2); // possible run-time evaluation constexpr double z = f(2); // error unless f(2) can be evaluated at compile time",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A constexpr call gives the same result as an equivalent non-constexpr call, except it can appear in a constant expression and copy elision is not performed in a constant expression",
+      "source": "[^cppref-constexpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "produces the same result as an invocation of an equivalent non-constexpr function in the same context in all respects, with the following exceptions",
+      "note": "The passage carries no version tag; the preceding block is the one marked until C++23."
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In a class template, non-virtual member functions are instantiated only if used, virtual functions every time; the Core Guidelines say this can bloat code size",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In a class template, non-virtual functions are only instantiated if they're used - but virtual functions are instantiated every time. This can bloat code size",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Templated code can be duplicated for every combination of template arguments; large code means longer compile/link, bloated binaries, more memory, icache pressure, branch-predictor effects; matters most for low-level library code and templated code instantiated for many types",
+      "source": "[^abseil-hints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Large code size means longer compile and link times, bloated binaries, more memory usage, more icache pressure, and other sometimes negative effects on microarchitectural structures like branch predictors",
+      "note": "Line 3109 supports the duplication sentence; 'especially important' is rendered as 'matters most'."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If an inline function or variable with external linkage is defined differently in different TUs, the program is ill-formed, no diagnostic required",
+      "source": "[^cppref-inline]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If an inline function or variable(since C++17) with external linkage is defined differently in different translation units, the program is ill-formed, no diagnostic required.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A member function defined inside its class definition is implicitly inline, so LLVM says not to add the keyword",
+      "source": "[^llvm-cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A member function defined in a class definition is implicitly inline, so don't put the inline keyword in this case.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "NRVO is permitted, not required: return operand is the name of a non-volatile automatic object (not a function or handler parameter) in a function with class return type",
+      "source": "[^cppref-elision]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In a return statement in a function with a class return type, when the operand is the name of a non-volatile object obj with automatic storage duration (other than a function parameter or a handler parameter)",
+      "note": "Listed under 'Copy elision is permitted in the following circumstances'."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Since C++17 a prvalue is not materialized until needed and is constructed into its final destination; no accessible copy/move constructor needed; not formally called copy elision",
+      "source": "[^cppref-elision]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since C++17, a prvalue is not materialized until needed, and then it is constructed directly into the storage of its final destination.",
+      "note": "Line 527 supports the 'nothing is being elided' note."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Some compilers do not elide in every allowed situation (e.g. debug mode); programs relying on side effects are not portable; if elision cannot happen in a return, the move constructor is attempted (since C++23 the operand is treated as an rvalue)",
+      "source": "[^cppref-elision]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Because some compilers do not perform copy elision in every situation where it is allowed (e.g., in debug mode), programs that rely on the side-effects of copy/move constructors and destructors are not portable.",
+      "note": "Line 536 supports the move-constructor fallback with its C++23 split."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "std::move moves nothing by itself; it is a cast to an rvalue reference, and the move constructor or move assignment does the work",
+      "source": "[^abseil-77]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a call to std::move() isn't actually a move itself, it's just a cast to an rvalue-reference. It's only the use of that reference by a move constructor or move assignment that does the work.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "SL.con.2: vector and array are the only standard containers with fastest general-purpose access, fastest default access pattern and lowest space overhead",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vector and array are the only standard containers that offer the following advantages: the fastest general-purpose access (random access, including being vectorization-friendly)",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "std::list performs a heap allocation for every element inserted, giving an extremely high constant factor, particularly for small data types",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It performs a heap allocation for every element inserted into it, thus having an extremely high constant factor, particularly for small data types.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Per.19: performance is very sensitive to cache performance; cache algorithms favour simple linear access; matrix[r][c] row-outer is good, column-outer is bad",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Performance is very sensitive to cache performance, and cache algorithms favor simple (usually linear) access to adjacent data.",
+      "note": "The example labels the column-outer loop bad and the row-outer loop good."
+    },
+    {
+      "id": "C26",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Hashable example: f(\"abc\"s) compiles, f(meow{}) is an error; three alternative ways to write the constraint",
+      "source": "[^cppref-constraints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "f(\"abc\"s); // OK, std::string satisfies Hashable // f(meow{}); // Error: meow does not satisfy Hashable",
+      "note": "Lines 733-739 list the three alternatives."
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "std::sort on list iterators: without concepts 'invalid operands to binary expression' plus about 50 lines; with concepts 'cannot call std::sort...' plus a note RandomAccessIterator not satisfied",
+      "source": "[^cppref-constraints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// ... 50 lines of output ... // error: cannot call std::sort with std::_List_iterator<int> // note: concept RandomAccessIterator<std::_List_iterator<int>> was not satisfied",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "F.4 example m1..m4 with the Guidelines' own comments; only the constexpr variable makes compile-time evaluation certain and it fails with a run-time argument",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "int m1 = min(-1, 2); // probably compile-time evaluation constexpr int m2 = min(-1, 2); // compile-time evaluation ... constexpr int m4 = min(-1, v); // error",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "constN<factorial(4)> computed at compile time, factorial(k) with volatile int k = 8 at run time; prints 4! = 24 and 8! = 40320",
+      "source": "[^cppref-constexpr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "constN<factorial(4)> out1; // computed at compile time ... volatile int k = 8; ... factorial(k) ... // computed at run time",
+      "note": "Output lines 963-964 show 4! = 24 and 8! = 40320."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Per.11: static double s2 = square(2); is old-style dynamic initialization; constexpr double s3 {ntimes(2, 3)}; is modern compile-time initialization",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "static double s2 = square(2); // old-style: dynamic initialization ... constexpr double s3 {ntimes(2, 3)}; // modern-style: compile-time initialization",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "ES.11: auto z1 = v[3]; copies the DataRecord, auto& z2 = v[3]; avoids it",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "auto z1 = v[3]; // makes copy of DataRecord auto& z2 = v[3]; // avoids copy",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Tip #232: const std::pair<std::string, DogBreed>& loop variable copy-constructs each element because value_type is pair<const Key, Value>; const auto& [name, breed] avoids it",
+      "source": "[^abseil-232]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the value_type of associative containers is std::pair<const Key, Value> ... an implicit conversion occurs, copying the contents of the pair despite name_and_breed being declared as a reference.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Tip #77: GetSomeInts returns ret; std::vector<int> foo = GetSomeInts(); is just a move, ret or foo holds the data, never both",
+      "source": "[^abseil-77]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Just a move: either \"ret\" or \"foo\" has the data, but never both at once.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "performance-move-const-arg warns on return std::move(s) for const string, return std::move(x) for int, and f(std::move(s)) where f takes const string&",
+      "source": "[^tidy-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "return std::move(s); // Warning: std::move of the const variable has no effect ... f(std::move(s)); // Warning: ... no move will actually happen",
+      "note": "The int case is worded on the page as a trivially-copyable type."
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Quicksort of a billion 4-byte numbers: ~30 passes of ~0.25 s at 16 GB/s = 7.5 s; 15 billion mispredictions at 5 ns = 75 s; total ~82.5 s",
+      "source": "[^abseil-hints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Let's assume ~16GB/s of memory bandwidth per core. That means each pass will take ~0.25s. ... we get an estimate of ~82.5 seconds.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A large routine templated on a bool took the bool as an argument, cutting instantiations from 287 to 143; reduced inlining shrank TensorFlow symbols 12.2%, 8814545 to 7740233 bytes",
+      "source": "[^abseil-hints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This reduced the # of instantiations of the large routine from 287 to 143. ... 12.2% (8814545 bytes down to 7740233 bytes)",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Type-list helper went from O(N^2) to O(N) specializations, halving memory to compile one file; MSVC std::tuple is O(n^2); explicit return type cut 0.9 s with an 85-argument tuple",
+      "source": "[^msvc-tmp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it cuts the memory usage to compile one expensive file by half ... This change reduces the compile time by 0.9s where an std::tuple of 85 template arguments is used.",
+      "note": "All supporting lines (184-263) are above the comments line 304."
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "T.1: use templates to raise abstraction; note that minimal requirements of an implementation are rarely a meaningful concept; reasons generality, reuse, efficiency, consistent user types",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We aim to minimize requirements on template arguments, but the absolutely minimal requirements of an implementation is rarely a meaningful concept.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "T.10, T.11, T.20 rules, reasons and T.10 enforcement",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It should be used only rarely when nothing more than \"it's a type\" can be assumed. ... Enforcement Flag template type arguments without concepts",
+      "note": "T.11 and T.20 passages (lines 18288-18386) match."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "T.61, T.80, T.84 rules and their code-size reasons",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This limits use and typically increases code size. ... Templating a class hierarchy that has many functions, especially many virtual functions, can lead to code bloat.",
+      "note": "T.84: 'Improve stability of code. Avoid code bloat.'"
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "T.120/T.123: ... though in real-world cases it gives better performance than any alternative short of expert-level assembly code; constexpr often implies less compile-time overhead",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "However, there are real-world examples where template metaprogramming provides better performance than any alternative short of expert-level assembly code.",
+      "note": "The page says there are some real-world examples; 'in real-world cases' widens the scope to real-world use in general. The rest of the row is supported."
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "F.4/Con.5 rules, notes, Con.5 reasons and both enforcement notes",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Don't try to make all functions constexpr. Most computation is best done at run time. ... Flag const definitions with constant expression initializers.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "F.5 ... Note: consider making functions out of line if they are more than three statements",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Consider making functions out of line if they are more than three statements and can be declared out of line (such as class member functions).",
+      "note": "Drops the condition 'and can be declared out of line'. The rest of the row (exception, ABI, 'Measure!', encourages a better job) is supported."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ES.11 rule, exception, C++20 concepts note, reason",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid auto for initializer lists and in cases where you know exactly which type you want and where an initializer might require conversion.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "F.48/ES.56: don't return std::move(local); never std::move a const object; ES.56 enforcement",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Never write std::move() on a const object, it is silently transformed into a copy",
+      "note": "F.48 reason and ES.56 enforcement ('including return std::move(local_variable);') match."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Per.1-3 rules, Per.3 arithmetic (4%/40%, 50% on A = 5% on B), reasons",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a 50% improvement on A is only as impactful as a 5% improvement on B.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Per.4-6: don't assume complicated code is faster than simple...; a few simple microbenchmarks (Unix time or <chrono>) can dispel the most obvious myths",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "A few simple microbenchmarks using Unix time or the standard-library <chrono> can help dispel the most obvious myths.",
+      "note": "Drops 'help' (microbenchmarks help dispel, not dispel) and the rule titles' 'necessarily'."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Per.7, Per.10 rules and reasons (qsort throws away information; void* and low-level code make the optimizer's job harder)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Type violations, weak types (e.g. void*s), and low-level code (e.g., manipulation of sequences as individual bytes) make the job of the optimizer much harder.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Per.11 reasons and enforcement",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To decrease code size and run time. To avoid data races by using constants. To catch errors at compile time",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SL.con.1/SL.con.2 rules, dictionary exception, 'few KB' reason, enforcement",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a vector will usually still perform better for containers up to a few KB in size.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SL.io.50: avoid endl; redundant flushes slow output, significant vs printf-style; cin/cout flushing automatic",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "as most commonly used it simply slows down output by doing redundant flush()s. This slowdown can be significant compared to printf-style output.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: constexpr/constinit/consteval rules and migration cost",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "consteval may be used for code that must not be invoked at runtime. Avoid complexifying function definitions to enable their use with constexpr. Do not use constexpr or consteval to force inlining.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: type deduction only if clearer or safer; trade-off about unintended copies and reference types",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Programmers have to understand when type deduction will or won't produce a reference type, or they'll get copies when they didn't mean to.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: avoid complicated template programming; small number of low-level components; 'gone too far'; hide as implementation detail; poor error messages",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You should hide metaprogramming as an implementation detail whenever possible",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: use concepts sparingly, only where templates would have been used before C++20; ... prefer standard-library concepts to type traits",
+      "source": "[^google]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "In general, concepts and constraints should only be used in cases where templates would have been used prior to C++20. ... should be preferred to type traits, when equivalent ones exist.",
+      "note": "Drops the qualifier 'In general' and the condition 'when equivalent ones exist'. The other clauses are supported."
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: define a function at its public declaration only if short, say 10 lines or fewer; ODR-safe; efficient object code for small functions",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only define a function at its public declaration if it is short, say, 10 lines or fewer.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM auto: if and only if more readable; don't 'almost always'; default is a copy; use auto & and auto *",
+      "source": "[^llvm-cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use auto if and only if it makes the code more readable or easier to maintain. Don't \"almost always\" use auto",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM #include: hurts compile time; pointer/reference needs no header; include all headers used; <iostream> forbidden in library files",
+      "source": "[^llvm-cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "#include hurts compile time performance. Don't do it unless you have to, especially in header files.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM: std::endl flushes; most of the time there is no reason to flush, so use '\\n'; early exits, 10-15 lines",
+      "source": "[^llvm-cs]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Most of the time, you probably have no reason to flush the output stream, so it's better to use a literal '\\n'.",
+      "note": "Drops the hedge 'probably'. The early-exit part is supported."
+    },
+    {
+      "id": "C60",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM picking a container: algorithmic properties; map-like most expensive; SmallVector; SmallVector<Type, 0> preferred; std::vector above UINT32_MAX; vector outside loop saves at least one allocation",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Doing so will save (at least) one heap allocation and free per iteration of the loop.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM: deque higher constant factor; list extremely inefficient; map uses; 'We never use containers like unordered_map' because each insertion requires a malloc",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We never use containers like unordered_map because they are generally very expensive (each insertion requires a malloc).",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "unnecessary-copy-initialization: flags copies where a const reference would suffice; only when const or used only as const; no lifetime analysis, may dangle",
+      "source": "[^tidy-copy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This check does not perform lifetime analysis and may suggest replacing copies with const references that could become dangling.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "move-const-arg: three cases, suggests removing std::move() in all three",
+      "source": "[^tidy-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In all three cases, the check will suggest a fix that removes the std::move().",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GCC 9 -Wpessimizing-move (-Wall) and -Wredundant-move (-Wextra); the post recommends enabling them",
+      "source": "[^redhat-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Therefore, we recommend enabling these warnings and perhaps adjusting the code base.",
+      "note": "Lines 296 and 319 give -Wall and -Wextra."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Core Guidelines: factor non-dependent work out into a common non-template function, for a potentially big reduction in code size",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "factored out into a common non-template function, for a potentially big reduction in code size.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "inline substitution unobservable; compilers free both ways; since C++98 means multiple definitions permitted; may enlarge executable",
+      "source": "[^cppref-inline]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "compilers are free to use inline substitution for any function that's not marked inline, and are free to generate function calls to any function marked inline.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Inlining can increase code size without payoff, and in some cases cause a loss through icache pressure",
+      "source": "[^abseil-hints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "sometimes it can increase code size without a corresponding performance payoff (and in some case even a performance loss due to increased instruction cache pressure).",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Per-element-allocating structures (std::map, std::unordered_map) lose to chunked/flat ones such as std::vector, with better cache behaviour and less allocator overhead",
+      "source": "[^abseil-hints]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Such types tend to have much better cache behavior. Furthermore, they encounter less allocator overhead.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "std::list gives efficient access to both ends and insert/remove does not invalidate iterators or pointers to other elements",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "std::list supports efficient access to both ends of the list ... does not invalidate iterator or pointers to other elements in the list.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Complex compile-time computation can seriously increase compile times, complicate debugging, and rarely slow code via the instruction cache",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "complex compile-time computation can seriously increase compile times and complicate debugging.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Per.4 word-at-a-time rewrite 'intended to be faster, but is often slower'; Per.7 note: never premature to consider what makes a design amenable to improvement",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is never premature to consider what makes a design amenable to improvement",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Performance Hints call \"write it as simply as possible and deal with performance later when we can profile\" often wrong; flat profile; choose the faster alternative when it costs no readability",
+      "source": "[^abseil-hints]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "Many people will say \"let's write down the code in as simple a way as possible and deal with performance later when we can profile\". However, this approach is often wrong",
+      "note": "The meaning is supported, but the quotation is not the page's wording; searched the page for 'write it as simply' and found nothing."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "F.48: an explicit std::move on a returned local is always a pessimization, because it prevents RVO",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An explicit std::move is always a pessimization, because it prevents Return Value Optimization (RVO)",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "ES.56: it can be detrimental because on some compilers it interferes with RVO",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can actually be detrimental because on some compilers it interferes with RVO (the return value optimization)",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Red Hat: std::move breaks the NRVO condition because it returns a reference the compiler cannot in general resolve; GCC 9 warns with -Wpessimizing-move",
+      "source": "[^redhat-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "std::move returns a reference, and in general, the compiler can't know to what object the function returns a reference to. So GCC 9 will issue a warning",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Returning std::move(expr) can make sense, e.g. when the returned object's type is derived from the return type",
+      "source": "[^redhat-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There are situations where returning std::move (expr) makes sense, however. ... when a function returns an object whose type is a class derived from the class type the function returns.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The post says C++17 makes copy elision mandatory in certain situations and 'this is what we call NRVO'",
+      "source": "[^redhat-move]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Additionally, C++17 says that copy elision is mandatory in certain situations. This is what we call Named Return Value Optimization (NRVO).",
+      "note": "The claim reports what the post says; the doc then refutes it correctly with cppreference (rank 3), which says URVO is the mandatory case."
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tip #232: auto may hide constness, whether a type is a pointer, and whether a copy is made",
+      "source": "[^abseil-232]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "auto may also hide basic semantics like constness, whether a type is a pointer, and whether a copy is being made",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Google: new concept declarations rare, internal to a library, not at API boundaries; concepts at API boundaries increase coupling, rigidity and ossification",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "New concept declarations should be rare, and only defined internally within a library, such that they are not exposed at API boundaries.",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "T.47: an unconstrained template argument is a perfect match for anything; can be preferred over more specific types; annoying or dangerous with ADL",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An unconstrained template argument is a perfect match for anything so such a template can be preferred over more specific types that require minor conversions. This is particularly annoying/dangerous when ADL is used.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Why return std::move(local) hurts: F.48 'always a pessimization' vs ES.56 'on some compilers'",
+      "winner": "none: [^cg] rank 1 vs [^cg] rank 1, same document",
+      "loser": "none (open conflict)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.6, marked open conflict, each side cited)",
+      "ok": true
+    },
+    {
+      "topic": "Whether C++17 made NRVO mandatory",
+      "winner": "[^cppref-elision] rank 3",
+      "loser": "[^redhat-move] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.6, labelled wrong, with why)",
+      "ok": true
+    },
+    {
+      "topic": "Write simple first and optimize later vs choose the faster alternative while writing",
+      "winner": "[^cg] rank 1 (Per.1, Per.2) governs roles 1-5",
+      "loser": "[^abseil-hints] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.5, with its rank and when it holds)",
+      "ok": true
+    },
+    {
+      "topic": "Concepts everywhere vs sparingly; auto policy; header-function length (Core Guidelines vs Google vs LLVM)",
+      "winner": "each guide rank 1 for its own rules",
+      "loser": "none: policy differences, each stated as that guide's rule",
+      "where_loser_is": "## 5. Reference & invariants (per-guide tables) and ## 6 (6.7, 6.8)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C9: 'provided the definitions are identical' drops cppreference's qualifier '(for non-static inline functions and variables(since C++17))'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C41: T.120 'in real-world cases it gives better performance' widens 'there are real-world examples where template metaprogramming provides better performance'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C43: F.5 note drops the condition 'and can be declared out of line (such as class member functions)'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C47: Per.6 note 'can dispel' drops 'help' from 'can help dispel'; Per.4/Per.5 titles drop 'necessarily'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C55: Google concepts row drops 'In general' and 'when equivalent ones exist'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C59: LLVM endl row drops 'probably' from 'you probably have no reason to flush'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C72: the quoted phrase 'write it as simply as possible and deal with performance later when we can profile' is not the page's wording."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "Role 4 reuses source examples and reported numbers (4.5 is an estimate, 4.6 reports results); no example was run, which the doc states. Role 6 has no decision table. Each is a minor weakness, not a missing role."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In the `inline` row, write: 'may have more than one definition in a program, each in a different translation unit, and for non-static inline functions and variables (variables since C++17) all definitions must be identical' [^cppref-inline]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the T.120, T.123 row, replace 'though in real-world cases it gives better performance' with 'though there are real-world examples where it gives better performance' [^cg]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the F.5 row, write 'consider making functions out of line if they are more than three statements and can be declared out of line (such as class member functions)' [^cg]; apply the same condition to the F.5 mention in 6.8."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the Per.4-Per.6 row, write 'Don't assume that complicated code is necessarily faster ... or low-level code necessarily faster ...' and 'can help dispel the most obvious myths' [^cg]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the Google 'Concepts and Constraints' row, write 'In general, use concepts only where templates would have been used before C++20' and 'prefer standard-library concepts to type traits when equivalent ones exist' [^google]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the LLVM 'std::endl and early exits' row, write 'most of the time you probably have no reason to flush' [^llvm-cs]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.5, quote the page exactly: \"let's write down the code in as simple a way as possible and deal with performance later when we can profile\" [^abseil-hints], or drop the quotation marks and paraphrase."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Optional: add a short decision table (situation -> choice -> source) summarizing 6.1-6.8, e.g. container choice, inline, constexpr vs consteval/constinit, explicit std::move on return."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

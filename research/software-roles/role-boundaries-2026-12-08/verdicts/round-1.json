@@ -1,0 +1,1138 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3,
+      "note": "Summary covers sections 1-6; strictest role taken. It carries no tick marks."
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^conway]",
+      "url": "https://www.melconway.com/Home/Committees_Paper.html",
+      "cache": "cache/7cc16046a7ed.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Conway's thesis (How Do Committees Invent?)",
+      "rank_basis": "Rule 1 originator: the saved page is Conway's 1968 Datamation paper with his own author's note stating the thesis."
+    },
+    {
+      "ref": "[^scrum]",
+      "url": "https://scrumguides.org/scrum-guide.html",
+      "cache": "cache/d5ac2c381c4c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Scrum (Scrum Guide 2020)",
+      "rank_basis": "Rule 2 project's own home: the official Scrum Guide site, port of the November 2020 guide, copyright Schwaber and Sutherland."
+    },
+    {
+      "ref": "[^sfia]",
+      "url": "https://sfia-online.org/en/sfia-9/responsibilities",
+      "cache": "cache/6aac79dedaba.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SFIA 9",
+      "rank_basis": "Rule 2: SFIA Foundation's own site, SFIA 9 current standard."
+    },
+    {
+      "ref": "[^sfia-attrs]",
+      "url": "https://sfia-online.org/en/sfia-9/generic-attributes-a-z",
+      "cache": "cache/e1ca26e5ad95.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SFIA 9",
+      "rank_basis": "Rule 2: SFIA Foundation's own site."
+    },
+    {
+      "ref": "[^sfia-auto]",
+      "url": "https://sfia-online.org/en/sfia-9/responsibilities/generic-attributes-business-skills-behaviours/autonomy",
+      "cache": "cache/627dae2f0494.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "SFIA 9",
+      "rank_basis": "Rule 2: SFIA Foundation's own site; page states SFIA version 9."
+    },
+    {
+      "ref": "[^ddat]",
+      "url": "https://ddat-capability-framework.service.gov.uk/",
+      "cache": "cache/8a5ab11278f7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Government Digital and Data Profession Capability Framework",
+      "rank_basis": "Rule 2: the framework's own official service.gov.uk site."
+    },
+    {
+      "ref": "[^ddat-pm]",
+      "url": "https://ddat-capability-framework.service.gov.uk/product-manager.html",
+      "cache": "cache/6267aa9f3916.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Government Digital and Data Profession Capability Framework",
+      "rank_basis": "Rule 2: the framework's own site."
+    },
+    {
+      "ref": "[^ddat-dm]",
+      "url": "https://ddat-capability-framework.service.gov.uk/delivery-manager.html",
+      "cache": "cache/fc3f7d149866.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Government Digital and Data Profession Capability Framework",
+      "rank_basis": "Rule 2: the framework's own site."
+    },
+    {
+      "ref": "[^govuk]",
+      "url": "https://www.gov.uk/service-manual/the-team/what-each-role-does-in-service-team",
+      "cache": "cache/bdf1767fdbf1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "GOV.UK Service Manual service team model",
+      "rank_basis": "Rule 2: the GOV.UK Service Manual, the official guidance for government service teams."
+    },
+    {
+      "ref": "[^tt]",
+      "url": "https://teamtopologies.com/key-concepts",
+      "cache": "cache/bbbfc6aa1640.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Team Topologies concepts",
+      "rank_basis": "Rule 2: Team Topologies' own site, key concepts page."
+    },
+    {
+      "ref": "[^tt-flow]",
+      "url": "https://teamtopologies.com/fast-flow-with-team-topologies",
+      "cache": "cache/6c9e04e4e959.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Team Topologies concepts",
+      "rank_basis": "Rule 2: Team Topologies' own site."
+    },
+    {
+      "ref": "[^staffeng]",
+      "url": "https://staffeng.com/guides/staff-archetypes/",
+      "cache": "cache/c22d800cb53c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Larson's Staff-plus archetypes",
+      "rank_basis": "Rule 1 originator: the page says the four archetypes are the patterns the author found in his interviews, and is signed 'I'm Will Larson, and this is my new book'."
+    },
+    {
+      "ref": "[^lethain]",
+      "url": "https://lethain.com/mailbag-should-we-call-them-architects/",
+      "cache": "cache/8ec932f776f6.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Larson's Staff-plus archetypes",
+      "rank_basis": "Rule 1 originator: Larson's own post on his archetypes (the staffeng page shows he defined them). Outside that scope it is a personal blog, Rank 6; cited in role 6 only."
+    },
+    {
+      "ref": "[^gh-agent]",
+      "url": "https://docs.github.com/en/copilot/concepts/agents/cloud-agent/risks-and-mitigations",
+      "cache": "cache/f9b75bb41d88.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: docs.github.com/"
+    },
+    {
+      "ref": "[^gh-review]",
+      "url": "https://docs.github.com/en/pull-requests/how-tos/review-pull-requests/approving-a-pull-request-with-required-reviews",
+      "cache": "cache/90cc1c6084df.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: docs.github.com/"
+    },
+    {
+      "ref": "[^tw]",
+      "url": "https://www.thoughtworks.com/en-us/insights/podcasts/technology-podcasts/talking-tech-leads",
+      "cache": "cache/b941e5fe02e3.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Rule 4 class: a company's technology podcast hosted by its CTO and a director; vetted engineering literature."
+    },
+    {
+      "ref": "[^mgs]",
+      "url": "https://www.mountaingoatsoftware.com/agile/scrummasters-should-not-also-be-product-owners",
+      "cache": "cache/86eca35fc41f.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Rule 4 class: blog of a training company by its founder; both Rank 4 (company blog) and Rank 6 (personal blog) fit, so the higher number is taken. The doc writes Rank 4; harmless, as it is cited in role 6 only."
+    },
+    {
+      "ref": "[^raci-wiki]",
+      "url": "https://en.wikipedia.org/wiki/Responsibility_assignment_matrix",
+      "cache": "cache/af979e028db9.txt",
+      "tier": "A",
+      "rank": 5,
+      "rank_basis": "tier A: *.wikipedia.org/"
+    },
+    {
+      "ref": "[^qa-wiki]",
+      "url": "https://en.wikipedia.org/wiki/Quality_assurance",
+      "cache": "cache/6a88a1368cd6.txt",
+      "tier": "A",
+      "rank": 5,
+      "rank_basis": "tier A: *.wikipedia.org/"
+    },
+    {
+      "ref": "[^devsense]",
+      "url": "https://developsense.com/blog/2020/08/why-didnt-we-catch-this-in-qa",
+      "cache": "cache/3978c7b10e04.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Rule 4 class: personal blog. Reader comments from line 239 are Rank 6 too; all cited passages are above that line."
+    },
+    {
+      "ref": "[^clickup]",
+      "url": "https://clickup.com/learn/topic/project-management/terms/raci-matrix/",
+      "cache": "cache/daee2449d8a1.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Rule 4 class: vendor learning/marketing page, unvetted."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 53,
+    "checked_roles_1_5": 53,
+    "claims_role_6": 18,
+    "checked_role_6": 18,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The Scrum Guide does not define job titles; it defines three accountabilities in one Scrum Team and makes the entire Scrum Team accountable for a valuable, useful Increment every Sprint",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The entire Scrum Team is accountable for creating a valuable, useful Increment every Sprint. Scrum defines three specific accountabilities within the Scrum Team",
+      "note": "'No job titles' checked by searching the whole guide for 'title' and 'role': only navigation hits, no title is defined."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A RACI matrix is the project management technique that assigns one of the four participation types to each stakeholder for each task or deliverable",
+      "source": "[^raci-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is a project management technique that describes the responsibilities of various stakeholders in completing tasks or deliverables. The matrix assigns one of four responsibilities to each stakeholder",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Conway's informal statement: any organization that designs a system will inevitably produce a design whose structure copies its communication structure",
+      "source": "[^conway]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any organization that designs a system ... will inevitably produce a design whose structure is a copy of the organization's communication structure.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Wikipedia summarizes the four RACI types (table R, A, C, I)",
+      "source": "[^raci-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "R: Responsible — Those who complete the task.[3] There is at least one role with a participation type of responsible, although others can be delegated to assist",
+      "note": "A, C and I rows also match lines 224-228 of the saved page."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The article cites section 9.1.2.1 'Organization Charts and Position Descriptions' of the PMBOK Guide, 5th edition (PMI, 2013, p. 262)",
+      "source": "[^raci-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"9.1.2.1 Organization Charts and Position Descriptions\". A Guide to the Project Management Body of Knowledge (PMBOK Guide) (5th ed.). Project Management Institute. 2013. p. 262.",
+      "note": "The article cites it (ref 6) only for the alias sentence 'also known as a responsibility assignment matrix and linear responsibility chart', not for the R/A/C/I definitions (those cite ref 3). The uncited follow-on sentence 'That is where PMI's own wording sits' is not backed by the page."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A Scrum Team is one Scrum Master, one Product Owner and Developers, no sub-teams or hierarchies; cross-functional and self-managing (decide who does what, when and how)",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Within a Scrum Team, there are no sub-teams or hierarchies.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Product Owner accountable for maximizing product value and effective Product Backlog management (Product Goal, creating and ordering items)",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Product Owner is accountable for maximizing the value of the product resulting from the work of the Scrum Team.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Developers are always accountable for the Sprint Backlog, Definition of Done, daily adaptation, mutual accountability; Scrum Master accountable for establishing Scrum and team effectiveness",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Developers are always accountable for: Creating a plan for the Sprint, the Sprint Backlog; Instilling quality by adhering to a Definition of Done;",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "GOV.UK lists the roles a service team needs (in or available to the team) and the roles it might also need depending on size and complexity",
+      "source": "[^govuk]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A team building a government service needs to have people with the following roles or skills either in the team or available to it:",
+      "note": "The optional list on the page also names technical writers; the doc's list does not claim completeness."
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The capability framework's former name, until 1 December 2023, was 'Digital, Data and Technology (DDaT) Profession Capability Framework'",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The name of this guidance changed on 1 December 2023. Previously its name was ‘Digital, Data and Technology (DDaT) Profession Capability Framework’.",
+      "note": "The family list that follows (no tick) also matches the page."
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ISO 9000 QA definition quoted by Wikipedia; QA prevention vs QC detection; QA as process monitoring in a feedback loop, QC focused on process output",
+      "source": "[^qa-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is the systematic measurement, comparison with a standard, and monitoring of processes in an associated feedback loop that confers error prevention.[6] This can be contrasted with quality control, which is focused on process output.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "StaffEng names four Staff-plus archetypes; Tech Lead, Architect and Tech Lead Manager descriptions",
+      "source": "[^staffeng]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Tech Lead guides the approach and execution of a particular team. They partner closely with a single manager, but sometimes they partner with two or three managers within a focused area.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Team Topologies names four team types (stream-aligned, enabling, complicated subsystem, platform)",
+      "source": "[^tt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Enabling team: helps a Stream-aligned team to overcome obstacles. Also detects missing capabilities.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Only three ways teams should interact: Collaboration, X-as-a-Service, Facilitating (also called Facilitation on the page)",
+      "source": "[^tt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There are only three ways in which team should interact:",
+      "note": "Page uses 'Facilitation' (line 324) and 'Facilitating' (line 416), as the doc says."
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "SFIA 9 defines seven levels of responsibility and accountability",
+      "source": "[^sfia]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This section outlines the generic attributes that characterise SFIA’s seven levels of responsibility and accountability.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Autonomy, influence and complexity, with knowledge and business skills/behavioural factors, define each level",
+      "source": "[^sfia-attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The generic attributes of autonomy, influence, and complexity, along with the knowledge required and business skills/behavioural factors, collectively define the level of responsibility",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The capability framework attaches required skills to each role level; each skill has one of four levels: awareness, working, practitioner, expert",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each skill is assigned one of 4 skill levels, reflecting the required proficiency: awareness, working, practitioner or expert.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Conway's argument, steps 1-4: organizing is designing; negotiated interfaces and homomorphism; inflexible organizations stamp their image, more so when larger; organize by need for communication",
+      "source": "[^conway]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If there is a branch, then the two ... design groups X and Y which designed the two nodes must have negotiated and agreed upon an interface specification",
+      "note": "Steps 1, 3 and 4 match lines 36, 100 and 142."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Stream-aligned teams own a slice end to end with no hand-offs; each new tool or responsibility taxes mental bandwidth; cost of each interaction mode",
+      "source": "[^tt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Stream-aligned teams are “You Built It, You Run It” teams. There are no hand-offs to other teams for any purpose.",
+      "note": "Load (line 348) and mode costs (lines 412-416) also match."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Siloed organizations have many handovers even with DevOps; software too big to hold in one's head costs context-switch time, bugs and rework",
+      "source": "[^tt-flow]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Even if they practice DevOps, there are plenty of handovers on the path to production introducing plenty of delays and waiting times.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Three rules for the Product Owner's decisions; 'Anyone who wants to change the backlog does so by trying to convince the Product Owner'",
+      "source": "[^scrum]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Those wanting to change the Product Backlog can do so by trying to convince the Product Owner.",
+      "note": "The page says 'can do so'; the doc writes a plain statement ('does so'), which reads as the only route. The other two rules entail."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "SFIA describes autonomy as a progression from following instructions to setting organisational strategy, covering direction, decisions, accountability and delegation",
+      "source": "[^sfia-auto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Autonomy in SFIA represents a progression from following instructions to setting organisational strategy.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Autonomy at Level 3, Level 5 ('initiates their own work') and Level 7",
+      "source": "[^sfia-auto]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Works under broad direction. Work is self-initiated, consistent with agreed operational and budgetary requirements for meeting allocated technical and/or group objectives.",
+      "note": "Level 5 drops the qualifier 'consistent with agreed operational and budgetary requirements'. Levels 3 and 7 entail."
+    },
+    {
+      "id": "C24",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The developer cannot add it to the Product Backlog on the director's word; anyone who wants to change the Product Backlog does so by trying to convince the Product Owner",
+      "source": "[^scrum]",
+      "verdict": "overstates",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "The Product Owner may do the above work or may delegate the responsibility to others.",
+      "note": "Searched 'convince', 'delegate', 'Developers'. The page says those wanting changes 'can do so' by convincing the PO, and the PO may delegate creating backlog items. Nothing says a developer cannot add an item; 'cannot' is a never-level rule the page lacks."
+    },
+    {
+      "id": "C25",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Only the Product Owner can cancel the Sprint; a Sprint could be cancelled if its Sprint Goal becomes obsolete",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A Sprint could be cancelled if the Sprint Goal becomes obsolete. Only the Product Owner has the authority to cancel the Sprint.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Otherwise the item waits for Sprint Planning, where Developers select items with the Product Owner; how is at the Developers' sole discretion",
+      "source": "[^scrum]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "Scope may be clarified and renegotiated with the Product Owner as more is learned.",
+      "note": "Searched 'Sprint Planning', 'wait', 'next Sprint', 'renegotiat'. The page never says new work waits for Sprint Planning; it allows mid-Sprint scope renegotiation with the PO if the Sprint Goal is not endangered. The selection and sole-discretion parts entail."
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Only users with write access can trigger the agent; commits authored by Copilot with the assigner as co-author; commit messages link to session logs",
+      "source": "[^gh-agent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only users with write access to the repository can trigger Copilot cloud agent to work.",
+      "note": "Co-author and session-log link at lines 1271 and 1277."
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "By default, workflows wait until the code is reviewed and a write-access user clicks 'Approve and run workflows'; can be configured to run automatically",
+      "source": "[^gh-agent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, workflows are not triggered until Copilot cloud agent's code is reviewed and a user with write access to the repository clicks the Approve and run workflows button.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Agent PRs must be human-reviewed and merged; agent cannot mark ready, approve or merge; requester cannot approve; one more approval under app identity, default on in rulesets, always for branch protection",
+      "source": "[^gh-agent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When Copilot cloud agent opens a pull request under its own app identity, one more approval is required before it can be merged, as long as the repository already requires at least one approval.",
+      "note": "All parts found at lines 1247, 1251, 1253."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Copilot approvals appear in the approvals list but do not count toward merge requirements",
+      "source": "[^gh-review]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Approvals by GitHub Copilot also appear in this section even though GitHub Copilot reviews do not count toward those requirements.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Row 'Product Goal and backlog order': PO accountable, may delegate but remains accountable; 'Others change the backlog by convincing the Product Owner'",
+      "source": "[^scrum]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The Product Owner may do the above work or may delegate the responsibility to others. Regardless, the Product Owner remains accountable.",
+      "note": "The second cell writes the page's 'can do so by trying to convince' as a plain statement."
+    },
+    {
+      "id": "C32",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Row 'Sprint Goal': PO proposes value, whole team defines Sprint Goal, finalized before Sprint Planning ends",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Sprint Goal must be finalized prior to the end of Sprint Planning.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Row 'Which items enter the Sprint, and their size'",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Developers who will be doing the work are responsible for the sizing. The Product Owner may influence the Developers by helping them understand and select trade-offs.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Row 'How to build it': sole discretion of the Developers",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "How this is done is at the sole discretion of the Developers. No one else tells them how to turn Product Backlog items into Increments of value.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Row 'Quality standard (Definition of Done)'",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the Definition of Done for an increment is part of the standards of the organization, all Scrum Teams must follow it as a minimum.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Row 'Stopping the Sprint'",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only the Product Owner has the authority to cancel the Sprint.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Row 'What to do next, and how to work' (Sprint Review, Retrospective)",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Scrum Team identifies the most helpful changes to improve its effectiveness.",
+      "note": "Review part at lines 481-482."
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Row 'Team effectiveness'",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Scrum Master is accountable for the Scrum Team’s effectiveness.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GOV.UK row 'Vision, priorities, acceptance' (product manager)",
+      "source": "[^govuk]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "prioritise user stories for each work sprint",
+      "note": "Product vision and acceptance at lines 161 and 171."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GOV.UK row 'Authority, approvals, risk, quality' (service owner)",
+      "source": "[^govuk]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The quality of any digital service is the responsibility of the entire team, and the final responsibility lies with the service owner.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GOV.UK row 'How the team works' (delivery manager)",
+      "source": "[^govuk]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "helping your service team become better at autonomously organising their own work",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GOV.UK row 'Technical direction' (technical architects; developers advise on feasibility)",
+      "source": "[^govuk]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "work with delivery teams and third parties to decide on technical requirements and improvements for software development and web operation",
+      "note": "Developers: 'advise on the technical feasibility of designs' (line 270)."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Product Owner: a Scrum accountability, one person, not a committee",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Product Owner is one person, not a committee.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Product manager (capability framework): value and outcomes, decisions on priorities, five role levels, lead level responsible for a portfolio or end-to-end service",
+      "source": "[^ddat-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There are 5 product manager role levels, from associate product manager to head of product.",
+      "note": "Lead level at line 829."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Delivery manager: accountable for delivery, four role levels; at delivery manager level accountable for team performance and its duties",
+      "source": "[^ddat-dm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A delivery manager is accountable for the performance of the team.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GOV.UK lists 'quality assurers and testers' as one optional role; quality assurer works short term and should leave the team able to manage quality",
+      "source": "[^govuk]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A quality assurer can work on a short-term basis with your team to build quality into everything they do.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Tech Leads lead one team or a cluster, partner the product manager; title vs role; common without Staff-level impact",
+      "source": "[^staffeng]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Somewhat confusingly, some companies use Tech Lead as a title, and others use it as a role.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SFIA 9 seven levels with names and abridged essence (table)",
+      "source": "[^sfia]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Essence of the level: Provides authoritative guidance in their field and works under broad direction. Accountable for delivering significant work outcomes",
+      "note": "All seven names and essences checked at lines 164-202."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The Civil Service grade shown for each role level is not mandatory across government",
+      "source": "[^ddat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The grade displayed is not mandatory for jobs at that role level across government.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Scrum rules with modal verbs: PO one person; organization must respect PO decisions; Sprint Goal finalized; only PO cancels; org DoD minimum; Developers required to conform",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For Product Owners to succeed, the entire organization must respect their decisions.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GOV.UK rules: service owner must have decision-making authority; whole team must work together on user needs",
+      "source": "[^govuk]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Your service owner must have the decision-making authority to deliver on all aspects of a project.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Draft PRs created by the Copilot cloud agent must be reviewed and merged by a human",
+      "source": "[^gh-agent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Draft pull requests created by Copilot cloud agent must be reviewed and merged by a human.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "PR authors cannot approve their own PRs; the user who assigned Copilot cannot approve the PR it raised",
+      "source": "[^gh-review]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Pull request authors cannot approve their own pull requests.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Scrum Guide only says a PO or SM working on Sprint Backlog items participates in the Daily Scrum as a Developer",
+      "source": "[^scrum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the Product Owner or Scrum Master are actively working on items in the Sprint Backlog, they participate as Developers.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Mountain Goat Software calls combining PO and SM 'a very bad idea'; reasons: different skills, time, lost balance",
+      "source": "[^mgs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In general, trying to fill these two roles with one person is a very bad idea. Different individuals should fill these two roles.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "One person in both roles will almost certainly shortchange one; balance lost",
+      "source": "[^mgs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Putting one person in both roles at the same time will almost certainly shortchange one of the two.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Exceptions exist (small organizations), none should last long term",
+      "source": "[^mgs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, none of those exceptions should exist for the long term.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Wikipedia notes QA and QC are often used interchangeably",
+      "source": "[^qa-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The terms \"quality assurance\" and \"quality control\" are often used interchangeably",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Bolton: using 'QA' for testing is a misnomer; testing can inform QA, as diagnosis does not assure health",
+      "source": "[^devsense]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Testing is not quality assurance, though it can inform quality assurance. Testing does not assure quality, no more than diagnosis assures good health.",
+      "note": "Rank 6 source cited in role 6 (allowed). Passage is above the comments line 239."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Keith Klain quote on 'Why didn't we catch this in QA?'",
+      "source": "[^devsense]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "might possibly be the most psychologically terrorizing and dysfunctional software testing culture an organization can have.",
+      "note": "Above the comments line."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Bolton on who assures quality: everyone, management, testers reframe and stop calling themselves QA",
+      "source": "[^devsense]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Management assures quality by creating the conditions that make it possible for people to assure the quality of their own work.",
+      "note": "Implicit responsibility (line 207), risk (219), reframe (227), label (203); all above the comments line."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Thoughtworks podcast: Ford, Kua and Parsons on tech lead vs architect scope, focus and co-tech leads",
+      "source": "[^tw]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a lot of companies don't make a real distinction between tech lead and architect, but some do.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Larson: archetypes blur, no company runs separate ladders successfully; recommends seniority titles with archetype documented separately",
+      "source": "[^lethain]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I don’t know of any company that operates different ladders for each archetype successfully.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Wikipedia hedges the single-Accountable rule as 'some theories of project management'",
+      "source": "[^raci-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "According to some theories of project management, there must be only one accountable stakeholder specified for each task or deliverable.",
+      "note": "Records a disagreement with ClickUp; the higher-ranked hedge is kept."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "ClickUp (Rank 6): exactly one A per task; two A's means none; escalate to common manager, other person Consulted",
+      "source": "[^clickup]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There must be exactly one A per task.",
+      "note": "Two-A and escalation text at lines 246 and 317."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "ClickUp's four warnings: over-assigned C, 200-row RACI (aim 10-30 rows), seniority signalling, retrospective RACI",
+      "source": "[^clickup]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A 200-row RACI is a documentation artifact no one consults during execution.",
+      "note": "Lines 252, 260, 278, 280."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Capability framework lists 'set the team cadence and tempo, ensuring it is sustainable' among associate delivery manager skills",
+      "source": "[^ddat-dm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "set the team cadence and tempo, ensuring it is sustainable",
+      "note": "Line 321 is inside the associate delivery manager section (lines 200-380)."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Repository owners and administrators can merge a PR without an approving review",
+      "source": "[^gh-review]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Repository owners and administrators can merge a pull request even if it hasn't received an approving review",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Badly coupled architecture always wins over high-performing teams; collaboration between teams is expensive and must be purposeful",
+      "source": "[^tt-flow]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A badly coupled architecture will always win over high-performing software teams.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Nothing kills productivity faster than waiting on another team; boundaries not fixed permanently; teams negotiate boundary changes directly",
+      "source": "[^tt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Team boundaries shouldn't be fixed permanently",
+      "note": "Negotiation at line 430: 'The best companies enable teams to negotiate boundary changes directly'."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Staff-plus career ladders often paper over several distinct roles behind one name",
+      "source": "[^staffeng]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "career ladders often paper over several distinct roles hidden behind a single moniker.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Single Accountable per RACI task",
+      "winner": "[^raci-wiki] rank 5 (hedged: 'some theories')",
+      "loser": "[^clickup] rank 6 (states it outright)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4)",
+      "ok": true
+    },
+    {
+      "topic": "Is human review of agent pull requests guaranteed?",
+      "winner": "[^gh-review] rank 1 (owners and admins can merge without an approving review)",
+      "loser": "[^gh-agent] rank 1 ('must be reviewed and merged by a human'); reconciled, not contradicted",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.5); the agent rule is restated verbatim in 5.4 and example 2",
+      "ok": true,
+      "note": "Same rank, same publisher; the doc reconciles them in role 6 with both sources. Section 5.4 and example 2 do not point to the admin bypass."
+    },
+    {
+      "topic": "Who owns team effectiveness and pace: Scrum Master and self-managing team vs delivery manager",
+      "winner": "[^scrum] rank 1 (Scrum scope)",
+      "loser": "[^ddat-dm] rank 1 (capability framework scope)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.5)",
+      "ok": true,
+      "note": "Different frameworks; each is rank 1 only in its own scope; kept in role 6."
+    },
+    {
+      "topic": "QA and QC as synonyms",
+      "winner": "[^qa-wiki] rank 5 (definition separates them)",
+      "loser": "everyday usage, noted by the same page",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.2)",
+      "ok": true
+    },
+    {
+      "topic": "Architect and tech lead as one role",
+      "winner": "[^staffeng] rank 1 (separate archetypes)",
+      "loser": "companies that merge them, reported via [^tw] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 4. Worked examples",
+      "rule": "grounding",
+      "evidence": "C24, Example 1 step 1: 'The developer cannot add it to the Product Backlog on the director's word.' The Scrum Guide says those wanting changes 'can do so by trying to convince the Product Owner' and that the PO 'may delegate the responsibility to others'; no passage forbids a developer adding an item. A never-level rule raised from 'can'."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 4. Worked examples",
+      "rule": "grounding",
+      "evidence": "C26, Example 1 step 3: 'Otherwise the item waits for Sprint Planning.' Not in the Scrum Guide, which says during the Sprint 'Scope may be clarified and renegotiated with the Product Owner as more is learned.' The untagged Output line ('enters a Sprint only through Sprint Planning or a cancelled Sprint') repeats the error."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C21: 'Anyone who wants to change the backlog does so by trying to convince the Product Owner' turns the page's 'can do so' into a plain statement."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C31, 5.1 row 'Product Goal and backlog order': 'Others change the backlog by convincing the Product Owner' turns the page's 'can do so' into a plain statement."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C23, SFIA Level 5: 'initiates their own work' drops the page's qualifier 'consistent with agreed operational and budgetary requirements for meeting allocated technical and/or group objectives'."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 4. Worked examples",
+      "action": "Example 1 step 1: delete 'The developer cannot add it to the Product Backlog on the director's word.' Replace the step with: 'Those wanting to change the Product Backlog can do so by trying to convince the Product Owner, who is accountable for ordering Product Backlog items and may delegate that work but remains accountable ✅[^scrum].'"
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Example 1 step 3: replace 'Otherwise the item waits for Sprint Planning.' with 'During the Sprint, no changes are made that would endanger the Sprint Goal, and scope may be clarified and renegotiated with the Product Owner as more is learned ✅[^scrum]. Items for the next Sprint are selected at Sprint Planning, where the Developers select them through discussion with the Product Owner ✅[^scrum].' Then fix the Output line so it no longer says the item enters a Sprint 'only through Sprint Planning or a cancelled Sprint'."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "'How a Product Owner's decision travels', second bullet: change 'Anyone who wants to change the backlog does so by trying to convince the Product Owner' to 'Those wanting to change the Product Backlog can do so by trying to convince the Product Owner' ([^scrum], 'Product Owner' section)."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "5.1 Scrum table, row 'Product Goal and backlog order', column 'Who else takes part': change 'Others change the backlog by convincing the Product Owner' to 'Others can change the backlog by trying to convince the Product Owner' ([^scrum])."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "'How autonomy grows with level (SFIA)', Level 5: change 'initiates their own work' to 'initiates their own work, consistent with agreed operational and budgetary requirements for meeting allocated objectives' ([^sfia-auto], Level 5)."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 71,
+    "claims": 71,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

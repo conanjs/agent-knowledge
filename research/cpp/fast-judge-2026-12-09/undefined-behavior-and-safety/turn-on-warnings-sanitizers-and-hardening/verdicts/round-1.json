@@ -1,0 +1,308 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## Steps",
+      "role": 3
+    },
+    {
+      "heading": "## Verify",
+      "role": 4
+    },
+    {
+      "heading": "## Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## Rollback",
+      "role": 3
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^gcc-warn]",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "cache": "cache/14554ce3fafa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "GCC (its warning options)",
+      "rank_basis": "tier B, rule 2: the GCC project's own manual on gcc.gnu.org, cited for GCC's own flags"
+    },
+    {
+      "ref": "[^asan]",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "cache": "cache/2943f06c7bde.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang / AddressSanitizer",
+      "rank_basis": "tier B, rule 2: Clang's own documentation, cited for Clang's AddressSanitizer"
+    },
+    {
+      "ref": "[^ubsan]",
+      "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+      "cache": "cache/7e2542a2d987.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang / UndefinedBehaviorSanitizer",
+      "rank_basis": "tier B, rule 2: Clang's own documentation, cited for Clang's UBSan"
+    },
+    {
+      "ref": "[^msan]",
+      "url": "https://clang.llvm.org/docs/MemorySanitizer.html",
+      "cache": "cache/488edf30fbf1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang / MemorySanitizer",
+      "rank_basis": "tier B, rule 2: Clang's own documentation, cited for Clang's MSan"
+    },
+    {
+      "ref": "[^libcxx]",
+      "url": "https://libcxx.llvm.org/Hardening.html",
+      "cache": "cache/d87fa9638834.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "libc++ (hardening modes)",
+      "rank_basis": "tier B, rule 2: libc++'s own documentation site, cited for libc++ hardening"
+    },
+    {
+      "ref": "[^libstdcxx]",
+      "url": "https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_macros.html",
+      "cache": "cache/0bac1e563d96.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "libstdc++ (its macros)",
+      "rank_basis": "tier B, rule 2: the GNU C++ Library manual, cited for libstdc++'s own macros"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 53,
+    "checked_roles_1_5": 10,
+    "claims_role_6": 25,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "-fsanitize=memory is a bug detection tool whose runtime is not meant to be linked against production executables (msan part)",
+      "source": "[^msan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "MemorySanitizer is a bug detection tool and its runtime is not meant to be linked against production executables.",
+      "note": "Checked the [^msan] part only, as claims.json scopes it."
+    },
+    {
+      "id": "S2",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "Library hardening acts in the shipped program: libc++'s fast mode is the one its documentation recommends most projects adopt",
+      "source": "[^libcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Fast mode ... intended to be used in production. We recommend most projects adopt this.",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Goal & prerequisites",
+      "role": 1,
+      "claim": "llvm-symbolizer in PATH if you want file names and line numbers in sanitizer reports (msan part)",
+      "source": "[^msan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "MemorySanitizer uses an external symbolizer to print files and line numbers in reports. Make sure that llvm-symbolizer binary is in PATH",
+      "note": "Page also offers MSAN_SYMBOLIZER_PATH as an alternative; the doc's 'if you want' wording does not contradict it."
+    },
+    {
+      "id": "S4",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Build the tests with AddressSanitizer. Compile and link with -fsanitize=address",
+      "source": "[^asan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Simply compile and link your program with -fsanitize=address flag.",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "Compile and link with -fsanitize=undefined, using clang++ as the linker so the UBSan runtime libraries are linked, unless all enabled checks use trap mode",
+      "source": "[^ubsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Make sure to use clang++ (not ld) as a linker, so that your executable is linked with proper UBSan runtime libraries, unless all enabled checks use trap mode.",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "For a report that also shows where the uninitialized value came from, add -fsanitize-memory-track-origins=2 (or simply -fsanitize-memory-track-origins)",
+      "source": "[^msan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This feature is enabled by -fsanitize-memory-track-origins=2 (or simply -fsanitize-memory-track-origins) Clang option.",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "\"MemorySanitizer requires that all program code is instrumented. This also includes any libraries that the program depends on, even libc.\" Failing to achieve this may result in false reports",
+      "source": "[^msan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This also includes any libraries that the program depends on, even libc. Failing to achieve this may result in false reports.",
+      "note": "Quote is exact; 'may' kept."
+    },
+    {
+      "id": "S8",
+      "section": "## Steps",
+      "role": 3,
+      "claim": "What the page says about each mode (table: none disables all checks, vendor default; fast recommended for production; extensive 'should consider', benchmark; debug non-production)",
+      "source": "[^libcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This mode should be used in non-production environments ... In particular, this mode is not intended to be used in production.",
+      "note": "Each row checked: none 'disables all hardening checks' and vendor default value is none (lines 57, 122); fast and extensive rows match lines 59-68 including 'should consider' and 'we recommend benchmarking'."
+    },
+    {
+      "id": "S9",
+      "section": "## Verify",
+      "role": 4,
+      "claim": "test.cc:3:5: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+      "source": "[^ubsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "% clang++ -fsanitize=undefined test.cc % ./a.out test.cc:3:5: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'",
+      "note": "Doc labels it the page's own example, not a run; matches the page's command and output."
+    },
+    {
+      "id": "S10",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Do not use -Wl,-z,defs with ASan; static linking of executables is not supported either",
+      "source": "[^asan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "-Wl,-z,defs may cause link errors (don't use it with AddressSanitizer) ... Static linking of executables is not supported.",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Rebuild the dependencies with -fsanitize=memory; the page's authors linked against a self-built instrumented libc++",
+      "source": "[^msan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the authors were able to bootstrap MemorySanitizer-instrumented Clang compiler by linking it with self-built instrumented libc++",
+      "note": "Rebuilding dependencies follows from 'requires that all program code is instrumented ... any libraries that the program depends on'."
+    },
+    {
+      "id": "S12",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "MSan 3x slowdown; origin tracking adds 1.5x to 2x on top; MSan uses 2x more real memory, 3x with origin tracking (msan part)",
+      "source": "[^msan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Typical slowdown introduced by MemorySanitizer is 3x. ... MemorySanitizer uses 2x more real memory than a native run, 3x with origin tracking.",
+      "note": "Origin-tracking factor at lines 535-536: 'a factor of 1.5x-2x on top of the usual MemorySanitizer slowdown'."
+    },
+    {
+      "id": "S13",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Overriding the level per translation unit must be done before including any headers, to avoid one definition rule (ODR) issues",
+      "source": "[^libcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you would prefer to override the hardening level on a per-translation-unit basis, you must do so before including any headers to avoid ODR issues.",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Troubleshooting",
+      "role": 6,
+      "claim": "Define it to the same value for all translation units that create, destroy or modify vectors, as the page requires",
+      "source": "[^libstdcxx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this macro must be defined to the same value for all translation units that create, destroy, or modify vectors.",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Rollback",
+      "role": 3,
+      "claim": "For UBSan in security-sensitive applications the page says to consider the minimal runtime (-fsanitize-minimal-runtime) or trap mode for all checks",
+      "source": "[^ubsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For security-sensitive applications consider using Minimal Runtime or trap mode for all checks.",
+      "note": "Flag spelling confirmed at line 632: 'add -fsanitize-minimal-runtime to the clang command line options'."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

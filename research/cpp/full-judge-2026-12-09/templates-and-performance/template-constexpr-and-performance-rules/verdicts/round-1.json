@@ -1,0 +1,1282 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 5,
+      "note": "envelope; its claims take role 5, the strictest role of the Catalog it summarizes"
+    },
+    {
+      "heading": "## Scope",
+      "role": 1
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5
+    },
+    {
+      "heading": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5
+    },
+    {
+      "heading": "### Containers",
+      "role": 5
+    },
+    {
+      "heading": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5
+    },
+    {
+      "heading": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5
+    },
+    {
+      "heading": "### Template metaprogramming and concepts as a style choice",
+      "role": 5
+    },
+    {
+      "heading": "### `constexpr`",
+      "role": 5
+    },
+    {
+      "heading": "### `auto` and type deduction",
+      "role": 5
+    },
+    {
+      "heading": "### `inline` and functions defined in headers",
+      "role": 5
+    },
+    {
+      "heading": "### Small performance habits (LLVM and Google)",
+      "role": 5
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: google.github.io/styleguide/cppguide"
+    },
+    {
+      "ref": "[^llvm-cs]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: llvm.org/docs/"
+    },
+    {
+      "ref": "[^llvm-pm]",
+      "url": "https://llvm.org/docs/ProgrammersManual.html",
+      "cache": "cache/3b6a83b99da0.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: llvm.org/docs/"
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+    },
+    {
+      "ref": "[^tidy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 85,
+    "checked_roles_1_5": 85,
+    "claims_role_6": 11,
+    "checked_role_6": 11,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "The C++ Core Guidelines open their performance section with \"Don't optimize without reason\" (Per.1), \"Don't optimize prematurely\" (Per.2) and \"Don't make claims about performance without measurements\" (Per.6)",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Performance rule summary: Per.1: Don’t optimize without reason / Per.2: Don’t optimize prematurely / Per.3 ... Per.6: Don’t make claims about performance without measurements",
+      "note": "The three titles are exact, but the section does not open with Per.6: Per.3, Per.4 and Per.5 come between Per.2 and Per.6 in the rule summary (cg lines 14426-14436). The claim describes a position the page does not give."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "For containers they say to prefer `vector` by default (SL.con.2)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SL.con.2: Prefer using STL vector by default unless you have a reason to use a different container",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "LLVM's Programmer's Manual calls `std::list` \"an extremely inefficient class that is rarely useful\"",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "std::list is an extremely inefficient class that is rarely useful.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## Scope",
+      "role": 1,
+      "claim": "The Core Guidelines say the Per rules are \"more restrictive and intrusive than what is needed for many (most) applications\" and tell readers not to follow them naively in general code",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The rules in this section are more restrictive and intrusive than what is needed for many (most) applications. Do not naïvely try to follow them in general code",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## Scope",
+      "role": 1,
+      "claim": "The check list gives only check names, alias redirects and an \"Offers fixes\" column; clang-tidy describes the prefixes cppcoreguidelines-, llvm-, performance-, modernize- as quoted",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cppcoreguidelines- Checks related to C++ Core Guidelines. ... llvm- Checks related to the LLVM coding conventions. ... performance- Checks that target performance-related issues.",
+      "note": "Prefix wording checked in tidy lines 1381-1454; the list page (tidy-list) has only the columns Name / Offers fixes and a Check aliases table with Name / Redirect / Offers fixes (lines 1274-1275, 3561-3569)."
+    },
+    {
+      "id": "C6",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.1 Don't optimize without reason: with no need for optimization, the main result of the effort is more errors and higher maintenance costs",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If there is no need for optimization, the main result of the effort will be more errors and higher maintenance costs.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.2 Don't optimize prematurely: elaborately optimized code is usually larger and harder to change than unoptimized code",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Elaborately optimized code is usually larger and harder to change than unoptimized code.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.3: optimizing a non-performance-critical part of a program has no effect on system performance",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Optimizing a non-performance-critical part of a program has no effect on system performance.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.4: simple code can be very fast; optimizers sometimes do marvels with simple code",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Simple code can be very fast. Optimizers sometimes do marvels with simple code",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.5: low-level code sometimes inhibits optimizations",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Low-level code sometimes inhibits optimizations. Optimizers sometimes do marvels with high-level code.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.6: the field is \"littered with myth and bogus folklore\"; modern hardware and optimizers defy naive assumptions, and even experts are regularly surprised",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The field of performance is littered with myth and bogus folklore. Modern hardware and optimizers defy naive assumptions; even experts are regularly surprised.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.7 Design to enable optimization: the initial design often needs optimizing, and a design that ignores later improvement is hard to change",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Because we often need to optimize the initial design. Because a design that ignores the possibility of later improvement is hard to change.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.10 Rely on the static type system: type violations, weak types and low-level code make the optimizer's job much harder",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Type violations, weak types (e.g. void*s), and low-level code (e.g., manipulation of sequences as individual bytes) make the job of the optimizer much harder.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.11 Move computation from run time to compile time: smaller code and less run time; constants avoid data races; errors caught at compile time",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To decrease code size and run time. To avoid data races by using constants. To catch errors at compile time",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.16 Use compact data structures: performance is typically dominated by memory access times",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Per.16: Use compact data structures Reason Performance is typically dominated by memory access times.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.18 Space is time: same sentence as Per.16",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Per.18: Space is time Reason Performance is typically dominated by memory access times.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.19 Access memory predictably: performance is very sensitive to cache performance, and cache algorithms favor simple (usually linear) access to adjacent data",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Performance is very sensitive to cache performance, and cache algorithms favor simple (usually linear) access to adjacent data.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "### Performance: C++ Core Guidelines, section Per",
+      "role": 5,
+      "claim": "Per.12, Per.13, Per.14, Per.15, Per.17, Per.30 (titles as listed): none given, each is a title followed by \"???\" (a placeholder)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Per.12: Eliminate redundant aliases ??? Per.13: Eliminate redundant indirections ??? ... Per.30: Avoid context switches on the critical path ???",
+      "note": "All six titles match and each body is only \"???\" (cg lines 14821-14877). The gloss \"(a placeholder)\" is not stated by the page but matches its use of ??? for missing content (for example \"Example ??? good\" under T.120)."
+    },
+    {
+      "id": "C19",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "SL.con.1 Prefer using STL array or vector instead of a C array: C arrays are less safe and have no advantages; std::array does not degenerate to a pointer and knows its size; std::vector can change its size and handles allocation; check cppcoreguidelines-avoid-c-arrays (alias of modernize-avoid-c-arrays)",
+      "source": "[^cg][^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "C arrays are less safe, and have no advantages over array and vector. ... std::vector, which additionally can change its size and handles memory allocation.",
+      "note": "Alias pair found in the tidy-list Check aliases table: cppcoreguidelines-avoid-c-arrays | modernize-avoid-c-arrays."
+    },
+    {
+      "id": "C20",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "SL.con.2: vector and array are the only standard containers with the fastest general-purpose access, the fastest default access pattern and the lowest space overhead",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vector and array are the only standard containers that offer the following advantages: the fastest general-purpose access ... the fastest default access pattern ... the lowest space overhead",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "SL.con.2 exception: if you have a good reason to use another container, use that instead; if you don't need the size to change, use array",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you have a good reason to use another container, use that instead. ... you don’t need the container to be variable size, use array instead.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "LLVM PM: choose the category first (sequential, set-like or map-like); only use a map-like container if you need one of its capabilities; the most important thing is the algorithmic properties of access; map-like containers are the most expensive sort",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Map-like containers are the most expensive sort, only use them if you need one of these capabilities.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "LLVM PM sequential containers: \"Pick the first in this section that will do what you want\"; SmallVector comes before <vector>, <deque> and <list>",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There are a variety of sequential containers available for you, based on your needs. Pick the first in this section that will do what you want.",
+      "note": "Section order checked: ArrayRef, Fixed Size Arrays, Heap Allocated Arrays, TinyPtrVector, SmallVector, PagedVector, <vector>, <deque>, <list> (llvm-pm lines 2019-2206)."
+    },
+    {
+      "id": "C24",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "LLVM PM SmallVector: for a vector that usually holds a few elements it is \"much better\" to use SmallVector; it avoids relatively expensive malloc/free calls which dwarf the cost of adding elements",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it’s much better to use SmallVector than vector. Doing so avoids (relatively) expensive malloc/free calls, which dwarf the cost of adding the elements to the container.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "LLVM PM SmallVector: without a well-motivated N it is recommended to use SmallVector<T>; the default is reasonable for the stack; a SmallVector is itself large, so most useful on the stack",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In the absence of a well-motivated choice for the number of inlined elements N, it is recommended to use SmallVector<T> (that is, omitting the N).",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "LLVM PM <vector>: SmallVector<T, 0> is often a better option than std::vector<T>; std::vector is still useful for more than UINT32_MAX elements or when interfacing with code that expects vectors",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SmallVector<T, 0> is often a better option ... std::vector is still useful when you need to store more than UINT32_MAX elements or when interfacing with code that expects vectors",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "LLVM PM <vector>: avoid declaring a std::vector inside a loop body; declare it outside and clear() each iteration; saves at least one heap allocation and free per iteration",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Doing so will save (at least) one heap allocation and free per iteration of the loop.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "LLVM PM <deque>: if possible use std::vector or something cheaper; std::deque has significantly higher constant factor costs",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "std::deque has significantly higher constant factor costs than std::vector. If possible, use std::vector or something cheaper.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "### Containers",
+      "role": 5,
+      "claim": "LLVM PM <list>: \"an extremely inefficient class that is rarely useful\"; a heap allocation per element, extremely high constant factor particularly for small types; only bidirectional iteration",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It performs a heap allocation for every element inserted into it, thus having an extremely high constant factor, particularly for small data types.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.1: generality, reuse, efficiency; encourages consistent definition of user types",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Generality. Reuse. Efficiency. Encourages consistent definition of user types.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.2: generality, less source code, interoperability, reuse",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Generality. Minimizing the amount of source code. Interoperability. Reuse.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.3: a container needs an element type; a template argument is general, reusable and type safe",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Containers need an element type, and expressing that as a template argument is general, reusable, and type safe.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.10: correctness and readability; a concept dramatically improves documentation and error handling",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Correctness and readability. ... A concept dramatically improves documentation and error handling for the template.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.11: standard concepts save the work of inventing concepts, are better thought out, improve interoperability",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "save us the work of thinking up our own concepts, are better thought out than we can manage to do in a hurry, and improve interoperability.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.12 Prefer concept names over auto for local variables: auto is the weakest concept",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "auto is the weakest concept. Concept names convey more meaning than just auto.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.13: readability; direct expression of an idea",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Readability. Direct expression of an idea.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.20: concepts express semantic notions; \"has a + operator\" cannot be meaningfully specified in isolation",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Simple constraints, such as “has a + operator” and “has a > operator” cannot be meaningfully specified in isolation",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.21: ease of comprehension; improved interoperability; helps implementers and maintainers",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Ease of comprehension. Improved interoperability. Helps implementers and maintainers.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.22: a useful concept has a semantic meaning; writing it down makes it comprehensible and can catch conceptual errors",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "makes the concept comprehensible to readers and the effort to express it can catch conceptual errors.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.23: otherwise the compiler cannot distinguish them automatically",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Otherwise they cannot be distinguished automatically by the compiler.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.24: same syntax with different semantics leads to ambiguity unless differentiated",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Two concepts requiring the same syntax but having different semantics lead to ambiguity unless the programmer differentiates them.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.25: clarity and maintainability; complementary requirements expressed using negation are brittle",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Clarity. Maintainability. Functions with complementary requirements expressed using negation are brittle.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "### Templates: use and concepts (Core Guidelines T.1 to T.26)",
+      "role": 5,
+      "claim": "T.26: more readable, corresponds to what a user writes; conversions are taken into account",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The definition is more readable and corresponds directly to what a user has to write. Conversions are taken into account.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.40: function objects carry more information and in general give better performance; the performance argument depends on compiler and optimizer technology",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In general, passing function objects gives better performance than passing pointers to functions. ... The performance argument depends on compiler and optimizer technology.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.41: keep interfaces simple and stable",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Keep interfaces simple and stable.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.42: improved readability; implementation hiding",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Improved readability. Implementation hiding.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.43 Prefer using over typedef: readability, generality, uniformity; check modernize-use-using",
+      "source": "[^cg][^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Improved readability: With using, the new name comes first ... Generality: using can be used for template aliases ... Uniformity: using is syntactically similar to auto.",
+      "note": "modernize-use-using is in the tidy-list check names (line 1013)."
+    },
+    {
+      "id": "C48",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.44: writing template argument types explicitly can be tedious and unnecessarily verbose",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Writing the template argument types explicitly can be tedious and unnecessarily verbose.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.47: an unconstrained template argument is a perfect match for anything; particularly dangerous with ADL",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An unconstrained template argument is a perfect match for anything ... This is particularly annoying/dangerous when ADL is used.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.48: that is the best we can do without direct concept support",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Because that’s the best we can do without direct concept support.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.49 Where possible, avoid type-erasure: an extra level of indirection by hiding type information behind a separate compilation boundary",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Type erasure incurs an extra level of indirection by hiding type information behind a separate compilation boundary.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.60: eases understanding; minimizes errors from unexpected dependencies; eases tool creation",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Eases understanding. Minimizes errors from unexpected dependencies. Eases tool creation.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.61: a non-dependent member cannot be used except for a specific template argument; limits use and typically increases code size",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A member that does not depend on a template parameter cannot be used except for a specific template argument. This limits use and typically increases code size.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.62: members can be used without template arguments and without instantiation",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Allow the base class members to be used without specifying template arguments and without template instantiation.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.64: a template defines a general interface; specialization provides alternative implementations",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A template defines a general interface. Specialization offers a powerful mechanism for providing alternative implementations of that interface.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.65: selects implementations based on properties of an argument type; performance",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tag dispatch allows us to select implementations based on specific properties of an argument type. Performance.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.68: () is vulnerable to grammar ambiguities",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "() is vulnerable to grammar ambiguities.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.69: provide only intended flexibility; avoid vulnerability to accidental environmental changes",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Provide only intended flexibility. Avoid vulnerability to accidental environmental changes.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "### Templates: interfaces and definitions (Core Guidelines T.40 to T.69)",
+      "role": 5,
+      "claim": "T.67: none given, the Reason is \"???\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "T.67: Use specialization to provide alternative implementations for irregular types Reason ??? Example ??? Enforcement ???",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "T.120: hard to get right, slows compilation, often very hard to maintain; real-world cases perform better than any alternative short of expert-level assembly",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there are real-world examples where template metaprogramming provides better performance than any alternative short of expert-level assembly code.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "T.121: where C++20 is not available, concepts have to be emulated with TMP",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Where C++20 is not available, we need to emulate them using TMP.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "T.122: TMP is the only directly supported and half-way principled way of generating types at compile time",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Template metaprogramming is the only directly supported and half-way principled way of generating types at compile time.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "T.123: a function is the most obvious way; often a constexpr function implies less compile-time overhead",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Often a constexpr function implies less compile-time overhead than alternatives.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "T.124: standard facilities such as conditional, enable_if and tuple are portable and can be assumed known",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Facilities defined in the standard, such as conditional, enable_if, and tuple, are portable and can be assumed to be known.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "T.125: advanced TMP facilities are not easy to get; write your own \"only if you really have to\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Write your own “advanced TMP support” only if you really have to.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "Google \"Template Metaprogramming\": avoid complicated template programming; obscure, unreadable, hard to debug or maintain, extremely poor compile-time error messages",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid complicated template programming. ... Template metaprogramming often leads to extremely poor compile time error messages",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "role": 5,
+      "claim": "Google \"Concepts and Constraints\": use concepts sparingly; only where templates would have been used prior to C++20; prefer constraints over TMP; avoid std::enable_if; reason: complexity, coupling, rigidity, ossification; check modernize-use-constraints",
+      "source": "[^google][^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use concepts sparingly. In general, concepts and constraints should only be used in cases where templates would have been used prior to C++20.",
+      "note": "Also found: \"Avoid legacy template metaprogramming constructs (such as std::enable_if<Condition>)\" and \"Concepts, especially at API boundaries, increase code coupling, rigidity, and ossification.\" modernize-use-constraints is in tidy-list (line 961). The row leaves out the same paragraph's \"avoid the template<Concept T> syntax\"; see the structure SOFT_WARN."
+    },
+    {
+      "id": "C68",
+      "section": "### `constexpr`",
+      "role": 5,
+      "claim": "F.4: constexpr is needed to tell the compiler to allow compile-time evaluation",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "constexpr is needed to tell the compiler to allow compile-time evaluation.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "### `constexpr`",
+      "role": 5,
+      "claim": "F.4 notes: don't make all functions constexpr; an API that might depend on run-time configuration or business logic should not be constexpr",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Don’t try to make all functions constexpr. ... Any API that might eventually depend on high-level run-time configuration or business logic should not be made",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "### `constexpr`",
+      "role": 5,
+      "claim": "Con.5: better performance, better compile-time checking, guaranteed compile-time evaluation, no race conditions",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Better performance, better compile-time checking, guaranteed compile-time evaluation, no possibility of race conditions.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "### `constexpr`",
+      "role": 5,
+      "claim": "Google constexpr: true constants or constant initialization; avoid complexifying; do not use constexpr or consteval to force inlining; robust specification; premature constexpr may cause migration problems",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid complexifying function definitions to enable their use with constexpr. Do not use constexpr or consteval to force inlining.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "### `auto` and type deduction",
+      "role": 5,
+      "claim": "ES.11: use auto to avoid redundant repetition; avoid it for initializer lists and where an initializer might require conversion; check modernize-use-auto",
+      "source": "[^cg][^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid auto for initializer lists and in cases where you know exactly which type you want and where an initializer might require conversion.",
+      "note": "Reason also matches: \"Simple repetition is tedious and error-prone.\" modernize-use-auto is in tidy-list (line 957)."
+    },
+    {
+      "id": "C73",
+      "section": "### `auto` and type deduction",
+      "role": 5,
+      "claim": "Google type deduction: only if clearer to readers unfamiliar with the project or safer; not to avoid writing a type; readers not necessarily on your team",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use type deduction only if it makes the code clearer to readers who aren’t familiar with the project, or if it makes the code safer.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "### `auto` and type deduction",
+      "role": 5,
+      "claim": "LLVM CS: use auto if and only if more readable or easier to maintain; don't \"almost always\" use auto; do use it with cast<Foo>(...); \"a more moderate stance\"",
+      "source": "[^llvm-cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "LLVM uses a more moderate stance. Use auto if and only if it makes the code more readable or easier to maintain.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "### `auto` and type deduction",
+      "role": 5,
+      "claim": "LLVM CS: use auto & for values and auto * for pointers unless you need a copy; checks llvm-qualified-auto (alias of readability-qualified-auto), performance-for-range-copy",
+      "source": "[^llvm-cs][^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use auto & for values and auto * for pointers unless you need to make a copy.",
+      "note": "Alias pair llvm-qualified-auto | readability-qualified-auto in the tidy-list Check aliases table; performance-for-range-copy at line 1049."
+    },
+    {
+      "id": "C76",
+      "section": "### `inline` and functions defined in headers",
+      "role": 5,
+      "claim": "F.5: some optimizers inline well without hints \"but don't rely on it. Measure!\"; specifying inline encourages the compiler to do a better job",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Some optimizers are good at inlining without hints from the programmer, but don’t rely on it. Measure!",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "### `inline` and functions defined in headers",
+      "role": 5,
+      "claim": "F.5 exception and note: no inline function in a stable interface unless certain; consider out of line beyond three statements; an inline function is part of the ABI",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "... a stable interface unless you are certain that it will not change. An inline function is part of the ABI.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "### `inline` and functions defined in headers",
+      "role": 5,
+      "claim": "Google: define at public declaration only if short, \"say, 10 lines or fewer\"; harder to skim, exposes implementation details",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only define a function at its public declaration if it is short, say, 10 lines or fewer.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "### `inline` and functions defined in headers",
+      "role": 5,
+      "claim": "Google: a header definition must be ODR-safe: inline specifier or implicitly inline as function template or defined in class body",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it must be ODR-safe by having the inline specifier or being implicitly specified inline by being a function template or defined in a class body when first declared.",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "### `inline` and functions defined in headers",
+      "role": 5,
+      "claim": "LLVM CS: don't put inline on a member function defined in a class definition; check readability-redundant-inline-specifier",
+      "source": "[^llvm-cs][^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A member function defined in a class definition is implicitly inline, so don’t put the inline keyword in this case.",
+      "note": ""
+    },
+    {
+      "id": "C81",
+      "section": "### Small performance habits (LLVM and Google)",
+      "role": 5,
+      "claim": "LLVM CS Prefer Preincrement: use preincrementation whenever possible; may be no slower and could be a lot faster; for iterators \"can be a huge issue\"",
+      "source": "[^llvm-cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Preincrement (++X) may be no slower than postincrement (X++) and could very well be a lot faster than it. Use preincrementation whenever possible.",
+      "note": ""
+    },
+    {
+      "id": "C82",
+      "section": "### Small performance habits (LLVM and Google)",
+      "role": 5,
+      "claim": "Google: use the prefix form unless you need postfix semantics; never less efficient, can be more efficient",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The prefix form is generally more readable, is never less efficient, and can be more efficient because it doesn’t need to make a copy",
+      "note": ""
+    },
+    {
+      "id": "C83",
+      "section": "### Small performance habits (LLVM and Google)",
+      "role": 5,
+      "claim": "LLVM CS Avoid std::endl: better to use a literal '\\n'; endl also flushes; check performance-avoid-endl",
+      "source": "[^llvm-cs][^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Most of the time, you probably have no reason to flush the output stream, so it’s better to use a literal '\\n'.",
+      "note": ""
+    },
+    {
+      "id": "C84",
+      "section": "### Small performance habits (LLVM and Google)",
+      "role": 5,
+      "claim": "LLVM CS #include as Little as Possible: don't #include unless you have to, especially in headers; must include all headers used; pointer or reference needs no header",
+      "source": "[^llvm-cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "#include hurts compile time performance. Don’t do it unless you have to, especially in header files.",
+      "note": ""
+    },
+    {
+      "id": "C85",
+      "section": "### Small performance habits (LLVM and Google)",
+      "role": 5,
+      "claim": "LLVM CS: #include <iostream> in library files is forbidden; implementations inject a static constructor",
+      "source": "[^llvm-cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The use of #include <iostream> in library files is hereby forbidden, because many common implementations transparently inject a static constructor into every translation unit",
+      "note": ""
+    },
+    {
+      "id": "C86",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "F.5 limits inline to functions that are \"very small and time-critical\", says not to rely on optimizers inlining without hints, and to measure",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "F.5: If a function is very small and time-critical, declare it inline ... but don’t rely on it. Measure!",
+      "note": ""
+    },
+    {
+      "id": "C87",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "The Google guide uses inline as the marker that makes a header definition ODR-safe, and says a header definition \"can lead to more efficient object code\" for small functions because of inline expansion",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "function definitions in header files can lead to more efficient object code for small functions due to inline expansion by the compiler.",
+      "note": ""
+    },
+    {
+      "id": "C88",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "F.4 says constexpr does not guarantee compile-time evaluation; it guarantees the function can be evaluated at compile time for constant-expression arguments when required or chosen",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "constexpr does not guarantee compile-time evaluation; it just guarantees that the function can be evaluated at compile time for constant expression arguments if the programmer requires it",
+      "note": ""
+    },
+    {
+      "id": "C89",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Per.11: the ideal is not to execute everything at compile time; complex compile-time computation can seriously increase compile times and complicate debugging",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The ideal is not to try to execute everything at compile time. ... complex compile-time computation can seriously increase compile times and complicate debugging.",
+      "note": ""
+    },
+    {
+      "id": "C90",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "SL.con.2: even where a list seems more suited for insertion in the middle, a vector will usually still perform better for containers up to a few KB",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a list for efficient insertion in the middle, a vector will usually still perform better for containers up to a few KB in size.",
+      "note": ""
+    },
+    {
+      "id": "C91",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "LLVM: std::list gives efficient access to both ends, and insert/remove does not invalidate iterators or pointers to other elements",
+      "source": "[^llvm-pm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "std::list supports efficient access to both ends of the list ... inserting or removing an element into the list does not invalidate iterator or pointers to other elements",
+      "note": ""
+    },
+    {
+      "id": "C92",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Per.6 notes: a few simple microbenchmarks to dispel the most obvious myths, and a profiler to find which parts are performance critical",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "microbenchmarks ... can help dispel the most obvious myths. ... A profiler can help tell you which parts of your system are performance critical.",
+      "note": ""
+    },
+    {
+      "id": "C93",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Per.3 arithmetic: 4% in A and 40% in B, a 50% improvement on A is only as impactful as a 5% improvement on B",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "4% of its processing time doing computation A and 40% of its time doing computation B, a 50% improvement on A is only as impactful as a 5% improvement",
+      "note": ""
+    },
+    {
+      "id": "C94",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "SL.con.1 calls comparing a stack array with a free-store vector \"bogus\"; for most code even the stack/free-store difference doesn't matter, while vector's convenience and safety does",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For most code, even the difference between stack allocation and free-store allocation doesn’t matter, but the convenience and safety of vector does.",
+      "note": ""
+    },
+    {
+      "id": "C95",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "The alias pairs (cppcoreguidelines-avoid-c-arrays -> modernize-avoid-c-arrays, llvm-qualified-auto -> readability-qualified-auto) are from the list's \"Check aliases\" table",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Check aliases# ... cppcoreguidelines-avoid-c-arrays | modernize-avoid-c-arrays ... llvm-qualified-auto | readability-qualified-auto",
+      "note": ""
+    },
+    {
+      "id": "C96",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "Besides the Per rules listed above, T.67's Reason is \"???\", so cite those ids by title only",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "T.67: Use specialization to provide alternative implementations for irregular types Reason ???",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Concept syntax: Core Guidelines T.13 prefers the shorthand (template<sortable T>, sortable auto&); the Google guide says avoid the template<Concept T> syntax and use requires(Concept<T>)",
+      "winner": "none needed: [^cg] rank 1 and [^google] rank 1 state each project's own style policy, not facts that contradict",
+      "loser": "n/a",
+      "where_loser_is": "### Template metaprogramming and concepts as a style choice (Google row leaves out the syntax clause)",
+      "ok": true
+    },
+    {
+      "topic": "Concept use: T.10 \"Specify concepts for all template arguments\" vs Google \"Use concepts sparingly\"",
+      "winner": "none needed: two rank 1 style policies, both listed with their own guide; Scope says the doc picks no winner",
+      "loser": "n/a",
+      "where_loser_is": "### Templates: use and concepts / ### Template metaprogramming and concepts as a style choice",
+      "ok": true
+    },
+    {
+      "topic": "Default container: SL.con.2 vector by default vs LLVM Programmer's Manual SmallVector first",
+      "winner": "none needed: project policies, both rank 1, each attributed to its guide (Takeaways states both)",
+      "loser": "n/a",
+      "where_loser_is": "### Containers",
+      "ok": true
+    },
+    {
+      "topic": "auto: ES.11 vs Google type deduction vs LLVM auto rule",
+      "winner": "none needed: three rank 1 style policies, each attributed; Lookup notes says the sources do not rank them",
+      "loser": "n/a",
+      "where_loser_is": "### `auto` and type deduction; ## Lookup notes",
+      "ok": true
+    },
+    {
+      "topic": "Compile-time guarantee: Con.5 lists \"guaranteed compile-time evaluation\" while F.4 says constexpr does not guarantee compile-time evaluation",
+      "winner": "no conflict: Con.5 is about constexpr values (variables), F.4 about constexpr functions; both are [^cg] rank 1 and the doc states each in its own row",
+      "loser": "n/a",
+      "where_loser_is": "### `constexpr`",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "C1: \"The C++ Core Guidelines open their performance section with ... (Per.1), ... (Per.2) and ... (Per.6)\". In the cached page the section's rule summary runs Per.1, Per.2, Per.3, Per.4, Per.5, Per.6 (cg lines 14426-14436): Per.6 is not among the rules the section opens with."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "rule": "structure",
+      "evidence": "The Google \"Concepts and Constraints\" row quotes the rule paragraph but leaves out its clause \"avoid the template<Concept T> syntax; instead, use the requires(Concept<T>) syntax\" (google line ~3904), which is the opposite of Core Guidelines T.13 (prefer the shorthand notation). A reader citing T.13 from this catalog is not told that the Google guide differs. The row is not false, so this is not a grounding finding."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Takeaways",
+      "rule": "structure",
+      "evidence": "The Takeaways repeat the Summary and the Lookup notes almost word for word (inline/constexpr, auto, the six \"???\" Per rules and T.67) and add no new fact or decision."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Replace \"The C++ Core Guidelines open their performance section with \\\"Don't optimize without reason\\\" (Per.1), \\\"Don't optimize prematurely\\\" (Per.2) and \\\"Don't make claims about performance without measurements\\\" (Per.6) ✅[^cg].\" with \"The C++ Core Guidelines open their performance section with \\\"Don't optimize without reason\\\" (Per.1) and \\\"Don't optimize prematurely\\\" (Per.2), and Per.6 adds \\\"Don't make claims about performance without measurements\\\" ✅[^cg].\" Source: [^cg] rule summary, Per.1 to Per.7."
+    },
+    {
+      "section": "### Template metaprogramming and concepts as a style choice",
+      "action": "In the Google \"Concepts and Constraints\" row, Rule column, replace \"Use concepts sparingly; in general use them only where templates would have been used prior to C++20; prefer constraints over template metaprogramming; avoid `std::enable_if`\" with \"Use concepts sparingly; in general use them only where templates would have been used prior to C++20; prefer constraints over template metaprogramming; avoid `std::enable_if` and the `template<Concept T>` syntax, and use `requires(Concept<T>)` instead\". Then add a Lookup notes bullet: \"**Concept syntax: two rules.** T.13 prefers the shorthand (`template<sortable T>`, `sortable auto&`) ✅[^cg]; the Google guide says to avoid the `template<Concept T>` syntax and use `requires(Concept<T>)` ✅[^google]. Cite the rule of the guide your project follows.\" Source: [^google] \"Concepts and Constraints\" opening paragraph and Decision; [^cg] T.13."
+    },
+    {
+      "section": "## Takeaways",
+      "action": "Cut the bullets that restate the Lookup notes (the inline/constexpr bullet, the auto bullet and the \"???\" bullet) or replace them with one line each that points to the Lookup notes bullet they summarize, for example \"- `inline` and `constexpr` are not speed switches: see Lookup notes.\""
+    }
+  ]
+}
