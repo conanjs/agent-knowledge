@@ -1,0 +1,40 @@
+# go-ecosystem-2026-12-12: five more runs of cmd/grpclab, deadline/cancel/stop lines only
+# date: 2026-12-12; go version go1.27.4 linux/amd64; image golang:1.27.4; docker run --network none
+# command (run inside golang:1.27.4, --network none, lab at /lab): go build -o /tmp/grpclab ./cmd/grpclab && for i in 1 2 3 4 5; do /tmp/grpclab | grep -E "^(client|server|GracefulStop|Stop):"; done
+# modules: google.golang.org/grpc@v1.86.0 google.golang.org/protobuf@v1.36.12 google.golang.org/genproto/googleapis/rpc@v0.0.0-20261208174415-ec42e8b014cb (from go.mod)
+
+-- run 1
+client: code=DeadlineExceeded after 50ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: 50ms)
+client: code=Canceled after 30ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: none)
+GracefulStop: returned after 250ms; in-flight call code=OK after 300ms; new call code=Unavailable
+Stop: returned after 0ms; in-flight call code=Unavailable after 50ms; new call code=Unavailable
+-- run 2
+client: code=DeadlineExceeded after 50ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: 50ms)
+client: code=Canceled after 30ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: none)
+GracefulStop: returned after 250ms; in-flight call code=OK after 310ms; new call code=Unavailable
+Stop: returned after 0ms; in-flight call code=Unavailable after 50ms; new call code=Unavailable
+-- run 3
+client: code=DeadlineExceeded after 50ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: 50ms)
+client: code=Canceled after 30ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: none)
+GracefulStop: returned after 250ms; in-flight call code=OK after 300ms; new call code=Unavailable
+Stop: returned after 0ms; in-flight call code=Unavailable after 50ms; new call code=Unavailable
+-- run 4
+client: code=DeadlineExceeded after 50ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: 50ms)
+client: code=Canceled after 30ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: none)
+GracefulStop: returned after 250ms; in-flight call code=OK after 310ms; new call code=Unavailable
+Stop: returned after 0ms; in-flight call code=Unavailable after 50ms; new call code=Unavailable
+-- run 5
+client: code=DeadlineExceeded after 50ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: 50ms)
+client: code=Canceled after 30ms
+server: stopped early, ctx.Err()=context canceled (deadline left at start: none)
+GracefulStop: returned after 250ms; in-flight call code=OK after 300ms; new call code=Unavailable
+Stop: returned after 0ms; in-flight call code=Unavailable after 50ms; new call code=Unavailable

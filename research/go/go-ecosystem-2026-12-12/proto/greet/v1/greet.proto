@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package greet.v1;
+
+option go_package = "lab/gen/greet/v1;greetv1";
+
+// GreeterService shows the four kinds of gRPC method.
+service GreeterService {
+  // Unary.
+  rpc SayHello(SayHelloRequest) returns (SayHelloResponse);
+  // Server streaming.
+  rpc CountDown(CountDownRequest) returns (stream CountDownResponse);
+  // Client streaming.
+  rpc Sum(stream SumRequest) returns (SumResponse);
+  // Bidirectional streaming.
+  rpc Chat(stream ChatRequest) returns (stream ChatResponse);
+  // Not implemented by the lab server.
+  rpc Unused(UnusedRequest) returns (UnusedResponse);
+}
+
+message SayHelloRequest {
+  string name = 1;
+  int32 delay_ms = 2;
+}
+message SayHelloResponse { string message = 1; }
+message CountDownRequest { int32 from = 1; }
+message CountDownResponse { int32 value = 1; }
+message SumRequest { int64 value = 1; }
+message SumResponse { int64 total = 1; }
+message ChatRequest { string text = 1; }
+message ChatResponse { string text = 1; }
+message UnusedRequest {}
+message UnusedResponse {}
