@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: subtopic
 topic: go/tooling
-last-updated: 2026-12-04
+last-updated: 2026-12-12
 ---
 
 # Go tooling: testing, debugging, vulnerability scanning and the go command
@@ -21,6 +21,10 @@ Testing Go code with `go test` and the `testing` package — table-driven tests 
 | [integration-test-coverage-deep-dive.md](integration-test-coverage-deep-dive.md) | deep-dive | What a `-cover` binary writes and when: package selection (the main package left out of `-coverpkg` writes nothing), `os.Exit` and `log.Fatal` versus panic and `SIGTERM`, `runtime/coverage` snapshots needing atomic mode, every `covdata` mode on real data, a cover-mode clash | draft |
 | [custom-analyzers-with-go-analysis.md](custom-analyzers-with-go-analysis.md) | how-to | Write a house-rule analyzer (`time.Sleep` outside tests) with `golang.org/x/tools` v0.53.0: `Analyzer` with `Requires` and an object fact, `analysistest` `// want` for diagnostics and facts, `singlechecker`/`multichecker` commands, `go vet -vettool`, exit statuses and troubleshooting | verified |
 | [custom-analyzers-with-go-analysis-deep-dive.md](custom-analyzers-with-go-analysis-deep-dive.md) | deep-dive | Facts across packages, whole-program versus unit-checker drivers and their protocol, and four `go vet -x -vettool` runs: 74 tool runs on a cold cache (72 on standard-library packages, per the action graph of a 2026-12-04 re-run; corrected from 67, a `grep` count), 0 when nothing changed, 1 after a comment edit (the dependent package stayed cached because the edited package's facts hashed the same), 2 when a fact changed | draft |
+| [doc-comments-and-godoc.md](doc-comments-and-godoc.md) | reference | Go 1.19+ doc-comment syntax (`go/doc/comment`, `gofmt` normalization, `# ` headings, lists, code blocks, `[pkg.Name]` doc links, `Deprecated:`), `doc.go`, testable `Example` functions (`Output:` / `Unordered output:`, whole-file examples), and `go doc` CLI flags | verified |
+| [code-generation-and-ast.md](code-generation-and-ast.md) | how-to | Build and wire a deterministic Go code generator using `golang.org/x/tools/go/packages`, `go/ast`, `go/types`, `go/format`, the `// Code generated ... DO NOT EDIT.` header, `//go:generate`, and a CI drift gate | verified |
+| [code-generation-and-ast-deep-dive.md](code-generation-and-ast-deep-dive.md) | deep-dive | Go's AST and code-generation stack (`go/token`, `go/parser`, `go/ast`, `go/types`, `go/packages`, `go/format`, `x/tools/imports`), Go 1.25 `parser.ParseDir` deprecation, `//go:generate` rules, worked generator, and bootstrap/determinism pitfalls; synthesized into `code-generation-and-ast.md` | verified |
+| [cross-compilation-and-build-modes.md](cross-compilation-and-build-modes.md) | reference | Lookup tables for `GOOS`/`GOARCH` and `CGO_ENABLED` cross-compile defaults, microarchitecture env vars (`GOAMD64`, `GOARM64`, `GOARM`, `GO386`, `GOPPC64`, `GORISCV64`), all eight `-buildmode` outputs and `plugin` caveats, and `//go:embed` compile-time rules | verified |
 
 ## References
 - [Command go](https://pkg.go.dev/cmd/go) — Go team, living. Backs: subtopic scope.
