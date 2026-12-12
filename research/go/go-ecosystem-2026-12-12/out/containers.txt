@@ -1,0 +1,110 @@
+# go-ecosystem-2026-12-12: container experiments
+# command: bash run-containers.sh
+# date: 2026-12-12
+# modules: none (containerlab is standard library only)
+# docker: client 29.9.2, engine 29.9.2 linux/amd64
+# host: Docker Desktop, cgroup v2, 12 CPUs
+# builder image: golang:1.27.4 (go version go1.27.4 linux/amd64)
+
+## 1. Build: docker build --pull=false --network none --target minimal|hardened
+binary sizes in the build stage (CGO_ENABLED=0, -trimpath -ldflags='-s -w'):
+ 6418592 /tmp/app
+ 6828192 /tmp/app-tz
+	not a dynamic executable
+	build	CGO_ENABLED=0
+image sizes (docker image inspect .Size):
+  golang:1.27.4                1301271807 bytes
+  golab-minimal:2026-12-12     9198985 bytes
+  golab-hardened:2026-12-12    10102184 bytes
+hardened image config: User=65532:65532 Entrypoint=["/app"] Cmd=["serve"]
+
+## 2. What the process sees: minimal image, no limits
+$ docker run --rm --network none golab-minimal:2026-12-12 info
+uid=0 gid=0
+user.Current: error: user: Current requires cgo or $USER set in environment
+NumCPU=12 GOMAXPROCS=12
+cpu.max="max 100000" memory.max="max"
+memory limit (debug.SetMemoryLimit(-1)) = MaxInt64 (no limit)
+time.LoadLocation(America/New_York): error: unknown time zone America/New_York
+x509.SystemCertPool: empty=true
+/etc/ssl/certs/ca-certificates.crt: open /etc/ssl/certs/ca-certificates.crt: no such file or directory
+ip_unprivileged_port_start=0
+listen :80: ok
+PID=1
+
+## 3. Hardened image (certs, timetzdata, USER 65532), --cpus=2 --memory=256m
+$ docker run --rm --network none --cpus=2 --memory=256m golab-hardened:2026-12-12 info
+uid=65532 gid=65532
+user.Current: username=nonroot home=/home/nonroot
+NumCPU=12 GOMAXPROCS=2
+cpu.max="200000 100000" memory.max="268435456"
+memory limit (debug.SetMemoryLimit(-1)) = MaxInt64 (no limit)
+time.LoadLocation(America/New_York): ok, 2026-12-12 12:00 UTC = 07:00 EST
+x509.SystemCertPool: empty=false
+/etc/ssl/certs/ca-certificates.crt: 148 certificates
+ip_unprivileged_port_start=0
+listen :80: ok
+PID=1
+
+## 4. GOMAXPROCS under different CPU limits (hardened image)
+  [no limit]                                 NumCPU=12 GOMAXPROCS=12 cpu.max="max 100000" memory.max="max" 
+  [--cpus=0.5]                               NumCPU=12 GOMAXPROCS=2 cpu.max="50000 100000" memory.max="max" 
+  [--cpus=1]                                 NumCPU=12 GOMAXPROCS=2 cpu.max="100000 100000" memory.max="max" 
+  [--cpus=3.5]                               NumCPU=12 GOMAXPROCS=4 cpu.max="350000 100000" memory.max="max" 
+  [--cpus=2 -e GOMAXPROCS=6]                 NumCPU=12 GOMAXPROCS=6 cpu.max="200000 100000" memory.max="max" 
+  [--cpus=2 -e GODEBUG=containermaxprocs=0]  NumCPU=12 GOMAXPROCS=12 cpu.max="200000 100000" memory.max="max" 
+
+## 5. GOMAXPROCS follows docker update on a running container
+$ docker run -d --network none --cpus=4  golab-hardened:2026-12-12 watch 9; then docker update --cpus=1 at ~2s and --cpus=2.5 at ~5s
+  docker update --cpus=1 sent at +2711ms (host clock, container started at +0)
+  docker update --cpus=2.5 sent at +6462ms
+  [    0ms] GOMAXPROCS=4 cpu.max="400000 100000"
+  [ 3112ms] GOMAXPROCS=2 cpu.max="100000 100000"
+  [ 7127ms] GOMAXPROCS=3 cpu.max="250000 100000"
+$ docker run -d --network none --cpus=4 -e GOMAXPROCS=3 golab-hardened:2026-12-12 watch 9; then docker update --cpus=1 at ~2s and --cpus=2.5 at ~5s
+  docker update --cpus=1 sent at +2536ms (host clock, container started at +0)
+  docker update --cpus=2.5 sent at +6049ms
+  [    0ms] GOMAXPROCS=3 cpu.max="400000 100000"
+
+## 6. GOMEMLIMIT and GOGC under --memory=192m --memory-swap=192m (mem <live MiB> <garbage MiB>)
+  [GOGC=100 (default), no GOMEMLIMIT, live 100] exit=137 OOMKilled=true
+    [    0ms] memory limit=MaxInt64 (no limit) GOGC="" live=100 MiB garbage=1500 MiB
+  [GOMEMLIMIT=172MiB (90%), live 100] exit=0 OOMKilled=false
+    [    0ms] memory limit=180355072 bytes (172.0 MiB) GOGC="" live=100 MiB garbage=1500 MiB
+    [  463ms] done: NumGC=35 HeapSys=176 MiB Sys-HeapReleased=164 MiB live[0][0]=1
+  [GOGC=off GOMEMLIMIT=172MiB, live 100] exit=0 OOMKilled=false
+    [    0ms] memory limit=180355072 bytes (172.0 MiB) GOGC="off" live=100 MiB garbage=1500 MiB
+    [  472ms] done: NumGC=29 HeapSys=175 MiB Sys-HeapReleased=162 MiB live[0][0]=1
+  [GOGC=off, no GOMEMLIMIT, live 100] exit=137 OOMKilled=true
+    [    0ms] memory limit=MaxInt64 (no limit) GOGC="off" live=100 MiB garbage=1500 MiB
+  [GOMEMLIMIT=172MiB, live 180 (live heap near the limit)] exit=137 OOMKilled=true
+    [    0ms] memory limit=180355072 bytes (172.0 MiB) GOGC="" live=180 MiB garbage=300 MiB
+
+## 7. Graceful shutdown: docker stop during a 2 s request (exec-form ENTRYPOINT, PID 1 is the Go binary)
+  health status before stop: healthy (HEALTHCHECK runs /app health)
+  client: /slow -> HTTP 200 after 2.008752s
+  docker stop (default 10 s grace) returned after 2455ms
+  exit code: 0
+  container log:
+    [    0ms] listening on :8080 as uid=65532, PID=1, GOMAXPROCS=12
+    [ 1810ms] slow request started
+    [ 2911ms] signal received: terminated signal received; readiness -> 503, waiting 300ms
+    [ 3212ms] calling Shutdown
+    [ 3811ms] slow request finished
+    [ 4244ms] Shutdown returned: <nil>; ListenAndServe returned: http: Server closed
+    [ 4245ms] exiting with status 0
+
+## 8. Counter-case: the same binary behind a shell (sh -c '/app serve; echo exited'), docker stop -t 3
+  PID 1 in the container: sh -c /app serve; echo exited 
+  docker stop -t 3 returned after 3979ms
+  exit code: 137
+  container log:
+    [   27ms] listening on :8080 as uid=0, PID=6, GOMAXPROCS=12
+  same, with exec in the shell command (sh -c 'exec /app serve'):
+  PID 1 in the container: /app serve 
+  docker stop -t 3 returned after 896ms
+  exit code: 0
+
+## 9. Cleanup
+  removed golab-minimal:2026-12-12 and golab-hardened:2026-12-12
+  containers left from the lab: 0
