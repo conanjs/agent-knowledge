@@ -154,7 +154,7 @@ Terms:
 - [Struct CachePadded](https://docs.rs/crossbeam-utils/latest/crossbeam_utils/struct.CachePadded.html) — crossbeam-utils, 0.8.23. Rank 1. Backs: Catalog, false-sharing. [^crossbeam]
 - [Package golang.org/x/sys/cpu](https://pkg.go.dev/golang.org/x/sys/cpu) — Go project, x/sys v0.50.0. Rank 1. Backs: Catalog, false-sharing. [^go-cpu]
 - [perf-c2c(1)](https://man7.org/linux/man-pages/man1/perf-c2c.1.html) — Linux perf via man7.org, living. Rank 1. Backs: Catalog, false-sharing. [^perf-c2c]
-- [C++ Core Guidelines, F.16](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Bjarne Stroustrup and Herb Sutter (eds.), living. Rank 3. Backs: Catalog, copy-per-iteration; Lookup notes. [^cpp-f16]
+- [C++ Core Guidelines, F.16](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines) — Bjarne Stroustrup and Herb Sutter (eds.), living. Rank 1. Backs: Catalog, copy-per-iteration; Lookup notes. [^cpp-f16]
 - [Range-based for loop](https://en.cppreference.com/w/cpp/language/range-for) — cppreference, living. Rank 3. Backs: Catalog, copy-per-iteration. [^cpp-rangefor]
 - [std::vector::reserve](https://en.cppreference.com/w/cpp/container/vector/reserve) — cppreference, living. Rank 3. Backs: Lookup notes. [^cpp-reserve]
 - [std::hardware_destructive_interference_size](https://en.cppreference.com/w/cpp/thread/hardware_destructive_interference_size) — cppreference, living (C++17). Rank 3. Backs: Catalog, false-sharing. [^cpp-hdis]

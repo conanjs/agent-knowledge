@@ -1,0 +1,1287 @@
+{
+ "verdict": "PASS",
+ "overall_score": 4.75,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": 1,
+   "note": "Summary of the Catalog (role 5) and Lookup notes; graded at role 1, all cited sources are Rank 1 so the strictest role changes nothing"
+  },
+  {
+   "heading": "## Scope",
+   "role": 1
+  },
+  {
+   "heading": "## Catalog",
+   "role": 5
+  },
+  {
+   "heading": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5
+  },
+  {
+   "heading": "### libc++ hardening modes: what each one checks",
+   "role": 5
+  },
+  {
+   "heading": "### Stated cost and limits of each tool",
+   "role": 5
+  },
+  {
+   "heading": "## Lookup notes",
+   "role": 6
+  },
+  {
+   "heading": "## Takeaways",
+   "role": 6
+  },
+  {
+   "heading": "## Verification status",
+   "role": "—"
+  },
+  {
+   "heading": "## References",
+   "role": "—"
+  },
+  {
+   "heading": "## Related",
+   "role": "—"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^asan]",
+   "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+   "cache": "cache/2943f06c7bde.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^ubsan]",
+   "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+   "cache": "cache/7e2542a2d987.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^msan]",
+   "url": "https://clang.llvm.org/docs/MemorySanitizer.html",
+   "cache": "cache/488edf30fbf1.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^tsan]",
+   "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+   "cache": "cache/0a753f2547ec.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^clang-um]",
+   "url": "https://clang.llvm.org/docs/UsersManual.html",
+   "cache": "cache/260084f7b674.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^libcxx]",
+   "url": "https://libcxx.llvm.org/Hardening.html",
+   "cache": "cache/d87fa9638834.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: libcxx.llvm.org/"
+  },
+  {
+   "ref": "[^libstdcxx]",
+   "url": "https://gcc.gnu.org/onlinedocs/libstdc++/manual/using_macros.html",
+   "cache": "cache/0bac1e563d96.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: gcc.gnu.org/onlinedocs/"
+  },
+  {
+   "ref": "[^gcc]",
+   "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+   "cache": "cache/14554ce3fafa.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: gcc.gnu.org/onlinedocs/"
+  },
+  {
+   "ref": "[^tidy]",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+   "cache": "cache/a7146e59534c.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 5,
+  "factual_grounding": 5,
+  "diataxis_rigor": 4
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 86,
+  "checked_roles_1_5": 86,
+  "claims_role_6": 14,
+  "checked_role_6": 14,
+  "no_cache": 0,
+  "not_checkable": 0
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Summary",
+   "role": 1,
+   "claim": "The tables pair eleven kinds of UB with the Core Guidelines rules that bear on each (none of the rules read names misaligned pointers) and the tools that detect each; no single tool covers every kind. AddressSanitizer finds out-of-bounds accesses and use-after-free, use-after-return and use-after-scope errors",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Out-of-bounds accesses to heap, stack and globals / Use-after-free / Use-after-return (clang flag ...) / Use-after-scope (asan cache lines 355-365)",
+   "note": "Reworded claim. ASan part entails. Misalignment part checked against [^cg]: 'misalign' has 0 hits; 'alignment' appears only in CPL.1's example (a C rule on stricter alignment) and T.81's object-boundary example; no Core Guidelines rule names misaligned pointers. Eleven rows counted in the defect table."
+  },
+  {
+   "id": "C2",
+   "section": "## Summary",
+   "role": 1,
+   "claim": "MemorySanitizer finds uninitialized reads",
+   "source": "[^msan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "MemorySanitizer is a detector of uninitialized memory use.",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Summary",
+   "role": 1,
+   "claim": "UndefinedBehaviorSanitizer finds integer, shift, null, alignment and type errors through separately named checks",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-fsanitize=signed-integer-overflow ... -fsanitize=shift ... -fsanitize=null ... -fsanitize=alignment ... -fsanitize=vptr: Use of an object whose vptr indicates that it is of the wrong dynamic type",
+   "note": "Each category maps to a named check on the page."
+  },
+  {
+   "id": "C4",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "SL.con.3 'Avoid bounds errors': reading or writing beyond an allocated range 'typically leads to bad errors, wrong results, crashes, and security violations'; enforcement: diagnostic for any call to a standard-library function that is not bounds-checked",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Read or write beyond an allocated range of elements typically leads to bad errors, wrong results, crashes, and security violations. ... Issue a diagnostic for any call to a standard-library function that is not bounds-checked.",
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "Pro.bounds: Bounds.1 don't use pointer arithmetic, Bounds.2 only index into arrays using constant expressions, Bounds.3 no array-to-pointer decay, Bounds.4 don't use standard-library functions and types that are not bounds-checked",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Bounds.1: Don't use pointer arithmetic. Use span instead ... Bounds.2: Only index into arrays using constant expressions ... Bounds.4: Don't use standard-library functions and types that are not bounds-checked",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ASan (-fsanitize=address): out-of-bounds accesses to heap, stack and globals",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Out-of-bounds accesses to heap, stack and globals",
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "UBSan -fsanitize=bounds: out-of-bounds array indexing, only where the array bound can be statically determined; includes array-bounds and local-bounds",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-fsanitize=bounds: Out of bounds array indexing, in cases where the array bound can be statically determined. The check includes -fsanitize=array-bounds and -fsanitize=local-bounds.",
+   "note": ""
+  },
+  {
+   "id": "C8",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "libc++ category valid-element-access: access to a container element through the container or an iterator, on in fast, extensive and debug",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "valid-element-access - checks that any attempts to access a container element, whether through the container object or through an iterator, are valid",
+   "note": "Mapping table marks it on in all three modes."
+  },
+  {
+   "id": "C9",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "libstdc++ _GLIBCXX_ASSERTIONS: precondition assertions 'such as bounds checking in strings'",
+   "source": "[^libstdcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "precondition assertions, such as bounds checking in strings and null pointer checks when dereferencing smart pointers.",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Warray-bounds: out-of-bounds subscripts or offsets into arrays, enabled by -Wall",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Warn about out of bounds subscripts or offsets into arrays. This warning is enabled by -Wall.",
+   "note": ""
+  },
+  {
+   "id": "C11",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ES.65 'Don't dereference an invalid pointer'; enforcement: flag a dereference of a pointer that might have been invalidated by a delete; part of the lifetime safety profile",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This rule is part of the lifetime safety profile ... Flag a dereference of a pointer that might have been invalidated by a delete",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "Lifetime.1: 'Don't dereference a possibly invalid pointer'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Lifetime.1: Don't dereference a possibly invalid pointer: detect or avoid.",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ASan: use-after-free",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use-after-free",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "MSan use-after-destruction detection: after the destructor runs, the object is considered no longer readable and using its memory is reported",
+   "source": "[^msan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "After invocation of the destructor, the object will be considered no longer readable, and using underlying memory will lead to error reports in runtime.",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wuse-after-free: uses of pointers to dynamically allocated objects made indeterminate by a deallocation call; level 2 is included in -Wall",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Warn about uses of pointers to dynamically allocated objects that have been rendered indeterminate by a call to a deallocation function. ... -Wuse-after-free=2 is included in -Wall.",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "F.43 'Never (directly or indirectly) return a pointer or a reference to a local object', to avoid the crashes and data corruption a dangling pointer can cause",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To avoid the crashes and data corruption that can result from the use of such a dangling pointer.",
+   "note": ""
+  },
+  {
+   "id": "C17",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ES.65 enforcement: flag a dereference of a pointer that points to an object that has gone out of scope",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Flag a dereference of a pointer that points to an object that has gone out of scope",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ASan use-after-return: -fsanitize-address-use-after-return= never, runtime or always, default runtime; ASAN_OPTIONS=detect_stack_use_after_return=1, already enabled on Linux",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use-after-return (clang flag -fsanitize-address-use-after-return=(never|runtime|always) default: runtime) Enable with: ASAN_OPTIONS=detect_stack_use_after_return=1 (already enabled on Linux).",
+   "note": ""
+  },
+  {
+   "id": "C19",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ASan use-after-scope (-fsanitize-address-use-after-scope)",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use-after-scope (clang flag -fsanitize-address-use-after-scope)",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wdangling-pointer: uses of pointers or references to objects with automatic storage duration after their lifetime has ended; level 2 is included in -Wall",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Warn about uses of pointers (or C++ references) to objects with automatic storage duration after their lifetime has ended. ... -Wdangling-pointer=2 is included in -Wall.",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "C.21: its example of a class with a deallocating destructor and default assignment says 'we would get double deletion'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the likelihood that the implicitly-defined copy and move assignment operators will be correct is low (here, we would get double deletion).",
+   "note": ""
+  },
+  {
+   "id": "C22",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ES.61 'Delete arrays using delete[] and non-arrays using delete': mismatches can lead to resource release errors and/or memory corruption",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "mismatches can lead to resource release errors and/or memory corruption.",
+   "note": ""
+  },
+  {
+   "id": "C23",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ASan: double-free, invalid free",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Double-free, invalid free",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wuse-after-free=1 includes double-free calls",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This includes double-free calls as well as uses in arithmetic and relational expressions.",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wfree-nonheap-object: deallocating an object not allocated on the heap, or through a pointer not returned by the matching allocation function; included in -Wall",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Warn when attempting to deallocate an object that was either not allocated on the heap, or by using a pointer that was not returned from a prior call to the corresponding allocation function.",
+   "note": "'-Wfree-nonheap-object is included in -Wall.' also present."
+  },
+  {
+   "id": "C26",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "libc++ category valid-deallocation: on in extensive and debug, off in fast",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "valid-deallocation | (fast) no | (extensive) yes | (debug) yes",
+   "note": "Read from the mode/category mapping table."
+  },
+  {
+   "id": "C27",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ES.20 'Always initialize an object', to 'avoid used-before-set errors and their associated undefined behavior'; enforcement: flag every uninitialized variable, not user-defined types with default constructors",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Avoid used-before-set errors and their associated undefined behavior. ... Flag every uninitialized variable. Don't flag variables of user-defined types with default constructors.",
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "Type profile: Type.5 don't use a variable before it has been initialized, Type.6 always initialize a data member",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Type.5: Don't use a variable before it has been initialized: always initialize. Type.6: Always initialize a data member",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "MSan (-fsanitize=memory), a detector of uninitialized memory use; non-exhaustive list: conditional branch, pointer for memory accesses, passed to or returned from a call, data passed into some libc calls",
+   "source": "[^msan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Here is a non-exhaustive list of cases when MemorySanitizer will report an error: Uninitialized value was used in a conditional branch.",
+   "note": "All four listed cases found at lines 358-364."
+  },
+  {
+   "id": "C30",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wuninitialized: object with automatic or allocated storage duration used without having been initialized",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Warn if an object with automatic or allocated storage duration is used without having been initialized.",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wmaybe-uninitialized: some paths initialize and others do not, and the compiler cannot prove the uninitialized paths are not executed",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the compiler emits a warning if it cannot prove the uninitialized paths are not executed at run time.",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ES.103 'Don't overflow': 'Overflow usually makes your numeric algorithm meaningless'; incrementing beyond a maximum can lead to memory corruption and UB; Enforcement '???'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Overflow usually makes your numeric algorithm meaningless. Incrementing a value beyond a maximum value can lead to memory corruption and undefined behavior.",
+   "note": "Enforcement entry reads '???'."
+  },
+  {
+   "id": "C33",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "UBSan -fsanitize=signed-integer-overflow: result not representable; includes every -ftrapv check plus INT_MIN/-1; checks added even with -fwrapv",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This includes all the checks covered by -ftrapv, as well as checks for signed division overflow (INT_MIN/-1). Note that checks are still added even when -fwrapv is enabled.",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ES.101 'Use unsigned types for bit manipulation': 'without surprises from sign bits'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Unsigned types support bit manipulation without surprises from sign bits.",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "UBSan -fsanitize=shift: amount >= promoted bit-width of LHS, or < 0, or LHS negative; shift-base and shift-exponent check one side only",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Shift operators where the amount shifted is greater or equal to the promoted bit-width of the left hand side or less than zero, or where the left hand side is negative.",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wshift-negative-value: left shift of a negative value, enabled by -Wextra in C++11 to C++17 modes",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Warn if left shifting a negative value. This warning is enabled by -Wextra in C99 (and newer) and C++11 to C++17 modes.",
+   "note": ""
+  },
+  {
+   "id": "C37",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wshift-overflow=1: left shift overflows, on by default in C++11 and newer, silent in C++20 and newer",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "enabled by default in C99 and C++11 modes (and newer). ... No warning is emitted in C++20 mode (and newer), as signed left shifts always wrap.",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ES.65: dereferencing an invalid pointer, 'such as nullptr', is UB, 'typically leading to immediate crashes, wrong results, or memory corruption'; enforcement: flag a dereference invalidated by assigning a nullptr",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Dereferencing an invalid pointer, such as nullptr, is undefined behavior, typically leading to immediate crashes, wrong results, or memory corruption.",
+   "note": "Enforcement line also found."
+  },
+  {
+   "id": "C39",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "I.12 'Declare a pointer that must not be null as not_null'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "I.12: Declare a pointer that must not be null as not_null",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "UBSan -fsanitize=null: use of a null pointer or creation of a null reference",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-fsanitize=null: Use of a null pointer or creation of a null reference.",
+   "note": ""
+  },
+  {
+   "id": "C41",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "UBSan -fsanitize=nonnull-attribute and returns-nonnull-attribute: null passed as a parameter, or returned, declared never to be null",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Passing null pointer as a function parameter which is declared to never be null. ... Returning null pointer from a function which is declared to never return null.",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "libc++ category non-null: on in extensive and debug, off in fast",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "non-null | (fast) no | (extensive) yes | (debug) yes",
+   "note": "Read from the mapping table."
+  },
+  {
+   "id": "C43",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "libstdc++ _GLIBCXX_ASSERTIONS: null pointer checks when dereferencing smart pointers",
+   "source": "[^libstdcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "and null pointer checks when dereferencing smart pointers.",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wnull-dereference: paths that dereference a null pointer, active only when -fdelete-null-pointer-checks is active",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Warn if the compiler detects paths that trigger erroneous or undefined behavior due to dereferencing a null pointer. This option is only active when -fdelete-null-pointer-checks is active",
+   "note": ""
+  },
+  {
+   "id": "C45",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "No Core Guidelines rule read names misalignment. For other invalid pointers, Pro.lifetime gives examples: uninitialized, nullptr, beyond the range of an array, or to a deleted object",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "For example, a pointer might be uninitialized, the nullptr, point beyond the range of an array, or to a deleted object.",
+   "note": "Reworded claim. Searched the whole saved page: 'misalign' 0 hits; 'alignment' 1 hit, CPL.1's example referring to a C language rule; 'aligned' 1 hit, T.81's object-boundary example. No rule names misalignment."
+  },
+  {
+   "id": "C46",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "UBSan -fsanitize=alignment: use of a misaligned pointer or creation of a misaligned reference",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-fsanitize=alignment: Use of a misaligned pointer or creation of a misaligned reference.",
+   "note": ""
+  },
+  {
+   "id": "C47",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "UBSan -fsanitize=pointer-overflow: pointer arithmetic that overflows, or old or new value null (unless both are)",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Performing pointer arithmetic which overflows, or where either the old or new pointer value is a null pointer (excluding the case where both are null pointers).",
+   "note": ""
+  },
+  {
+   "id": "C48",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wcast-align: a pointer cast that increases the required alignment of the target",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Warn whenever a pointer is cast such that the required alignment of the target is increased.",
+   "note": ""
+  },
+  {
+   "id": "C49",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ES.48 'Avoid casts': casts 'are a well-known source of errors and make some optimizations unreliable'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Casts are a well-known source of errors and make some optimizations unreliable.",
+   "note": ""
+  },
+  {
+   "id": "C50",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "ES.49 'If you must use a cast, use a named cast', for readability and error avoidance; enforcement notes the type profile bans reinterpret_cast",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Readability. Error avoidance. ... The type profile bans reinterpret_cast.",
+   "note": "Ban sentence sits under ES.49's Enforcement."
+  },
+  {
+   "id": "C51",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "C.146 'Use dynamic_cast where class hierarchy navigation is unavoidable', because dynamic_cast 'is checked at run time'; enforcement: flag all uses of static_cast for downcasts",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "dynamic_cast is checked at run time. ... Flag all uses of static_cast for downcasts, including C-style casts that perform a static_cast.",
+   "note": ""
+  },
+  {
+   "id": "C52",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "UBSan -fsanitize=vptr: object whose vptr shows the wrong dynamic type, or whose lifetime has not begun or has ended",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Use of an object whose vptr indicates that it is of the wrong dynamic type, or that its lifetime has not begun or has ended.",
+   "note": ""
+  },
+  {
+   "id": "C53",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "UBSan -fsanitize=function: indirect call through a function pointer of the wrong type",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-fsanitize=function: Indirect call of a function through a function pointer of the wrong type.",
+   "note": ""
+  },
+  {
+   "id": "C54",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "Clang -fsanitize=type (TypeSanitizer): a detector for strict aliasing violations",
+   "source": "[^clang-um]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-fsanitize=type: TypeSanitizer, a detector for strict aliasing violations.",
+   "note": ""
+  },
+  {
+   "id": "C55",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "GCC -Wstrict-aliasing: code that might break the strict aliasing rules; included in -Wall; 'does not catch all cases'",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This option warns about code that might break the strict aliasing rules ... The warning does not catch all cases ... It is included in -Wall.",
+   "note": ""
+  },
+  {
+   "id": "C56",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "CP.2 'Avoid data races': 'Unless you do, nothing is guaranteed to work and subtle errors will persist'",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Unless you do, nothing is guaranteed to work and subtle errors will persist.",
+   "note": ""
+  },
+  {
+   "id": "C57",
+   "section": "### Defect kinds: the rule that prevents each and the check that detects it",
+   "role": 5,
+   "claim": "TSan (-fsanitize=thread): a tool that detects data races",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "ThreadSanitizer is a tool that detects data races.",
+   "note": ""
+  },
+  {
+   "id": "C58",
+   "section": "### libc++ hardening modes: what each one checks",
+   "role": 5,
+   "claim": "Set with -D_LIBCPP_HARDENING_MODE=<value>",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_NONE ... _FAST ... _EXTENSIVE ... _DEBUG",
+   "note": ""
+  },
+  {
+   "id": "C59",
+   "section": "### libc++ hardening modes: what each one checks",
+   "role": 5,
+   "claim": "Unchecked (none): no hardening checks; the default a vendor gets unless it configures another",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Vendors can set the default hardening mode by providing LIBCXX_HARDENING_MODE ... The default value is none which doesn't enable any hardening checks",
+   "note": ""
+  },
+  {
+   "id": "C60",
+   "section": "### libc++ hardening modes: what each one checks",
+   "role": 5,
+   "claim": "Fast: categories valid-element-access and valid-input-range",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "valid-element-access | yes | yes | yes ... valid-input-range | yes | yes | yes; all other categories marked off for fast",
+   "note": "Read from the mapping table."
+  },
+  {
+   "id": "C61",
+   "section": "### libc++ hardening modes: what each one checks",
+   "role": 5,
+   "claim": "Fast: security-critical checks with relatively little overhead in constant time, intended for production: 'We recommend most projects adopt this'",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "a set of security-critical checks that can be done with relatively little overhead in constant time and are intended to be used in production. We recommend most projects adopt this.",
+   "note": ""
+  },
+  {
+   "id": "C62",
+   "section": "### libc++ hardening modes: what each one checks",
+   "role": 5,
+   "claim": "Extensive: everything in fast plus non-null, non-overlapping-ranges, valid-deallocation, valid-external-api-call, compatible-allocator, argument-within-domain, pedantic and uncategorized",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Extensive mode, which contains all the checks from fast mode and some additional checks",
+   "note": "Mapping table marks exactly these eight extra categories on for extensive."
+  },
+  {
+   "id": "C63",
+   "section": "### libc++ hardening modes: what each one checks",
+   "role": 5,
+   "claim": "Extensive: production builds that need more checks than fast; affects performance more than fast; the page recommends benchmarking",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Production builds requiring a broader set of checks than fast mode should consider enabling extensive mode. The additional rigour impacts performance more than fast mode: we recommend benchmarking",
+   "note": ""
+  },
+  {
+   "id": "C64",
+   "section": "### libc++ hardening modes: what each one checks",
+   "role": 5,
+   "claim": "Debug: everything in extensive plus semantic-requirement (often heuristic and possibly expensive) and internal",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "this would often be a heuristic check and it might be quite expensive.",
+   "note": "Mapping table marks semantic-requirement and internal on for debug only."
+  },
+  {
+   "id": "C65",
+   "section": "### libc++ hardening modes: what each one checks",
+   "role": 5,
+   "claim": "Debug: non-production only (test suites, CI, local development); no level of performance promised",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This mode should be used in non-production environments (such as test suites, CI, or local development). We do not commit to a particular level of performance in this mode.",
+   "note": ""
+  },
+  {
+   "id": "C66",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "ASan typical slowdown 2x",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Typical slowdown introduced by AddressSanitizer is 2x.",
+   "note": ""
+  },
+  {
+   "id": "C67",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "ASan: more real memory than native, larger overhead for smaller allocations; more stack memory, up to 3x seen",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The smaller the allocations you make the bigger the overhead is. AddressSanitizer uses more stack memory. We have seen up to 3x increase.",
+   "note": ""
+  },
+  {
+   "id": "C68",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "ASan platforms: Linux, macOS, iOS Simulator, Android, NetBSD, FreeBSD, Windows 8.1+",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "AddressSanitizer is supported on: Linux macOS iOS Simulator Android NetBSD FreeBSD Windows 8.1+",
+   "note": ""
+  },
+  {
+   "id": "C69",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "ASan: static linking not supported; leak detection experimental; container overflow 'prone to false positives'; runtime 'is not meant to be linked against production executables'",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Static linking of executables is not supported. ... its runtime is not meant to be linked against production executables.",
+   "note": "'Memory leaks (experimental)' and 'prone to false positives' also found."
+  },
+  {
+   "id": "C70",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "UBSan: the checks 'have small runtime cost'",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The checks have small runtime cost and no impact on address space layout or ABI.",
+   "note": ""
+  },
+  {
+   "id": "C71",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "UBSan: no impact on address space layout or ABI",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "no impact on address space layout or ABI.",
+   "note": ""
+  },
+  {
+   "id": "C72",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "UBSan platforms: Android, Linux, NetBSD, FreeBSD, OpenBSD, macOS, Windows",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "UndefinedBehaviorSanitizer is supported on the following operating systems: Android Linux NetBSD FreeBSD OpenBSD macOS Windows",
+   "note": ""
+  },
+  {
+   "id": "C73",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "The null, alignment, object-size, local-bounds and vptr checks do not apply to pointers to volatile-qualified types",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The null, alignment, object-size, local-bounds, and vptr checks do not apply to pointers to types with the volatile qualifier.",
+   "note": ""
+  },
+  {
+   "id": "C74",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "vptr is incompatible with -fno-rtti and has no trap mode",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Incompatible with -fno-rtti. ... Also it does not support -fsanitize-trap=vptr.",
+   "note": ""
+  },
+  {
+   "id": "C75",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "UBSan runtime meant for testing; a minimal runtime exists for production and does not support vptr",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "There is a minimal UBSan runtime available suitable for use in production environments. ... does not support -fsanitize=vptr checking.",
+   "note": "'runtime is meant for testing purposes' also found."
+  },
+  {
+   "id": "C76",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "MSan typical slowdown 3x; origin tracking adds 1.5x to 2x on top",
+   "source": "[^msan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Typical slowdown introduced by MemorySanitizer is 3x. ... It slows down program execution by a factor of 1.5x-2x on top of the usual MemorySanitizer slowdown",
+   "note": ""
+  },
+  {
+   "id": "C77",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "MSan: 2x more real memory than native, 3x with origin tracking",
+   "source": "[^msan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "MemorySanitizer uses 2x more real memory than a native run, 3x with origin tracking.",
+   "note": ""
+  },
+  {
+   "id": "C78",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "MSan platforms: Linux, NetBSD, FreeBSD",
+   "source": "[^msan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "MemorySanitizer is supported on the following OS: Linux NetBSD FreeBSD",
+   "note": ""
+  },
+  {
+   "id": "C79",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "MSan: all code must be instrumented incl. libraries and libc, or false reports; static linking not supported; runtime not for production",
+   "source": "[^msan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "MemorySanitizer requires that all program code is instrumented. This also includes any libraries that the program depends on, even libc. Failing to achieve this may result in false reports.",
+   "note": "'Static linking is not supported.' and the production sentence also found."
+  },
+  {
+   "id": "C80",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "TSan typical slowdown about 5x to 15x",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Typical slowdown introduced by ThreadSanitizer is about 5x-15x.",
+   "note": ""
+  },
+  {
+   "id": "C81",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "TSan typical memory overhead about 5x to 10x",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Typical memory overhead introduced by ThreadSanitizer is about 5x-10x.",
+   "note": ""
+  },
+  {
+   "id": "C82",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "libc++ hardening cost: fast relatively little overhead; extensive more than fast; debug no commitment",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "relatively little overhead in constant time ... impacts performance more than fast mode ... We do not commit to a particular level of performance in this mode.",
+   "note": ""
+  },
+  {
+   "id": "C83",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "Hardening has no ABI impact, but a user-set mode does not change the vendor's pre-built components, and iterator checks need bounded iterators enabled in the ABI",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Enabling hardening has no impact on the ABI. ... setting this macro will have no impact on the hardening mode for the pre-built components.",
+   "note": "'bounded iterators must be enabled in the ABI' also found."
+  },
+  {
+   "id": "C84",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "_GLIBCXX_ASSERTIONS defined by default with no optimization, undefined with optimization; _GLIBCXX_DEBUG defines it automatically",
+   "source": "[^libstdcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Defined by default when compiling with no optimization, undefined by default when compiling with optimization. ... When defined, _GLIBCXX_ASSERTIONS is defined automatically",
+   "note": ""
+  },
+  {
+   "id": "C85",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "-Wuninitialized and -Wmaybe-uninitialized both depend on optimization; -Wmaybe-uninitialized 'only possible in optimizing compilation', 'known not to warn in many situations (false negatives)'",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "These warnings are only possible in optimizing compilation ... -Wmaybe-uninitialized is known not to warn in many situations (false negatives)",
+   "note": "-Wuninitialized entry: 'Because these warnings depend on optimization'."
+  },
+  {
+   "id": "C86",
+   "section": "### Stated cost and limits of each tool",
+   "role": 5,
+   "claim": "-Warray-bounds more effective with -ftree-vrp (default -O2+); by default no warning for trailing zero-length or one-element arrays; level 2 'may give a larger number of false positives', off by default",
+   "source": "[^gcc]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It is more effective when -ftree-vrp is active (the default for -O2 and above) ... out of bounds subscripts or offsets into zero-length arrays or one-element arrays are not warned by default.",
+   "note": "Level 2: 'may give a larger number of false positives and is deactivated by default'."
+  },
+  {
+   "id": "C87",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Clang User's Manual: 'It is not possible to combine more than one of the -fsanitize=address, -fsanitize=thread, and -fsanitize=memory checkers in the same program.'",
+   "source": "[^clang-um]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It is not possible to combine more than one of the -fsanitize=address, -fsanitize=thread, and -fsanitize=memory checkers in the same program.",
+   "note": ""
+  },
+  {
+   "id": "C88",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The ASan page describes running ASan with integrated LeakSanitizer or UBSan, each reading its own options",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "When running AddressSanitizer with integrated LeakSanitizer or UndefinedBehaviorSanitizer: ... all evaluated independently by the runtime.",
+   "note": ""
+  },
+  {
+   "id": "C89",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "-fsanitize=undefined leaves out float-divide-by-zero, unsigned-integer-overflow, implicit-conversion, local-bounds, vptr and the nullability-* checks",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "All of the checks listed above other than float-divide-by-zero, unsigned-integer-overflow, implicit-conversion, local-bounds, vptr and the nullability-* group of checks.",
+   "note": ""
+  },
+  {
+   "id": "C90",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Unsigned integer overflow 'is not undefined behavior, but it is often unintentional', and the same is said of the implicit-conversion checks",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Unlike signed integer overflow, this is not undefined behavior, but it is often unintentional.",
+   "note": "Truncation and sign-change entries: 'not undefined behavior, but are often unintentional'."
+  },
+  {
+   "id": "C91",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "UBSan's bounds needs a bound the compiler can determine statically",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "in cases where the array bound can be statically determined.",
+   "note": ""
+  },
+  {
+   "id": "C92",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The ASan page says the tool is 'not expected to produce false positives'",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "AddressSanitizer is not expected to produce false positives.",
+   "note": ""
+  },
+  {
+   "id": "C93",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The UBSan page says the tool is 'not expected to produce false positives'",
+   "source": "[^ubsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "UndefinedBehaviorSanitizer is not expected to produce false positives.",
+   "note": ""
+  },
+  {
+   "id": "C94",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The exception on the ASan page is container overflow detection, which it calls 'prone to false positives'",
+   "source": "[^asan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Note that this feature is prone to false positives:",
+   "note": "All 'false positive' hits on the page are in the container overflow section or the 'not expected' sentence."
+  },
+  {
+   "id": "C95",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The ThreadSanitizer page states a typical slowdown of about 5x to 15x",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Typical slowdown introduced by ThreadSanitizer is about 5x-15x.",
+   "note": "Reworded claim; records a disagreement with [^cg]."
+  },
+  {
+   "id": "C96",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The Core Guidelines' discussion of the tool says 2x to 20x for CPU and, in most cases, 5x to 10x for memory",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The cost for this is both memory (5-10x in most cases) and CPU slowdown (2-20x).",
+   "note": "Reworded claim; records a disagreement with [^tsan]."
+  },
+  {
+   "id": "C97",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "The Core Guidelines say of TSan that it 'can only identify races seen in a given execution'; they state this for TSan only",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "but it can only identify races seen in a given execution.",
+   "note": "Searched the page for 'sanitizer', 'asan', 'ubsan', 'msan', 'given execution': only the TSan passage matches."
+  },
+  {
+   "id": "C98",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "libc++ categories each mode enables are 'subject to change'; users should not rely on the precise assertions a mode enables at a given time",
+   "source": "[^libcxx]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The categories enabled by each mode are subject to change. Users should not rely on the precise assertions enabled by a mode at a given point in time.",
+   "note": "Reworded claim."
+  },
+  {
+   "id": "C99",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "clang-tidy list has cppcoreguidelines-pro-bounds-* and pro-type-* checks (pointer-arithmetic, constant-array-index, reinterpret-cast, static-cast-downcast, member-init) and cppcoreguidelines-init-variables; the list never mentions profiles",
+   "source": "[^tidy]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cppcoreguidelines-pro-bounds-pointer-arithmetic ... cppcoreguidelines-pro-type-static-cast-downcast ... cppcoreguidelines-init-variables",
+   "note": "All five named checks found; 'profile' has 0 hits on the page."
+  },
+  {
+   "id": "C100",
+   "section": "## Lookup notes",
+   "role": 6,
+   "claim": "Three profiles: type (no reinterpreting a T as a U through casts, unions or varargs), bounds (no access beyond the range of an array), lifetime (no leaks, no access to invalid objects such as nullptr or a dangling reference)",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "type: No type violations (reinterpreting a T as a U through casts, unions, or varargs) ... lifetime: No leaks ... and no access to invalid objects (dereferencing nullptr, using a dangling reference).",
+   "note": ""
+  }
+ ],
+ "conflicts": [
+  {
+   "topic": "ThreadSanitizer typical CPU slowdown: 5x-15x (tool page) vs 2x-20x (Core Guidelines discussion of the tool)",
+   "winner": "[^tsan] rank 1 (the tool's own documentation)",
+   "loser": "[^cg] rank 1",
+   "where_loser_is": "## Lookup notes",
+   "ok": true,
+   "note": "Same rank; settled by the Rank 1 page that speaks for the tool. The cost table (role 5) uses only [^tsan]; the Core Guidelines figure is recorded in role 6 with its source and why it does not govern. Memory figures agree (5x-10x)."
+  }
+ ],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Takeaways",
+   "rule": "structure",
+   "evidence": "Takeaways bullets 1-3 repeat the Summary TL;DR (tool per defect kind) and Lookup notes 1-2 (separate builds; -fsanitize=undefined is not every check) nearly word for word; repetition lowers diataxis_rigor to 4. No other structural issue: the doc is a typed reference doc, so roles 2-4 are not expected."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "## Takeaways",
+   "action": "Replace bullet 1 ('Name the kind of defect first, then pick the tool: ASan for bounds and lifetime, MSan for uninitialized reads, UBSan for integer, shift, null, alignment and type errors, TSan for data races. [rule-candidate]') with: '- Name the kind of defect first, then take its row in the defect-kinds table: the rule to cite and the check that detects it. [rule-candidate]'. The tool-per-kind mapping already stands in the Summary, backed by [^asan], [^msan], [^ubsan] and [^tsan]; no new source needed."
+  }
+ ]
+}

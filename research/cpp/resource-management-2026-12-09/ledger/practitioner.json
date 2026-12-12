@@ -1,0 +1,1979 @@
+{
+ "profile": "practitioner",
+ "question": "How are the C++ resource-management rules applied and enforced in practice? (a) Abseil Tips of the Week on unique_ptr/make_unique, std::move, moved-from objects, copy elision and pass-by-value, smart-pointer parameters; (b) which clang-tidy checks enforce which rule, their behaviour, the Core Guidelines rule they name, and options; (c) which Core Guidelines Enforcement notes name a check, for R, C.20-C.22, C.64, ES.56, F.7, F.26, F.27.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://abseil.io/tips/",
+   "cache": "cache/66ebeb359073.txt",
+   "fetched": "2026-12-09T08:30:16Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://abseil.io/tips/55",
+   "cache": "cache/64d85b282ad8.txt",
+   "fetched": "2026-12-09T08:30:33Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://abseil.io/tips/77",
+   "cache": "cache/cd40ab0b833b.txt",
+   "fetched": "2026-12-09T08:30:33Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://abseil.io/tips/117",
+   "cache": "cache/53a628f7bb93.txt",
+   "fetched": "2026-12-09T08:30:34Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://abseil.io/tips/126",
+   "cache": "cache/fe7ca9f938fb.txt",
+   "fetched": "2026-12-09T08:30:34Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://abseil.io/tips/187",
+   "cache": "cache/3d5a574b05a2.txt",
+   "fetched": "2026-12-09T08:30:34Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://abseil.io/tips/188",
+   "cache": "cache/59ce66b1b53b.txt",
+   "fetched": "2026-12-09T08:30:35Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://abseil.io/tips/11",
+   "cache": "cache/d77245faee06.txt",
+   "fetched": "2026-12-09T08:32:14Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S9",
+   "url": "https://abseil.io/tips/120",
+   "cache": "cache/c0eda34bf5ff.txt",
+   "fetched": "2026-12-09T08:32:14Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S10",
+   "url": "https://abseil.io/tips/166",
+   "cache": "cache/4cab67f45f2e.txt",
+   "fetched": "2026-12-09T08:32:15Z",
+   "tier": "B",
+   "rank": 4,
+   "rule": null,
+   "rank_basis": "tier B: class (vetted engineering literature: Abseil C++ Tips of the Week, Google engineers)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S11",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+   "cache": "cache/a7146e59534c.txt",
+   "fetched": "2026-12-09T08:30:17Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, for facts about its own checks)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S12",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/owning-memory.html",
+   "cache": "cache/87550d3e7637.txt",
+   "fetched": "2026-12-09T08:30:36Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, for facts about its own checks)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S13",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/special-member-functions.html",
+   "cache": "cache/804b180796be.txt",
+   "fetched": "2026-12-09T08:30:36Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, for facts about its own checks)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S14",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/make-unique.html",
+   "cache": "cache/c4e0aa027f0a.txt",
+   "fetched": "2026-12-09T08:30:37Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, for facts about its own checks)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S15",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/modernize/make-shared.html",
+   "cache": "cache/2a8e41464950.txt",
+   "fetched": "2026-12-09T08:30:38Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, for facts about its own checks)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S16",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/bugprone/use-after-move.html",
+   "cache": "cache/534907d5b2ab.txt",
+   "fetched": "2026-12-09T08:30:39Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, for facts about its own checks)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S17",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/performance/move-const-arg.html",
+   "cache": "cache/b0fe1762e41c.txt",
+   "fetched": "2026-12-09T08:30:39Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, for facts about its own checks)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S18",
+   "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/rvalue-reference-param-not-moved.html",
+   "cache": "cache/044f5f833d05.txt",
+   "fetched": "2026-12-09T08:30:40Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (clang-tidy documentation, for facts about its own checks)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S19",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "fetched": "2026-12-09T08:25:25Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (the C++ Core Guidelines document, for facts about its own rules and Enforcement notes)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The Abseil tips index lists Tip #11 under the title Return Policy.",
+   "quote": "TotW #11: Return Policy",
+   "loc": {
+    "heading": "C++ Tips",
+    "lines": [
+     91,
+     91
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The Abseil tips index lists Tip #55 under the title Name Counting and unique_ptr.",
+   "quote": "TotW #55: Name Counting and unique_ptr",
+   "loc": {
+    "heading": "C++ Tips",
+    "lines": [
+     115,
+     115
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "The Abseil tips index lists Tip #77 under the title Temporaries, Moves, and Copies.",
+   "quote": "TotW #77: Temporaries, Moves, and Copies",
+   "loc": {
+    "heading": "C++ Tips",
+    "lines": [
+     143,
+     143
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "The index lists Tip #117 as Copy Elision and Pass-by-value and Tip #120 as Return Values are Untouchable.",
+   "quote": "TotW #117: Copy Elision and Pass-by-value … TotW #120: Return Values are Untouchable",
+   "loc": {
+    "heading": "C++ Tips",
+    "lines": [
+     193,
+     197
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "The index lists Tip #126 under the title `make_unique` is the new `new`.",
+   "quote": "TotW #126: `make_unique` is the new `new`",
+   "loc": {
+    "heading": "C++ Tips",
+    "lines": [
+     205,
+     205
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "The index lists Tip #166 under the title When a Copy is not a Copy.",
+   "quote": "TotW #166: When a Copy is not a Copy",
+   "loc": {
+    "heading": "C++ Tips",
+    "lines": [
+     247,
+     247
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "The index lists Tip #187 as std::unique_ptr Must Be Moved and Tip #188 as Be Careful With Smart-Pointer Function Parameters.",
+   "quote": "TotW #187: std::unique_ptr Must Be Moved … TotW #188: Be Careful With Smart-Pointer Function Parameters",
+   "loc": {
+    "heading": "C++ Tips",
+    "lines": [
+     271,
+     273
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S2",
+   "summary": "Tip #55 was first published 2013-09-12 by Titus Winters and updated 2017-10-20.",
+   "quote": "Originally published as totw/55 on 2013-09-12 … by Titus Winters … Updated 2017-10-20",
+   "loc": {
+    "heading": "Tip of the Week #55: Name Counting and unique_ptr",
+    "lines": [
+     297,
+     301
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S2",
+   "summary": "Tip #55 states that a non-null pointer value may live in only one unique_ptr at a time, and the standard library is built to enforce this.",
+   "quote": "Any non-null pointer value stored in a std::unique_ptr must occur in only one std::unique_ptr at any time; the standard library is designed to enforce this.",
+   "loc": {
+    "heading": "Tip of the Week #55: Name Counting and unique_ptr",
+    "lines": [
+     314,
+     317
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S2",
+   "summary": "Tip #55 says a value held by a unique_ptr, or any move-only type, may have only one name at a time; a copy that adds a name does not compile, and it shows the deleted-constructor error.",
+   "quote": "at any given point in the execution, any value held by a std::unique_ptr (or more generally, any move-only type) can only be referred to by a single distinct name. Anything that looks like a copy introducing an additional name is forbidden and won’t compile: … error: call to deleted constructor of std::unique_ptr<Foo>'",
+   "loc": {
+    "heading": "Tip of the Week #55: Name Counting and unique_ptr",
+    "lines": [
+     356,
+     362
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "Tip #55 says that wrapping the same raw pointer in two unique_ptrs to get around the compiler may compile but fails at run time.",
+   "quote": "Any time where you “outsmart” the compiler (see SmarterThanTheCompilerButNot()) and introduce multiple std::unique_ptr names, it may compile (for now) but you’ll get a run-time memory problem.",
+   "loc": {
+    "heading": "Tip of the Week #55: Name Counting and unique_ptr",
+    "lines": [
+     364,
+     367
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "Tip #55 calls std::move a name-eraser: after it, the moved name is not read again until a new value is assigned to it.",
+   "quote": "The call to std::move() is effectively a name-eraser: conceptually you can stop counting “h” as a name for the pointer value. … By using std::move() we promise that we will not read from “h” again until we assign a new value to it.",
+   "loc": {
+    "heading": "Tip of the Week #55: Name Counting and unique_ptr",
+    "lines": [
+     377,
+     382
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "Tip #55's advice: count the names and, where there are too many, erase the unneeded one with std::move.",
+   "quote": "After counting, if you discover a point where there are too many names, use std::move to erase the no-longer-necessary name.",
+   "loc": {
+    "heading": "Tip of the Week #55: Name Counting and unique_ptr",
+    "lines": [
+     387,
+     388
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S3",
+   "summary": "Tip #77 was first published 2014-07-09 by Titus Winters and updated 2017-10-20.",
+   "quote": "Originally published as totw/77 on 2014-07-09 … By Titus Winters … Updated 2017-10-20",
+   "loc": {
+    "heading": "Tip of the Week #77: Temporaries, Moves, and Copies",
+    "lines": [
+     297,
+     301
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S3",
+   "summary": "Tip #77's name rule: giving the same data a second name is a copy.",
+   "quote": "if you’re giving a second name to the same data, it’s a copy.",
+   "loc": {
+    "heading": "Two Names: It’s a Copy",
+    "lines": [
+     324,
+     324
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S3",
+   "summary": "Tip #77 says C++11 treats data whose name can no longer be used as movable, with return as the easy case.",
+   "quote": "C++11 recognizes that if you can’t refer to a name anymore, you also don’t care about that data anymore. … so return is the easy case to identify.",
+   "loc": {
+    "heading": "One Name: It’s a Move",
+    "lines": [
+     336,
+     339
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S3",
+   "summary": "Tip #77 says that to avoid copies you avoid naming variables, since temporaries are not copied.",
+   "quote": "Temporaries are also special: if you want to avoid copies, avoid providing names to variables.",
+   "loc": {
+    "heading": "Zero Names: It’s a Temporary",
+    "lines": [
+     363,
+     364
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S3",
+   "summary": "Tip #77 says most standard types leave a moved-from object in a valid but unspecified state; the safe use is only to reassign it or let it go out of scope.",
+   "quote": "For most standard library types, such a value is left in a “valid but unspecified state.” Non-standard types usually hold to the same rule. The safe approach is to stay away from these objects: you are allowed to re-assign to them, or let them go out of scope, but don’t make any other assumptions about their state.",
+   "loc": {
+    "heading": "Beware: Zombies",
+    "lines": [
+     384,
+     389
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "Tip #77 points to clang-tidy's bugprone-use-after-move check, but warns static analysis will never catch all use-after-move cases, so reviewers must look for them.",
+   "quote": "Clang-tidy provides some some static-checking to catch use-after move with the bugprone-use-after-move check. However, static-analysis won’t ever be able to catch all of these - be on the lookout. Call these out in code review, and avoid them in your own code.",
+   "loc": {
+    "heading": "Beware: Zombies",
+    "lines": [
+     391,
+     395
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "Tip #77 says std::move is only a cast to an rvalue reference; the move constructor or move assignment does the moving.",
+   "quote": "a call to std::move() isn’t actually a move itself, it’s just a cast to an rvalue-reference. It’s only the use of that reference by a move constructor or move assignment that does the work.",
+   "loc": {
+    "heading": "Wait, std::move Doesn’t Move?",
+    "lines": [
+     399,
+     402
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "Tip #77 argues that returning by value is easier to reason about than output parameters, which raise questions about existing data and ownership transfer.",
+   "quote": "Value semantics are easier for a reader to reason about than input/output parameters, where you need to think about (and document) what happens to existing data, and potentially whether there is an pointer ownership transfer.",
+   "loc": {
+    "heading": "Aaaagh! It’s All Complicated! Why!?!",
+    "lines": [
+     434,
+     437
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S4",
+   "summary": "Tip #117 was posted June 8, 2016 by Geoff Romer.",
+   "quote": "Originally posted as TotW #117 on June 8, 2016 … by Geoff Romer",
+   "loc": {
+    "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+    "lines": [
+     297,
+     299
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S4",
+   "summary": "Tip #117 compares a constructor taking const std::string& and copying with one taking std::string by value and moving it into the member.",
+   "quote": "// First constructor version … explicit Widget(const std::string& name) : name_(name) {} … // Second constructor version … explicit Widget(std::string name) : name_(std::move(name)) {}",
+   "loc": {
+    "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+    "lines": [
+     318,
+     324
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S4",
+   "summary": "Tip #117 explains that a temporary argument to a by-value parameter shares storage with the parameter (copy elision), so the string is only moved once.",
+   "quote": "When the compiler sees a temporary being used to copy-construct an object, the compiler will1 simply use the same storage for both the temporary and the new object, so that copying from the one to the other is literally free; this is called copy elision. Thanks to this optimization, the string is never copied, but only moved once",
+   "loc": {
+    "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+    "lines": [
+     341,
+     346
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S4",
+   "summary": "Tip #117 says that with a named (non-temporary) argument both versions copy, and the by-value one adds a cheap move.",
+   "quote": "In this case, both versions of the code make a copy of the string, but the second version also moves the string. That, again, is a cheap constant-time operation, whereas copying is a linear-time operation",
+   "loc": {
+    "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+    "lines": [
+     353,
+     356
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "Tip #117 says the technique works only when the parameter must be copied anyway, moving that copy to the call boundary where it can be elided.",
+   "quote": "The key property of the name parameter that makes this technique work is that name has to be copied. Indeed, the essence of this technique is to try to make the copy operation happen on the function call boundary, where it can be elided, rather than in the interior of the function.",
+   "loc": {
+    "heading": "Tip of the Week #117: Copy Elision and Pass-by-value",
+    "lines": [
+     358,
+     361
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "Tip #117 lists as a drawback that the added std::move creates a risk of reading a moved-from value.",
+   "quote": "Passing parameters by value has several drawbacks which should be borne in mind. … we’ve added a std::move() call, which creates a risk of accidentally accessing a moved-from value.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     367,
+     372
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "Tip #117 says pass-by-value is useless or harmful for parameters that need no copy or only a conditional copy.",
+   "quote": "this technique applies only to parameters that need to be copied; it will be useless at best and harmful at worst when applied to parameters that don’t need to be copied, or only need to be copied conditionally.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     378,
+     381
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "Tip #117 says that for copy assignment (a setter), pass-by-reference can reuse the member's buffer, where pass-by-value would allocate.",
+   "quote": "When the copy in question is a copy assignment (for example if we wanted to add a set_name() method to Widget), the pass-by-reference version can sometimes avoid memory allocation by reusing name_’s existing buffer, in cases where the pass-by-value version would allocate new memory.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     393,
+     396
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S4",
+   "summary": "Tip #117 keeps const reference as the default and reserves pass-by-value for performance-sensitive code or when benchmarks show copying costs.",
+   "quote": "passing by const reference is simpler and safer, so it’s still a good default choice. However, if you’re working in an area that’s known to be performance-sensitive, or your benchmarks show that you’re spending too much time copying function parameters, passing by value can be a very useful tool to have in your toolbox.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     407,
+     411
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S4",
+   "summary": "Tip #117's footnote says the compiler is not required to perform copy elision, though almost every compiler does.",
+   "quote": "Strictly speaking the compiler is not required to perform copy elision, but it is such a powerful and vitally important optimization that it is extremely unlikely that you will ever encounter a compiler that doesn’t do it.",
+   "loc": {
+    "heading": "When to Use Copy Elision",
+    "lines": [
+     413,
+     416
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S5",
+   "summary": "Tip #126 was posted 2016-12-12 by James Dennett, based on a mailing-list post by Titus Winters.",
+   "quote": "Originally posted as totw/126 on 2016-12-12 … By James Dennett … based on a mailing list post by Titus Winters",
+   "loc": {
+    "heading": "Tip of the Week #126: `make_unique` is the new `new`",
+    "lines": [
+     297,
+     300
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S5",
+   "summary": "Tip #126 says code should prefer smart pointers, usually unique_ptr, over raw pointers for dynamic allocation, which marks the code to inspect for ownership issues.",
+   "quote": "C++ code should prefer smart pointers (most commonly std::unique_ptr) instead of raw pointers when dynamically allocating objects. This provides a consistent story around allocation and ownership transfer, and leaves a clearer visual signal where there’s code that needs closer inspection for ownership issues.",
+   "loc": {
+    "heading": "Tip of the Week #126: `make_unique` is the new `new`",
+    "lines": [
+     312,
+     316
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S5",
+   "summary": "Tip #126 names absl::make_unique (a C++11 version of C++14 std::make_unique) and absl::WrapUnique (wraps an owned raw pointer) as the two tools.",
+   "quote": "absl::make_unique() (a C++11 implementation of C++14’s std::make_unique(), for leak-free dynamic allocation) and absl::WrapUnique() (for wrapping owned raw pointers into the corresponding std::unique_ptr types)",
+   "loc": {
+    "heading": "Tip of the Week #126: `make_unique` is the new `new`",
+    "lines": [
+     320,
+     323
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S5",
+   "summary": "Tip #126 says ownership in the type system lets reviewers check for leaks and double deletes locally; passing unique_ptr by value has a small ABI cost that rarely matters.",
+   "quote": "When possible, ownership is best expressed in the type system. This allows reviewers to verify correctness (absence of leaks and of double-deletes) almost entirely by local inspection. … passing std::unique_ptr across function boundaries by value has non-zero overhead because of ABI constraints. That’s rarely important enough to justify avoiding it.)",
+   "loc": {
+    "heading": "Why Avoid new?",
+    "lines": [
+     331,
+     337
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S5",
+   "summary": "Tip #126's default: allocate with make_unique (or make_shared for the rare shared case), replacing unique_ptr<T>(new T()) and reset(new T()).",
+   "quote": "By default, use absl::make_unique() (or std::make_shared() for the rare cases where shared ownership is appropriate) for dynamic allocation. For example, instead of: std::unique_ptr<T> bar(new T()); write auto bar = absl::make_unique<T>(); and instead of bar.reset(new T()); write bar = absl::make_unique<T>();",
+   "loc": {
+    "heading": "How Should We Choose Which to Use?",
+    "lines": [
+     383,
+     387
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S5",
+   "summary": "Tip #126 uses WrapUnique(new T(...)) in factories with a non-public constructor, and WrapUnique(new T{...}) for brace initialization.",
+   "quote": "In a factory function that uses a non-public constructor, return a std::unique_ptr<T> and use absl::WrapUnique(new T(...)) in the implementation. … When dynamically allocating an object that requires brace initialization (typically a struct, an array, or a container), use absl::WrapUnique(new T{...}).",
+   "loc": {
+    "heading": "How Should We Choose Which to Use?",
+    "lines": [
+     389,
+     395
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S5",
+   "summary": "Tip #126 says a raw T* returned with ownership from a legacy API should be wrapped at once with WrapUnique.",
+   "quote": "When calling a legacy API that returns ownership via a T*, immediately construct a smart pointer with WrapUnique (unless you’re immediately passing the pointer to another legacy API that accepts ownership via a T*).",
+   "loc": {
+    "heading": "How Should We Choose Which to Use?",
+    "lines": [
+     401,
+     404
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S5",
+   "summary": "Tip #126's summary ranks make_unique over WrapUnique and WrapUnique over raw new.",
+   "quote": "Prefer absl::make_unique() over absl::WrapUnique(), and prefer absl::WrapUnique() over raw new.",
+   "loc": {
+    "heading": "Summary",
+    "lines": [
+     406,
+     409
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S6",
+   "summary": "Tip #187 was posted November 5, 2020 by Andy Soffer.",
+   "quote": "Originally posted as TotW #187 on November 5, 2020 … By Andy Soffer",
+   "loc": {
+    "heading": "Tip of the Week #187: std::unique_ptr Must Be Moved",
+    "lines": [
+     297,
+     301
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S6",
+   "summary": "Tip #187 says unique_ptr exists to express transfer of ownership and is rarely appropriate when ownership is never passed on.",
+   "quote": "std::unique_ptr is for expressing transfer of ownership. If you never pass ownership from one std::unique_ptr to another, the abstraction is rarely necessary or appropriate.",
+   "loc": {
+    "heading": "Tip of the Week #187: std::unique_ptr Must Be Moved",
+    "lines": [
+     311,
+     313
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S6",
+   "summary": "Tip #187's litmus test: a unique_ptr never moved to or from another one likely should not be a unique_ptr.",
+   "quote": "A good litmus test is this: If it is never std::moved to or from another std::unique_ptr, it likely should not be a std::unique_ptr.",
+   "loc": {
+    "heading": "What is a std::unique_ptr?",
+    "lines": [
+     321,
+     324
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S6",
+   "summary": "Tip #187 lists the costs of an unneeded unique_ptr: it signals transferable ownership, adds an unused null state, and costs a heap allocation with poorer cache locality.",
+   "quote": "std::unique_ptr conveys transferrable ownership which is unhelpful if ownership isn’t being transferred. … std::unique_ptr can be in a null state, which gives extra cognitive overhead for readers if the null state is not actually used. … std::unique_ptr<T> manages a heap-allocated T, which comes with performance implications",
+   "loc": {
+    "heading": "The Costs of std::unique_ptr",
+    "lines": [
+     331,
+     341
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S6",
+   "summary": "Tip #187 says a make_unique local passed on by .get() and never transferred should be a stack object.",
+   "quote": "In this example data does not need to be a std::unique_ptr, because ownership is never transferred. The data will be constructed and destroyed exactly at the same instances as if a Data object were declared on the stack.",
+   "loc": {
+    "heading": "Common Anti-Pattern: Avoiding &",
+    "lines": [
+     353,
+     355
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S6",
+   "summary": "Tip #187 says that for unavoidable delayed initialization, std::optional with emplace() is the alternative to unique_ptr.",
+   "quote": "If delayed initialization is really important and unavoidable, consider using std::optional with its emplace() method.",
+   "loc": {
+    "heading": "Common Anti-Pattern: Delayed Initialization",
+    "lines": [
+     406,
+     407
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S6",
+   "summary": "Tip #187 allows a never-moved unique_ptr in uncommon cases that need a comment, such as a large rarely used object where optional would reserve the space.",
+   "quote": "there are of course cases where a std::unique_ptr makes sense even if it is never moved. However these situations are uncommon, and any code handling such situations should come with comments explaining the subtleties. … If this space is important, it may make sense to hold a std::unique_ptr and only allocate it if it is needed.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     424,
+     434
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S6",
+   "summary": "Tip #187 says results of legacy APIs that return owned raw pointers should be wrapped in a unique_ptr even if never moved, to avoid a leak.",
+   "quote": "even if the resulting object is never moved, such legacy API calls should be wrapped in a std::unique_ptr to ensure that the memory is not leaked.",
+   "loc": {
+    "heading": "Legacy APIs",
+    "lines": [
+     438,
+     442
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S7",
+   "summary": "Tip #188 was posted December 10, 2020 by Krzysztof Kosiński.",
+   "quote": "Originally posted as TotW #188 on December 10, 2020 … By Krzysztof Kosiński",
+   "loc": {
+    "heading": "Tip of the Week #188: Be Careful With Smart-Pointer Function Parameters",
+    "lines": [
+     297,
+     299
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S7",
+   "summary": "Tip #188 says a function that takes const shared_ptr<T>& without touching ownership ties callers to one ownership model, shutting out unique_ptr and stack objects.",
+   "quote": "The function CanYouPetTheDog does not affect the ownership of its dog argument, yet its signature demands that it should be stored in a std::shared_ptr. This creates an unnecessary dependency on a specific ownership model … This dependency prevents callers from using other models, such as std::unique_ptr or constructing objects on the stack.",
+   "loc": {
+    "heading": "Tip of the Week #188: Be Careful With Smart-Pointer Function Parameters",
+    "lines": [
+     312,
+     317
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S7",
+   "summary": "Tip #188 says taking a reference removes the ownership-model dependency so any object of the type works.",
+   "quote": "By using a reference, we can remove the dependency on a specific ownership model, and allow our function to work with any object of type Dog.",
+   "loc": {
+    "heading": "Use References or Pointers When Ownership is Unaffected",
+    "lines": [
+     321,
+     322
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S7",
+   "summary": "Tip #188 says a function that modifies the argument takes a mutable reference or raw pointer.",
+   "quote": "If the function modifies the passed value, pass a mutable reference or a raw pointer, and use the same idioms as shown above.",
+   "loc": {
+    "heading": "Use References or Pointers When Ownership is Unaffected",
+    "lines": [
+     340,
+     341
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S7",
+   "summary": "Tip #188 shows a unique_ptr by-value parameter to take ownership (citing Tip #117 for by-value) and a shared_ptr by-value parameter to add a shared reference.",
+   "quote": "// Transfers ownership of `dog` to this Human. … // See Tip #117 for the rationale for accepting std::unique_ptr by value. … void Adopt(std::unique_ptr<Dog> dog) { … // Adds a shared reference to `cat`. … void Adopt(std::shared_ptr<Cat> cat) {",
+   "loc": {
+    "heading": "Use Smart Pointers When the Function Modifies Ownership",
+    "lines": [
+     355,
+     363
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S7",
+   "summary": "Tip #188's conclusion: no smart-pointer parameters unless ownership is transferred or modified.",
+   "quote": "If ownership is not being transferred or modified, avoid having smart pointers as function parameters.",
+   "loc": {
+    "heading": "Conclusion",
+    "lines": [
+     372,
+     373
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S7",
+   "summary": "Tip #188 cross-references Core Guidelines F.7 and R.30.",
+   "quote": "See Also … C++ Core Guideline F.7 … C++ Core Guideline R.30",
+   "loc": {
+    "heading": "See Also",
+    "lines": [
+     375,
+     381
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S8",
+   "summary": "Tip #11 was posted August 16, 2012 and notes it predates C++11 move semantics, to be read with Tip #77.",
+   "quote": "Originally posted as TotW #11 on August 16, 2012 … Note: this tip, though still relevant, preceded the introduction of move semantics in C++11. Please read this tip with the advice from TotW #77 also in mind.",
+   "loc": {
+    "heading": "Tip of the Week #11: Return Policy",
+    "lines": [
+     297,
+     308
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S8",
+   "summary": "Tip #11 says all modern compilers perform RVO by default, including debug builds and non-inlined functions.",
+   "quote": "Fortunately, all modern C++ compilers perform RVO by default, even in debug builds, even for non-inlined functions.",
+   "loc": {
+    "heading": "Tip of the Week #11: Return Policy",
+    "lines": [
+     380,
+     382
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S8",
+   "summary": "Tip #11's conditions for RVO: the callee uses a single variable for the return value and the caller initializes a new variable with it.",
+   "quote": "The called function should define a single variable for the return value: … The calling function should assign the returned value to a new variable:",
+   "loc": {
+    "heading": "How Can You Ensure the Compiler Performs RVO?",
+    "lines": [
+     384,
+     394
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S8",
+   "summary": "Tip #11 says RVO does not happen when the caller assigns to an existing variable (move applies instead for movable types) or the callee returns one of several variables.",
+   "quote": "The compiler can’t do RVO if the calling function reuses an existing variable to store the return value (though move semantics would apply for move-enabled types in this case): … The compiler also can’t do RVO if the called function uses more than one variable for the return value:",
+   "loc": {
+    "heading": "How Can You Ensure the Compiler Performs RVO?",
+    "lines": [
+     401,
+     409
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S8",
+   "summary": "Tip #11 warns not to trade correctness for efficiency: needed copies stay, optimized or not.",
+   "quote": "If your code needs to make copies, then make copies, whether or not the copies can be optimized away. Don’t trade correctness for efficiency.",
+   "loc": {
+    "heading": "One More Thing: Temporaries",
+    "lines": [
+     454,
+     455
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S9",
+   "summary": "Tip #120 says the return variable must not be read or written after the return statement runs, because destructors may touch it after a copy or move that may or may not be elided.",
+   "quote": "Never access (read or write) the return variable after the return statement has run. Unless you take great care to do it correctly, the behavior is unspecified. … Return variables are implicitly accessed by destructors after they have been copied or moved ([stmt.return]), which is how this unexpected access occurs, but the copy/move may be elided, which is why behavior is unspecified.",
+   "loc": {
+    "heading": "Summary",
+    "lines": [
+     324,
+     329
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S9",
+   "summary": "Tip #120 shows that without NRVO the return variable is moved, so a cleanup object running later sees a moved-from value.",
+   "quote": "In the after code, NRVO is not being performed and the returned variable is being moved into the return value. The cleanup object is being run after the move operation is done and it is seeing a moved-from Status.",
+   "loc": {
+    "heading": "The Problem",
+    "lines": [
+     345,
+     347
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S9",
+   "summary": "Tip #120 says to rely on NRVO for performance but not correctness, since it is optional and depends on compiler options and implementation.",
+   "quote": "We encourage you to rely on NRVO for performance (See TotW #24), but not correctness. After all, NRVO is an optional optimization and compiler options or quality of implementation of the compiler can affect whether or not it happens.",
+   "loc": {
+    "heading": "The Problem",
+    "lines": [
+     349,
+     353
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S9",
+   "summary": "Tip #120 says code cannot control whether returning a local triggers an implicit move, and later standards apply implicit moves in more cases.",
+   "quote": "You can’t control whether returning a local variable triggers an implicit move or not. The type you use might be updated in the future to support move operations. Moreover, future language standards will apply implicit moves on even more situations",
+   "loc": {
+    "heading": "Conclusion",
+    "lines": [
+     443,
+     447
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S10",
+   "summary": "Tip #166 was posted August 28, 2019 by Richard Smith.",
+   "quote": "Originally posted as TotW #166 on August 28, 2019 … By Richard Smith",
+   "loc": {
+    "heading": "Tip of the Week #166: When a Copy is not a Copy",
+    "lines": [
+     297,
+     299
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S10",
+   "summary": "Tip #166 says that before C++17 the example could copy or move up to three times (elision was permitted), and since C++17 it is guaranteed to do none, even for a non-movable type.",
+   "quote": "Prior to C++17, the answer was up to three … the C++ language rules permitted these move operations to be “elided” to facilitate this optimization. … Since C++17, this code is guaranteed to perform zero copies or moves. In fact, the above code is valid even if BigExpensiveThing is not moveable.",
+   "loc": {
+    "heading": "Overview",
+    "lines": [
+     338,
+     347
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S10",
+   "summary": "Tip #166 calls the name \"guaranteed copy elision\" inaccurate, because no copy exists in the first place.",
+   "quote": "This behavior is sometimes referred to as “guaranteed copy elision”, but that’s inaccurate: there was never a copy in the first place.",
+   "loc": {
+    "heading": "Overview",
+    "lines": [
+     363,
+     366
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S10",
+   "summary": "Tip #166 says objects are not copied before they get a name, so returning by value costs nothing extra; named locals may also skip the copy through NRVO.",
+   "quote": "objects are not copied until after they are first given a name. There is no extra cost in returning by value. … (Even after being given a name, local variables might still not be copied when returned from a function, due to the Named Return Value Optimization.",
+   "loc": {
+    "heading": "Overview",
+    "lines": [
+     368,
+     373
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S10",
+   "summary": "Tip #166 names a corner case where an unnamed object is still copied: initializing a base class in a constructor's initializer list.",
+   "quote": "There are two corner cases where a use of an object with no name results in a copy anyway: … Constructing base classes: in the base class initializer list of a constructor, copies will be made even when constructing from an unnamed expression of the base class type.",
+   "loc": {
+    "heading": "Gritty Details: When Unnamed Objects Are Copied",
+    "lines": [
+     377,
+     382
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S10",
+   "summary": "Tip #166's second corner case: small trivially copyable objects may be passed in registers and change address.",
+   "quote": "Passing or returning small trivial objects: when a sufficiently small object that is trivially copyable is passed to or returned from a function, it may be passed in registers, and hence may have a different address before and after it is passed.",
+   "loc": {
+    "heading": "Gritty Details: When Unnamed Objects Are Copied",
+    "lines": [
+     392,
+     395
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S11",
+   "summary": "The saved clang-tidy check pages are from the in-progress 24.0.0git documentation, not a released version.",
+   "quote": "Extra Clang Tools 24.0.0git (In-Progress) Release Notes",
+   "loc": {
+    "heading": "clang-tidy - Clang-Tidy Checks - Extra Clang Tools",
+    "lines": [
+     31,
+     31
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S11",
+   "summary": "The check list marks modernize-make-shared and modernize-make-unique as offering fixes.",
+   "quote": "modernize-make-shared | Yes | modernize-make-unique | Yes |",
+   "loc": {
+    "heading": "Clang-Tidy Checks#",
+    "lines": [
+     2716,
+     2725
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S12",
+   "summary": "cppcoreguidelines-owning-memory applies the type-based meaning of gsl::owner<T*> so raw-pointer resource code can be analysed without RAII.",
+   "quote": "Implements the type-based semantics of gsl::owner<T*>, which allows static analysis on code, that uses raw pointers to handle resources like dynamic memory, but won’t introduce RAII concepts.",
+   "loc": {
+    "heading": "cppcoreguidelines-owning-memory#",
+    "lines": [
+     1272,
+     1274
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S12",
+   "summary": "cppcoreguidelines-owning-memory names Core Guidelines I.11, C.33, R.3 and GSL.Views as the rules it implements.",
+   "quote": "This check implements I.11, C.33, R.3 and GSL.Views from the C++ Core Guidelines.",
+   "loc": {
+    "heading": "cppcoreguidelines-owning-memory#",
+    "lines": [
+     1276,
+     1280
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S12",
+   "summary": "The check is purely type-based, not flow-sensitive, and treats both new and malloc-like functions as producing resources.",
+   "quote": "All checks are purely type based and not (yet) flow sensitive. … Note that both new and malloc()-like resource functions are considered to produce resources.",
+   "loc": {
+    "heading": "cppcoreguidelines-owning-memory#",
+    "lines": [
+     1288,
+     1293
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S12",
+   "summary": "The check warns when new lands in a non-owner pointer and when a non-owner is deleted; only gsl::owner<T*> variables may be deleted.",
+   "quote": "// Dynamic memory must be assigned to an owner … In the case of dynamic memory as resource, only gsl::owner<T*> variables are allowed to be deleted. … delete NonOwner; // Second warning here, since only owners are allowed to be deleted",
+   "loc": {
+    "heading": "cppcoreguidelines-owning-memory#",
+    "lines": [
+     1298,
+     1316
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S12",
+   "summary": "The check requires a function parameter of type gsl::owner<T*> to receive an owner or a newly created resource.",
+   "quote": "The check will furthermore ensure, that functions, that expect a gsl::owner<T*> as argument get called with either a gsl::owner<T*> or a newly created resource.",
+   "loc": {
+    "heading": "cppcoreguidelines-owning-memory#",
+    "lines": [
+     1322,
+     1324
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S12",
+   "summary": "Option LegacyResourceProducers lists legacy resource-creating functions; its default is malloc, aligned_alloc, realloc, calloc, fopen, freopen, tmpfile.",
+   "quote": "Semicolon-separated list of fully qualified names of legacy functions that create resources but cannot introduce gsl::owner<>. Default is ::malloc;::aligned_alloc;::realloc;::calloc;::fopen;::freopen;::tmpfile.",
+   "loc": {
+    "heading": "LegacyResourceProducers#",
+    "lines": [
+     1348,
+     1352
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S12",
+   "summary": "Option LegacyResourceConsumers lists legacy functions that take owners; its default is free, realloc, freopen, fclose.",
+   "quote": "Semicolon-separated list of fully qualified names of legacy functions expecting resource owners as pointer arguments but cannot introduce gsl::owner<>. Default is ::free;::realloc;::freopen;::fclose.",
+   "loc": {
+    "heading": "LegacyResourceConsumers#",
+    "lines": [
+     1354,
+     1358
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S12",
+   "summary": "Known limits: owner in a typedef or alias is mishandled, and heavily templated code can give false positives because the alias information is lost.",
+   "quote": "Using gsl::owner<T*> in a typedef or alias is not handled correctly. … In template functions and classes, like in the example below, the information of the type aliases gets lost. Therefore using gsl::owner<T*> in a heavy templated code base might lead to false positives.",
+   "loc": {
+    "heading": "Limitations#",
+    "lines": [
+     1362,
+     1370
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S12",
+   "summary": "Assigning one owner to another is treated as a move; the leak of the overwritten resource is not caught by this check, though the Clang Static Analyzer catches it for dynamic memory.",
+   "quote": "assignment of two gsl::owner<T*> is considered a move, which requires that the resource Owner2 must have been released before the assignment. This kind of condition could be caught in later improvements of this check with flowsensitive analysis. Currently, the Clang Static Analyzer catches this bug for dynamic memory, but not for general types of resources.",
+   "loc": {
+    "heading": "Limitations#",
+    "lines": [
+     1424,
+     1430
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S13",
+   "summary": "cppcoreguidelines-special-member-functions flags classes that define some but not all special members and advises defaulting or defining all five.",
+   "quote": "Finds classes where some but not all of the special member functions are defined. … The relationship between which functions will be suppressed by definitions of other functions is complicated and it is advised that all five are defaulted or explicitly defined.",
+   "loc": {
+    "heading": "cppcoreguidelines-special-member-functions#",
+    "lines": [
+     1272,
+     1279
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S13",
+   "summary": "The check counts = delete as a definition and names Core Guidelines C.21 as the rule it implements.",
+   "quote": "Note that defining a function with = delete is considered to be a definition. … This check implements C.21 from the C++ Core Guidelines.",
+   "loc": {
+    "heading": "cppcoreguidelines-special-member-functions#",
+    "lines": [
+     1281,
+     1285
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S13",
+   "summary": "Option AllowSoleDefaultDtor (default false): when true, a destructor triggers the check only if defined and not defaulted.",
+   "quote": "AllowSoleDefaultDtor# … When set to true, this check will only trigger on destructors if they are defined and not defaulted. Default is false.",
+   "loc": {
+    "heading": "AllowSoleDefaultDtor#",
+    "lines": [
+     1289,
+     1292
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S13",
+   "summary": "Option AllowMissingMoveFunctions (default false): when true, classes with no move operations are not flagged, but a class with only one of the two still is.",
+   "quote": "When set to true, this check doesn’t flag classes which define no move operations at all. It still flags classes which define only one of either move constructor or move assignment operator. Default is false.",
+   "loc": {
+    "heading": "AllowMissingMoveFunctions#",
+    "lines": [
+     1308,
+     1312
+    ]
+   }
+  },
+  {
+   "id": "F85",
+   "source": "S13",
+   "summary": "Option AllowMissingMoveFunctionsWhenCopyIsDeleted (default false) skips classes with deleted copy and no move operations; it relates to the Google style guide's Copyable and Movable Types.",
+   "quote": "When set to true, this check doesn’t flag classes which define deleted copy operations but don’t define move operations. This flag is related to Google C++ Style Guide Copyable and Movable Types. Default is false.",
+   "loc": {
+    "heading": "AllowMissingMoveFunctionsWhenCopyIsDeleted#",
+    "lines": [
+     1321,
+     1326
+    ]
+   }
+  },
+  {
+   "id": "F86",
+   "source": "S13",
+   "summary": "Option AllowImplicitlyDeletedCopyOrMove (default false) skips classes that implicitly delete copy or move operations.",
+   "quote": "When set to true, this check doesn’t flag classes which implicitly delete copy or move operations. Default is false.",
+   "loc": {
+    "heading": "AllowImplicitlyDeletedCopyOrMove#",
+    "lines": [
+     1335,
+     1338
+    ]
+   }
+  },
+  {
+   "id": "F87",
+   "source": "S13",
+   "summary": "Option IgnoreMacros (default true) skips classes defined inside macros.",
+   "quote": "If set to true, the check will not give warnings for classes defined inside macros. Default is true.",
+   "loc": {
+    "heading": "IgnoreMacros#",
+    "lines": [
+     1345,
+     1348
+    ]
+   }
+  },
+  {
+   "id": "F88",
+   "source": "S14",
+   "summary": "modernize-make-unique replaces unique_ptr built from a new expression, and reset(new ...), with std::make_unique (C++14).",
+   "quote": "This check finds the creation of std::unique_ptr objects by explicitly calling the constructor and a new expression, and replaces it with a call to std::make_unique, introduced in C++14. … This check also finds calls to std::unique_ptr::reset() with a new expression, and replaces it with a call to std::make_unique.",
+   "loc": {
+    "heading": "modernize-make-unique#",
+    "lines": [
+     1272,
+     1283
+    ]
+   }
+  },
+  {
+   "id": "F89",
+   "source": "S14",
+   "summary": "Options MakeSmartPtrFunction (default std::make_unique), MakeSmartPtrFunctionHeader (default <memory>) and IncludeStyle (llvm or google, default llvm) choose the replacement function and its include.",
+   "quote": "A string specifying the name of make-unique-ptr function. Default is std::make_unique. … A string specifying the corresponding header of make-unique-ptr function. Default is <memory>. … A string specifying which include-style is used, llvm or google. Default is llvm.",
+   "loc": {
+    "heading": "MakeSmartPtrFunction#",
+    "lines": [
+     1293,
+     1305
+    ]
+   }
+  },
+  {
+   "id": "F90",
+   "source": "S14",
+   "summary": "Options IgnoreMacros (default true) and IgnoreDefaultInitialization (default true); setting the latter false stops fixes that turn default into value initialization, which can cost performance.",
+   "quote": "If set to true, the check will not give warnings inside macros. Default is true. … If set to false, the check does not suggest edits that will transform default initialization into value initialization, as this can cause performance regressions. Default is true.",
+   "loc": {
+    "heading": "IgnoreMacros#",
+    "lines": [
+     1307,
+     1315
+    ]
+   }
+  },
+  {
+   "id": "F91",
+   "source": "S15",
+   "summary": "modernize-make-shared replaces shared_ptr built from a new expression, and reset(new ...), with std::make_shared.",
+   "quote": "Finds the creation of std::shared_ptr objects by explicitly calling the constructor and a new expression, and replaces it with a call to std::make_shared. … This check also finds calls to std::shared_ptr::reset() with a new expression, and replaces it with a call to std::make_shared.",
+   "loc": {
+    "heading": "modernize-make-shared#",
+    "lines": [
+     1272,
+     1283
+    ]
+   }
+  },
+  {
+   "id": "F92",
+   "source": "S15",
+   "summary": "modernize-make-shared has MakeSmartPtrFunction (default std::make_shared) and MakeSmartPtrFunctionHeader (default <memory>), plus the same IncludeStyle, IgnoreMacros and IgnoreDefaultInitialization options as make-unique.",
+   "quote": "A string specifying the name of make-shared-ptr function. Default is std::make_shared. … A string specifying the corresponding header of make-shared-ptr function. Default is <memory>.",
+   "loc": {
+    "heading": "MakeSmartPtrFunction#",
+    "lines": [
+     1293,
+     1301
+    ]
+   }
+  },
+  {
+   "id": "F93",
+   "source": "S16",
+   "summary": "bugprone-use-after-move warns when an object is used after being moved, unless it was reinitialized between the move and the use.",
+   "quote": "Warns if an object is used after it has been moved … The check does not trigger a warning if the object is reinitialized after the move and before the use.",
+   "loc": {
+    "heading": "bugprone-use-after-move#",
+    "lines": [
+     1272,
+     1283
+    ]
+   }
+  },
+  {
+   "id": "F94",
+   "source": "S16",
+   "summary": "The check follows control flow and warns only when the use is reachable from the move.",
+   "quote": "The check takes control flow into account. A warning is only emitted if the use can be reached from the move.",
+   "loc": {
+    "heading": "bugprone-use-after-move#",
+    "lines": [
+     1292,
+     1294
+    ]
+   }
+  },
+  {
+   "id": "F95",
+   "source": "S16",
+   "summary": "The analysis is flow-sensitive but not path-sensitive, so mutually exclusive branches can give a false warning.",
+   "quote": "In this case, the check will erroneously produce a warning, even though it is not possible for both the move and the use to be executed. More formally, the analysis is flow-sensitive but not path-sensitive.",
+   "loc": {
+    "heading": "bugprone-use-after-move#",
+    "lines": [
+     1321,
+     1323
+    ]
+   }
+  },
+  {
+   "id": "F96",
+   "source": "S16",
+   "summary": "The check only considers std::move of local variables and function parameters, not of member or global variables.",
+   "quote": "The check currently only considers calls of std::move on local variables or function parameters. It does not check moves of member variables or global variables.",
+   "loc": {
+    "heading": "Move#",
+    "lines": [
+     1380,
+     1382
+    ]
+   }
+  },
+  {
+   "id": "F97",
+   "source": "S16",
+   "summary": "Any std::move of a variable counts as a move, even for types without move operations; this is intentional.",
+   "quote": "Any call of std::move on a variable is considered to cause a move of that variable, even if the result of std::move is not passed to an rvalue reference parameter. … This means that the check will flag a use-after-move even on a type that does not define a move constructor or move assignment operator. This is intentional.",
+   "loc": {
+    "heading": "Move#",
+    "lines": [
+     1384,
+     1389
+    ]
+   }
+  },
+  {
+   "id": "F98",
+   "source": "S16",
+   "summary": "The check also handles perfect forwarding with std::forward.",
+   "quote": "The check also handles perfect-forwarding with std::forward so the following code will also trigger a use-after-move warning.",
+   "loc": {
+    "heading": "Move#",
+    "lines": [
+     1424,
+     1425
+    ]
+   }
+  },
+  {
+   "id": "F99",
+   "source": "S16",
+   "summary": "For unique_ptr, shared_ptr, weak_ptr, optional and any, reset reinitializes; for smart pointers the moved-from state is null and only *, -> and [] count as bad uses. User types can opt in with an annotation.",
+   "quote": "An exception to this are objects of type std::unique_ptr, std::shared_ptr, std::weak_ptr, std::optional, and std::any, which can be reinitialized via reset. For smart pointers specifically, the moved-from objects have a well-defined state of being nullptrs, and only operator*, operator-> and operator[] are considered bad accesses as they would be dereferencing a nullptr.",
+   "loc": {
+    "heading": "Use#",
+    "lines": [
+     1439,
+     1448
+    ]
+   }
+  },
+  {
+   "id": "F100",
+   "source": "S16",
+   "summary": "Reinitialization includes assignment, passing as non-const pointer or reference, clear()/assign() on standard containers, reset() on smart pointers, optional and any, and [[clang::reinitializes]] members.",
+   "quote": "The variable occurs on the left-hand side of an assignment. … The variable is passed to a function as a non-const pointer or non-const lvalue reference. … reset() is called on the variable and the variable is of type std::unique_ptr, std::shared_ptr, std::weak_ptr, std::optional, or std::any. … A member function marked with the [[clang::reinitializes]] attribute is called on the variable.",
+   "loc": {
+    "heading": "Reinitialization#",
+    "lines": [
+     1454,
+     1473
+    ]
+   }
+  },
+  {
+   "id": "F101",
+   "source": "S16",
+   "summary": "Options InvalidationFunctions and ReinitializationFunctions (both empty by default) take regex lists of functions that invalidate or reinitialize their first argument or *this.",
+   "quote": "A semicolon-separated list of regular expressions matching names of functions that cause their first arguments to be invalidated (e.g., closing a handle). … Default value is an empty string. … A semicolon-separated list of regular expressions matching names of functions that reinitialize the object. … Default value is an empty string.",
+   "loc": {
+    "heading": "InvalidationFunctions#",
+    "lines": [
+     1504,
+     1517
+    ]
+   }
+  },
+  {
+   "id": "F102",
+   "source": "S17",
+   "summary": "performance-move-const-arg warns on std::move of a const argument, of a trivially-copyable type, or passed to a const reference, and its fix removes the std::move.",
+   "quote": "The check warns … if std::move() is called with a constant argument, … if std::move() is called with an argument of a trivially-copyable type, … if the result of std::move() is passed as a const reference argument. … In all three cases, the check will suggest a fix that removes the std::move().",
+   "loc": {
+    "heading": "performance-move-const-arg#",
+    "lines": [
+     1272,
+     1281
+    ]
+   }
+  },
+  {
+   "id": "F103",
+   "source": "S17",
+   "summary": "The documented diagnostics say the move has no effect, or that no move will happen when passed as a const reference.",
+   "quote": "return std::move(s); // Warning: std::move of the const variable has no effect … f(std::move(s)); // Warning: passing result of std::move as a const reference argument; no move will actually happen",
+   "loc": {
+    "heading": "performance-move-const-arg#",
+    "lines": [
+     1285,
+     1293
+    ]
+   }
+  },
+  {
+   "id": "F104",
+   "source": "S17",
+   "summary": "Options CheckTriviallyCopyableMove and CheckMoveToConstRef, both default true, turn the trivially-copyable and const-reference cases on.",
+   "quote": "If true, enables detection of trivially copyable types that do not have a move constructor. Default is true. … If true, enables detection of std::move() passed as a const reference argument. Default is true.",
+   "loc": {
+    "heading": "CheckTriviallyCopyableMove#",
+    "lines": [
+     1297,
+     1305
+    ]
+   }
+  },
+  {
+   "id": "F105",
+   "source": "S18",
+   "summary": "cppcoreguidelines-rvalue-reference-param-not-moved warns when an rvalue-reference parameter is never moved in the function body, as confusing and possibly a bug.",
+   "quote": "Warns when an rvalue reference function parameter is never moved within the function body. … Any such parameter that is never moved is confusing and potentially indicative of a buggy program.",
+   "loc": {
+    "heading": "cppcoreguidelines-rvalue-reference-param-not-moved#",
+    "lines": [
+     1272,
+     1277
+    ]
+   }
+  },
+  {
+   "id": "F106",
+   "source": "S18",
+   "summary": "Unused parameters marked [[maybe_unused]] are not diagnosed; the check names Core Guidelines F.18.",
+   "quote": "Note that parameters that are unused and marked as such will not be diagnosed. … This check implements F.18 from the C++ Core Guidelines.",
+   "loc": {
+    "heading": "cppcoreguidelines-rvalue-reference-param-not-moved#",
+    "lines": [
+     1285,
+     1294
+    ]
+   }
+  },
+  {
+   "id": "F107",
+   "source": "S18",
+   "summary": "Option AllowPartialMove (default false) accepts moving a subexpression of the parameter; F.18 requires moving the parameter itself.",
+   "quote": "If set to true, the check accepts std::move calls containing any subexpression containing the parameter. CppCoreGuideline F.18 officially mandates that the parameter itself must be moved. Default is false.",
+   "loc": {
+    "heading": "AllowPartialMove#",
+    "lines": [
+     1300,
+     1302
+    ]
+   }
+  },
+  {
+   "id": "F108",
+   "source": "S18",
+   "summary": "Options AllowImplicitMove, IgnoreUnnamedParams and IgnoreNonDeducedTemplateTypes all default to false.",
+   "quote": "If set to true, the check recognizes implicit move return param; where param is a rvalue reference parameter. Default is false. … If set to true, the check ignores unnamed rvalue reference parameters. Default is false. … If set to true, the check ignores non-deduced template type rvalue reference parameters. Default is false.",
+   "loc": {
+    "heading": "AllowImplicitMove#",
+    "lines": [
+     1318,
+     1333
+    ]
+   }
+  },
+  {
+   "id": "F109",
+   "source": "S18",
+   "summary": "Forwarding references in a deduced context are never flagged; option MoveFunction defaults to ::std::move.",
+   "quote": "// Never flagged, since 'T' is a forwarding reference in a deduced context … Specify the function used for moving. Default is ::std::move.",
+   "loc": {
+    "heading": "IgnoreNonDeducedTemplateTypes#",
+    "lines": [
+     1345,
+     1353
+    ]
+   }
+  },
+  {
+   "id": "F110",
+   "source": "S19",
+   "summary": "The Core Guidelines say each rule's Enforcement section lists ideas for enforcement by review, static analysis, compiler or run-time checks, preferring mechanical and static checking.",
+   "quote": "Each rule has an Enforcement section listing ideas for enforcement. Enforcement might be done by code review, by static analysis, by compiler, or by run-time checks. Wherever possible, we prefer “mechanical” checking (humans are slow, inaccurate, and bore easily) and static checking.",
+   "loc": {
+    "heading": "In.force: Enforcement",
+    "lines": [
+     456,
+     460
+    ]
+   }
+  },
+  {
+   "id": "F111",
+   "source": "S19",
+   "summary": "The Guidelines say Enforcement notes are not limited to what is known to be enforceable; some are wishes for tool builders.",
+   "quote": "We do not limit our comment in the Enforcement sections to things we know how to enforce; some comments are mere wishes that might inspire some tool builder.",
+   "loc": {
+    "heading": "In.force: Enforcement",
+    "lines": [
+     469,
+     469
+    ]
+   }
+  },
+  {
+   "id": "F112",
+   "source": "S19",
+   "summary": "Tools implementing the rules must honour [[gsl::suppress(\"tag\")]] to suppress a rule.",
+   "quote": "Tools that implement these rules shall respect the following syntax to explicitly suppress a rule: … [[gsl::suppress(\"tag\")]]",
+   "loc": {
+    "heading": "In.force: Enforcement",
+    "lines": [
+     473,
+     475
+    ]
+   }
+  },
+  {
+   "id": "F113",
+   "source": "S19",
+   "summary": "Appendix D names clang-tidy's cppcoreguidelines-* checks and Microsoft's CppCoreCheck as tools that enforce the Guidelines; it is the only place the page names tools.",
+   "quote": "Clang-tidy has a set of rules that specifically enforce the C++ Core Guidelines. These rules are named in the pattern cppcoreguidelines-*. … The Microsoft compiler’s C++ code analysis contains a set of rules specifically aimed at enforcement of the C++ Core Guidelines.",
+   "loc": {
+    "heading": "Tools: Clang-tidy",
+    "lines": [
+     23900,
+     23906
+    ]
+   }
+  },
+  {
+   "id": "F114",
+   "source": "S19",
+   "summary": "R.3's Enforcement asks to warn on delete of a non-owner raw pointer, on an owner not reset or deleted on every path, and on new assigned to a raw pointer; it names no tool.",
+   "quote": "(Simple) Warn on delete of a raw pointer that is not an owner<T>. … (Moderate) Warn on failure to either reset or explicitly delete an owner<T> pointer on every code path. … (Simple) Warn if the return value of new is assigned to a raw pointer.",
+   "loc": {
+    "heading": "R.3: A raw pointer (a T*) is non-owning",
+    "lines": [
+     10101,
+     10107
+    ]
+   }
+  },
+  {
+   "id": "F115",
+   "source": "S19",
+   "summary": "R.5's Enforcement asks to warn on objects allocated and freed on all paths in one function, suggesting a local stack object.",
+   "quote": "(Moderate) Warn if an object is allocated and then deallocated on all paths within a function. Suggest it should be a local stack object instead.",
+   "loc": {
+    "heading": "R.5: Prefer scoped objects, don’t heap-allocate unnecessarily",
+    "lines": [
+     10161,
+     10165
+    ]
+   }
+  },
+  {
+   "id": "F116",
+   "source": "S19",
+   "summary": "R.10's Enforcement: flag explicit malloc and free.",
+   "quote": "Flag explicit use of malloc and free.",
+   "loc": {
+    "heading": "R.10: Avoid malloc() and free()",
+    "lines": [
+     10221,
+     10223
+    ]
+   }
+  },
+  {
+   "id": "F117",
+   "source": "S19",
+   "summary": "R.11's Enforcement: warn on any explicit new and delete and suggest make_unique.",
+   "quote": "(Simple) Warn on any explicit use of new and delete. Suggest using make_unique instead.",
+   "loc": {
+    "heading": "R.11: Avoid calling new and delete explicitly",
+    "lines": [
+     10239,
+     10241
+    ]
+   }
+  },
+  {
+   "id": "F118",
+   "source": "S19",
+   "summary": "R.21's Enforcement: warn when a function creates a shared_ptr for a local allocation but never returns or passes it on as shared, suggesting unique_ptr.",
+   "quote": "(Simple) Warn if a function uses a Shared_pointer with an object allocated within the function, but never returns the Shared_pointer or passes it to a function requiring a Shared_pointer. Suggest using unique_ptr instead.",
+   "loc": {
+    "heading": "R.21: Prefer unique_ptr over shared_ptr unless you need to share ownership",
+    "lines": [
+     10409,
+     10411
+    ]
+   }
+  },
+  {
+   "id": "F119",
+   "source": "S19",
+   "summary": "R.22's Enforcement: warn when a shared_ptr is built from new rather than make_shared.",
+   "quote": "(Simple) Warn if a shared_ptr is constructed from the result of new rather than make_shared.",
+   "loc": {
+    "heading": "R.22: Use make_shared() to make shared_ptrs",
+    "lines": [
+     10430,
+     10432
+    ]
+   }
+  },
+  {
+   "id": "F120",
+   "source": "S19",
+   "summary": "R.23's Enforcement: warn when a unique_ptr is built from new rather than make_unique.",
+   "quote": "(Simple) Warn if a unique_ptr is constructed from the result of new rather than make_unique.",
+   "loc": {
+    "heading": "R.23: Use make_unique() to make unique_ptrs",
+    "lines": [
+     10447,
+     10449
+    ]
+   }
+  },
+  {
+   "id": "F121",
+   "source": "S19",
+   "summary": "R.24's Enforcement calls detecting shared_ptr cycles probably impossible.",
+   "quote": "??? probably impossible. If we could statically detect cycles, we wouldn’t need weak_ptr",
+   "loc": {
+    "heading": "R.24: Use std::weak_ptr to break cycles of shared_ptrs",
+    "lines": [
+     10494,
+     10496
+    ]
+   }
+  },
+  {
+   "id": "F122",
+   "source": "S19",
+   "summary": "R.34's Enforcement (shared with R.35 and R.36) warns on shared_ptr parameters whose ownership is not used, suggesting T* or T&, and on shared_ptr taken by rvalue reference.",
+   "quote": "(Simple) ((Foundation)) Warn if a function takes a Shared_pointer<T> by value or by reference to const and does not copy or move it to another Shared_pointer on at least one code path. Suggest taking a T* or T& instead. … (Simple) ((Foundation)) Warn if a function takes a Shared_pointer<T> by rvalue reference. Suggesting taking it by value instead.",
+   "loc": {
+    "heading": "R.34: Take a shared_ptr<widget> parameter to express shared ownership",
+    "lines": [
+     10589,
+     10595
+    ]
+   }
+  },
+  {
+   "id": "F123",
+   "source": "S19",
+   "summary": "R.37's Enforcement warns on passing a pointer or reference from a non-local or aliased smart pointer, suggesting a local copy of a shared_ptr.",
+   "quote": "(Simple) Warn if a pointer or reference obtained from a smart pointer variable (Unique_pointer or Shared_pointer) that is non-local, or that is local but potentially aliased, is used in a function call. If the smart pointer is a Shared_pointer then suggest taking a local copy of the smart pointer and obtain a pointer or reference from that instead.",
+   "loc": {
+    "heading": "R.37: Do not pass a pointer or reference obtained from an aliased smart pointer",
+    "lines": [
+     10702,
+     10704
+    ]
+   }
+  },
+  {
+   "id": "F124",
+   "source": "S19",
+   "summary": "F.7's Enforcement warns on copyable smart-pointer parameters used only through *, -> or get(), or never copied, moved or modified, suggesting T* or T&.",
+   "quote": "(Simple) Warn if a function takes a parameter of a smart pointer type (that overloads operator-> or operator*) that is copyable but the function only calls any of: operator*, operator-> or get(). Suggest using a T* or T& instead.",
+   "loc": {
+    "heading": "F.7: For general use, take T* or T& arguments rather than smart pointers",
+    "lines": [
+     3084,
+     3090
+    ]
+   }
+  },
+  {
+   "id": "F125",
+   "source": "S19",
+   "summary": "F.26's Enforcement: warn when a function returns a locally allocated raw pointer, suggesting unique_ptr or shared_ptr.",
+   "quote": "(Simple) Warn if a function returns a locally allocated raw pointer. Suggest using either unique_ptr or shared_ptr instead.",
+   "loc": {
+    "heading": "F.26: Use a unique_ptr<T> to transfer ownership where a pointer is needed",
+    "lines": [
+     3889,
+     3891
+    ]
+   }
+  },
+  {
+   "id": "F126",
+   "source": "S19",
+   "summary": "F.27's Enforcement says the rule is not enforceable.",
+   "quote": "(Not enforceable) This is a too complex pattern to reliably detect.",
+   "loc": {
+    "heading": "F.27: Use a shared_ptr<T> to share ownership",
+    "lines": [
+     3926,
+     3928
+    ]
+   }
+  },
+  {
+   "id": "F127",
+   "source": "S19",
+   "summary": "C.20's Enforcement says the rule is not enforceable, though a static analyzer could spot e.g. a pointer-and-size class convertible to vector.",
+   "quote": "(Not enforceable) While not enforceable, a good static analyzer can detect patterns that indicate a possible improvement to meet this rule. For example, a class with a (pointer, size) pair of members and a destructor that deletes the pointer could probably be converted to a vector.",
+   "loc": {
+    "heading": "C.20: If you can avoid defining default operations, do",
+    "lines": [
+     5345,
+     5348
+    ]
+   }
+  },
+  {
+   "id": "F128",
+   "source": "S19",
+   "summary": "C.21's Enforcement: a class declares all or none of the copy, move and destructor functions, =delete counting.",
+   "quote": "(Simple) A class should have a declaration (even a =delete one) for either all or none of the copy/move/destructor functions.",
+   "loc": {
+    "heading": "C.21: If you define or =delete any copy, move, or destructor function, define or =delete them all",
+    "lines": [
+     5454,
+     5456
+    ]
+   }
+  },
+  {
+   "id": "F129",
+   "source": "S19",
+   "summary": "C.22's Enforcement items are all marked Complex: copy/move constructor and assignment write the same members, and destructor and copy operations agree on members they modify.",
+   "quote": "(Complex) A copy/move constructor and the corresponding copy/move assignment operator should write to the same data members at the same level of dereference. … (Complex) If a destructor is modifying a data member, that data member should be written in any copy/move constructors or assignment operators.",
+   "loc": {
+    "heading": "C.22: Make default operations consistent",
+    "lines": [
+     5480,
+     5488
+    ]
+   }
+  },
+  {
+   "id": "F130",
+   "source": "S19",
+   "summary": "C.64's Enforcement is marked not enforceable; it suggests comparing member assignments in the move with the default constructor's initializations.",
+   "quote": "(Not enforceable) Look for assignments to members in the move operation. If there is a default constructor, compare those assignments to the initializations in the default constructor.",
+   "loc": {
+    "heading": "C.64: A move operation should move and leave its source in a valid state",
+    "lines": [
+     6842,
+     6844
+    ]
+   }
+  },
+  {
+   "id": "F131",
+   "source": "S19",
+   "summary": "ES.56's Enforcement flags redundant std::move (including return std::move(local)), S&& without a const S& overload, std::move on forwarding references, and std::move on anything but a non-const rvalue reference.",
+   "quote": "Flag use of std::move(x) where x is an rvalue or the language will already treat it as an rvalue, including return std::move(local_variable); and std::move(f()) on a function that returns by value. … Flag when std::move is applied to a forwarding reference (T&& where T is a template parameter type). Use std::forward instead. … Flag when std::move is applied to other than an rvalue reference to non-const.",
+   "loc": {
+    "heading": "ES.56: Write std::move() only when you need to explicitly move an object to another scope",
+    "lines": [
+     13077,
+     13087
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "is copy elision required of the compiler?",
+   "facts": [
+    "F31",
+    "F65"
+   ],
+   "note": "Tip #117 (2016) says elision is not required; Tip #166 says that since C++17 the prvalue case performs zero copies or moves, even for non-movable types"
+  },
+  {
+   "id": "X2",
+   "topic": "can code count on return value optimization?",
+   "facts": [
+    "F56",
+    "F62"
+   ],
+   "note": "Tip #11 (2012) says all modern compilers do RVO even in debug builds; Tip #120 says NRVO is optional and depends on compiler options, so rely on it for performance only"
+  },
+  {
+   "id": "X3",
+   "topic": "what may be done with a moved-from object?",
+   "facts": [
+    "F18",
+    "F99"
+   ],
+   "note": "Tip #77 says only reassign or destroy; the clang-tidy check treats moved-from smart pointers as null and flags only dereferences, a condition Tip #77 drops"
+  },
+  {
+   "id": "X4",
+   "topic": "must a class declare all five special members?",
+   "facts": [
+    "F128",
+    "F81",
+    "F83"
+   ],
+   "note": "C.21 Enforcement asks for all or none; the clang-tidy check advises the same but its options (AllowSoleDefaultDtor and others, default false) relax it"
+  }
+ ]
+}

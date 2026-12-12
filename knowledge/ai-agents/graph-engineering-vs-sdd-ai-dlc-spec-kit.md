@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: ai-agents
 status: draft
-applies-to: ["Concept comparison; product documentation checked 2026-10-26"]
-last-verified: 2026-10-27
-last-updated: 2026-11-28
+applies-to: ["Concept comparison; product documentation checked 2026-10-26", "AI-DLC: the AWS blog post and awslabs/aidlc-workflows v2.11.5 (and main), checked 2026-12-08"]
+last-verified: 2026-12-08
+last-updated: 2026-12-08
 tags: [ai-agents, orchestration, study-guide]
 ---
 
@@ -131,6 +131,12 @@ The [command reference](https://github.github.com/spec-kit/reference/agentic-sdd
 | Operations | Carry context into infrastructure and deployment activities under team oversight. |
 
 **Units of Work** organize scope; **bolts** are short work cycles. AI proposes plans and actions while people validate consequential decisions. These terms belong to AWS's methodology description; they are not requirements of every graph runtime or SDD toolkit.
+
+**The AWS Labs implementation** (`awslabs/aidlc-workflows`, v2.11.5, guide read 2026-12-08) goes further than the 2025 concept ✅[^aidlc-intro]:
+- 5 phases (Initialization, Ideation, Inception, Construction, Operation) and 33 stages, with a human approval gate after each stage from Ideation on;
+- 14 agent personas: 11 broad domain agents (product, design, delivery, architect, AWS platform, compliance, DevSecOps, developer, quality, pipeline and deploy, operations), 2 review-only agents and a composer. The architect agent alone leads seven stages, from feasibility to units generation and NFR (non-functional requirement) design ✅[^aidlc-agents];
+- a deterministic **engine** decides the next stage, scope and when to stop; the **conductor** (the `/aidlc` session) carries the stage out. Most stages run inline in the conductor; four dispatch subagents, and agents never invoke each other ✅[^aidlc-intro] ✅[^aidlc-agents];
+- state in `aidlc-state.md` and every decision in an audit log with 134 event types (145 on the main branch after v2.11.5) ✅[^aidlc-intro].
 
 A graph can automate or coordinate selected activities and gates; it does not replace the methodology. Combining AI-DLC, Spec Kit, and a graph runtime is an integration choice, not an official mandatory stack.
 
@@ -375,9 +381,9 @@ Graph Engineering→ HOW do executable steps coordinate and transition?
 
 ## Verification status
 
-- Verified: 2 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-10-27
+- Verified: 7 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-08
 
-The two marked claim groups were checked against current primary documentation. Architecture comparisons are explanatory analysis; integration diagrams, task adapters, shopping-cart rules, failure policies, and scenario recommendations are illustrative designs. No adapter or vendor integration was executed. Product behavior can change; use the installed release’s documentation before invoking commands.
+The marked claims were checked against primary documentation: the original two claim groups on 2026-10-27, and the AI-DLC claims (the AWS blog post and the `awslabs/aidlc-workflows` guide at v2.11.5 and on main) on 2026-12-08. Architecture comparisons are explanatory analysis; integration diagrams, task adapters, shopping-cart rules, failure policies, and scenario recommendations are illustrative designs. No adapter or vendor integration was executed. Product behavior can change; use the installed release’s documentation before invoking commands.
 
 ## References
 
@@ -385,7 +391,9 @@ The two marked claim groups were checked against current primary documentation. 
 - [Spec Kit quickstart](https://github.github.com/spec-kit/quickstart.html) — GitHub, living. Backs: constitution, feature steps, artifacts, and convergence.
 - [Agentic SDD command reference](https://github.github.com/spec-kit/reference/agentic-sdd.html) — GitHub, living. Backs: command behavior and invocation forms; tasks marked for parallel execution, and implement respecting parallel markers.
 - [How to implement complex features in bounded runs](https://github.github.com/spec-kit/how-to/complex-features.html) — GitHub, living. Backs: scoped implementation and delegation of parallel `[P]` tasks to sub-agents when the coding agent supports them. Moved from `concepts/` to `how-to/` on 2026-11-03; re-read 2026-11-28.
-- [AI-Driven Development Life Cycle](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) — AWS, 2025. Backs: lifecycle phases, units of work, bolts, and human oversight.
+- [AI-Driven Development Life Cycle: Reimagining Software Engineering](https://aws.amazon.com/blogs/devops/ai-driven-development-life-cycle/) — Raja SP, AWS, 31 Jul 2025; the post that introduces the term ("we're introducing the AI-Driven Development Lifecycle"), re-read 2026-12-08. Backs: lifecycle phases, units of work replacing epics, bolts of hours or days replacing sprints, and human oversight.
+- [AI-DLC guide: Introduction](https://github.com/awslabs/aidlc-workflows/blob/main/docs/guide/00-introduction.md) — AWS Labs, v2.11.5, read 2026-12-08. Backs: phases, stages, engine and conductor, agent count, audit event types (134 at tag v2.11.5, 145 on main on 2026-12-08). [^aidlc-intro]
+- [AI-DLC guide: Agents](https://github.com/awslabs/aidlc-workflows/blob/main/docs/guide/06-agents.md) — AWS Labs, v2.11.5, read 2026-12-08. Backs: agent roster, architect-agent stages, conductor-only delegation. [^aidlc-agents]
 - [Adopt AI in software development practices](https://aws.amazon.com/isv/resources/adopt-ai-in-software-development-practices-with-aws/) — AWS, living. Supplementary lifecycle reading.
 - [Collaborative AI-DLC methodology notes](https://github.com/aws-samples/sample-collaborative-ai-dlc/blob/main/docs/getting-started/methodology.md) — AWS Samples, living. Supplementary sample implementation; not the normative definition of every AI-DLC process.
 - [Spec Kit repository](https://github.com/github/spec-kit) — GitHub, living. Project implementation and release history.

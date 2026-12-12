@@ -1,0 +1,138 @@
+{
+ "doc_claims": 71,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   4,
+   2
+  ],
+  "## Goal & prerequisites": [
+   7,
+   1
+  ],
+  "## Steps": [
+   30,
+   6
+  ],
+  "## Verify": [
+   7,
+   1
+  ],
+  "## Troubleshooting": [
+   19,
+   4
+  ],
+  "## Rollback": [
+   4,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "Both tools can print the configuration they actually use, which is how you confirm a file was picked up ✅[^cf]",
+   "context": "**TL;DR:** clang-format rewrites layout (indentation, line breaks, spacing) from a `.clang-format` file that starts from one predefined style named in `BasedOnStyle` ✅[^cfso]. clang-tidy is a \"linter\" (a tool that reads code and reports suspicious constructs) whose checks are picked by name prefix in a `.clang-tidy` file, and which the docs say is easier to work with once the project has a compile command database ✅[^tidy]. Both tools can print the configuration they actually use, which is how you confirm a file was picked up ✅[^cf] ✅[^tidy]."
+  },
+  {
+   "id": "S2",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "✅[^tidy]",
+   "context": "**TL;DR:** clang-format rewrites layout (indentation, line breaks, spacing) from a `.clang-format` file that starts from one predefined style named in `BasedOnStyle` ✅[^cfso]. clang-tidy is a \"linter\" (a tool that reads code and reports suspicious constructs) whose checks are picked by name prefix in a `.clang-tidy` file, and which the docs say is easier to work with once the project has a compile command database ✅[^tidy]. Both tools can print the configuration they actually use, which is how you confirm a file was picked up ✅[^cf] ✅[^tidy]."
+  },
+  {
+   "id": "S3",
+   "line": 28,
+   "heading": "## Goal & prerequisites",
+   "claim": "**Two terms used below:** both config files are written in YAML (YAML Ain't Markup Language, a `key: value` text format) ✅[^cfso]",
+   "context": "**Two terms used below:** both config files are written in YAML (YAML Ain't Markup Language, a `key: value` text format) ✅[^cfso] ✅[^tidy]. A *glob* is a name pattern with `*` as a wildcard, for example `modernize-*` for every check whose name starts with `modernize-`."
+  },
+  {
+   "id": "S4",
+   "line": 45,
+   "heading": "## Steps",
+   "claim": "**Format files in place.** With `-i` and file names, the files are edited in place; without `-i` the result goes to standard output ✅[^cf]",
+   "context": "4. **Format files in place.** With `-i` and file names, the files are edited in place; without `-i` the result goes to standard output ✅[^cf]. `--style=file` is the default: clang-format loads the `.clang-format` file from the closest parent directory of each input file ✅[^cf] ✅[^cfso]."
+  },
+  {
+   "id": "S5",
+   "line": 49,
+   "heading": "## Steps",
+   "claim": "**Check without changing anything.** `--dry-run` (alias `-n`) does not make the formatting changes, and `--Werror` changes formatting warnings to errors ✅[^cf]",
+   "context": "5. **Check without changing anything.** `--dry-run` (alias `-n`) does not make the formatting changes, and `--Werror` changes formatting warnings to errors ✅[^cf]."
+  },
+  {
+   "id": "S6",
+   "line": 79,
+   "heading": "## Steps",
+   "claim": "**Write `.clang-tidy`.** clang-tidy reads, for each source file, the `.clang-tidy` file in the closest parent directory ✅[^tidy]",
+   "context": "10. **Write `.clang-tidy`.** clang-tidy reads, for each source file, the `.clang-tidy` file in the closest parent directory ✅[^tidy]. `Checks` takes a comma-separated list of globs processed in order: a glob without `-` adds matching checks, a glob with a `-` prefix removes them, so a leading `-*` disables all default checks ✅[^tidy]. `WarningsAsErrors` uses the same format and upgrades warnings to errors ✅[^tidy]. Illustrative, not run (the keys are the documented ones, the selection is an example):"
+  },
+  {
+   "id": "S7",
+   "line": 79,
+   "heading": "## Steps",
+   "claim": "`Checks` takes a comma-separated list of globs processed in order: a glob without `-` adds matching checks, a glob with a `-` prefix removes them, so a leading `-*` disables all default checks ✅[^tidy]",
+   "context": "10. **Write `.clang-tidy`.** clang-tidy reads, for each source file, the `.clang-tidy` file in the closest parent directory ✅[^tidy]. `Checks` takes a comma-separated list of globs processed in order: a glob without `-` adds matching checks, a glob with a `-` prefix removes them, so a leading `-*` disables all default checks ✅[^tidy]. `WarningsAsErrors` uses the same format and upgrades warnings to errors ✅[^tidy]. Illustrative, not run (the keys are the documented ones, the selection is an example):"
+  },
+  {
+   "id": "S8",
+   "line": 85,
+   "heading": "## Steps",
+   "claim": "`FormatStyle: file` makes clang-tidy format the code around applied fixes with the `.clang-format` file; the default, `none`, turns that formatting off ✅[^tidy]",
+   "context": "`FormatStyle: file` makes clang-tidy format the code around applied fixes with the `.clang-format` file; the default, `none`, turns that formatting off ✅[^tidy]."
+  },
+  {
+   "id": "S9",
+   "line": 91,
+   "heading": "## Steps",
+   "claim": "Each may carry check names or globs in parentheses ✅[^tidy]",
+   "context": "13. **Suppress a finding in code that is known to be correct.** `// NOLINT` silences warnings on its own line, `// NOLINTNEXTLINE` on the next line, and `// NOLINTBEGIN` … `// NOLINTEND` on every line between them ✅[^tidy]. Each may carry check names or globs in parentheses ✅[^tidy]. From the docs' example:"
+  },
+  {
+   "id": "S10",
+   "line": 111,
+   "heading": "## Verify",
+   "claim": "All enabled checks, then exit ✅[^tidy]",
+   "context": "| The enabled set is what you meant | `clang-tidy --list-checks` | All enabled checks, then exit ✅[^tidy] |"
+  },
+  {
+   "id": "S11",
+   "line": 116,
+   "heading": "## Troubleshooting",
+   "claim": "No `.clang-format` was found in a parent directory, so it fell back to `--fallback-style`, which defaults to `LLVM` ✅[^cf]",
+   "context": "| clang-format formats in LLVM style and ignores your options | No `.clang-format` was found in a parent directory, so it fell back to `--fallback-style`, which defaults to `LLVM` ✅[^cf] | Put the file in a parent directory of the sources, or name it with `--style=file:<format_file_path>`; `-fallback-style=none` skips formatting when no file is found ✅[^cf] |"
+  },
+  {
+   "id": "S12",
+   "line": 119,
+   "heading": "## Troubleshooting",
+   "claim": "Start it with `BasedOnStyle: InheritParentConfig`, which uses the parent directory's file and applies the changes on top ✅[^cfso]",
+   "context": "| One subdirectory needs a slightly different layout | A second `.clang-format` there replaces the main one | Start it with `BasedOnStyle: InheritParentConfig`, which uses the parent directory's file and applies the changes on top ✅[^cfso] |"
+  },
+  {
+   "id": "S13",
+   "line": 120,
+   "heading": "## Troubleshooting",
+   "claim": "✅[^cf]",
+   "context": "| A style page names six predefined styles, another seven | The intro of the style-options page lists six (no `GNU`); the `BasedOnStyle` value list and `--help` list seven ✅[^cfso] ✅[^cf] | Rely on the `BasedOnStyle` value list |"
+  },
+  {
+   "id": "S14",
+   "line": 128,
+   "heading": "## Troubleshooting",
+   "claim": "Before merging significant changes, run on the whole affected files or the whole project with `run-clang-tidy.py` ✅[^tidy]",
+   "context": "| `clang-tidy-diff.py` passes but the full run fails | It reports only warnings on modified lines; a change can cause a finding elsewhere, such as `readability-function-size` reported at the function declaration ✅[^tidy] | Before merging significant changes, run on the whole affected files or the whole project with `run-clang-tidy.py` ✅[^tidy] |"
+  },
+  {
+   "id": "S15",
+   "line": 133,
+   "heading": "## Rollback",
+   "claim": "- **Stop formatting one language:** a `Language:` section with `DisableFormat: true`, as the docs' example does for `.proto` files ✅[^cfso]",
+   "context": "- **Stop formatting one language:** a `Language:` section with `DisableFormat: true`, as the docs' example does for `.proto` files ✅[^cfso]."
+  }
+ ]
+}

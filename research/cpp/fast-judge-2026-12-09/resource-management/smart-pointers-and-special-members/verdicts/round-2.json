@@ -1,0 +1,370 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 5,
+      "note": "summarizes the Catalog; takes its strictest role"
+    },
+    {
+      "heading": "## Scope",
+      "role": 1
+    },
+    {
+      "heading": "## Catalog",
+      "role": 5
+    },
+    {
+      "heading": "## Lookup notes",
+      "role": 6,
+      "note": "misconceptions, differences between guides, cautions; cites the Rank 5 cppreference page"
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1,
+      "note": "no verification marks"
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines (its own rules)",
+      "rank_basis": "tier B rule 2: the project's own home; every cited claim is about the Guidelines' own rules"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Google C++ Style Guide (its own rules)",
+      "rank_basis": "tier B rule 2: the style guide's own published page, cited for its own rules"
+    },
+    {
+      "ref": "[^totw126]",
+      "url": "https://abseil.io/tips/126",
+      "cache": "cache/fe7ca9f938fb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Abseil (its own tips and absl::make_unique / absl::WrapUnique)",
+      "rank_basis": "tier B rule 2: abseil.io is the Abseil project's own site, cited for Abseil's own guidance"
+    },
+    {
+      "ref": "[^tidy-list]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/list.html",
+      "cache": "cache/a7146e59534c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: LLVM's own clang-tidy docs, cited for clang-tidy"
+    },
+    {
+      "ref": "[^tidy-main]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: LLVM's own clang-tidy docs"
+    },
+    {
+      "ref": "[^tidy-smf]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/special-member-functions.html",
+      "cache": "cache/804b180796be.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: LLVM's own clang-tidy check page"
+    },
+    {
+      "ref": "[^tidy-own]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/owning-memory.html",
+      "cache": "cache/87550d3e7637.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: LLVM's own clang-tidy check page"
+    },
+    {
+      "ref": "[^tidy-vcd]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/cppcoreguidelines/virtual-class-destructor.html",
+      "cache": "cache/029729776ae1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "clang-tidy",
+      "rank_basis": "tier B rule 2: LLVM's own clang-tidy check page"
+    },
+    {
+      "ref": "[^cppref-r35]",
+      "url": "https://en.cppreference.com/w/cpp/language/rule_of_three",
+      "cache": "cache/cf7ed7281d9b.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B rule 4 (class): a community-edited wiki reference; fits Rank 3 (curated reference) or Rank 5 (tertiary wiki), take the higher number, 5. Cited only in Lookup notes (role 6)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 72,
+    "checked_roles_1_5": 14,
+    "claims_role_6": 15,
+    "checked_role_6": 2,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "The Google C++ Style Guide states its own rules on the same ground and differs from the Core Guidelines on how many copy and move operations a class has to declare",
+      "source": "[^google]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "Google page: \"Explicitly declaring or deleting all four copy/move operations is permitted, but not required.\" Searched d9aa0560315f.txt for \"Core Guidelines\", \"CppCoreGuidelines\": not found.",
+      "note": "The Google half is entailed, but the sentence's own claim is a comparison with the Core Guidelines, and its only citation ([^google]) never mentions the Core Guidelines. The other half (C.21, define or =delete them all) is in [^cg], cited for the previous sentence, not for this one. Fix by citing [^cg] here too."
+    },
+    {
+      "id": "S2",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "Abseil tip 126 adds rules on creating owners (`make_unique`, `WrapUnique`)",
+      "source": "[^totw126]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"By default, use absl::make_unique() (or std::make_shared() for the rare cases where shared ownership is appropriate) for dynamic allocation.\" ... \"use absl::WrapUnique(new T(...))\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Scope",
+      "role": 1,
+      "claim": "\"by name\" means the check list names a check whose name matches the rule; the list page itself gives only check names, whether a check offers fixes, and aliases",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Table headers: \"Clang-Tidy Checks# Name | Offers fixes |\" and \"Check aliases# Name | Redirect | Offers fixes |\"",
+      "note": "Read the page's long lines and the two table headers: no per-check description is given."
+    },
+    {
+      "id": "S4",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "R.10 | Avoid `malloc()` and `free()` | avoid | They do not support construction and destruction and do not mix well with `new` and `delete`",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"R.10: Avoid malloc() and free() ... malloc() and free() do not support construction and destruction, and do not mix well with new and delete.\"",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "R.20 | Use `unique_ptr` or `shared_ptr` to represent ownership | do | \"They can prevent resource leaks\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"R.20: Use unique_ptr or shared_ptr to represent ownership. Reason: They can prevent resource leaks.\"",
+      "note": ""
+    },
+    {
+      "id": "S6",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "R.24 | Use `std::weak_ptr` to break cycles of `shared_ptr`s | do | The use count of a cyclic structure never goes to zero, so a mechanism is needed to destroy it. Enforcement note: \"probably impossible\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"the use count for a cyclic structure never goes to zero, so we need a mechanism to be able to destroy a cyclic structure.\" Enforcement: \"??? probably impossible.\"",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "C.81 | Use `=delete` when you want to disable default behavior (without wanting an alternative) | do, when | \"In a few cases, a default operation is not desirable\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"C.81: Use =delete when you want to disable default behavior (without wanting an alternative) Reason In a few cases, a default operation is not desirable.\"",
+      "note": ""
+    },
+    {
+      "id": "S8",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Have single, fixed owners for dynamically allocated objects, and transfer ownership with smart pointers | prefer | Smart pointers can make ownership logic \"explicit, self-documenting, and unambiguous\" and can eliminate manual ownership bookkeeping",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Prefer to have single, fixed owners for dynamically allocated objects. Prefer to transfer ownership with smart pointers.\" ... \"Smart pointers can eliminate manual ownership bookkeeping\"",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "If you provide a copy or move assignment operator, you must also provide the corresponding constructor | must | Declaring or deleting one of the pair leaves the other \"not obvious\"",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If you provide a copy or move assignment operator, you must also provide the corresponding constructor.\" ... \"the other copy operation is not obvious and must be declared or deleted.\"",
+      "note": ""
+    },
+    {
+      "id": "S10",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "By default, use `absl::make_unique()` for dynamic allocation, or `std::make_shared()` \"for the rare cases where shared ownership is appropriate\" | by default, use | expresses the intent directly and can only do one thing; the `new` form repeats the type name; `absl::make_unique()` is a C++11 implementation of C++14's `std::make_unique()`",
+      "source": "[^totw126]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"absl::make_unique() directly expresses the intent and can only do one thing\" ... \"redundant (repeating the type name T)\" ... \"a C++11 implementation of C++14's std::make_unique()\"",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "Prefer `absl::make_unique()` over `absl::WrapUnique()`, and `absl::WrapUnique()` over raw `new` | prefer | The tip's one-line summary",
+      "source": "[^totw126]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Summary: Prefer absl::make_unique() over absl::WrapUnique(), and prefer absl::WrapUnique() over raw new.\"",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "`cppcoreguidelines-special-member-functions` offers fixes: no",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"cppcoreguidelines-special-member-functions | |\" (the Offers fixes cell is empty)",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "`cppcoreguidelines-virtual-class-destructor` offers fixes: yes",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"cppcoreguidelines-virtual-class-destructor | Yes |\"",
+      "note": ""
+    },
+    {
+      "id": "S14",
+      "section": "## Catalog",
+      "role": 5,
+      "claim": "`cppcoreguidelines-c-copy-assignment-signature` | by name (C.60); an alias that redirects to `misc-unconventional-assign-operator` | no",
+      "source": "[^tidy-list]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Check aliases table: \"cppcoreguidelines-c-copy-assignment-signature | misc-unconventional-assign-operator | |\"",
+      "note": "Offers-fixes cell empty, matching \"no\"."
+    },
+    {
+      "id": "S15",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "The Core Guidelines name only two of these: C.20 is \"the rule of zero\" and C.21 \"the rule of five\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Under C.20: \"This is known as 'the rule of zero'.\" Under C.21: \"This is known as 'the rule of five.'\" Searched \"rule of three\", \"rule of 3\": not found.",
+      "note": ""
+    },
+    {
+      "id": "S16",
+      "section": "## Lookup notes",
+      "role": 6,
+      "claim": "The guides differ on how much to declare. The Core Guidelines ask for all of the copy, move and destructor functions once one is declared (C.21)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"C.21: If you define or =delete any copy, move, or destructor function, define or =delete them all\" ... \"as soon as any of these are declared, the others should all be declared\"",
+      "note": "The sentence the mark closes is entailed. The bold label is a separate sentence whose comparison is backed by this [^cg] sentence and the next sentence's [^google] citation together."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "How many copy/move operations a class must declare: Core Guidelines C.21 (all of them) vs Google guide (all four permitted, not required)",
+      "winner": "none needed: each is its own project's rule, both rank 1 within their own scope",
+      "loser": "n/a",
+      "where_loser_is": "## Lookup notes (both sides stated with their own sources)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "S1: the sentence claims the Google guide differs from the Core Guidelines but cites only [^google], whose saved page never mentions the Core Guidelines; the Core Guidelines half rests on [^cg], which this sentence does not cite."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Verification status",
+      "rule": "structure",
+      "evidence": "Says 85 verified claims; the body has 87 check marks (also reported by the validator as KD-9)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Change the mark after \"...how many copy and move operations a class has to declare\" from ✅[^google] to ✅[^google][^cg]: [^cg] C.21 says \"define or =delete them all\", [^google] says declaring all four is \"permitted, but not required\"."
+    },
+    {
+      "section": "## Verification status",
+      "action": "Change \"Verified: 85 claims\" to the body's actual count of check marks (87)."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 16,
+    "claims": 16,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

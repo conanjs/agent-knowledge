@@ -1,0 +1,1206 @@
+{
+  "profile": "practitioner",
+  "question": "How are C++ thread-safety rules applied and enforced in practice? (a) ThreadSanitizer: what it detects, how to enable it (compiler and link flags), its stated typical slowdown and memory overhead, supported platforms, and its stated limits. (b) Clang Thread Safety Analysis: how to enable it (-Wthread-safety), the annotations GUARDED_BY, PT_GUARDED_BY, REQUIRES, ACQUIRE/RELEASE, EXCLUDES, ACQUIRED_BEFORE/AFTER, how a mutex type is annotated as a capability, a worked example with the warning it gives, and its stated limitations. (c) Abseil's synchronization guide: absl::Mutex, absl::MutexLock, conditions / Await, its annotations, its advice on lock ordering and deadlock detection, and on what to protect with a lock. (d) If a source states them: clang-tidy concurrency checks.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+      "cache": "cache/0a753f2547ec.txt",
+      "fetched": "2026-12-09T08:31:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Clang documentation, facts about ThreadSanitizer as shipped in Clang)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://clang.llvm.org/docs/ThreadSafetyAnalysis.html",
+      "cache": "cache/c1ad6637905b.txt",
+      "fetched": "2026-12-09T08:26:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Clang documentation, facts about Clang Thread Safety Analysis)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://abseil.io/docs/cpp/guides/synchronization",
+      "cache": "cache/e5ebffa1f857.txt",
+      "fetched": "2026-12-09T08:26:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Abseil docs, facts about absl::Mutex and Abseil's own guidance)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/google/sanitizers/wiki/ThreadSanitizerCppManual",
+      "cache": "cache/701ea872ef18.txt",
+      "fetched": "2026-12-09T08:31:34Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (google/sanitizers wiki, the sanitizers project's own manual for ThreadSanitizer)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://raw.githubusercontent.com/abseil/abseil-cpp/20250814.1/absl/synchronization/mutex.h",
+      "cache": "cache/75c2ad52f40c.txt",
+      "fetched": "2026-12-09T08:32:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Abseil source code at release tag 20250814.1, facts about absl::Mutex)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/concurrency/mt-unsafe.html",
+      "cache": "cache/ec9c0b4afd14.txt",
+      "fetched": "2026-12-09T08:31:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (clang-tidy documentation, facts about its concurrency-mt-unsafe check)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://clang.llvm.org/extra/clang-tidy/checks/concurrency/thread-canceltype-asynchronous.html",
+      "cache": "cache/374bcd8e97d9.txt",
+      "fetched": "2026-12-09T08:32:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (clang-tidy documentation, facts about its concurrency-thread-canceltype-asynchronous check)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Clang's ThreadSanitizer page says TSan detects data races, is made of compiler instrumentation plus a run-time library, and gives typical slowdown 5x-15x and typical memory overhead 5x-10x.",
+      "quote": "ThreadSanitizer is a tool that detects data races. It consists of a compiler instrumentation module and a run-time library. Typical slowdown introduced by ThreadSanitizer is about 5x-15x. Typical memory overhead introduced by ThreadSanitizer is about 5x-10x.",
+      "loc": {
+        "heading": "Introduction#",
+        "lines": [
+          351,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The supported OS list: Android (aarch64, x86_64), Darwin (arm64, x86_64), FreeBSD, Linux (aarch64, x86_64, powerpc64, powerpc64le), NetBSD.",
+      "quote": "ThreadSanitizer is supported on the following OS: Android aarch64, x86_64 Darwin arm64, x86_64 FreeBSD Linux aarch64, x86_64, powerpc64, powerpc64le NetBSD",
+      "loc": {
+        "heading": "Supported Platforms#",
+        "lines": [
+          362,
+          372
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Other 64-bit architectures could be supported; 32-bit platforms are described as problematic and not planned.",
+      "quote": "Support for other 64-bit architectures is possible, contributions are welcome. Support for 32-bit platforms is problematic and is not planned.",
+      "loc": {
+        "heading": "Supported Platforms#",
+        "lines": [
+          374,
+          375
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "To use TSan, compile and link with -fsanitize=thread; the page advises -O1 or higher for reasonable performance and -g for file names and line numbers in reports.",
+      "quote": "Simply compile and link your program with -fsanitize=thread. To get a reasonable performance add -O1 or higher. Use -g to get file names and line numbers in the warning messages.",
+      "loc": {
+        "heading": "Usage#",
+        "lines": [
+          379,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Worked example: a global written by a second thread and by main, built with clang -fsanitize=thread -g -O1, prints a 'data race' warning naming the write by thread T1 and the previous write by the main thread.",
+      "quote": "$ clang -fsanitize=thread -g -O1 tiny_race.c … WARNING: ThreadSanitizer: data race (pid=19219) Write of size 4 at 0x7fcf47b21bc0 by thread T1: … Previous write of size 4 at 0x7fcf47b21bc0 by main thread:",
+      "loc": {
+        "heading": "Usage#",
+        "lines": [
+          400,
+          411
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The no_sanitize(\"thread\") function attribute turns off instrumentation of plain (non-atomic) loads and stores in that function; the page suggests pairing it with __has_feature(thread_sanitizer) because other compilers may not support it.",
+      "quote": "One may use the function attribute no_sanitize(\"thread\") to disable instrumentation of plain (non-atomic) loads/stores in a particular function. ThreadSanitizer still instruments such functions to avoid false positives and provide meaningful stack traces. This attribute may not be supported by other compilers, so we suggest to use it together with __has_feature(thread_sanitizer).",
+      "loc": {
+        "heading": "__attribute__((no_sanitize(\"thread\")))#",
+        "lines": [
+          433,
+          438
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Functions or files in the ignorelist are not instrumented at all, which the page says can cause false positives from missed synchronization via atomics and missing stack frames.",
+      "quote": "Unlike functions marked with no_sanitize(\"thread\") attribute, ignored functions are not instrumented at all. This can lead to false positives due to missed synchronization via atomic operations and missed stack frames in reports.",
+      "loc": {
+        "heading": "Ignorelist#",
+        "lines": [
+          502,
+          505
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Under Limitations, the memory overhead at default settings is given as 5x plus 1 MB per thread, with 3x and 9x settings trading accuracy.",
+      "quote": "At the default settings the memory overhead is 5x plus 1Mb per each thread. Settings with 3x (less accurate analysis) and 9x (more accurate analysis) overhead are also available.",
+      "loc": {
+        "heading": "Limitations#",
+        "lines": [
+          518,
+          521
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Static linking of libc/libstdc++ is not supported, and non-position-independent executables are not supported, so -fsanitize=thread implies -fPIE / -pie.",
+      "quote": "Libc/libstdc++ static linking is not supported. Non-position-independent executables are not supported. Therefore, the fsanitize=thread flag will cause Clang to act as though the -fPIE flag had been supplied if compiling without -fPIC, and as though the -pie flag had been supplied if linking an executable.",
+      "loc": {
+        "heading": "Limitations#",
+        "lines": [
+          526,
+          531
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "TSan generally needs all code built with -fsanitize=thread; code not built with it (such as pre-compiled dynamic libraries) can make TSan miss races or report false positives.",
+      "quote": "ThreadSanitizer generally requires all code to be compiled with -fsanitize=thread. If some code (such as pre-compiled dynamic libraries) is not compiled with the flag, TSan may fail to detect races or may report false positives.",
+      "loc": {
+        "heading": "Limitations#",
+        "lines": [
+          533,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The TSan runtime is a bug-detection tool not meant to be linked into production executables.",
+      "quote": "ThreadSanitizer is a bug detection tool and its runtime is not meant to be linked against production executables.",
+      "loc": {
+        "heading": "Security Considerations#",
+        "lines": [
+          549,
+          550
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The page calls TSan beta, known to work on large pthreads C++ programs, and says C++11 threading is supported with LLVM libc++.",
+      "quote": "ThreadSanitizer is in beta stage. It is known to work on large C++ programs using pthreads, but we do not promise anything (yet). C++11 threading is supported with llvm libc++.",
+      "loc": {
+        "heading": "Current Status#",
+        "lines": [
+          556,
+          558
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Run-time flags go in the TSAN_OPTIONS environment variable, separated by spaces; detect_deadlocks defaults to true and the default exit code on an error is 66.",
+      "quote": "ThreadSanitizer supports a number of run-time flags, which can be specified in the TSAN_OPTIONS environment variable. Separate flags are separated with spaces. … detect_deadlocks (default: true): Controls whether deadlock detection is enabled. exitcode (default: 66): Override the exit status if an error is found.",
+      "loc": {
+        "heading": "Run-time Flags#",
+        "lines": [
+          566,
+          579
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "force_seq_cst_atomics (default false) treats all atomic operations as seq_cst, to help debug relaxed-ordering bugs.",
+      "quote": "force_seq_cst_atomics (default: false): If set, all atomic operations are treated as sequentially consistent (seq_cst). Useful for debugging relaxed atomic ordering bugs.",
+      "loc": {
+        "heading": "Run-time Flags#",
+        "lines": [
+          582,
+          584
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S1",
+      "summary": "report_atomic_races (default true) reports races between atomic and plain memory accesses.",
+      "quote": "report_atomic_races (default: true): Report races between atomic and plain memory accesses.",
+      "loc": {
+        "heading": "Run-time Flags#",
+        "lines": [
+          605,
+          606
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Clang Thread Safety Analysis is a C++ language extension that warns about potential race conditions; it is fully static (compile time) with no run-time overhead.",
+      "quote": "Clang Thread Safety Analysis is a C++ language extension which warns about potential race conditions in code. The analysis is completely static (i.e. compile-time); there is no run-time overhead.",
+      "loc": {
+        "heading": "Introduction#",
+        "lines": [
+          351,
+          353
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Worked example: a member declared GUARDED_BY(mu) and written in a method without REQUIRES and without locking mu gets a warning; a method that locks without unlocking gets 'Failed to unlock mu'.",
+      "quote": "int balance GUARDED_BY(mu); … balance += amount; // WARNING! Cannot write balance without locking mu. … } // WARNING! Failed to unlock mu.",
+      "loc": {
+        "heading": "Getting Started#",
+        "lines": [
+          375,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "GUARDED_BY says a thread must lock mu before reading or writing the member; REQUIRES says the caller must lock mu before calling the function.",
+      "quote": "The GUARDED_BY attribute declares that a thread must lock mu before it can read or write to balance, thus ensuring that the increment and decrement operations are atomic. Similarly, REQUIRES declares that the calling thread must lock mu before calling withdrawImpl.",
+      "loc": {
+        "heading": "Getting Started#",
+        "lines": [
+          399,
+          403
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The analysis is not inter-procedural, so caller requirements must be declared explicitly; it detects double locks and double unlocks, and a function that acquires without releasing must be annotated ACQUIRE/RELEASE.",
+      "quote": "Thread safety analysis is not inter-procedural, so caller requirements must be explicitly declared. … Every lock must have a corresponding unlock, and the analysis will detect both double locks, and double unlocks. A function is allowed to acquire a lock without releasing it, (or vice versa), but it must be annotated as such (using ACQUIRE/RELEASE).",
+      "loc": {
+        "heading": "Getting Started#",
+        "lines": [
+          408,
+          418
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The analysis is run by compiling with -Wthread-safety; the example assumes an annotated mutex.h that declares which methods lock and unlock.",
+      "quote": "To run the analysis, simply compile with the -Wthread-safety flag, e.g. clang -c -Wthread-safety example.cpp Note that this example assumes the presence of a suitably annotated mutex.h that declares which methods perform locking, unlocking, and so on.",
+      "loc": {
+        "heading": "Running The Analysis#",
+        "lines": [
+          422,
+          428
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "GUARDED_BY on a data member means reads need shared access and writes need exclusive access to the capability; PT_GUARDED_BY protects the data a pointer or smart pointer points to, not the pointer itself.",
+      "quote": "GUARDED_BY is an attribute on data members, which declares that the data member is protected by the given capability. Read operations on the data require shared access, while write operations require exclusive access. … PT_GUARDED_BY is similar, but is intended for use on pointers and smart pointers. There is no constraint on the data member itself, but the data that it points to is protected by the given capabilities.",
+      "loc": {
+        "heading": "GUARDED_BY(…) and PT_GUARDED_BY(…)#",
+        "lines": [
+          488,
+          498
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "REQUIRES (formerly EXCLUSIVE_LOCKS_REQUIRED) means the caller must hold the capabilities exclusively, both on entry and on exit.",
+      "quote": "REQUIRES is an attribute on functions, methods or function parameters of reference to SCOPED_CAPABILITY-annotated type, which declares that the calling thread must have exclusive access to the given capabilities. More than one capability may be specified. The capabilities must be held on entry to the function, and must still be held on exit.",
+      "loc": {
+        "heading": "REQUIRES(…), REQUIRES_SHARED(…)#",
+        "lines": [
+          541,
+          545
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "ACQUIRE marks a function that acquires a capability without releasing it (not held on entry, held on exit); RELEASE marks one that releases it (held on entry, not held on exit).",
+      "quote": "which declare that the function acquires a capability, but does not release it. The given capability must not be held on entry, and will be held on exit (exclusively for ACQUIRE, shared for ACQUIRE_SHARED). … RELEASE, RELEASE_SHARED, and RELEASE_GENERIC declare that the function releases the given capability. The capability must be held on entry",
+      "loc": {
+        "heading": "ACQUIRE(…), ACQUIRE_SHARED(…), RELEASE(…), RELEASE_SHARED(…), RELEASE_GENERIC(…)#",
+        "lines": [
+          587,
+          594
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "EXCLUDES (formerly LOCKS_EXCLUDED) says the caller must not hold the capability; it is used to prevent deadlock because many mutexes are not re-entrant.",
+      "quote": "which declares that the caller must not hold the given capabilities. This annotation is used to prevent deadlock. Many mutex implementations are not re-entrant, so deadlock can occur if the function acquires the mutex a second time.",
+      "loc": {
+        "heading": "EXCLUDES(…)#",
+        "lines": [
+          656,
+          659
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "ACQUIRED_BEFORE / ACQUIRED_AFTER on mutex declarations enforce an acquisition order to prevent deadlock; locking m1 after m2 when m2 is declared ACQUIRED_AFTER(m1) gives a warning.",
+      "quote": "These declarations enforce a particular order in which the mutexes must be acquired, in order to prevent deadlock. Mutex m1; Mutex m2 ACQUIRED_AFTER(m1); … m2.Lock(); m1.Lock(); // Warning! m2 must be acquired after m1.",
+      "loc": {
+        "heading": "ACQUIRED_BEFORE(…), ACQUIRED_AFTER(…)#",
+        "lines": [
+          736,
+          748
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "CAPABILITY(\"mutex\") on a class makes its objects usable as capabilities; the sample mutex.h declares class CAPABILITY(\"mutex\") Mutex with Lock() ACQUIRE() and Unlock() RELEASE().",
+      "quote": "class CAPABILITY(\"mutex\") Mutex { public: … void Lock() ACQUIRE(); … void Unlock() RELEASE();",
+      "loc": {
+        "heading": "mutex.h#",
+        "lines": [
+          1224,
+          1239
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "SCOPED_CAPABILITY marks RAII lock classes that acquire in the constructor and release in the destructor.",
+      "quote": "SCOPED_CAPABILITY is an attribute on classes that implement RAII-style locking, in which a capability is acquired in the constructor, and released in the destructor.",
+      "loc": {
+        "heading": "SCOPED_CAPABILITY#",
+        "lines": [
+          780,
+          782
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "The sample mutex.h enables the attributes only under Clang and makes the macros no-ops for other compilers.",
+      "quote": "Enable thread safety attributes only with clang. … The attributes can be safely erased when compiling with other compilers.",
+      "loc": {
+        "heading": "mutex.h#",
+        "lines": [
+          1151,
+          1152
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "-Wthread-safety is an umbrella flag that turns on -Wthread-safety-attributes, -Wthread-safety-analysis and -Wthread-safety-precise (and, per the list, -reference and -pointer).",
+      "quote": "-Wthread-safety: Umbrella flag which turns on the following: -Wthread-safety-attributes: Semantic checks for thread safety attributes. -Wthread-safety-analysis: The core analysis. -Wthread-safety-precise: Requires that mutex expressions match precisely.",
+      "loc": {
+        "heading": "Warning flags#",
+        "lines": [
+          877,
+          883
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "The FAQ says attributes are part of a function's interface and should always go in the header; attributes only in the .cpp file lead to false negatives and false positives.",
+      "quote": "Attributes are part of the formal interface of a function, and should always go in the header, where they are visible to anything that includes the header. Attributes in the .cpp file are not visible outside of the immediate translation unit, which leads to false negatives and false positives.",
+      "loc": {
+        "heading": "Frequently Asked Questions#",
+        "lines": [
+          984,
+          987
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "Known limitation: no conditionally held locks; code where a lock might or might not be held gets false-positive warnings.",
+      "quote": "The analysis must be able to determine whether a lock is held, or not held, at every program point. Thus, sections of code where a lock might be held will generate spurious warnings (false positives).",
+      "loc": {
+        "heading": "No conditionally held locks.#",
+        "lines": [
+          1056,
+          1058
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "Known limitation: no checking inside constructors and destructors; each is treated as if annotated NO_THREAD_SAFETY_ANALYSIS.",
+      "quote": "The analysis currently does not do any checking inside constructors or destructors. In other words, every constructor and destructor is treated as if it was annotated with NO_THREAD_SAFETY_ANALYSIS.",
+      "loc": {
+        "heading": "No checking inside constructors and destructors.#",
+        "lines": [
+          1069,
+          1071
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S2",
+      "summary": "Unlike REQUIRES, EXCLUDES is optional: a missing EXCLUDES gives no warning, which can cause false negatives.",
+      "quote": "Unlike REQUIRES, EXCLUDES is optional. The analysis will not issue a warning if the attribute is missing, which can lead to false negatives in some cases.",
+      "loc": {
+        "heading": "EXCLUDES(…)#",
+        "lines": [
+          688,
+          690
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S2",
+      "summary": "-Wthread-safety-negative (negative capabilities) and -Wthread-safety-beta (new checks) are off by default.",
+      "quote": "-Wthread-safety-negative: Negative capabilities. Off by default. … -Wthread-safety-beta: New features. Off by default.",
+      "loc": {
+        "heading": "Warning flags#",
+        "lines": [
+          896,
+          902
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S2",
+      "summary": "Known limitation: the analysis is strictly intra-procedural and does not inline calls; it relies only on declared attributes.",
+      "quote": "Thread safety analysis is strictly intra-procedural, just like ordinary type checking. It relies only on the declared attributes of a function, and will not attempt to inline any method calls.",
+      "loc": {
+        "heading": "No inlining.#",
+        "lines": [
+          1085,
+          1087
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S2",
+      "summary": "Known limitation: no pointer alias tracking, so two pointers to the same mutex can cause false positives.",
+      "quote": "The analysis currently does not track pointer aliases. Thus, there can be false positives if two pointers both point to the same mutex.",
+      "loc": {
+        "heading": "No alias analysis.#",
+        "lines": [
+          1116,
+          1117
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S2",
+      "summary": "The Clang docs list EXCLUSIVE_LOCKS_REQUIRED and SHARED_LOCKS_REQUIRED as the previous names of REQUIRES and REQUIRES_SHARED.",
+      "quote": "Previously: EXCLUSIVE_LOCKS_REQUIRED, SHARED_LOCKS_REQUIRED",
+      "loc": {
+        "heading": "REQUIRES(…), REQUIRES_SHARED(…)#",
+        "lines": [
+          539,
+          539
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S2",
+      "summary": "The Clang docs list LOCKS_EXCLUDED as the previous name of EXCLUDES.",
+      "quote": "Previously: LOCKS_EXCLUDED",
+      "loc": {
+        "heading": "EXCLUDES(…)#",
+        "lines": [
+          653,
+          653
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "absl::Mutex adds conditional critical sections (Await, LockWhen) so the client writes no while-loop and no Signal().",
+      "quote": "absl::Mutex adds conditional critical sections, an alternative to condition variables. Mutex::Await() and Mutex::LockWhen() allow the client to wait for a condition without needing a condition variable; the client need not write the while-loop, nor need they use Signal().",
+      "loc": {
+        "heading": "absl::Mutex and std::mutex",
+        "lines": [
+          276,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "The guide's feature list says the deadlock detector is on by default in most non-opt build modes and can find deadlock risks TSan misses.",
+      "quote": "Mutex intrinsically supports deadlock detection (when locks are not acquired in a consistent order). The deadlock detector is enabled by default in most non-opt build modes, and it can detect deadlock risks that even Clang’s Thread Sanitizer misses.",
+      "loc": {
+        "heading": "absl::Mutex and std::mutex",
+        "lines": [
+          282,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "absl::Mutex, like std::mutex, is not re-entrant and is not strictly FIFO or fair short term.",
+      "quote": "Like std::mutex, Abseil’s Mutex is not re-entrant (also known as non-recursive). As well, it does not provide strict FIFO behaviour or fairness in the short term",
+      "loc": {
+        "heading": "absl::Mutex and std::mutex",
+        "lines": [
+          297,
+          299
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Rules for Mutex clients: release every acquired Mutex, release only one you hold, and never try to acquire exclusively a Mutex you already hold.",
+      "quote": "Clients of Mutex must obey these rules: Each time a thread acquires a Mutex it must later release it. A thread may not attempt to release a Mutex unless it holds it. A thread may not attempt to acquire an exclusive lock on a Mutex it already holds.",
+      "loc": {
+        "heading": "Mutex Basics",
+        "lines": [
+          326,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "A mutex protects invariants: the holder must restore the invariant before unlocking, and a thread not holding the mutex cannot assume it holds.",
+      "quote": "The programmer is required to re-establish the invariant before releasing the mutex; code can then assume the invariant holds whenever acquiring the mutex, even in the face of updates that temporarily invalidate the invariant during the critical section. However, one cannot guarantee the invariant is true in a thread that does not hold the mutex",
+      "loc": {
+        "heading": "Mutexes and Invariants",
+        "lines": [
+          354,
+          358
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "MutexLock is an RAII wrapper that acquires the Mutex and releases it automatically at end of scope.",
+      "quote": "The Abseil concurrency library includes a MutexLock wrapper class to make acquiring and releasing a Mutex easier. The class uses RAII to acquire the mutex and automatically releases it when the class goes out of scope.",
+      "loc": {
+        "heading": "The MutexLock Wrapper",
+        "lines": [
+          404,
+          407
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "Conditional critical sections (Condition) are generally preferred over CondVar, which the guide calls error prone; many CondVars may be more efficient in rare cases with many threads waiting on different conditions.",
+      "quote": "Conditional Critical Sections (using the Condition construction) are generally preferred as use of separate condition variables has proven to be error prone. … Generally, prefer use of Condition; in rare cases, when there are multiple threads waiting on distinctly different conditions, however, a battery of CondVars may be more efficient.",
+      "loc": {
+        "heading": "Conditional Mutex Behavior",
+        "lines": [
+          432,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "With LockWhen()/Await() the condition must be a function of state protected by the mutex.",
+      "quote": "When LockWhen() and Await() are used, the condition must be encapsulated in a function (f in the examples) with a void * argument (or by a lambda). As with condition variables, the condition must be a function of state protected by the mutex.",
+      "loc": {
+        "heading": "Conditional Critical Sections",
+        "lines": [
+          485,
+          488
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "Advice on reader locks: start with a plain mutex and use reader locks only with known contention and infrequent writes.",
+      "quote": "We recommend using Mutex as a simple mutex initially; introduce reader locks only when you know you have lock contention and you know that writes are infrequent.",
+      "loc": {
+        "heading": "Reader-Writer Locks",
+        "lines": [
+          653,
+          655
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "Every global or member that needs mutex protection should carry GUARDED_BY naming its mutex, and each mutex should have a comment listing what it protects, including non-obvious invariants.",
+      "quote": "Every data object (whether a global variable in namespace scope or a data member in class scope) which requires protection from a mutex should have an annotation GUARDED_BY indicating which mutex protects it: … Every mutex should have a complementary comment indicating which variables and also any non-obvious invariants it protects:",
+      "loc": {
+        "heading": "Annotation Guidelines",
+        "lines": [
+          674,
+          681
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "When a thread can hold two mutexes at once, one or both should be annotated ACQUIRED_BEFORE or ACQUIRED_AFTER; an inconsistent acquisition order may deadlock.",
+      "quote": "Whenever a thread can hold two mutexes concurrently, either one (or both) of the mutexes should be annotated with ACQUIRED_BEFORE or ACQUIRED_AFTER to indicate which mutex must be acquired first: … If the mutex acquisition order is not consistent, deadlock may result.",
+      "loc": {
+        "heading": "Annotation Guidelines",
+        "lines": [
+          686,
+          692
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "The guide names EXCLUSIVE_LOCKS_REQUIRED, SHARED_LOCKS_REQUIRED and LOCKS_EXCLUDED, says they are implemented with GCC attributes, and so can only go on declarations (not definitions) outside a class body.",
+      "quote": "The annotations EXCLUSIVE_LOCKS_REQUIRED, SHARED_LOCKS_REQUIRED, and LOCKS_EXCLUDED are used to document such information. Since we currently use GCC’s “attributes” to implement annotations, they can only be applied to the function declarations, not the definitions (unless they are inside a class definition).",
+      "loc": {
+        "heading": "Annotation Guidelines",
+        "lines": [
+          701,
+          705
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "A routine that acquires mu must be declared LOCKS_EXCLUDED(mu); a routine called with mu held must be declared EXCLUSIVE_LOCKS_REQUIRED(mu) or SHARED_LOCKS_REQUIRED(mu).",
+      "quote": "If a routine acquires mu, we must annotate its declaration with LOCKS_EXCLUDED(mu): … If a routine expects to be called with mu held, we must annotate it with EXCLUSIVE_LOCKS_REQUIRED(mu) or SHARED_LOCKS_REQUIRED(mu) depending on whether the routine needs a writer or reader lock:",
+      "loc": {
+        "heading": "Annotation Guidelines",
+        "lines": [
+          707,
+          722
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "The Deadlock Detection section says absl::Mutex's extra detection is on only in debug mode with the -synch_deadlock_detection flag non-zero.",
+      "quote": "Such detection is enabled only when the application is compiled in debug mode and the flag -synch_deadlock_detection is non-zero.",
+      "loc": {
+        "heading": "Deadlock Detection",
+        "lines": [
+          766,
+          767
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "The detector keeps a process-wide acquired-before graph and reports a cycle; it also catches release by a thread that does not hold the mutex. Value 1 prints per lock-order error; value 2 aborts on the first.",
+      "quote": "The deadlock detector maintains an acquired-before graph for mutexes in a process. An error is generated if potential deadlock (a cycle) is detected in that graph. Mutexes which are released by threads which do no hold them. If -synch_deadlock_detection=1, a message is printed for each lock-order error. If -synch_deadlock_detection=2, the first lock-order error causes the process to abort.",
+      "loc": {
+        "heading": "Deadlock Detection",
+        "lines": [
+          770,
+          778
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "Deadlock detection adds significant overhead and should not be enabled in production binaries.",
+      "quote": "Note that deadlock detection introduces significant overhead; it should not be enabled in production binaries.",
+      "loc": {
+        "heading": "Deadlock Detection",
+        "lines": [
+          793,
+          794
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S3",
+      "summary": "LockWhen(c) is equivalent to Lock(); Await(c), and Await(c) to Unlock(); LockWhen(c).",
+      "quote": "The call mu.LockWhen(Condition(f, arg)) is equivalent to mu.Lock(); mu.Await(Condition(f, arg)). Similarly, the call mu.Await(Condition(f, arg)) is equivalent to mu.Unlock(); mu.LockWhen(Condition(f, arg)).",
+      "loc": {
+        "heading": "Conditional Critical Sections",
+        "lines": [
+          515,
+          518
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "The TSan C++ manual defines a data race as two threads accessing the same variable concurrently with at least one write, and notes C++11 makes data races undefined behavior.",
+      "quote": "A data race occurs when two threads access the same variable concurrently and at least one of the accesses is write. C++11 standard officially bans data races as undefined behavior.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          195,
+          195
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "TSan is part of clang 3.2 and gcc 4.8.",
+      "quote": "ThreadSanitizer is part of clang 3.2 and gcc 4.8.",
+      "loc": {
+        "heading": "Obtaining ThreadSanitizer",
+        "lines": [
+          224,
+          224
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "The manual's platform list (Linux x86_64, mips64, aarch64, powerpc64; Mac x86_64, aarch64; FreeBSD and NetBSD x86_64) is dated December 2018, Clang-specific, and may differ for GCC.",
+      "quote": "This list is last updated on Dec 2018 and is related to clang compiler, see up-to-date list here. Platforms supported by gcc may differ.",
+      "loc": {
+        "heading": "Supported Platforms",
+        "lines": [
+          238,
+          238
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "Usage per the manual: compile and link with -fsanitize=thread, add -O2 for reasonable performance and -g for file and line numbers; its example command also passes -fPIE -pie.",
+      "quote": "Simply compile your program with -fsanitize=thread and link it with -fsanitize=thread. To get a reasonable performance add -O2. Use -g to get file names and line numbers in the warning messages.",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          242,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "Worked example: two threads doing Global++ and Global-- built with clang++ -fsanitize=thread -fPIE -pie -g report a write by T1 and a previous write by T2, and the run ends with 'reported 1 warnings'.",
+      "quote": "$ clang++ simple_race.cc -fsanitize=thread -fPIE -pie -g … WARNING: ThreadSanitizer: data race (pid=26327) Write of size 4 at 0x7f89554701d0 by thread T1: … Previous write of size 4 at 0x7f89554701d0 by thread T2: … ThreadSanitizer: reported 1 warnings",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          270,
+          288
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "TSan only finds races that happen at runtime, not on unexecuted paths; with incomplete test coverage the manual suggests running an instrumented binary under a realistic workload.",
+      "quote": "The race detector only finds races that happen at runtime, so it can't find races in code paths that are not executed. If your tests have incomplete coverage, you may find more races by running a binary built with -fsanitize=thread under a realistic workload.",
+      "loc": {
+        "heading": "How To Test",
+        "lines": [
+          306,
+          306
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "The manual gives typical cost as 5-10x memory and 2-20x execution time.",
+      "quote": "The cost of race detection varies by program, but for a typical program, memory usage may increase by 5-10x and execution time by 2-20x.",
+      "loc": {
+        "heading": "Runtime Overhead",
+        "lines": [
+          310,
+          310
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "Non-instrumented code can cause false positives, false negatives or missing stack frames, because atomic operations and thread-safe static initialization can only be intercepted at compile time.",
+      "quote": "If some code (e.g. dynamic libraries) is not compiled with the flag, it can lead to false positive race reports, false negative race reports and/or missed stack frames in reports depending on the nature of non-instrumented code. To not produce false positive reports ThreadSanitizer has to see all synchronization in the program, some synchronization operations (namely, atomic operations and thread-safe static initialization) are intercepted during compilation (and can only be intercepted during compilation).",
+      "loc": {
+        "heading": "Non-instrumented code",
+        "lines": [
+          314,
+          314
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "Supported synchronization: pthread primitives, compiler built-in atomics, and C++ <atomic> with LLVM libc++ (described as not thoroughly tested).",
+      "quote": "TSan supports pthread synchronization primitives, built-in compiler atomic operations (sync/atomic), C++ <atomic> operations are supported with llvm libc++ (not very throughly tested, though).",
+      "loc": {
+        "heading": "FAQ",
+        "lines": [
+          348,
+          348
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "The FAQ says TSan does not support C++ exceptions and that static linking of libc/libstdc++ is not supported.",
+      "quote": "Libc/libstdc++ static linking is not supported. … Tsan does not support C++ exceptions.",
+      "loc": {
+        "heading": "FAQ",
+        "lines": [
+          344,
+          359
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "mutex.h at Abseil 20250814.1 lists the extras over std::mutex: built-in conditional predicates, shared/reader locks, and deadlock detection and debug support.",
+      "quote": "Unlike a `std::mutex`, the Abseil `Mutex` provides the following additional … Conditional predicates intrinsic to the `Mutex` object … Shared/reader locks, in addition to standard exclusive/writer locks … Deadlock detection and debug support.",
+      "loc": {
+        "heading": "mutex.h",
+        "lines": [
+          28,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "unlock() must be called by the thread that did the matching lock(); an invalid call (for example a re-entrant lock) has undefined behavior.",
+      "quote": "Calls to `unlock()` require that the mutex be held, and must be made in the … same thread that performed the corresponding `lock()` operation which … An \"invalid\" operation has undefined behavior.",
+      "loc": {
+        "heading": "Mutex",
+        "lines": [
+          120,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "The header advises using lock annotations (from base/thread_annotations.h) whenever possible to document the locking policy.",
+      "quote": "When writing multi-threaded code, … you should use lock annotations whenever possible to document your lock",
+      "loc": {
+        "heading": "Mutex",
+        "lines": [
+          143,
+          145
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "At this tag the primary methods are lower-case lock()/unlock(); Lock()/Unlock() remain as inline forwards; both carry the exclusive-lock / unlock annotations.",
+      "quote": "void lock() ABSL_EXCLUSIVE_LOCK_FUNCTION(); … inline void Lock() ABSL_EXCLUSIVE_LOCK_FUNCTION() { lock(); }",
+      "loc": {
+        "heading": "Mutex::lock()",
+        "lines": [
+          185,
+          187
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "Await() requires the Mutex held, releases it and blocks until the condition is true and the mutex can be reacquired in the same mode; it may skip that step if the condition is already true.",
+      "quote": "Unlocks this `Mutex` and blocks until simultaneously both `cond` is `true` … same mode in which it was previously held. If the condition is initially … `Await()` requires that this thread holds this `Mutex` in some mode.",
+      "loc": {
+        "heading": "Mutex::Await()",
+        "lines": [
+          342,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "MutexLock is annotated ABSL_SCOPED_LOCKABLE and its constructor ABSL_EXCLUSIVE_LOCK_FUNCTION(mu); at this tag it takes a Mutex reference (a pointer overload remains).",
+      "quote": "class ABSL_SCOPED_LOCKABLE MutexLock { … explicit MutexLock(Mutex& mu ABSL_INTERNAL_ATTRIBUTE_CAPTURED_BY(this)) … ABSL_EXCLUSIVE_LOCK_FUNCTION(mu)",
+      "loc": {
+        "heading": "MutexLock",
+        "lines": [
+          602,
+          609
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "Header example: a member annotated ABSL_GUARDED_BY(mu_) and a Condition on it waited for with LockWhen.",
+      "quote": "int count_ ABSL_GUARDED_BY(mu_); … Condition count_is_zero(+[](int *count) { return *count == 0; }, &count_); … mu_.LockWhen(count_is_zero);",
+      "loc": {
+        "heading": "Condition",
+        "lines": [
+          752,
+          755
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "In debug mode, when the feature has been enabled globally, absl::Mutex tracks lock ordering and complains (or optionally crashes) on a cycle in the acquired-before graph.",
+      "quote": "When in debug mode, and when the feature has been enabled globally, the … implementation will keep track of lock ordering and complain (or optionally … crash) if a cycle is detected in the acquired-before graph.",
+      "loc": {
+        "heading": "SetMutexDeadlockDetectionMode()",
+        "lines": [
+          1269,
+          1271
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "kIgnore disables lock-order tracking; any other mode maintains a lock-ordering graph in debug builds.",
+      "quote": "When set to 'kIgnore', tracking of … lock ordering is disabled. … Otherwise, in debug builds, a lock ordering graph … will be maintained internally, and detected cycles will be reported in",
+      "loc": {
+        "heading": "SetMutexDeadlockDetectionMode()",
+        "lines": [
+          1283,
+          1286
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S5",
+      "summary": "The absl::Mutex class itself is annotated ABSL_LOCKABLE, marking it as a capability for the analysis.",
+      "quote": "class ABSL_LOCKABLE ABSL_ATTRIBUTE_WARN_UNUSED Mutex {",
+      "loc": {
+        "heading": "Mutex",
+        "lines": [
+          156,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S5",
+      "summary": "SetMutexDeadlockDetectionMode takes an OnDeadlockCycle value: kIgnore, kReport (report cycles to stderr) or kAbort (report, then abort).",
+      "quote": "enum class OnDeadlockCycle { … kIgnore, … kReport, … kAbort,   // Report lock cycles to stderr when detected, then abort",
+      "loc": {
+        "heading": "SetMutexDeadlockDetectionMode()",
+        "lines": [
+          1274,
+          1277
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "clang-tidy concurrency-mt-unsafe flags calls to functions on a list of known thread-unsafe functions, usually ones that touch static state unsynchronized (gmtime) or use signals racily; the list is chosen by the FunctionSet option.",
+      "quote": "Checks for some thread-unsafe functions against a black list of known-to-be-unsafe functions. Usually they access static variables without synchronization (e.g. gmtime(3)) or utilize signals in a racy way. The set of functions to check is specified with the FunctionSet option.",
+      "loc": {
+        "heading": "concurrency-mt-unsafe#",
+        "lines": [
+          1272,
+          1276
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "Some flagged functions may still be valid if only one thread uses them (setenv), but some keep global state that concurrent (even non-parallel) calls clobber.",
+      "quote": "Note that using some thread-unsafe functions may be still valid in concurrent programming if only a single thread is used (e.g. setenv(3)), however, some functions may track a state in global variables which would be clobbered by subsequent (non-parallel, but concurrent) calls to a related function.",
+      "loc": {
+        "heading": "concurrency-mt-unsafe#",
+        "lines": [
+          1278,
+          1282
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "FunctionSet takes posix, glibc or any; the default is any.",
+      "quote": "Specifies which functions in libc should be considered thread-safe, possible values are posix, glibc, or any. … Use any to identify thread-unsafe API for at least one libc or when unsure which libc will be used. Default is any.",
+      "loc": {
+        "heading": "FunctionSet#",
+        "lines": [
+          1301,
+          1315
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "clang-tidy concurrency-thread-canceltype-asynchronous flags pthread_setcanceltype calls that set PTHREAD_CANCEL_ASYNCHRONOUS and recommends the default PTHREAD_CANCEL_DEFERRED.",
+      "quote": "Finds pthread_setcanceltype function calls where a thread’s cancellation type is set to asynchronous. Asynchronous cancellation type (PTHREAD_CANCEL_ASYNCHRONOUS) is generally unsafe, use type PTHREAD_CANCEL_DEFERRED instead which is the default.",
+      "loc": {
+        "heading": "concurrency-thread-canceltype-asynchronous#",
+        "lines": [
+          1272,
+          1275
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "The check corresponds to CERT C rule POS47-C, and cert-pos47-c is an alias of it.",
+      "quote": "This check corresponds to the CERT C Coding Standard rule POS47-C. Do not use threads that can be canceled asynchronously. cert-pos47-c redirects here as an alias of this check.",
+      "loc": {
+        "heading": "concurrency-thread-canceltype-asynchronous#",
+        "lines": [
+          1281,
+          1284
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "typical ThreadSanitizer slowdown",
+      "facts": [
+        "F1",
+        "F54"
+      ],
+      "note": "Clang docs say about 5x-15x; the sanitizers wiki manual says execution time may increase by 2-20x"
+    },
+    {
+      "id": "X2",
+      "topic": "optimization level advised with -fsanitize=thread",
+      "facts": [
+        "F4",
+        "F51"
+      ],
+      "note": "Clang docs say -O1 or higher; the sanitizers wiki manual says -O2"
+    },
+    {
+      "id": "X3",
+      "topic": "supported ThreadSanitizer platforms",
+      "facts": [
+        "F2",
+        "F50"
+      ],
+      "note": "current Clang list (Android, Darwin arm64, Linux powerpc64le) against the wiki list dated Dec 2018 (Linux mips64, Mac x86_64/aarch64, FreeBSD/NetBSD x86_64 only)"
+    },
+    {
+      "id": "X4",
+      "topic": "when absl::Mutex deadlock detection is on",
+      "facts": [
+        "F33",
+        "F45",
+        "F65"
+      ],
+      "note": "guide: 'enabled by default in most non-opt build modes' against guide: 'only ... debug mode and the flag -synch_deadlock_detection is non-zero' against mutex.h: 'debug mode, and when the feature has been enabled globally'; no source states the default mode"
+    },
+    {
+      "id": "X5",
+      "topic": "which compiler implements the thread-safety annotations, and their names",
+      "facts": [
+        "F43",
+        "F27",
+        "F80",
+        "F81"
+      ],
+      "note": "Abseil guide says the annotations are GCC attributes and uses EXCLUSIVE_LOCKS_REQUIRED/LOCKS_EXCLUDED; the Clang docs enable the attributes only with clang and list those names as previous names of REQUIRES/EXCLUDES"
+    },
+    {
+      "id": "X6",
+      "topic": "absl::Mutex method names and MutexLock argument",
+      "facts": [
+        "F37",
+        "F61",
+        "F63"
+      ],
+      "note": "guide uses Lock()/Unlock() and MutexLock l(&lock_); mutex.h at 20250814.1 has lower-case lock()/unlock() as primary and MutexLock taking Mutex&"
+    }
+  ]
+}

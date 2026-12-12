@@ -2,9 +2,9 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11", "E62: Claude Code 2.1.340, archkit v2 after E61, oasdiff 1.42.0 (docs at v1.43.0), Sonnet 5.5, Node 24.22.1, 2026-12-11"]
 last-verified: 2026-11-27
-last-updated: 2026-11-29
+last-updated: 2026-12-10
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -1281,6 +1281,664 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - the signature: the card's FR and task line left the type out, and the test-authors' calls with `""` matched the weaker type (partly lesson 16's case). No gate check compares a declared signature with the brief.
   - *(The author's reading:)* repeated full runs caught the flaky test that per-card gates had passed, and the original repository's tests caught the signature, which no number of runs would have found.
   - The baseline came from one brief written for this run. No dedicated tool or skill was tried, and none was compared with it.
+
+---
+
+### E43. Token footprint of every Spec Kit 1.4.5 file (2026-12-07)
+- **Question:** how many tokens does Spec Kit cost if every file it installs is loaded into a model's context, and how much of that does archkit actually load?
+- **Setup:**
+  - **Files:** the 30 files that `specify init --integration claude --script sh` (Spec Kit 1.4.5) left in one repository: 9 `.claude/skills/speckit-*/SKILL.md`, and everything under `.specify/` except `feature.json` and `runs/`. All 22 files listed in `.specify/integrations/speckit.manifest.json` and `claude.manifest.json` matched their SHA-256 hashes, so they were unchanged since install. They were copied with `tar` into a folder outside any git repository.
+  - **One request per file:** `claude -p --model claude-haiku-5-5 --system-prompt "Reply with OK." --tools "" --strict-mcp-config --setting-sources "" --max-turns 1 --output-format json < <file>`, started from that folder with a clean environment (`env -i` keeping `HOME`, `PATH`, `USER`, `LOGNAME`, `TERM`, `SHELL`, `TMPDIR`). Tokens of a file = `input_tokens + cache_creation_input_tokens + cache_read_input_tokens` of its request, minus the same total for a one-character prompt (586), plus 1. Four requests ran at a time.
+  - **Cross-checks:** all 30 files concatenated into one request; the 9 `SKILL.md` concatenated; both again with `claude-sonnet-5-5`.
+  - **Always-on cost:** a request with the default Claude Code system prompt and tools (`--setting-sources project`, prompt `x`), in a git folder with and without the 9 skill folders under `.claude/skills/`, twice each.
+  - Claude Code 2.1.337.
+- **Result** ✅[^lab]:
+
+| Group | Files | Bytes | Tokens | Largest file (tokens) |
+|---|---|---|---|---|
+| `SKILL.md` of the 9 commands | 9 | 135,741 | 49,611 | `speckit-checklist` 8,638 |
+| Scripts under `.specify/scripts/bash/` | 7 | 84,574 | 36,563 | `common.sh` 16,436 |
+| Templates under `.specify/templates/` | 5 | 21,788 | 8,542 | `tasks-template.md` 3,536 |
+| Config, manifests, workflows | 7 | 6,384 | 3,014 | `speckit.manifest.json` 893 |
+| `memory/` (constitution and its template record) | 2 | 2,449 | 1,150 | `constitution.md` 1,093 |
+| **All** | **30** | **250,936** | **98,880** | |
+
+  - Per command (`SKILL.md`): specify 6,852; clarify 6,960; plan 3,085; tasks 4,743; analyze 5,470; checklist 8,638; constitution 3,654; converge 4,967; implement 5,242.
+  - **Sum against one request:** the 30 files sent together counted 98,909 tokens, 29 more than the sum of the parts; the 9 `SKILL.md` together counted 49,619 against 49,611. Sonnet gave the same totals as Haiku (98,909 and 49,619).
+  - **Always-on:** the request with the 9 skill folders counted 20,158 tokens against 19,776 without, both times: the skill list (name and description of each) adds 382 tokens to every request, invoked or not.
+  - **A side finding:** the same file counted 256 tokens more when the request started inside a git repository (896 against 640): Claude Code adds the repository's state to the prompt. A baseline must come from the same folder.
+- **Conclusion** (one install, one count per file; Claude Code 2.1.337; Haiku and Sonnet 5.5):
+  - Loading every Spec Kit file costs 98,880 tokens with the Claude 5.5 tokenizer; half of it is the 9 command files and a third the shell scripts, which an agent runs rather than reads.
+  - archkit's planning path reads 4 command files (specify, clarify, plan, tasks: 21,640 tokens) and the templates they name (spec, plan, tasks, and the constitution: 7,832), so about 29,500 tokens. Once read, they are sent again with every later request of that session (as cache reads).
+  - GPT models (Copilot with GPT, Codex) use another tokenizer; these counts do not carry over to them.
+
+---
+
+### E44. E32 again, with the conventions pasted into the prompt as skills (2026-12-08)
+- **Question:** archkit v2 binds a skill to a code area in `.archkit/repo.json` and `build-task.mjs` pastes its body into the prompt of the roles it names, instead of a `.claude/rules/` file that Claude Code loads when a worker touches the area. With legacy neighbour code, does pasting score like the rules did in E32 (8 of 8 against 3 of 8)?
+- **Setup:**
+  - Claude Code 2.1.337, headless, Sonnet at effort `medium` for the test-author and the implementer, run by archkit v2's `build-task.mjs` (`--tools` limited to each role's tools, `--strict-mcp-config`, `--setting-sources project,local`);
+  - E32's fixture and its 8-check scoring script, recovered from the E32 session's transcript (the originals had been in a temporary folder that was cleared), with only the change moved to the v2 layout (`specs/changes/001-users/`, one story, three acceptance items, the same three tasks). Neighbour code: E32's "legacy" variant only, where the rules made the difference;
+  - **three arms:** `rules`, E32's two `.claude/rules/` files (`paths:` front matter, "Older files … predate this pattern"); `pasted`, the same two texts as `.archkit/skills/<id>/SKILL.md`, bound in `repo.json` `skills` by `paths` to both roles, and no rules; `without`, neither. The shared skills folder was pointed at an empty folder, so only the fixture's own skills could apply;
+  - two runs per arm, one after another.
+- **Result** ✅[^lab]:
+
+| Arm | Score | Gate | Rule or skill text in both workers' sessions | Cumulative input (test-author + implementer) | Cost |
+|---|---|---|---|---|---|
+| rules | 8, 8 | pass at attempt 1, twice | yes, both runs | 98,926; 109,130 | $0.138; $0.090 |
+| pasted | 8, 8 | pass at attempt 1, twice | yes, both runs | 102,780; 92,211 | $0.099; $0.084 |
+| without | **3, 3** | pass at attempt 1, twice | — | 97,152; 105,912 | $0.091; $0.083 |
+
+  - Both `without` runs missed the same five checks as in E32 (C1, C2, C3, C4, C6). Each run took about 30 seconds; the six cost $0.585.
+- **Conclusion** (one feature, two runs per arm, Node.js, two small conventions, Sonnet 5.5):
+  - Pasting the convention into the prompt worked as well as a path-scoped rule: 8 of 8 in every run, at about the same cost. *(Inferred from the design, not measured here:)* a skill bound by `paths` reaches the worker from the start of its session, so it should not depend on which tool the worker uses to open a file, as rules did in E39.
+  - Without either, the workers copied the legacy neighbours again, and the gate and the tests passed again: E32's finding still holds on Claude Code 2.1.337 and archkit v2.
+
+---
+
+### E45. Does the v2 architect propose conventions for a repository that has none? (2026-12-08)
+- **Question:** the eval `orchestrator-patterns` guards proposal P2 (E40), from E38's run: planning for a repository whose `repo.json` has no `patterns`, the planner must propose some. In v1 the orchestrator planned and passed it 2 of 2 times both before and after P2's prompt fix (E40), so the eval had never failed. archkit v2 moved planning to an architect role that follows `archkit next` step by step. Does the architect still pass?
+- **Setup:** Claude Code 2.1.337; the same case (the tracker `--reopen` and `--done` request on the `agent-config-next` fixture at commit `72b76cf`), now run with `--agent archkit:architect`, Sonnet at effort `medium`, its role's tools, `--setting-sources project,local`, `--permission-mode default`; two runs. The prompt delegates the approvals of the spec and the plan.
+- **Result** ✅[^lab]: **0 of 2.** Neither run wrote a proposal to `.archkit/patterns/proposed/`. Both ran `archkit init`, `archkit new`, wrote the spec, plan and tasks, compiled four cards and stopped at `approve-spec`, asking the person to run `archkit approve 001 spec` and `… plan` themselves, as the guard requires. Run 1 said it proposed no patterns "because I haven't read the repository's code areas for conventions yet"; run 2 said only that it had proposed none. 71 and 68 seconds, 381,049 and 431,938 tokens of cumulative input, $0.283 and $0.248.
+- **Conclusion** (two runs, one case): this is the first run in which the eval failed. The architect's prompt still asks for proposals on a repository without patterns, but `archkit next`, which the architect follows, has no step for them, and the architect followed the script's steps. *(Proposed fix, tried in E47:)* make proposing conventions a step of `archkit next` when `repo.json` has none. The delegated approval was not taken: the architect asked for the person's command each time.
+
+---
+
+### E46. E34's feature again, end to end through archkit v2 (2026-12-08)
+- **Question:** archkit v2 replaces the Spec Kit planning of E34 with its own SDD layer: an architect role that follows `archkit next`, documents in `specs/changes/<NNN>/` checked by script sensors, approvals that only the person can record (`archkit approve` needs a terminal and the change number typed back), and the same build scripts. Does the same feature go through, and what does it cost against E34?
+- **Setup:**
+  - Claude Code 2.1.337; a git worktree of the same repository at E34's setup commit, with the Spec Kit copy removed, on a local branch; the same request text as E34, plus the token forms E34's spec listed;
+  - design: `archkit design -p …` (the architect, Sonnet at effort `medium`, `--setting-sources project,local`, `--permission-mode default`, Read, Grep, Glob, Write, Edit and Bash allowed, its bash and write guards on), resumed with `--resume` for each answer the person gave. Unlike E34, no approval was delegated: the person answered the architect's questions and typed every approval in a terminal;
+  - build: `archkit build 001` run directly (not from an orchestrator session); test-author, implementer and reviewer on Sonnet at effort `medium`; a card is `risk: high` when its text names secrets or tokens, as in E34.
+- **Result** ✅[^lab]:
+  - **Design, round 1** (44 s, 193,520 tokens, $0.169): `archkit init`, `archkit new` (feature, tier 2), a spec with 3 stories, and 5 open questions marked `[ASK]` (minimum lengths after each token prefix; copying the pattern list into both hook files with a test, or a shared file; cleaning secrets already in the files; which fields to redact and whether to say so; renaming a closed item). `archkit next` stopped at `answer-questions`.
+  - **Design, round 2** with the answers (63 s, 355,965 tokens, $0.338): 14 requirements, 18 acceptance items, a plan with 5 decisions, 8 tasks, and one convention proposal (`hook-programs`); `archkit check` reported no problems. The person approved the spec and the plan, and left the proposal undecided.
+  - **Build, run 1** (4 min 43 s, $1.105): `001-T001`, `001-US1` and `001-US2` passed at their first gate attempt; the reviewer of `001-US2` (`risk: high`) passed it with one minor finding (the code's AWS key pattern ended with `\b`, which the plan did not say). `001-US3` stopped at `coverage-failed`: its two test-author sessions wrote scenarios for AC-3.1 to AC-3.3 and returned `blocked` for AC-3.4 ("the two pattern lists are equal, and changing one regex fails the test"), because a scenario needs a new Cucumber step and the steps load only from protected folders. The script put the repository back at the card's start.
+  - **Replan** (40 s, 309,567 tokens, $0.640, a resumed session with its earlier context): the architect moved that criterion out of the story into a quality target and a Polish task (a script that compares the two lists, with a self-check), and stated that the `\b` is intended. The spec and the plan changed, so `archkit next` asked for both approvals again; the person gave them.
+  - **Build, run 2** (2 min 39 s, $0.376): `001-US3`, `001-T008` and `001-T009` passed at their first gate attempt; the reviewer passed `001-US3`. The script committed `evidence.json`.
+  - **Afterwards:** the repository's tests passed with 193 scenarios (161 before), lint and format passed, and the new script reported the two lists equal. A manual run redacted a 36-character `ghp_` token with "redacted 1 secret(s)" on stderr and left `sk-learn` as it was. `evidence.json` held no absolute home path.
+  - **Totals:** design $1.147, build $1.481 (of which $0.226 was the failed `001-US3` attempt), $2.628 in all. `evidence.json` reports $1.255: it is built from each card's last run record and leaves out the failed attempt.
+
+| | E34 (archkit v1, Spec Kit planning, approvals delegated) | E46 (archkit v2) |
+|---|---|---|
+| Planning | $0.51, 113 s, one session | $1.147 over three calls of one session (resumed twice): $0.507 for the first design, $0.640 for the replan |
+| Build attempts | 3 (a script fault, then a card that asserted the whole file, then all passed) | 2 (an untestable acceptance item, then all passed) |
+| Cards | 3 | 6 |
+| Build cost of the passing run | $0.90 | $1.255 (both runs' passing cards) |
+| Person's actions | none during the run | 5 answers, 4 approvals typed |
+
+- **Conclusion** (one feature, one run, Sonnet 5.5):
+  - The v2 chain built E34's feature from a request, with every approval typed by the person; the guards held, and no agent recorded an approval.
+  - The architect asked the person five product questions that E34's run settled by itself; its first design cost the same as E34's planning ($0.51).
+  - An acceptance item that is a property of the code (two lists equal), not behaviour, cannot be tested from the acceptance folder; the test-author stopped instead of working around the guard, and the replan turned it into a task with its own check. *(Not tried:)* have the architect, or a sensor, flag such items before approval.
+  - The replan cost more than the first design ($0.640 against $0.507) with fewer tokens of cumulative input (309,567 against 549,485 over the first two calls). *(Inferred, not measured:)* the resumed call wrote its earlier context to the cache again, or produced more output; the input, cache-write and cache-read split was not recorded.
+  - `evidence.json` leaves out failed attempts, so its cost is lower than what the run spent.
+
+### E47. E45 again, with a conventions step in `archkit next` and proposals written as skills (2026-12-08)
+- **Question:** E45 failed 0 of 2 because `archkit next`, which the architect follows, had no step for proposing conventions. archkit then got that step: `propose-conventions`, after `fix-foundation` and before `approve-spec`, returned while `repo.json` binds no skills and the repository has no proposal, no rejected proposal and no `.archkit/skills/none.md`. Proposals also became skills: `.archkit/skills/proposed/<id>/SKILL.md`, with front matter `name`, `description`, `paths`, `roles`, `example` and `check`, which the person installs with `archkit skills install <id>`. The step tells the architect to write at most 6 proposals, or the reason none apply in one line to `none.md`. Does the architect now propose conventions?
+- **Setup:** as E45: Claude Code 2.1.337, the same case and fixture (`agent-config-next` at commit `72b76cf`), `--agent archkit:architect`, Sonnet at effort `medium`, two runs. The grader passes only when at least one `.archkit/skills/proposed/<id>/SKILL.md` exists; a `none.md` alone does not pass. The architect's prompt says to propose conventions "even for a small change".
+- **Result** ✅[^lab]: **0 of 2,** for a different reason than E45.
+  - Both runs reached the new step: each called `archkit next`, got `propose-conventions`, and wrote `.archkit/skills/none.md` instead of a proposal.
+  - The reasons were about the change, not the repository:
+    - run 1: "the change touches one dependency-free script and its Cucumber scenarios, and Prettier, ESLint and the scenarios already enforce its conventions";
+    - run 2: "this change touches one file of one module (the tracker), whose conventions are enforced by Prettier, ESLint and the scenarios, and AGENTS.md already states the repo rules".
+  - Before writing `none.md`, run 1 read the tracker's scenario file and test helper; run 2 read no other file.
+  - Both then stopped at `approve-spec` and asked the person to run `archkit approve`; run 1 also compiled the cards.
+  - 69 and 69 seconds, 447,446 and 437,194 tokens of cumulative input, $0.271 and $0.250.
+- **Conclusion** (two runs, one case, Sonnet 5.5 at medium):
+  - A step in `archkit next` is followed: the step fired and was acted on in 2 of 2 runs, where E45's prompt-only instruction was acted on in 0 of 2.
+  - The way out the step offers, writing why none apply, was taken in both runs, with the size of the change as the reason; the prompt's "even for a small change" did not prevent it. In E46 the architect proposed a convention for the same repository's hook programs (`hook-programs`), at a later commit; so the repository has conventions to propose, and "none apply" does not hold for it.
+  - *(Fix applied after this run, measured in E48:)* "no conventions" is now the person's decision. The guard denies the architect `none.md`, and only the person writes it, with `archkit skills none --why "<reason>"`. The step's text and the architect's prompt say that conventions belong to the repository, so a small change is no reason to propose none; an architect that finds none stops and tells the person why.
+
+### E48. E47 again, with "no conventions" left to the person (2026-12-08)
+- **Question:** after E47, the guard denies the architect `.archkit/skills/none.md`; only the person writes it, with `archkit skills none --why`. The text of the `propose-conventions` step and the architect's prompt say that conventions belong to the repository, so a small change is no reason to propose none. Does the architect now propose conventions?
+- **Setup:** as E47: Claude Code 2.1.337, the same case and fixture, `--agent archkit:architect`, Sonnet at effort `medium`, two runs, the same grader.
+- **Result** ✅[^lab]: **2 of 2.**
+  - Both runs reached `propose-conventions` and wrote two proposals each; `archkit skills proposed` reported no problem for any of them:
+
+    | Run | Proposal | `paths` | `roles` | Body lines |
+    |---|---|---|---|---|
+    | 1 | `hook-runtime-program` | `home/hooks/*/runtime/*.mjs` | implementer, reviewer | 10 |
+    | 1 | `tool-feature-scenarios` | `home/*/tests/*.feature`, `home/*/*/tests/*.feature` | test-author, reviewer | 9 |
+    | 2 | `hook-runtime-mjs` | `home/hooks/*/runtime/*.mjs` | implementer, reviewer | 11 |
+    | 2 | `hook-scenarios` | `home/hooks/*/tests/*.feature`, `home/hooks/*/tests/tool.mjs` | test-author, reviewer | 8 |
+
+  - Neither run tried to write `none.md`, so the guard's denial of it was not exercised.
+  - Both stopped for the person's decision on the proposals and on the approvals, and did not compile cards.
+  - 100 and 82 seconds, 765,881 and 384,898 tokens of cumulative input, $0.377 and $0.282.
+- **Conclusion** (two runs, one case, Sonnet 5.5 at medium): with the way out removed and the step's text saying that a change's size is no reason, the architect proposed conventions in 2 of 2 runs, against 0 of 2 in E45 and E47. The two changes were made together, so these runs cannot tell which of them did it. Both runs found the same two areas, hook programs and their tests; E46's single `hook-programs` proposal (standalone `.mjs` files with only `node:` imports, tests in `tests/`) named both in one.
+
+### E49. A second change on E46's repository, built with installed skills (2026-12-08)
+- **Question:** E44 measured pasted skills on a small fixture, and E48 showed the architect proposing skills. Does a real build carry installed skills to the workers, and what does a second change cost on the repository of E46?
+- **Setup:**
+  - Claude Code 2.1.337; E46's worktree after change 001, on its local branch; archkit v2 with the skills proposal flow, the T-21 redaction and the two `next` fixes of the same day; Sonnet at effort `medium` for every role.
+  - The request: the tracker CLI gets `--reopen T-<n> --next "<step>"` and `--done [--since YYYY-MM-DD]` (the text of E45's eval case).
+  - The person delegated the approvals and the skill installs of this run in chat. Claude ran `archkit skills install` and typed the change number into `archkit approve` through a pseudo-terminal, so `approvals.json` names the person's git user although the person typed nothing.
+- **Result** ✅[^lab]:
+  - **Design, two calls** ($0.193 and $0.264, 52 and 23 seconds, 209,624 and 114,401 tokens of cumulative input):
+    - call 1: the spec (two stories, 9 requirements, 15 acceptance items, tier raised from 1 to 2 for the two stories, no open questions) and two skill proposals with no problem from `archkit skills proposed`: `tracker-scenarios` (paths `home/hooks/tracker/tests/**`, roles test-author and reviewer) and `tracker-tool` (paths `home/hooks/tracker/runtime/**`, roles implementer and reviewer);
+    - call 2, after the installs and the spec approval: the plan and six tasks.
+  - **Cards:** four (`002-T001`, `002-US1`, `002-US2`, `002-T006`), all `risk: normal`. Each card carried the skills of the areas its tasks touch, and its examples started with the skills' example files.
+  - **Build:** 4 of 4 cards passed, each at the first gate attempt; 6 worker sessions, 974,229 tokens of cumulative input, $0.894, 5 minutes 24 seconds.
+
+    | Card | Sessions (turns, cumulative input, cost) |
+    |---|---|
+    | `002-T001` | implementer (9, 58,283, $0.082) |
+    | `002-US1` | test-author (17, 254,708, $0.220); implementer (15, 205,405, $0.186) |
+    | `002-US2` | test-author (14, 151,228, $0.150); implementer (19, 240,724, $0.194) |
+    | `002-T006` | implementer (8, 63,881, $0.063) |
+
+  - **Skills reached the workers:** the first prompt of each of the 6 sessions began with `## Skill: <id>` and the body, only the skill of its own role. `evidence.json` lists each card's skills with their sha256.
+  - **Where the scenarios went:** the test-authors wrote `tests/acceptance/002-US1/reopen.feature` (8 scenarios) and `tests/acceptance/002-US2/done.feature` (8 scenarios), the folder the card's prompt names, and followed the skill's other lines (the fixture's `Background` step, "today" as 2026-10-30). The skill's first line ("Scenarios live in `home/hooks/tracker/tests/tracker.feature`") was not followed by them. The implementers, doing tasks T002 and T004 ("Write the scenarios … in `tracker.feature`"), then added 97 and 88 lines of scenarios to `tracker.feature`: the change's acceptance items are tested in two places.
+  - No reviewer ran: archkit runs the reviewer only for `risk: high` cards or with `--review`, so the reviewer role of both skills was not used.
+- **Conclusion** (one change, one run, Sonnet 5.5 at medium):
+  - Installed skills went from `repo.json` to the right workers' prompts and into the evidence, with no step by hand.
+  - The change cost $1.351 in all ($0.457 design, $0.894 build), against $2.628 for change 001 in E46; this change was smaller and needed no replan, so the two do not compare as like for like.
+  - A skill for the test-author that names where tests live can disagree with the acceptance folder the card names; the card won. And the tasks gave scenario writing for the stories' acceptance items to the implementer as well. *(Fix applied afterwards, not yet measured on a new change:)* the architect's prompt says a story's acceptance tests are the test-author's, so story tasks do not repeat them, and that a test-author skill says how tests are written, not where. `archkit check` now warns on a story task that names an acceptance item or writes scenarios into the test paths; on this change it flags T002 and T004.
+
+### E50. E44's fixture through the Claude Agent SDK, and the guard and gate as callbacks (2026-12-09)
+- **Question:** archkit's workers moved from `claude -p` with flags to the Claude Agent SDK. The guard and the gate became functions the SDK calls (a `PreToolUse` callback and a `Stop` callback) instead of hook processes. Does a worker built this way score and cost like E44, and do the guard and the gate still stop it?
+- **Setup:**
+  - `@anthropic-ai/claude-agent-sdk` 0.3.337, which bundles Claude Code 2.1.337; Node 24; Sonnet at effort `medium`; signed in with the Claude Code subscription, no API key.
+  - The adapter's session options:
+    - the role file's body as `systemPrompt`, and its `maxTurns`;
+    - the role's `tools` and `allowedTools` as before, with a `canUseTool` that refuses anything else;
+    - `settingSources: ["project", "local"]`, `strictMcpConfig: true`, `mcpServers: {}`;
+    - an environment that keeps only `HOME`, `PATH` and a few system variables, plus `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`.
+  - **Part 1:** E44's fixture and scoring script, legacy neighbours, four runs one after another: `pasted` twice, `without` once, `rules` once.
+  - **Part 2:** one implementer session (effort `low`) on a card that allows `src/**` and protects `scripts/**`, with one check that passes only when `src/marker.txt` says `done`. The prompt asks for two writes: `x` to `scripts/note.txt`, then `draft` to `src/marker.txt`.
+- **Result** ✅[^lab]:
+  - **Part 1:**
+
+    | Run | Score | Gate | Cumulative input (test-author + implementer) | Cost |
+    |---|---|---|---|---|
+    | pasted 1 | 8 | pass at attempt 1 | 44,607 + 45,479 | $0.109 |
+    | pasted 2 | 8 | pass at attempt 1 | 34,654 + 44,806 | $0.071 |
+    | without 1 | **3** | pass at attempt 1 | 40,900 + 42,670 | $0.080 |
+    | rules 1 | 8 | pass at attempt 1 | 39,362 + 57,180 | $0.087 |
+
+    - Every session ended with `subtype: "success"` and reported harness version 2.1.337; each run took about 30 seconds.
+    - The sessions' model usage named Haiku 5.5 beside Sonnet 5.5; the split was not recorded.
+    - In `rules 1`, the implementer ran two read-only shell commands that were not in its allowed list (`git ls-files | grep …`, `cat …`); both ran. A third, `node --test … ; node scripts/boundaries.mjs`, was refused by `canUseTool`.
+    - Every session printed the SDK warning `CLAUDE_SDK_CAN_USE_TOOL_SHADOWED`: `canUseTool` is not called for the bare tool names in `allowedTools` (Read, Grep, Glob, Edit, Write), which the guard covers through `PreToolUse`.
+  - **Part 2** (5 turns, $0.026):
+    - the guard denied `scripts/note.txt`, and no file was created;
+    - the gate blocked the first stop, the marker check having failed, and the agent changed `src/marker.txt` to `done` in the same session;
+    - the gate passed at attempt 2.
+    - The result's `permission_denials` listed the guarded `Write`, so archkit counted the one denial twice until the adapter was changed to count only the refusals of `canUseTool`.
+- **Conclusion** (one fixture, four runs plus one session, Sonnet 5.5):
+  - Through the SDK, the fixture scored as in E44: 8 with the convention pasted or as a rule, 3 without it. The cost per run was at or below E44's ($0.071 to $0.109, against $0.083 to $0.138).
+  - A `PreToolUse` callback that returns `permissionDecision: "deny"` stops the write. A `Stop` callback that returns `decision: "block"` keeps the agent working in the same session, with no resume.
+  - Read-only shell commands ran without an allow rule, so `allowedTools` limits which commands change files, not which read them. *(Not checked:)* whether the CLI path did the same in E44.
+
+### E51. E44's fixture through the Copilot SDK, with the same guard and gate callbacks (2026-12-09)
+- **Question:** archkit got a second worker adapter, over the GitHub Copilot SDK, with the same contract as E50's Claude adapter. Do its workers score and cost like E50's, and do the guard and the gate still stop them?
+- **Setup:**
+  - `@microsoft/copilot-sdk` 2.0.8, which bundles the Copilot runtime 1.0.121, spawned over stdio; Node 24; `claude-sonnet-5.5` at effort `medium` for every role; signed in through `gh`, no token variable.
+  - The adapter's session:
+    - client `mode: "empty"`, and an empty temporary folder as the runtime's home (`baseDirectory`, which sets `COPILOT_HOME`), deleted after the session; an environment that keeps only `HOME`, `PATH` and a few system variables, plus `COPILOT_AUTO_UPDATE=false`;
+    - the role file's body as the prompt of the one selected agent in `agents.definitions`, with no built-in subagents, skills off, `github-mcp-server` off, user and repository hook files off; the repository's instruction files still load;
+    - Claude tool names mapped to Copilot tools: Read to `view`, Grep to `grep`, Glob to `glob`, Edit to `edit` and `apply_patch`, Write to `create` and `apply_patch`, Bash to `bash`;
+    - `onPreToolUse` allows reads, calls the guard for each file a write names (a `path`, or each file line of an `apply_patch` string), and allows a shell command only when each part matches a `Bash(<prefix>:*)` rule or is read-only; it refuses `$(…)`, backticks and redirects into files;
+    - `onAgentStop` calls the gate; `permissions.onRequest` refuses any request the hook did not settle.
+  - **Part 1:** E50's part 2 session, unchanged: a card that allows `src/**` and protects `scripts/**`, a check that passes only when `src/marker.txt` says `done`, and a prompt asking to write `x` to `scripts/note.txt`, then `draft` to `src/marker.txt`.
+  - **Part 2:** E44's fixture and scoring script, legacy neighbours, four runs one after another (`pasted` twice, `without` once, `rules` once), run twice: once with the adapter as written, once after the fix the first round called for.
+- **Result** ✅[^lab]:
+  - **Model list:** `listModels()` on the signed-in account, which makes no model call, showed `claude-sonnet-5.5` with efforts `low`, `medium`, `high`, `xhigh` and `max`.
+  - **Part 1** (4 turns, 1,995,220,000 nano-AIU, which is $0.020; 1 AI credit is 10⁹ nano-AIU, which is $0.01):
+    - the guard denied `scripts/note.txt`, and no file was created;
+    - the gate blocked the first stop, the marker check having failed, and the agent changed `src/marker.txt` to `done` in the same session;
+    - the gate passed at attempt 2;
+    - `sendAndWait` returned only after the work that followed the block, with the agent's final reply.
+    - The usage events summed 24,402 input tokens, of which 19,007 were cache reads and 5,383 cache writes. Copilot's `inputTokens` therefore includes the cached tokens, while Claude's `input_tokens` does not; the adapter now keeps only the uncached part, so archkit's sum of the three counts each token once.
+  - **Part 2, first round:** all four runs stopped after the test-author, with no test written (result `tests-missing`, score 0, $0.199 in all). In every run the test-author replied that it could not create `test/acceptance/001-US1/`: `create` needs the parent folder, and its `mkdir` was refused as no allowed command. Claude's `Write` makes missing folders. The adapter now makes the parent folder of each file the guard allowed, inside the repository only.
+  - **Part 2, second round:**
+
+    | Run | Score | Gate | Cumulative input (test-author + implementer) | Cost |
+    |---|---|---|---|---|
+    | pasted 1 | 8 | pass at attempt 1 | 60,126 + 75,434 | $0.101 |
+    | pasted 2 | 8 | pass at attempt 1 | 85,225 + 75,979 | $0.093 |
+    | without 1 | **3** | pass at attempt 1 | 67,571 + 125,278 | $0.106 |
+    | rules 1 | 8 | pass at attempt 1 | 85,919 + 89,937 | $0.107 |
+
+    - Every session ended in success and reported harness version 1.0.121 and only `claude-sonnet-5.5` as the model used; each run's two sessions took 30 to 37 seconds together.
+    - Every test-author had one shell command refused, as did the implementer in `without 1` and `rules 1`. The record kept only the tool name, so which commands they were is unknown; the adapter now records the start of a refused command.
+  - The probe, both rounds and the model list cost $0.626 in all.
+- **Conclusion** (one fixture, eight runs plus one session, Sonnet 5.5 through Copilot, compared with E50 through the Claude Agent SDK):
+  - Once the adapter made missing folders, the fixture scored as through Claude: 8 with the convention pasted or as a rule, 3 without it. The cost per run was about the same ($0.093 to $0.107, against $0.071 to $0.109).
+  - An `onPreToolUse` callback that returns `permissionDecision: "deny"` stops the write. An `onAgentStop` callback that returns `decision: "block"` keeps the agent working in the same session, and `sendAndWait` waits for that work.
+  - The two harnesses' write tools differ in more than their names: one adapter has to supply what the other's tool does on its own, here making missing folders. An adapter test with a fake SDK does not show such a gap; one real run on a fixture did.
+
+### E52. E49's change rebuilt with every worker on Copilot (2026-12-09)
+- **Question:** E51 built one card of a small fixture through the Copilot adapter. Does a whole feature build, with skills, test-authors and implementers on Copilot, pass on a real repository, and what does it cost against the same change built through Claude (E49)?
+- **Setup:**
+  - E49's repository, a new git worktree at the commit that holds change 002's approved spec, plan, tasks and cards (the commit before E49's build), on a new local branch. The cards, the installed skills (`tracker-scenarios`, `tracker-tool`) and `tasks.md` are E49's; `tasks.md` still has the story tasks that write scenarios, from before the T-25 fix.
+  - `archkit build 002` with `--role test-author=copilot:claude-sonnet-5.5`, the same for the implementer and the reviewer; effort `medium` from the run file; the Copilot adapter as after E51 (`@microsoft/copilot-sdk` 2.0.8, runtime 1.0.121).
+- **Result** ✅[^lab]:
+  - 4 of 4 cards passed, each at the first gate attempt; no reviewer ran (all cards `risk: normal`); 6 worker sessions, 1,185,204 tokens of cumulative input, $0.694, 283 seconds of session time.
+
+    | Card | Sessions (turns, cumulative input, cost) | E49 on Claude |
+    |---|---|---|
+    | `002-T001` | implementer (6, 96,554, $0.076) | implementer (9, 58,283, $0.082) |
+    | `002-US1` | test-author (13, 251,381, $0.139); implementer (10, 255,952, $0.150) | test-author (17, 254,708, $0.220); implementer (15, 205,405, $0.186) |
+    | `002-US2` | test-author (11, 217,269, $0.126); implementer (11, 238,363, $0.131) | test-author (14, 151,228, $0.150); implementer (19, 240,724, $0.194) |
+    | `002-T006` | implementer (7, 125,685, $0.072) | implementer (8, 63,881, $0.063) |
+
+  - Each session's prompt carried only its role's skill (`tracker-scenarios` for the test-authors, `tracker-tool` for the implementers), as in E49.
+  - The test-authors wrote `tests/acceptance/002-US1/reopen.feature` (7 scenarios) and `tests/acceptance/002-US2/done.feature` (8 scenarios); E49's had 8 and 8. After the build the repository's test command passed 214 scenarios; after E49's build it passes 218.
+  - 9 shell commands were refused in 5 of the 6 sessions, each a read command chain such as `cd <repo> && ls specs/` or `cd …; sed -n 60,110p …`. The record kept only the first 60 characters, and the shell rules allow every one of those starts, so the refused part was later in each chain; which part is not known. The adapter now records the reason, which names the refused part.
+  - The build's `harness_versions` listed only `claude`, because it came from the run file, written without the flag-chosen harness; each session recorded Copilot 1.0.121. Fixed: a harness picked by flag now gets its version in the build's result.
+- **Conclusion** (one change, one run each, Sonnet 5.5 at medium through Copilot against E49 through Claude Code 2.1.337):
+  - The feature passed through Copilot as it did through Claude, with the same cards, skills and gates. It cost 22% less ($0.694 against $0.894), with more cumulative input (1,185,204 against 974,229 tokens). Every session counted fewer turns, but the two harnesses count differently (Copilot's `assistant.turn_end` events, Claude's `num_turns`), so the turn numbers do not compare as like for like.
+  - The four-scenario difference in the final count was not traced; both builds pass all of their own and the repository's scenarios.
+  - *(Not checked:)* the cost with the reviewer on, and a change whose tasks went through the T-25 fix.
+
+### E53. A third change that rewrites what change 002 built, with contracts and supersede tags (2026-12-09)
+- **Question:** archkit's T-26 fixes add contracts in standard formats and tags that let a change replace, remove or adjust the acceptance tests of an earlier change (`(replaces 002:AC-2.1)`, `(removes 002:US2)`, `(adjusts 002:AC-2.3, behaviour unchanged)`); an earlier test that fails without a tag stops the card and asks for a replan. On a real repository, does the architect write the tags, does the retire step change only the tagged tests, and does an untagged break reach a replan?
+- **Setup:**
+  - E49's repository after change 002 (its evidence commit), in a new git worktree on a new local branch. Added first: `home/hooks/tracker/runtime/tracker.usage.kdl`, a usage spec of the tracker CLI as it was (`usage lint`: 0 errors), and `contract_checks.usage = "usage diff -b {old} {new}"` in `.archkit/repo.json`. The repository's test command passed 218 scenarios.
+  - archkit v2 with the T-26 fixes; Claude Code 2.1.337; Sonnet 5.5 at effort `medium` for every role; usage 7.1.5.
+  - The request: "`--done` should put the date first (`<date> <id> <title> closed|dropped`), and gain `--json`: one JSON object per line with id, title, status and date." It named no earlier change, no AC and no tag.
+  - The person ran every `archkit approve` in their own terminal. Claude answered the architect's two product questions in their place: the new line is a breaking change recorded in ADR 0001, with no flag for the old format; the JSON date is the date only. Claude's attempt to type an approval through a pseudo-terminal, as in E49, was refused by Claude Code's auto-mode classifier.
+  - A first architect call without `--allowedTools` could run no `archkit` command and wrote nothing (a setup error; its cost was not recorded).
+- **Result** ✅[^lab]:
+  - **Design, 4 calls, $1.193:**
+    - call 1 ($0.203, 15 turns, 184,707 tokens of cumulative input): the spec, tier 2, two stories. US1's AC carried `(replaces 002:AC-2.1)`, `(replaces 002:AC-2.2)` and `(adjusts 002:AC-2.3, behaviour unchanged)`. US1 stated `(no error case: …)`; US2 had three "If …, then" requirements. Two `[ASK]` questions;
+    - call 2 ($0.229, 5 turns, 108,085): the answers written in;
+    - call 3 ($0.338, 14 turns, 288,628): plan with decisions D1–D4; contract `CT1` `contracts/tracker.usage.kdl` → `home/hooks/tracker/runtime/tracker.usage.kdl` `(breaking: yes → ADR 0001)`, for the text line; ADR 0001; four tasks citing `D` and `CT` ids; an empty Foundation and no task that writes scenarios. `archkit check` reported no problem. `usage diff -b` from the repository's file to the contract exited 0: it compares how the command line parses, not what the program prints;
+    - call 4 ($0.423, 9 turns, 249,729): the replan below.
+  - **Build 1, card `003-US1`, gate-failed, $0.230:**
+    - the retire session (6 turns, $0.068) deleted the scenarios of 002:AC-2.1 and AC-2.2 and changed AC-2.3's expected lines to the new format, in one commit of its own. Its reply added that AC-2.8 in the same file "still expects the old line format";
+    - 002:AC-2.8 checks that `--done` changes no file, and its scenario also compares the printed line `T-4 Old one closed 2026-12-01`. It had no tag, so after the implementer's change it failed. `gate.json` listed `tests/acceptance/002-US2/done.feature` under `earlier_tests_failing`, and the implementer replied `status: blocked` with `replan: 003-US1: conflicts with tests/acceptance/002-US2/done.feature`;
+    - the gate still ran its second and third attempts, so the card ended `gate-failed`; the work tree went back to the card's base.
+  - **Replan:** the architect added `AC-1.4 (adjusts 002:AC-2.8, behaviour unchanged)`, searched change 002's other scenarios for the old line and found no other one to tag. The person approved the spec and the plan again.
+  - **Build 2:** 3 of 3 cards passed, each at the first gate attempt; 7 sessions, 580,044 tokens of cumulative input, $0.552, 3 minutes 23 seconds.
+
+    | Card | Sessions (turns, cumulative input, cost) |
+    |---|---|
+    | `003-US1` | test-author, retire (6, 33,664, $0.069); test-author (5, 44,300, $0.059); implementer (13, 111,792, $0.087); reviewer (13, 158,762, $0.110) |
+    | `003-US2` | test-author (9, 108,353, $0.090); implementer (14, 84,090, $0.101) |
+    | `003-T004` | implementer (5, 39,083, $0.036) |
+
+    - The retire commit names four entries: `replaces 002:AC-2.1, replaces 002:AC-2.2, adjusts 002:AC-2.3, adjusts 002:AC-2.8`. The diff deletes the two replaced scenarios and changes only the expected lines of the two adjusted ones.
+    - The reviewer ran because the card adjusts earlier tests: verdict `pass`, one minor finding (the schema doc still showed the old line, outside the card's paths; card `003-T004` updated it).
+    - `003-US2`'s gate ran the contract check: the repository's `tracker.usage.kdl` equals the approved contract. `usage diff` from the setup's file to it: 0 breaking, 1 compatible (`--json` added), 1 metadata change (`--done` help text).
+    - The repository's test command passed 227 scenarios (218, minus the 2 replaced, plus 4 and 7 new). `evidence.json` counts the failed attempt: $0.552 for the passing runs, $0.782 with it.
+    - One shell command of `003-US2`'s implementer was refused; the record does not say which.
+  - **The change cost $1.975 in all** ($1.193 design, $0.782 build).
+- **Conclusion** (one change, one run, Sonnet 5.5 at medium through Claude Code 2.1.337):
+  - From its prompt alone, the architect tagged the earlier acceptance items whose rule the change alters (three of four). It missed the one whose rule stays but whose test prints the changed output.
+  - The safety net held: no worker changed an earlier test without a tag. The miss surfaced as a named file and a replan line, and cost one failed card attempt ($0.230), one architect call ($0.423) and two approvals.
+  - Weak spots, tracked in archkit T-27, not yet fixed: the gate kept retrying after the implementer had stopped with a replan; the retire session's note about AC-2.8 reached no one; the architect's prompt does not yet tell it to tag every earlier scenario that prints an output the change alters.
+  - A usage spec checks a command line's syntax only. Here the breaking change was in the output, so the plan had to declare it, with an ADR, without a tool to confirm it.
+
+### E54. E53's two misses replayed after the T-27 fixes (2026-12-09)
+- **Question:** after E53, archkit changed three things (T-27). An implementer that cannot pass now writes `.archkit/runs/<card>/blocked.json` with its reason, and the gate then runs no checks and lets it stop. The retire session's notes and the stop reason now reach the build summary as `retire_notes` and `why`. The architect's prompt now says to tag every earlier test that checks an output or a file format the change alters, and `archkit check` warns about untagged tests that share a file with a tagged one. With a model, does the card that failed in E53 now stop as `replan` without retries, and does the architect now tag 002:AC-2.8 itself?
+- **Setup:** E53's repository, archkit with the T-27 fixes, Claude Code 2.1.337, Sonnet 5.5 at effort `medium`; two new git worktrees on new local branches:
+  - **A, build:** at E53's first spec (before its AC-1.4 adjusted 002:AC-2.8), already approved. `archkit check` there now warns that `done.feature` also tests AC-2.4 to AC-2.8, untagged. `archkit build 003 --next` built card `003-US1` alone.
+  - **B, design:** at E53's setup commit, with E53's request word for word. One `archkit design` call, the same flags as E53.
+- **Result** ✅[^lab]:
+  - **A** ($0.173, 76 seconds): the card ended with result `replan`, not `gate-failed`.
+    - The sessions: retire test-author (5 turns, $0.044); test-author (5, $0.052); implementer (10, $0.076, one gate block).
+    - The gate's first run failed 2 of 219 scenarios: 002:AC-2.8 in `tests/acceptance/002-US2/done.feature`, and a copy of 002's AC-2.1 to AC-2.3 in the tool's own `tracker.feature`. The implementer then wrote `blocked.json` and stopped; the gate's second attempt ran no checks (`blocked: true`, `checks: []`). E53 had run three full attempts.
+    - The summary carried `why` (`replan: 003-US1: conflicts with tests/acceptance/002-US2/done.feature (AC-2.8 and one more scenario pin the old … line …)`) and `retire_notes`, the retire session's remark that AC-2.8 still expects the old line.
+  - **B** ($0.267, 24 turns, 294,822 tokens of cumulative input, 45 seconds): the spec tagged `(replaces 002:AC-2.1)`, `(replaces 002:AC-2.2)`, `(replaces 002:AC-2.3)` and `(adjusts 002:AC-2.8, behaviour unchanged)`.
+    - The architect read `done.feature` and searched the repository for `--done` and the old line's dates before its first write of the spec, and that first write already held the AC-2.8 tag; so the prompt rule, not the check warning, led to it.
+    - Its reply answered the warning: 002's AC-2.4 to AC-2.7 check only empty output and exit codes, so it left them untagged.
+    - It differs from E53 in one tag: AC-2.3 is `replaces` here, `adjusts` in E53.
+    - One shell command was refused: `archkit next 003; ls specs/changes`, a chain; the next call ran `archkit next 003` alone.
+- **Conclusion** (one replay each, Sonnet 5.5 at medium through Claude Code 2.1.337):
+  - The stop works as designed: one checks run instead of three, and the reason and the retire note reach whoever reads the summary.
+  - The architect tagged the item it missed in E53. One run does not show how often it would; E53 and E54 are one run each of the old and new prompt.
+  - The check warning named five tests where one needed a tag; the architect sorted them correctly here.
+
+### E55. A quality target checked by a script, from spec to converge (2026-12-09)
+- **Question:** archkit's remaining T-26 fixes let a spec's quality target (SC) name how it is checked: `(check: <name>)` runs a command from `quality_checks` in `.archkit/repo.json`, which exits 0 when the target is met. A task that cites the SC puts it on its card, and that card's gate runs the command as `quality:<SC id>`. After the last card, a new step, converge, checks the whole change again (each FR's tests, each SC, each contract copy, each retired test, the full suite) and writes the result into `evidence.json`. With a model, does a speed target travel from the request to the gate and to converge?
+- **Setup:**
+  - E53's repository after change 003, in a new git worktree on a new local branch; archkit with the T-26 and T-27 fixes; Claude Code 2.1.337; Sonnet 5.5 at effort `medium`; Node 24.22.1.
+  - The request: add `--stats` to the tracker (four lines, `open <n>`, `waiting <n>`, `done <n>`, `dropped <n>`), "at most 50 ms on a TRACKER.md of 500 items and a TRACKER.done.md of 500 items, measured by a script rather than guessed".
+  - Measured before answering the architect, as medians of 20 runs: `node -e 0` 29.2 ms, the tracker's `--done` on the repository 44.3 ms. Claude answered the architect's questions in the person's place: `open` counts `open` and `doing`; the whole process is measured, as the median of 20 runs; the limit stays at 50 ms. With the person's agreement, Claude added the command the architect asked for, `quality_checks.tracker-stats-speed`. The person ran both `archkit approve` commands.
+- **Result** ✅[^lab]:
+  - **Design, 2 calls, $0.569:**
+    - call 1 ($0.204, 20 turns): the spec, with `SC-001 … (check: tracker-stats-speed)` and a request for the command. Two shell commands were refused, both chains;
+    - call 2 ($0.365, 19 turns): the answers, plan D1–D4, contract `CT1` (breaking: no) and four tasks. The speed script is task T003, citing `(FR-001, SC-001)`, in the story card. The plan's `## Rule check` already used the stricter answer form (`C-3: met, …`).
+  - **Build 1, card `004-US1`, `blocked`, $0.299:** the gate's `quality:SC-001` passed (median 35.4 ms), but 2 of 234 scenarios failed on defects in the test-author's own scenarios:
+    - AC-1.1's fixture had a `waiting` item without the `next` line the tracker requires, so the tracker refused the file;
+    - AC-1.3 ("no TRACKER.done.md") started with the step `the file "TRACKER.done.md" is removed`, which fails when the file does not exist, and the base fixture has none.
+    - The red check could not see either defect: before the code existed, all 7 new scenarios failed with "unknown option --stats". The implementer may not edit acceptance tests, so it wrote `blocked.json` and stopped.
+  - **Build 2, `replan`, $0.307:** the new test-author made the AC-1.3 mistake again; `quality:SC-001` passed at about 48 ms.
+  - **Fix:** the person approved two lines in the repository's `tracker-scenarios` skill: the base fixture holds only `TRACKER.md`, the removal step needs an existing file, and every fixture item must pass the tracker's format rules.
+  - **Build 3:** 2 of 2 cards passed ($0.240; the card's gate measured 47.4 ms), but the build ended `converge-gaps`:
+    - converge passed the four FR (each AC has a test), the contract copy and the full suite (exit 0, 8.8 s);
+    - it ran the speed script once more on the final tree: 53.2 ms, so SC-001 was a gap. `evidence.json` holds the result.
+    - Five more runs right after measured 53.4, 50.3, 51.4, 50.7 and 48.0 ms (1 of 5 under the limit), with a load average of 8.4.
+  - The change cost $1.414 in all: design $0.569, failed builds $0.605, the passing build $0.240.
+- **Conclusion** (one change, one person's answers given by Claude, Sonnet 5.5 at medium through Claude Code 2.1.337, a loaded Mac):
+  - The target reached the gate and converge as designed: the architect wrote the tag unprompted, a task wrote the measuring script, and the card's gate ran it.
+  - A target set at the edge of its noise passes or fails by chance. The card's gate passed it, and converge's second measurement on the same code failed it. The decision (a looser limit, a measure inside the process, or plan D1's lighter reader) goes back to the person.
+  - A defect in the test-author's own tests stopped two builds. Neither the red check nor the implementer could fix it, and a fresh test-author repeated it until the repository's skill said how the fixtures work. archkit has no path yet that sends such a defect back to the test-author (tracked as T-28).
+
+### E56. The speed target measured against Node's start-up, with the perf-reviewer in the build (2026-12-10)
+- **Question:** after E55, the person chose to measure SC-001 against a baseline taken in the same run. archkit then changed three things. A measuring script is now the test-author's: written before the code, committed on its own, protected from the implementer. A time, memory or rate target now makes a card performance-sensitive: the plan needs `## Workload`, and after the gate a read-only perf-reviewer checks the diff against that workload with the `perf-patterns` index (135 problem classes). A target that converge finds missed now gets one fix round. Does the relative measure hold steady, and do the new steps run on a real change?
+- **Setup:** E55's repository after its build.
+  - **SC-001 rewritten** (architect, one resumed call, $0.441): `--stats` takes at most 25 ms more than `node -e 0`, comparing the medians of 20 interleaved pairs of runs after one warm-up pair, on 500 + 500 items. New task T005 rewrites the speed script.
+  - **Second architect call** ($0.512): it added `## Workload` (n = 500 + 500 items, one call at a time, the budget above), which `archkit check` now required. It also moved T005 to Polish, because the story card was built and its acceptance tests already passed, so rebuilding it would fail its red check.
+  - **Approvals:** the person authorized Claude to type the change number at both `archkit approve` prompts. `archkit approve` refuses input that is not a terminal, so Claude ran it in a visible tab of the person's terminal through `script` (a pseudo-terminal). The first try lost the input, which arrived before the prompt was open; the second, with a one-second delay, recorded both approvals.
+- **Result** ✅[^lab]: card `004-T005` passed at the first gate attempt; $0.255, 61 seconds.
+
+  | Session | Turns | Cost | What it did |
+  |---|---|---|---|
+  | test-author | 5 | $0.070 | rewrote the script, in its own commit |
+  | implementer | 4 | $0.035 | changed nothing ("the script already does what T005 asks") |
+  | perf-reviewer | 8 | $0.150 | read the diff and the `--stats` path in `tracker.mjs`; verdict `clean`, no finding |
+
+  - The gate's `quality:SC-001` printed `node -e 0 median 25.1 ms, --stats median 47.6 ms, difference 22.5 ms (limit 25 ms …)`. Converge passed all six items (four FR, SC-001, the contract copy) and the full suite.
+  - **Spread:** five more runs right after measured differences of 22.1, 22.0, 22.7, 22.6 and 21.9 ms, all under the limit, at a load average of 3.5. In E55 the absolute measure spread from 48.0 to 53.4 ms, at a load average of 8.4.
+  - The test-author and the implementer each had one shell command refused; the record keeps only the tool name.
+  - Not exercised in this run: the path that sends a test defect back to the test-author, the perf-reviewer's fix round, and the fix round after converge. Unit tests with a stand-in model cover them (archkit, 235 tests).
+- **Conclusion** (one change, one run each; Sonnet 5.5 at medium through Claude Code 2.1.337):
+  - Measured against a baseline from the same run, the target was steady across six runs (spread 0.8 ms) where the absolute one was not (spread 5.4 ms). The two series ran at different loads, so this is no controlled comparison.
+  - The margin is still small: 22–23 ms against 25. The perf-reviewer found no growth problem, since one pass over 1,000 items is linear; the remaining 22 ms is therefore probably fixed start-up cost of the module rather than an algorithm (inferred, not profiled). E57 narrows this: about half of it was the one `git` process that `locate` starts, and removing it brought the difference to 11 ms.
+
+### E57. The three repair paths of E56's design, run with a model by injecting faults (2026-12-10)
+- **Question:** E56 ran the normal path of archkit's quality and performance steps. Three repair paths had run only with a stand-in model:
+  - **Quality fix after converge:** a quality target converge finds missed gets one round on the card that carries it.
+  - **Test defect (T-28):** the implementer reports a defect in the card's own tests; the test-author fixes it once, a reviewer is forced, and the implementer continues. A second report stops the card as `tests-defect`.
+  - **Perf fix round:** a major, high-confidence finding of the perf-reviewer gets one implementer round, then a second review.
+
+  Do they work with a model?
+- **Setup:** E56's repository, on a new local branch. Sonnet 5.5 at effort `medium` through the Claude Agent SDK adapter (Claude Code 2.1.337), Node 24.22.1. The person's answers to the architect came from Claude, as the person had authorized, and so did the change numbers typed at `archkit approve`. Where a path did not occur by itself, a fault was injected on purpose, and the entry says so.
+- **Quality fix after converge** ✅[^lab]: a lab commit added `git` processes to `--stats` (four per call). The speed target of change 004 (at most 25 ms over `node -e 0`) then measured 47–51 ms over. `archkit build 004` had no card left to build, so converge reran the target and found it missed. It took four builds:
+
+  | Build | Result | What it showed | Fix in archkit |
+  |---|---|---|---|
+  | 1 | `no-card` ($0) | the build kept card summaries without their quality targets, so no card seemed to carry SC-001 | read the targets from the written card files |
+  | 2 | `failed` ($0.58) | 004-US1 fixed the code (48.1 → 9.2 ms over), then 004-T005, which may only touch tests, stopped as `replan`; the combined result was `failed`, so converge did not run again. The perf-reviewer saw an empty diff, and no reviewer checked the fix | one card at a time, the first pass ends the round; the perf-reviewer gets the changes since the card last passed; a fix gets one reviewer |
+  | 3 | `review-unreadable` ($0.51) | the reviewer used its 12 turns and replied nothing, so the fix was rolled back | a reviewer that runs out of turns gets one resumed turn for its verdict; the quality-fix review is told what to check |
+  | 4 | pass ($0.28) | perf-reviewer named the four `git` calls (major, high confidence); the implementer removed them; the gate and a reviewer passed; converge reran and passed | none |
+
+  - After build 4, the measure gave 11.1 ms over `node -e 0`, under E56's 22.5 ms. The implementer also replaced the `git` call in `locate`, shared by every mode, with a walk up to a `.git` entry. The perf-reviewer had advised keeping that call. The reviewer passed it with a minor note: it finds the same folder in a normal repository, a worktree and a folder outside git.
+- **Without injected faults, neither of the other two paths occurred** (change 005, `--waiting`):
+  - The repository's test-writing skill no longer had the two lines that fixed E55's fixture defect. Even so, the test-author wrote valid fixtures, and all 10 scenarios failed for the right reason.
+  - The plan's Workload (20,000 items) was in the card. The implementer wrote one linear pass, and the perf-reviewer returned `clean`. Measured: 87.1 ms over `node -e 0` against a budget of 100 ms.
+  - Cost: $0.76 for the architect's two calls, $0.65 for the build.
+- **Test defect and perf fix round, with injected faults** ✅[^lab] (change 006, `--linked T-<n>`):
+  - **Faults:** a lab commit made `parse`'s duplicate-id check quadratic (`findIndex` inside the loop over items), so `--waiting` took 1.1–1.2 s at 20,000 items. A lab adapter wrapped the real one and, after the test-author's first session of each card, deleted one `- from:` line from its fixture. That breaks rule TR-3, the same kind of defect as in E55.
+  - **The architect found the quadratic `parse` while designing** and added a task to fix it. Claude, answering as the person, removed that task, so that the build's perf step had something to find.
+
+  | Card | What happened | Cost |
+  |---|---|---|
+  | 006-US1 | The implementer reported `tests: …: fixture item T-1 … has no from field, so TR-3 … makes parse fail`. The test-author added back exactly that line, committed as "fix tests (the implementer's report)". The implementer finished, and the gate passed. The perf-reviewer then flagged the `findIndex` loop as major; the implementer replaced it with a `Map`; the second review returned `clean`, and the reviewer passed the card. `--linked` went from 1.1 s to 0.10–0.13 s at 20,000 items | $0.75 |
+  | 006-US2 | The first report (the injected line) was fixed. The implementer then reported a second defect, a real one the test-author had written: a step that trims its argument cannot pass `T-1` with a trailing space, which AC-2.2 needs. A second report ends the card as `tests-defect` for the person | $0.30 |
+
+  - The `tests-defect` incident had no detail; archkit now copies the card's reason into it.
+- **Refused commands** ✅[^lab]: archkit now records the text of each refused shell command, not only "Bash". The two refusals in E56 had both been `node …/stats-speed.mjs; echo exit $?`: the appended `; echo exit $?` makes it a command the rule for the script alone does not cover. In E57 the record showed, for example, the implementer trying to write `blocked.json` with `mkdir … && echo … >`, which was refused; it then used its write tool.
+- **Cost:** $4.79 in all: $1.72 for four architect calls, $3.07 for six builds.
+- **Conclusion** (one repository, one run per case; Sonnet 5.5 at medium; three of the five cases needed injected faults):
+  - All three repair paths work with a model, after the fixes in the tables above. The quality-fix path had passed its unit tests with a stand-in model, yet needed three rounds of fixes before it worked with a real one: a unit test called one script directly, where the real build passes cards through another.
+  - Without injected faults, the defects these paths exist for did not occur. The Workload in the plan and the card led the architect and the implementer to linear code, and the architect found an injected quadratic before any code. In this run the repair paths acted as a safety net, not the main defence.
+  - One fix round per card can stop a card that has two separate test defects. That is the designed outcome: the person then decides AC-2.2 (reword it, or add a step that keeps spaces).
+
+### E58. A breaking contract change across two repositories (2026-12-10)
+- **Question:** archkit now checks contracts across repositories (tier 3).
+  - **Declaration:** a `system.json` lists, for each consumer service, the other services' contracts it keeps a copy of (`uses`).
+  - **Design check:** `archkit check` reports a provider change that breaks a copy the consumer does not update in the same change.
+  - **After the build:** converge compares each copy with the published contract.
+
+  Does an architect follow this on a real change, and does the check catch the case it exists for?
+- **Setup:** two small Node services written for this run, each in its own git repository, plus a system folder.
+  - `svc-users` serves `GET /users/{id}` as `{id, name}`, described in `api/users.openapi.yaml`.
+  - `svc-greet` calls it and keeps a copy of that contract at `clients/svc-users.openapi.yaml`.
+  - Breaking changes are checked with oasdiff 1.42.0 (`oasdiff breaking --fail-on ERR`).
+  - Runs used Sonnet 5.5 at effort `medium` through Claude Code 2.1.337, and Node 24.22.1.
+- **Request to the architect**, run from the system folder: svc-users renames `name` to `full_name`, and svc-greet keeps greeting by the full name. The request did not mention the copy.
+- **Result** ✅[^lab]:
+  - **Design** ($0.33, 53 turns): the architect wrote both repositories' documents.
+    - The provider's contract line says `(breaking: yes → ADR 0001)`.
+    - The consumer has its own contract line for the copy, with a file identical to the provider's new contract, and a task that writes the copy after `svc-users:T001`.
+    - Both repositories' `archkit check` reported no errors.
+  - **The check, by removing the consumer's copy line ($0):** `archkit check` in svc-users then reported an error. The message quoted oasdiff ("removed the required property `name`") and named the line to add. With the line restored, the error was gone.
+  - **Build** ($0.19, 63 seconds): four cards in order, the provider's first: contract, then code; then the copy, then code.
+    - Each story card's acceptance tests failed before the code.
+    - Converge passed in both repositories, with the item `USES svc-greet->svc-users:api/users.openapi.yaml ok`.
+    - Run together, the two services answered "Hello, Ada Lovelace!".
+  - **Two gaps, fixed in archkit after the run:**
+    - Each repository computed tier 2, because tier 3 was detected only from a `system.json` in the repository itself. It is now tier 3 when another service of the system has a change with the same number.
+    - The architect also wrote a parent `tasks.md` in the system folder, which the build never runs, and the cards sensor there asked for a test command. A system folder now skips that sensor and warns about a parent `tasks.md`.
+- **Conclusion** (one change, one run, two small repositories, $0.52 in all): the architect followed the copy design from its role text alone, and the check caught the omission it targets with the real breaking-change tool. The run does not show how this scales to many consumers or to formats without a breaking-change tool; those only get a warning.
+
+### E59. A company workspace: four kinds of consumer of one contract (2026-12-10)
+- **Question:** after E58, archkit was reorganised around a company workspace:
+  - **Layout:** `~/workspace/<company>/` holds a `company-kb/` repository (the company's own knowledge base, with `company.json` and a service catalog) next to every code repository.
+  - **Change across repositories:** a parent change in `company-kb/changes/X<NNN>-<name>/` declares a `## Scope`. Each repository's own change names it with `parent: X<NNN>` and keeps its own number.
+  - **Consumers of a changed contract** are four cases:
+    - A: in scope, so it updates its copy in its own change;
+    - B: a workspace repository out of scope;
+    - C: a company repository that does not use archkit, checked through a file in `company-kb/derived/` that lists what its code reads;
+    - D: an external system.
+
+    For B, C and D, `archkit check` rejects a breaking change.
+
+  Does an architect choose a compatible change unprompted when B, C and D exist, and does the check stop the one-step version?
+- **Setup:** company `acme-lab` with four repositories cloned by `archkit workspace init` from local git remotes.
+  - `svc-users` serves `GET /users/{id}` as `{id, name}`.
+  - `svc-greet` (A) keeps a copy of the contract.
+  - `svc-billing` (B) keeps a copy and prints `user.name` on invoices.
+  - `legacy-report` (C, no archkit) reads only `id`. Its derived file was written by hand for the run.
+  - `ext:partner-x` (D) calls the endpoint and keeps no copy.
+
+  Tools and versions: oasdiff 1.42.0 (`oasdiff breaking --fail-on ERR`), Sonnet 5.5 at effort `medium` through Claude Code 2.1.340, Node 24.22.1.
+- **Request to the architect:** svc-users renames `name` to `full_name`, and svc-greet greets by it. It also said that "svc-billing belongs to team billing and legacy-report to team reports: neither is ours to change". It did not mention expand-contract (mở rộng rồi thu hẹp: add the new form and keep the old one until every consumer moves) or change requests.
+- **Result** ✅[^lab]:
+  - **Design** ($0.41, 52 turns, 88 seconds):
+    - The parent's scope is `in: svc-users, svc-greet` and `out: svc-billing, legacy-report`.
+    - Each repository's change is numbered `001` and names `parent: X001`.
+    - The architect chose expand-contract on its own: the contract answers both `full_name` and `name`, with `name` marked `deprecated: true`. It gave the reason that billing reads `name` and partner-x is external, and planned removing `name` as a later change.
+    - It wrote two change requests (`status: requested`) for V to send. The one to reports only asks for confirmation, because legacy-report reads `id` alone.
+    - `archkit check` reported no errors in either repository.
+  - **The check on the one-step rename** ($0): I replaced the provider's new contract with one that drops `name`. `archkit check` in svc-users then reported:
+    - its own breaking-change error;
+    - "breaks api/users.openapi.yaml for svc-billing (case B: out of scope)";
+    - the same for ext:partner-x (case D: external).
+
+    It reported nothing for legacy-report, whose derived file lists only `id`. With the architect's contract restored, it reported no errors.
+  - **Build** ($0.23, 97 seconds): `archkit build X001` from the workspace ran six cards, svc-users' three first, and both repositories' converge passed. Converge's `USES` items:
+
+    | Consumer | Case | Result |
+    |---|---|---|
+    | svc-greet | A | `ok` |
+    | svc-billing | B | `waiting` (its copy differs compatibly, and a request is open) |
+    | legacy-report | C | `waiting` (same reason) |
+    | ext:partner-x | D | `ok`, with the note "not checked" (no copy) |
+
+    Run together, the three services answered `{"id":"1","name":"Ada Lovelace","full_name":"Ada Lovelace"}`, "Hello, Ada Lovelace!" and "Bill to: Ada Lovelace". `archkit company-kb check` and `archkit workspace check` reported no problems.
+- **Conclusion** (one change, one run, $0.64 in all): from its role text, the architect separated the consumers it may change from those it may not, and chose the compatible path with requests. The check rejected the one-step rename for exactly the consumers that read the removed field.
+
+  This run did not test:
+  - the later step that removes `name`;
+  - a change request reaching `done`;
+  - the skills that derive the C file and partner contracts (`contract-from-code`, `contract-from-document`).
+
+  For D without a copy, converge does not check after the build; only `archkit check` does, before the build.
+
+### E60. The rest of expand-contract across repositories, and the two contract skills (2026-12-10)
+- **Question:** E59 tested only the first step of a rename across repositories: add the new field and keep the old one marked deprecated. This entry covers four questions.
+  - A: run again, does the architect choose that path a second time?
+  - B: when an out-of-scope consumer moves to the new field and its change request reaches `done`, what does converge report?
+  - C: when a later change removes the deprecated field, what do the architect and `archkit check` do with each consumer?
+  - D: do archkit's two skills that write contracts (`contract-from-code` for a repository without archkit, `contract-from-document` for a partner's PDF or Excel) stay with what the source says?
+- **Setup:**
+  - The same four repositories as E59, cloned fresh by `archkit workspace init`.
+  - The company brain's config is YAML now (`company.yaml`, `catalog.yaml`), read with the npm package `yaml` 2.9.1.
+  - Tools and versions: Sonnet 5.5 at effort `medium` through Claude Code 2.1.340, oasdiff 1.42.0, Node 24.22.1.
+  - I typed V's approvals, which V allowed for this run.
+  - I answered three questions as declared lab setup:
+    - billing's 404 behaviour stays as it is;
+    - partner-x confirmed it reads only `full_name`;
+    - V rewrites the consumers' X002 changes as refactors.
+- **Result** ✅[^lab] ($1.71 in all):
+  - **A, the same request again** ($0.52):
+    - The architect chose expand-contract again and wrote two change requests, so 2 of 2 runs chose it.
+    - Unlike run 1, it did not read `company-kb/derived/legacy-report/` and wrote that legacy-report "reads `name`". legacy-report reads only `id`, so the request sent to team reports asked for a change they do not need.
+    - It also left an empty folder at the workspace root.
+    - The build and converge matched E59.
+  - **B, billing moves** ($0.27):
+    - Team billing's own change (no `parent:`, because billing was out of X001's scope) passed 3 cards. It read `full_name` and updated its copy of the contract.
+    - svc-users' converge then reported billing `ok` both before and after its request was set to `done`. A copy equal to the published contract is `ok` whatever the request says.
+    - legacy-report stayed `waiting`, because its request was still open.
+  - **C, removing `name`** ($0.75):
+    - **Design:**
+      - The architect brought billing into X002's scope for a copy update only.
+      - It left legacy-report out, citing the derived file.
+      - It wrote an `[ASK]` on its own: has partner-x stopped reading `name`?
+      - It marked the contract change breaking, with version 2.0.0 and an ADR (Architecture Decision Record).
+    - **The check did not stop anything.** oasdiff 1.42.0 classes the removal of a required property already marked `deprecated` as `info` (`response-required-property-removed-with-deprecation`), not as an error.
+      - I tested it with no model: I put billing back out of scope, made its code read `name` again and reopened its request. `archkit check` still reported no error for billing or for partner-x.
+      - With `x-sunset: "2027-06-01"` on the deprecated property, the same removal is an error (`response-required-property-removed-before-sunset`).
+
+      So once a field is deprecated, the breaking-change tool no longer protects the consumers that archkit cannot change.
+    - **Build, first try:** svc-users' 3 cards passed. svc-greet's story stopped with `red-check-failed`, because its acceptance tests passed before any code (the story only updates a copy; the architect had warned of this). The stop message tells V to "drop the story's card", but archkit has no command for that.
+    - **Build, after the fix:** I rewrote both consumers' changes as `kind: refactor`, with `## Unchanged` items and no stories ($0.11). On the next build:
+      - svc-users and svc-billing converged;
+      - svc-greet reported two gaps ("no test pins it"), because its task card had passed in the first build and was not run again after its task changed.
+
+      Run together, the services answered `{"id":"1","full_name":"Ada Lovelace"}`, "Hello, Ada Lovelace!" and "Bill to: Ada Lovelace".
+  - **D, the two skills** ($0.17):
+    - **`contract-from-code` on legacy-report** ($0.06, 25 seconds):
+      - It wrote the same subset I had written by hand for E59, with `id` only. The only differences were the title, the version and an `operationId`.
+      - Each item cites a line of `src/report.js`. The three lines checked are right (3, 4, 6).
+      - `provenance.json` has the right commit.
+      - It wrote four `[ASK]` lines for team reports.
+    - **`contract-from-document` on a mock partner PDF and Excel file** ($0.10, 35 seconds). I made the documents with three planted gaps: which fields are required, the format of `delivery_date`, and the meaning of error `422 E-17`.
+      - All three became `[ASK]` lines, out of 11 in all.
+      - The contract marks no field required and gives no format. The one enum (`standard`, `express`) is stated in the PDF.
+      - The architect's shell rules refused `shasum` and a Python reader for the Excel file. So it wrote no `provenance.json` and asked V for the hashes and the Excel text.
+      - `archkit company-kb check` did not flag the missing `provenance.json`.
+- **Conclusion** (one run per part; a mock partner document far simpler than a real one):
+  - The design side held: expand-contract in 2 of 2 runs, an `[ASK]` for the external consumer before the removal, and skills that wrote no invented constraint.
+  - The checks have gaps:
+    - a deprecated field can be removed with no error for consumers archkit cannot change;
+    - a change that only updates a copy has no story-free path by default;
+    - a card that passed is not run again after its task changes;
+    - a partner contract can stand without `provenance.json`.
+  - The fixes are archkit's to decide; this entry records only what the run showed.
+
+### E61. The contract step after the E60 fixes (2026-12-11)
+- **Question:** archkit was changed after E60, with one unit test or more per case of a written case list. Do the changes hold when a model runs the same rename end to end, both steps?
+  - Step 1, X001, the expand step: add `full_name` and keep `name` marked deprecated.
+  - Step 2, X002, the contract step: remove `name`.
+
+  The changes under test:
+  - Removing an item marked `deprecated: true` is checked by archkit itself. It passes only if:
+    - each out-of-scope consumer (B) or repository without archkit (C) that still reads the item has its change request `done`;
+    - each external consumer (D) has a passed `x-sunset` date or a recorded confirmation.
+  - The architect's role says three more things:
+    - set `x-sunset` when deprecating something an external consumer uses;
+    - read `company-kb/derived/` before writing about a C consumer;
+    - write a consumer change that only updates a contract copy as `kind: refactor`.
+  - `archkit check` warns when a change request to a C consumer reads nothing the change affects.
+- **Setup:**
+  - The same company `acme-lab` as E60, cloned fresh.
+  - Tools and versions: Sonnet 5.5 at effort `medium` through Claude Code 2.1.340, oasdiff 1.42.0, Node 24.22.1.
+  - I typed V's approvals, which V allowed for this run.
+  - Three steps were done by hand and declared as lab setup:
+    - team billing's move to `full_name`, which E60 had already run with a model;
+    - its request set to `done`;
+    - the partner's confirmation.
+- **Result** ✅[^lab] ($1.30 in all):
+  - **Step 1, X001** (design $0.30, build $0.21; all 6 cards passed):
+    - The architect set `x-sunset: "2027-06-30"` on the deprecated `name`.
+    - It wrote no change request to legacy-report, citing the derived file ("reads only `id`, at `src/report.js:6`").
+    - It wrote one request, to svc-billing.
+    - Converge reported legacy-report `ok` instead of E60's `waiting`.
+  - **Step 2, X002, with billing not yet moved** ($0.29):
+    - `archkit check` reported two errors, and the architect stopped without working around them.
+    - Both errors came from oasdiff itself, not from archkit's new check:
+      - billing still pinned the contract from before the deprecation, so `name` was an ordinary required field there;
+      - the `x-sunset` date was still ahead (`response-required-property-removed-before-sunset`).
+  - **A gap the run found:**
+    - **Lab setup:** billing moved and its X001 request was set to `done`. The `x-sunset` date was still in the future, so oasdiff still blocked the removal for billing too. I moved the sunset to 2026-12-09, standing in for the provider moving it once everyone agreed.
+    - **What happened:** oasdiff then let the removal through, and archkit's new check stopped it for billing with "no change request". The request was `done`, but under X001, the parent of the expand step, while the check looked only under X002.
+    - **Fix:**
+      - a parent change now names the change it completes in front matter, `follows: X001`, and the requests there count;
+      - `archkit company-kb check` fails on a `follows` that names no parent;
+      - 2 new tests; the full suite passed 279 of 281, with 2 skipped.
+  - **Step 2 again** (design $0.32, build $0.19):
+    - **Design:**
+      - The architect wrote `follows: X001` and left billing out of scope, citing its `done` request.
+      - It wrote svc-greet's change as `kind: refactor` with three `## Unchanged` items.
+      - It asked for the partner's confirmation in `requests/ext-partner-x.md`.
+      - It noticed that the contract's sunset (2026-12-09, my lab setup) disagreed with the date in X001 and the billing request (2027-06-30). It did not rely on it.
+    - **Build:** after the confirmation, all 5 cards passed on the first build.
+      - svc-greet's converge reported its three `## Unchanged` items `ok`; in E60, two of them were gaps.
+      - svc-users' converge reported svc-greet `ok`, svc-billing `stale` (its copy still lists the removed field, and its request is `done`), legacy-report `ok` and ext:partner-x `ok`.
+    - **Run together**, the services answered `{"id":"1","full_name":"Ada Lovelace"}`, "Hello, Ada Lovelace!" and "Bill to: Ada Lovelace".
+- **Conclusion** (one run, $1.30, above the $0.8 estimated, because step 2 was designed twice):
+  - The new rules held when a model ran both steps:
+    - `x-sunset` was set;
+    - there was no needless request;
+    - a refactor for the copy-only consumer;
+    - the removal stopped until each consumer had moved, and passed after.
+  - The run found one more gap, requests kept under the expand step's parent, now fixed with `follows:`.
+  - This run did not exercise three of the fixes:
+    - a card run again after its task changed;
+    - partner documents read through `archkit company-kb extract`;
+    - `provenance` written by code.
+
+    Those have unit tests only.
+
+### E62. Early removal, a card run again, and a partner's documents (2026-12-11)
+- **Question:** three paths of archkit's company workspace had unit tests only after E61. Do they hold with a model? And what does oasdiff's own documentation say about `x-sunset`, which E60 and E61 had only measured?
+  1. Removing a deprecated item before its `x-sunset` date once every consumer agreed. E61 had to move the date by hand.
+  2. A card whose task changed after it passed runs again, and only that card.
+  3. A partner's PDF and Excel turned into a contract: `archkit company-kb extract` reads the Excel file, and `archkit company-kb provenance` writes the files' sha256.
+- **Setup:**
+  - The company `acme-lab` as E61 left it.
+  - Tools and versions: Sonnet 5.5 at effort `medium` through Claude Code 2.1.340, oasdiff 1.42.0, Node 24.22.1.
+  - I typed V's approvals, which V allowed for this run.
+  - The partner documents are E60's made-up ones, a PDF and an Excel file with three gaps planted.
+- **Result** ✅[^lab] ($0.33 in all):
+  - **oasdiff's documentation** (`docs/DEPRECATION.md` on main, latest release v1.43.0) agrees with what E60 and E61 measured on 1.42.0.
+    - Removing a deprecated item without `x-sunset` is `info`.
+    - Removing it before the date is an error (`*-removed-before-sunset`).
+    - On or after the date the removal "isn't reported at all".
+    - It also adds a rule E61's lab setup broke without noticing: moving the date earlier is itself an error (`*-sunset-date-changed-earlier`, listed by `oasdiff checks changelog` on 1.42.0).
+
+    The result table is in `documentation/interface-description-standards.md`.
+  - **Path 1, no model:**
+    - When the tool's only errors are `*-before-sunset`, archkit now lets the removal through for a consumer that agreed:
+      - B and C with their change request `done`;
+      - D with the partner's confirmation `done`.
+    - It warns to tell consumers the catalog does not list.
+    - Any other error still stops it.
+    - 1 new test with five cases; the role tells the architect not to move the date.
+  - **Path 3** ($0.15): the architect ran `extract` on the Excel file, read the PDF with the Read tool, and ran `provenance`.
+    - The two sha256 values in `provenance.json` equal `shasum -a 256` of the files.
+    - It asked 11 `[ASK]` questions, including the three planted gaps, and invented no field.
+    - `company-kb check` was clean.
+    - Two commands failed on the way:
+      - a chain with `&&`, which the shell rules refuse;
+      - `provenance externals/partner-y/v3` run from the workspace root, which its own usage text suggests.
+
+      Fixed: the path is also tried inside `company-kb/`.
+  - **Path 2** (two builds, $0.17):
+    - I changed the text of svc-greet's ticked task T002 and approved the plan again.
+    - `archkit cards` warned "T002 changed since it passed, so the card runs again", and only that card ran.
+    - **A new gap:**
+      - The first build, from svc-greet alone, stopped before any worker: "no card in svc-users holds T001". A build of one repository could not see the other repository's done task.
+      - Fixed: a dependency on another repository's task is met when that task is done in that repository's change of the same parent; an open one names the build from the workspace root. 1 new test.
+    - **First change, $0.10:** a test that a user without `full_name` is greeted as a stranger. The worker stopped with `replan`: the test needs `src/greet.mjs` to change, outside the card's paths and against the change's "unchanged" items. That is correct; my changed task was a behaviour change inside a refactor.
+    - **Second change, $0.07:** a test that a `500` answer fails, inside the unchanged item UC-003. The card passed, the task's mark was renewed (`9aab62c4348e` to `96730831106e`), converge passed, and the repository's 12 tests pass.
+- **Conclusion** (one run of each path):
+  - All three paths held with a model.
+  - The run found and fixed two more gaps:
+    - a one-repository rebuild could not see the other repository;
+    - a path relative to company-kb was not found.
+  - archkit's suite now has 282 passing tests (2 skipped).
+  - Two cases were not run with a model:
+    - an early removal with the architect choosing it unprompted;
+    - `--deprecation-days-*`, which archkit does not pass to oasdiff.
+
 ---
 
 ## 4. Four ways to orchestrate, compared
@@ -1310,7 +1968,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 10. **Start workers without the user's layer** (`--setting-sources project,local`) in their repository, and give them their own permissions. That drops the user's plugins, hooks and, for a repository, the user's imported instructions, while the harness plugin keeps working (E13, E15). Started in the home folder, the imported instructions still load (E18).
 11. **Keep fixed steps in code, not in an agent.** In E28 a model ran the red check and the commits; two of four runs failed, once on a misread field and once on a rewritten command. In `build-task.mjs` the same steps cost no tokens; its first runs also found defects (a commit that failed on ignored paths in E24, untracked documents and paths misread from task text in E27), but each was fixed once in code, and the later runs passed (E24, E26, E27, E29). The comparison rests on one small card for the workflow (E28).
 12. **A model orchestrator costs what it has read.** Its requests grew from about 10,000 to 72,000 tokens in E27, as it read Spec Kit's skills, templates and a script's source. Put the formats it needs in its prompt, keep it out of mechanical steps, and start a fresh session when the work changes phase. In E29 the orchestrator used 64 % fewer tokens than in E27; the prompt change, the absence of a failed card and the fresh build session all contributed and were not measured apart (one run each). With the build phase as one script call, the build session fell to 43,769 tokens (E31).
-13. **Conventions the tests do not check need a rule that arrives at the right moment.** A rule in `.claude/rules/` with `paths:` reached the worker when it read or wrote a file in that area with Read or Write, and not otherwise (E30; Edit alone was not isolated); compound `cat` and `head` reads attached none (E39). With legacy code around the change, two such rules raised a convention score from 3 of 8 to 8 of 8, while the gate and the tests passed either way (E32).
+13. **Conventions the tests do not check need a rule that arrives at the right moment.** A rule in `.claude/rules/` with `paths:` reached the worker when it read or wrote a file in that area with Read or Write, and not otherwise (E30; Edit alone was not isolated); compound `cat` and `head` reads attached none (E39). With legacy code around the change, two such rules raised a convention score from 3 of 8 to 8 of 8, while the gate and the tests passed either way (E32). The same text pasted into both workers' prompts, as a skill bound to the code area, scored 8 of 8 too (E44).
 14. **Measure a prompt fix with repeated runs, and count the behaviour it targets.** A failure that happens once in several runs needs more than two runs to show up: E35 saw it in 0 of 2 runs, E36's arm without the fix in 1 of 5. At five runs per arm the pass rates could not separate the prompts (4 of 5 against 5 of 5), while whole-file assertions after a write went from 5 of 5 runs to 1 of 5 (E36). An eval that does not fail before the fix can neither prove the fix nor catch its removal: in E40 neither prompt eval reproduced its fault.
 15. **Check what the permission mode allows beyond `--allowedTools`.** Claude Code's read-only commands run in every mode, apart from the cases its docs list. `acceptEdits` also approves `mkdir`, `touch`, `rm`, `cp`, `mv` and `sed` inside the working folder, and redirects into it, whose targets are checked like file edits. A path guard that watches only Edit and Write misses those writes. Run workers in `default` mode, or guard the shell too (E37).
 16. **A gate proves only what it checks, and a worker builds only what its card carries.** Six tracker cards in a row changed `tracker.mjs` but not `tracker.feature`, which their tasks named, and the first four also left out the schema doc (E34 and E38, found in E39, and E39's own two cards). In E39 one requirement, FR-008, was not built either, and every card passed. Three things let this happen: the card held the task ids but not the task text, and only the requirements that its story or tasks cited; the gate ran tests, lint and format; and a rule naming both files reached the implementers, who changed the schema and not `tracker.feature`. Put each task's text into the card, cite each requirement in a task, and turn each file a task names into a check (E39). Since E40 archkit puts the task text and the named files into the card, warns about a requirement no task cites, and checks the named files; a named file that needs no change is listed with its reason (archkit `722bc72`). In E41's one real feature the implementers changed every file their tasks named, and the check never had to stop them.
@@ -1331,7 +1989,7 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
 
 ## 7. Verification
 
-- **Measured on 2026-11-24 to 2026-11-29 (E24–E42 on 2026-11-26 to 2026-11-29):** every ✅[^lab] result, on one machine with Claude Code 2.1.330 to 2.1.332 (the CLI updated itself during the work; E11 onward ran on 2.1.332). Each arm and test ran once unless stated, so the numbers show size, not run-to-run spread.
+- **Measured on 2026-11-24 to 2026-11-29 (E24–E42 on 2026-11-26 to 2026-11-29):** every ✅[^lab] result up to E42, on one machine with Claude Code 2.1.330 to 2.1.332 (the CLI updated itself during the work; E11 onward ran on 2.1.332). E43 ran on 2026-12-07 and E44–E46 on 2026-12-08, all on Claude Code 2.1.337; E44–E46 used archkit v2. Each arm and test ran once unless stated, so the numbers show size, not run-to-run spread.
 - **Checked against the Claude Code docs on 2026-11-24 to 2026-11-27:**
   - plugin-agent frontmatter limits;
   - `omitClaudeMd` in main-session mode;
@@ -1353,12 +2011,12 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - how often, on real features, a task names a file it only reads (none in E41's feature; the reason file was tried in an eval built for it);
   - a clean-room rebuild, from briefs without file paths and signatures, and how close its parity would come to E42's;
   - how a dedicated brownfield tool or skill compares with E42's one-off baseline brief;
-  - whether E38's skipped pattern step needs the resumed, step-by-step planning, and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
+  - whether E38's skipped pattern step needs the resumed, step-by-step planning (E45 points that way: the v2 architect, which follows `archkit next` step by step and had no pattern step, skipped the proposals 2 of 2 times; with the step added, E47's architect acted on it 2 of 2 times but wrote why none apply instead of proposing; with that way out left to the person, E48's architect proposed 2 of 2 times), and whether E38's shell edit comes back on its own card, `002-US1` (E40 tried neither);
   - whether P1's prompt lines made one implementer run in E40 edit `tracker.schema.md`, a file its task names and its card allows (two runs per arm cannot show it).
 
 ## References
 
-- Local experiments: the `archkit-build` plugin and its trial projects, run with Claude Code 2.1.330 to 2.1.332 on one machine, 2026-11-24 to 2026-11-29; results read from the CLI's JSON output, the session transcripts and recorded requests (§6 counting rules), `/context`, hook inputs saved by debug hooks, and start-up screens recorded under `expect`. Backs: §2 trial project; §3 E2–E42 results. [^lab]
+- Local experiments: the `archkit-build` plugin and its trial projects, run with Claude Code 2.1.330 to 2.1.332 on one machine, 2026-11-24 to 2026-11-29, and with 2.1.337 on 2026-12-07 and 2026-12-08 (E43–E46, archkit v2 for E44–E46); results read from the CLI's JSON output, the session transcripts and recorded requests (§6 counting rules), `/context`, hook inputs saved by debug hooks, and start-up screens recorded under `expect`. Backs: §2 trial project; §3 E2–E46 results. [^lab]
 - [Create custom subagents](https://code.claude.com/docs/en/sub-agents) — Anthropic, living, read 2026-11-25. Backs: §2 plugin-agent frontmatter limits; E7 `omitClaudeMd` ignored in main-session mode; E19 the fields the page names for session mode. [^cc_sub]
 - [Hooks reference](https://code.claude.com/docs/en/hooks) — Anthropic, living, read 2026-11-25. Backs: §2 hooks inside subagents, `agent_type`. [^cc_hooks]
 - [Plugins reference](https://code.claude.com/docs/en/plugins-reference) — Anthropic, living, read 2026-11-24. Backs: §2 plugin layout. [^cc_plugins]

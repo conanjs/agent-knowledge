@@ -1,0 +1,367 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (Summary; strictest summarized role 3)"
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 3
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^std-defs]",
+      "url": "https://eel.is/c++draft/intro.defs",
+      "cache": "cache/6202d2df0bb2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B, class: specification text (C++ working draft, [intro.defs])"
+    },
+    {
+      "ref": "[^std-abstract]",
+      "url": "https://eel.is/c++draft/intro.abstract",
+      "cache": "cache/6fa488a8c9e0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B, class: specification text (C++ working draft, [intro.abstract])"
+    },
+    {
+      "ref": "[^std-compliance]",
+      "url": "https://eel.is/c++draft/intro.compliance.general",
+      "cache": "cache/ff6ad11205bf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B, class: specification text (C++ working draft, [intro.compliance.general])"
+    },
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "C++ Core Guidelines (their own rules and profiles)",
+      "rank_basis": "tier B, rule 2: the project's own home; every claim citing it is about the Guidelines' own content"
+    },
+    {
+      "ref": "[^ubsan]",
+      "url": "https://clang.llvm.org/docs/UndefinedBehaviorSanitizer.html",
+      "cache": "cache/7e2542a2d987.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang UndefinedBehaviorSanitizer",
+      "rank_basis": "tier B, rule 2: Clang's own documentation, cited for UBSan's behaviour"
+    },
+    {
+      "ref": "[^asan]",
+      "url": "https://clang.llvm.org/docs/AddressSanitizer.html",
+      "cache": "cache/2943f06c7bde.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Clang AddressSanitizer",
+      "rank_basis": "tier B, rule 2: Clang's own documentation, cited for ASan's behaviour"
+    },
+    {
+      "ref": "[^llvm-blog]",
+      "url": "https://blog.llvm.org/2011/05/what-every-c-programmer-should-know.html",
+      "cache": "cache/51510be452c7.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, class: a project's engineering blog (The LLVM Project Blog, by Chris Lattner); not the originator of the UB concept"
+    },
+    {
+      "ref": "[^cppref]",
+      "url": "https://en.cppreference.com/w/cpp/language/ub",
+      "cache": "cache/3e7cc7dd3d32.txt",
+      "tier": "B",
+      "rank": 5,
+      "rank_basis": "tier B, class: community-edited wiki reference; rank 3 (curated reference) and rank 5 (wiki overview) both fit, so the higher number is taken"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 58,
+    "checked_roles_1_5": 10,
+    "claims_role_6": 38,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Problem",
+      "role": 1,
+      "claim": "\"Many seemingly reasonable things\" have undefined behaviour, which the LLVM blog calls a common source of bugs; any UB gives the implementation license to produce code that does \"completely unexpected things\"",
+      "source": "[^llvm-blog]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "many seemingly reasonable things in C actually have undefined behavior, and this is a common source of bugs ... any undefined behavior in C gives license to the implementation",
+      "note": "The page says both statements about C; the claim drops 'in C' and sits in the Problem section of a C++ doc, so it reads as a statement about C++. The page only says C++ 'directly inherited plenty of issues' from C. Dropped qualifier."
+    },
+    {
+      "id": "S2",
+      "section": "## Mental model",
+      "role": 1,
+      "claim": "knowing that INT_MAX+1 is undefined \"allows optimizing X+1 > X to true\"",
+      "source": "[^llvm-blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "knowing that INT_MAX+1 is undefined allows optimizing \"X+1 > X\" to \"true\"",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Draft's example of undefined behaviour: the effect of attempting to modify a const object",
+      "source": "[^std-abstract]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Certain other operations are described in this document as undefined behavior (e.g., the effect of attempting to modify a const object).",
+      "note": ""
+    },
+    {
+      "id": "S4",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Undefined behaviour: behaviour for which the standard \"imposes no requirements\"",
+      "source": "[^std-defs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "undefined behavior: behavior for which this document imposes no requirements",
+      "note": ""
+    },
+    {
+      "id": "S5",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Ill-formed program must be diagnosed: for a violation of any diagnosable rule a conforming implementation \"shall issue at least one diagnostic message\"",
+      "source": "[^std-compliance]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Otherwise, if a program contains (2.3.1) a violation of any diagnosable rule, ... a conforming implementation shall issue at least one diagnostic message.",
+      "note": "The 'Otherwise' carve-out (rules with no diagnostic required, 2.2) is covered as its own row of the same table."
+    },
+    {
+      "id": "S6",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "The defined prefix comprises the operations O for which, for every undefined operation U, there is an observable checkpoint C such that O happens before C and C happens before U",
+      "source": "[^std-abstract]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The defined prefix of an execution comprises the operations O for which for every undefined operation U there is an observable checkpoint C such that O happens before C and C happens before U.",
+      "note": ""
+    },
+    {
+      "id": "S7",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "Cost of defining oversized shifts: an extra operation (like an and) for variable shifts",
+      "source": "[^llvm-blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the compiler would have to emit an extra operation (like an 'and') for variable shifts",
+      "note": "Rank 4 is allowed in role 3."
+    },
+    {
+      "id": "S8",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "A [[suppress(\"bounds\")]]-style annotation turns a check off, and \"suppression should be very rare\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To suppress enforcement of a profile check, place a suppress annotation on a language contract. ... Obviously, suppression should be very rare.",
+      "note": ""
+    },
+    {
+      "id": "S9",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "cppreference lists memory access outside of array bounds among its examples of undefined behaviour",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Some examples of undefined behavior are data races, memory accesses outside of array bounds, signed integer overflow",
+      "note": "Rank 5 is allowed in role 4."
+    },
+    {
+      "id": "S10",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "cppreference marks one of its outputs as \"observed on an older version of gcc\"",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The output shown was observed on an older version of gcc",
+      "note": ""
+    },
+    {
+      "id": "S11",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Unsigned overflow is defined as wrapping, \"so you can always use them\"",
+      "source": "[^llvm-blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "unsigned overflow is guaranteed to be defined as 2's complement (wrapping) overflow, so you can always use them",
+      "note": ""
+    },
+    {
+      "id": "S12",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "cppreference: the behaviour is undefined if an ill-formed NDR program is executed; its example is an ODR violation or other errors only detectable at link time",
+      "source": "[^cppref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(e.g. violations of the ODR or other errors that are only detectable at link time). ... The behavior is undefined if such program is executed.",
+      "note": ""
+    },
+    {
+      "id": "S13",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "Evaluation of a constant expression never exhibits behaviour explicitly specified as undefined in the core-language clauses",
+      "source": "[^std-defs]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Evaluation of a constant expression ([expr.const.core]) never exhibits behavior explicitly specified as undefined in Clause [intro] through Clause [cpp].",
+      "note": "The page names a clause range, [intro] through [cpp]; 'core-language clauses' is the doc's label for it, which the page does not use (searched 'core language' in intro.defs: no hit). Likely the same set, but the label is not on the page."
+    },
+    {
+      "id": "S14",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "ASan's typical slowdown is 2x, with more real memory and up to 3x more stack",
+      "source": "[^asan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Typical slowdown introduced by AddressSanitizer is 2x. ... uses more real memory than a native run. ... uses more stack memory. We have seen up to 3x increase.",
+      "note": ""
+    },
+    {
+      "id": "S15",
+      "section": "## Takeaways",
+      "role": 3,
+      "claim": "The type, bounds and lifetime profiles ban the constructs (unsafe casts and unions, pointer arithmetic and array indexing, dereferencing a possibly invalid pointer) that the guidelines name as primary or major sources of these errors",
+      "source": "[^cg]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "removing the primary sources of bounds violations: pointer arithmetic and array indexing. ... Bounds.2: Only index into arrays using constant expressions",
+      "note": "The bounds profile does not ban array indexing: Bounds.2 still allows indexing with constant expressions (the doc's own How it works table says so). 'Ban ... array indexing' widens the rule. The type and lifetime parts match ('primary sources of type violations, including unsafe uses of casts and unions'; 'a major source of errors'; Lifetime.1)."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Problem",
+      "rule": "grounding",
+      "evidence": "S1: the LLVM blog says 'many seemingly reasonable things in C' and 'any undefined behavior in C'; the claim drops 'in C' in a C++ doc."
+    },
+    {
+      "severity": "WARN",
+      "section": "## Takeaways",
+      "rule": "grounding",
+      "evidence": "S15: the claim says the bounds profile bans array indexing; Bounds.2 allows indexing into arrays with constant expressions."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Edge cases",
+      "rule": "grounding",
+      "evidence": "S13: the draft says 'Clause [intro] through Clause [cpp]'; the doc writes 'the core-language clauses', a label the page does not give."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "evidence": "The worked example quotes cppreference's code and possible compiled output ('not run here'); there is no run of its own with real inputs and outputs."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Problem",
+      "action": "Restore the qualifier: write 'Many seemingly reasonable things in C have undefined behaviour ... any UB in C gives the implementation license ...', and add that the post says C++ 'directly inherited plenty of issues' from C [^llvm-blog]."
+    },
+    {
+      "section": "## Takeaways",
+      "action": "Replace 'pointer arithmetic and array indexing' as banned constructs with 'pointer arithmetic and indexing arrays with non-constant expressions (Bounds.2 allows only constant-expression indexes)', keeping 'the primary sources of bounds violations: pointer arithmetic and array indexing' as the guidelines' wording [^cg]."
+    },
+    {
+      "section": "## Edge cases",
+      "action": "In the 'UB inside a constant expression' row, write 'explicitly specified as undefined in Clause [intro] through Clause [cpp]' as the draft does [^std-defs], or drop the 'core-language' label."
+    },
+    {
+      "section": "## Worked example",
+      "action": "Optionally add a probe that compiles and runs exists_in_table(7) with a named compiler version and flags, and report the observed output with that version; keep the cppreference quote as the cited expectation."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

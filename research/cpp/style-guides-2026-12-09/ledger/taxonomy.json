@@ -1,0 +1,1167 @@
+{
+  "profile": "taxonomy",
+  "question": "The exact terms the official sources use for C++ style guides and style enforcement, and which tool or guide owns each one: (1) C++ Core Guidelines parts (guideline, rule, profile, enforcement, reason, section prefixes, aims and non-aims), Google C++ Style Guide and LLVM Coding Standards section names; (2) clang-format terms (BasedOnStyle predefined styles, .clang-format / _clang-format, -style=file, ColumnLimit, SortIncludes, IncludeBlocks, IncludeCategories); (3) clang-tidy terms (check, check groups and prefixes cppcoreguidelines-, google-, llvm-, modernize-, readability-, .clang-tidy, Checks:, WarningsAsErrors, NOLINT / NOLINTNEXTLINE).",
+  "terms": [
+    "C++ Core Guidelines",
+    "rule (guideline, suggestion)",
+    "rule reference number",
+    "Reason",
+    "Enforcement",
+    "profile",
+    "type / bounds / lifetime profiles",
+    "[[gsl::suppress]]",
+    "In: Introduction",
+    "P: Philosophy",
+    "C: Classes and class hierarchies",
+    "R: Resource management",
+    "ES: Expressions and statements",
+    "E: Error handling",
+    "SF: Source files",
+    "NL: Naming and layout suggestions",
+    "Pro: Profiles",
+    "subset of superset",
+    "Google C++ Style Guide",
+    "Style (readability)",
+    "Goals of the Style Guide",
+    "Header Files",
+    "Naming",
+    "Formatting",
+    "Line Length",
+    "cpplint",
+    "Exceptions to the Rules",
+    "LLVM Coding Standards",
+    "golden rule",
+    "Mechanical Source Issues",
+    "Style Issues",
+    "Language and Compiler Issues",
+    "Microscopic Details",
+    "Source Code Width",
+    "clang-format",
+    "predefined styles",
+    "BasedOnStyle",
+    "InheritParentConfig",
+    ".clang-format",
+    "_clang-format",
+    "-style=file",
+    "-dump-config",
+    "clang-format off / on",
+    "ColumnLimit",
+    "SortIncludes",
+    "IncludeBlocks",
+    "IncludeCategories",
+    "clang-tidy",
+    "check",
+    "groups of checks (name prefix)",
+    "cppcoreguidelines-",
+    "google-",
+    "llvm-",
+    "modernize-",
+    "readability-",
+    "-checks=",
+    "-warnings-as-errors=",
+    ".clang-tidy",
+    "Checks",
+    "WarningsAsErrors",
+    "NOLINT",
+    "NOLINTNEXTLINE",
+    "NOLINTBEGIN / NOLINTEND"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "fetched": "2026-12-09T09:27:34Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "isocpp.github.io/cppcoreguidelines/",
+      "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://clang.llvm.org/docs/ClangFormatStyleOptions.html",
+      "cache": "cache/7867cb52c1a5.txt",
+      "fetched": "2026-12-09T09:27:36Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "clang.llvm.org/docs/",
+      "rank_basis": "tier A: clang.llvm.org/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "fetched": "2026-12-09T09:27:37Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "clang.llvm.org/extra/clang-tidy/",
+      "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "fetched": "2026-12-09T09:27:37Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "google.github.io/styleguide/cppguide",
+      "rank_basis": "tier A: google.github.io/styleguide/cppguide",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "fetched": "2026-12-09T09:27:38Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "llvm.org/docs/",
+      "rank_basis": "tier A: llvm.org/docs/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The C++ Core Guidelines are edited by Bjarne Stroustrup and Herb Sutter and call themselves a living document that would be release 0.8 if it were a code project.",
+      "quote": "Editors: … Bjarne Stroustrup … Herb Sutter … This is a living document under continuous improvement. Had it been an open-source (code) project, this would have been release 0.8.",
+      "loc": {
+        "heading": "C++ Core Guidelines",
+        "lines": [
+          44,
+          51
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The document defines itself as a set of core guidelines for modern C++, currently C++20 and C++17.",
+      "quote": "This is a set of core guidelines for modern C++ (currently C++20 and C++17) taking likely future enhancements and ISO Technical Specifications (TSs) into account.",
+      "loc": {
+        "heading": "In: Introduction",
+        "lines": [
+          323,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Stated aim: help developers adopt modern C++ and get a more uniform style across code bases.",
+      "quote": "The purpose of this document is to help developers to adopt modern C++ (currently C++20 and C++17) and to achieve a more uniform style across code bases.",
+      "loc": {
+        "heading": "In.aims: Aims",
+        "lines": [
+          346,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The guidelines follow the 'subset of superset' principle: not just a subset of C++, but a subset plus a few library extensions that make error-prone features redundant.",
+      "quote": "These guidelines are designed according to the “subset of superset” principle (Stroustrup05). They do not simply define a subset of C++ to be used (for reliability, safety, performance, or whatever).",
+      "loc": {
+        "heading": "In.aims: Aims",
+        "lines": [
+          357,
+          358
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Non-aim: the rules are not minimal or orthogonal; some are fully enforceable and others heuristic.",
+      "quote": "The rules are not intended to be minimal or orthogonal.",
+      "loc": {
+        "heading": "In.not: Non-aims",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The rules are not meant to be read serially; their main intended use is as targets for tools that report violated rules.",
+      "quote": "These rules are not meant to be read serially, like a book. … However, their main intended use is to be targets for tools. That is, a tool looks for violations and the tool returns links to violated rules.",
+      "loc": {
+        "heading": "In.not: Non-aims",
+        "lines": [
+          392,
+          395
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Non-aims: not a tutorial, and not a guide to converting old C++ code to modern code.",
+      "quote": "These guidelines are not intended to be a substitute for a tutorial treatment of C++. … This is not a guide on how to convert old C++ code to more modern code.",
+      "loc": {
+        "heading": "In.not: Non-aims",
+        "lines": [
+          398,
+          401
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Non-aim: the rules do not define an impoverished or Java-like subset or a single 'one true C++'.",
+      "quote": "The rules are not intended to force you to write in an impoverished subset of C++. They are emphatically not meant to define a, say, Java-like subset of C++. They are not meant to define a single “one true C++” language.",
+      "loc": {
+        "heading": "In.not: Non-aims",
+        "lines": [
+          409,
+          411
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Each rule has an Enforcement section; enforcement can be code review, static analysis, compiler, or run-time checks.",
+      "quote": "Each rule has an Enforcement section listing ideas for enforcement. Enforcement might be done by code review, by static analysis, by compiler, or by run-time checks.",
+      "loc": {
+        "heading": "In.force: Enforcement",
+        "lines": [
+          456,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Groups of related rules are called profiles and are labelled in Enforcement sections; a rule can belong to several profiles or none.",
+      "quote": "Where appropriate, we label a rule (in the Enforcement sections) with the name of groups of related rules (called “profiles”). A rule can be part of several profiles, or none.",
+      "loc": {
+        "heading": "In.force: Enforcement",
+        "lines": [
+          460,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The initial profiles are type, bounds and lifetime, each named for the class of violation it excludes.",
+      "quote": "type: No type violations (reinterpreting a T as a U through casts, unions, or varargs) … bounds: No bounds violations (accessing beyond the range of an array) … lifetime: No leaks (failing to delete or multiple delete) and no access to invalid objects (dereferencing nullptr, using a dangling reference).",
+      "loc": {
+        "heading": "In.force: Enforcement",
+        "lines": [
+          464,
+          468
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Tools implementing the rules shall accept the [[gsl::suppress(\"tag\")]] attribute to suppress a rule explicitly.",
+      "quote": "Tools that implement these rules shall respect the following syntax to explicitly suppress a rule: … [[gsl::suppress(\"tag\")]]",
+      "loc": {
+        "heading": "In.force: Enforcement",
+        "lines": [
+          473,
+          475
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "A rule (also called guideline or suggestion) has parts, including a rule reference number whose letter prefix names the major section, e.g. C.7.",
+      "quote": "Each rule (guideline, suggestion) can have several parts: … A rule reference number – e.g., C.7 (the 7th rule related to classes). Since the major sections are not inherently ordered, we use letters as the first part of a rule reference “number”.",
+      "loc": {
+        "heading": "In.struct: The structure of this document",
+        "lines": [
+          491,
+          496
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Rule parts include Reasons (rationales), Examples, Alternatives, Exceptions and Enforcement (ideas for mechanical checking).",
+      "quote": "Reasons (rationales) – because programmers find it hard to follow rules they don’t understand … Enforcement – ideas about how the rule might be checked “mechanically”",
+      "loc": {
+        "heading": "In.struct: The structure of this document",
+        "lines": [
+          499,
+          507
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Major sections and their prefixes include In (Introduction), P (Philosophy), C (Classes and class hierarchies), R (Resource management), ES (Expressions and statements).",
+      "quote": "In: Introduction … P: Philosophy … C: Classes and class hierarchies … R: Resource management … ES: Expressions and statements",
+      "loc": {
+        "heading": "In.sec: Major sections",
+        "lines": [
+          542,
+          556
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Further major sections: E (Error handling) and SF (Source files).",
+      "quote": "E: Error handling … SF: Source files",
+      "loc": {
+        "heading": "In.sec: Major sections",
+        "lines": [
+          562,
+          570
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "Pro (Profiles) and NL (Naming and layout suggestions) are listed as supporting sections, not major sections.",
+      "quote": "Supporting sections: … Pro: Profiles … NL: Naming and layout suggestions",
+      "loc": {
+        "heading": "In.sec: Major sections",
+        "lines": [
+          574,
+          586
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "Every section and subsection has an abbreviation (e.g. P, C.hier) for searching and reference.",
+      "quote": "Each section (e.g., “P” for “Philosophy”) and each subsection (e.g., “C.hier” for “Class Hierarchies (OOP)”) have an abbreviation for ease of searching and reference.",
+      "loc": {
+        "heading": "In.sec: Major sections",
+        "lines": [
+          604,
+          604
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "The Profiles section defines a profile as a deterministic, portably enforceable subset of rules aimed at a specific guarantee.",
+      "quote": "A “profile” is a set of deterministic and portably enforceable subset of rules (i.e., restrictions) that are designed to achieve a specific guarantee.",
+      "loc": {
+        "heading": "Pro: Profiles",
+        "lines": [
+          22093,
+          22093
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "How a profile is enabled is implementation defined, usually a setting of the analysis tool.",
+      "quote": "Enabling a profile is implementation defined; typically, it is set in the analysis tool used.",
+      "loc": {
+        "heading": "Pro: Profiles",
+        "lines": [
+          22124,
+          22124
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "The SF section is about separating declarations (interfaces, in headers) from definitions (implementations).",
+      "quote": "Distinguish between declarations (used as interfaces) and definitions (used as implementations). Use header files to represent interfaces and to emphasize logical structure.",
+      "loc": {
+        "heading": "SF: Source files",
+        "lines": [
+          20030,
+          20031
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "The NL rules are offered for use when there is no better idea; the stated real aim is consistency, not a particular rule set.",
+      "quote": "After many requests for guidance from users, we present a set of rules that you might use if you have no better ideas, but the real aim is consistency, rather than any particular rule set.",
+      "loc": {
+        "heading": "NL: Naming and layout suggestions",
+        "lines": [
+          22440,
+          22440
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "NL.10 prefers underscore_style names, but only as a default when you have a choice; its rule page shows the Reason part.",
+      "quote": "NL.10: Prefer underscore_style names … Reason … This rule is a default to use only if you have a choice.",
+      "loc": {
+        "heading": "NL.10: Prefer underscore_style names",
+        "lines": [
+          22756,
+          22764
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "Appendix D names clang-tidy as a supporting tool whose Core Guidelines rules are named cppcoreguidelines-*.",
+      "quote": "Clang-tidy has a set of rules that specifically enforce the C++ Core Guidelines. These rules are named in the pattern cppcoreguidelines-*.",
+      "loc": {
+        "heading": "Tools: Clang-tidy",
+        "lines": [
+          23902,
+          23902
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "clang-format offers predefined styles (this sentence lists LLVM, Google, Chromium, Mozilla, WebKit, Microsoft) or a custom style built from style options.",
+      "quote": "one can either use one of the predefined styles (LLVM, Google, Chromium, Mozilla, WebKit, Microsoft) or create a custom style by configuring specific style options.",
+      "loc": {
+        "heading": "Clang-Format Style Options#",
+        "lines": [
+          353,
+          355
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Custom style options come either inline via -style= or from a .clang-format or _clang-format file when -style=file is used.",
+      "quote": "clang-format supports two ways to provide custom style options: directly specify style configuration in the -style= command line option or use -style=file and put style configuration in the .clang-format or _clang-format file in the project directory.",
+      "loc": {
+        "heading": "Configuring Style with clang-format#",
+        "lines": [
+          359,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "With -style=file, clang-format looks for the .clang-format file in the closest parent directory of each input file.",
+      "quote": "When using -style=file, clang-format for each input file will try to find the .clang-format file located in the closest parent directory of the input file.",
+      "loc": {
+        "heading": "Configuring Style with clang-format#",
+        "lines": [
+          364,
+          366
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "-style=file:<format_file_path> points clang-format at a specific format file.",
+      "quote": "When using -style=file:<format_file_path>, clang-format for each input file will use the format file located at <format_file_path>.",
+      "loc": {
+        "heading": "Configuring Style with clang-format#",
+        "lines": [
+          369,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "The .clang-format file is written in YAML.",
+      "quote": "The .clang-format file uses YAML format:",
+      "loc": {
+        "heading": "Configuring Style with clang-format#",
+        "lines": [
+          373,
+          373
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "The .clang-format file is YAML; -dump-config writes all options of a predefined style into one.",
+      "quote": "clang-format -style=llvm -dump-config > .clang-format",
+      "loc": {
+        "heading": "Configuring Style with clang-format#",
+        "lines": [
+          419,
+          422
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "Code between // clang-format off and // clang-format on comments is not formatted.",
+      "quote": "The code between a comment // clang-format off or /* clang-format off */ up to a comment // clang-format on or /* clang-format on */ will not be formatted.",
+      "loc": {
+        "heading": "Disabling Formatting on a Piece of Code#",
+        "lines": [
+          432,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "BasedOnStyle names the style used for every option the configuration does not set.",
+      "quote": "The style used for all options not specifically set in the configuration.",
+      "loc": {
+        "heading": "BasedOnStyle (String) ¶",
+        "lines": [
+          463,
+          463
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "BasedOnStyle values LLVM, Google and Chromium each comply with that project's guide (LLVM coding standards, Google's C++ style guide, Chromium's style guide).",
+      "quote": "A style complying with the LLVM coding standards … A style complying with Google’s C++ style guide … A style complying with Chromium’s style guide",
+      "loc": {
+        "heading": "BasedOnStyle (String) ¶",
+        "lines": [
+          471,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S2",
+      "summary": "BasedOnStyle values Mozilla, WebKit, Microsoft and GNU comply with those projects' guides; GNU follows the GNU coding standards.",
+      "quote": "A style complying with Mozilla’s style guide … A style complying with WebKit’s style guide … A style complying with Microsoft’s style guide … GNU … A style complying with the GNU coding standards",
+      "loc": {
+        "heading": "BasedOnStyle (String) ¶",
+        "lines": [
+          480,
+          489
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S2",
+      "summary": "InheritParentConfig is not a real style: it takes the parent directory's .clang-format file and applies changes on top.",
+      "quote": "Not a real style, but allows to use the .clang-format file from the parent directory (or its parent if there is none).",
+      "loc": {
+        "heading": "BasedOnStyle (String) ¶",
+        "lines": [
+          492,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S2",
+      "summary": "ColumnLimit (since clang-format 3.7) is the column limit; 0 means none.",
+      "quote": "ColumnLimit (Unsigned) clang-format 3.7 ¶ … The column limit. … A column limit of 0 means that there is no column limit.",
+      "loc": {
+        "heading": "ColumnLimit (Unsigned) clang-format 3.7 ¶",
+        "lines": [
+          3909,
+          3913
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S2",
+      "summary": "IncludeBlocks (since clang-format 6) controls whether separate #include blocks are sorted as one and divided by category.",
+      "quote": "Dependent on the value, multiple #include blocks can be sorted as one and divided based on category.",
+      "loc": {
+        "heading": "IncludeBlocks (IncludeBlocksStyle) clang-format 6 ¶",
+        "lines": [
+          4271,
+          4272
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S2",
+      "summary": "IncludeBlocks: Regroup merges and sorts blocks, then splits them by IncludeCategories priority.",
+      "quote": "Merge multiple #include blocks together and sort as one. Then split into groups based on category priority. See IncludeCategories.",
+      "loc": {
+        "heading": "IncludeBlocks (IncludeBlocksStyle) clang-format 6 ¶",
+        "lines": [
+          4293,
+          4295
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S2",
+      "summary": "IncludeCategories (since 3.8) is a list of regular expressions that assign #include categories used for ordering.",
+      "quote": "Regular expressions denoting the different #include categories used for ordering #includes.",
+      "loc": {
+        "heading": "IncludeCategories (List of IncludeCategories) clang-format 3.8 ¶",
+        "lines": [
+          4314,
+          4315
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S2",
+      "summary": "Unmatched includes get category INT_MAX; the source file's main header gets category 0.",
+      "quote": "If none of the regular expressions match, INT_MAX is assigned as category. The main header for a source file automatically gets category 0.",
+      "loc": {
+        "heading": "IncludeCategories (List of IncludeCategories) clang-format 3.8 ¶",
+        "lines": [
+          4327,
+          4328
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S2",
+      "summary": "SortIncludes (since 3.8) controls if and how #includes are sorted; its Enabled suboption replaces the deprecated Never value.",
+      "quote": "Controls if and how clang-format will sort #includes. … bool Enabled If true, includes are sorted based on the other suboptions below. (Never is deprecated by Enabled: false.)",
+      "loc": {
+        "heading": "SortIncludes (SortIncludesOptions) clang-format 3.8 ¶",
+        "lines": [
+          6267,
+          6274
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "clang-tidy is a clang-based C++ linter for diagnosing and fixing typical errors such as style violations, interface misuse and bugs; it is modular and extensible with new checks.",
+      "quote": "clang-tidy is a clang-based C++ “linter” tool. Its purpose is to provide an extensible framework for diagnosing and fixing typical programming errors, like style violations, interface misuse, or bugs that can be deduced via static analysis.",
+      "loc": {
+        "heading": "Clang-Tidy#",
+        "lines": [
+          1284,
+          1287
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "Each check has a name; -checks= takes a comma-separated list of positive and negative (dash-prefixed) globs.",
+      "quote": "Each check has a name and the checks to run can be chosen using the -checks= option, which specifies a comma-separated list of positive and negative (prefixed with -) globs.",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1305,
+          1308
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "The docs call the prefix families 'groups of checks', listed in a Name prefix / Description table.",
+      "quote": "There are currently the following groups of checks:",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1321,
+          1321
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "Group cppcoreguidelines- holds checks related to the C++ Core Guidelines.",
+      "quote": "cppcoreguidelines- | Checks related to C++ Core Guidelines.",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1378,
+          1381
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "Group google- holds checks related to Google coding conventions.",
+      "quote": "google- | Checks related to Google coding conventions.",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1396,
+          1399
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "Group llvm- holds checks related to the LLVM coding conventions.",
+      "quote": "llvm- | Checks related to the LLVM coding conventions.",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1408,
+          1411
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "Group modernize- advocates modern language constructs, where the table says modern currently means C++11.",
+      "quote": "modernize- | Checks that advocate usage of modern (currently “modern” means “C++11”) language constructs.",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1426,
+          1430
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "Group readability- targets readability issues not tied to any particular coding style.",
+      "quote": "readability- | Checks that target readability-related issues that don’t relate to any particular coding style.",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1464,
+          1468
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S3",
+      "summary": "-warnings-as-errors= turns warnings from the selected checks into errors but enables no checks itself.",
+      "quote": "The -warnings-as-errors= option upgrades any warnings emitted under the -checks= flag to errors (but it does not enable any checks itself).",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1475,
+          1477
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S3",
+      "summary": "clang-tidy reads a YAML .clang-tidy file from the closest parent directory of each source file; command-line options take precedence.",
+      "quote": "clang-tidy attempts to read configuration for each source file from a .clang-tidy file located in the closest parent directory of the source file. The .clang-tidy file is specified in YAML format. If any configuration options have a corresponding command-line option, command-line option takes precedence.",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1676,
+          1680
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S3",
+      "summary": "In .clang-tidy, Checks mirrors --checks (also as a list) and WarningsAsErrors mirrors --warnings-as-errors.",
+      "quote": "Checks - Same as '--checks'. Additionally, the list of globs can be specified as a list instead of a string.",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1688,
+          1690
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S3",
+      "summary": "WarningsAsErrors is the .clang-tidy key for --warnings-as-errors.",
+      "quote": "WarningsAsErrors - Same as '--warnings-as-errors'.",
+      "loc": {
+        "heading": "Using Clang-Tidy#",
+        "lines": [
+          1715,
+          1715
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S3",
+      "summary": "clang-tidy diagnostics are meant to flag code that breaks a coding standard or is otherwise problematic.",
+      "quote": "clang-tidy diagnostics are intended to call out code that does not adhere to a coding standard, or is otherwise problematic in some way.",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics#",
+        "lines": [
+          1860,
+          1861
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S3",
+      "summary": "The generic suppression mechanism is NOLINT, NOLINTNEXTLINE and NOLINTBEGIN/NOLINTEND comments.",
+      "quote": "clang-tidy has a generic mechanism to suppress diagnostics using NOLINT, NOLINTNEXTLINE, and",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics#",
+        "lines": [
+          1872,
+          1873
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S3",
+      "summary": "NOLINT applies only to its own line; NOLINTNEXTLINE to the next line; NOLINTBEGIN/NOLINTEND to all lines between them.",
+      "quote": "The NOLINT comment instructs clang-tidy to ignore warnings on the same line (it doesn’t apply to a function, a block of code or any other language construct; it applies to the line of code it is on). If introducing the comment on the same line would change the formatting in an undesired way, the NOLINTNEXTLINE comment allows suppressing clang-tidy warnings on the next line.",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics#",
+        "lines": [
+          1876,
+          1881
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S3",
+      "summary": "NOLINT comments may list check names (globs allowed); negative globs are ignored there.",
+      "quote": "All comments can be followed by an optional list of check names in parentheses (see below for the formal syntax). The list of check names supports globbing, with the same format and semantics as for enabling checks. Note: negative globs are ignored here, as they would effectively re-activate the warning.",
+      "loc": {
+        "heading": "Suppressing Undesired Diagnostics#",
+        "lines": [
+          1885,
+          1888
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "The Google C++ Style Guide's contents start with Background, Goals of the Style Guide, C++ Version and Header Files.",
+      "quote": "Background … Goals of the Style Guide … C++ Version … Header Files",
+      "loc": {
+        "heading": "Google C++ Style Guide",
+        "lines": [
+          13,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S4",
+      "summary": "Google defines 'Style' as the conventions governing its C++ code, also called readability, and says it covers more than formatting.",
+      "quote": "Style, also known as readability, is what we call the conventions that govern our C++ code. The term Style is a bit of a misnomer, since these conventions cover far more than just source file formatting.",
+      "loc": {
+        "heading": "Background",
+        "lines": [
+          591,
+          593
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S4",
+      "summary": "The guide says it is not a C++ tutorial.",
+      "quote": "Note that this guide is not a C++ tutorial: we assume that the reader is familiar with the language.",
+      "loc": {
+        "heading": "Background",
+        "lines": [
+          598,
+          599
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S4",
+      "summary": "The 'Goals of the Style Guide' section lists goals, the first being that style rules should pull their weight.",
+      "quote": "The goals of the style guide as we currently see them are as follows: … Style rules should pull their weight",
+      "loc": {
+        "heading": "Goals of the Style Guide",
+        "lines": [
+          620,
+          622
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S4",
+      "summary": "C++ Version section: code should currently target C++20 and not use C++23 features.",
+      "quote": "Currently, code should target C++20, i.e., should not use C++23 features.",
+      "loc": {
+        "heading": "C++ Version",
+        "lines": [
+          721,
+          721
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S4",
+      "summary": "Header Files section: every .cc file should generally have an associated .h file.",
+      "quote": "In general, every .cc file should have an associated .h file.",
+      "loc": {
+        "heading": "Header Files",
+        "lines": [
+          731,
+          731
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S4",
+      "summary": "Under Google-Specific Magic, the guide names cpplint.py as its style-error detection tool.",
+      "quote": "Use cpplint.py to detect style errors. … cpplint.py is a tool that reads a source file and identifies many style errors.",
+      "loc": {
+        "heading": "cpplint",
+        "lines": [
+          2393,
+          2396
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S4",
+      "summary": "The Naming section calls naming rules the most important consistency rules.",
+      "quote": "The most important consistency rules are those that govern naming.",
+      "loc": {
+        "heading": "Naming",
+        "lines": [
+          4325,
+          4325
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S4",
+      "summary": "The Formatting section asks all contributors to follow the formatting rules so everyone can read each other's code.",
+      "quote": "Coding style and formatting are pretty arbitrary, but a project is much easier to follow if everyone uses the same style.",
+      "loc": {
+        "heading": "Formatting",
+        "lines": [
+          4971,
+          4972
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S4",
+      "summary": "Line Length rule: at most 80 characters per line.",
+      "quote": "Each line of text in your code should be at most 80 characters long.",
+      "loc": {
+        "heading": "Line Length",
+        "lines": [
+          4982,
+          4982
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S4",
+      "summary": "The closing 'Exceptions to the Rules' section says the conventions are mandatory but have exceptions.",
+      "quote": "The coding conventions described above are mandatory. However, like all good rules, these sometimes have exceptions, which we discuss here.",
+      "loc": {
+        "heading": "Exceptions to the Rules",
+        "lines": [
+          5783,
+          5784
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "The LLVM Coding Standards describe the standards used in the LLVM project and say no coding standard is an absolute requirement.",
+      "quote": "This document describes coding standards that are used in the LLVM project. Although no coding standards should be regarded as absolute requirements to be followed in all instances",
+      "loc": {
+        "heading": "Introduction#",
+        "lines": [
+          659,
+          660
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "Formatting and 'microscopic details' are not fixed standards; the golden rule is to use the style already in the code being changed.",
+      "quote": "While this document may provide guidance for some mechanical formatting issues, whitespace, or other “microscopic details”, these are not fixed standards. Always follow the golden rule: … If you are extending, enhancing, or bug fixing already implemented code, use the style that is already being used so that the source is uniform and easy to follow.",
+      "loc": {
+        "heading": "Introduction#",
+        "lines": [
+          665,
+          671
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "Some conventions (e.g. naming) are not uniformly followed yet, and large-scale reformatting patches are explicitly unwanted.",
+      "quote": "There are some conventions that are not uniformly followed in the code base (e.g. the naming convention). … but we explicitly do not want patches that do large-scale reformatting of existing code.",
+      "loc": {
+        "heading": "Introduction#",
+        "lines": [
+          677,
+          681
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S5",
+      "summary": "Top-level section 'Mechanical Source Issues' opens with 'Source Code Formatting' and 'Commenting'.",
+      "quote": "Mechanical Source Issues# … Source Code Formatting# … Commenting#",
+      "loc": {
+        "heading": "Mechanical Source Issues#",
+        "lines": [
+          797,
+          801
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S5",
+      "summary": "Source Code Width: code should fit within 80 columns.",
+      "quote": "Write your code to fit within 80 columns.",
+      "loc": {
+        "heading": "Source Code Width#",
+        "lines": [
+          1053,
+          1053
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S5",
+      "summary": "TableGen (.td) files are excluded from the 80-column limit because no tool, clang-format included, can format them to the style.",
+      "quote": "There are no tools that can parse, verify and edit them to match our coding style, including clang-format, so they are excluded from this limit.",
+      "loc": {
+        "heading": "Source Code Width#",
+        "lines": [
+          1068,
+          1068
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S5",
+      "summary": "Top-level section 'Language and Compiler Issues' starts with 'Treat Compiler Warnings Like Errors'.",
+      "quote": "Language and Compiler Issues# … Treat Compiler Warnings Like Errors#",
+      "loc": {
+        "heading": "Language and Compiler Issues#",
+        "lines": [
+          1154,
+          1156
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S5",
+      "summary": "Top-level section 'Style Issues' is split into 'The High-Level Issues' and (later) 'The Low-Level Issues'.",
+      "quote": "Style Issues# … The High-Level Issues# … Self-contained Headers#",
+      "loc": {
+        "heading": "Style Issues#",
+        "lines": [
+          1403,
+          1407
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S5",
+      "summary": "LLVM naming: names are generally camel case; type names start with an upper-case letter.",
+      "quote": "In general, names should be in camel case (e.g. TextFileReader and isLValue()). Different kinds of declarations have different rules:",
+      "loc": {
+        "heading": "Name Types, Functions, Variables, and Enumerators Properly#",
+        "lines": [
+          1760,
+          1761
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S5",
+      "summary": "'Microscopic Details' is a subsection of the low-level style issues.",
+      "quote": "Microscopic Details#",
+      "loc": {
+        "heading": "Microscopic Details#",
+        "lines": [
+          2084,
+          2084
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "default naming style for identifiers",
+      "facts": [
+        "F23",
+        "F77"
+      ],
+      "note": "Core Guidelines NL.10 prefers underscore_style as a default; LLVM Coding Standards prescribe camel case. Both are guide-scoped; F22 and F70 each say consistency with existing code wins."
+    },
+    {
+      "id": "X2",
+      "topic": "which predefined clang-format styles exist",
+      "facts": [
+        "F25",
+        "F34"
+      ],
+      "note": "The page intro lists six predefined styles without GNU; the BasedOnStyle option lists GNU as a seventh value (same page)."
+    }
+  ]
+}

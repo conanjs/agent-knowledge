@@ -1,0 +1,995 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "summary"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: google.github.io/styleguide/cppguide"
+    },
+    {
+      "ref": "[^llvm]",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: llvm.org/docs/"
+    },
+    {
+      "ref": "[^chromium]",
+      "url": "https://chromium.googlesource.com/chromium/src/+/main/styleguide/c++/c++.md",
+      "cache": "cache/f664903e09b5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Chromium C++ style (the Chromium project)",
+      "rank_basis": "rule 2: the Chromium project's own source repository (chromium/src on googlesource), its own style guide file; claims are about Chromium style. Outside the scope (the Google comparison it states) the class rule still gives Rank 1: a project's own docs."
+    },
+    {
+      "ref": "[^mozilla]",
+      "url": "https://firefox-source-docs.mozilla.org/code-quality/coding-style/coding_style_cpp.html",
+      "cache": "cache/50117c5f14d3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Mozilla/Firefox C++ coding style",
+      "rank_basis": "rule 2: Firefox Source Docs, the Firefox project's own documentation site; cited only for Mozilla's own style policy, in role 6"
+    },
+    {
+      "ref": "[^cf]",
+      "url": "https://clang.llvm.org/docs/ClangFormat.html",
+      "cache": "cache/3d525c532e9a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/docs/"
+    },
+    {
+      "ref": "[^cfopts]",
+      "url": "https://clang.llvm.org/docs/ClangFormatStyleOptions.html",
+      "cache": "cache/7867cb52c1a5.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/docs/"
+    },
+    {
+      "ref": "[^tidy]",
+      "url": "https://clang.llvm.org/extra/clang-tidy/",
+      "cache": "cache/1cfcb129aa5d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/extra/clang-tidy/"
+    },
+    {
+      "ref": "[^gcc]",
+      "url": "https://gcc.gnu.org/onlinedocs/gcc/Warning-Options.html",
+      "cache": "cache/14554ce3fafa.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: gcc.gnu.org/onlinedocs/"
+    },
+    {
+      "ref": "[^clang-manual]",
+      "url": "https://clang.llvm.org/docs/UsersManual.html",
+      "cache": "cache/260084f7b674.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: clang.llvm.org/docs/"
+    },
+    {
+      "ref": "[^redhat]",
+      "url": "https://developers.redhat.com/articles/2022/02/25/enforce-code-consistency-clang-format",
+      "cache": "cache/94db972f9669.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 (class): Red Hat Developer, a company's engineering blog; author is an xsimd contributor, not shown as originator or maintainer of clang-format, so rules 1-3 do not apply"
+    },
+    {
+      "ref": "[^tidy-issue]",
+      "url": "https://github.com/llvm/llvm-project/issues/184184",
+      "cache": "cache/d09c9209f601.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 58,
+    "checked_roles_1_5": 58,
+    "claims_role_6": 22,
+    "checked_role_6": 14,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "The C++ Core Guidelines emphasize static type safety and resource safety, and are meant mainly as targets for tools",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The rules emphasize static type safety and resource safety. ... However, their main intended use is to be targets for tools.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "Google's guide calls its conventions \"Style\", and says that term is a misnomer because they cover far more than formatting",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The term Style is a bit of a misnomer, since these conventions cover far more than just source file formatting.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Core Guidelines are \"a set of core guidelines for modern C++ (currently C++20 and C++17)\", aim \"to help C++ programmers to write simpler, more efficient, more maintainable code\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is a set of core guidelines for modern C++ (currently C++20 and C++17) ... The aim is to help C++ programmers to write simpler, more efficient, more maintainable code.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "LLVM Coding Standards: used in the LLVM project; no coding standards should be absolute requirements in all instances, but particularly important for large-scale, library-based code bases like LLVM",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Although no coding standards should be regarded as absolute requirements to be followed in all instances, coding standards are particularly important for large-scale code bases that follow a library-based design (like LLVM).",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Chromium follows the Google C++ Style Guide \"unless an exception is listed below\"",
+      "source": "[^chromium]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Chromium follows the Google C++ Style Guide unless an exception is listed below.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Each rule can have several parts: rule, reference number with section letter prefix (C.7), Reasons, Examples, Alternatives, Exceptions, Enforcement (\"ideas about how the rule might be checked 'mechanically'\")",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each rule (guideline, suggestion) can have several parts ... A rule reference number – e.g., C.7 (the 7th rule related to classes) ... Enforcement – ideas about how the rule might be checked “mechanically”",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A rule is labelled in its Enforcement section with a profile name; the first profiles are type, bounds and lifetime",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Where appropriate, we label a rule (in the Enforcement sections) with the name of groups of related rules (called “profiles”). ... For a start, we have a few profiles ... type ... bounds ... lifetime",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Google goals: pull their weight, optimize for the reader, be consistent with existing code; conventions are mandatory but sometimes have exceptions",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The benefit of a style rule must be large enough to justify asking all of our engineers to remember it. ... The coding conventions described above are mandatory. However, like all good rules, these sometimes have exceptions",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "LLVM: mechanical formatting, whitespace and \"microscopic details\" are \"not fixed standards\"; golden rule: use the existing code's style",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "mechanical formatting issues, whitespace, or other “microscopic details”, these are not fixed standards. Always follow the golden rule: If you are extending, enhancing, or bug fixing already implemented code, use the style that is already being used",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "BasedOnStyle takes LLVM, Google, Chromium, Mozilla, WebKit, Microsoft, GNU, each \"a style complying with\" that project's guide",
+      "source": "[^cfopts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "LLVM A style complying with the LLVM coding standards ... Google A style complying with Google’s C++ style guide ... GNU A style complying with the GNU coding standards",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "clang-tidy linter, groups of checks by prefix: cppcoreguidelines-, google-, llvm-; modernize- 'modern' means C++11; readability- not tied to any coding style",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Checks that advocate usage of modern (currently “modern” means “C++11”) language constructs. ... Checks that target readability-related issues that don’t relate to any particular coding style.",
+      "note": "Also: 'clang-tidy is a clang-based C++ “linter” tool', 'Checks related to C++ Core Guidelines', 'Google coding conventions', 'the LLVM coding conventions'."
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "--style takes a preset, file, or file:<path>; file loads .clang-format from a parent directory, falls back to --fallback-style; --style=file is the default",
+      "source": "[^cf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'file' to load style configuration from a .clang-format file in one of the parent directories of the source file ... If no .clang-format file is found, falls back to --fallback-style. --style=file is the default.",
+      "note": "The doc omits the fourth form ({key: value}); an omission, not an overstatement."
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "--fallback-style defaults to LLVM, and -fallback-style=none skips formatting",
+      "source": "[^cf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can not find the .clang-format file to use. Defaults to 'LLVM'. Use -fallback-style=none to skip formatting.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "BasedOnStyle supplies every option the configuration does not set; InheritParentConfig takes the parent directory's .clang-format and applies the current file's changes",
+      "source": "[^cfopts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The style used for all options not specifically set in the configuration. ... allows to use the .clang-format file from the parent directory ... and applies the changes to that.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Code between // clang-format off and // clang-format on (or /* */ forms) is not formatted",
+      "source": "[^cfopts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The code between a comment // clang-format off or /* clang-format off */ up to a comment // clang-format on or /* clang-format on */ will not be formatted.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "git clang-format formats \"just the lines touched in git commits\"",
+      "source": "[^cf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "git-clang-format can be used to format just the lines touched in git commits",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "clang-format-diff.py reads a unified diff and reformats changed lines; git usage `git diff -U0 --no-color --relative HEAD^ | clang-format-diff.py -p1 -i`",
+      "source": "[^cf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This script reads input from a unified diff and reformats all the changed lines. ... git diff -U0 --no-color --relative HEAD^ | clang-format-diff.py -p1 -i",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "-p names a directory with compile_commands.json (CMake -DCMAKE_EXPORT_COMPILE_COMMANDS=ON); without -p clang-tidy searches all parent paths of the first input file",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it can be a CMake build directory in which a file named compile_commands.json exists (use -DCMAKE_EXPORT_COMPILE_COMMANDS=ON ... a search for compile_commands.json will be attempted through all parent paths of the first input file",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "-checks= takes comma-separated positive and negative globs; positive add, negative remove",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "-checks= option, which specifies a comma-separated list of positive and negative (prefixed with -) globs. Positive globs add subsets of checks, and negative globs remove them.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "clang-tidy reads YAML .clang-tidy from the closest parent directory; command line takes precedence; --checks is appended to the file's Checks",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ".clang-tidy file located in the closest parent directory of the source file ... command-line option takes precedence. ... This option's value is appended to the value of the 'Checks' option in .clang-tidy file",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "NOLINT applies only to its own line, not a function or block; NOLINTNEXTLINE the next line; NOLINTBEGIN/NOLINTEND all lines between",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it doesn’t apply to a function, a block of code or any other language construct; it applies to the line of code it is on ... affecting all lines between the two comments",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "-checks= does not change compilation arguments so cannot turn on Clang warnings not already enabled; -warnings-as-errors= upgrades selected checks' warnings, \"but it does not enable any checks itself\"",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the -checks= option does not affect compilation arguments, so it cannot turn on Clang warnings which are not already turned on ... (but it does not enable any checks itself).",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "GCC: -Werror turns all warnings into errors; -Werror=foo turns one into an error and implies -Wfoo; -Wno-error=foo implies nothing",
+      "source": "[^gcc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Turn all warnings into errors. ... specifying -Werror=foo automatically implies -Wfoo. However, -Wno-error=foo does not imply anything.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "LLVM 'Treat Compiler Warnings Like Errors': warnings are often useful; non-useful ones suppressed with small code change; example adds parentheses around assignment in if; names no compiler flag",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Compiler warnings are often useful and help improve the code. Those that are not useful, can be often suppressed with a small code change. ... It can be suppressed by adding parentheses",
+      "note": "The section (lines 1156-1170) names no flag, as the doc says."
+    },
+    {
+      "id": "C25",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "clang-format -style=llvm -dump-config > .clang-format gives \"a valid .clang-format file containing all configuration options of a certain predefined style\"",
+      "source": "[^cfopts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An easy way to get a valid .clang-format file containing all configuration options of a certain predefined style is: clang-format -style=llvm -dump-config > .clang-format",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Multi-language .clang-format: C++ gets LLVM defaults with 4-column indentation and pointers forced to the type; JavaScript gets a 100-column limit",
+      "source": "[^cfopts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# We'll use defaults from the LLVM style, but with 4 columns indentation. ... # Force pointers to the type for C++. ... # Use 100 columns for JS.",
+      "note": "The YAML is an excerpt of the page's example (Proto and CSharp parts dropped); the shown lines match."
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "clang-tidy test.cpp -checks=-*,clang-analyzer-*,-clang-analyzer-cplusplus*: disables all default checks, enables clang-analyzer-* except clang-analyzer-cplusplus*",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "will disable all default checks (-*) and enable all clang-analyzer-* checks except for clang-analyzer-cplusplus* ones.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "NOLINT(google-explicit-constructor, google-runtime-int), NOLINT(google*), NOLINT(*-avoid-c-arrays) and their effects",
+      "source": "[^tidy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Foo(double param); // NOLINT(google-explicit-constructor, google-runtime-int) ... Foo(bool param); // NOLINT(google*) ... // Silence all checks ending with `-avoid-c-arrays`",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: \"Currently, code should target C++20, i.e., should not use C++23 features\", \"Do not use non-standard extensions\"",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently, code should target C++20, i.e., should not use C++23 features. ... Do not use non-standard extensions.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM: \"Unless otherwise documented, LLVM subprojects are written using standard C++17 code and avoid unnecessary vendor-specific extensions\"",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unless otherwise documented, LLVM subprojects are written using standard C++17 code and avoid unnecessary vendor-specific extensions.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "P.2 enforcement: \"Use an up-to-date C++ compiler (currently C++20 or C++17) with a set of options that do not accept extensions\"",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use an up-to-date C++ compiler (currently C++20 or C++17) with a set of options that do not accept extensions.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Chromium targets C++23, Google C++20 (as of 01/2026); some features of supported versions remain forbidden",
+      "source": "[^chromium]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Chromium style targets C++23, whereas Google style targets C++20 (as of 01/2026). Additionally, some features of supported C++ versions remain forbidden.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google naming: MyExcitingClass, snake_case vars, trailing underscore for class members, PascalCase functions, kDaysInAWeek, enumerators like constants, macros all caps with project prefix, .cc/.h; reasons",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Enumerators ... should be named like constants, not like macros. ... C++ files should have a .cc filename extension, and header files should have a .h extension. ... the rules are the rules.",
+      "note": "Each part found: type names (l.4446), snake_case and trailing underscores (l.4473-4476), k prefix (l.4521-4526), PascalCase functions (l.4559-4565), macros (l.4635), reasons (l.4326-4333)."
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM naming: camel case; types nouns upper-case; variables nouns upper-case (Leader); functions verb phrases lower-case (openFile()); enumerators prefixed (VK_Argument) unless in own namespace/class; convenience constants exempt",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unless the enumerators are defined in their own small namespace or inside a class, enumerators should have a prefix corresponding to the enum declaration name. ... convenience constants are exempt",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CG: NL.10 prefer underscore_style (reason, default only if you have a choice); NL.17 notes capitalize types, not functions; Enum.5; ES.32; NL.27 .cpp/.h but follow project",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The use of underscores to separate parts of a name is the original C and C++ style and used in the C++ Standard Library. ... This rule is a default to use only if you have a choice.",
+      "note": "Enum.5 'Avoid clashes with macros', ES.32 'Use ALL_CAPS for all macro names', NL.27 'if your project uses something else, follow that', NL.17 notes all found."
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: at most 80 characters (controversial, kept for existing code); 2-space indent; function brace at end of declaration line; braces for controlled statements, omission allowed but discouraged for historical reasons",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each line of text in your code should be at most 80 characters long. ... Use only spaces, and indent 2 spaces at a time. ... For historical reasons, we allow, but discourage, one exception",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM: fit within 80 columns (side by side on modest display); prefer spaces to tabs; omit braces for single simple statement bodies, braces otherwise incl. nested if lacking else",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Write your code to fit within 80 columns. ... In all cases, prefer spaces to tabs in source files. ... if statements ending with a nested if lacking an else",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CG NL.4 consistent indentation (readability, silly mistakes); NL.17 notes on separate lines and brace placement for class vs function",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use separate lines for each statement, the branches of an if, and the body of a for. ... The { for a class and a struct is not on a separate line, but the { for a function is.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google headers: self-contained, .h, guards <PROJECT>_<PATH>_<FILE>_H_, include order and its reason, avoid forward declarations, never forward-declare entities not owned",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "build breaks show up first for the people working on these files, not for innocent people in other packages. ... Do not use forward declarations of entities that your project does not own.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM headers: self-contained, .h; guard LLVM_ANALYSIS_UTILS_LOCAL_H; include order main/local/LLVM/system, sorted lexicographically; main header first ensures no hidden dependencies",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "each category should be sorted lexicographically by the full path. ... we ensure that the header does not have any hidden dependencies",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CG SF.8 include guards with differentiator; #pragma once not standard/portable; SF.11 self-contained; SF.12 quoted form for relative files, angle brackets elsewhere",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "do not just name the guard after the filename. Be sure to also include a key and good differentiator ... It is not standard and it is not portable.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Chromium prefers forward declarations to #includes where possible, to reduce compile times and recompilation",
+      "source": "[^chromium]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike the Google style guide, Chromium style prefers forward declarations to #includes where possible. This can reduce compile times and result in fewer files needing recompilation",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: \"We do not use C++ exceptions\"; benefits outweigh costs especially in new projects but existing code not prepared; RTTI freely in unit tests, avoid elsewhere",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On their face, the benefits of using exceptions outweigh the costs, especially in new projects. ... most existing C++ code at Google is not prepared to deal with exceptions",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM does not use exceptions or RTTI to reduce code and executable size; hand-rolled opt-in RTTI (isa<>, cast<>, dyn_cast<>)",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In an effort to reduce code and executable size, LLVM does not use exceptions or RTTI ... hand-rolled form of RTTI that use templates like isa<>, cast<>, and dyn_cast<>. This form of RTTI is opt-in",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CG E.2 throw an exception (systematic, robust, non-repetitive); C.146 dynamic_cast where navigation unavoidable, checked at run time",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To make error handling systematic, robust, and non-repetitive. ... dynamic_cast is checked at run time.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: type deduction only if clearer or safer, not merely to avoid writing a type; prefer explicit captures when lambda escapes, because of dangling-pointer bugs",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use type deduction only if it makes the code clearer to readers who aren’t familiar with the project, or if it makes the code safer. ... Variable capture in lambdas can be a source of dangling-pointer bugs",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM: auto if and only if more readable or maintainable, not almost always, yes for cast<Foo>(...); generic lambdas where you would have used a template",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use auto if and only if it makes the code more readable or easier to maintain. Don’t “almost always” use auto, but do use auto with initializers like cast<Foo>(...)",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CG ES.11 auto to avoid repetition (tedious, error-prone); F.53 avoid by-reference capture in non-local lambdas (references to locals must not outlive scope)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Simple repetition is tedious and error-prone. ... Pointers and references to locals shouldn’t outlive their scope.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: avoid defining macros especially in headers; prefer inline functions, enums, const; code you see is not what compiler sees; global scope",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Macros mean that the code you see is not the same as the code the compiler sees. This can introduce unexpected behavior, especially since macros have global scope.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CG ES.30/ES.31: no macros for text manipulation, constants or functions; major source of bugs, ignore scope/type rules, reader sees something different",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Macros are a major source of bugs. Macros don’t obey the usual scope and type rules. Macros ensure that the human reader sees something different from what the compiler sees.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: no using-directives, no inline namespaces; file-local .cc definitions get internal linkage via unnamed namespace or static, never in .h",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "give them internal linkage by placing them in an unnamed namespace or declaring them static. Do not use either of these constructs in .h files.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM never uses using namespace std (implementations and future standards add symbols); .cpp may use its own namespace and parents', not others; anonymous namespaces small, class declarations only",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "future revisions to the C++ standard will add more symbols to the std namespace. As such, we never use 'using namespace std;' in LLVM.",
+      "note": "Also: 'may use that namespace (and its parents’), but should not use any others'; 'make anonymous namespaces as small as possible, and only use them for class declarations'."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CG SF.6 using namespace only for transition, foundation libraries, local scope; SF.7 not at global scope in a header; SF.22 unnamed namespace for internal entities",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SF.6: Use using namespace directives for transition, for foundation libraries (such as std), or within a local scope (only)",
+      "note": "SF.7 and SF.22 headings found at lines 20284 and 20572."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: // or /* */ as long as consistent, // more common; almost every function declaration commented before it",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use either the // or /* */ syntax, as long as you are consistent. ... Almost every function declaration should have comments immediately preceding it that describe what the function does and how to use it.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "LLVM: prefer C++-style comments (// and ///); methods and global functions documented: what they do and edge cases",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Methods and global functions should also be documented. A quick note about what it does and a description of the edge cases is all that is necessary here.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CG NL.1 don't say in comments what code states (compilers don't read comments, less precise, less updated); NL.2 state intent",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Compilers do not read comments. Comments are less precise than code. Comments are not updated as consistently as code.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ColumnLimit 0 means no limit; clang-format then respects input line breaks within statements unless they contradict other rules",
+      "source": "[^cfopts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A column limit of 0 means that there is no column limit. In this case, clang-format will respect the input’s line breaking decisions within statements unless they contradict other rules.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SortIncludes (Enabled: false replaces deprecated Never); IncludeBlocks: Regroup merges, sorts, splits by priority; IncludeCategories: no match INT_MAX, main header 0",
+      "source": "[^cfopts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If none of the regular expressions match, INT_MAX is assigned as category. The main header for a source file automatically gets category 0.",
+      "note": "Also: '(Never is deprecated by Enabled: false.)'; Regroup: 'Merge multiple #include blocks together and sort as one. Then split into groups based on category priority.'"
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Google says the term Style \"is a bit of a misnomer, since these conventions cover far more than just source file formatting\" (6.1)",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The term Style is a bit of a misnomer, since these conventions cover far more than just source file formatting.",
+      "note": "sample (first)"
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Core Guidelines are \"not meant to define a single 'one true C++' language\" (6.2)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They are not meant to define a single “one true C++” language.",
+      "note": "sample"
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "NL.8 says to choose a \"house style\", but leave \"imported\" libraries with their original style (6.2)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Choose a “house style”, but leave “imported” libraries with their original style.",
+      "note": "sample"
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Mozilla adopts parts of Google style \"but not all of its rules\"; \"the plan is not to adopt all rules\"; some \"explicitly unlikely to be adopted at any time\" (6.3)",
+      "source": "[^mozilla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Firefox code base adopts parts of the Google Coding style for C++ code, but not all of its rules. ... Some rules are explicitly unlikely to be adopted at any time.",
+      "note": "sample"
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "CG naming/layout note: \"we present a set of rules that you might use if you have no better ideas, but the real aim is consistency\" (6.4)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we present a set of rules that you might use if you have no better ideas, but the real aim is consistency, rather than any particular rule set.",
+      "note": "sample"
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A rule can do harm by prohibiting something useful or failing to prohibit a serious error; \"object to it, ignore it, but don't water it down until it becomes meaningless\" (6.4)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A rule can do harm by prohibiting something that is useful in a given situation. ... object to it, ignore it, but don’t water it down until it becomes meaningless.",
+      "note": "sample"
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "LLVM issue: cppcoreguidelines-virtual-class-destructor claims C.35 but \"only implements the first of the two enforcement rules\"; second rule \"more opinionated\"; suggests opt-in option disabled by default (6.5)",
+      "source": "[^tidy-issue]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, it currently only implements the first of the two enforcement rules ... Rule (2) is more opinionated ... I suggest adding it as an opt-in option (disabled by default).",
+      "note": "Rank 6 source, role 6: allowed; doc labels it Rank 6."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "LLVM: long-term goal all code follows conventions, but \"we explicitly do not want patches that do large-scale reformatting\"; renaming methods OK if changing the class, committed separately (6.6)",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Our long-term goal is for the entire codebase to follow the convention, but we explicitly do not want patches that do large-scale reformatting of existing code.",
+      "note": "disagreement record (governing side)"
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TableGen: reformatting only changed lines avoids \"unnecessary churn in the file history\", needless recompilation, harder rebases for forks (6.6)",
+      "source": "[^llvm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unecessary changes in TD files cause unnecessary churn in the file history and force recompilation of many unnecessary files. ... makes it harder to rebase and merge later.",
+      "note": "disagreement record (governing side)"
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Red Hat: xsimd formatted whole code base in one commit; debatable as it \"does not interact well with later git blame calls\"; git blame --ignore-revs-file skips bulk reformatting commits (6.6)",
+      "source": "[^redhat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we pushed the change in a single commit. Our approach was debatable, as it does not interact well with later git blame calls. You can use the --ignore-revs-file option",
+      "note": "disagreement record (other side, Rank 4)"
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Reformatting can break the build: clang-format may reorder includes, revealing hidden header dependencies (6.6)",
+      "source": "[^redhat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "clang-format may reorder includes ... Using clang-format could reveal hidden dependencies between headers, and thus break the build.",
+      "note": "disagreement record (other side, Rank 4)"
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "GCC: some warning flags not implied by -Wall, some warn about constructions \"which occasionally you might wish to check for\"; some by -Wextra, \"many of them must be enabled individually\" (6.7)",
+      "source": "[^gcc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that some warning flags are not implied by -Wall. ... occasionally you might wish to check for ... Some of them are enabled by -Wextra but many of them must be enabled individually.",
+      "note": "sample"
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Google: you \"may diverge from the rules when dealing with code that does not conform to this style guide\" (6.8)",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You may diverge from the rules when dealing with code that does not conform to this style guide.",
+      "note": "sample"
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Google: consistency \"should not generally be used as a justification to do things in an old style without considering the benefits of the new style\" (6.8)",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Consistency should not generally be used as a justification to do things in an old style without considering the benefits of the new style",
+      "note": "sample (last)"
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Reformat the whole code base at once vs only changed lines",
+      "winner": "[^llvm] rank 1",
+      "loser": "[^redhat] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.6)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "The four examples were not run (the doc says so): 4.1 states the dump-config result only in words and shows no dumped output; 4.3 and 4.4 restate the docs' described effects. Concrete inputs are present, but no observed outputs."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: where the docs show an output (for example the clang-format off/on snippet in [^cfopts], which shows formatted and unformatted lines), add it as the example's output, so role 4 shows input and output rather than a described effect."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 72,
+    "claims": 72,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

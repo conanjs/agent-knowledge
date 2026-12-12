@@ -1,0 +1,130 @@
+{
+ "doc_claims": 106,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   5,
+   1
+  ],
+  "## Scope": [
+   2,
+   1
+  ],
+  "## Catalog": [
+   84,
+   11
+  ],
+  "## Lookup notes": [
+   15,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": ", and Abseil's synchronization guide gives advice for `absl::Mutex` ✅[^absl]",
+   "context": "**TL;DR:** The C++ Core Guidelines list 33 numbered concurrency rules (CP.1 to CP.201), and several of them have \"???\" where the enforcement or example should be ✅[^cg]. The Google C++ Style Guide adds rules for `thread_local` and static variables ✅[^google], and Abseil's synchronization guide gives advice for `absl::Mutex` ✅[^absl]. Two Clang tools check the result: ThreadSanitizer finds data races at run time with `-fsanitize=thread` ✅[^tsan], and Thread Safety Analysis warns at compile time with `-Wthread-safety` ✅[^tsa]."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Scope",
+   "claim": "The Abseil guide says of `absl::Mutex` that it is not necessarily meant to compete with `std::mutex` ✅[^absl]",
+   "context": "- **Company-neutral reading:** a Google or Abseil row is that project's own rule with its own reason, not a universal answer. The Abseil guide says of `absl::Mutex` that it is not necessarily meant to compete with `std::mutex` ✅[^absl]."
+  },
+  {
+   "id": "S3",
+   "line": 50,
+   "heading": "## Catalog",
+   "claim": "If a thread is detached, only pointers to static and free-store objects can be passed safely; even static objects might race with their destruction at program end ✅[^cg]",
+   "context": "| CP.24: think of a thread as a global container | think | If a thread is detached, only pointers to static and free-store objects can be passed safely; even static objects might race with their destruction at program end ✅[^cg] | Flag attempts to pass local variables to a thread that might `detach()` |"
+  },
+  {
+   "id": "S4",
+   "line": 53,
+   "heading": "## Catalog",
+   "claim": "The guide adds that defining \"small amount\" precisely is impossible ✅[^cg]",
+   "context": "| CP.31: pass small amounts of data between threads by value, rather than by reference or pointer | pass by value | A small amount of data is cheaper to copy than to share with a locking mechanism; copying gives unique ownership and removes the possibility of data races. The guide adds that defining \"small amount\" precisely is impossible ✅[^cg] | ??? |"
+  },
+  {
+   "id": "S5",
+   "line": 122,
+   "heading": "## Catalog",
+   "claim": "Typically about 5x to 15x ✅[^tsan]",
+   "context": "| Slowdown | Typically about 5x to 15x ✅[^tsan] |"
+  },
+  {
+   "id": "S6",
+   "line": 125,
+   "heading": "## Catalog",
+   "claim": "It generally requires all code to be compiled with the flag; with uninstrumented code (such as pre-compiled dynamic libraries) it may miss races or report false positives ✅[^tsan]",
+   "context": "| Limit: partial instrumentation | It generally requires all code to be compiled with the flag; with uninstrumented code (such as pre-compiled dynamic libraries) it may miss races or report false positives ✅[^tsan] |"
+  },
+  {
+   "id": "S7",
+   "line": 126,
+   "heading": "## Catalog",
+   "claim": "Static linking of libc or libstdc++ is not supported, and non-position-independent executables are not supported ✅[^tsan]",
+   "context": "| Limit: linking | Static linking of libc or libstdc++ is not supported, and non-position-independent executables are not supported ✅[^tsan] |"
+  },
+  {
+   "id": "S8",
+   "line": 127,
+   "heading": "## Catalog",
+   "claim": "It maps (but does not reserve) a lot of virtual address space, so tools like `ulimit` may not work as expected; on Linux, disabling ASLR may make it fail to allocate shadow memory ✅[^tsan]",
+   "context": "| Limit: address space | It maps (but does not reserve) a lot of virtual address space, so tools like `ulimit` may not work as expected; on Linux, disabling ASLR may make it fail to allocate shadow memory ✅[^tsan] |"
+  },
+  {
+   "id": "S9",
+   "line": 129,
+   "heading": "## Catalog",
+   "claim": "Set in the `TSAN_OPTIONS` environment variable; `detect_deadlocks` defaults to true, and the default exit code on an error is 66 ✅[^tsan]",
+   "context": "| Run-time flags | Set in the `TSAN_OPTIONS` environment variable; `detect_deadlocks` defaults to true, and the default exit code on an error is 66 ✅[^tsan] |"
+  },
+  {
+   "id": "S10",
+   "line": 137,
+   "heading": "## Catalog",
+   "claim": "A C++ language extension that warns about potential race conditions; completely static (compile time), with no run-time overhead ✅[^tsa]",
+   "context": "| What it is | A C++ language extension that warns about potential race conditions; completely static (compile time), with no run-time overhead ✅[^tsa] |"
+  },
+  {
+   "id": "S11",
+   "line": 138,
+   "heading": "## Catalog",
+   "claim": "`-Wthread-safety`, an umbrella for `-Wthread-safety-attributes`, `-analysis`, `-precise`, `-reference` and `-pointer`; `-Wthread-safety-negative` and `-Wthread-safety-beta` are off by default ✅[^tsa]",
+   "context": "| Flag | `-Wthread-safety`, an umbrella for `-Wthread-safety-attributes`, `-analysis`, `-precise`, `-reference` and `-pointer`; `-Wthread-safety-negative` and `-Wthread-safety-beta` are off by default ✅[^tsa] |"
+  },
+  {
+   "id": "S12",
+   "line": 147,
+   "heading": "## Catalog",
+   "claim": "In the header: attributes in the `.cpp` file are not visible outside the translation unit, \"which leads to false negatives and false positives\" ✅[^tsa]",
+   "context": "| Where attributes go | In the header: attributes in the `.cpp` file are not visible outside the translation unit, \"which leads to false negatives and false positives\" ✅[^tsa] |"
+  },
+  {
+   "id": "S13",
+   "line": 149,
+   "heading": "## Catalog",
+   "claim": "Attributes follow C++ access rules, so a private mutex can leak into the public interface of a class ✅[^tsa]",
+   "context": "| Limitation: private mutexes | Attributes follow C++ access rules, so a private mutex can leak into the public interface of a class ✅[^tsa] |"
+  },
+  {
+   "id": "S14",
+   "line": 158,
+   "heading": "## Lookup notes",
+   "claim": "- **What static annotations miss.** CP.9 says static annotation can present false negatives: cases that should have been caught but were allowed ✅[^cg]",
+   "context": "- **What static annotations miss.** CP.9 says static annotation can present false negatives: cases that should have been caught but were allowed ✅[^cg]."
+  },
+  {
+   "id": "S15",
+   "line": 159,
+   "heading": "## Lookup notes",
+   "claim": "- **Abseil's deadlock detector is described two ways on the same page.** One paragraph says it is enabled by default in most non-opt build modes; the Deadlock Detection section says it is enabled only in debug mode with `-synch_deadlock_detection` non-zero ✅[^absl]",
+   "context": "- **Abseil's deadlock detector is described two ways on the same page.** One paragraph says it is enabled by default in most non-opt build modes; the Deadlock Detection section says it is enabled only in debug mode with `-synch_deadlock_detection` non-zero ✅[^absl]. Check your build before relying on it."
+  }
+ ]
+}

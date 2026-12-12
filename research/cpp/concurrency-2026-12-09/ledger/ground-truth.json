@@ -1,0 +1,1382 @@
+{
+ "profile": "ground-truth",
+ "question": "What do the official and near-official sources state about sharing data between threads in C++, with each rule's modal verb, rule id and stated reason? (a) C++ Core Guidelines CP rules; (b) the contract of each standard facility (thread, jthread, mutex, lock_guard, unique_lock, scoped_lock, shared_mutex, condition_variable, atomic, future, async); (c) Google C++ Style Guide rules on thread_local, static and global variables, and thread safety.",
+ "terms": [
+  "data race",
+  "conflict",
+  "potentially concurrent",
+  "happens-before",
+  "mutex",
+  "shared_mutex",
+  "lock_guard",
+  "unique_lock",
+  "scoped_lock",
+  "critical section",
+  "deadlock",
+  "condition variable",
+  "spurious wakeup",
+  "std::thread",
+  "std::jthread",
+  "stop request",
+  "stop_token",
+  "thread_local",
+  "thread-safe",
+  "capability",
+  "GUARDED_BY",
+  "-Wthread-safety"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "fetched": "2026-12-09T08:26:05Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (the C++ Core Guidelines' own published text, for facts about what its CP rules say; the taxonomy ledger rated the same page 3 as a curated reference for other facts)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://en.cppreference.com/w/cpp/thread",
+   "cache": "cache/0276a94b20b5.txt",
+   "fetched": "2026-12-09T08:25:19Z",
+   "tier": "B",
+   "rank": 3,
+   "rule": null,
+   "rank_basis": "tier B: class, curated reference (cppreference, comparable to MDN)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "fetched": "2026-12-09T08:31:51Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Google's own published C++ Style Guide, for facts about its own rules)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://eel.is/c++draft/thread",
+   "cache": "cache/c18f57eedafc.txt",
+   "fetched": "2026-12-09T08:31:53Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: class, spec (HTML rendering of the C++ working draft, clause [thread] Concurrency support library; not the ISO-published standard)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://eel.is/c++draft/intro.races",
+   "cache": "cache/0c98e36ebe21.txt",
+   "fetched": "2026-12-09T08:26:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: class, spec (HTML rendering of the C++ working draft, [intro.races]; not the ISO-published standard)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://clang.llvm.org/docs/ThreadSafetyAnalysis.html",
+   "cache": "cache/c1ad6637905b.txt",
+   "fetched": "2026-12-09T08:26:03Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Clang documentation, facts about Clang Thread Safety Analysis)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The CP section says C++ concurrency is an unfinished story and that some library-related guidance is expected to change significantly; the section itself says it needs a lot of work.",
+   "quote": "We expect some of the library-related guidance here to change significantly over time. … This section needs a lot of work (obviously).",
+   "loc": {
+    "heading": "CP: Concurrency and parallelism",
+    "lines": [
+     14912,
+     14915
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "CP.1's reason: it is hard to be sure concurrency is not used now or later, code gets reused, and thread-free libraries may be called from threaded parts of a program.",
+   "quote": "It’s hard to be certain that concurrency isn’t used now or won’t be used sometime in the future. Code gets reused. Libraries not using threads might be used from some other part of a program that does use threads.",
+   "loc": {
+    "heading": "CP.1: Assume that your code will run as part of a multi-threaded program",
+    "lines": [
+     14955,
+     14957
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "CP.1 applies most urgently to library code and least to stand-alone applications; its bad example marks function statics as causing data races in multi-threaded use.",
+   "quote": "Note that this rule applies most urgently to library code and least urgently to stand-alone applications. … // bad: these statics cause data races in multi-threaded usage",
+   "loc": {
+    "heading": "CP.1: Assume that your code will run as part of a multi-threaded program",
+    "lines": [
+     14958,
+     14965
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "CP.2 (avoid data races) gives as its reason that without it nothing is guaranteed to work and subtle errors persist.",
+   "quote": "Unless you do, nothing is guaranteed to work and subtle errors will persist.",
+   "loc": {
+    "heading": "CP.2: Avoid data races",
+    "lines": [
+     15028,
+     15028
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "CP.2's informal definition: two threads accessing the same object concurrently without synchronization, at least one writing (non-const operation), is a data race.",
+   "quote": "In a nutshell, if two threads can access the same object concurrently (without synchronization), and at least one is a writer (performing a non-const operation), you have a data race.",
+   "loc": {
+    "heading": "CP.2: Avoid data races",
+    "lines": [
+     15032,
+     15032
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "CP.3's reason: unshared writable data cannot race; less sharing means fewer forgotten synchronizations and less waiting on locks.",
+   "quote": "If you don’t share writable data, you can’t have a data race. The less sharing you do, the less chance you have to forget to synchronize access (and get data races). The less sharing you do, the less chance you have to wait on a lock (so performance can improve).",
+   "loc": {
+    "heading": "CP.3: Minimize explicit sharing of writable data",
+    "lines": [
+     15124,
+     15126
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "CP.4's reason: a thread is a machine-level implementation concept, a task is an application notion, and application concepts are easier to reason about.",
+   "quote": "A thread is an implementation concept, a way of thinking about the machine. A task is an application notion, something you’d like to do, preferably concurrently with other tasks. Application concepts are easier to reason about.",
+   "loc": {
+    "heading": "CP.4: Think in terms of tasks, rather than threads",
+    "lines": [
+     15164,
+     15166
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "CP.8: in C++ volatile gives no atomicity, no inter-thread synchronization and no protection against compiler or hardware reordering.",
+   "quote": "In C++, unlike some other languages, volatile does not provide atomicity, does not synchronize between threads, and does not prevent instruction reordering (neither compiler nor hardware). It simply has nothing to do with concurrency.",
+   "loc": {
+    "heading": "CP.8: Don’t try to use volatile for synchronization",
+    "lines": [
+     15193,
+     15195
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "CP.8's alternative: use atomic types where other languages use volatile, and a mutex for more complicated cases.",
+   "quote": "Use atomic types where you might have used volatile in some other language. Use a mutex for more complicated examples.",
+   "loc": {
+    "heading": "CP.8: Don’t try to use volatile for synchronization",
+    "lines": [
+     15234,
+     15235
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "CP.20 (use RAII, never plain lock()/unlock()) is justified by avoiding errors from unreleased locks: a forgotten unlock, an early return or an exception.",
+   "quote": "Avoids nasty errors from unreleased locks. … Sooner or later, someone will forget the mtx.unlock(), place a return in the ... do stuff ..., throw an exception, or something.",
+   "loc": {
+    "heading": "CP.20: Use RAII, never plain lock()/unlock()",
+    "lines": [
+     15337,
+     15350
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "CP.21's reason is avoiding deadlock on multiple mutexes; acquiring two lock_guards in opposite orders in two threads is shown as asking for deadlock.",
+   "quote": "To avoid deadlocks on multiple mutexes. … This is asking for deadlock:",
+   "loc": {
+    "heading": "CP.21: Use std::lock() or std::scoped_lock to acquire multiple mutexes",
+    "lines": [
+     15368,
+     15372
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "CP.21 calls scoped_lock the better option (C++17 only); with std::lock or scoped_lock the acquisition order written in each thread no longer matters.",
+   "quote": "or (better, but C++17 only): … Here, the writers of thread1 and thread2 are still not agreeing on the order of the mutexes, but order no longer matters.",
+   "loc": {
+    "heading": "CP.21: Use std::lock() or std::scoped_lock to acquire multiple mutexes",
+    "lines": [
+     15394,
+     15402
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "CP.22's reason: calling code you do not know while holding a lock risks deadlock, for example a callback that re-enters and locks the same mutex.",
+   "quote": "If you don’t know what a piece of code does, you are risking deadlock. … it might call do_this (recursively) and cause a deadlock on my_mutex.",
+   "loc": {
+    "heading": "CP.22: Never call unknown code while holding a lock (e.g., a callback)",
+    "lines": [
+     15426,
+     15439
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "CP.22 says a callback that re-locks the same object can often be handled with recursive_mutex; its enforcement flags virtual calls and callbacks made with a non-recursive mutex held.",
+   "quote": "Such problem can often be solved by using a recursive_mutex. … Flag calling a virtual function with a non-recursive mutex held",
+   "loc": {
+    "heading": "CP.22: Never call unknown code while holding a lock (e.g., a callback)",
+    "lines": [
+     15445,
+     15462
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "CP.23: if a thread joins, pointers to objects in the scope of the thread and its enclosing scopes can be passed to it safely.",
+   "quote": "If a thread joins, we can safely pass pointers to objects in the scope of the thread and its enclosing scopes.",
+   "loc": {
+    "heading": "CP.23: Think of a joining thread as a scoped container",
+    "lines": [
+     15471,
+     15471
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "CP.23 defines gsl::joining_thread as a std::thread whose destructor joins and that cannot be detached.",
+   "quote": "A gsl::joining_thread is a std::thread with a destructor that joins and that cannot be detached().",
+   "loc": {
+    "heading": "CP.23: Think of a joining thread as a scoped container",
+    "lines": [
+     15494,
+     15494
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S1",
+   "summary": "CP.24: a detached thread may safely be given pointers only to static and free-store objects.",
+   "quote": "If a thread is detached, we can safely pass pointers to static and free store objects (only).",
+   "loc": {
+    "heading": "CP.24: Think of a thread as a global container",
+    "lines": [
+     15509,
+     15509
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S1",
+   "summary": "CP.24 warns that even static-storage objects can race with a detached thread that runs until program end, concurrently with their destruction.",
+   "quote": "Even objects with static storage duration can be problematic if used from detached threads: if the thread continues until the end of the program, it might be running concurrently with the destruction of objects with static storage duration, and thus accesses to such objects might race.",
+   "loc": {
+    "heading": "CP.24: Think of a thread as a global container",
+    "lines": [
+     15545,
+     15547
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S1",
+   "summary": "CP.25 reason: a joining_thread joins at the end of its scope, and detached threads are hard to monitor and to check for errors.",
+   "quote": "A joining_thread is a thread that joins at the end of its scope. Detached threads are hard to monitor. It is harder to ensure absence of errors in detached threads (and potentially detached threads).",
+   "loc": {
+    "heading": "CP.25: Prefer gsl::joining_thread over std::thread",
+    "lines": [
+     15567,
+     15569
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S1",
+   "summary": "CP.25 enforcement: flag uses of std::thread and suggest gsl::joining_thread or C++20 std::jthread.",
+   "quote": "Flag uses of std::thread: … Suggest use of gsl::joining_thread or C++20 std::jthread.",
+   "loc": {
+    "heading": "CP.25: Prefer gsl::joining_thread over std::thread",
+    "lines": [
+     15613,
+     15615
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S1",
+   "summary": "CP.25 says to make immortal threads globals, put them in an enclosing scope or on the free store rather than detach them.",
+   "quote": "Make “immortal threads” globals, put them in an enclosing scope, or put them on the free store rather than detach(). Don’t detach.",
+   "loc": {
+    "heading": "CP.25: Prefer gsl::joining_thread over std::thread",
+    "lines": [
+     15604,
+     15605
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S1",
+   "summary": "CP.26's reason: detaching makes it harder to monitor and communicate with the thread and to ensure it completed or lives as long as expected; enforcement flags detach().",
+   "quote": "but implementing that idea by detach makes it harder to monitor and communicate with the detached thread. In particular, it is harder (though not impossible) to ensure that the thread completed as expected or lives for as long as expected.",
+   "loc": {
+    "heading": "CP.26: Don’t detach() a thread",
+    "lines": [
+     15626,
+     15627
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S1",
+   "summary": "CP.31's reason: copying a small amount of data is cheaper than sharing it under a lock, gives unique ownership and removes the possibility of data races.",
+   "quote": "A small amount of data is cheaper to copy and access than to share it using some locking mechanism. Copying naturally gives unique ownership (simplifies code) and eliminates the possibility of data races.",
+   "loc": {
+    "heading": "CP.31: Pass small amounts of data between threads by value, rather than by reference or pointer",
+    "lines": [
+     15677,
+     15678
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S1",
+   "summary": "CP.42 reason: a wait without a condition can miss a wakeup or wake up simply to find that there is no work to do.",
+   "quote": "A wait without a condition can miss a wakeup or wake up simply to find that there is no work to do.",
+   "loc": {
+    "heading": "CP.42: Don’t wait without a condition",
+    "lines": [
+     15806,
+     15806
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S1",
+   "summary": "CP.42 good example: wait with a predicate lambda to prevent spurious wakeup; enforcement flags all waits without conditions.",
+   "quote": "cond.wait(lck, [this] { return !q.empty(); }); // prevent spurious wakeup … Flag all waits without conditions.",
+   "loc": {
+    "heading": "CP.42: Don’t wait without a condition",
+    "lines": [
+     15859,
+     15869
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S1",
+   "summary": "CP.43's reason: less time holding a mutex means less waiting by other threads, and suspension and resumption are expensive.",
+   "quote": "The less time is spent with a mutex taken, the less chance that another thread has to wait, and thread suspension and resumption are expensive.",
+   "loc": {
+    "heading": "CP.43: Minimize time spent in a critical section",
+    "lines": [
+     15875,
+     15876
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S1",
+   "summary": "CP.43 rejects shrinking the critical section with manual lock()/unlock() as violating the RAII rule, and recommends a block scope around the locked part instead.",
+   "quote": "But that compromises safety and violates the use RAII rule. Instead, add a block for the critical section:",
+   "loc": {
+    "heading": "CP.43: Minimize time spent in a critical section",
+    "lines": [
+     15901,
+     15902
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S1",
+   "summary": "CP.44: an unnamed lock object is a temporary that leaves scope at once; an unnamed lock_guard locks and immediately unlocks the mutex, and unique_lock<mutex>(m1) declares a new default-constructed lock that locks nothing.",
+   "quote": "An unnamed local object is a temporary that immediately goes out of scope. … At (B) an unnamed temporary lock_guard is constructed and locks ::m2, but immediately goes out of scope and unlocks ::m2 again.",
+   "loc": {
+    "heading": "CP.44: Remember to name your lock_guards and unique_locks",
+    "lines": [
+     15923,
+     15941
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S1",
+   "summary": "CP.50's reason: it should be obvious which data a mutex guards, which lowers the chance of locking the wrong mutex or none; synchronized_value<T> is described as a WG21 proposal, not a standard type.",
+   "quote": "It should be obvious to a reader that the data is to be guarded and how. This decreases the chance of the wrong mutex being locked, or the mutex not being locked. … See the WG21 proposal to add synchronized_value to a future TS or revision of the C++ standard.",
+   "loc": {
+    "heading": "CP.50: Define a mutex together with the data it guards. Use synchronized_value<T> where possible",
+    "lines": [
+     15952,
+     15955
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S1",
+   "summary": "CP.52: holding a lock across a coroutine suspension point risks deadlock, and completing on another thread than the one that acquired the lock is undefined behavior.",
+   "quote": "If the coroutine completes on a different thread from the thread that acquired the lock then that is undefined behavior.",
+   "loc": {
+    "heading": "CP.52: Do not hold locks or other synchronization primitives across suspension points",
+    "lines": [
+     16050,
+     16050
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S1",
+   "summary": "CP.60's reason: a future keeps normal call-return semantics for asynchronous tasks, with no explicit locking, and handles both value and exception returns.",
+   "quote": "A future preserves the usual function call return semantics for asynchronous tasks. There is no explicit locking and both correct (value) return and error (exception) return are handled simply.",
+   "loc": {
+    "heading": "CP.60: Use a future to return a value from a concurrent task",
+    "lines": [
+     16160,
+     16161
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S1",
+   "summary": "CP.61 says to avoid raw threads and raw promises where possible and use a factory such as std::async, which spawns or reuses a thread without exposing it.",
+   "quote": "also avoid raw threads and raw promises where possible. Use a factory function such as std::async, which handles spawning or reusing a thread without exposing raw threads to your own code.",
+   "loc": {
+    "heading": "CP.61: Use async() to spawn concurrent tasks",
+    "lines": [
+     16180,
+     16181
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S1",
+   "summary": "CP.100's reason: lock-free programming is error-prone and needs expert knowledge; the example's bug relates to the ABA problem and would be really hard to find through testing.",
+   "quote": "It’s error-prone and requires expert level knowledge of language features, machine architecture, and data structures. … It would be really hard to find through testing. Read up on the ABA problem.",
+   "loc": {
+    "heading": "CP.100: Don’t use lock-free programming unless you absolutely have to",
+    "lines": [
+     16303,
+     16319
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S1",
+   "summary": "CP.100's exception: atomic variables can be used simply and safely when using the default sequentially consistent memory order; the alternative is lock-free data structures from a library.",
+   "quote": "Atomic variables can be used simply and safely, as long as you are using the sequentially consistent memory model (memory_order_seq_cst), which is the default. … Alternative: Use lock-free data structures implemented by others as part of some library.",
+   "loc": {
+    "heading": "CP.100: Don’t use lock-free programming unless you absolutely have to",
+    "lines": [
+     16323,
+     16329
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S1",
+   "summary": "CP.101: lock-free code done for performance must be checked for regressions, with strong re-testing rules for any change of hardware, OS, compiler or libraries.",
+   "quote": "If you are doing lock-free programming for performance, you need to check for regressions. … Have strong rules for re-testing in place that covers any change in hardware, operating system, compiler, and libraries.",
+   "loc": {
+    "heading": "CP.101: Distrust your hardware/compiler combination",
+    "lines": [
+     16337,
+     16348
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S1",
+   "summary": "CP.102: apart from atomics and a few standard patterns, lock-free programming is expert-only.",
+   "quote": "With the exception of atomics and a few other standard patterns, lock-free programming is really an expert-only topic. Become an expert before shipping lock-free code for others to use.",
+   "loc": {
+    "heading": "CP.102: Carefully study the literature",
+    "lines": [
+     16354,
+     16355
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S1",
+   "summary": "CP.110: since C++11 static locals are initialized thread-safely; use them or std::call_once instead of hand-written double-checked locking.",
+   "quote": "Since C++11, static local variables are now initialized in a thread-safe way. … Use either static local variables of C++11 or std::call_once instead of writing your own double-checked locking for initialization.",
+   "loc": {
+    "heading": "CP.110: Do not write your own double-checked locking for initialization",
+    "lines": [
+     16383,
+     16383
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S1",
+   "summary": "CP.111: double-checked locking is easy to get wrong; if needed, use a conventional pattern; volatile does not make the first check thread-safe (the good example uses atomic<bool>).",
+   "quote": "Double-checked locking is easy to mess up. … The use of volatile does not make the first check thread-safe",
+   "loc": {
+    "heading": "CP.111: Use a conventional pattern if you really need double-checked locking",
+    "lines": [
+     16425,
+     16431
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S2",
+   "summary": "cppreference describes std::jthread (C++20) as std::thread with support for auto-joining and cancellation.",
+   "quote": "std::thread with support for auto-joining and cancellation",
+   "loc": {
+    "heading": "Threads",
+    "lines": [
+     811,
+     811
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S2",
+   "summary": "Stop source, stop token and stop callback let code asynchronously request that an operation stop in a timely manner; such a request is a stop request.",
+   "quote": "The components stop source, stop token, and stop callback can be used to asynchronously request that an operation stops execution in a timely manner, typically because the result is no longer required. Such a request is called a stop request.",
+   "loc": {
+    "heading": "Cooperative cancellation (since C++20)",
+    "lines": [
+     861,
+     861
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S2",
+   "summary": "Each atomic operation is indivisible with respect to other atomic operations on the same object, and atomic objects are free of data races.",
+   "quote": "Each atomic operation is indivisible with regards to any other atomic operation that involves the same object. Atomic objects are free of data races.",
+   "loc": {
+    "heading": "Atomic operations",
+    "lines": [
+     1031,
+     1031
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S2",
+   "summary": "Mutual exclusion keeps threads from accessing shared resources simultaneously, preventing data races and supporting synchronization.",
+   "quote": "Mutual exclusion algorithms prevent multiple threads from simultaneously accessing shared resources. This prevents data races and provides support for synchronization between threads.",
+   "loc": {
+    "heading": "Mutual exclusion",
+    "lines": [
+     1357,
+     1357
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S2",
+   "summary": "cppreference summarizes lock_guard as a strictly scope-based ownership wrapper, scoped_lock (C++17) as a deadlock-avoiding RAII wrapper for multiple mutexes, and unique_lock as a movable ownership wrapper.",
+   "quote": "implements a strictly scope-based mutex ownership wrapper … deadlock-avoiding RAII wrapper for multiple mutexes … implements movable mutex ownership wrapper",
+   "loc": {
+    "heading": "Mutual exclusion",
+    "lines": [
+     1435,
+     1453
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S2",
+   "summary": "std::condition_variable is associated with std::unique_lock; condition_variable_any works with any lock type.",
+   "quote": "provides a condition variable associated with a std::unique_lock … provides a condition variable associated with any lock type",
+   "loc": {
+    "heading": "Condition variables",
+    "lines": [
+     1532,
+     1541
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S3",
+   "summary": "Google rule: objects with static storage duration are forbidden unless trivially destructible; function-local statics may use dynamic initialization.",
+   "quote": "Objects with static storage duration are forbidden unless they are trivially destructible. … Static function-local variables may use dynamic initialization.",
+   "loc": {
+    "heading": "Static and Global Variables",
+    "lines": [
+     1336,
+     1344
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S3",
+   "summary": "Function-local statics are initialized when control first passes their declaration; all static-storage objects are destroyed at program exit, which happens before unjoined threads are terminated.",
+   "quote": "Function-local static variables are initialized when control first passes through their declaration; … All objects with static storage duration are destroyed at program exit (which happens before unjoined threads are terminated).",
+   "loc": {
+    "heading": "Static and Global Variables",
+    "lines": [
+     1358,
+     1362
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S3",
+   "summary": "Google's stated con: threads not joined at exit may access static objects after their destructors have run.",
+   "quote": "Moreover, when a program starts threads that are not joined at exit, those threads may attempt to access objects after their lifetime has ended if their destructor has already run.",
+   "loc": {
+    "heading": "Static and Global Variables",
+    "lines": [
+     1388,
+     1391
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S3",
+   "summary": "Google rule: thread_local variables not declared in a function must be initialized with a true compile-time constant, enforced with constinit; prefer thread_local over other ways of defining thread-local data.",
+   "quote": "thread_local variables that aren’t declared inside a function must be initialized with a true compile-time constant, and this must be enforced by using the constinit attribute. Prefer thread_local over other ways of defining thread-local data.",
+   "loc": {
+    "heading": "thread_local Variables",
+    "lines": [
+     1524,
+     1527
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S3",
+   "summary": "thread_local instances are initialized per thread; function-scope ones are safe, others have the same initialization-order issues as statics.",
+   "quote": "This means that thread_local variables declared within a function are safe, but other thread_local variables are subject to the same initialization-order issues as static variables (and more besides).",
+   "loc": {
+    "heading": "thread_local Variables",
+    "lines": [
+     1544,
+     1546
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S3",
+   "summary": "Pro: thread-local data is inherently safe from races because ordinarily only one thread can access it.",
+   "quote": "Thread-local data is inherently safe from races (because only one thread can ordinarily access it), which makes thread_local useful for concurrent programming.",
+   "loc": {
+    "heading": "thread_local Variables",
+    "lines": [
+     1557,
+     1559
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S3",
+   "summary": "Con: thread_local variables are effectively globals with all their drawbacks except lack of thread-safety, and their memory scales with the number of running threads.",
+   "quote": "thread_local variables are effectively global variables, and have all the drawbacks of global variables other than lack of thread-safety. The memory consumed by a thread_local variable scales with the number of running threads (in the worst case), which can be quite large in a program.",
+   "loc": {
+    "heading": "thread_local Variables",
+    "lines": [
+     1570,
+     1574
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S3",
+   "summary": "Decision: class- or namespace-scope thread_local variables must have no dynamic initialization and must be annotated constinit (or, rarely, constexpr).",
+   "quote": "thread_local variables at class or namespace scope must be initialized with a true compile-time constant (i.e., they must have no dynamic initialization). To enforce this, thread_local variables at class or namespace scope must be annotated with constinit (or constexpr, but that should be rare):",
+   "loc": {
+    "heading": "thread_local Variables",
+    "lines": [
+     1593,
+     1598
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S3",
+   "summary": "thread_local variables are destroyed at thread exit; a destructor that touches another thread_local risks use-after-free, so trivial types are preferred.",
+   "quote": "Note that thread_local variables will be destroyed whenever a thread exits. If the destructor of any such variable refers to any other (potentially-destroyed) thread_local we will suffer from hard to diagnose use-after-free bugs. Prefer trivial types, or types that provably run no user-provided code at destruction to minimize the potential of accessing any other thread_local.",
+   "loc": {
+    "heading": "thread_local Variables",
+    "lines": [
+     1612,
+     1616
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S3",
+   "summary": "Google strongly recommends const in APIs; a reliable way to tell reads from writes is called critical to writing thread-safe code.",
+   "quote": "Having a consistent and reliable way to distinguish reads from writes is critical to writing thread-safe code, and is useful in many other contexts as well.",
+   "loc": {
+    "heading": "Use of const",
+    "lines": [
+     3027,
+     3029
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S3",
+   "summary": "Methods should be declared const unless they change logical state or cannot safely be invoked concurrently.",
+   "quote": "Declare methods to be const unless they alter the logical state of the object (or enable the user to modify that state, e.g., by returning a non-const reference, but that’s rare), or they can’t safely be invoked concurrently.",
+   "loc": {
+    "heading": "Use of const",
+    "lines": [
+     3040,
+     3043
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S3",
+   "summary": "All const operations of a class should be safe to call concurrently with each other; otherwise the class must be documented as thread-unsafe.",
+   "quote": "All of a class’s const operations should be safe to invoke concurrently with each other. If that’s not feasible, the class must be clearly documented as “thread-unsafe”.",
+   "loc": {
+    "heading": "Use of const",
+    "lines": [
+     3047,
+     3049
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S3",
+   "summary": "Class comments should document the class's synchronization assumptions and, for multi-threaded access, the rules and invariants of that use.",
+   "quote": "Document the synchronization assumptions the class makes, if any. If an instance of the class can be accessed by multiple threads, take extra care to document the rules and invariants surrounding multithreaded use.",
+   "loc": {
+    "heading": "Class Comments",
+    "lines": [
+     4735,
+     4738
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S4",
+   "summary": "std::thread's destructor calls terminate() if the thread is still joinable; the note explains that implicit detach or join would cause hard-to-debug bugs.",
+   "quote": "Effects: If joinable(), invokes terminate ([except.terminate]). … These bugs can be avoided by ensuring that the destructor is never executed while the thread is still joinable.",
+   "loc": {
+    "heading": "32.4.3.5 Destructor [thread.thread.destr]",
+    "lines": [
+     2763,
+     2773
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S4",
+   "summary": "join() blocks until the thread completes, and the thread's completion synchronizes with the corresponding successful join() return.",
+   "quote": "Effects: Blocks until the thread represented by *this has completed. … Synchronization: The completion of the thread represented by *this synchronizes with ([intro.multithread]) the corresponding successful join() return.",
+   "loc": {
+    "heading": "32.4.3.7 Members [thread.thread.member]",
+    "lines": [
+     2830,
+     2838
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S4",
+   "summary": "detach() lets the thread continue without the caller blocking; afterwards the object no longer represents that thread.",
+   "quote": "Effects: The thread represented by *this continues execution without the calling thread blocking. When detach() returns, *this no longer represents the possibly continuing thread of execution.",
+   "loc": {
+    "heading": "32.4.3.7 Members [thread.thread.member]",
+    "lines": [
+     2886,
+     2890
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S4",
+   "summary": "jthread has the same functionality as thread plus providing a stop_token to the new thread, making stop requests, and automatically joining.",
+   "quote": "The functionality is the same as for class thread ([thread.thread.class]) with the additional abilities to provide a stop_token ([thread.stoptoken]) to the new thread of execution, make stop requests, and automatically join.",
+   "loc": {
+    "heading": "32.4.4.1 General [thread.jthread.class.general]",
+    "lines": [
+     2974,
+     2978
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S4",
+   "summary": "The jthread constructor invokes f with get_stop_token() as the first argument if that is well-formed, otherwise without it.",
+   "quote": "The new thread of execution executes invoke(auto(std::forward<F>(f)), get_stop_token(), // for invoke, see [func.invoke] … if that expression is well-formed, otherwise",
+   "loc": {
+    "heading": "32.4.4.2 Constructors, move, and assignment [thread.jthread.cons]",
+    "lines": [
+     3133,
+     3138
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S4",
+   "summary": "~jthread(): if joinable, it calls request_stop() and then join(); operations on the jthread object are not synchronized.",
+   "quote": "Effects: If joinable() is true, calls request_stop() and then join(). … Operations on *this are not synchronized.",
+   "loc": {
+    "heading": "32.4.4.2 Constructors, move, and assignment [thread.jthread.cons]",
+    "lines": [
+     3219,
+     3223
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S4",
+   "summary": "The stop token components let code asynchronously request that an operation stop in a timely manner; that request is called a stop request.",
+   "quote": "Subclause [thread.stoptoken] describes components that can be used to asynchronously request that an operation stops execution in a timely manner, typically because the result is no longer required. Such a request is called a stop request.",
+   "loc": {
+    "heading": "32.3.1 Introduction [thread.stoptoken.intro]",
+    "lines": [
+     1126,
+     1130
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S4",
+   "summary": "request_stop, stop_requested and stop_possible on associated tokens do not introduce data races, and a request_stop that returns true synchronizes with a stop_requested that returns true.",
+   "quote": "Calls to the member functions request_stop, stop_requested, and stop_possible and similarly named member functions on associated stoppable_token objects do not introduce data races. A call to request_stop that returns true synchronizes with a call to stop_requested on",
+   "loc": {
+    "heading": "32.3.1 Introduction [thread.stoptoken.intro]",
+    "lines": [
+     1545,
+     1552
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S4",
+   "summary": "Mutex lock and unlock behave as atomic operations for data-race purposes, and the operations on one mutex appear in a single total order.",
+   "quote": "For purposes of determining the existence of a data race, these behave as atomic operations ([intro.multithread]). The lock and unlock operations on a single mutex appear to occur in a single total order.",
+   "loc": {
+    "heading": "32.6.4.2.1 General [thread.mutex.requirements.mutex.general]",
+    "lines": [
+     9543,
+     9547
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S4",
+   "summary": "Construction and destruction of a mutex need not be thread-safe; other synchronization must make it initialized and visible to other threads. Mutex types are neither copyable nor movable.",
+   "quote": "Construction and destruction of an object of a mutex type need not be thread-safe; other synchronization can be used to ensure that mutex objects are initialized and visible to other threads.",
+   "loc": {
+    "heading": "32.6.4.2.1 General [thread.mutex.requirements.mutex.general]",
+    "lines": [
+     9556,
+     9559
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S4",
+   "summary": "lock() on a non-recursive mutex has the precondition that the caller does not own it; lock() blocks until ownership is obtained, and prior unlock() calls synchronize with it.",
+   "quote": "Preconditions: If m is of type mutex, timed_mutex, shared_mutex, or shared_timed_mutex, the calling thread does not own the mutex. … Effects: Blocks the calling thread until ownership of the mutex can be obtained for the calling thread. … Synchronization: Prior unlock() operations on the same object synchronize with ([intro.multithread]) this operation.",
+   "loc": {
+    "heading": "32.6.4.2.1 General [thread.mutex.requirements.mutex.general]",
+    "lines": [
+     9572,
+     9587
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S4",
+   "summary": "A thread that calls lock() on a mutex it already owns can deadlock; an implementation that detects it may report resource_deadlock_would_occur.",
+   "quote": "A program can deadlock if the thread that owns a mutex object calls lock() on that object. If the implementation can detect the deadlock, a resource_deadlock_would_occur error condition might be observed.",
+   "loc": {
+    "heading": "32.6.4.2.2 Class mutex [thread.mutex.class]",
+    "lines": [
+     9792,
+     9796
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S4",
+   "summary": "Destroying a mutex owned by any thread, or a thread ending while owning a mutex, is undefined behavior.",
+   "quote": "The behavior of a program is undefined if it destroys a mutex object owned by any thread or a thread terminates while owning a mutex object.",
+   "loc": {
+    "heading": "32.6.4.2.2 Class mutex [thread.mutex.class]",
+    "lines": [
+     9803,
+     9805
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S4",
+   "summary": "Shared mutexes allow many agents to hold a shared lock at once, but never a shared lock alongside an exclusive lock; the maximum number of shared holders is unspecified but at least 10000.",
+   "quote": "Multiple execution agents can simultaneously hold a shared lock ownership of a shared mutex type. But no execution agent holds a shared lock while another execution agent holds an exclusive lock on the same shared mutex type, and vice-versa. The maximum number of execution agents which can share a shared lock on a single shared mutex type is unspecified, but is at least 10000.",
+   "loc": {
+    "heading": "32.6.4.4.1 General [thread.sharedmutex.requirements.general]",
+    "lines": [
+     10209,
+     10218
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S4",
+   "summary": "lock_guard owns a lockable object for its whole lifetime; the lockable must outlive the lock_guard or behavior is undefined.",
+   "quote": "An object of type lock_guard controls the ownership of a lockable object within a scope. A lock_guard object maintains ownership of a lockable object throughout the lock_guard object's lifetime. The behavior of a program is undefined if the lockable object referenced by pm does not exist for the entire lifetime of the lock_guard object.",
+   "loc": {
+    "heading": "32.6.5.2 Class template lock_guard [thread.lock.guard]",
+    "lines": [
+     10727,
+     10735
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S4",
+   "summary": "scoped_lock's constructor does nothing for zero mutexes, calls m.lock() for one, and calls std::lock(m...) for several.",
+   "quote": "Then if sizeof...(MutexTypes) is 0, no effects. Otherwise if sizeof...(MutexTypes) is 1, then m.lock(). Otherwise, lock(m...).",
+   "loc": {
+    "heading": "32.6.5.3 Class template scoped_lock [thread.lock.scoped]",
+    "lines": [
+     10842,
+     10846
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S4",
+   "summary": "unique_lock ownership may be acquired at or after construction and transferred to another unique_lock; it is movable but not copyable.",
+   "quote": "Ownership of the lockable object may be acquired at construction or after construction, and may be transferred, after acquisition, to another unique_lock object. Objects of type unique_lock are not copyable but are movable.",
+   "loc": {
+    "heading": "32.6.5.4.1 General [thread.lock.unique.general]",
+    "lines": [
+     10941,
+     10946
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S4",
+   "summary": "std::lock locks all arguments with a sequence of lock/try_lock/unlock calls that does not deadlock; if a call throws, the already-locked arguments are unlocked.",
+   "quote": "Effects: All arguments are locked via a sequence of calls to lock(), try_lock(), or unlock() on each argument. The sequence of calls does not result in deadlock, but is otherwise unspecified. … If a call to lock() or try_lock() throws an exception, unlock() is called for any argument that had been locked by a call to lock() or try_lock().",
+   "loc": {
+    "heading": "32.6.6 Generic locking algorithms [thread.lock.algorithm]",
+    "lines": [
+     12013,
+     12028
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S4",
+   "summary": "wait(lock) atomically unlocks and blocks, relocks on wakeup, and may unblock on notify_one, notify_all, or spuriously.",
+   "quote": "Atomically calls lock.unlock() and blocks on *this. … When unblocked, calls lock.lock() (possibly blocking on the lock), then returns. … The function will unblock when signaled by a call to notify_one() or a call to notify_all(), or spuriously.",
+   "loc": {
+    "heading": "32.7.4 Class condition_variable [thread.condition.condvar]",
+    "lines": [
+     12435,
+     12444
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S4",
+   "summary": "A precondition of wait is that all threads concurrently waiting on the same condition_variable use the same mutex.",
+   "quote": "lock.mutex() returns the same value for each of the lock arguments supplied by all concurrently waiting (via wait, wait_for, or wait_until) threads.",
+   "loc": {
+    "heading": "32.7.4 Class condition_variable [thread.condition.condvar]",
+    "lines": [
+     12423,
+     12425
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S4",
+   "summary": "wait(lock, pred) is specified as a loop that calls wait(lock) while pred() is false.",
+   "quote": "while (!pred()) wait(lock);",
+   "loc": {
+    "heading": "32.7.4 Class condition_variable [thread.condition.condvar]",
+    "lines": [
+     12494,
+     12495
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S4",
+   "summary": "seq_cst guarantees sequential consistency only for a data-race-free program that uses only seq_cst atomic operations; weaker orderings void it unless extreme care is used.",
+   "quote": "ensures sequential consistency only for a program that is free of data races and … Any use of weaker ordering will invalidate this guarantee unless extreme care is used.",
+   "loc": {
+    "heading": "32.5.4 Order and consistency [atomics.order]",
+    "lines": [
+     4088,
+     4093
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S4",
+   "summary": "Initializing a std::atomic is not an atomic operation; an access that races with construction (for example after publishing the address via relaxed operations) is undefined behavior.",
+   "quote": "Initialization is not an atomic operation ([intro.multithread]). … It is possible to have an access to an atomic object A race with its construction, … This results in undefined behavior.",
+   "loc": {
+    "heading": "32.5.8.2 Operations on atomic types [atomics.types.operations]",
+    "lines": [
+     6120,
+     6129
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S4",
+   "summary": "std::future is an asynchronous return object that does not share its shared state with other asynchronous return objects.",
+   "quote": "The class template future defines a type for asynchronous return objects which do not share their shared state with other asynchronous return objects.",
+   "loc": {
+    "heading": "32.10.7 Class template future [futures.unique.future]",
+    "lines": [
+     14798,
+     14799
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S4",
+   "summary": "Member functions of future do not synchronize with themselves or with shared_future members.",
+   "quote": "Member functions of future do not synchronize with themselves or with member functions of shared_future.",
+   "loc": {
+    "heading": "32.10.7 Class template future [futures.unique.future]",
+    "lines": [
+     14822,
+     14823
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S4",
+   "summary": "Releasing a shared state does not block, except when the state came from std::async, is not ready yet, and this was the last reference.",
+   "quote": "these actions will not block for the shared state to become ready, except that it may block if all of the following are true: the shared state was created by a call to … the shared state is not yet ready, and this was the last reference to the shared state.",
+   "loc": {
+    "heading": "32.10.5 Shared state [futures.state]",
+    "lines": [
+     14341,
+     14344
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S4",
+   "summary": "~future() releases any shared state and then destroys the object.",
+   "quote": "Releases any shared state ([futures.state]);",
+   "loc": {
+    "heading": "32.10.7 Class template future [futures.unique.future]",
+    "lines": [
+     14937,
+     14937
+    ]
+   }
+  },
+  {
+   "id": "F85",
+   "source": "S4",
+   "summary": "A future obtained from async that is moved outside the local scope can block in its destructor until the shared state is ready.",
+   "quote": "If a future obtained from async is moved outside the local scope, the future's destructor can block for the shared state to become ready.",
+   "loc": {
+    "heading": "32.10.9 Function template async [futures.async]",
+    "lines": [
+     15702,
+     15703
+    ]
+   }
+  },
+  {
+   "id": "F86",
+   "source": "S4",
+   "summary": "With the async policy, a waiting function on a return object sharing the state shall block until the thread completes, as if joined, or time out.",
+   "quote": "a call to a waiting function on an asynchronous return object that shares the shared state created by this async call shall block until the associated thread has completed, as if joined, or else time out",
+   "loc": {
+    "heading": "32.10.9 Function template async [futures.async]",
+    "lines": [
+     15678,
+     15681
+    ]
+   }
+  },
+  {
+   "id": "F87",
+   "source": "S4",
+   "summary": "With the default policy async may choose deferred execution, so the function may run only at get() on the calling thread, giving no concurrency.",
+   "quote": "Line #1 might not result in concurrency because the async call uses the default policy, which might use … in which case the lambda might not be invoked until the get() call; in that case, work1 and work2 are called on the same thread and there is no concurrency.",
+   "loc": {
+    "heading": "32.10.9 Function template async [futures.async]",
+    "lines": [
+     15738,
+     15742
+    ]
+   }
+  },
+  {
+   "id": "F88",
+   "source": "S4",
+   "summary": "Calling async synchronizes with the invocation of f, and f's completion is sequenced before the shared state is made ready.",
+   "quote": "Synchronization: The invocation of async synchronizes with the invocation of f. The completion of the function f is sequenced before the shared state is made ready.",
+   "loc": {
+    "heading": "32.10.9 Function template async [futures.async]",
+    "lines": [
+     15662,
+     15665
+    ]
+   }
+  },
+  {
+   "id": "F89",
+   "source": "S5",
+   "summary": "Two evaluations conflict if one modifies a memory location (or starts or ends an object's lifetime there) and the other reads or modifies that location.",
+   "quote": "Two expression evaluations conflict if one of them … modifies ([defns.access]) a memory location ([intro.memory]) or",
+   "loc": {
+    "heading": "6.10.2.2 Data races [intro.races]",
+    "lines": [
+     38,
+     41
+    ]
+   }
+  },
+  {
+   "id": "F90",
+   "source": "S5",
+   "summary": "Two actions are potentially concurrent if performed by different threads, or unsequenced with at least one in a signal handler.",
+   "quote": "Two actions are potentially concurrent if … they are performed by different threads, or",
+   "loc": {
+    "heading": "6.10.2.2 Data races [intro.races]",
+    "lines": [
+     354,
+     357
+    ]
+   }
+  },
+  {
+   "id": "F91",
+   "source": "S5",
+   "summary": "A data race is two potentially concurrent conflicting actions, at least one not atomic, neither happening before the other; any data race is undefined behavior.",
+   "quote": "The execution of a program contains a data race if it contains two potentially concurrent conflicting actions, at least one of which is not atomic, and neither happens before the other, except for the special case for signal handlers described below. Any such data race results in undefined behavior ([ub:intro.races.data]).",
+   "loc": {
+    "heading": "6.10.2.2 Data races [intro.races]",
+    "lines": [
+     363,
+     369
+    ]
+   }
+  },
+  {
+   "id": "F92",
+   "source": "S5",
+   "summary": "Programs that use mutexes and seq_cst operations correctly to prevent all data races, and no other synchronization, behave as a simple interleaving of their threads.",
+   "quote": "It can be shown that programs that correctly use mutexes … other synchronization operations behave as if the operations executed by their constituent threads were simply interleaved,",
+   "loc": {
+    "heading": "6.10.2.2 Data races [intro.races]",
+    "lines": [
+     372,
+     375
+    ]
+   }
+  },
+  {
+   "id": "F93",
+   "source": "S6",
+   "summary": "Clang's analysis works like a type system for threads: if foo is guarded by mu, it warns on any read or write of foo without first locking mu.",
+   "quote": "Thread safety analysis works very much like a type system for multi-threaded programs. … For example, if foo is guarded by the mutex mu, then the analysis will issue a warning whenever a piece of code reads or writes to foo without first locking mu.",
+   "loc": {
+    "heading": "Clang Thread Safety Analysis",
+    "lines": [
+     358,
+     363
+    ]
+   }
+  },
+  {
+   "id": "F94",
+   "source": "S6",
+   "summary": "The analysis is not inter-procedural, so caller requirements must be declared explicitly.",
+   "quote": "Thread safety analysis is not inter-procedural, so caller requirements must be explicitly declared.",
+   "loc": {
+    "heading": "Clang Thread Safety Analysis",
+    "lines": [
+     408,
+     409
+    ]
+   }
+  },
+  {
+   "id": "F95",
+   "source": "S6",
+   "summary": "The analysis is enabled with the -Wthread-safety flag and assumes an annotated mutex header.",
+   "quote": "To run the analysis, simply compile with the -Wthread-safety flag, e.g.",
+   "loc": {
+    "heading": "Running The Analysis",
+    "lines": [
+     422,
+     422
+    ]
+   }
+  },
+  {
+   "id": "F96",
+   "source": "S6",
+   "summary": "GUARDED_BY declares a data member protected by a capability; reads need shared access and writes need exclusive access.",
+   "quote": "GUARDED_BY is an attribute on data members, which declares that the data member is protected by the given capability. Read operations on the data require shared access, while write operations require exclusive access.",
+   "loc": {
+    "heading": "GUARDED_BY(…) and PT_GUARDED_BY(…)",
+    "lines": [
+     488,
+     490
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "when is a program with atomics sequentially consistent?",
+   "facts": [
+    "F34",
+    "F79"
+   ],
+   "note": "CP.100 says atomics are simple and safe under the seq_cst default; the draft adds the conditions that the program is free of data races and uses exclusively seq_cst atomic operations"
+  },
+  {
+   "id": "X2",
+   "topic": "definition of a data race",
+   "facts": [
+    "F5",
+    "F91"
+   ],
+   "note": "CP.2's 'in a nutshell' definition drops the standard's conditions (at least one action not atomic, neither happens before the other, the signal-handler case) and that the result is undefined behavior"
+  },
+  {
+   "id": "X3",
+   "topic": "how to join a thread automatically",
+   "facts": [
+    "F19",
+    "F20",
+    "F63"
+   ],
+   "note": "CP.25's title prefers gsl::joining_thread (joins, cannot detach); its enforcement also suggests C++20 std::jthread, whose destructor first calls request_stop() and then join()"
+  }
+ ]
+}

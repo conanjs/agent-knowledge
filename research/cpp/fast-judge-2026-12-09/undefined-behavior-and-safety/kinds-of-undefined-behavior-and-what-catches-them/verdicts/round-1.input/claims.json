@@ -1,0 +1,126 @@
+{
+ "doc_claims": 99,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Catalog": [
+   83,
+   12
+  ],
+  "## Lookup notes": [
+   13,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": ", MemorySanitizer finds uninitialized reads ✅[^msan]",
+   "context": "**TL;DR:** Each kind of undefined behaviour (UB) has one C++ Core Guidelines rule that prevents it and one or more tools that detect it, and no single tool covers all kinds: AddressSanitizer finds out-of-bounds and lifetime errors ✅[^asan], MemorySanitizer finds uninitialized reads ✅[^msan], and UndefinedBehaviorSanitizer finds integer, shift, null, alignment and type errors through separately named checks ✅[^ubsan]. The tables give the rule, the exact check or flag name, and each tool's stated cost and limits."
+  },
+  {
+   "id": "S2",
+   "line": 33,
+   "heading": "## Catalog",
+   "claim": "GCC `-Warray-bounds`: out-of-bounds subscripts or offsets into arrays, enabled by `-Wall` ✅[^gcc]",
+   "context": "| Out-of-bounds access | SL.con.3 \"Avoid bounds errors\": reading or writing beyond an allocated range \"typically leads to bad errors, wrong results, crashes, and security violations\"; enforcement: issue a diagnostic for any call to a standard-library function that is not bounds-checked ✅[^cg]. The bounds profile (Pro.bounds): Bounds.1 don't use pointer arithmetic, Bounds.2 only index into arrays using constant expressions, Bounds.3 no array-to-pointer decay, Bounds.4 don't use standard-library functions and types that are not bounds-checked ✅[^cg] | ASan (`-fsanitize=address`): out-of-bounds accesses to heap, stack and globals ✅[^asan]. UBSan `-fsanitize=bounds`: out-of-bounds array indexing, only where the array bound can be statically determined; it includes `array-bounds` and `local-bounds` ✅[^ubsan] | libc++ category `valid-element-access`: access to a container element through the container or an iterator, on in the fast, extensive and debug modes ✅[^libcxx]. libstdc++ `_GLIBCXX_ASSERTIONS`: precondition assertions \"such as bounds checking in strings\" ✅[^libstdcxx]. GCC `-Warray-bounds`: out-of-bounds subscripts or offsets into arrays, enabled by `-Wall` ✅[^gcc] |"
+  },
+  {
+   "id": "S3",
+   "line": 33,
+   "heading": "## Catalog",
+   "claim": "The bounds profile (Pro.bounds): Bounds.1 don't use pointer arithmetic, Bounds.2 only index into arrays using constant expressions, Bounds.3 no array-to-pointer decay, Bounds.4 don't use standard-library functions and types that are not bounds-checked ✅[^cg]",
+   "context": "| Out-of-bounds access | SL.con.3 \"Avoid bounds errors\": reading or writing beyond an allocated range \"typically leads to bad errors, wrong results, crashes, and security violations\"; enforcement: issue a diagnostic for any call to a standard-library function that is not bounds-checked ✅[^cg]. The bounds profile (Pro.bounds): Bounds.1 don't use pointer arithmetic, Bounds.2 only index into arrays using constant expressions, Bounds.3 no array-to-pointer decay, Bounds.4 don't use standard-library functions and types that are not bounds-checked ✅[^cg] | ASan (`-fsanitize=address`): out-of-bounds accesses to heap, stack and globals ✅[^asan]. UBSan `-fsanitize=bounds`: out-of-bounds array indexing, only where the array bound can be statically determined; it includes `array-bounds` and `local-bounds` ✅[^ubsan] | libc++ category `valid-element-access`: access to a container element through the container or an iterator, on in the fast, extensive and debug modes ✅[^libcxx]. libstdc++ `_GLIBCXX_ASSERTIONS`: precondition assertions \"such as bounds checking in strings\" ✅[^libstdcxx]. GCC `-Warray-bounds`: out-of-bounds subscripts or offsets into arrays, enabled by `-Wall` ✅[^gcc] |"
+  },
+  {
+   "id": "S4",
+   "line": 34,
+   "heading": "## Catalog",
+   "claim": "Lifetime.1: \"Don't dereference a possibly invalid pointer\" ✅[^cg]",
+   "context": "| Use after free | ES.65 \"Don't dereference an invalid pointer\"; enforcement: flag a dereference of a pointer that might have been invalidated by a `delete`; the rule is part of the lifetime safety profile ✅[^cg]. Lifetime.1: \"Don't dereference a possibly invalid pointer\" ✅[^cg] | ASan: use-after-free ✅[^asan]. MSan use-after-destruction detection: after the destructor runs, the object is considered no longer readable and using its memory is reported ✅[^msan] | GCC `-Wuse-after-free`: uses of pointers to dynamically allocated objects made indeterminate by a deallocation call; level 2 is included in `-Wall` ✅[^gcc] |"
+  },
+  {
+   "id": "S5",
+   "line": 37,
+   "heading": "## Catalog",
+   "claim": "GCC `-Wmaybe-uninitialized`: some path from function entry reaches the use without an initialization and the compiler cannot prove that path is not executed ✅[^gcc]",
+   "context": "| Uninitialized read | ES.20 \"Always initialize an object\", to \"avoid used-before-set errors and their associated undefined behavior\"; enforcement: flag every uninitialized variable, but not variables of user-defined types with default constructors ✅[^cg]. Type profile: Type.5 don't use a variable before it has been initialized, Type.6 always initialize a data member ✅[^cg] | MSan (`-fsanitize=memory`), a detector of uninitialized memory use. Its non-exhaustive list of reports: an uninitialized value used in a conditional branch, an uninitialized pointer used for memory accesses, an uninitialized value passed to or returned from a function call, uninitialized data passed into some libc calls ✅[^msan] | GCC `-Wuninitialized`: an object with automatic or allocated storage duration used without having been initialized ✅[^gcc]. GCC `-Wmaybe-uninitialized`: some path from function entry reaches the use without an initialization and the compiler cannot prove that path is not executed ✅[^gcc] |"
+  },
+  {
+   "id": "S6",
+   "line": 37,
+   "heading": "## Catalog",
+   "claim": "ES.20 \"Always initialize an object\", to \"avoid used-before-set errors and their associated undefined behavior\"; enforcement: flag every uninitialized variable, but not variables of user-defined types with default constructors ✅[^cg]",
+   "context": "| Uninitialized read | ES.20 \"Always initialize an object\", to \"avoid used-before-set errors and their associated undefined behavior\"; enforcement: flag every uninitialized variable, but not variables of user-defined types with default constructors ✅[^cg]. Type profile: Type.5 don't use a variable before it has been initialized, Type.6 always initialize a data member ✅[^cg] | MSan (`-fsanitize=memory`), a detector of uninitialized memory use. Its non-exhaustive list of reports: an uninitialized value used in a conditional branch, an uninitialized pointer used for memory accesses, an uninitialized value passed to or returned from a function call, uninitialized data passed into some libc calls ✅[^msan] | GCC `-Wuninitialized`: an object with automatic or allocated storage duration used without having been initialized ✅[^gcc]. GCC `-Wmaybe-uninitialized`: some path from function entry reaches the use without an initialization and the compiler cannot prove that path is not executed ✅[^gcc] |"
+  },
+  {
+   "id": "S7",
+   "line": 52,
+   "heading": "## Catalog",
+   "claim": "Security-critical checks done with relatively little overhead in constant time, intended for production: \"We recommend most projects adopt this\" ✅[^libcxx]",
+   "context": "| Fast | `_LIBCPP_HARDENING_MODE_FAST` | Categories `valid-element-access` and `valid-input-range` ✅[^libcxx] | Security-critical checks done with relatively little overhead in constant time, intended for production: \"We recommend most projects adopt this\" ✅[^libcxx] |"
+  },
+  {
+   "id": "S8",
+   "line": 53,
+   "heading": "## Catalog",
+   "claim": "Production builds that need more checks than fast; it affects performance more than fast, and the page recommends benchmarking ✅[^libcxx]",
+   "context": "| Extensive | `_LIBCPP_HARDENING_MODE_EXTENSIVE` | Everything in fast, plus `non-null`, `non-overlapping-ranges`, `valid-deallocation`, `valid-external-api-call`, `compatible-allocator`, `argument-within-domain`, `pedantic` and `uncategorized` ✅[^libcxx] | Production builds that need more checks than fast; it affects performance more than fast, and the page recommends benchmarking ✅[^libcxx] |"
+  },
+  {
+   "id": "S9",
+   "line": 54,
+   "heading": "## Catalog",
+   "claim": "Everything in extensive, plus `semantic-requirement` (often heuristic and possibly expensive) and `internal` ✅[^libcxx]",
+   "context": "| Debug | `_LIBCPP_HARDENING_MODE_DEBUG` | Everything in extensive, plus `semantic-requirement` (often heuristic and possibly expensive) and `internal` ✅[^libcxx] | Non-production only (test suites, continuous integration, local development); no level of performance is promised ✅[^libcxx] |"
+  },
+  {
+   "id": "S10",
+   "line": 60,
+   "heading": "## Catalog",
+   "claim": "Linux, macOS, iOS Simulator, Android, NetBSD, FreeBSD, Windows 8.1+ ✅[^asan]",
+   "context": "| ASan `-fsanitize=address` | Typical slowdown 2x ✅[^asan] | More real memory than a native run, with larger overhead for smaller allocations; more stack memory, up to 3x seen ✅[^asan] | Linux, macOS, iOS Simulator, Android, NetBSD, FreeBSD, Windows 8.1+ ✅[^asan] | Static linking of executables is not supported; memory leak detection is marked experimental; container overflow detection is \"prone to false positives\"; the runtime \"is not meant to be linked against production executables\" ✅[^asan] |"
+  },
+  {
+   "id": "S11",
+   "line": 62,
+   "heading": "## Catalog",
+   "claim": "2x more real memory than a native run, 3x with origin tracking ✅[^msan]",
+   "context": "| MSan `-fsanitize=memory` | Typical slowdown 3x; origin tracking adds a factor of 1.5x to 2x on top ✅[^msan] | 2x more real memory than a native run, 3x with origin tracking ✅[^msan] | Linux, NetBSD, FreeBSD ✅[^msan] | All program code must be instrumented, including libraries and even libc, or false reports may result; static linking is not supported; the runtime is not meant for production executables ✅[^msan] |"
+  },
+  {
+   "id": "S12",
+   "line": 64,
+   "heading": "## Catalog",
+   "claim": "Enabling hardening has no impact on the ABI, but a user-set mode does not change the vendor's pre-built library components, and iterator checks need bounded iterators enabled in the ABI ✅[^libcxx]",
+   "context": "| libc++ hardening | Fast: relatively little overhead. Extensive: more than fast. Debug: no commitment ✅[^libcxx] | Not stated | Not stated | Enabling hardening has no impact on the ABI, but a user-set mode does not change the vendor's pre-built library components, and iterator checks need bounded iterators enabled in the ABI ✅[^libcxx] |"
+  },
+  {
+   "id": "S13",
+   "line": 67,
+   "heading": "## Catalog",
+   "claim": "More effective when `-ftree-vrp` is active (the default for `-O2` and above); by default it does not warn for trailing zero-length or one-element arrays of a structure; level 2 \"may give a larger number of false positives\" and is off by default ✅[^gcc]",
+   "context": "| GCC `-Warray-bounds` | Not stated (compile-time warning) | Not stated | Not stated | More effective when `-ftree-vrp` is active (the default for `-O2` and above); by default it does not warn for trailing zero-length or one-element arrays of a structure; level 2 \"may give a larger number of false positives\" and is off by default ✅[^gcc] |"
+  },
+  {
+   "id": "S14",
+   "line": 70,
+   "heading": "## Lookup notes",
+   "claim": "The ASan page does describe running ASan with integrated LeakSanitizer or UBSan, each reading its own options ✅[^asan]",
+   "context": "- **Sanitizers that cannot be combined.** The Clang User's Manual: \"It is not possible to combine more than one of the `-fsanitize=address`, `-fsanitize=thread`, and `-fsanitize=memory` checkers in the same program.\" ✅[^clang-um] So covering bounds and lifetime errors, uninitialized reads and data races takes three separate builds. The ASan page does describe running ASan with integrated LeakSanitizer or UBSan, each reading its own options ✅[^asan]."
+  },
+  {
+   "id": "S15",
+   "line": 73,
+   "heading": "## Lookup notes",
+   "claim": "- **`bounds` versus ASan.** UBSan's `bounds` needs a bound the compiler can determine statically ✅[^ubsan]",
+   "context": "- **`bounds` versus ASan.** UBSan's `bounds` needs a bound the compiler can determine statically ✅[^ubsan], so a heap buffer indexed past its end is ASan's row, not UBSan's."
+  }
+ ]
+}

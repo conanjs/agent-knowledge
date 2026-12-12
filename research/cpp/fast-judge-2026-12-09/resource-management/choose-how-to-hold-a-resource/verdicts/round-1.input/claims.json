@@ -1,0 +1,134 @@
+{
+ "doc_claims": 83,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   2,
+   1
+  ],
+  "## Goal & prerequisites": [
+   9,
+   1
+  ],
+  "## Steps": [
+   32,
+   6
+  ],
+  "## Verify": [
+   12,
+   2
+  ],
+  "## Troubleshooting": [
+   28,
+   5
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "Type each function parameter by what the function does with ownership (F.7, R.32 to R.36), and write the class so it needs no hand-written copy, move or destructor (C.20) ✅[^cg]",
+   "context": "**TL;DR:** Walk the choices in order and stop at the first that fits: a scoped object with no pointer at all (R.5), then `std::unique_ptr` (R.21), then `std::shared_ptr` only when ownership really is shared (R.20, R.21), with `std::weak_ptr` to break cycles (R.24) ✅[^cg]. Type each function parameter by what the function does with ownership (F.7, R.32 to R.36), and write the class so it needs no hand-written copy, move or destructor (C.20) ✅[^cg]."
+  },
+  {
+   "id": "S2",
+   "line": 28,
+   "heading": "## Goal & prerequisites",
+   "claim": "- **Special members** (the Core Guidelines call them default operations): the copy constructor, copy assignment operator, move constructor, move assignment operator and destructor that the compiler defines by default ✅[^tidy-smf]",
+   "context": "- **Special members** (the Core Guidelines call them default operations): the copy constructor, copy assignment operator, move constructor, move assignment operator and destructor that the compiler defines by default ✅[^tidy-smf]."
+  },
+  {
+   "id": "S3",
+   "line": 40,
+   "heading": "## Steps",
+   "claim": "Abseil's summary of its own rule: prefer `absl::make_unique()` over `absl::WrapUnique()`, and prefer `absl::WrapUnique()` over raw `new` ✅[^tip126]",
+   "context": "4. **Create it with `make_unique`.** R.23: use `make_unique()` to make `unique_ptr`s; it states the construction more concisely and ensures exception safety in complex expressions in pre-C++17 code ✅[^cg]. Abseil's summary of its own rule: prefer `absl::make_unique()` over `absl::WrapUnique()`, and prefer `absl::WrapUnique()` over raw `new` ✅[^tip126]; its tip keeps `WrapUnique(new T(...))` for a factory function that uses a non-public constructor and for objects that require brace initialization ✅[^tip126]."
+  },
+  {
+   "id": "S4",
+   "line": 40,
+   "heading": "## Steps",
+   "claim": "**Create it with `make_unique`.** R.23: use `make_unique()` to make `unique_ptr`s; it states the construction more concisely and ensures exception safety in complex expressions in pre-C++17 code ✅[^cg]",
+   "context": "4. **Create it with `make_unique`.** R.23: use `make_unique()` to make `unique_ptr`s; it states the construction more concisely and ensures exception safety in complex expressions in pre-C++17 code ✅[^cg]. Abseil's summary of its own rule: prefer `absl::make_unique()` over `absl::WrapUnique()`, and prefer `absl::WrapUnique()` over raw `new` ✅[^tip126]; its tip keeps `WrapUnique(new T(...))` for a factory function that uses a non-public constructor and for objects that require brace initialization ✅[^tip126]."
+  },
+  {
+   "id": "S5",
+   "line": 41,
+   "heading": "## Steps",
+   "claim": "The Google guide is stricter than R.21: \"Do not design your code to use shared ownership without a very good reason.\" ✅[^google]",
+   "context": "5. **Use `shared_ptr` only when ownership is shared, and create it with `make_shared`.** R.22: use `make_shared()` to make `shared_ptr`s; besides being more concise, it gives an opportunity to eliminate a separate allocation for the reference counts by placing them next to the object ✅[^cg]. The Google guide is stricter than R.21: \"Do not design your code to use shared ownership without a very good reason.\" ✅[^google] The one reason it names is avoiding expensive copy operations, and only if the performance benefits are significant and the underlying object is immutable (`std::shared_ptr<const Foo>`) ✅[^google]."
+  },
+  {
+   "id": "S6",
+   "line": 42,
+   "heading": "## Steps",
+   "claim": "**Break every `shared_ptr` cycle with `weak_ptr`.** R.24: use `std::weak_ptr` to break cycles of `shared_ptr`s, because the use count of a cyclic structure never goes to zero ✅[^cg]",
+   "context": "6. **Break every `shared_ptr` cycle with `weak_ptr`.** R.24: use `std::weak_ptr` to break cycles of `shared_ptr`s, because the use count of a cyclic structure never goes to zero ✅[^cg]. In the Guidelines' example the forward reference is a `shared_ptr`, the back reference is a `weak_ptr`, and the code calls `lock()` on the back reference and uses the result only if it is non-null ✅[^cg]."
+  },
+  {
+   "id": "S7",
+   "line": 43,
+   "heading": "## Steps",
+   "claim": "**Type each function parameter by what the function does with ownership.** R.30: take smart pointers as parameters only to explicitly express lifetime semantics ✅[^cg]",
+   "context": "7. **Type each function parameter by what the function does with ownership.** R.30: take smart pointers as parameters only to explicitly express lifetime semantics ✅[^cg]. Pick the row that matches:"
+  },
+  {
+   "id": "S8",
+   "line": 47,
+   "heading": "## Steps",
+   "claim": "; a function that does not manipulate lifetime should take raw pointers or references, so that it accepts any `widget`, not only one managed by a particular kind of smart pointer ✅[^cg]",
+   "context": "| only uses the object | `widget&`, or `widget*` if it can be `nullptr` | F.7: for general use, take `T*` or `T&` arguments rather than smart pointers ✅[^cg]; a function that does not manipulate lifetime should take raw pointers or references, so that it accepts any `widget`, not only one managed by a particular kind of smart pointer ✅[^cg] |"
+  },
+  {
+   "id": "S9",
+   "line": 89,
+   "heading": "## Verify",
+   "claim": "The check list names `modernize-make-shared` next to it and marks both as offering fixes ✅[^tidy-list]",
+   "context": "| Steps 4 and 5: no smart pointer is built from `new` | `clang-tidy widget.cpp -checks=-*,modernize-make-unique,modernize-make-shared` | No diagnostic. `modernize-make-unique` finds a `std::unique_ptr` created by calling the constructor with a `new` expression, and `reset()` calls with a `new` expression, and replaces them with `std::make_unique` ✅[^tidy-mu]. The check list names `modernize-make-shared` next to it and marks both as offering fixes ✅[^tidy-list] |"
+  },
+  {
+   "id": "S10",
+   "line": 90,
+   "heading": "## Verify",
+   "claim": "The check finds classes where some but not all of the special member functions are defined, counts `= delete` as a definition, and states that it implements C.21 ✅[^tidy-smf]",
+   "context": "| Step 9: no class has a partial set of special members | `clang-tidy widget.cpp -checks=-*,cppcoreguidelines-special-member-functions` | No diagnostic. The check finds classes where some but not all of the special member functions are defined, counts `= delete` as a definition, and states that it implements C.21 ✅[^tidy-smf] |"
+  },
+  {
+   "id": "S11",
+   "line": 100,
+   "heading": "## Troubleshooting",
+   "claim": "Take a local copy first (`auto pin = g_p;`) and pass `*pin`; one increment covers the whole call tree ✅[^cg]",
+   "context": "| A reference or pointer taken from a smart pointer dangles in the middle of a call | The smart pointer was non-local or aliased, and code further down the call tree reset or reassigned it. R.37 calls this the number one cause of losing reference counts and ending up with a dangling pointer ✅[^cg] | R.37: do not pass a pointer or reference obtained from an aliased smart pointer. Take a local copy first (`auto pin = g_p;`) and pass `*pin`; one increment covers the whole call tree ✅[^cg] |"
+  },
+  {
+   "id": "S12",
+   "line": 102,
+   "heading": "## Troubleshooting",
+   "claim": "The call tries to copy a `unique_ptr`, which would give one pointer value two names ✅[^tip55]",
+   "context": "| `AcceptFoo(g)` fails to compile with \"call to deleted constructor\" of `std::unique_ptr` | The call tries to copy a `unique_ptr`, which would give one pointer value two names ✅[^tip55] | `AcceptFoo(std::move(g))`: Abseil tip 55 describes `std::move` as a name eraser, a promise not to read from `g` again until it is assigned a new value ✅[^tip55] |"
+  },
+  {
+   "id": "S13",
+   "line": 103,
+   "heading": "## Troubleshooting",
+   "claim": "A move typically leaves behind an empty object, which ES.56 calls surprising or even dangerous ✅[^cg]",
+   "context": "| An object is empty or surprising after `std::move(x)` (use after move) | A move typically leaves behind an empty object, which ES.56 calls surprising or even dangerous ✅[^cg] | ES.56: write `std::move()` only when you need to explicitly move an object to another scope, such as passing it to a sink ✅[^cg]. Assign a new value before reading the object again; `bugprone-use-after-move` reports the remaining cases ✅[^tidy-uam] |"
+  },
+  {
+   "id": "S14",
+   "line": 105,
+   "heading": "## Troubleshooting",
+   "claim": "Two `unique_ptr`s were constructed from the same raw pointer ✅[^tip55]",
+   "context": "| Double delete at run time, although the code compiles | Two `unique_ptr`s were constructed from the same raw pointer ✅[^tip55] | Create through `make_unique` (step 4) so the raw pointer never has a name; Abseil's tip adds that relying on `make_unique` and `WrapUnique`, and avoiding the constructors, leaves only the `WrapUnique` calls to inspect ✅[^tip126] |"
+  },
+  {
+   "id": "S15",
+   "line": 108,
+   "heading": "## Troubleshooting",
+   "claim": "Change the local to `unique_ptr` (R.21) and the parameter to `T&` or `T*` (F.7) ✅[^cg]",
+   "context": "| A `shared_ptr` local or parameter whose count never exceeds 1 | Sharedness is not used; R.21's bad example calls this needlessly adding and maintaining a reference count, and F.7 notes that passing a shared smart pointer implies a run-time cost ✅[^cg] | Change the local to `unique_ptr` (R.21) and the parameter to `T&` or `T*` (F.7) ✅[^cg] |"
+  }
+ ]
+}

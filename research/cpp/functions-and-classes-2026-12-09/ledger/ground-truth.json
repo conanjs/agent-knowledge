@@ -1,0 +1,1583 @@
+{
+  "profile": "ground-truth",
+  "question": "What does each guide state, quoted, with rule id, modal verb and stated reason, on parameter passing (F.15-F.21), interfaces (I), classes (C: struct vs class, invariants, explicit, member init order, hierarchies, virtual/override/final, destructors, slicing, getters/setters, operators), const/constexpr (Con), enumerations (Enum); the Google C++ Style Guide on Inputs and Outputs, Implicit Conversions, Structs vs. Classes, Inheritance, Operator Overloading, Access Control; and what the LLVM Coding Standards add (class/struct keywords, virtual method anchor, Restrict Visibility, default labels in covered switches)?",
+  "terms": [
+    "Parameter passing expression rules",
+    "\"in\" parameters",
+    "\"in-out\" parameters",
+    "\"will-move-from\" parameters",
+    "\"forward\" parameters",
+    "\"out\" output values",
+    "invariant",
+    "concrete type",
+    "regular type",
+    "C.hier",
+    "C.over",
+    "interface inheritance",
+    "implementation inheritance",
+    "pure abstract class",
+    "polymorphic class",
+    "slicing",
+    "enum class",
+    "Inputs and Outputs",
+    "Implicit Conversions",
+    "Structs vs. Classes",
+    "Access Control",
+    "Use of class and struct Keywords",
+    "Provide a Virtual Method Anchor for Classes in Headers",
+    "Restrict Visibility"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "fetched": "2026-12-09T08:25:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (the C++ Core Guidelines' own published document, for facts about its rules and rule ids)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "fetched": "2026-12-09T08:25:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Google Style Guides' own published C++ guide, for facts about that guide)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://llvm.org/docs/CodingStandards.html",
+      "cache": "cache/d38d82ee5721.txt",
+      "fetched": "2026-12-09T08:25:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (LLVM project's own docs, for facts about LLVM's coding standards)",
+      "seed": true,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "F.15 says to prefer simple, conventional parameter passing; reason: unusual and clever techniques cause surprises, slow understanding and encourage bugs.",
+      "quote": "F.15: Prefer simple and conventional ways of passing information … Using “unusual and clever” techniques causes surprises, slows understanding by other programmers, and encourages bugs.",
+      "loc": {
+        "heading": "F.15: Prefer simple and conventional ways of passing information",
+        "lines": [
+          3234,
+          3238
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "F.15 limits the advanced passing techniques to cases where need has been demonstrated, and asks that the need be documented in a comment.",
+      "quote": "Use the advanced techniques only after demonstrating need, and document that need in a comment.",
+      "loc": {
+        "heading": "F.15: Prefer simple and conventional ways of passing information",
+        "lines": [
+          3247,
+          3247
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "F.16: for \"in\" parameters pass cheaply-copied types by value and others by reference to const; reason: both tell the caller the argument is not modified and both accept rvalues.",
+      "quote": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const … Both let the caller know that a function will not modify the argument, and both allow initialization by rvalues.",
+      "loc": {
+        "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+        "lines": [
+          3256,
+          3260
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "F.16 states that what is cheap to copy depends on the architecture, with two or three words usually best passed by value, since copying avoids an extra indirection.",
+      "quote": "What is “cheap to copy” depends on the machine architecture, but two or three words (doubles, pointers, references) are usually best passed by value.",
+      "loc": {
+        "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+        "lines": [
+          3262,
+          3263
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "F.16's example marks passing a string by value as bad (potentially expensive) and passing an int by const reference as bad (access overhead).",
+      "quote": "void f2(string s); // bad: potentially expensive … void f4(const int& x); // bad: overhead on access in f4()",
+      "loc": {
+        "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+        "lines": [
+          3269,
+          3273
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "F.16 (advanced use only): a function that keeps a copy of an input to pass to another destination should take const& and add an && overload that std::moves it.",
+      "quote": "If the function is going to keep a copy of the argument to pass to another destination (to another function, or store in a non-local location), in addition to passing by const& (for lvalues), add an overload that passes the parameter by && (for rvalues) and in the body std::moves it to its destination.",
+      "loc": {
+        "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+        "lines": [
+          3281,
+          3282
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "F.16 tells readers to avoid passing T&& 'for efficiency' and says most performance claims for && are false or brittle.",
+      "quote": "Avoid “esoteric techniques” such as passing arguments as T&& “for efficiency”. Most rumors about performance advantages from passing by && are false or brittle (but see F.18 and F.19).",
+      "loc": {
+        "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+        "lines": [
+          3295,
+          3296
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "F.16's enforcement warns on by-value parameters larger than 4 * sizeof(void*) and on const& parameters of size up to 2 * sizeof(void*).",
+      "quote": "Warn when a parameter being passed by value has a size greater than 4 * sizeof(void*). Suggest using a reference to const instead. … Warn when a parameter passed by reference to const has a size less or equal than 2 * sizeof(void*). Suggest passing by value instead.",
+      "loc": {
+        "heading": "F.16: For “in” parameters, pass cheaply-copied types by value and others by reference to const",
+        "lines": [
+          3306,
+          3309
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "F.17: pass \"in-out\" parameters by reference to non-const, because it tells callers the object is assumed to be modified.",
+      "quote": "F.17: For “in-out” parameters, pass by reference to non-const … This makes it clear to callers that the object is assumed to be modified.",
+      "loc": {
+        "heading": "F.17: For “in-out” parameters, pass by reference to non-const",
+        "lines": [
+          3320,
+          3324
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "F.17 notes that cheap-to-copy types such as span<T> or iterators may be passed by value while still giving in-out reference semantics.",
+      "quote": "Some user-defined and standard library types, such as span<T> or the iterators are cheap to copy and may be passed by value, while doing so has mutable (in-out) reference semantics:",
+      "loc": {
+        "heading": "F.17: For “in-out” parameters, pass by reference to non-const",
+        "lines": [
+          3332,
+          3334
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "F.18: pass \"will-move-from\" parameters by X&& and std::move them; reason: efficient, and the caller must write an explicit std::move to pass an lvalue.",
+      "quote": "F.18: For “will-move-from” parameters, pass by X&& and std::move the parameter … It’s efficient and eliminates bugs at the call site: X&& binds to rvalues, which requires an explicit std::move at the call site if passing an lvalue.",
+      "loc": {
+        "heading": "F.18: For “will-move-from” parameters, pass by X&& and std::move the parameter",
+        "lines": [
+          3368,
+          3372
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "F.18's exception: move-only, cheap-to-move owner types such as unique_ptr can be passed by value, at the cost of one extra cheap move.",
+      "quote": "Unique owner types that are move-only and cheap-to-move, such as unique_ptr, can also be passed by value which is simpler to write and achieves the same effect. Passing by value does generate one extra (cheap) move operation, but prefer simplicity and clarity first.",
+      "loc": {
+        "heading": "F.18: For “will-move-from” parameters, pass by X&& and std::move the parameter",
+        "lines": [
+          3388,
+          3388
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "F.19: for \"forward\" parameters (passed onward, not used directly) use TP&& with TP a template type parameter, in that case only, and std::forward it.",
+      "quote": "F.19: For “forward” parameters, pass by TP&& and only std::forward the parameter … In that case, and only that case, make the parameter TP&& where TP is a template type parameter – it both ignores and preserves const-ness and rvalue-ness.",
+      "loc": {
+        "heading": "F.19: For “forward” parameters, pass by TP&& and only std::forward the parameter",
+        "lines": [
+          3410,
+          3416
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "F.19 states a TP&& parameter should essentially always be passed onward with std::forward in the function body.",
+      "quote": "A parameter of type TP&& should essentially always be passed onward via std::forward in the body of the function.",
+      "loc": {
+        "heading": "F.19: For “forward” parameters, pass by TP&& and only std::forward the parameter",
+        "lines": [
+          3416,
+          3416
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "F.20: for \"out\" values prefer return values to output parameters, because a return value is self-documenting while an & may be in-out or out-only.",
+      "quote": "F.20: For “out” output values, prefer return values to output parameters … A return value is self-documenting, whereas an & could be either in-out or out-only and is liable to be misused.",
+      "loc": {
+        "heading": "F.20: For “out” output values, prefer return values to output parameters",
+        "lines": [
+          3444,
+          3448
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "F.20 applies to large objects such as standard containers (implicit moves), and says to use a tuple or similar type for multiple return values.",
+      "quote": "This includes large objects like standard containers that use implicit move operations for performance and to avoid explicit memory management. … If you have multiple values to return, use a tuple or similar multi-member type.",
+      "loc": {
+        "heading": "F.20: For “out” output values, prefer return values to output parameters",
+        "lines": [
+          3450,
+          3452
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "F.20's exceptions: return non-concrete (hierarchy) types by unique_ptr or shared_ptr; expensive-to-move types may use a handle or an out-parameter; capacity-carrying objects reused in a loop are in/out by reference.",
+      "quote": "For non-concrete types, such as types in an inheritance hierarchy, return the object by unique_ptr or shared_ptr. … To reuse an object that carries capacity (e.g., std::string, std::vector) across multiple calls to the function in an inner loop: treat it as an in/out parameter and pass by reference.",
+      "loc": {
+        "heading": "F.20: For “out” output values, prefer return values to output parameters",
+        "lines": [
+          3468,
+          3472
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "F.21: to return multiple \"out\" values prefer returning a struct, a named struct if possible; a tuple is useful in variadic templates.",
+      "quote": "F.21: To return multiple “out” values, prefer returning a struct … Prefer using a named struct if possible. Otherwise, a tuple is useful in variadic templates.",
+      "loc": {
+        "heading": "F.21: To return multiple “out” values, prefer returning a struct",
+        "lines": [
+          3510,
+          3518
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "F.21's exception: to manipulate an object's state, passing it by T& is usually right, and returning it again is often not necessary.",
+      "quote": "Sometimes, we need to pass an object to a function to manipulate its state. In such cases, passing the object by reference T& is usually the right technique.",
+      "loc": {
+        "heading": "F.21: To return multiple “out” values, prefer returning a struct",
+        "lines": [
+          3557,
+          3558
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "I.1: make interfaces explicit; reason: correctness, since unstated assumptions are easily overlooked and hard to test.",
+      "quote": "I.1: Make interfaces explicit … Correctness. Assumptions not stated in an interface are easily overlooked and hard to test.",
+      "loc": {
+        "heading": "I.1: Make interfaces explicit",
+        "lines": [
+          1460,
+          1464
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "I.4: make interfaces precisely and strongly typed; reason: types document, are checked at compile time and are often optimized better.",
+      "quote": "I.4: Make interfaces precisely and strongly typed … Types are the simplest and best documentation, improve legibility due to their well-defined meaning, and are checked at compile time. Also, precisely typed code is often optimized better.",
+      "loc": {
+        "heading": "I.4: Make interfaces precisely and strongly typed",
+        "lines": [
+          1633,
+          1638
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "I.5: state preconditions (if any), because arguments may constrain their proper use; I.6 prefers Expects() to mark preconditions and enable tools.",
+      "quote": "I.5: State preconditions (if any) … Arguments have meaning that might constrain their proper use in the callee.",
+      "loc": {
+        "heading": "I.5: State preconditions (if any)",
+        "lines": [
+          1757,
+          1761
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "I.6 says to prefer Expects() for preconditions so the condition is clearly a precondition and tools can use it.",
+      "quote": "I.6: Prefer Expects() for expressing preconditions … To make it clear that the condition is a precondition and to enable tool use.",
+      "loc": {
+        "heading": "I.6: Prefer Expects() for expressing preconditions",
+        "lines": [
+          1798,
+          1802
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "I.7: state postconditions, to detect misunderstandings about the result and catch wrong implementations; I.8 prefers Ensures() for them.",
+      "quote": "I.7: State postconditions … To detect misunderstandings about the result and possibly catch erroneous implementations.",
+      "loc": {
+        "heading": "I.7: State postconditions",
+        "lines": [
+          1836,
+          1840
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "I.8 says to prefer Ensures() for postconditions, to make clear it is a postcondition and enable tool use.",
+      "quote": "I.8: Prefer Ensures() for expressing postconditions … To make it clear that the condition is a postcondition and to enable tool use.",
+      "loc": {
+        "heading": "I.8: Prefer Ensures() for expressing postconditions",
+        "lines": [
+          1932,
+          1936
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "I.25 prefers empty abstract classes as interfaces, because classes without non-static data are more likely to be stable.",
+      "quote": "I.25: Prefer empty abstract classes as interfaces to class hierarchies … Abstract classes that are empty (have no non-static member data) are more likely to be stable than base classes with state.",
+      "loc": {
+        "heading": "I.25: Prefer empty abstract classes as interfaces to class hierarchies",
+        "lines": [
+          2387,
+          2391
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "C.2: use class if the class has an invariant and struct if members vary independently; reason: readability, and class alerts the programmer to an invariant.",
+      "quote": "C.2: Use class if the class has an invariant; use struct if the data members can vary independently … The use of class alerts the programmer to the need for an invariant.",
+      "loc": {
+        "heading": "C.2: Use class if the class has an invariant; use struct if the data members can vary independently",
+        "lines": [
+          4644,
+          4650
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "C.2 defines an invariant as a logical condition on members that a constructor must establish for public member functions to assume; independent members allow no invariant.",
+      "quote": "An invariant is a logical condition for the members of an object that a constructor must establish for the public member functions to assume. … If all data members can vary independently of each other, no invariant is possible.",
+      "loc": {
+        "heading": "C.2: Use class if the class has an invariant; use struct if the data members can vary independently",
+        "lines": [
+          4655,
+          4659
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "C.8: use class rather than struct if any member is non-public, to make clear that something is hidden.",
+      "quote": "C.8: Use class rather than struct if any member is non-public … Readability. To make it clear that something is being hidden/abstracted.",
+      "loc": {
+        "heading": "C.8: Use class rather than struct if any member is non-public",
+        "lines": [
+          4847,
+          4852
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "C.9: minimize exposure of members, for encapsulation and to reduce unintended access.",
+      "quote": "C.9: Minimize exposure of members … Encapsulation. Information hiding. Minimize the chance of unintended access. This simplifies maintenance.",
+      "loc": {
+        "heading": "C.9: Minimize exposure of members",
+        "lines": [
+          4881,
+          4888
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "C.10 prefers concrete types over class hierarchies, saying a concrete type is simpler and a hierarchy needs a reason (use cases).",
+      "quote": "C.10: Prefer concrete types over class hierarchies … A concrete type is fundamentally simpler than a type in a class hierarchy: easier to design, easier to implement, easier to use, easier to reason about, smaller, and faster. You need a reason (use cases) for using a hierarchy.",
+      "loc": {
+        "heading": "C.10: Prefer concrete types over class hierarchies",
+        "lines": [
+          4985,
+          4991
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S1",
+      "summary": "C.11: make concrete types regular, since regular types are easier to understand; built-in types and string, vector, map are regular.",
+      "quote": "C.11: Make concrete types regular … Regular types are easier to understand and reason about than types that are not regular (irregularities require extra effort to understand and use).",
+      "loc": {
+        "heading": "C.11: Make concrete types regular",
+        "lines": [
+          5035,
+          5039
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S1",
+      "summary": "C.35: a base class destructor should be public and virtual or protected and non-virtual, to prevent undefined behaviour when deleting through a base pointer.",
+      "quote": "C.35: A base class destructor should be either public and virtual, or protected and non-virtual … To prevent undefined behavior. If the destructor is public, then calling code can attempt to destroy a derived class object through a base class pointer, and the result is undefined if the base class’s destructor is non-virtual.",
+      "loc": {
+        "heading": "C.35: A base class destructor should be either public and virtual, or protected and non-virtual",
+        "lines": [
+          5713,
+          5718
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S1",
+      "summary": "C.35 adds that a protected destructor need not be virtual but must be protected, not private, so derived destructors can call it.",
+      "quote": "If the destructor is protected, then calling code cannot destroy through a base class pointer and the destructor does not need to be virtual; it does need to be protected, not private, so that derived destructors can invoke it.",
+      "loc": {
+        "heading": "C.35: A base class destructor should be either public and virtual, or protected and non-virtual",
+        "lines": [
+          5719,
+          5719
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S1",
+      "summary": "C.46: by default declare single-argument constructors explicit, to avoid unintended conversions (String s = 10 gives a string of size 10).",
+      "quote": "C.46: By default, declare single-argument constructors explicit … To avoid unintended conversions.",
+      "loc": {
+        "heading": "C.46: By default, declare single-argument constructors explicit",
+        "lines": [
+          6252,
+          6256
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S1",
+      "summary": "C.46's exception: if an implicit conversion is really wanted, do not use explicit; copy and move constructors should not be explicit since they do not convert.",
+      "quote": "If you really want an implicit conversion from the constructor argument type to the class type, don’t use explicit: … Copy and move constructors should not be made explicit because they do not perform conversions.",
+      "loc": {
+        "heading": "C.46: By default, declare single-argument constructors explicit",
+        "lines": [
+          6270,
+          6284
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "C.47: define and initialize data members in declaration order, because that is the order initialization happens regardless of the initializer list order.",
+      "quote": "C.47: Define and initialize data members in the order of member declaration … To minimize confusion and errors. That is the order in which the initialization happens (independent of the order of member initializers).",
+      "loc": {
+        "heading": "C.47: Define and initialize data members in the order of member declaration",
+        "lines": [
+          6290,
+          6294
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S1",
+      "summary": "C.48 prefers default member initializers for constant initializers, to show the same value is used in all constructors and avoid repetition.",
+      "quote": "C.48: Prefer default member initializers to member initializers in constructors for constant initializers … Makes it explicit that the same value is expected to be used in all constructors. Avoids repetition.",
+      "loc": {
+        "heading": "C.48: Prefer default member initializers to member initializers in constructors for constant initializers",
+        "lines": [
+          6314,
+          6318
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S1",
+      "summary": "C.49 prefers initialization to assignment in constructors, as more explicit and efficient and preventing use-before-set errors.",
+      "quote": "C.49: Prefer initialization to assignment in constructors … An initialization explicitly states that initialization, rather than assignment, is done and can be more elegant and efficient. Prevents “use before set” errors.",
+      "loc": {
+        "heading": "C.49: Prefer initialization to assignment in constructors",
+        "lines": [
+          6364,
+          6368
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S1",
+      "summary": "C.67: a polymorphic class should suppress public copy/move, because passing it by value risks slicing; =delete them if it has no data, else make them protected.",
+      "quote": "If it is accidentally passed by value, with the implicitly generated copy constructor and assignment, we risk slicing: only the base portion of a derived object will be copied, and the polymorphic behavior will be corrupted. … If the class has no data, =delete the copy/move functions. Otherwise, make them protected.",
+      "loc": {
+        "heading": "C.67: A polymorphic class should suppress public copy/move",
+        "lines": [
+          6948,
+          6950
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S1",
+      "summary": "C.67 defines a polymorphic class as one that defines or inherits at least one virtual function.",
+      "quote": "A polymorphic class is a class that defines or inherits at least one virtual function.",
+      "loc": {
+        "heading": "C.67: A polymorphic class should suppress public copy/move",
+        "lines": [
+          6948,
+          6948
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S1",
+      "summary": "C.hier: hierarchies represent hierarchically organized concepts (only); base classes typically act as interfaces; the two uses are implementation and interface inheritance.",
+      "quote": "A class hierarchy is constructed to represent a set of hierarchically organized concepts (only). Typically base classes act as interfaces. There are two major uses for hierarchies, often named implementation inheritance and interface inheritance.",
+      "loc": {
+        "heading": "C.hier: Class hierarchies (OOP)",
+        "lines": [
+          7604,
+          7606
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S1",
+      "summary": "C.120 says not to use inheritance when a data member will do; inheritance is usually needed only to override a virtual or reach a protected member.",
+      "quote": "Do not use inheritance when simply having a data member will do. Usually this means that the derived type needs to override a base virtual function or needs access to a protected member.",
+      "loc": {
+        "heading": "C.120: Use class hierarchies to represent concepts with inherent hierarchical structure (only)",
+        "lines": [
+          7674,
+          7674
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S1",
+      "summary": "C.121: a base class used as an interface should be pure abstract: public pure virtual functions and a default/empty virtual destructor, since data makes it brittle.",
+      "quote": "C.121: If a base class is used as an interface, make it a pure abstract class … A class is more stable (less brittle) if it does not contain data. Interfaces should normally be composed entirely of public pure virtual functions and a default/empty virtual destructor.",
+      "loc": {
+        "heading": "C.121: If a base class is used as an interface, make it a pure abstract class",
+        "lines": [
+          7734,
+          7739
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S1",
+      "summary": "C.128: virtual functions should specify exactly one of virtual, override or final; writing more than one is redundant and error-prone.",
+      "quote": "C.128: Virtual functions should specify exactly one of virtual, override, or final … Writing explicit virtual, override, or final is self-documenting and enables the compiler to catch mismatch of types and/or names between base and derived classes. However, writing more than one of these three is both redundant and a potential source of errors.",
+      "loc": {
+        "heading": "C.128: Virtual functions should specify exactly one of virtual, override, or final",
+        "lines": [
+          7882,
+          7888
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S1",
+      "summary": "C.128 gives the meanings: virtual = a new virtual function, override = a non-final overrider, final = a final overrider.",
+      "quote": "virtual means exactly and only “this is a new virtual function.” … override means exactly and only “this is a non-final overrider.” … final means exactly and only “this is a final overrider.”",
+      "loc": {
+        "heading": "C.128: Virtual functions should specify exactly one of virtual, override, or final",
+        "lines": [
+          7892,
+          7896
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S1",
+      "summary": "C.129: distinguish implementation from interface inheritance, because implementation details make an interface brittle and data in a base adds complexity.",
+      "quote": "C.129: When designing a class hierarchy, distinguish between implementation inheritance and interface inheritance … Implementation details in an interface make the interface brittle; that is, make its users vulnerable to having to recompile after changes in the implementation.",
+      "loc": {
+        "heading": "C.129: When designing a class hierarchy, distinguish between implementation inheritance and interface inheritance",
+        "lines": [
+          7943,
+          7948
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S1",
+      "summary": "C.131: avoid trivial getters and setters because they add no semantic value; such a class can be a struct with public data.",
+      "quote": "C.131: Avoid trivial getters and setters … A trivial getter or setter adds no semantic value; the data item could just as well be public.",
+      "loc": {
+        "heading": "C.131: Avoid trivial getters and setters",
+        "lines": [
+          8211,
+          8215
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S1",
+      "summary": "C.131's note: the test is whether the getter/setter has semantics beyond a public member, such as maintaining an invariant or converting types.",
+      "quote": "The key to this rule is whether the semantics of the getter/setter are trivial. … Examples of non-trivial semantics would be: maintaining a class invariant or converting between an internal type and an interface type.",
+      "loc": {
+        "heading": "C.131: Avoid trivial getters and setters",
+        "lines": [
+          8242,
+          8242
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S1",
+      "summary": "C.132: do not make a function virtual without reason; redundant virtual costs run time and code size and opens mistakes in derived classes.",
+      "quote": "C.132: Don’t make a function virtual without reason … Redundant virtual increases run-time and object-code size. A virtual function can be overridden and is thus open to mistakes in a derived class.",
+      "loc": {
+        "heading": "C.132: Don’t make a function virtual without reason",
+        "lines": [
+          8248,
+          8253
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S1",
+      "summary": "C.133: avoid protected data (make member data public or preferably private), as it complicates invariants and causes errors.",
+      "quote": "C.133: Avoid protected data … Alternative formulation: Make member data public or (preferably) private. … protected data is a source of complexity and errors. protected data complicates the statement of invariants.",
+      "loc": {
+        "heading": "C.133: Avoid protected data",
+        "lines": [
+          8276,
+          8283
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S1",
+      "summary": "C.139: use final on classes sparingly; capping a hierarchy is rarely needed logically and can harm extensibility.",
+      "quote": "C.139: Use final on classes sparingly … Capping a hierarchy with final classes is rarely needed for logical reasons and can be damaging to the extensibility of a hierarchy.",
+      "loc": {
+        "heading": "C.139: Use final on classes sparingly",
+        "lines": [
+          8520,
+          8524
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S1",
+      "summary": "C.145: access polymorphic objects through pointers and references; its example shows copying a derived object into a base by value slices it.",
+      "quote": "C.145: Access polymorphic objects through pointers and references … If you have a class with a virtual function, you don’t (in general) know which class provided the function to be used. … B b2 = d; // slice",
+      "loc": {
+        "heading": "C.145: Access polymorphic objects through pointers and references",
+        "lines": [
+          8586,
+          8600
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S1",
+      "summary": "ES.63: don't slice; slicing copies only part of an object and most often leads to errors, and deliberate slicing is surprising.",
+      "quote": "ES.63: Don’t slice … Slicing – that is, copying only part of an object using assignment or initialization – most often leads to errors because the object was meant to be considered as a whole.",
+      "loc": {
+        "heading": "ES.63: Don’t slice",
+        "lines": [
+          13171,
+          13176
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S1",
+      "summary": "C.160: define operators primarily to mimic conventional usage, to minimize surprises.",
+      "quote": "C.160: Define operators primarily to mimic conventional usage … Minimize surprises.",
+      "loc": {
+        "heading": "C.160: Define operators primarily to mimic conventional usage",
+        "lines": [
+          8922,
+          8926
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S1",
+      "summary": "C.161: use non-member functions for symmetric operators; as members you need two, and a == b and b == a can differ.",
+      "quote": "C.161: Use non-member functions for symmetric operators … If you use member functions, you need two. Unless you use a non-member function for (say) ==, a == b and b == a will be subtly different.",
+      "loc": {
+        "heading": "C.161: Use non-member functions for symmetric operators",
+        "lines": [
+          8954,
+          8959
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S1",
+      "summary": "C.162 and C.163: overload roughly equivalent operations, and only those, because mismatched names or shared names for different operations confuse and hurt generic code.",
+      "quote": "C.162: Overload operations that are roughly equivalent … Having different names for logically equivalent operations on different argument types is confusing, leads to encoding type information in function names, and inhibits generic programming.",
+      "loc": {
+        "heading": "C.162: Overload operations that are roughly equivalent",
+        "lines": [
+          8969,
+          8973
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S1",
+      "summary": "C.163: overload only for roughly equivalent operations; the same name for different functions confuses and causes errors in generic programming.",
+      "quote": "C.163: Overload only for operations that are roughly equivalent … Having the same name for logically different functions is confusing and leads to errors when using generic programming.",
+      "loc": {
+        "heading": "C.163: Overload only for operations that are roughly equivalent",
+        "lines": [
+          8995,
+          8999
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S1",
+      "summary": "C.164: avoid implicit conversion operators, which often cause surprises; prefer named conversions until a serious need is shown.",
+      "quote": "C.164: Avoid implicit conversion operators … Implicit conversions can be essential (e.g., double to int) but often cause surprises (e.g., String to C-style string). … Prefer explicitly named conversions until a serious need is demonstrated.",
+      "loc": {
+        "heading": "C.164: Avoid implicit conversion operators",
+        "lines": [
+          9024,
+          9032
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S1",
+      "summary": "C.168: define overloaded operators in the namespace of their operands, for readability, ADL lookup and consistent definitions.",
+      "quote": "C.168: Define overloaded operators in the namespace of their operands … Readability. Ability for find operators using ADL. Avoiding inconsistent definition in different namespaces",
+      "loc": {
+        "heading": "C.168: Define overloaded operators in the namespace of their operands",
+        "lines": [
+          9196,
+          9202
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S1",
+      "summary": "Con.1: by default make objects immutable, non-const only when the value must change; reason: easier reasoning and no accidental changes.",
+      "quote": "Con.1: By default, make objects immutable … Immutable objects are easier to reason about, so make objects non-const only when there is a need to change their value.",
+      "loc": {
+        "heading": "Con.1: By default, make objects immutable",
+        "lines": [
+          17630,
+          17634
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S1",
+      "summary": "Con.1's exception: by-value function parameters are rarely declared const, and the rule is not enforced for parameters; a returned local should not be const.",
+      "quote": "Function parameters passed by value are rarely mutated, but also rarely declared const. To avoid confusion and lots of false positives, don’t enforce this rule for function parameters.",
+      "loc": {
+        "heading": "Con.1: By default, make objects immutable",
+        "lines": [
+          17654,
+          17655
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S1",
+      "summary": "Con.2: by default make member functions const unless they change observable state, for clearer intent and more compiler-caught errors.",
+      "quote": "Con.2: By default, make member functions const … A member function should be marked const unless it changes the object’s observable state.",
+      "loc": {
+        "heading": "Con.2: By default, make member functions const",
+        "lines": [
+          17666,
+          17670
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S1",
+      "summary": "Con.3: by default pass pointers and references to const, so called functions cannot unexpectedly change the value.",
+      "quote": "Con.3: By default, pass pointers and references to consts … To avoid a called function unexpectedly changing the value.",
+      "loc": {
+        "heading": "Con.3: By default, pass pointers and references to consts",
+        "lines": [
+          17748,
+          17752
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S1",
+      "summary": "Con.5: use constexpr for values computable at compile time, for performance, compile-time checking and no races.",
+      "quote": "Con.5: Use constexpr for values that can be computed at compile time … Better performance, better compile-time checking, guaranteed compile-time evaluation, no possibility of race conditions.",
+      "loc": {
+        "heading": "Con.5: Use constexpr for values that can be computed at compile time",
+        "lines": [
+          17800,
+          17804
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S1",
+      "summary": "Enum.3 prefers class enums over plain enums because traditional enums convert to int too readily.",
+      "quote": "Enum.3: Prefer class enums over “plain” enums … To minimize surprises: traditional enums convert to int too readily.",
+      "loc": {
+        "heading": "Enum.3: Prefer class enums over “plain” enums",
+        "lines": [
+          9657,
+          9661
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S1",
+      "summary": "Enum.5: don't use ALL_CAPS for enumerators, to avoid clashes with macros.",
+      "quote": "Enum.5: Don’t use ALL_CAPS for enumerators … Avoid clashes with macros.",
+      "loc": {
+        "heading": "Enum.5: Don’t use ALL_CAPS for enumerators",
+        "lines": [
+          9722,
+          9726
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S1",
+      "summary": "Enum.7: specify the underlying type only when necessary, since the default (int) is easiest and C-compatible; it is needed to forward-declare an enum or fix bit-precision.",
+      "quote": "Enum.7: Specify the underlying type of an enumeration only when necessary … The default is the easiest to read and write. int is the default integer type. int is compatible with C enums. … Specifying the underlying type is necessary to forward-declare an enum or enum class:",
+      "loc": {
+        "heading": "Enum.7: Specify the underlying type of an enumeration only when necessary",
+        "lines": [
+          9768,
+          9787
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S2",
+      "summary": "Google prefers return values over output parameters, for readability and the same or better performance.",
+      "quote": "Prefer using return values over output parameters: they improve readability, and often provide the same or better performance.",
+      "loc": {
+        "heading": "Inputs and Outputs {#Function_Parameter_Ordering}",
+        "lines": [
+          2180,
+          2181
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S2",
+      "summary": "Google: prefer returning by value, else by reference; avoid returning a raw pointer unless it can be null.",
+      "quote": "Prefer to return by value or, failing that, return by reference. Avoid returning a raw pointer unless it can be null.",
+      "loc": {
+        "heading": "Inputs and Outputs {#Function_Parameter_Ordering}",
+        "lines": [
+          2184,
+          2185
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S2",
+      "summary": "Google: non-optional inputs are usually values or const references, outputs and in/out are references; optional inputs use std::optional or a const pointer; optional outputs use non-const pointers.",
+      "quote": "Non-optional input parameters should usually be values or const references, while non-optional output and input/output parameters should usually be references (which cannot be null). Generally, use std::optional to represent optional by-value inputs, and use a const pointer when the non-optional form would have used a reference. Use non-const pointers to represent optional outputs and optional input/output parameters.",
+      "loc": {
+        "heading": "Inputs and Outputs {#Function_Parameter_Ordering}",
+        "lines": [
+          2187,
+          2193
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S2",
+      "summary": "Google: avoid functions that need a reference parameter to outlive the call, since references can bind to temporaries and cause lifetime bugs.",
+      "quote": "Avoid defining functions that require a reference parameter to outlive the call. In some cases reference parameters can bind to temporaries, leading to lifetime bugs.",
+      "loc": {
+        "heading": "Inputs and Outputs {#Function_Parameter_Ordering}",
+        "lines": [
+          2195,
+          2197
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S2",
+      "summary": "Google: put all input-only parameters before output parameters; this is not a hard-and-fast rule.",
+      "quote": "When ordering function parameters, put all input-only parameters before any output parameters. In particular, do not add new parameters to the end of the function just because they are new; place new input-only parameters before the output parameters. This is not a hard-and-fast rule.",
+      "loc": {
+        "heading": "Inputs and Outputs {#Function_Parameter_Ordering}",
+        "lines": [
+          2202,
+          2205
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S2",
+      "summary": "Google: do not define implicit conversions; type conversion operators and single-argument-callable constructors must be explicit; copy/move constructors should not be.",
+      "quote": "Type conversion operators, and constructors that are callable with a single argument, must be marked explicit in the class definition. As an exception, copy and move constructors should not be explicit, since they do not perform type conversion.",
+      "loc": {
+        "heading": "Implicit Conversions",
+        "lines": [
+          1748,
+          1751
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S2",
+      "summary": "Google's stated cons of implicit conversions include hidden type-mismatch bugs and no reliable way to tell whether a non-explicit constructor was intended.",
+      "quote": "When a single-argument constructor is not marked explicit, there’s no reliable way to tell whether it’s intended to define an implicit conversion, or the author simply forgot to mark it.",
+      "loc": {
+        "heading": "Implicit Conversions",
+        "lines": [
+          1733,
+          1735
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S2",
+      "summary": "Google: implicit conversions for interchangeable types need a waiver from project leads.",
+      "quote": "Implicit conversions can sometimes be necessary and appropriate for types that are designed to be interchangeable, for example when objects of two types are just different representations of the same underlying value. In that case, contact your project leads to request a waiver of this rule.",
+      "loc": {
+        "heading": "Implicit Conversions",
+        "lines": [
+          1753,
+          1756
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S2",
+      "summary": "Google: constructors that cannot take a single argument may omit explicit; single std::initializer_list constructors should omit it to support copy-initialization.",
+      "quote": "Constructors that cannot be called with a single argument may omit explicit. Constructors that take a single std::initializer_list parameter should also omit explicit, in order to support copy-initialization",
+      "loc": {
+        "heading": "Implicit Conversions",
+        "lines": [
+          1758,
+          1760
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S2",
+      "summary": "Google: use a struct only for passive objects that carry data; everything else is a class.",
+      "quote": "Use a struct only for passive objects that carry data; everything else is a class.",
+      "loc": {
+        "heading": "Structs vs. Classes",
+        "lines": [
+          1910,
+          1911
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S2",
+      "summary": "Google: struct fields must all be public, the struct must not have cross-field invariants, and its methods must not require or enforce invariants.",
+      "quote": "All fields must be public. The struct type itself must not have invariants that imply relationships between different fields, since direct user access to those fields may break those invariants … Constructors, destructors, and helper methods may be present; however, these methods must not require or enforce any invariants.",
+      "loc": {
+        "heading": "Structs vs. Classes",
+        "lines": [
+          1917,
+          1923
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S2",
+      "summary": "Google: if more functionality or invariants are needed, or the struct is widely visible and will evolve, use a class; if in doubt, make it a class.",
+      "quote": "If more functionality or invariants are required, or struct has wide visibility and expected to evolve, then a class is more appropriate. If in doubt, make it a class.",
+      "loc": {
+        "heading": "Structs vs. Classes",
+        "lines": [
+          1925,
+          1927
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S2",
+      "summary": "Google prefers a struct over pair or tuple whenever elements can have meaningful names.",
+      "quote": "Prefer to use a struct instead of a pair or a tuple whenever the elements can have meaningful names.",
+      "loc": {
+        "heading": "Structs vs. Pairs and Tuples",
+        "lines": [
+          1938,
+          1939
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S2",
+      "summary": "Google: composition is often more appropriate than inheritance; when inheriting, make it public. It defines interface inheritance as from a pure abstract base, all other as implementation inheritance.",
+      "quote": "Composition is often more appropriate than inheritance. When using inheritance, make it public.",
+      "loc": {
+        "heading": "Inheritance",
+        "lines": [
+          1955,
+          1956
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S2",
+      "summary": "Google defines interface inheritance as inheriting from a pure abstract base with no state or defined methods; all else is implementation inheritance.",
+      "quote": "“Interface inheritance” is inheritance from a pure abstract base class (one with no state or defined methods); all other inheritance is “implementation inheritance”.",
+      "loc": {
+        "heading": "Inheritance",
+        "lines": [
+          1961,
+          1963
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S2",
+      "summary": "Google: all inheritance should be public; instead of private inheritance include a member; final may be used on classes not meant as bases.",
+      "quote": "All inheritance should be public. If you want to do private inheritance, you should be including an instance of the base class as a member instead. You may use final on classes when you don’t intend to support using them as base classes.",
+      "loc": {
+        "heading": "Inheritance",
+        "lines": [
+          1990,
+          1993
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S2",
+      "summary": "Google: do not overuse implementation inheritance; restrict inheritance to the is-a case. Limit protected to member functions; data members should be private.",
+      "quote": "Do not overuse implementation inheritance. Composition is often more appropriate. Try to restrict use of inheritance to the “is-a” case … Limit the use of protected to those member functions that might need to be accessed from subclasses. Note that data members should be private.",
+      "loc": {
+        "heading": "Inheritance",
+        "lines": [
+          1995,
+          2001
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S2",
+      "summary": "Google: annotate overrides of virtual functions and virtual destructors with exactly one of override or (less often) final, never virtual; reason: non-overrides fail to compile and specifiers document.",
+      "quote": "Explicitly annotate overrides of virtual functions or virtual destructors with exactly one of an override or (less frequently) final specifier. Do not use virtual when declaring an override. Rationale: A function or destructor marked override or final that is not an override of a base class virtual function will not compile, and this helps catch common errors.",
+      "loc": {
+        "heading": "Inheritance",
+        "lines": [
+          2003,
+          2007
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S2",
+      "summary": "Google permits multiple inheritance but strongly discourages multiple implementation inheritance.",
+      "quote": "Multiple inheritance is permitted, but multiple implementation inheritance is strongly discouraged.",
+      "loc": {
+        "heading": "Inheritance",
+        "lines": [
+          2012,
+          2013
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S2",
+      "summary": "Google: overload operators judiciously, only when the meaning is obvious and consistent with built-ins; do not use user-defined literals.",
+      "quote": "Define overloaded operators only if their meaning is obvious, unsurprising, and consistent with the corresponding built-in operators.",
+      "loc": {
+        "heading": "Operator Overloading",
+        "lines": [
+          2084,
+          2085
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S2",
+      "summary": "Google: define operators only on your own types, in the same headers, .cc files and namespaces as the types, to minimize multiple definitions.",
+      "quote": "Define operators only on your own types. More precisely, define them in the same headers, .cc files, and namespaces as the types they operate on. That way, the operators are available wherever the type is, minimizing the risk of multiple definitions.",
+      "loc": {
+        "heading": "Operator Overloading",
+        "lines": [
+          2088,
+          2091
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S2",
+      "summary": "Google prefers non-modifying binary operators as non-members, since member operators allow implicit conversion on only the right-hand side.",
+      "quote": "Prefer to define non-modifying binary operators as non-member functions. If a binary operator is defined as a class member, implicit conversions will apply to the right-hand argument, but not the left-hand one.",
+      "loc": {
+        "heading": "Operator Overloading",
+        "lines": [
+          2096,
+          2098
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S2",
+      "summary": "Google: for equality-comparable types define a non-member operator==; operator<=> may be added if there is an obvious order; prefer not to overload other comparison operators.",
+      "quote": "For a type T whose values can be compared for equality, define a non-member operator== and document when two values of type T are considered equal.",
+      "loc": {
+        "heading": "Operator Overloading",
+        "lines": [
+          2101,
+          2102
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S2",
+      "summary": "Google: do not overload &&, ||, comma or unary &, and do not define or use user-defined literals.",
+      "quote": "Do not overload &&, ||, , (comma), or unary &. Do not overload operator\"\", i.e., do not introduce user-defined literals.",
+      "loc": {
+        "heading": "Operator Overloading",
+        "lines": [
+          2115,
+          2116
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S2",
+      "summary": "Google: make data members private unless they are constants, accepting accessor boilerplate, because it simplifies reasoning about invariants.",
+      "quote": "Make classes’ data members private, unless they are constants. This simplifies reasoning about invariants, at the cost of some easy boilerplate in the form of accessors (usually const) if necessary.",
+      "loc": {
+        "heading": "Access Control",
+        "lines": [
+          2128,
+          2131
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S2",
+      "summary": "Google allows protected data members only in Google Test fixture classes defined in a .cc file.",
+      "quote": "For technical reasons, we allow data members of a test fixture class defined in a .cc file to be protected when using Google Test.",
+      "loc": {
+        "heading": "Access Control",
+        "lines": [
+          2133,
+          2135
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S2",
+      "summary": "Google strongly recommends const in APIs (parameters, methods, non-local variables) wherever meaningful and accurate, as compiler-verified documentation of mutation.",
+      "quote": "We strongly recommend using const in APIs (i.e., on function parameters, methods, and non-local variables) wherever it is meaningful and accurate.",
+      "loc": {
+        "heading": "Use of const",
+        "lines": [
+          3024,
+          3025
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S2",
+      "summary": "Google: non-modified reference/pointer parameters should be const T& or const T*; const on by-value parameters is not recommended in declarations.",
+      "quote": "the corresponding function parameter should be a reference-to-const (const T&) or pointer-to-const (const T*), respectively. … For a function parameter passed by value, const has no effect on the caller, thus is not recommended in function declarations.",
+      "loc": {
+        "heading": "Use of const",
+        "lines": [
+          3032,
+          3037
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S2",
+      "summary": "Google: declare methods const unless they alter logical state or cannot safely run concurrently.",
+      "quote": "Declare methods to be const unless they alter the logical state of the object (or enable the user to modify that state, e.g., by returning a non-const reference, but that’s rare), or they can’t safely be invoked concurrently.",
+      "loc": {
+        "heading": "Use of const",
+        "lines": [
+          3040,
+          3043
+        ]
+      }
+    },
+    {
+      "id": "F98",
+      "source": "S2",
+      "summary": "Google: use constexpr for true constants and their supporting functions; avoid complicating functions to make them constexpr; do not use constexpr to force inlining.",
+      "quote": "Use constexpr to specify true constants and the functions that support their definitions. consteval may be used for code that must not be invoked at runtime. Avoid complexifying function definitions to enable their use with constexpr. Do not use constexpr or consteval to force inlining.",
+      "loc": {
+        "heading": "Use of constexpr, constinit, and consteval",
+        "lines": [
+          3094,
+          3097
+        ]
+      }
+    },
+    {
+      "id": "F99",
+      "source": "S2",
+      "summary": "Google: do not use rvalue references except in listed cases; to consume an ordinary function parameter, prefer passing it by value.",
+      "quote": "Do not use rvalue references (or apply the && qualifier to methods), except as follows: … if you want to “consume” an ordinary function parameter, prefer to pass it by value.",
+      "loc": {
+        "heading": "Rvalue References",
+        "lines": [
+          2554,
+          2564
+        ]
+      }
+    },
+    {
+      "id": "F100",
+      "source": "S2",
+      "summary": "Google allows Foo&& / const Foo& overload pairs, but says passing by value is usually preferred, with evidence needed for extra complexity.",
+      "quote": "You may use them to define pairs of overloads, such as one taking Foo&& and the other taking const Foo&. Usually the preferred solution is just to pass by value, but an overloaded pair of functions sometimes yields better performance, for example if the functions sometimes don’t consume the input.",
+      "loc": {
+        "heading": "Rvalue References",
+        "lines": [
+          2570,
+          2573
+        ]
+      }
+    },
+    {
+      "id": "F101",
+      "source": "S2",
+      "summary": "Google: name enumerators like constants (kEnumName), not like macros (ENUM_NAME), because macro-style names collided with macros.",
+      "quote": "Enumerators (for both scoped and unscoped enums) should be named like constants, not like macros. That is, use kEnumName not ENUM_NAME. … This caused problems with name collisions between enum values and macros.",
+      "loc": {
+        "heading": "Enumerator Names",
+        "lines": [
+          4599,
+          4617
+        ]
+      }
+    },
+    {
+      "id": "F102",
+      "source": "S3",
+      "summary": "LLVM: class and struct differ only in default member access (private vs public).",
+      "quote": "The only difference is when they are used to declare a class: class makes all members private by default while struct makes all members public by default.",
+      "loc": {
+        "heading": "Use of class and struct Keywords#",
+        "lines": [
+          1280,
+          1282
+        ]
+      }
+    },
+    {
+      "id": "F103",
+      "source": "S3",
+      "summary": "LLVM: all declarations and definitions of one class must use the same keyword.",
+      "quote": "All declarations and definitions of a given class or struct must use the same keyword.",
+      "loc": {
+        "heading": "Use of class and struct Keywords#",
+        "lines": [
+          1284,
+          1285
+        ]
+      }
+    },
+    {
+      "id": "F104",
+      "source": "S3",
+      "summary": "LLVM: use struct when all members are public; a type with private members should be a class, and a struct with a constructor and all-public members is OK.",
+      "quote": "struct should be used when all members are declared public. … // Avoid using `struct` here, use `class` instead.",
+      "loc": {
+        "heading": "Use of class and struct Keywords#",
+        "lines": [
+          1295,
+          1297
+        ]
+      }
+    },
+    {
+      "id": "F105",
+      "source": "S3",
+      "summary": "LLVM: a header-defined class with a vtable must have at least one out-of-line virtual method, else vtable and RTTI are copied into every object file.",
+      "quote": "If a class is defined in a header file and has a vtable (either it has virtual methods or it derives from classes with virtual methods), it must always have at least one out-of-line virtual method in the class. Without this, the compiler will copy the vtable and RTTI into every .o file that #includes the header, bloating .o file sizes and increasing link times.",
+      "loc": {
+        "heading": "Provide a Virtual Method Anchor for Classes in Headers#",
+        "lines": [
+          1939,
+          1943
+        ]
+      }
+    },
+    {
+      "id": "F106",
+      "source": "S3",
+      "summary": "LLVM: no default label on a fully covered enum switch, because then -Wswitch stops warning when enumerators are added; -Wcovered-switch-default is on for LLVM builds.",
+      "quote": "If you write a default label on a fully covered switch over an enumeration then the -Wswitch warning won’t fire when new elements are added to that enumeration.",
+      "loc": {
+        "heading": "Don’t use default labels in fully covered switches over enumerations#",
+        "lines": [
+          1948,
+          1950
+        ]
+      }
+    },
+    {
+      "id": "F107",
+      "source": "S3",
+      "summary": "LLVM: Clang's -Wcovered-switch-default is off by default but on when building LLVM; with GCC, use llvm_unreachable after the switch to silence end-of-function warnings.",
+      "quote": "Clang has the warning -Wcovered-switch-default which is off by default but turned on when building LLVM with a version of Clang that supports the warning. … To suppress this warning, use llvm_unreachable after the switch.",
+      "loc": {
+        "heading": "Don’t use default labels in fully covered switches over enumerations#",
+        "lines": [
+          1951,
+          1960
+        ]
+      }
+    },
+    {
+      "id": "F108",
+      "source": "S3",
+      "summary": "LLVM: functions and variables should have the most restricted visibility possible; for members that means private, protected or public.",
+      "quote": "Functions and variables should have the most restricted visibility possible. … For class members, that means using appropriate private, protected, or public keyword to restrict their access.",
+      "loc": {
+        "heading": "Restrict Visibility#",
+        "lines": [
+          2154,
+          2157
+        ]
+      }
+    },
+    {
+      "id": "F109",
+      "source": "S3",
+      "summary": "LLVM: file-local non-member variables and functions can be restricted to the translation unit with static or an anonymous namespace.",
+      "quote": "Visibility of file-scope non-member variables and functions can be restricted to the current translation unit by using either the static keyword or an anonymous namespace.",
+      "loc": {
+        "heading": "Restrict Visibility#",
+        "lines": [
+          2162,
+          2164
+        ]
+      }
+    },
+    {
+      "id": "F110",
+      "source": "S3",
+      "summary": "LLVM: keep anonymous namespaces as small as possible and use them only for class declarations, because they hurt locality of reference.",
+      "quote": "make anonymous namespaces as small as possible, and only use them for class declarations.",
+      "loc": {
+        "heading": "Restrict Visibility#",
+        "lines": [
+          2181,
+          2182
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how to pass a parameter the function will consume (move from)",
+      "facts": [
+        "F11",
+        "F12",
+        "F99"
+      ],
+      "note": "Core Guidelines F.18 says pass by X&& and std::move (efficient, explicit move at call site), with by-value only as an exception for move-only cheap types; Google says prefer pass by value to consume an ordinary parameter."
+    },
+    {
+      "id": "X2",
+      "topic": "an input the function copies onward: const& + && overload or by value",
+      "facts": [
+        "F5",
+        "F6",
+        "F100"
+      ],
+      "note": "F.16 marks string by value as potentially expensive and suggests const& plus an && overload (advanced use); Google says pass by value is usually preferred and the overload pair only sometimes performs better."
+    },
+    {
+      "id": "X3",
+      "topic": "trivial getters and setters versus private data with accessors",
+      "facts": [
+        "F48",
+        "F49",
+        "F93"
+      ],
+      "note": "C.131 says avoid trivial accessors (data could be public, as a struct); Google says make data members private and accept accessor boilerplate to simplify reasoning about invariants."
+    },
+    {
+      "id": "X4",
+      "topic": "final on classes",
+      "facts": [
+        "F52",
+        "F84"
+      ],
+      "note": "C.139 says use final on classes sparingly (harms extensibility); Google says you may use final on classes not intended as base classes."
+    },
+    {
+      "id": "X5",
+      "topic": "criterion for struct versus class",
+      "facts": [
+        "F27",
+        "F29",
+        "F78",
+        "F80",
+        "F104"
+      ],
+      "note": "Core Guidelines decide by invariant (C.2) and any non-public member (C.8); Google by passive data only, no invariants, 'if in doubt, make it a class'; LLVM by access only: struct when all members are public."
+    },
+    {
+      "id": "X6",
+      "topic": "which specifier on an overriding virtual function",
+      "facts": [
+        "F45",
+        "F86"
+      ],
+      "note": "C.128 says exactly one of virtual, override or final; Google says exactly one of override or (less frequently) final, never virtual on an override, and extends it to virtual destructors."
+    },
+    {
+      "id": "X7",
+      "topic": "when an implicit converting constructor is allowed",
+      "facts": [
+        "F35",
+        "F36",
+        "F74",
+        "F76"
+      ],
+      "note": "C.46 makes explicit the default and lets the author omit it when a conversion is really wanted; Google says must be explicit and a wanted implicit conversion needs a waiver from project leads."
+    },
+    {
+      "id": "X8",
+      "topic": "multiple return values: tuple or struct",
+      "facts": [
+        "F16",
+        "F18",
+        "F81"
+      ],
+      "note": "F.20 says use a tuple or similar multi-member type; F.21 and Google both prefer a named struct, with tuples for variadic templates (Core) or generic code and interop (Google)."
+    }
+  ]
+}

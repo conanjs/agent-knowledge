@@ -1,0 +1,781 @@
+{
+ "verdict": "PASS",
+ "overall_score": 4.5,
+ "judge": {
+  "model": "claude-opus-5-5",
+  "prompt_sha": "af565c2",
+  "scope": "all"
+ },
+ "section_map": [
+  {
+   "heading": "## Summary",
+   "role": "envelope (claims judged as role 3, the strictest of Steps and Verify)"
+  },
+  {
+   "heading": "## Goal & prerequisites",
+   "role": 1
+  },
+  {
+   "heading": "## Steps",
+   "role": 3
+  },
+  {
+   "heading": "## Verify",
+   "role": 5
+  },
+  {
+   "heading": "## Troubleshooting",
+   "role": 6
+  },
+  {
+   "heading": "## Takeaways",
+   "role": 1
+  },
+  {
+   "heading": "## Verification status",
+   "role": "envelope"
+  },
+  {
+   "heading": "## References",
+   "role": "envelope"
+  },
+  {
+   "heading": "## Related",
+   "role": "envelope"
+  }
+ ],
+ "sources": [
+  {
+   "ref": "[^cg]",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: isocpp.github.io/cppcoreguidelines/"
+  },
+  {
+   "ref": "[^tsa]",
+   "url": "https://clang.llvm.org/docs/ThreadSafetyAnalysis.html",
+   "cache": "cache/c1ad6637905b.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^tsan]",
+   "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+   "cache": "cache/0a753f2547ec.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: clang.llvm.org/docs/"
+  },
+  {
+   "ref": "[^absl]",
+   "url": "https://abseil.io/docs/cpp/guides/synchronization",
+   "cache": "cache/e5ebffa1f857.txt",
+   "tier": "A",
+   "rank": 1,
+   "rank_basis": "tier A: abseil.io/docs/"
+  },
+  {
+   "ref": "(no footnote)",
+   "url": "research/cpp/sources-2026-12-09/cache/",
+   "cache": "",
+   "tier": "B",
+   "rank": "local",
+   "rank_basis": "local artifact, listed as not a fact source and never cited"
+  }
+ ],
+ "deterministic_checks": {
+  "checked_by": "judge",
+  "sections_present": true,
+  "zero_orphan_citations": true,
+  "rank_quarantine_intact": true,
+  "core_claims_cited": true
+ },
+ "rubric_scores": {
+  "citation_integrity": 5,
+  "rank_compliance": 5,
+  "factual_grounding": 4,
+  "diataxis_rigor": 4
+ },
+ "coverage": {
+  "sampled": false,
+  "claims_roles_1_5": 45,
+  "checked_roles_1_5": 45,
+  "claims_role_6": 33,
+  "checked_role_6": 12,
+  "no_cache": 0,
+  "not_checkable": 0
+ },
+ "claim_checks": [
+  {
+   "id": "C1",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "Share as little writable data as you can, keep each mutex next to the data it guards, and lock only through named RAII guard objects, never plain lock()/unlock()",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP.3: Minimize explicit sharing of writable data ... CP.20: Use RAII, never plain lock()/unlock() ... CP.44 ... CP.50: Define a mutex together with the data it guards",
+   "note": "Summary of Steps; strictest role taken as 3. Backed by CP.3, CP.20, CP.44 and CP.50 titles (lines 14927-15321)."
+  },
+  {
+   "id": "C2",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "Clang's Thread Safety Analysis (-Wthread-safety), which has no run-time overhead",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The analysis is completely static (i.e. compile-time); there is no run-time overhead.",
+   "note": ""
+  },
+  {
+   "id": "C3",
+   "section": "## Summary",
+   "role": 3,
+   "claim": "ThreadSanitizer (-fsanitize=thread), which detects data races at a typical 5x-15x slowdown",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "ThreadSanitizer is a tool that detects data races. ... Typical slowdown introduced by ThreadSanitizer is about 5x-15x.",
+   "note": ""
+  },
+  {
+   "id": "C4",
+   "section": "## Goal & prerequisites",
+   "role": 1,
+   "claim": "The C++ Core Guidelines' CP section (\"Concurrency and parallelism\"); the rule ids below (CP.3, CP.20 ...) are its ids",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP: Concurrency and parallelism ... CP.3: Minimize explicit sharing of writable data ... CP.20: Use RAII, never plain lock()/unlock()",
+   "note": ""
+  },
+  {
+   "id": "C5",
+   "section": "## Goal & prerequisites",
+   "role": 1,
+   "claim": "C++17 for std::scoped_lock; the Core Guidelines call that form \"better, but C++17 only\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "or (better, but C++17 only): // thread 1 scoped_lock<mutex, mutex> lck1(m1, m2);",
+   "note": ""
+  },
+  {
+   "id": "C6",
+   "section": "## Goal & prerequisites",
+   "role": 1,
+   "claim": "Thread Safety Analysis is a Clang C++ language extension",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Clang Thread Safety Analysis is a C++ language extension which warns about potential race conditions in code.",
+   "note": ""
+  },
+  {
+   "id": "C7",
+   "section": "## Goal & prerequisites",
+   "role": 1,
+   "claim": "its example macros erase the attributes when another compiler is used",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "// Enable thread safety attributes only with clang. // The attributes can be safely erased when compiling with other compilers.",
+   "note": "mutex.h defines THREAD_ANNOTATION_ATTRIBUTE__ as a no-op outside clang."
+  },
+  {
+   "id": "C8",
+   "section": "## Goal & prerequisites",
+   "role": 1,
+   "claim": "it works with any threading library, but it \"does require that the threading API be wrapped in classes and methods which have the appropriate annotations\"",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Thread safety analysis can be used with any threading library, but it does require that the threading API be wrapped in classes and methods which have the appropriate annotations.",
+   "note": ""
+  },
+  {
+   "id": "C9",
+   "section": "## Goal & prerequisites",
+   "role": 1,
+   "claim": "The Clang page gives a mutex.h with such a Mutex, a MutexLocker guard and the macros",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The following code provides mutex.h as an example ... class CAPABILITY(\"mutex\") Mutex { ... // MutexLocker is an RAII class that acquires a mutex in its constructor",
+   "note": ""
+  },
+  {
+   "id": "C10",
+   "section": "## Goal & prerequisites",
+   "role": 1,
+   "claim": "A platform ThreadSanitizer supports: Android, Darwin, FreeBSD, Linux or NetBSD (the page lists the architectures for each); support for 32-bit platforms \"is problematic and is not planned\"",
+   "source": "[^tsan]",
+   "verdict": "overstates",
+   "severity": "WARN",
+   "page_says": "Android aarch64, x86_64 / Darwin arm64, x86_64 / FreeBSD / Linux aarch64, x86_64, powerpc64, powerpc64le / NetBSD ... Support for 32-bit platforms is problematic and is not planned.",
+   "note": "The OS list and the 32-bit quote match, but the page lists architectures only for Android, Darwin and Linux; FreeBSD and NetBSD lines carry none, so 'for each' is wider than the page."
+  },
+  {
+   "id": "C11",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "CP.3: \"Minimize explicit sharing of writable data\"; its reason: \"If you don't share writable data, you can't have a data race.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP.3: Minimize explicit sharing of writable data ... Reason ... If you don’t share writable data, you can’t have a data race.",
+   "note": ""
+  },
+  {
+   "id": "C12",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Less sharing also means less chance to forget to synchronize and less chance to wait on a lock",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The less sharing you do, the less chance you have to forget to synchronize access ... the less chance you have to wait on a lock",
+   "note": ""
+  },
+  {
+   "id": "C13",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Data that is immutable can be shared safely without locking: \"You can't have a data race on a constant.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Immutable data can be safely and efficiently shared. No locking is needed: You can’t have a data race on a constant.",
+   "note": ""
+  },
+  {
+   "id": "C14",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "CP.50: \"Define a mutex together with the data it guards. Use synchronized_value<T> where possible\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP.50: Define a mutex together with the data it guards. Use synchronized_value<T> where possible",
+   "note": ""
+  },
+  {
+   "id": "C15",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Its reason: it \"should be obvious to a reader that the data is to be guarded and how\", which lowers the chance that the wrong mutex, or no mutex, is locked",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "It should be obvious to a reader that the data is to be guarded and how. This decreases the chance of the wrong mutex being locked, or the mutex not being locked.",
+   "note": ""
+  },
+  {
+   "id": "C16",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "GUARDED_BY is an attribute on data members that declares the member is protected by the given capability (the analysis' word for a lock, most commonly a mutex)",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "GUARDED_BY is an attribute on data members, which declares that the data member is protected by the given capability. ... The most common example is a mutex.",
+   "note": "The page renamed its lock-centric macros to a capability model, which supports the gloss."
+  },
+  {
+   "id": "C17",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "On a helper that expects its caller to hold the lock, put REQUIRES: the calling thread must have exclusive access on entry, and still have it on exit",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "declares that the calling thread must have exclusive access to the given capabilities. ... must be held on entry to the function, and must still be held on exit.",
+   "note": ""
+  },
+  {
+   "id": "C18",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "CP.20: \"Use RAII, never plain lock()/unlock()\"; it avoids errors from unreleased locks, because sooner or later someone forgets the unlock(), places a return before it, or throws an exception",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Avoids nasty errors from unreleased locks. ... Sooner or later, someone will forget the mtx.unlock(), place a return in the ... do stuff ..., throw an exception",
+   "note": ""
+  },
+  {
+   "id": "C19",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "CP.44: \"An unnamed local object is a temporary that immediately goes out of scope.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "An unnamed local object is a temporary that immediately goes out of scope.",
+   "note": ""
+  },
+  {
+   "id": "C20",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "In the guideline's example lock_guard<mutex> {m2}; locks and at once unlocks m2, and unique_lock<mutex>(m1); declares a new local variable called m1 and locks nothing",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "At (A), m1 is a default-constructed local unique_lock, which shadows the global ::m1 (and does not lock it). At (B) ... locks ::m2, but immediately goes out of scope and unlocks",
+   "note": ""
+  },
+  {
+   "id": "C21",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "CP.21: Use std::lock() or std::scoped_lock to acquire multiple mutexes, \"to avoid deadlocks on multiple mutexes\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP.21: Use std::lock() or std::scoped_lock to acquire multiple mutexes ... Reason ... To avoid deadlocks on multiple mutexes.",
+   "note": ""
+  },
+  {
+   "id": "C22",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "With scoped_lock<mutex, mutex> lck(m1, m2); in one thread and (m2, m1) in another, the two writers still disagree on the order, \"but order no longer matters\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "the writers of thread1 and thread2 are still not agreeing on the order of the mutexes, but order no longer matters.",
+   "note": ""
+  },
+  {
+   "id": "C23",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "CP.22 names a callback as the example; its reason: \"If you don't know what a piece of code does, you are risking deadlock.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP.22: Never call unknown code while holding a lock (e.g., a callback) ... If you don’t know what a piece of code does, you are risking deadlock.",
+   "note": ""
+  },
+  {
+   "id": "C24",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "The unknown function might call back into the locking function and deadlock on the same mutex, or lock a different mutex and not return in a reasonable time",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "it might call do_this (recursively) and cause a deadlock on my_mutex. Maybe it will lock on a different mutex and not return in a reasonable time",
+   "note": ""
+  },
+  {
+   "id": "C25",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "CP.42: \"A wait without a condition can miss a wakeup or wake up simply to find that there is no work to do.\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "A wait without a condition can miss a wakeup or wake up simply to find that there is no work to do.",
+   "note": ""
+  },
+  {
+   "id": "C26",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Pass the predicate to wait, as the guideline's queue does with cond.wait(lck, [this] { return !q.empty(); });",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "cond.wait(lck, [this] { return !q.empty(); }); // prevent spurious wakeup",
+   "note": ""
+  },
+  {
+   "id": "C27",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "CP.43: \"Minimize time spent in a critical section\", because the less time a mutex is held, the less chance another thread has to wait, and suspending and resuming threads is expensive",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The less time is spent with a mutex taken, the less chance that another thread has to wait, and thread suspension and resumption are expensive.",
+   "note": ""
+  },
+  {
+   "id": "C28",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Do it by adding a block around the part that needs the lock; calling lock() and unlock() by hand instead \"compromises safety and violates the use RAII rule\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "But that compromises safety and violates the use RAII rule. Instead, add a block for the critical section:",
+   "note": ""
+  },
+  {
+   "id": "C29",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "The Core Guidelines prefer gsl::joining_thread over std::thread: it joins at the end of its scope, and detached threads are hard to monitor",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "CP.25: Prefer gsl::joining_thread over std::thread ... A joining_thread is a thread that joins at the end of its scope. Detached threads are hard to monitor.",
+   "note": ""
+  },
+  {
+   "id": "C30",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "Their enforcement note suggests gsl::joining_thread or C++20 std::jthread",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Flag uses of std::thread: Suggest use of gsl::joining_thread or C++20 std::jthread.",
+   "note": ""
+  },
+  {
+   "id": "C31",
+   "section": "## Steps",
+   "role": 3,
+   "claim": "CP.26 is \"Don't detach() a thread\": detaching makes it harder to monitor and communicate with the thread, and the usually superior alternative is to control its lifetime by placing it in a scope outside its point of creation",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "implementing that idea by detach makes it harder to monitor and communicate with the detached thread ... An alternative, and usually superior solution is to control its lifetime by placing it in a scope outside its point of creation",
+   "note": ""
+  },
+  {
+   "id": "C32",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "clang -c -Wthread-safety example.cpp, the Clang page's own command",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "To run the analysis, simply compile with the -Wthread-safety flag, e.g. clang -c -Wthread-safety example.cpp",
+   "note": ""
+  },
+  {
+   "id": "C33",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "In the page's example the analysis warns about a write to a GUARDED_BY member without the lock, a function that fails to unlock, and a call to a REQUIRES function without the lock",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "// WARNING! Cannot write balance without locking mu. ... // WARNING! Failed to unlock mu. ... // WARNING! Calling withdrawImpl() requires locking b.mu.",
+   "note": ""
+  },
+  {
+   "id": "C34",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "Compile and link with -fsanitize=thread; add -O1 or higher for reasonable performance and -g for file names and line numbers, as in clang -fsanitize=thread -g -O1 tiny_race.c",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Simply compile and link your program with -fsanitize=thread. To get a reasonable performance add -O1 or higher. Use -g to get file names and line numbers",
+   "note": ""
+  },
+  {
+   "id": "C35",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "On a detected bug the program prints an error message to stderr; the page's sample starts WARNING: ThreadSanitizer: data race",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "If a bug is detected, the program will print an error message to stderr. ... % ./a.out WARNING: ThreadSanitizer: data race (pid=19219)",
+   "note": ""
+  },
+  {
+   "id": "C36",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "the default exitcode when an error is found is 66, \"unlike other sanitizers\"",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "exitcode (default: 66): Override the exit status if an error is found. Note that for ThreadSanitizer the default exitcode is 66, unlike other sanitizers.",
+   "note": ""
+  },
+  {
+   "id": "C37",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "-Wthread-safety is an umbrella flag. It turns on -Wthread-safety-attributes, -Wthread-safety-analysis (the core analysis), -Wthread-safety-precise, -Wthread-safety-reference and -Wthread-safety-pointer",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-Wthread-safety: Umbrella flag which turns on the following: -Wthread-safety-attributes ... -Wthread-safety-analysis: The core analysis. -Wthread-safety-precise ... -reference ... -pointer",
+   "note": ""
+  },
+  {
+   "id": "C38",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "-Wthread-safety-negative and -Wthread-safety-beta are off by default",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "-Wthread-safety-negative: Negative capabilities. Off by default. ... -Wthread-safety-beta: New features. Off by default.",
+   "note": ""
+  },
+  {
+   "id": "C39",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "The Clang page strongly advises defining macros for the attributes",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Users are strongly advised to define macros for the various attributes; example definitions can be found in mutex.h, below.",
+   "note": ""
+  },
+  {
+   "id": "C40",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "Its mutex.h maps GUARDED_BY(...) to __attribute__((guarded_by(...))), REQUIRES(...) to requires_capability, CAPABILITY(x) to capability(x) and SCOPED_CAPABILITY to scoped_lockable",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "#define THREAD_ANNOTATION_ATTRIBUTE__(x) __attribute__((x)) ... CAPABILITY(x) ... capability(x) ... SCOPED_CAPABILITY ... scoped_lockable ... guarded_by(__VA_ARGS__) ... requires_capability(__VA_ARGS__)",
+   "note": ""
+  },
+  {
+   "id": "C41",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "Older macro names (EXCLUSIVE_LOCKS_REQUIRED for REQUIRES, LOCKS_EXCLUDED for EXCLUDES, LOCKABLE for CAPABILITY) are still in use",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The prior names are still in use ... Previously: EXCLUSIVE_LOCKS_REQUIRED ... Previously: LOCKS_EXCLUDED ... Previously: LOCKABLE",
+   "note": ""
+  },
+  {
+   "id": "C42",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "The attributes only control the analysis' assumptions and warnings; they do not affect generated code or run-time behaviour",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The attributes only control assumptions made by thread safety analysis and the warnings it issues. They don’t affect generated code or behavior at run-time.",
+   "note": ""
+  },
+  {
+   "id": "C43",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "They are part of a function's formal interface and \"should always go in the header\"",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Attributes are part of the formal interface of a function, and should always go in the header, where they are visible to anything that includes the header.",
+   "note": ""
+  },
+  {
+   "id": "C44",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "ThreadSanitizer's stated cost: typical slowdown about 5x-15x and typical memory overhead about 5x-10x",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Typical slowdown introduced by ThreadSanitizer is about 5x-15x. Typical memory overhead introduced by ThreadSanitizer is about 5x-10x.",
+   "note": "Limitations also says 5x plus 1Mb per thread at default settings; consistent with 'typical 5x-10x'."
+  },
+  {
+   "id": "C45",
+   "section": "## Verify",
+   "role": 5,
+   "claim": "Run-time flags go in the TSAN_OPTIONS environment variable, for example TSAN_OPTIONS=\"history_size=7 halt_on_error=1\" ./myprogram; halt_on_error (default false) exits after the first reported error",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "specified in the TSAN_OPTIONS environment variable ... $ TSAN_OPTIONS=\"history_size=7 halt_on_error=1\" ./myprogram ... halt_on_error (default: false): Exit after the first reported error.",
+   "note": ""
+  },
+  {
+   "id": "C46",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "The mutexes are taken in a different order in each thread; the Core Guidelines call that pattern \"asking for deadlock\"",
+   "source": "[^cg]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This is asking for deadlock: // thread 1 lock_guard<mutex> lck1(m1); lock_guard<mutex> lck2(m2); // thread 2 lock_guard<mutex> lck2(m2); lock_guard<mutex> lck1(m1);",
+   "note": "Role 6 sample, item 1 (k=3)."
+  },
+  {
+   "id": "C47",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "ThreadSanitizer's detect_deadlocks flag is true by default",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "detect_deadlocks (default: true): Controls whether deadlock detection is enabled.",
+   "note": "Role 6 sample."
+  },
+  {
+   "id": "C48",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "EXCLUDES declares that a caller must not hold a capability, and is used to prevent this deadlock",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "which declares that the caller must not hold the given capabilities. This annotation is used to prevent deadlock.",
+   "note": "Role 6 sample."
+  },
+  {
+   "id": "C49",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "The analysis has no conditionally held locks: it must know at every program point whether a lock is held, so such code gives spurious warnings",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The analysis must be able to determine whether a lock is held, or not held, at every program point. Thus, sections of code where a lock might be held will generate spurious warnings",
+   "note": "Role 6 sample."
+  },
+  {
+   "id": "C50",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "The analysis is strictly intra-procedural and does not inline calls; it relies only on declared attributes",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Thread safety analysis is strictly intra-procedural, just like ordinary type checking. It relies only on the declared attributes of a function, and will not attempt to inline any method calls.",
+   "note": "Role 6 sample."
+  },
+  {
+   "id": "C51",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "The analysis does not track pointer aliases",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The analysis currently does not track pointer aliases. Thus, there can be false positives if two pointers both point to the same mutex.",
+   "note": "Role 6 sample."
+  },
+  {
+   "id": "C52",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "A fake getter marked RETURN_CAPABILITY(mu); the page says the pattern is discouraged because it violates encapsulation, but is sometimes necessary",
+   "source": "[^tsa]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "This pattern is discouraged because it violates encapsulation, but it is sometimes necessary, especially when adding annotations to an existing code base.",
+   "note": "Role 6 sample."
+  },
+  {
+   "id": "C53",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "On Linux, ASLR (address space layout randomization) is disabled; GDB (the GNU debugger) disables it by default",
+   "source": "[^tsan]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "On Linux, disabling ASLR may cause ThreadSanitizer to fail to allocate shadow memory ... Note that GDB disables ASLR by default.",
+   "note": "Role 6 sample. Stated as the cause of the FATAL message, which the page ties to disabled ASLR."
+  },
+  {
+   "id": "C54",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "they describe absl::Mutex, which Google uses instead of std::mutex",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Abseil provides its own Mutex class, and within Google, we use this class instead of the similar std::mutex.",
+   "note": "Role 6 sample."
+  },
+  {
+   "id": "C55",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "Whenever a thread can hold two mutexes concurrently, one or both \"should be annotated with ACQUIRED_BEFORE or ACQUIRED_AFTER\"",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Whenever a thread can hold two mutexes concurrently, either one (or both) of the mutexes should be annotated with ACQUIRED_BEFORE or ACQUIRED_AFTER",
+   "note": "Role 6 sample."
+  },
+  {
+   "id": "C56",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "absl::Mutex has its own deadlock detector for mutexes acquired in an inconsistent order, enabled only when the application is compiled in debug mode and the flag -synch_deadlock_detection is non-zero: it keeps an acquired-before graph and generates an error when it detects a cycle",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "Such detection is enabled only when the application is compiled in debug mode and the flag -synch_deadlock_detection is non-zero. ... maintains an acquired-before graph ... An error is generated if potential deadlock (a cycle) is detected",
+   "note": "Role 6 sample. The page's earlier overview says the detector is 'enabled by default in most non-opt build modes'; compatible, and the claim quotes the detailed section."
+  },
+  {
+   "id": "C57",
+   "section": "## Troubleshooting",
+   "role": 6,
+   "claim": "Abseil states it \"can detect deadlock risks that even Clang's Thread Sanitizer misses\"",
+   "source": "[^absl]",
+   "verdict": "entails",
+   "severity": "none",
+   "page_says": "The deadlock detector is enabled by default in most non-opt build modes, and it can detect deadlock risks that even Clang’s Thread Sanitizer misses.",
+   "note": "Taken as a cross-source comparison (Abseil about ThreadSanitizer); attributed to Abseil, and the TSan page makes no counter-claim."
+  }
+ ],
+ "conflicts": [
+  {
+   "topic": "How to wait for a condition: std::condition_variable with a predicate (Core Guidelines CP.42) versus Abseil's preference for conditional critical sections over condition variables",
+   "winner": "[^cg] rank 1 (governs Steps for std:: code)",
+   "loser": "[^absl] rank 1 (Abseil's own rule for absl::Mutex)",
+   "where_loser_is": "## Troubleshooting",
+   "ok": true
+  },
+  {
+   "topic": "Deadlock on re-entry: Core Guidelines say recursive_mutex can often solve it; Clang EXCLUDES and Abseil (non-re-entrant Mutex) prevent it instead",
+   "winner": "[^cg] rank 1 (rule CP.22: do not call unknown code under a lock)",
+   "loser": "none: the recursive_mutex remark is the same source's own note, kept in role 6",
+   "where_loser_is": "## Troubleshooting",
+   "ok": true
+  }
+ ],
+ "criteria_checks": [],
+ "violations": [
+  {
+   "severity": "WARN",
+   "section": "## Goal & prerequisites",
+   "rule": "grounding",
+   "evidence": "C10: '(the page lists the architectures for each)'. The ThreadSanitizer page lists architectures for Android, Darwin and Linux only; the FreeBSD and NetBSD lines carry none."
+  },
+  {
+   "severity": "SOFT_WARN",
+   "section": "## Steps",
+   "rule": "structure",
+   "evidence": "No section holds a real run (role 4): both code blocks are marked 'illustrative, not run', and Verify quotes the Clang pages' sample output instead of output from the doc's own JobQueue or Counter example."
+  }
+ ],
+ "patch_instructions": [
+  {
+   "section": "## Goal & prerequisites",
+   "action": "In the ThreadSanitizer prerequisite bullet, replace '(the page lists the architectures for each)' with '(the page lists architectures for Android, Darwin and Linux; FreeBSD and NetBSD have none listed)' [^tsan]."
+  },
+  {
+   "section": "## Steps",
+   "action": "Optional, to lift diataxis_rigor: compile the Counter example with 'clang -c -Wthread-safety' after removing REQUIRES(mu_) from addLocked, record the exact warning text, the Clang version and the date, and replace '(illustrative, not run)' with that observed result; or keep the marker and add no claim."
+  }
+ ]
+}

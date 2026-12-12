@@ -1,0 +1,137 @@
+{
+ "doc_claims": 87,
+ "sample_size": 16,
+ "seed": 20261209,
+ "strata": {
+  "## Summary": [
+   3,
+   2
+  ],
+  "## Scope": [
+   2,
+   1
+  ],
+  "## Catalog": [
+   67,
+   11
+  ],
+  "## Lookup notes": [
+   15,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "The Google C++ Style Guide states its own rules on the same ground and differs from the Core Guidelines on how many copy and move operations a class has to declare ✅[^google][^cg]",
+   "context": "**TL;DR:** The C++ Core Guidelines give resource management two rule families: the R rules (who owns an object, which smart pointer holds it, how a smart pointer is passed to a function) and the C rules for the special member functions (destructor, copy and move operations). Their centre is C.20, \"If you can avoid defining default operations, do\" (the rule of zero), and C.21, define or `=delete` all of them once you define or `=delete` any (the rule of five) ✅[^cg]. The Google C++ Style Guide states its own rules on the same ground and differs from the Core Guidelines on how many copy and move operations a class has to declare ✅[^google][^cg]; Abseil tip 126 adds rules on creating owners (`make_unique`, `WrapUnique`) ✅[^totw126]."
+  },
+  {
+   "id": "S2",
+   "line": 16,
+   "heading": "## Summary",
+   "claim": "; Abseil tip 126 adds rules on creating owners (`make_unique`, `WrapUnique`) ✅[^totw126]",
+   "context": "**TL;DR:** The C++ Core Guidelines give resource management two rule families: the R rules (who owns an object, which smart pointer holds it, how a smart pointer is passed to a function) and the C rules for the special member functions (destructor, copy and move operations). Their centre is C.20, \"If you can avoid defining default operations, do\" (the rule of zero), and C.21, define or `=delete` all of them once you define or `=delete` any (the rule of five) ✅[^cg]. The Google C++ Style Guide states its own rules on the same ground and differs from the Core Guidelines on how many copy and move operations a class has to declare ✅[^google][^cg]; Abseil tip 126 adds rules on creating owners (`make_unique`, `WrapUnique`) ✅[^totw126]."
+  },
+  {
+   "id": "S3",
+   "line": 23,
+   "heading": "## Scope",
+   "claim": "\"by name\" means the check list names a check whose name matches the rule; the list page itself gives only check names, whether a check offers fixes, and aliases ✅[^tidy-list]",
+   "context": "- **Check column:** \"implements\" means the check's own page says it implements that rule. \"by name\" means the check list names a check whose name matches the rule; the list page itself gives only check names, whether a check offers fixes, and aliases ✅[^tidy-list], and the `cppcoreguidelines-` prefix is described as \"Checks related to C++ Core Guidelines\" ✅[^tidy-main]. The check pages of the \"by name\" checks were not read."
+  },
+  {
+   "id": "S4",
+   "line": 37,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| R.10 | Avoid `malloc()` and `free()` | avoid | They do not support construction and destruction and do not mix well with `new` and `delete` | `cppcoreguidelines-no-malloc` (by name) | ✅[^cg] |"
+  },
+  {
+   "id": "S5",
+   "line": 44,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| R.20 | Use `unique_ptr` or `shared_ptr` to represent ownership | do | \"They can prevent resource leaks\" | none named | ✅[^cg] |"
+  },
+  {
+   "id": "S6",
+   "line": 48,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| R.24 | Use `std::weak_ptr` to break cycles of `shared_ptr`s | do | The use count of a cyclic structure never goes to zero, so a mechanism is needed to destroy it. The guide's enforcement note: \"probably impossible\" | none named | ✅[^cg] |"
+  },
+  {
+   "id": "S7",
+   "line": 101,
+   "heading": "## Catalog",
+   "claim": "✅[^cg]",
+   "context": "| C.81 | Use `=delete` when you want to disable default behavior (without wanting an alternative) | do, when | \"In a few cases, a default operation is not desirable\" | `modernize-use-equals-delete` (by name) | ✅[^cg] |"
+  },
+  {
+   "id": "S8",
+   "line": 108,
+   "heading": "## Catalog",
+   "claim": "✅[^google]",
+   "context": "| Have single, fixed owners for dynamically allocated objects, and transfer ownership with smart pointers | prefer | Smart pointers can make ownership logic \"explicit, self-documenting, and unambiguous\" and can eliminate manual ownership bookkeeping | ✅[^google] |"
+  },
+  {
+   "id": "S9",
+   "line": 120,
+   "heading": "## Catalog",
+   "claim": "✅[^google]",
+   "context": "| If you provide a copy or move assignment operator, you must also provide the corresponding constructor | must | Declaring or deleting one of the pair leaves the other \"not obvious\" | ✅[^google] |"
+  },
+  {
+   "id": "S10",
+   "line": 130,
+   "heading": "## Catalog",
+   "claim": "✅[^totw126]",
+   "context": "| By default, use `absl::make_unique()` for dynamic allocation, or `std::make_shared()` \"for the rare cases where shared ownership is appropriate\" | by default, use | It expresses the intent directly and can only do one thing; `std::unique_ptr<T> my_t(new T(args));` repeats the type name. `absl::make_unique()` is a C++11 implementation of C++14's `std::make_unique()` | ✅[^totw126] |"
+  },
+  {
+   "id": "S11",
+   "line": 132,
+   "heading": "## Catalog",
+   "claim": "✅[^totw126]",
+   "context": "| Prefer `absl::make_unique()` over `absl::WrapUnique()`, and `absl::WrapUnique()` over raw `new` | prefer | The tip's one-line summary | ✅[^totw126] |"
+  },
+  {
+   "id": "S12",
+   "line": 138,
+   "heading": "## Catalog",
+   "claim": "no ✅[^tidy-list]",
+   "context": "| `cppcoreguidelines-special-member-functions` | Its page: \"This check implements C.21\"; it finds classes where some but not all special member functions are defined, and `= delete` counts as a definition | no ✅[^tidy-list] | ✅[^tidy-smf] |"
+  },
+  {
+   "id": "S13",
+   "line": 140,
+   "heading": "## Catalog",
+   "claim": "yes ✅[^tidy-list]",
+   "context": "| `cppcoreguidelines-virtual-class-destructor` | Its page: implements C.35; it diagnoses a class with a virtual method whether or not the class is used as a base class | yes ✅[^tidy-list] | ✅[^tidy-vcd] |"
+  },
+  {
+   "id": "S14",
+   "line": 143,
+   "heading": "## Catalog",
+   "claim": "✅[^tidy-list]",
+   "context": "| `cppcoreguidelines-c-copy-assignment-signature` | by name (C.60); an alias that redirects to `misc-unconventional-assign-operator` | no | ✅[^tidy-list] |"
+  },
+  {
+   "id": "S15",
+   "line": 149,
+   "heading": "## Lookup notes",
+   "claim": "The Core Guidelines name only two of these: C.20 is \"the rule of zero\" and C.21 \"the rule of five\" ✅[^cg]",
+   "context": "- **The rule of three, five and zero, as cppreference words them (Rank 5).** Three: a class that requires a user-defined destructor, copy constructor or copy assignment operator \"almost certainly requires all three\". Five: because a user-defined destructor, copy constructor or copy assignment operator prevents the implicit move constructor and move assignment, a class for which move semantics are desirable has to declare all five. Zero: classes with custom destructors, copy or move operations should deal exclusively with ownership, and other classes should not have them; cppreference points to C.20 for it ✅[^cppref-r35]. The Core Guidelines name only two of these: C.20 is \"the rule of zero\" and C.21 \"the rule of five\" ✅[^cg]."
+  },
+  {
+   "id": "S16",
+   "line": 151,
+   "heading": "## Lookup notes",
+   "claim": "- **The guides differ on how much to declare.** The Core Guidelines ask for all of the copy, move and destructor functions once one is declared (C.21) ✅[^cg]",
+   "context": "- **The guides differ on how much to declare.** The Core Guidelines ask for all of the copy, move and destructor functions once one is declared (C.21) ✅[^cg]. The Google guide asks only that copyability and movability be clear, and says declaring or deleting all four copy and move operations is \"permitted, but not required\" ✅[^google]. Each is its own project's rule; neither source ranks the other. The clang-tidy check for C.21 has options for this: `AllowMissingMoveFunctions` (default false) stops it flagging classes that define no move operations at all, and `AllowMissingMoveFunctionsWhenCopyIsDeleted` (default false) is described as related to the Google guide's \"Copyable and Movable Types\" ✅[^tidy-smf]."
+  }
+ ]
+}

@@ -1,0 +1,142 @@
+{
+ "doc_claims": 96,
+ "sample_size": 15,
+ "seed": 20261209,
+ "strata": {
+  "## Problem": [
+   3,
+   1
+  ],
+  "## Mental model": [
+   2,
+   1
+  ],
+  "## How it works": [
+   40,
+   6
+  ],
+  "## Worked example": [
+   6,
+   1
+  ],
+  "## Edge cases": [
+   26,
+   4
+  ],
+  "## Trade-offs": [
+   12,
+   1
+  ],
+  "## Takeaways": [
+   7,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "- \"Many seemingly reasonable things\" have undefined behaviour, which the LLVM blog calls a common source of bugs; it adds that any UB gives the implementation (compiler and runtime) license to produce code that does \"completely unexpected things\" ✅[^llvm-blog]",
+   "context": "- \"Many seemingly reasonable things\" have undefined behaviour, which the LLVM blog calls a common source of bugs; it adds that any UB gives the implementation (compiler and runtime) license to produce code that does \"completely unexpected things\" ✅[^llvm-blog]."
+  },
+  {
+   "id": "S2",
+   "line": 35,
+   "heading": "## Mental model",
+   "claim": "The LLVM blog names the same transformation: knowing that `INT_MAX+1` is undefined \"allows optimizing `X+1 > X` to `true`\" ✅[^llvm-blog]",
+   "context": "cppreference shows that this \"may be compiled as\" a function that only returns 1 (`mov eax, 1` then `ret`) ✅[^cppref]. The comparison is gone: for every `x` where the addition does not overflow the answer is true, and for the one where it does, the standard asks for nothing. The LLVM blog names the same transformation: knowing that `INT_MAX+1` is undefined \"allows optimizing `X+1 > X` to `true`\" ✅[^llvm-blog]."
+  },
+  {
+   "id": "S3",
+   "line": 50,
+   "heading": "## How it works",
+   "claim": "The effect of attempting to modify a const object ✅[^std-abstract]",
+   "context": "| Undefined behaviour | Behaviour for which the standard \"imposes no requirements\" ✅[^std-defs] | No requirement | No: rules described as resulting in undefined behaviour are excluded from the set of diagnosable rules ✅[^std-compliance] | The effect of attempting to modify a const object ✅[^std-abstract] |"
+  },
+  {
+   "id": "S4",
+   "line": 50,
+   "heading": "## How it works",
+   "claim": "Behaviour for which the standard \"imposes no requirements\" ✅[^std-defs]",
+   "context": "| Undefined behaviour | Behaviour for which the standard \"imposes no requirements\" ✅[^std-defs] | No requirement | No: rules described as resulting in undefined behaviour are excluded from the set of diagnosable rules ✅[^std-compliance] | The effect of attempting to modify a const object ✅[^std-abstract] |"
+  },
+  {
+   "id": "S5",
+   "line": 51,
+   "heading": "## How it works",
+   "claim": "Yes: for a violation of any diagnosable rule a conforming implementation \"shall issue at least one diagnostic message\" ✅[^std-compliance]",
+   "context": "| Ill-formed program | A program that is not well-formed; a well-formed program is one constructed according to the syntax and semantic rules ✅[^std-defs] | n/a | Yes: for a violation of any diagnosable rule a conforming implementation \"shall issue at least one diagnostic message\" ✅[^std-compliance] | n/a |"
+  },
+  {
+   "id": "S6",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "The defined prefix comprises the operations O for which, for every undefined operation U, there is an observable checkpoint C such that O happens before C and C happens before U ✅[^std-abstract]",
+   "context": "2. For a well-formed program the implementation shall produce the observable behaviour of the **defined prefix** of one possible execution. The defined prefix comprises the operations O for which, for every undefined operation U, there is an observable checkpoint C such that O happens before C and C happens before U ✅[^std-abstract]."
+  },
+  {
+   "id": "S7",
+   "line": 73,
+   "heading": "## How it works",
+   "claim": "An extra operation (like an `and`) for variable shifts ✅[^llvm-blog]",
+   "context": "| Oversized shift amounts (a `uint32_t` shifted by 32 or more bits) | No masking of the shift amount | An extra operation (like an `and`) for variable shifts ✅[^llvm-blog] |"
+  },
+  {
+   "id": "S8",
+   "line": 81,
+   "heading": "## How it works",
+   "claim": "A `[[suppress(\"bounds\")]]`-style annotation turns a check off, and \"suppression should be very rare\" ✅[^cg]",
+   "context": "- Enabling a profile is implementation defined; typically it is set in the analysis tool used. A `[[suppress(\"bounds\")]]`-style annotation turns a check off, and \"suppression should be very rare\" ✅[^cg]."
+  },
+  {
+   "id": "S9",
+   "line": 106,
+   "heading": "## Worked example",
+   "claim": "cppreference lists memory access outside of array bounds among its examples of undefined behaviour ✅[^cppref]",
+   "context": "1. **The bug:** `table` has 4 elements (indexes 0 to 3) and the loop condition `i <= 4` allows a fifth iteration that reads `table[4]`. cppreference lists memory access outside of array bounds among its examples of undefined behaviour ✅[^cppref]."
+  },
+  {
+   "id": "S10",
+   "line": 120,
+   "heading": "## Edge cases",
+   "claim": "; cppreference marks one of its outputs as \"observed on an older version of gcc\" ✅[^cppref]",
+   "context": "| \"It works on my compiler\" | Says nothing about another compiler, version or flag set. Clang and GCC both \"nail down a few behaviors\" the C standard leaves undefined ✅[^llvm-blog]; cppreference marks one of its outputs as \"observed on an older version of gcc\" ✅[^cppref] | Unspecified behaviour need not even be documented ✅[^std-defs], and `INT_MAX+1` \"is not guaranteed to be `INT_MIN`\" ✅[^llvm-blog] |"
+  },
+  {
+   "id": "S11",
+   "line": 122,
+   "heading": "## Edge cases",
+   "claim": "Unsigned overflow is defined as wrapping, \"so you can always use them\" ✅[^llvm-blog]",
+   "context": "| A sanitizer reports something that is not UB | Some UBSan checks are for \"often unintentional\" code: `-fsanitize=unsigned-integer-overflow` and the nullability checks are described as not undefined behaviour ✅[^ubsan] | Unsigned overflow is defined as wrapping, \"so you can always use them\" ✅[^llvm-blog] |"
+  },
+  {
+   "id": "S12",
+   "line": 125,
+   "heading": "## Edge cases",
+   "claim": "cppreference: the behaviour is undefined if such a program is executed; its example is a violation of the one definition rule (ODR) or other errors only detectable at link time ✅[^cppref]",
+   "context": "| Ill-formed, no diagnostic required, then executed | cppreference: the behaviour is undefined if such a program is executed; its example is a violation of the one definition rule (ODR) or other errors only detectable at link time ✅[^cppref] | The draft places no requirement on implementations for that program ✅[^std-compliance] |"
+  },
+  {
+   "id": "S13",
+   "line": 126,
+   "heading": "## Edge cases",
+   "claim": "Evaluation of a constant expression never exhibits behaviour explicitly specified as undefined in the core-language clauses ✅[^std-defs]",
+   "context": "| UB inside a constant expression | Evaluation of a constant expression never exhibits behaviour explicitly specified as undefined in the core-language clauses ✅[^std-defs] | Stated in the note to the definition of undefined behaviour ✅[^std-defs] |"
+  },
+  {
+   "id": "S14",
+   "line": 134,
+   "heading": "## Trade-offs",
+   "claim": "ASan's typical slowdown is 2x, with more real memory and up to 3x more stack ✅[^asan]",
+   "context": "| Run sanitizers in testing | UB that an executed path triggers is reported at run time, for example `runtime error: signed integer overflow` ✅[^ubsan] | ASan's typical slowdown is 2x, with more real memory and up to 3x more stack ✅[^asan]; the ASan runtime is not meant to be linked against production executables, and the UBSan runtime is meant for testing (for security-sensitive applications its docs say to consider the minimal runtime or trap mode for all checks) ✅[^asan] ✅[^ubsan] |"
+  },
+  {
+   "id": "S15",
+   "line": 140,
+   "heading": "## Takeaways",
+   "claim": "- Prefer removing the cause over hoping for a tool: the type, bounds and lifetime profiles ban the constructs (unsafe casts and unions, pointer arithmetic and array indexing, dereferencing a possibly invalid pointer) that the guidelines name as primary or major sources of these errors ✅[^cg]",
+   "context": "- Prefer removing the cause over hoping for a tool: the type, bounds and lifetime profiles ban the constructs (unsafe casts and unions, pointer arithmetic and array indexing, dereferencing a possibly invalid pointer) that the guidelines name as primary or major sources of these errors ✅[^cg]. [rule-candidate]"
+  }
+ ]
+}

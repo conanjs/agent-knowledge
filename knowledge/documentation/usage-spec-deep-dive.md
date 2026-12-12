@@ -4,9 +4,9 @@ topic: documentation
 status: verified
 applies-to: ["usage spec and usage-cli 7.1.5 (jdx/usage, released 2026-11-01)", "KDL 2.0.0", "sources read 2026-11-03"]
 last-verified: 2026-11-03
-last-updated: 2026-11-14
+last-updated: 2026-12-09
 synthesized-into:
-  - { path: documentation/interface-description-standards.md, on: 2026-11-03 }
+  - { path: documentation/interface-description-standards.md, on: 2026-12-09 }
 tags: [usage, kdl, cli, interface-description, exit-codes, json-schema, breaking-changes, completions, mcp, mise]
 ---
 
@@ -173,6 +173,8 @@ exit_code 1 "a check failed"
 | `usage mcp` | Describes the CLI to an AI agent, including each command's effect, outputs and exit codes ✅[^usage_cli][^usage_output] |
 | `usage explain` | Shows what a command line binds to, and why ✅[^usage_cli] |
 | `usage exec` / `usage bash` | Runs or generates a script whose spec lives in `#USAGE` comments ✅[^usage_cli] |
+
+**Measured locally (2026-12-09, usage 7.1.5 from Homebrew, macOS).** Three hand-written specs of one `add` command: the old one with `<title>` and `--next <step>`, a compatible one that adds `--json`, a breaking one without `--next`. `usage diff -b old compat` printed `No breaking changes.` and exited 0. `usage diff -b old break` printed `breaking [flag-removed] at tracker add: flag 'next' (--next) was removed` and `Found 1 breaking, 0 compatible, 0 metadata change(s)`, and exited 1. So the command works as a breaking-change gate that needs no wrapper: archkit's `repo.json` `contract_checks` runs it as `usage diff -b {old} {new}`.
 
 **What `usage diff` counts as breaking** ✅[^usage_diff]:
 - removing a flag, or its short spelling;

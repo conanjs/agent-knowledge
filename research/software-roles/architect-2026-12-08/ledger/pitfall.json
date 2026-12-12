@@ -1,0 +1,545 @@
+{
+  "profile": "pitfall",
+  "question": "Misconceptions and anti-patterns about the software architect role (ivory tower, architecture equals diagrams, big design up front, sole decision maker, architecture astronaut, undocumented decisions): the source that states and refutes each, the harm of acting on it, and what to do instead.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://martinfowler.com/articles/architect-elevator.html",
+      "cache": "cache/a3eea0a81d37.txt",
+      "fetched": "2026-12-08T16:37:42Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class, vetted engineering literature (Gregor Hohpe guest article, reviewed and published on martinfowler.com, 2017)",
+      "seed": false,
+      "provenance_ref": "cache/a3eea0a81d37.txt"
+    },
+    {
+      "id": "S2",
+      "url": "https://www.martinfowler.com/articles/designDead.html",
+      "cache": "cache/093485a9b9e3.txt",
+      "fetched": "2026-12-08T16:37:44Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class, author's own site (Martin Fowler essay, rev. 2004); personal blog and engineering literature both fit, higher number taken",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions",
+      "cache": "cache/692ba2f113ff.txt",
+      "fetched": "2026-12-08T16:37:44Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class, company engineering blog (Michael Nygard, Cognitect/Relevance, 2011); originator rule not applied, no saved page shows coinage",
+      "seed": false,
+      "provenance_ref": "cache/692ba2f113ff.txt"
+    },
+    {
+      "id": "S4",
+      "url": "https://dev.to/simonbrown/software-architecture-isn-t-about-big-design-up-front-4hol",
+      "cache": "cache/73168d13eb96.txt",
+      "fetched": "2026-12-08T16:37:44Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "dev.to/",
+      "rank_basis": "tier A: dev.to/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Names the ivory tower as a well-known architecture department anti-pattern: architects define how developers should design and build software without developing any themselves.",
+      "quote": "A well-known architecture department anti-pattern is the “ivory tower”: architects sit in the penthouse to define how developers should design and build software, without developing any software themselves.",
+      "loc": {
+        "heading": "Validate decisions through feedback loops",
+        "lines": [
+          369,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Harm of the ivory tower: architects get no feedback on how effective or costly their decisions are, and some like not facing the consequences.",
+      "quote": "Such a setup has one cardinal flaw: it doesn't provide feedback to the architects as to the effectiveness nor the cost of their decisions. Worse yet: some architects quite enjoy themselves not having to deal with those consequences.",
+      "loc": {
+        "heading": "Validate decisions through feedback loops",
+        "lines": [
+          371,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Example: an application with scalability demands used XML messages between components, a likely cause of its performance problems, yet the team was told it was an architecture decision that could not be changed.",
+      "quote": "When I pointed out that this may be the very reason for the performance concerns, I was quickly informed that this was an architecture decision and couldn’t be changed.",
+      "loc": {
+        "heading": "Validate decisions through feedback loops",
+        "lines": [
+          376,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Remedy: architects get feedback by being involved in and accountable for delivery; short feedback cycles favour letting development teams make architecture decisions within agreed principles or a published IT strategy.",
+      "quote": "A great way for architects to obtain feedback is to be directly involved in, and accountable for, project delivery. Feedback cycles are most effective when they are short and immediate, making it appealing to empower development teams to make architecture decisions, within agreed-upon bounds of general principles or a published IT strategy.",
+      "loc": {
+        "heading": "Validate decisions through feedback loops",
+        "lines": [
+          396,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Because architecture decisions risk being wrong, the page says they are best made by the people who live with the consequences.",
+      "quote": "It’s therefore best to have decisions made by those people who have to live with the consequences.",
+      "loc": {
+        "heading": "Make architecture fit for purpose",
+        "lines": [
+          364,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "A common central architecture team is made of high-level architects disconnected from technology innovation and project delivery; the page proposes a vertical team spanning enterprise to technology specialists.",
+      "quote": "Commonly, a central architecture team consists of “high-level” architects positioned close to the penthouse but disconnected from technology innovation and project delivery.",
+      "loc": {
+        "heading": "ArchOps: Build a vertical architecture team",
+        "lines": [
+          476,
+          478
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Practice cited: the author's architects share on-call duty with project teams for platforms they built (called ArchOps).",
+      "quote": "Architects in my team share on-call duty with project teams for platforms they built.",
+      "loc": {
+        "heading": "ArchOps: Build a vertical architecture team",
+        "lines": [
+          480,
+          481
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Architects who stay in the penthouse and never come back down make their technical skill irrelevant quickly; the page says to keep moving between levels.",
+      "quote": "You might have seen architects ride the elevator up just to enjoy the good view in the penthouse so much that they never come back down. In a world of rapid technology evolution such an attitude is guaranteed to render one’s technical skill irrelevant rather quickly.",
+      "loc": {
+        "heading": "Keep riding the elevator",
+        "lines": [
+          512,
+          515
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "First fault of planned (up-front) design: it is impossible to think through every issue met while programming, so coding will raise things that question the design.",
+      "quote": "The first fault is that it's impossible to think through all the issues that you need to deal with when you are programming. So it's inevitable that when programming you will find things that question the design.",
+      "loc": {
+        "heading": "Planned and Evolutionary Design",
+        "lines": [
+          249,
+          252
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Harm when designers hand over and leave: programmers code around the design and entropy sets in; even if they stay, changing drawings then code is slow, so quick fixes win.",
+      "quote": "However if the designers are done, moved onto another project, what happens? The programmers start coding around the design and entropy sets in.",
+      "loc": {
+        "heading": "Planned and Evolutionary Design",
+        "lines": [
+          252,
+          255
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Designers too busy designing to code miss changes in fast-moving tools and lose the respect of the people who do code.",
+      "quote": "Designers are made designers due to skill and experience, but they are so busy working on designs they don't get much time to code any more. … When you no longer code not just can you miss out on changes that occur with this technological flux, you also lose the respect of those who do code.",
+      "loc": {
+        "heading": "Planned and Evolutionary Design",
+        "lines": [
+          260,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Planning flexibility for volatile areas helps only for foreseen requirement changes and can hurt for unforeseen ones.",
+      "quote": "A design can be planned to deal with areas of volatility, but while that will help for foreseen requirements changes, it won't help (and can hurt) for unforeseen changes.",
+      "loc": {
+        "heading": "Planned and Evolutionary Design",
+        "lines": [
+          287,
+          289
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Fowler sees a role for a broad starting-point architecture, but early architectural decisions are not set in stone and the team should be ready to fix them.",
+      "quote": "I think there is a role for a broad starting point architecture. … However the key difference is that these early architectural decisions aren't expected to be set in stone, or rather the team knows that they may err in their early decisions, and should have the courage to fix them.",
+      "loc": {
+        "heading": "Growing an Architecture",
+        "lines": [
+          610,
+          612
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Diagrams: trying to make them comprehensive is a common problem; the code is the comprehensive source, and comprehensiveness works against comprehensibility.",
+      "quote": "A common problem with the common use of diagrams is that people try to make them comprehensive. The code is the best source of comprehensive information, as the code is the easiest thing to keep in sync with the code. For diagrams comprehensiveness is the enemy of comprehensibility.",
+      "loc": {
+        "heading": "UML and XP",
+        "lines": [
+          654,
+          658
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Observed harm of diagrams kept as ongoing documentation: they fall out of sync with the code and, hidden in a tool or binder, nobody looks at them.",
+      "quote": "it takes too long to keep the diagrams up to date, so they fall out of sync with the code … they are hidden in a CASE tool or a thick binder, so nobody looks at them",
+      "loc": {
+        "heading": "UML and XP",
+        "lines": [
+          696,
+          700
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Advice for diagrams as documentation: use only those you can keep current without noticeable pain, and discard those nobody uses.",
+      "quote": "Only use diagrams that you can keep up to date without noticeable pain … Pay attention to whether people are using them, if not throw them away.",
+      "loc": {
+        "heading": "UML and XP",
+        "lines": [
+          705,
+          713
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Trouble with up-front design comes when people treat it as done and do not feed what coding taught them back into the design.",
+      "quote": "The trouble comes when people think the design is done, and then don't take the knowledge they gained through the coding and run it back into the design.",
+      "loc": {
+        "heading": "UML and XP",
+        "lines": [
+          676,
+          678
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The architect title can turn into the attitude of being too important to program; XP replaces the architect who makes all important decisions with a coach who teaches developers to make them.",
+      "quote": "Instead of an architect who makes all the important decisions, you have a coach that teaches developers to make important decisions.",
+      "loc": {
+        "heading": "Do you wanna be an Architect when you grow up?",
+        "lines": [
+          774,
+          774
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "States the misconception in the words of an architect who sees programming as beneath the role.",
+      "quote": "This may translate into “I'm an architect now - I'm too important to do any programming”.",
+      "loc": {
+        "heading": "Do you wanna be an Architect when you grow up?",
+        "lines": [
+          764,
+          764
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Reversibility: instead of getting the decision right now, defer it until more is known or make it in a way that can be reversed later without much difficulty.",
+      "quote": "Rather than trying to get the right decision now, look for a way to either put off the decision until later (when you'll have more information) or make the decision in such a way that you'll be able to reverse it later on without too much difficulty.",
+      "loc": {
+        "heading": "Reversibility",
+        "lines": [
+          788,
+          791
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Agile architecture is described differently because not all decisions are made at once or at project start.",
+      "quote": "Architecture for agile projects has to be described and defined differently. Not all decisions will be made at once, nor will all of them be done when the project begins.",
+      "loc": {
+        "heading": "Context",
+        "lines": [
+          51,
+          53
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Large documents are never kept up to date and nobody reads them; small modular documents have a chance of being updated.",
+      "quote": "Large documents are never kept up to date. Small, modular documents have at least a chance at being updated. Nobody ever reads large documents, either.",
+      "loc": {
+        "heading": "Context",
+        "lines": [
+          57,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The motivation behind decisions is among the hardest things to track; without the rationale a newcomer can only blindly accept or blindly change a decision.",
+      "quote": "One of the hardest things to track during the life of a project is the motivation behind certain decisions.",
+      "loc": {
+        "heading": "Context",
+        "lines": [
+          67,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Harm of blind acceptance: too many decisions accepted without understanding make the team afraid to change anything and the project collapses under its own weight.",
+      "quote": "If the project accumulates too many decisions accepted without understanding, then the development team becomes afraid to change anything and the project collapses under its own weight.",
+      "loc": {
+        "heading": "Context",
+        "lines": [
+          77,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Harm of blind change: reversing a decision without knowing its motivation or consequences can damage the project's value unnoticed, e.g. an untested non-functional requirement it supported.",
+      "quote": "changing the decision without understanding its motivation or consequences could mean damaging the project's overall value without realizing it.",
+      "loc": {
+        "heading": "Context",
+        "lines": [
+          85,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Remedy: keep records of architecturally significant decisions, defined as those affecting structure, non-functional characteristics, dependencies, interfaces or construction techniques.",
+      "quote": "We will keep a collection of records for \"architecturally significant\" decisions: those that affect the structure, non-functional characteristics, dependencies, interfaces, or construction techniques.",
+      "loc": {
+        "heading": "Decision",
+        "lines": [
+          94,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "An ADR's Consequences section should list all consequences, not only positive ones.",
+      "quote": "All consequences should be listed here, not just the \"positive\" ones.",
+      "loc": {
+        "heading": "Decision",
+        "lines": [
+          138,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Stated result of ADRs: the motivation of past decisions is visible to everyone, and when to change old decisions becomes clear from changes in context.",
+      "quote": "The motivation behind previous decisions is visible for everyone, present and future. Nobody is left scratching their heads to understand, \"What were they thinking?\" and the time to change old decisions will be clear from changes in the project's context.",
+      "loc": {
+        "heading": "Consequences",
+        "lines": [
+          168,
+          171
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "States the traditional association: architecture as big design up front, where every element of the design is considered before any code is written.",
+      "quote": "Software architecture has traditionally been associated with big design up front and waterfall-style delivery, where a team would ensure that every last element of the software design was considered before any code was written.",
+      "loc": {
+        "heading": "Software architecture isn't about big design up front",
+        "lines": [
+          81,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The opposite failure: teams misreading the Agile Manifesto flipped from big design up front to no design up front.",
+      "quote": "some software development teams have flipped from doing big design up front to doing no design up front.",
+      "loc": {
+        "heading": "Software architecture isn't about big design up front",
+        "lines": [
+          81,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Quotes Dave Thomas: big design up front is dumb, no design up front is dumber.",
+      "quote": "Big design up front is dumb. Doing no design up front is even dumber.",
+      "loc": {
+        "heading": "Software architecture isn't about big design up front",
+        "lines": [
+          83,
+          85
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Up front design should be about making and understanding the trade-offs of significant decisions (technology and structure), citing Booch: significance is measured by cost of change.",
+      "quote": "A good way to think about up front design is to ensure that you've made and understand the trade-offs associated with the \"significant decisions\".",
+      "loc": {
+        "heading": "Significant decisions",
+        "lines": [
+          93,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Booch's definition quoted: architecture is the significant decisions, significance measured by cost of change.",
+      "quote": "architecture represents the significant decisions, where significance is measured by cost of change",
+      "loc": {
+        "heading": "Significant decisions",
+        "lines": [
+          91,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "Recommended approach: some up front design before coding, then continuous evolutionary design while delivering.",
+      "quote": "\"Some\" up front design before you start coding. Continuous evolutionary design as you progress, learn, and deliver features.",
+      "loc": {
+        "heading": "How much up front design?",
+        "lines": [
+          103,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Stopping criteria for up front design include understanding the significant drivers, context and scope, significant decisions, having a way to communicate the vision, and accepting the risks.",
+      "quote": "My view is that you should stop doing up front design when: You understand the significant architectural drivers (requirements, quality attributes, constraints).",
+      "loc": {
+        "heading": "How much up front design?",
+        "lines": [
+          107,
+          109
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "The up front design Brown describes takes hours to weeks, not weeks to years.",
+      "quote": "From a timescale perspective this is \"hours/days/weeks\", rather than \"weeks/months/years\".",
+      "loc": {
+        "heading": "How much up front design?",
+        "lines": [
+          129,
+          129
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "should hard-to-change decisions be taken up front or deferred?",
+      "facts": [
+        "F20",
+        "F32"
+      ],
+      "note": "Fowler advises deferring a decision or making it reversible; Brown advises making and understanding the significant (costly-to-change) decisions in up front design"
+    },
+    {
+      "id": "X2",
+      "topic": "who makes architecture decisions",
+      "facts": [
+        "F4",
+        "F18"
+      ],
+      "note": "Hohpe: empower teams within agreed principles or a published IT strategy (a condition); Fowler: a coach teaches developers to decide, with no such bound stated"
+    }
+  ]
+}

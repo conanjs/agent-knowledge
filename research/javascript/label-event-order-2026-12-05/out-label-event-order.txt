@@ -1,0 +1,91 @@
+chromium 156.0.8078.4, playwright 1.64.0, 2026-12-05
+
+S1 explicit label, checkbox not focused, one real click on the label
+  pointerdown target=explicit-label checked=false trusted=true active=body
+  mousedown   target=explicit-label checked=false trusted=true active=body
+  pointerup   target=explicit-label checked=false trusted=true active=body
+  mouseup     target=explicit-label checked=false trusted=true active=body
+  click       target=explicit-label checked=false trusted=true active=body
+  focus       target=explicit       checked=false trusted=true active=explicit
+  click       target=explicit       checked=true  trusted=true active=explicit
+  input       target=explicit       checked=true  trusted=true active=explicit
+  change      target=explicit       checked=true  trusted=true active=explicit
+  => explicit.checked=true implicit.checked=false activeElement=explicit
+
+S2 explicit label, checkbox focused and checked, one real click on the label
+  pointerdown target=explicit-label checked=true  trusted=true active=explicit
+  mousedown   target=explicit-label checked=true  trusted=true active=explicit
+  blur        target=explicit       checked=true  trusted=true active=body
+  pointerup   target=explicit-label checked=true  trusted=true active=body
+  mouseup     target=explicit-label checked=true  trusted=true active=body
+  click       target=explicit-label checked=true  trusted=true active=body
+  focus       target=explicit       checked=true  trusted=true active=explicit
+  click       target=explicit       checked=false trusted=true active=explicit
+  input       target=explicit       checked=false trusted=true active=explicit
+  change      target=explicit       checked=false trusted=true active=explicit
+  => explicit.checked=false implicit.checked=false activeElement=explicit
+
+S3 explicit label, checkbox focused: mouse button held down (log read before mouseup)
+  -- while the button is still down:
+  pointerdown target=explicit-label checked=true  trusted=true active=explicit
+  mousedown   target=explicit-label checked=true  trusted=true active=explicit
+  blur        target=explicit       checked=true  trusted=true active=body
+  -- after mouseup:
+  pointerup   target=explicit-label checked=true  trusted=true active=body
+  mouseup     target=explicit-label checked=true  trusted=true active=body
+  click       target=explicit-label checked=true  trusted=true active=body
+  focus       target=explicit       checked=true  trusted=true active=explicit
+  click       target=explicit       checked=false trusted=true active=explicit
+  input       target=explicit       checked=false trusted=true active=explicit
+  change      target=explicit       checked=false trusted=true active=explicit
+  => explicit.checked=false implicit.checked=false activeElement=explicit
+
+S4 implicit label (wraps the input), checkbox focused, click on the label text
+  pointerdown target=implicit-text  checked=true  trusted=true active=implicit
+  mousedown   target=implicit-text  checked=true  trusted=true active=implicit
+  blur        target=implicit       checked=true  trusted=true active=body
+  pointerup   target=implicit-text  checked=true  trusted=true active=body
+  mouseup     target=implicit-text  checked=true  trusted=true active=body
+  click       target=implicit-text  checked=true  trusted=true active=body
+  focus       target=implicit       checked=true  trusted=true active=implicit
+  click       target=implicit       checked=false trusted=true active=implicit
+  input       target=implicit       checked=false trusted=true active=implicit
+  change      target=implicit       checked=false trusted=true active=implicit
+  => explicit.checked=false implicit.checked=false activeElement=implicit
+
+S5 explicit label with preventDefault() on the label click
+  pointerdown target=explicit-label checked=false trusted=true active=body
+  mousedown   target=explicit-label checked=false trusted=true active=body
+  pointerup   target=explicit-label checked=false trusted=true active=body
+  mouseup     target=explicit-label checked=false trusted=true active=body
+  click       target=explicit-label checked=false trusted=true active=body
+  => explicit.checked=false implicit.checked=false activeElement=BODY
+
+S6 explicit label with preventDefault() on the label mousedown, checkbox focused
+  pointerdown target=explicit-label checked=true  trusted=true active=explicit
+  mousedown   target=explicit-label checked=true  trusted=true active=explicit
+  pointerup   target=explicit-label checked=true  trusted=true active=explicit
+  mouseup     target=explicit-label checked=true  trusted=true active=explicit
+  click       target=explicit-label checked=true  trusted=true active=explicit
+  click       target=explicit       checked=false trusted=true active=explicit
+  input       target=explicit       checked=false trusted=true active=explicit
+  change      target=explicit       checked=false trusted=true active=explicit
+  => explicit.checked=false implicit.checked=false activeElement=explicit
+
+S7 checkbox focused, click on the text field (ordinary focus move, for comparison)
+  pointerdown target=name           checked=-     trusted=true active=explicit
+  mousedown   target=name           checked=-     trusted=true active=explicit
+  blur        target=explicit       checked=true  trusted=true active=body
+  focus       target=name           checked=-     trusted=true active=name
+  pointerup   target=name           checked=-     trusted=true active=name
+  mouseup     target=name           checked=-     trusted=true active=name
+  click       target=name           checked=-     trusted=true active=name
+  => explicit.checked=true implicit.checked=false activeElement=name
+
+S8 checkbox focused, Space key pressed (keyboard, no mouse)
+  keydown     target=explicit       checked=true  trusted=true active=explicit
+  keyup       target=explicit       checked=true  trusted=true active=explicit
+  click       target=explicit       checked=false trusted=true active=explicit
+  input       target=explicit       checked=false trusted=true active=explicit
+  change      target=explicit       checked=false trusted=true active=explicit
+  => explicit.checked=false implicit.checked=false activeElement=explicit

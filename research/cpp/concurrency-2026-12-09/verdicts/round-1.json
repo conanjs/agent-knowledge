@@ -1,0 +1,1276 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope; its one marked claim is judged as role 2, the role of the section it summarizes"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^draft-races]",
+      "url": "https://eel.is/c++draft/intro.races",
+      "cache": "cache/0c98e36ebe21.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 4 (class): C++ working draft text, a specification"
+    },
+    {
+      "ref": "[^draft-thread]",
+      "url": "https://eel.is/c++draft/thread",
+      "cache": "cache/c18f57eedafc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 4 (class): C++ working draft text, a specification"
+    },
+    {
+      "ref": "[^cg]",
+      "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+      "cache": "cache/8117f6cdcbd0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the project's own home; outside that scope rule 4 gives Rank 3 (curated reference). Every role 1-5 cite is about the guideline's own rules or examples.",
+      "rank_scope": "C++ Core Guidelines (what its own rules and examples say)"
+    },
+    {
+      "ref": "[^google]",
+      "url": "https://google.github.io/styleguide/cppguide.html",
+      "cache": "cache/d9aa0560315f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the style guide's own home",
+      "rank_scope": "Google C++ Style Guide (its own rules)"
+    },
+    {
+      "ref": "[^tsan]",
+      "url": "https://clang.llvm.org/docs/ThreadSanitizer.html",
+      "cache": "cache/0a753f2547ec.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: Clang's own documentation",
+      "rank_scope": "Clang ThreadSanitizer"
+    },
+    {
+      "ref": "[^tsan-wiki]",
+      "url": "https://github.com/google/sanitizers/wiki/ThreadSanitizerCppManual",
+      "cache": "cache/701ea872ef18.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the sanitizers project's own wiki",
+      "rank_scope": "ThreadSanitizer (google/sanitizers project)"
+    },
+    {
+      "ref": "[^tsa]",
+      "url": "https://clang.llvm.org/docs/ThreadSafetyAnalysis.html",
+      "cache": "cache/c1ad6637905b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: Clang's own documentation",
+      "rank_scope": "Clang Thread Safety Analysis"
+    },
+    {
+      "ref": "[^absl]",
+      "url": "https://abseil.io/docs/cpp/guides/synchronization",
+      "cache": "cache/e5ebffa1f857.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: Abseil's own docs site",
+      "rank_scope": "Abseil synchronization library"
+    },
+    {
+      "ref": "[^absl-mutex]",
+      "url": "https://raw.githubusercontent.com/abseil/abseil-cpp/20250814.1/absl/synchronization/mutex.h",
+      "cache": "cache/75c2ad52f40c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2 and class: project source at a tag",
+      "rank_scope": "Abseil Mutex at 20250814.1"
+    },
+    {
+      "ref": "[^cppref-thread]",
+      "url": "https://en.cppreference.com/w/cpp/thread",
+      "cache": "cache/0276a94b20b5.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B rule 4: curated reference"
+    },
+    {
+      "ref": "[^cppref-mo]",
+      "url": "https://en.cppreference.com/w/cpp/atomic/memory_order",
+      "cache": "cache/c87a158eed67.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B rule 4: curated reference"
+    },
+    {
+      "ref": "[^cppref-mm]",
+      "url": "https://en.cppreference.com/w/cpp/language/memory_model",
+      "cache": "cache/76f7559854e7.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B rule 4: curated reference"
+    },
+    {
+      "ref": "[^cppref-sp]",
+      "url": "https://en.cppreference.com/w/cpp/memory/shared_ptr",
+      "cache": "cache/ff09ee6a2065.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "tier B rule 4: curated reference"
+    },
+    {
+      "ref": "[^kdab]",
+      "url": "https://kdab.com/a-race-is-a-race-is-a-race-is-ub",
+      "cache": "cache/764a22b380c1.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: company engineering blog (KDAB)"
+    },
+    {
+      "ref": "[^accu]",
+      "url": "https://www.accu.org/journals/overload/32/182/teodorescu/",
+      "cache": "cache/084f252b5d58.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4: edited practitioner journal; 3 or 4 could fit, the higher number taken"
+    },
+    {
+      "ref": "[^preshing]",
+      "url": "https://preshing.com/20130930/double-checked-locking-is-fixed-in-cpp11",
+      "cache": "cache/33f6315282e6.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4: personal blog"
+    },
+    {
+      "ref": "[^meyers]",
+      "url": "https://scottmeyers.blogspot.com/2013/03/stdfutures-from-stdasync-arent-special.html",
+      "cache": "cache/9e2fa4bec4ac.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4: personal blog with reader comments"
+    },
+    {
+      "ref": "[^gotw-comments]",
+      "url": "https://herbsutter.com/2012/01/20/gotw-103-smart-pointers-part-1-difficulty-310/#comments",
+      "cache": "cache/501e85719021.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: reader comments (#comments)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 49,
+    "checked_roles_1_5": 49,
+    "claims_role_6": 31,
+    "checked_role_6": 31,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 2,
+      "claim": "Two potentially concurrent conflicting accesses, at least one not atomic and neither happening before the other, are a data race, and any data race is UB",
+      "source": "[^draft-races]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The execution of a program contains a data race if ... except for the special case for signal handlers described below.",
+      "note": "Drops the stated exception: two accesses to a volatile std::sig_atomic_t in the same thread (one in a signal handler) are not a data race (para 18)."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "CP.1: hard to be certain concurrency is not used now or later, code gets reused, libraries without threads may be called from threaded parts",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's hard to be certain that concurrency isn't used now or won't be used sometime in the future. Code gets reused.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Abseil: data manipulated under the mutex and their invariants are protected; holder must re-establish invariant before release; non-holder cannot assume it",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Data structures manipulated under the mutex, and their invariants, are said to be protected by the mutex.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "CP.3: no shared writable data means no data race; less sharing, fewer forgotten syncs and fewer lock waits",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you don't share writable data, you can't have a data race.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Memory location: storage of one non-bit-field scalar object, or largest contiguous sequence of non-zero-length bit-fields",
+      "source": "[^cppref-mm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A memory location is the storage occupied by the object representation of either an object of scalar type that is not a bit-field, or the largest contiguous sequence of bit-fields",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Conflict definition incl. lifetime start/end",
+      "source": "[^draft-races]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Two expression evaluations conflict if one of them modifies a memory location or starts or ends the lifetime of an object",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Potentially concurrent = different threads or (unsequenced, at least one in a signal handler); data race definition; any such race is UB",
+      "source": "[^draft-races]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "they are unsequenced, at least one is performed by a signal handler, and they are not both performed by the same signal handler invocation.",
+      "note": "Drops the condition 'not both performed by the same signal handler invocation' and the sig_atomic_t exception."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Library marks some atomic and mutex ops as synchronization ops (acquire/release/both); happens-before = sequenced before, synchronizes with, or transitivity",
+      "source": "[^draft-races]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An evaluation A happens before an evaluation B ... if either A is sequenced before B, or A synchronizes with B, or A happens before X and X happens before B.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Capability: no access without it; held exclusively (one thread, write) or shared (many, read)",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A thread may hold a capability either exclusively or shared. ... Write operations to protected data require exclusive access",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Abseil calls types that behave correctly regardless of order/scheduling/interleaving thread-safe",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Types that behave correctly regardless of the order, scheduling, or interleaving of their operations are known as thread-safe.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "cppreference marks thread, mutex, lock_guard, unique_lock, condition_variable, atomic, future, async C++11; shared_mutex, scoped_lock C++17; jthread, stop_token, stop_source C++20",
+      "source": "[^cppref-thread]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "thread (C++11) jthread (C++20) shared_mutex (C++17) scoped_lock (C++17) stop_token (C++20)",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "lock()/unlock() behave as atomic ops for data races, single total order, lock() blocks until ownership, prior unlock() synchronizes with it",
+      "source": "[^draft-thread]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The lock and unlock operations on a single mutex appear to occur in a single total order. ... Prior unlock() operations on the same object synchronize with this operation.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Informal note: release on A makes prior side effects visible to threads that later acquire (or consume) A",
+      "source": "[^draft-races]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "performing a release operation on A forces prior side effects on other memory locations to become visible to other threads that later perform a consume or an acquire operation on A.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "jthread = thread functionality plus stop_token, stop requests, auto join; destructor calls request_stop() then join() if joinable",
+      "source": "[^draft-thread]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "with the additional abilities to provide a stop_token ... make stop requests, and automatically join. ... calls request_stop() and then join().",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "scoped_lock ctor: nothing for 0, m.lock() for 1, std::lock(m...) otherwise; std::lock uses unspecified non-deadlocking sequence and unlocks on exception",
+      "source": "[^draft-thread]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The sequence of calls does not result in deadlock, but is otherwise unspecified.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "wait(lock) atomically unlocks and blocks, relocks on unblock, unblocks on notify or spuriously; wait(lock,pred) is while(!pred()) wait(lock)",
+      "source": "[^draft-thread]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Atomically calls lock.unlock() and blocks on *this. ... or spuriously. ... Equivalent to: while (!pred()) wait(lock);",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Default seq_cst; relaxed only atomicity; acquire/release/acq_rel/seq_cst semantics; consume deprecated in C++26",
+      "source": "[^cppref-mo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "memory_order_consume (deprecated in C++26) ... only this operation's atomicity is guaranteed",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "seq_cst ensures SC only for race-free programs using exclusively seq_cst; weaker ordering invalidates unless extreme care",
+      "source": "[^draft-thread]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "memory_order::seq_cst ensures sequential consistency only for a program that is free of data races and uses exclusively memory_order::seq_cst atomic operations.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "async synchronizes with f; default policy may pick deferred so f may run only at get(), on the calling thread; release of shared state blocks only for last ref of unready async state",
+      "source": "[^draft-thread]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The first call to a non-timed waiting function ... invokes the deferred function in the thread that called the waiting function.",
+      "note": "The page triggers the deferred function on the first non-timed waiting function (wait() as well as get()); 'only at get()' narrows the trigger wrongly. The other parts are entailed."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "TSan is compiler instrumentation plus run-time library that detects data races",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ThreadSanitizer is a tool that detects data races. It consists of a compiler instrumentation module and a run-time library.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "TSan only finds races that happen at run time; manual suggests realistic workload when coverage is incomplete",
+      "source": "[^tsan-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The race detector only finds races that happen at runtime, so it can't find races in code paths that are not executed.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "TSA is completely static, no run-time overhead, not inter-procedural so caller requirements must be declared",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The analysis is completely static (i.e. compile-time); there is no run-time overhead. ... not inter-procedural, so caller requirements must be explicitly declared.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "CP.21 opposite-order lock_guards are 'asking for deadlock'; with scoped_lock order no longer matters",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Here, the writers of thread1 and thread2 are still not agreeing on the order of the mutexes, but order no longer matters.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "simple_race.cc built with clang++ -fsanitize=thread -fPIE -pie -g prints data race report, Write of size 4 by T1 at :8, Previous write by T2 at :13, reported 1 warnings",
+      "source": "[^tsan-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WARNING: ThreadSanitizer: data race ... Previous write of size 4 at 0x7f89554701d0 by thread T2: ... ThreadSanitizer: reported 1 warnings",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "clang -c -Wthread-safety warns on depositImpl, accepts withdrawImpl, warns withdraw fails to unlock",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "balance += amount; // WARNING! Cannot write balance without locking mu. ... } // WARNING! Failed to unlock mu.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "CP.42 bad wait 'might block forever' if another thread consumes the notification; predicate version goes back to waiting",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Here, if some other thread consumes thread1's notification, thread2 can wait forever.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.1-CP.4 rule names; CP.4 reason (thread implementation concept, task application notion)",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A thread is an implementation concept, a way of thinking about the machine. A task is an application notion",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.8, CP.9; CP.9 names Clang static annotation and TSan, TSan only identifies races seen in a given execution",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "but it can only identify races seen in a given execution.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.20 reason and enforcement",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Sooner or later, someone will forget the mtx.unlock(), place a return in the ... do stuff ..., throw an exception",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.21 reason; scoped_lock better but C++17 only",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "or (better, but C++17 only):",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.22 deadlock or delays; recursive_mutex if invariant holds; enforcement flags virtual calls and callbacks under non-recursive mutex",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Flag calling a virtual function with a non-recursive mutex held",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.23-CP.26 pointer safety, joining_thread joins at end of scope, enforcement suggests gsl::joining_thread or C++20 std::jthread, flags detach()",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Suggest use of gsl::joining_thread or C++20 std::jthread.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.31 small data by value, cheaper than sharing under lock, eliminates races",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A small amount of data is cheaper to copy and access than to share it using some locking mechanism.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.42 reason and enforcement",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A wait without a condition can miss a wakeup or wake up simply to find that there is no work to do.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.43, CP.44 block scope; unnamed lock_guard locks/unlocks; unique_lock<mutex>(m1); locks nothing; enforcement",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "At (A), m1 is a default-constructed local unique_lock, which shadows the global ::m1 (and does not lock it).",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.50 mutex with data; synchronized_value is a WG21 proposal",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "See the WG21 proposal to add synchronized_value to a future TS or revision of the C++ standard.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.60, CP.61 future call-return semantics, values and exceptions; avoid raw threads and promises",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you should also avoid raw threads and raw promises where possible.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.100-CP.102 error-prone; seq_cst exception; CP.101 re-testing enforcement",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Atomic variables can be used simply and safely, as long as you are using the sequentially consistent memory model (memory_order_seq_cst), which is the default.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Table row: CP.110, CP.111 static locals thread-safe since C++11; use them or call_once",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since C++11, static local variables are now initialized in a thread-safe way.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: static storage duration forbidden unless trivially destructible; function-local statics may use dynamic init; namespace/class thread_local constinit (rarely constexpr); prefer thread_local",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "thread_local variables at class or namespace scope must be annotated with constinit (or constexpr, but that should be rare)",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Google: const operations safe concurrently or documented thread-unsafe; class comments document synchronization assumptions",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All of a class's const operations should be safe to invoke concurrently with each other.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Abseil client rules, not re-entrant, GUARDED_BY, mutex comment, ACQUIRED_BEFORE/AFTER, inconsistent order may deadlock",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Whenever a thread can hold two mutexes concurrently, either one (or both) of the mutexes should be annotated with ACQUIRED_BEFORE or ACQUIRED_AFTER",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Conditional critical sections generally preferred; reader locks only with known contention and infrequent writes",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "introduce reader locks only when you know you have lock contention and you know that writes are infrequent.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "mutex.h at 20250814.1: lock() primary, Lock() inline forward, MutexLock(Mutex&) calls mu.lock()",
+      "source": "[^absl-mutex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "inline void Lock() ABSL_EXCLUSIVE_LOCK_FUNCTION() { lock(); } ... Calls `mu.lock()` and returns when that call returns.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "lock() precondition not owned; relock can deadlock; UB for destroying owned mutex, terminating while owning, lock_guard lockable lifetime; atomic init not atomic, racing access UB",
+      "source": "[^draft-thread]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The behavior of a program is undefined if it destroys a mutex object owned by any thread or a thread terminates while owning a mutex object.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Compile and link with -fsanitize=thread; -O1 or higher; -g",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Simply compile and link your program with -fsanitize=thread. To get a reasonable performance add -O1 or higher.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Memory 5x-10x (5x+1MB/thread); no static libc/libstdc++; -fsanitize=thread acts as if -fPIE/-pie given; build all code; not for production; TSAN_OPTIONS; detect_deadlocks true; exitcode 66",
+      "source": "[^tsan]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "act as though the -fPIE flag had been supplied if compiling without -fPIC, and as though the -pie flag had been supplied if linking an executable.",
+      "note": "Drops the conditions 'if compiling without -fPIC' and 'if linking an executable'. Other parts entailed."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "-Wthread-safety umbrella; GUARDED_BY shared read/exclusive write; PT_GUARDED_BY; REQUIRES exclusive on entry and exit; ACQUIRE/RELEASE",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The capabilities must be held on entry to the function, and must still be held on exit.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "EXCLUDES optional (false negatives); attributes in header; sample mutex.h Clang-only; limitations: conditional locks, ctors/dtors, no inlining, no alias analysis",
+      "source": "[^tsa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike REQUIRES, EXCLUDES is optional. The analysis will not issue a warning if the attribute is missing, which can lead to false negatives",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "volatile no atomicity/sync/reordering; nothing to do with concurrency; volatile free_slots keeps the race",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It simply has nothing to do with concurrency. ... This has no effect on synchronization: The data race is still there!",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Instead: atomic types where other languages use volatile, mutex for complicated cases",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use atomic types where you might have used volatile in some other language. Use a mutex for more complicated examples.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Visual Studio default volatile acquire/release; /volatile:iso restores standard, default on ARM",
+      "source": "[^cppref-mo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The compiler option /volatile:iso can be used to restore behavior consistent with the standard, which is the default setting when the target platform is ARM.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Abseil: ops on thread-safe types not necessarily synchronization ops; cannot assume write happened before read",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Keep in mind that operations on \"thread-safe\" types aren't necessarily synchronization operations.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Linked-stack push needs two changes that must happen atomically; CAS loop on head",
+      "source": "[^accu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This requires two changes: the next_ pointer of the new node needs to point to the current head, and the head needs to point to the new node.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "CP.100 lock-free insert still has an ABA-related bug that would be really hard to find through testing",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Spot the bug. It would be really hard to find through testing. Read up on the ABA problem.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Instead: protect related fields with one mutex; ACCU says mutexes generally easier and higher-level primitives right for most projects, after measuring",
+      "source": "[^accu]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "Using mutexes is generally easier than using atomics for most use cases. ... We should measure the performance",
+      "note": "The attributed parts are entailed; 'protect related fields with one mutex' is not in the ACCU page (searched 'related', 'one mutex'); it rests on Abseil, which this sentence does not cite."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "CP.2 switch jump-table example; all bets are off; security risk",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Really, \"all bets are off\" if you get a data race. ... this can be a security risk.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "KDAB: plain int counter kept in a register leaves c2 instead of c1+c2; allowed because concurrent access would be a data race, thus UB",
+      "source": "[^kdab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Remember that that would be a data race, thus UB, and the compiler may assume that UB cannot happen.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Treat every such access as a data race even on MSVC; no 'benign' data race",
+      "source": "[^kdab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I hope I convinced you that even on MSVC, this is undefined behaviour. This is not a \"benign\" data race.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "CP.111: DCL easy to mess up, volatile does not make first check thread-safe, good version uses atomic<bool>",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The use of volatile does not make the first check thread-safe",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Without synchronizes-with, constructor writes not guaranteed visible though pointer is; first thread's lock does not help",
+      "source": "[^preshing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Without any synchronizes-with relationship, there was no guarantee that all the writes performed by the first thread ... were visible to the second thread",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Preshing: static-initializer form did not work in VS2012 SP4; only with fully compliant compilers",
+      "source": "[^preshing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this example doesn't work in Visual Studio 2012 SP4. It only works in compilers that fully comply with this part of the C++11 standard.",
+      "note": "Rank 6 source in role 6: allowed."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "shared_ptr: different objects concurrently OK; same object with non-const member is a race; atomic<shared_ptr> prevents it",
+      "source": "[^cppref-sp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If multiple threads of execution access the same shared_ptr object without synchronization and any of those accesses uses a non-const member function of shared_ptr then a data race will occur",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Milewski reader comment: shared_ptr provides thread-safe reference counting; pointee must implement its own synchronization",
+      "source": "[^gotw-comments]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The object in shared_ptr must implement its own synchronization. What shared_ptr provides is thread-safe reference counting",
+      "note": "Below the comments line (line 47): Rank 6, role 6 only: allowed."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Real-code mutexes rarely named for order, not always on consecutive lines",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In real code, mutexes are not always conveniently acquired on consecutive lines.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Static-storage objects can race with a detached thread running until program end",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it might be running concurrently with the destruction of objects with static storage duration, and thus accesses to such objects might race.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Google: threads not joined at exit may access objects after destructors ran",
+      "source": "[^google]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when a program starts threads that are not joined at exit, those threads may attempt to access objects after their lifetime has ended",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Standard note: future from async moved outside local scope can block in its destructor",
+      "source": "[^draft-thread]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a future obtained from async is moved outside the local scope, the future's destructor can block for the shared state to become ready.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Meyers: any future with the last reference to an async shared state must block; Sutter comment: only futures from std::async with launch::async",
+      "source": "[^meyers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the blocking applies only to futures returned from std::async with launch policy launch::async.",
+      "note": "Rank 6 on both sides; arbitrated by the Rank 1 draft."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Core Guidelines informal 'in a nutshell' data race definition",
+      "source": "[^cg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In a nutshell, if two threads can access the same object concurrently (without synchronization), and at least one is a writer",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "cppreference data race wording: modify vs read/modify, at least one not atomic, no happens-before",
+      "source": "[^cppref-mo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the behavior of the program is undefined (the program has a data race) unless there exists a happens-before relationship between these two evaluations.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "cppreference defines happens-before through sequenced-before or inter-thread happens before; describes earlier standards' wording",
+      "source": "[^cppref-mo]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Happens-before ... 1) A is sequenced-before B. 2) A synchronizes-with B. 3) A happens-before X, and X happens-before B. | (since C++26)",
+      "note": "The inter-thread definition is labelled '(until C++26)'; the same page gives a since-C++26 definition identical to the draft's. The claim drops that label, so the stated disagreement is not real."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "ACCU recommends the appropriate (weaker) order instead of default seq_cst, calling seq_cst often a sign reasoning was not finished",
+      "source": "[^accu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using sequential consistency atomics is often a sign that the reasoning about the atomics was not carried through to the end.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Wiki manual says -O2; platform list last updated Dec 2018, relates to clang, may differ for GCC",
+      "source": "[^tsan-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This list is last updated on Dec 2018 and is related to clang compiler ... Platforms supported by gcc may differ.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Abseil guide uses GCC attributes to implement EXCLUSIVE_LOCKS_REQUIRED, SHARED_LOCKS_REQUIRED, LOCKS_EXCLUDED",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since we currently use GCC's \"attributes\" to implement annotations",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Guide examples use Lock()/Unlock() and MutexLock l(&lock_)",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "MutexLock l(&lock_);",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Clang TSan page: typical slowdown about 5x-15x",
+      "source": "[^tsan]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Typical slowdown introduced by ThreadSanitizer is about 5x-15x.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Sanitizers manual: execution time 2-20x for a typical program",
+      "source": "[^tsan-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "for a typical program, memory usage may increase by 5-10x and execution time by 2-20x.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Guide feature list: deadlock detector on by default in most non-opt build modes; finds risks TSan misses",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The deadlock detector is enabled by default in most non-opt build modes, and it can detect deadlock risks that even Clang's Thread Sanitizer misses.",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Guide Deadlock Detection: only in debug mode with -synch_deadlock_detection non-zero; acquired-before graph, reports cycles",
+      "source": "[^absl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Such detection is enabled only when the application is compiled in debug mode and the flag -synch_deadlock_detection is non-zero.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "volatile for synchronization (MSVC extension)",
+      "winner": "[^cg] rank 1 (portable rule)",
+      "loser": "[^cppref-mo] rank 3 (MSVC-only behaviour, as 'when the belief holds')",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Static-local initialization thread-safe (VS2012 SP4 exception)",
+      "winner": "[^cg] rank 1",
+      "loser": "[^preshing] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Which futures block in the destructor",
+      "winner": "[^draft-thread] rank 1",
+      "loser": "[^meyers] rank 6 (Meyers post vs Sutter comment)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Data race definition (informal summaries)",
+      "winner": "[^draft-races] rank 1",
+      "loser": "[^cg] and [^cppref-mo] summaries",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Happens-before definition",
+      "winner": "[^draft-races] rank 1",
+      "loser": "[^cppref-mo] rank 3 (no real conflict: its since-C++26 text matches the draft)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Default seq_cst as the safe choice",
+      "winner": "[^cg] CP.100 rank 1 with [^draft-thread]",
+      "loser": "[^accu] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "TSan -O1 vs -O2 and platform list",
+      "winner": "[^tsan] rank 1 (current)",
+      "loser": "[^tsan-wiki] rank 1 (list dated 2018, page edited 2020)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Annotation macro names (GCC vs Clang names)",
+      "winner": "[^tsa] rank 1",
+      "loser": "[^absl] rank 1 (older wording)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "absl::Mutex Lock() vs lock() spelling",
+      "winner": "[^absl-mutex] rank 1 (tagged source)",
+      "loser": "[^absl] guide examples",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "TSan typical slowdown 5x-15x vs 2-20x",
+      "winner": "open conflict (both rank 1); note [^cg] CP.9 also gives 2-20x",
+      "loser": "open conflict",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "absl deadlock detection default",
+      "winner": "open conflict (two passages of [^absl])",
+      "loser": "open conflict",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "C1: Drops the stated exception: two accesses to a volatile std::sig_atomic_t in the same thread (one in a signal handler) are not a data race (para 18)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C7: Drops the condition 'not both performed by the same signal handler invocation' and the sig_atomic_t exception."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C19: The page triggers the deferred function on the first non-timed waiting function (wait() as well as get()); 'only at get()' narrows the trigger wrongly. The other parts are entailed."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C47: Drops the conditions 'if compiling without -fPIC' and 'if linking an executable'. Other parts entailed."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C56: The attributed parts are entailed; 'protect related fields with one mutex' is not in the ACCU page (searched 'related', 'one mutex'); it rests on Abseil, which this sentence does not cite."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C72: The inter-thread definition is labelled '(until C++26)'; the same page gives a since-C++26 definition identical to the draft's. The claim drops that label, so the stated disagreement is not real."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "citation",
+      "evidence": "Threads list item 1 (std::thread destructor, join, detach) carries no mark and no citation; [^draft-thread] supports it ([thread.thread.destr] Note 1, [thread.thread.member])."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.1, 4.3 and 4.4 restate the sources' annotated examples (expected warnings in comments) rather than a run's real output; only 4.2 quotes an actual run."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Add the signal-handler exception (two accesses to a volatile std::sig_atomic_t in the same thread are not a data race) to the TL;DR data-race sentence, per [^draft-races] para 18."
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "Data race bullet: write 'unsequenced, at least one performed by a signal handler, and not both by the same signal handler invocation' and add the sig_atomic_t exception, per [^draft-races] paras 17-18."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "Futures paragraph: replace 'may run only at get()' with 'may run only when a non-timed waiting function (get() or wait()) is first called', per [^draft-thread] [futures.async] 3.2."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "Threads item 1: add a mark and [^draft-thread] ([thread.thread.destr] Note 1, [thread.thread.member])."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "5.5: write '-fsanitize=thread acts as if -fPIE were given when compiling without -fPIC, and -pie when linking an executable', per [^tsan] Limitations."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Happens-before bullet: say cppreference labels the inter-thread definition '(until C++26)' and gives a since-C++26 definition matching the draft; drop the framing as a disagreement, per [^cppref-mo]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Misconception 2 'Instead': cite [^absl] for 'protect related fields with one mutex', or set it apart as the doc's own advice before the ACCU attribution."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Label 4.1, 4.3 and 4.4 as the sources' annotated examples (no run), or add real compiler output once a C++ runtime is available."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

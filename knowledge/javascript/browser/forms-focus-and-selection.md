@@ -5,7 +5,7 @@ topic: javascript/browser
 status: verified
 applies-to: ["HTML living standard", "DOM living standard (Range)", "Selection API (W3C)", "Chrome 152 for every lab result"]
 last-verified: 2026-11-10
-last-updated: 2026-11-10
+last-updated: 2026-12-05
 tags: [javascript, browser, forms, form-elements, select, option, focus, blur, focusin, tabindex, change, input, beforeinput, clipboard, submit, requestsubmit, range, selection, setselectionrange]
 ---
 
@@ -88,3 +88,4 @@ Insert a snippet at the caret of a textarea and keep the caret after it:
 - `javascript/browser/ui-events-mouse-pointer-keyboard.md` — keyboard events behind `input`.
 - `javascript/browser/network-requests-in-depth.md` — sending forms with `FormData`.
 - `javascript/browser/browser-platform-deep-dive.md` — `value` vs `defaultValue`, default actions.
+- `javascript/browser/label-activation-and-event-order.md` — when a label is clicked, `blur` comes before the checkbox's `change`.

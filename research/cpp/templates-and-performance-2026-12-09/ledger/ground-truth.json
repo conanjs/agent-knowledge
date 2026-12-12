@@ -1,0 +1,1705 @@
+{
+ "profile": "ground-truth",
+ "question": "What do the main C++ guides (C++ Core Guidelines T, Per, SL.con, ES.11, F.4, F.5, ES.56, F.48, Con.5; Google C++ Style Guide; LLVM Coding Standards and Programmer's Manual) state, with each rule's id, wording strength, stated reason and enforcement note, on templates, concepts, constexpr, auto and performance?",
+ "terms": [
+  "template metaprogramming",
+  "concept",
+  "constraint",
+  "constexpr function",
+  "consteval",
+  "constinit",
+  "inline function",
+  "named return value optimization (NRVO)"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines",
+   "cache": "cache/8117f6cdcbd0.txt",
+   "fetched": "2026-12-09T08:25:24Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (the C++ Core Guidelines' own published document, for facts about what the Guidelines say)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://google.github.io/styleguide/cppguide.html",
+   "cache": "cache/d9aa0560315f.txt",
+   "fetched": "2026-12-09T08:33:25Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Google's own published C++ style guide, for facts about what the guide says)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://llvm.org/docs/CodingStandards.html",
+   "cache": "cache/d38d82ee5721.txt",
+   "fetched": "2026-12-09T08:33:26Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (LLVM project's own docs, for facts about LLVM's coding standards)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://llvm.org/docs/ProgrammersManual.html",
+   "cache": "cache/3b6a83b99da0.txt",
+   "fetched": "2026-12-09T08:31:05Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (LLVM project's own docs, for facts about LLVM's data-structure guidance)",
+   "seed": true,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "T.1 tells you to use templates to raise the level of abstraction; its stated reason is generality, reuse, efficiency and consistent definition of user types.",
+   "quote": "T.1: Use templates to raise the level of abstraction of code … Generality. Reuse. Efficiency. Encourages consistent definition of user types.",
+   "loc": {
+    "heading": "T.1: Use templates to raise the level of abstraction of code",
+    "lines": [
+     17979,
+     17983
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "T.1's note says requiring exactly the operations of one implementation overconstrains maintainers; the aim is minimal requirements, but absolutely minimal ones are rarely a meaningful concept.",
+   "quote": "If we define a template to require exactly the operations required for a single implementation of a single algorithm (e.g., requiring just += rather than also = and +) and only those, we have overconstrained maintainers. We aim to minimize requirements on template arguments, but the absolutely minimal requirements of an implementation is rarely a meaningful concept.",
+   "loc": {
+    "heading": "T.1: Use templates to raise the level of abstraction of code",
+    "lines": [
+     18026,
+     18028
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "T.1's enforcement flags algorithms with overly simple requirements (direct operator use without a concept), but not the definitions of such simple concepts.",
+   "quote": "Flag algorithms with “overly simple” requirements, such as direct use of specific operators without a concept. … Do not flag the definition of the “overly simple” concepts themselves; they might simply be building blocks for more useful concepts.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     18037,
+     18039
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "T.10 tells you to specify concepts for all template arguments, for correctness and readability; a concept improves documentation and error handling.",
+   "quote": "T.10: Specify concepts for all template arguments … Correctness and readability. The assumed meaning (syntax and semantics) of a template argument is fundamental to the interface of a template. A concept dramatically improves documentation and error handling for the template.",
+   "loc": {
+    "heading": "T.10: Specify concepts for all template arguments",
+    "lines": [
+     18246,
+     18252
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "T.10's example presents the template<Concept T> form (template<input_iterator Iter, ...>) as equivalent and more succinct than a requires clause.",
+   "quote": "or equivalently and more succinctly: … template<input_iterator Iter, typename Val>",
+   "loc": {
+    "heading": "T.10: Specify concepts for all template arguments",
+    "lines": [
+     18265,
+     18267
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "T.10 notes plain typename (or auto) is the least constraining concept and should be used only rarely; T.10's enforcement flags template type arguments without concepts.",
+   "quote": "Plain typename (or auto) is the least constraining concept. It should be used only rarely when nothing more than “it’s a type” can be assumed.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     18276,
+     18277
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "T.10's enforcement note: flag template type arguments without concepts.",
+   "quote": "Flag template type arguments without concepts",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     18282,
+     18284
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "T.11 says to use standard concepts whenever possible, because they save work, are better thought out, and improve interoperability.",
+   "quote": "T.11: Whenever possible use standard concepts … save us the work of thinking up our own concepts, are better thought out than we can manage to do in a hurry, and improve interoperability.",
+   "loc": {
+    "heading": "T.11: Whenever possible use standard concepts",
+    "lines": [
+     18286,
+     18291
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "T.11's enforcement is rated Hard: look for unconstrained arguments and non-standard or homebrew concepts without axioms.",
+   "quote": "Hard. … Look for unconstrained arguments, templates that use “unusual”/non-standard concepts, templates that use “homebrew” concepts without axioms.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     18321,
+     18323
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "T.20 says to avoid concepts without meaningful semantics: simple constraints like 'has a + operator' should be only building blocks, not used in user code.",
+   "quote": "T.20: Avoid “concepts” without meaningful semantics … Concepts are meant to express semantic notions, such as “a number”, “a range” of elements, and “totally ordered.” Simple constraints, such as “has a + operator” and “has a > operator” cannot be meaningfully specified in isolation and should be used only as building blocks for meaningful concepts, rather than in user code.",
+   "loc": {
+    "heading": "T.20: Avoid “concepts” without meaningful semantics",
+    "lines": [
+     18380,
+     18386
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "T.20's enforcement flags single-operation concepts used outside other concept definitions, and enable_if uses that simulate them.",
+   "quote": "Flag single-operation concepts when used outside the definition of other concepts. … Flag uses of enable_if that appear to simulate single-operation concepts.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     18443,
+     18445
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "T.21 requires a complete set of operations for a concept, for comprehension, interoperability and to help implementers; it is a variant of the rule that a concept must make semantic sense.",
+   "quote": "T.21: Require a complete set of operations for a concept … Ease of comprehension. Improved interoperability. Helps implementers and maintainers. … This is a specific variant of the general rule that a concept must make semantic sense.",
+   "loc": {
+    "heading": "T.21: Require a complete set of operations for a concept",
+    "lines": [
+     18447,
+     18457
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "T.21's Minimal example (only ==, < and +) is called minimal but surprising and constraining for users, and possibly less efficient.",
+   "quote": "This is minimal, but surprising and constraining for users. It could even be less efficient.",
+   "loc": {
+    "heading": "T.21: Require a complete set of operations for a concept",
+    "lines": [
+     18499,
+     18500
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "T.26 prefers defining concepts by use-patterns (requires expressions) over simple syntax traits, since it is more readable and accounts for conversions; its enforcement is '???'.",
+   "quote": "T.26: Prefer to define concepts in terms of use-patterns rather than simple syntax … The definition is more readable and corresponds directly to what a user has to write. Conversions are taken into account. You don’t have to remember the names of all the type traits.",
+   "loc": {
+    "heading": "T.26: Prefer to define concepts in terms of use-patterns rather than simple syntax",
+    "lines": [
+     18731,
+     18736
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "T.61 says not to over-parameterize members (SCARY): a member not depending on a template parameter limits use and typically increases code size.",
+   "quote": "T.61: Do not over-parameterize members (SCARY) … A member that does not depend on a template parameter cannot be used except for a specific template argument. This limits use and typically increases code size.",
+   "loc": {
+    "heading": "T.61: Do not over-parameterize members (SCARY)",
+    "lines": [
+     19126,
+     19131
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "T.61's enforcement flags member types, member functions, lambdas or variable templates that do not depend on every template parameter.",
+   "quote": "Flag member types that do not depend on every template parameter … Flag member functions that do not depend on every template parameter … Flag lambdas or variable templates that do not depend on every template parameter",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     19193,
+     19197
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S1",
+   "summary": "T.80 says not to naively templatize a class hierarchy, because many (especially virtual) functions can lead to code bloat.",
+   "quote": "T.80: Do not naively templatize a class hierarchy … Templating a class hierarchy that has many functions, especially many virtual functions, can lead to code bloat.",
+   "loc": {
+    "heading": "T.80: Do not naively templatize a class hierarchy",
+    "lines": [
+     19423,
+     19427
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S1",
+   "summary": "T.84 says to use a non-template core implementation for an ABI-stable interface, to improve stability and avoid code bloat.",
+   "quote": "T.84: Use a non-template core implementation to provide an ABI-stable interface … Improve stability of code. Avoid code bloat.",
+   "loc": {
+    "heading": "T.84: Use a non-template core implementation to provide an ABI-stable interface",
+    "lines": [
+     19555,
+     19560
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S1",
+   "summary": "T.120 limits template metaprogramming to when you really need it, since it is hard to get right, slows compilation and is hard to maintain.",
+   "quote": "T.120: Use template metaprogramming only when you really need to … Template metaprogramming is hard to get right, slows down compilation, and is often very hard to maintain.",
+   "loc": {
+    "heading": "T.120: Use template metaprogramming only when you really need to",
+    "lines": [
+     19673,
+     19677
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S1",
+   "summary": "T.120 acknowledges real-world cases where TMP gives better performance than any alternative short of expert assembly, or expresses ideas better.",
+   "quote": "However, there are real-world examples where template metaprogramming provides better performance than any alternative short of expert-level assembly code.",
+   "loc": {
+    "heading": "T.120: Use template metaprogramming only when you really need to",
+    "lines": [
+     19678,
+     19678
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S1",
+   "summary": "T.120 lists enable_if as a bad example to replace with concepts, and says a value result should come from a constexpr function; hiding TMP in macros means you probably went too far.",
+   "quote": "Instead, use concepts. … Alternative: If the result is a value, rather than a type, use a constexpr function. … If you feel the need to hide your template metaprogramming in macros, you have probably gone too far.",
+   "loc": {
+    "heading": "T.120: Use template metaprogramming only when you really need to",
+    "lines": [
+     19690,
+     19700
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S1",
+   "summary": "T.123 says to use constexpr functions to compute values at compile time; a function is the conventional way to express a value computation and often has less compile-time overhead.",
+   "quote": "T.123: Use constexpr functions to compute values at compile time … A function is the most obvious and conventional way of expressing the computation of a value. Often a constexpr function implies less compile-time overhead than alternatives.",
+   "loc": {
+    "heading": "T.123: Use constexpr functions to compute values at compile time",
+    "lines": [
+     19749,
+     19754
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S1",
+   "summary": "T.123's enforcement flags template metaprograms that yield a value, to be replaced with constexpr functions.",
+   "quote": "Flag template metaprograms yielding a value. These should be replaced with constexpr functions.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     19775,
+     19775
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S1",
+   "summary": "Per.1: don't optimize without reason, because unneeded optimization mainly yields more errors and higher maintenance costs.",
+   "quote": "Per.1: Don’t optimize without reason … If there is no need for optimization, the main result of the effort will be more errors and higher maintenance costs.",
+   "loc": {
+    "heading": "Per.1: Don’t optimize without reason",
+    "lines": [
+     14462,
+     14466
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S1",
+   "summary": "Per.2: don't optimize prematurely, because elaborately optimized code is usually larger and harder to change.",
+   "quote": "Per.2: Don’t optimize prematurely … Elaborately optimized code is usually larger and harder to change than unoptimized code.",
+   "loc": {
+    "heading": "Per.2: Don’t optimize prematurely",
+    "lines": [
+     14474,
+     14478
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S1",
+   "summary": "Per.3: don't optimize non-critical parts; it has no effect on system performance. Its note gives the 4% / 40% worked example.",
+   "quote": "Per.3: Don’t optimize something that’s not performance critical … Optimizing a non-performance-critical part of a program has no effect on system performance.",
+   "loc": {
+    "heading": "Per.3: Don’t optimize something that’s not performance critical",
+    "lines": [
+     14482,
+     14486
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S1",
+   "summary": "Per.3's note: with 4% of time in A and 40% in B, a 50% improvement on A equals a 5% improvement on B.",
+   "quote": "If your program spends 4% of its processing time doing computation A and 40% of its time doing computation B, a 50% improvement on A is only as impactful as a 5% improvement on B.",
+   "loc": {
+    "heading": "Per.3: Don’t optimize something that’s not performance critical",
+    "lines": [
+     14492,
+     14494
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S1",
+   "summary": "Per.4: complicated code is not necessarily faster; simple code can be very fast. The bad example (reinterpret_cast to uint64_t words) is 'intended to be faster, but is often slower'.",
+   "quote": "Per.4: Don’t assume that complicated code is necessarily faster than simple code … Simple code can be very fast. Optimizers sometimes do marvels with simple code … // intended to be faster, but is often slower",
+   "loc": {
+    "heading": "Per.4: Don’t assume that complicated code is necessarily faster than simple code",
+    "lines": [
+     14497,
+     14514
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S1",
+   "summary": "Per.5: low-level code is not necessarily faster; it sometimes inhibits optimizations.",
+   "quote": "Per.5: Don’t assume that low-level code is necessarily faster than high-level code … Low-level code sometimes inhibits optimizations. Optimizers sometimes do marvels with high-level code.",
+   "loc": {
+    "heading": "Per.5: Don’t assume that low-level code is necessarily faster than high-level code",
+    "lines": [
+     14529,
+     14533
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S1",
+   "summary": "Per.6: don't make performance claims without measurements, since the field is full of myth and hardware/optimizers defy naive assumptions.",
+   "quote": "Per.6: Don’t make claims about performance without measurements … The field of performance is littered with myth and bogus folklore. Modern hardware and optimizers defy naive assumptions; even experts are regularly surprised.",
+   "loc": {
+    "heading": "Per.6: Don’t make claims about performance without measurements",
+    "lines": [
+     14541,
+     14546
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S1",
+   "summary": "Per.6's note suggests microbenchmarks with Unix time or <chrono>, measuring key operations, and a profiler to find performance-critical parts.",
+   "quote": "A few simple microbenchmarks using Unix time or the standard-library <chrono> can help dispel the most obvious myths. If you can’t measure your complete system accurately, at least try to measure a few of your key operations and algorithms. A profiler can help tell you which parts of your system are performance critical.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     14554,
+     14556
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S1",
+   "summary": "Per.7: design to enable optimization, because the initial design often needs optimizing and a design ignoring later improvement is hard to change.",
+   "quote": "Per.7: Design to enable optimization … Because we often need to optimize the initial design. Because a design that ignores the possibility of later improvement is hard to change.",
+   "loc": {
+    "heading": "Per.7: Design to enable optimization",
+    "lines": [
+     14561,
+     14566
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S1",
+   "summary": "Per.7's qsort example: the void* interface throws away type information and deprives the compiler of information needed for optimization; a template sort keeps it.",
+   "quote": "A call to qsort throws away much useful information (e.g., the element type), forces the user to repeat information already known (e.g., the element size), and forces the user to write extra code (e.g., a function to compare doubles). This implies added work for the programmer, is error-prone, and deprives the compiler of information needed for optimization.",
+   "loc": {
+    "heading": "Per.7: Design to enable optimization",
+    "lines": [
+     14576,
+     14578
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S1",
+   "summary": "Per.7's note: premature optimization is no reason to despise performance; it is never premature to consider what makes a design amenable to improvement. By default use compact data such as std::vector.",
+   "quote": "Premature optimization is said to be the root of all evil, but that’s not a reason to despise performance. It is never premature to consider what makes a design amenable to improvement, and improved performance is a commonly desired improvement. … Compact data: By default, use compact data, such as std::vector and access it in a systematic fashion.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     14619,
+     14628
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S1",
+   "summary": "Per.7 states it does not contradict Per.2 but complements it; enforcement is 'Tricky', maybe looking for void* arguments.",
+   "quote": "This rule does not contradict the Don’t optimize prematurely rule. It complements it, encouraging developers to enable later - appropriate and non-premature - optimization, if and where needed. … Tricky. Maybe looking for void* function arguments will find examples of interfaces that hinder later optimization.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     14723,
+     14729
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S1",
+   "summary": "Per.10: rely on the static type system, since type violations, weak types like void* and byte-level code make optimization harder.",
+   "quote": "Per.10: Rely on the static type system … Type violations, weak types (e.g. void*s), and low-level code (e.g., manipulation of sequences as individual bytes) make the job of the optimizer much harder. Simple code often optimizes better than hand-crafted complex code.",
+   "loc": {
+    "heading": "Per.10: Rely on the static type system",
+    "lines": [
+     14731,
+     14735
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S1",
+   "summary": "Per.11: move computation to compile time, to decrease code size and run time, avoid data races via constants, and catch errors at compile time.",
+   "quote": "Per.11: Move computation from run time to compile time … To decrease code size and run time. To avoid data races by using constants. To catch errors at compile time (and thus eliminate the need for error-handling code).",
+   "loc": {
+    "heading": "Per.11: Move computation from run time to compile time",
+    "lines": [
+     14739,
+     14745
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S1",
+   "summary": "Per.11's example contrasts old-style dynamic initialization (static double s2 = square(2)) with constexpr compile-time initialization (constexpr double s3 {ntimes(2, 3)}).",
+   "quote": "static double s2 = square(2); // old-style: dynamic initialization … constexpr double s3 {ntimes(2, 3)}; // modern-style: compile-time initialization",
+   "loc": {
+    "heading": "Per.11: Move computation from run time to compile time",
+    "lines": [
+     14750,
+     14758
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S1",
+   "summary": "Per.11's note: the ideal is not to execute everything at compile time; complex compile-time computation can increase compile times, complicate debugging and even slow code.",
+   "quote": "The ideal is not to try to execute everything at compile time. Obviously, most computations depend on inputs, so they can’t be moved to compile time, but beyond that logical constraint is the fact that complex compile-time computation can seriously increase compile times and complicate debugging. It is even possible to slow down code by compile-time computation.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     14806,
+     14810
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S1",
+   "summary": "Per.11's enforcement: look for simple functions that might be constexpr, calls with all constant-expression arguments, and macros that could be constexpr.",
+   "quote": "Look for simple functions that might be constexpr (but are not). … Look for functions called with all constant-expression arguments. … Look for macros that could be constexpr.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     14815,
+     14819
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S1",
+   "summary": "Per.19: access memory predictably, because cache algorithms favour simple linear access to adjacent data; the example iterates rows in the outer loop.",
+   "quote": "Per.19: Access memory predictably … Performance is very sensitive to cache performance, and cache algorithms favor simple (usually linear) access to adjacent data.",
+   "loc": {
+    "heading": "Per.19: Access memory predictably",
+    "lines": [
+     14857,
+     14861
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S1",
+   "summary": "Per.19's example marks column-outer iteration of int matrix[rows][cols] as bad and row-outer as good.",
+   "quote": "// bad … for (int c = 0; c < cols; ++c) … // good … for (int r = 0; r < rows; ++r)",
+   "loc": {
+    "heading": "Per.19: Access memory predictably",
+    "lines": [
+     14867,
+     14873
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S1",
+   "summary": "SL.con.1 prefers std::array or std::vector over C arrays: C arrays are less safe with no advantages; std::array does not decay and knows its size.",
+   "quote": "SL.con.1: Prefer using STL array or vector instead of a C array … C arrays are less safe, and have no advantages over array and vector. For a fixed-length array, use std::array, which does not degenerate to a pointer when passed to a function and does know its size.",
+   "loc": {
+    "heading": "SL.con.1: Prefer using STL array or vector instead of a C array",
+    "lines": [
+     20716,
+     20721
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S1",
+   "summary": "SL.con.1's note calls comparing a stack array with a free-store vector bogus; for most code the stack/free-store difference does not matter.",
+   "quote": "Comparing the performance of a fixed-sized array allocated on the stack against a vector with its elements on the free store is bogus. … For most code, even the difference between stack allocation and free-store allocation doesn’t matter, but the convenience and safety of vector does.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     20744,
+     20746
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S1",
+   "summary": "SL.con.1's enforcement flags a C array in a function or class that also declares an STL container; the fix is at least std::array.",
+   "quote": "Flag declaration of a C array inside a function or class that also declares an STL container (to avoid excessive noisy warnings on legacy non-STL code). To fix: At least change the C array to a std::array.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     20751,
+     20751
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S1",
+   "summary": "SL.con.2 prefers std::vector by default; vector and array give the fastest general-purpose access, prefetcher-friendly default access and lowest space overhead.",
+   "quote": "SL.con.2: Prefer using STL vector by default unless you have a reason to use a different container … vector and array are the only standard containers that offer the following advantages: … the fastest general-purpose access (random access, including being vectorization-friendly); … the fastest default access pattern (begin-to-end or end-to-begin is prefetcher-friendly); … the lowest space overhead (contiguous layout has zero per-element overhead, which is cache-friendly).",
+   "loc": {
+    "heading": "SL.con.2: Prefer using STL vector by default unless you have a reason to use a different container",
+    "lines": [
+     20753,
+     20763
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S1",
+   "summary": "SL.con.2 says a vector usually outperforms map or list for containers up to a few KB.",
+   "quote": "Even when other containers seem more suited, such as map for O(log N) lookup performance or a list for efficient insertion in the middle, a vector will usually still perform better for containers up to a few KB in size.",
+   "loc": {
+    "heading": "SL.con.2: Prefer using STL vector by default unless you have a reason to use a different container",
+    "lines": [
+     20767,
+     20767
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S1",
+   "summary": "SL.con.2's exceptions: use array if size is fixed; use unordered_map or map for guaranteed O(K)/O(log N) lookups when the container is larger than a few KB with frequent inserts.",
+   "quote": "If you have a good reason to use another container, use that instead. … If you want a dictionary-style lookup container that guarantees O(K) or O(log N) lookups, the container will be larger (more than a few KB) and you perform frequent inserts so that the overhead of maintaining a sorted vector is infeasible, go ahead and use an unordered_map or map instead.",
+   "loc": {
+    "heading": "Exceptions",
+    "lines": [
+     20775,
+     20779
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S1",
+   "summary": "SL.con.2's enforcement flags a vector whose size never changes after construction; the fix is an array.",
+   "quote": "Flag a vector whose size never changes after construction (such as because it’s const or because no non-const functions are called on it). To fix: Use an array instead.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     20793,
+     20793
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S1",
+   "summary": "ES.11 says to use auto to avoid redundant repetition of type names, since repetition is tedious and error-prone and auto puts the name in a fixed position.",
+   "quote": "ES.11: Use auto to avoid redundant repetition of type names … Simple repetition is tedious and error-prone. … When you use auto, the name of the declared entity is in a fixed position in the declaration, increasing readability.",
+   "loc": {
+    "heading": "ES.11: Use auto to avoid redundant repetition of type names",
+    "lines": [
+     11277,
+     11283
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S1",
+   "summary": "ES.11's example shows plain auto copies the element while auto& avoids the copy.",
+   "quote": "auto z1 = v[3]; // makes copy of DataRecord auto& z2 = v[3]; // avoids copy",
+   "loc": {
+    "heading": "ES.11: Use auto to avoid redundant repetition of type names",
+    "lines": [
+     11292,
+     11293
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S1",
+   "summary": "ES.11's exception: avoid auto for initializer lists and where you know the exact type and the initializer might need conversion; its note says C++20 concepts should be used to constrain the deduced type; enforcement flags redundant type repetition.",
+   "quote": "Avoid auto for initializer lists and in cases where you know exactly which type you want and where an initializer might require conversion.",
+   "loc": {
+    "heading": "Exception",
+    "lines": [
+     11308,
+     11308
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S1",
+   "summary": "ES.11 note: as of C++20 we can and should use concepts to be more specific about the deduced type (e.g. forward_iterator auto p).",
+   "quote": "As of C++20, we can (and should) use concepts to be more specific about the type we are deducing:",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     11317,
+     11317
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S1",
+   "summary": "F.4: if a function might have to be evaluated at compile time, declare it constexpr, because constexpr is needed to allow compile-time evaluation.",
+   "quote": "F.4: If a function might have to be evaluated at compile time, declare it constexpr … constexpr is needed to tell the compiler to allow compile-time evaluation.",
+   "loc": {
+    "heading": "F.4: If a function might have to be evaluated at compile time, declare it constexpr",
+    "lines": [
+     2862,
+     2866
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S1",
+   "summary": "F.4 notes constexpr does not guarantee compile-time evaluation, only that it can happen for constant-expression arguments when required or chosen by the compiler.",
+   "quote": "constexpr does not guarantee compile-time evaluation; it just guarantees that the function can be evaluated at compile time for constant expression arguments if the programmer requires it or the compiler decides to do so to optimize.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     2886,
+     2887
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S1",
+   "summary": "F.4 notes not to make all functions constexpr, and that APIs that may depend on run-time configuration or business logic should not be constexpr.",
+   "quote": "Don’t try to make all functions constexpr. Most computation is best done at run time. … Any API that might eventually depend on high-level run-time configuration or business logic should not be made constexpr.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     2901,
+     2907
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S1",
+   "summary": "F.4's enforcement is 'Impossible and unnecessary', since the compiler errors when a non-constexpr function is called where a constant is required.",
+   "quote": "Impossible and unnecessary. The compiler gives an error if a non-constexpr function is called where a constant is required.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     2913,
+     2914
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S1",
+   "summary": "F.5: declare a very small, time-critical function inline; some optimizers inline without hints but don't rely on it, measure.",
+   "quote": "F.5: If a function is very small and time-critical, declare it inline … Some optimizers are good at inlining without hints from the programmer, but don’t rely on it. Measure!",
+   "loc": {
+    "heading": "F.5: If a function is very small and time-critical, declare it inline",
+    "lines": [
+     2916,
+     2921
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S1",
+   "summary": "F.5's exception: do not put an inline function in a stable interface unless certain it won't change, as inline is part of the ABI.",
+   "quote": "Do not put an inline function in what is meant to be a stable interface unless you are certain that it will not change. An inline function is part of the ABI.",
+   "loc": {
+    "heading": "Exception",
+    "lines": [
+     2931,
+     2932
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S1",
+   "summary": "F.5's notes: constexpr implies inline; member functions defined in-class are inline by default; consider out-of-line for functions of more than three statements.",
+   "quote": "constexpr implies inline. … Member functions defined in-class are inline by default. … Consider making functions out of line if they are more than three statements and can be declared out of line (such as class member functions).",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     2936,
+     2948
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S1",
+   "summary": "F.48: don't return std::move(local); returning a local implicitly moves it, and explicit std::move is called always a pessimization because it prevents RVO.",
+   "quote": "F.48: Don’t return std::move(local) … Returning a local variable implicitly moves it anyway. An explicit std::move is always a pessimization, because it prevents Return Value Optimization (RVO), which can eliminate the move completely.",
+   "loc": {
+    "heading": "F.48: Don’t return std::move(local)",
+    "lines": [
+     4222,
+     4228
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S1",
+   "summary": "F.48's good example comments named RVO as move elision at best, move construction at worst; enforcement should be by tooling on the return expression.",
+   "quote": "// Named RVO: move elision at best, move construction at worst … This should be enforced by tooling by checking the return expression.",
+   "loc": {
+    "heading": "F.48: Don’t return std::move(local)",
+    "lines": [
+     4243,
+     4249
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S1",
+   "summary": "ES.56: write std::move() only to explicitly move an object to another scope; moving is for avoiding duplication and performance, but moved-from objects can surprise.",
+   "quote": "ES.56: Write std::move() only when you need to explicitly move an object to another scope … We move, rather than copy, to avoid duplication and for improved performance.",
+   "loc": {
+    "heading": "ES.56: Write std::move() only when you need to explicitly move an object to another scope",
+    "lines": [
+     12967,
+     12971
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S1",
+   "summary": "ES.56 says never to write std::move for efficiency hearsay, and never on a const object since it silently becomes a copy.",
+   "quote": "Never write std::move() just because you’ve heard “it’s more efficient.” … Never write std::move() on a const object, it is silently transformed into a copy",
+   "loc": {
+    "heading": "Notes",
+    "lines": [
+     13036,
+     13039
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S1",
+   "summary": "ES.56 says never write return move(local_variable); it can be detrimental because on some compilers it interferes with RVO.",
+   "quote": "Never write return move(local_variable);, because the language already knows the variable is a move candidate. Writing move in this code won’t help, and can actually be detrimental because on some compilers it interferes with RVO (the return value optimization) by creating an additional reference alias to the local variable.",
+   "loc": {
+    "heading": "ES.56: Write std::move() only when you need to explicitly move an object to another scope",
+    "lines": [
+     13050,
+     13051
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S1",
+   "summary": "ES.56's enforcement flags std::move on rvalues or values the language already treats as rvalues, including return std::move(local_variable) and std::move(f()).",
+   "quote": "Flag use of std::move(x) where x is an rvalue or the language will already treat it as an rvalue, including return std::move(local_variable); and std::move(f()) on a function that returns by value.",
+   "loc": {
+    "heading": "Enforcement",
+    "lines": [
+     13079,
+     13079
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S1",
+   "summary": "Con.5: use constexpr for values computable at compile time, for performance, compile-time checking, guaranteed compile-time evaluation and no race conditions.",
+   "quote": "Con.5: Use constexpr for values that can be computed at compile time … Better performance, better compile-time checking, guaranteed compile-time evaluation, no possibility of race conditions.",
+   "loc": {
+    "heading": "Con.5: Use constexpr for values that can be computed at compile time",
+    "lines": [
+     17800,
+     17804
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S1",
+   "summary": "Con.5's example: const double y = f(2) may still be evaluated at run time, while constexpr double z = f(2) is an error unless f(2) is compile-time evaluable; enforcement flags const definitions with constant-expression initializers.",
+   "quote": "const double y = f(2); // possible run-time evaluation constexpr double z = f(2); // error unless f(2) can be evaluated at compile time … Flag const definitions with constant expression initializers.",
+   "loc": {
+    "heading": "Con.5: Use constexpr for values that can be computed at compile time",
+    "lines": [
+     17809,
+     17818
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S2",
+   "summary": "Google's constexpr rule: use constexpr for true constants or to ensure constant initialization, and constinit to ensure constant initialization of non-constant variables.",
+   "quote": "Use constexpr to define true constants or to ensure constant initialization. Use constinit to ensure constant initialization for non-constant variables.",
+   "loc": {
+    "heading": "Use of constexpr, constinit, and consteval",
+    "lines": [
+     3067,
+     3068
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S2",
+   "summary": "Google defines constexpr variables as true constants fixed at compile/link time, and consteval functions as restricted to compile time.",
+   "quote": "Some variables can be declared constexpr to indicate the variables are true constants, i.e., fixed at compilation/link time. … Functions can be declared consteval to restrict their use to compile time.",
+   "loc": {
+    "heading": "Definition",
+    "lines": [
+     3072,
+     3076
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S2",
+   "summary": "Google's constexpr pros: constants from floating-point expressions, user-defined types and function calls. Cons: premature constexpr may cause migration problems and obscure workarounds.",
+   "quote": "Prematurely marking something as constexpr may cause migration problems if later on it has to be downgraded. Current restrictions on what is allowed in constexpr functions and constructors may invite obscure workarounds in these definitions.",
+   "loc": {
+    "heading": "Cons",
+    "lines": [
+     3086,
+     3089
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S2",
+   "summary": "Google's constexpr decision: use constexpr for true constants and their supporting functions; consteval may be used for code that must not run at runtime; don't complexify functions for constexpr; don't use constexpr/consteval to force inlining.",
+   "quote": "Use constexpr to specify true constants and the functions that support their definitions. consteval may be used for code that must not be invoked at runtime. Avoid complexifying function definitions to enable their use with constexpr. Do not use constexpr or consteval to force inlining.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     3094,
+     3097
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S2",
+   "summary": "Google's type deduction rule: use it only if it makes code clearer to unfamiliar readers or safer, not merely to avoid writing an explicit type.",
+   "quote": "Use type deduction only if it makes the code clearer to readers who aren’t familiar with the project, or if it makes the code safer. Do not use it merely to avoid the inconvenience of writing an explicit type.",
+   "loc": {
+    "heading": "Type Deduction (including auto)",
+    "lines": [
+     3308,
+     3310
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S2",
+   "summary": "Google lists as a pro that deduction can be safer by avoiding unintended copies or conversions, and as cons that programmers may get copies when they didn't mean to and deduced interface types can change APIs.",
+   "quote": "It is sometimes safer to let the type be deduced, since that avoids the possibility of unintended copies or type conversions.",
+   "loc": {
+    "heading": "Pros",
+    "lines": [
+     3422,
+     3423
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S2",
+   "summary": "Google's type deduction cons: you must know when deduction yields a reference or you get copies; a deduced interface type can cause a larger API change than intended.",
+   "quote": "Programmers have to understand when type deduction will or won’t produce a reference type, or they’ll get copies when they didn’t mean to. … If a deduced type is used as part of an interface, then a programmer might change its type while only intending to change its value, leading to a more radical API change than intended.",
+   "loc": {
+    "heading": "Cons",
+    "lines": [
+     3437,
+     3442
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S2",
+   "summary": "Google's type deduction decision restates the fundamental rule and notes readers outside your team may need types you see as clutter (make_unique<Foo>() obvious, MyWidgetFactory() not).",
+   "quote": "The fundamental rule is: use type deduction only to make the code clearer or safer, and do not use it merely to avoid the inconvenience of writing an explicit type.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     3446,
+     3448
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S2",
+   "summary": "Google: function template argument deduction is almost always OK, as the expected default way of using function templates.",
+   "quote": "Function template argument deduction is almost always OK.",
+   "loc": {
+    "heading": "Function template argument deduction",
+    "lines": [
+     3460,
+     3460
+    ]
+   }
+  },
+  {
+   "id": "F119",
+   "source": "S2",
+   "summary": "Google: do not use decltype(auto) if a simpler option works, because it is obscure and costly in clarity.",
+   "quote": "Do not use decltype(auto) if a simpler option will work; because it’s a fairly obscure feature, it has a high cost in code clarity.",
+   "loc": {
+    "heading": "Local variable type deduction",
+    "lines": [
+     3505,
+     3506
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S2",
+   "summary": "Google: use return type deduction only for functions with very few returns, little code and narrow scope; public header functions should almost never have deduced return types.",
+   "quote": "Use return type deduction (for both functions and lambdas) only if the function body has a very small number of return statements, and very little other code, … In particular, public functions in header files should almost never have deduced return types.",
+   "loc": {
+    "heading": "Return type deduction",
+    "lines": [
+     3513,
+     3519
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S2",
+   "summary": "Google's Template Metaprogramming rule: avoid complicated template programming. Pros: flexible, type-safe, high-performance interfaces (GoogleTest, std::tuple, std::function).",
+   "quote": "Avoid complicated template programming. … Template metaprogramming allows extremely flexible interfaces that are type safe and high performance.",
+   "loc": {
+    "heading": "Template Metaprogramming",
+    "lines": [
+     3843,
+     3854
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S2",
+   "summary": "Google's TMP cons: obscure techniques, unreadable code hard to debug, poor compile-time error messages, and harder large-scale refactoring.",
+   "quote": "Code that uses templates in complicated ways is often unreadable, and is hard to debug or maintain. … Template metaprogramming often leads to extremely poor compile time error messages",
+   "loc": {
+    "heading": "Cons",
+    "lines": [
+     3861,
+     3864
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S2",
+   "summary": "Google's TMP decision: best used in a few low-level components; think twice; recursive instantiations, type lists, metafunctions, expression templates, SFINAE or the sizeof trick suggest you've gone too far.",
+   "quote": "It’s best used in a small number of low level components where the extra maintenance burden is spread out over a large number of uses. … If you’re using recursive template instantiations or type lists or metafunctions or expression templates, or relying on SFINAE or on the sizeof trick for detecting function overload resolution, then there’s a good chance you’ve gone too far.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     3880,
+     3891
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S2",
+   "summary": "Google: if you use TMP, expect to minimize and isolate complexity, hide it as an implementation detail, and treat error messages as part of the user interface.",
+   "quote": "If you use template metaprogramming, you should expect to put considerable effort into minimizing and isolating the complexity. You should hide metaprogramming as an implementation detail whenever possible",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     3893,
+     3895
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S2",
+   "summary": "Google's Concepts rule: use concepts sparingly, only where templates would have been used pre-C++20; avoid new concepts in headers unless internal; prefer constraints over TMP; avoid template<Concept T>, use requires(Concept<T>).",
+   "quote": "Use concepts sparingly. In general, concepts and constraints should only be used in cases where templates would have been used prior to C++20. Avoid introducing new concepts in headers, unless the headers are marked as internal to the library. Do not define concepts that are not enforced by the compiler. Prefer constraints over template metaprogramming, and avoid the template<Concept T> syntax; instead, use the requires(Concept<T>) syntax.",
+   "loc": {
+    "heading": "Concepts and Constraints",
+    "lines": [
+     3906,
+     3911
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S2",
+   "summary": "Google concepts pro: the compiler can generate much better error messages when templates are involved.",
+   "quote": "Concepts allow the compiler to generate much better error messages when templates are involved, which can reduce confusion and significantly improve the development experience.",
+   "loc": {
+    "heading": "Pros",
+    "lines": [
+     3923,
+     3925
+    ]
+   }
+  },
+  {
+   "id": "F120",
+   "source": "S2",
+   "summary": "Google concepts con: concepts, especially at API boundaries, increase coupling, rigidity and ossification.",
+   "quote": "Concepts, especially at API boundaries, increase code coupling, rigidity, and ossification.",
+   "loc": {
+    "heading": "Cons",
+    "lines": [
+     3942,
+     3943
+    ]
+   }
+  },
+  {
+   "id": "F85",
+   "source": "S2",
+   "summary": "Google's concepts decision: prefer standard-library concepts over type traits (std::integral over std::is_integral_v); avoid std::enable_if and template<Concept T>; don't re-implement existing concepts.",
+   "quote": "Predefined concepts in the standard library should be preferred to type traits, when equivalent ones exist. … Avoid legacy template metaprogramming constructs (such as std::enable_if<Condition>) as well as the template<Concept T> syntax.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     3960,
+     3965
+    ]
+   }
+  },
+  {
+   "id": "F86",
+   "source": "S2",
+   "summary": "Google: new concepts should be rare and internal; leave code as an ordinary template unless concepts demonstrably give significant improvement.",
+   "quote": "New concept declarations should be rare, and only defined internally within a library, such that they are not exposed at API boundaries. … prefer to leave code as an ordinary template unless you can demonstrate that concepts or constraints result in significant improvement for that particular case",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     3971,
+     3987
+    ]
+   }
+  },
+  {
+   "id": "F87",
+   "source": "S2",
+   "summary": "Google: concepts should be statically verifiable; don't use concepts whose main benefit is a semantic, unenforced constraint; use comments, assertions or tests instead.",
+   "quote": "Concepts should be statically verifiable by the compiler. Do not use any concept whose primary benefits would come from a semantic (or otherwise unenforced) constraint.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     3990,
+     3992
+    ]
+   }
+  },
+  {
+   "id": "F88",
+   "source": "S2",
+   "summary": "Google's current guide has 'Defining Functions in Header Files' (no separate 'Inline Functions' section): define a function at its header declaration only when short; mark inline if needed for ODR safety.",
+   "quote": "Include the definition of a function at its point of declaration in a header file only when the definition is short. If the definition otherwise has a reason be in the header, put it in an internal part of the file. If necessary to make the definition ODR-safe, mark it with an inline specifier.",
+   "loc": {
+    "heading": "Defining Functions in Header Files",
+    "lines": [
+     876,
+     881
+    ]
+   }
+  },
+  {
+   "id": "F89",
+   "source": "S2",
+   "summary": "Google's pro: header function definitions can give more efficient object code for small functions via inline expansion; function templates and constexpr functions generally must be in the header.",
+   "quote": "function definitions in header files can lead to more efficient object code for small functions due to inline expansion by the compiler.",
+   "loc": {
+    "heading": "Pros",
+    "lines": [
+     911,
+     913
+    ]
+   }
+  },
+  {
+   "id": "F90",
+   "source": "S2",
+   "summary": "Google's decision: define a function at its public declaration only if short, about 10 lines or fewer; longer bodies go in the .cc unless needed in the header for performance or technical reasons.",
+   "quote": "Only define a function at its public declaration if it is short, say, 10 lines or fewer. Put longer function bodies in the .cc file unless they must be in the header for performance or technical reasons.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     929,
+     931
+    ]
+   }
+  },
+  {
+   "id": "F91",
+   "source": "S2",
+   "summary": "Google: a definition in a header must be ODR-safe via inline, or implicitly inline as a function template or in-class definition.",
+   "quote": "Once a definition is in a header file, it must be ODR-safe by having the inline specifier or being implicitly specified inline by being a function template or defined in a class body when first declared.",
+   "loc": {
+    "heading": "Decision",
+    "lines": [
+     939,
+     941
+    ]
+   }
+  },
+  {
+   "id": "F92",
+   "source": "S3",
+   "summary": "LLVM takes a moderate stance on auto: use it if and only if it makes code more readable or maintainable; not 'almost always auto', but use it where the type is obvious (cast<Foo>) or abstracted away (iterator typedefs).",
+   "quote": "Use auto if and only if it makes the code more readable or easier to maintain. Don’t “almost always” use auto, but do use auto with initializers like cast<Foo>(...) or other places where the type is already obvious from the context.",
+   "loc": {
+    "heading": "Use auto Type Deduction to Make Code More Readable",
+    "lines": [
+     1349,
+     1352
+    ]
+   }
+  },
+  {
+   "id": "F93",
+   "source": "S3",
+   "summary": "LLVM: use generic (auto-parameter) lambdas where you would have used a template.",
+   "quote": "C++14 adds generic lambda expressions where parameter types can be auto. Use these where you would have used a template.",
+   "loc": {
+    "heading": "Use auto Type Deduction to Make Code More Readable",
+    "lines": [
+     1356,
+     1357
+    ]
+   }
+  },
+  {
+   "id": "F94",
+   "source": "S3",
+   "summary": "LLVM warns that auto's default is a copy, expensive in range-based for loops; use auto & for values and auto * for pointers unless you need a copy.",
+   "quote": "The convenience of auto makes it easy to forget that its default behavior is a copy. Particularly in range-based for loops, careless copies are expensive. … Use auto & for values and auto * for pointers unless you need to make a copy.",
+   "loc": {
+    "heading": "Beware unnecessary copies with auto",
+    "lines": [
+     1361,
+     1366
+    ]
+   }
+  },
+  {
+   "id": "F95",
+   "source": "S3",
+   "summary": "LLVM: #include hurts compile-time performance; don't include unless you have to, especially in headers; a pointer or reference to a class needs no header.",
+   "quote": "#include hurts compile time performance. Don’t do it unless you have to, especially in header files. … If you are using a pointer or reference to a class, you don’t need the header file.",
+   "loc": {
+    "heading": "#include as Little as Possible",
+    "lines": [
+     1455,
+     1462
+    ]
+   }
+  },
+  {
+   "id": "F96",
+   "source": "S3",
+   "summary": "LLVM limits the include rule: you must include all headers you use, directly or indirectly; include the module header first in its implementation file.",
+   "quote": "It is easy to try to go overboard on this recommendation, however. You must include all of the header files that you are using — you can include them either directly or indirectly through another header file.",
+   "loc": {
+    "heading": "#include as Little as Possible",
+    "lines": [
+     1467,
+     1469
+    ]
+   }
+  },
+  {
+   "id": "F97",
+   "source": "S3",
+   "summary": "LLVM: use early exits and continue in long loops to reduce indentation and the state a reader must remember.",
+   "quote": "Aim to reduce indentation where possible when it doesn’t make it more difficult to understand the code. One great way to do this is by making use of early exits and the continue keyword in long loops.",
+   "loc": {
+    "heading": "Use Early Exits and continue to Simplify Code",
+    "lines": [
+     1545,
+     1548
+    ]
+   }
+  },
+  {
+   "id": "F98",
+   "source": "S3",
+   "summary": "LLVM: nested-if loops are fine when very small, but beyond 10-15 lines the continue form is strongly preferred, reducing nesting and showing no else is coming.",
+   "quote": "When you have very, very small loops, this sort of structure is fine. But if it exceeds more than 10-15 lines, it becomes difficult for people to read and understand at a glance. … It is strongly preferred to structure the loop like this:",
+   "loc": {
+    "heading": "Use Early Exits and continue to Simplify Code",
+    "lines": [
+     1603,
+     1609
+    ]
+   }
+  },
+  {
+   "id": "F99",
+   "source": "S3",
+   "summary": "LLVM: avoid std::endl because it also flushes the stream; usually use a literal '\\n'.",
+   "quote": "In addition to doing this, however, it also flushes the output stream. … Most of the time, you probably have no reason to flush the output stream, so it’s better to use a literal '\\n'.",
+   "loc": {
+    "heading": "Avoid std::endl",
+    "lines": [
+     2052,
+     2059
+    ]
+   }
+  },
+  {
+   "id": "F100",
+   "source": "S3",
+   "summary": "LLVM: don't write inline on a member function defined in the class body, since it is implicitly inline.",
+   "quote": "A member function defined in a class definition is implicitly inline, so don’t put the inline keyword in this case.",
+   "loc": {
+    "heading": "Don’t use inline when defining a function in a class definition",
+    "lines": [
+     2063,
+     2064
+    ]
+   }
+  },
+  {
+   "id": "F101",
+   "source": "S3",
+   "summary": "LLVM strongly prefers evaluating end() once before an iterator loop (I = begin(), E = end()), unless the loop mutates the container, which should then be commented.",
+   "quote": "Instead of writing the loop like this, we strongly prefer loops to be written so that they evaluate it once before the loop starts.",
+   "loc": {
+    "heading": "Don’t evaluate end() every time through a loop",
+    "lines": [
+     1986,
+     1988
+    ]
+   }
+  },
+  {
+   "id": "F102",
+   "source": "S3",
+   "summary": "LLVM forbids #include <iostream> in library files because implementations inject a static constructor into every translation unit including it.",
+   "quote": "The use of #include <iostream> in library files is hereby forbidden, because many common implementations transparently inject a static constructor into every translation unit that includes it.",
+   "loc": {
+    "heading": "#include <iostream> is Forbidden",
+    "lines": [
+     2023,
+     2025
+    ]
+   }
+  },
+  {
+   "id": "F103",
+   "source": "S4",
+   "summary": "LLVM's manual: first choose the container category (sequential, set-like, map-like) by the algorithmic properties of how you will access it; map-like containers are the most expensive.",
+   "quote": "The most important thing when choosing a container is the algorithmic properties of how you plan to access the container. … Map-like containers are the most expensive sort, only use them if you need one of these capabilities.",
+   "loc": {
+    "heading": "Picking the Right Data Structure for a Task",
+    "lines": [
+     1981,
+     1990
+    ]
+   }
+  },
+  {
+   "id": "F104",
+   "source": "S4",
+   "summary": "LLVM: constant factors and cache behaviour matter; for a usually-small vector SmallVector is much better than vector because it avoids malloc/free.",
+   "quote": "Note that constant factors and cache behavior can be a big deal. If you have a vector that usually only contains a few elements (but could contain many), for example, it’s much better to use SmallVector than vector.",
+   "loc": {
+    "heading": "Picking the Right Data Structure for a Task",
+    "lines": [
+     2012,
+     2015
+    ]
+   }
+  },
+  {
+   "id": "F105",
+   "source": "S4",
+   "summary": "LLVM: among sequential containers, pick the first in the section that does what you want (order: ArrayRef, fixed arrays, heap arrays, TinyPtrVector, SmallVector, ..., vector, deque, list, ilist).",
+   "quote": "Pick the first in this section that will do what you want.",
+   "loc": {
+    "heading": "Sequential Containers (std::vector, std::list, etc)",
+    "lines": [
+     2021,
+     2022
+    ]
+   }
+  },
+  {
+   "id": "F106",
+   "source": "S4",
+   "summary": "LLVM: ArrayRef is the preferred interface type for a read-only sequence of contiguous elements.",
+   "quote": "The llvm::ArrayRef class is the preferred class to use in an interface that accepts a sequential list of elements in memory and just reads from them.",
+   "loc": {
+    "heading": "llvm/ADT/ArrayRef.h",
+    "lines": [
+     2026,
+     2027
+    ]
+   }
+  },
+  {
+   "id": "F107",
+   "source": "S4",
+   "summary": "LLVM: fixed-size arrays are very simple and very fast when the element count or a low upper bound is known.",
+   "quote": "Fixed size arrays are very simple and very fast. They are good if you know exactly how many elements you have, or you have a (low) upper bound on how many you have.",
+   "loc": {
+    "heading": "Fixed Size Arrays",
+    "lines": [
+     2034,
+     2036
+    ]
+   }
+  },
+  {
+   "id": "F108",
+   "source": "S4",
+   "summary": "LLVM: SmallVector<Type, N> stores N elements inline so no malloc happens while smaller than N; it is large itself, so most useful on the stack.",
+   "quote": "The main advantage of SmallVector is that it allocates space for some number of elements (N) in the object itself. Because of this, if the SmallVector is dynamically smaller than N, no malloc is performed. … SmallVectors are most useful when on the stack.",
+   "loc": {
+    "heading": "llvm/ADT/SmallVector.h",
+    "lines": [
+     2066,
+     2076
+    ]
+   }
+  },
+  {
+   "id": "F109",
+   "source": "S4",
+   "summary": "LLVM recommends SmallVector<T> without N absent a well-motivated choice (aiming at about 64 bytes), and prefers SmallVector<Type, 0> over std::vector<Type>.",
+   "quote": "In the absence of a well-motivated choice for the number of inlined elements N, it is recommended to use SmallVector<T> (that is, omitting the N). … SmallVector has grown a few other minor advantages over std::vector, causing SmallVector<Type, 0> to be preferred over std::vector<Type>.",
+   "loc": {
+    "heading": "llvm/ADT/SmallVector.h",
+    "lines": [
+     2078,
+     2088
+    ]
+   }
+  },
+  {
+   "id": "F110",
+   "source": "S4",
+   "summary": "LLVM: std::vector is well loved but SmallVector<T, 0> is often better; std::vector remains useful past UINT32_MAX elements or for interfacing code. Hoist a vector out of a loop and clear() it to save an allocation per iteration.",
+   "quote": "std::vector<T> is well loved and respected. However, SmallVector<T, 0> is often a better option due to the advantages listed above. std::vector is still useful when you need to store more than UINT32_MAX elements or when interfacing with code that expects vectors :).",
+   "loc": {
+    "heading": "<vector>",
+    "lines": [
+     2172,
+     2175
+    ]
+   }
+  },
+  {
+   "id": "F111",
+   "source": "S4",
+   "summary": "LLVM: declaring the vector outside the loop and clearing it saves at least one heap allocation and free per iteration.",
+   "quote": "Doing so will save (at least) one heap allocation and free per iteration of the loop.",
+   "loc": {
+    "heading": "<vector>",
+    "lines": [
+     2192,
+     2193
+    ]
+   }
+  },
+  {
+   "id": "F112",
+   "source": "S4",
+   "summary": "LLVM: std::deque has significantly higher constant factors than std::vector; use vector or something cheaper if possible.",
+   "quote": "std::deque has significantly higher constant factor costs than std::vector. If possible, use std::vector or something cheaper.",
+   "loc": {
+    "heading": "<deque>",
+    "lines": [
+     2202,
+     2204
+    ]
+   }
+  },
+  {
+   "id": "F113",
+   "source": "S4",
+   "summary": "LLVM: std::list is extremely inefficient and rarely useful (a heap allocation per element), though it has stronger iterator invalidation guarantees.",
+   "quote": "std::list is an extremely inefficient class that is rarely useful. It performs a heap allocation for every element inserted into it, thus having an extremely high constant factor, particularly for small data types.",
+   "loc": {
+    "heading": "<list>",
+    "lines": [
+     2208,
+     2210
+    ]
+   }
+  },
+  {
+   "id": "F114",
+   "source": "S4",
+   "summary": "LLVM: ilist has std::list's drawbacks plus needing ilist_traits, but stores polymorphic objects, notifies traits on insert/remove and has constant-time splice, which is why Instructions and basic blocks use it.",
+   "quote": "ilist has the same drawbacks as std::list, and additionally requires an ilist_traits implementation for the element type, but it provides some novel characteristics.",
+   "loc": {
+    "heading": "llvm/ADT/ilist.h",
+    "lines": [
+     2227,
+     2229
+    ]
+   }
+  },
+  {
+   "id": "F115",
+   "source": "S4",
+   "summary": "LLVM: for strict insert-then-query use, a sorted vector with std::lower_bound on the key works as a map.",
+   "quote": "If your usage pattern follows a strict insert-then-query approach, you can trivially use the same approach as sorted vectors for set-like containers.",
+   "loc": {
+    "heading": "A sorted ‘vector’",
+    "lines": [
+     2692,
+     2693
+    ]
+   }
+  },
+  {
+   "id": "F116",
+   "source": "S4",
+   "summary": "LLVM: DenseMap is a linearly probed hash table good for small keys and values; iterators are invalidated on insert/erase and it wastes space for large keys or values (starts with 64 pairs).",
+   "quote": "DenseMap is a simple linearly probed hash table. It excels at supporting small keys and values: it uses a single allocation to hold all of the pairs that are currently inserted in the map.",
+   "loc": {
+    "heading": "llvm/ADT/DenseMap.h",
+    "lines": [
+     2777,
+     2779
+    ]
+   }
+  },
+  {
+   "id": "F117",
+   "source": "S4",
+   "summary": "LLVM: std::map makes one allocation per pair with log(n) lookup and a large constant factor; it is most useful for very large keys/values, sorted iteration, or stable iterators.",
+   "quote": "std::map is most useful when your keys or values are very large, if you need to iterate over the collection in sorted order, or if you need stable iterators into the map",
+   "loc": {
+    "heading": "<map>",
+    "lines": [
+     2837,
+     2839
+    ]
+   }
+  },
+  {
+   "id": "F118",
+   "source": "S4",
+   "summary": "LLVM never uses containers like unordered_map because each insertion requires a malloc; std::multimap has std::map's drawbacks and a sorted vector is almost always better.",
+   "quote": "We never use containers like unordered_map because they are generally very expensive (each insertion requires a malloc).",
+   "loc": {
+    "heading": "Other Map-Like Container Options",
+    "lines": [
+     2880,
+     2881
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "how widely to constrain templates with concepts",
+   "facts": [
+    "F4",
+    "F7",
+    "F83",
+    "F86"
+   ],
+   "note": "Core Guidelines T.10 says specify concepts for all template arguments and flags any without; Google says use concepts sparingly and prefer leaving code as an ordinary template"
+  },
+  {
+   "id": "X2",
+   "topic": "template<Concept T> syntax",
+   "facts": [
+    "F5",
+    "F83",
+    "F85"
+   ],
+   "note": "Core Guidelines T.10 shows template<input_iterator Iter> as equivalent and more succinct; Google says avoid template<Concept T> and use requires(Concept<T>)"
+  },
+  {
+   "id": "X3",
+   "topic": "when to use auto",
+   "facts": [
+    "F50",
+    "F73",
+    "F92"
+   ],
+   "note": "Core Guidelines ES.11 recommends auto to avoid redundant type repetition; Google forbids deduction merely to avoid writing a type; LLVM uses auto if and only if it improves readability"
+  },
+  {
+   "id": "X4",
+   "topic": "how much return std::move(local) costs",
+   "facts": [
+    "F61",
+    "F65"
+   ],
+   "note": "Within the Core Guidelines: F.48 says it is always a pessimization that prevents RVO; ES.56 says it interferes with RVO only on some compilers"
+  },
+  {
+   "id": "X5",
+   "topic": "default sequential container",
+   "facts": [
+    "F46",
+    "F109",
+    "F110"
+   ],
+   "note": "Core Guidelines SL.con.2 says std::vector by default; LLVM prefers SmallVector<Type, 0> over std::vector within LLVM"
+  },
+  {
+   "id": "X6",
+   "topic": "use of unordered_map",
+   "facts": [
+    "F48",
+    "F118"
+   ],
+   "note": "Core Guidelines SL.con.2 allows unordered_map/map for large, insert-heavy dictionaries; LLVM says it never uses unordered_map"
+  },
+  {
+   "id": "X7",
+   "topic": "size threshold for defining (inline) functions at the declaration",
+   "facts": [
+    "F60",
+    "F90"
+   ],
+   "note": "Core Guidelines F.5 says consider out-of-line past three statements; Google allows public in-header definitions up to about 10 lines"
+  },
+  {
+   "id": "X8",
+   "topic": "built-in fixed-size arrays",
+   "facts": [
+    "F43",
+    "F107"
+   ],
+   "note": "Core Guidelines SL.con.1 says C arrays have no advantages over std::array/vector; LLVM's manual calls fixed-size arrays very simple and very fast (it does not say whether it means C arrays or std::array)"
+  }
+ ]
+}
