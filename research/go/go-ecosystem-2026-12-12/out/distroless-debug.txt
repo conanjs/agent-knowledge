@@ -1,0 +1,188 @@
+# go-ecosystem-2026-12-12: distroless :debug follow-up
+# command: bash run-distroless-debug.sh
+# modules: none (containerlab is standard library only)
+# date: 2026-12-13
+# docker: client 29.9.2, engine 29.9.2 linux/amd64
+# host: Docker Desktop, cgroup v2, 12 CPUs
+# builder image: golang:1.27.4 (go version go1.27.4 linux/amd64)
+# base image: gcr.io/distroless/static-debian13:latest sha256:4c2cd1dee442c9a99924a378c7c126fac8fef14771579ef567c3f2bdd7a5122a linux/amd64
+# base image: gcr.io/distroless/static-debian13:nonroot sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 linux/amd64
+# base image: gcr.io/distroless/static-debian13:debug sha256:a97e59debfbb00f104068c1de7d9c6d4163abc117d437d97797ba31b14e9ce9f linux/amd64
+# base image: gcr.io/distroless/static-debian13:debug-nonroot sha256:3e7f48d714a3298b4df1a69fbc8809dd6fadd16c306838862fffc2895b168158 linux/amd64
+
+## 1. Build: docker build --pull=false --network none --target distroless|distroless-nonroot|distroless-debug|distroless-debug-nonroot
+  built golab-distroless:2026-12-13
+  built golab-distroless-nonroot:2026-12-13
+  built golab-distroless-debug:2026-12-13
+  built golab-distroless-debug-nonroot:2026-12-13
+image sizes (docker image inspect .Size):
+  gcr.io/distroless/static-debian13:latest     6653912 bytes
+  gcr.io/distroless/static-debian13:nonroot    6653928 bytes
+  gcr.io/distroless/static-debian13:debug      8590561 bytes
+  gcr.io/distroless/static-debian13:debug-nonroot 8590577 bytes
+  golab-distroless:2026-12-13                  15851749 bytes
+  golab-distroless-nonroot:2026-12-13          15851765 bytes
+  golab-distroless-debug:2026-12-13            17788318 bytes
+  golab-distroless-debug-nonroot:2026-12-13    17788334 bytes
+  difference :debug - :latest (bases):                 1936649 bytes
+  difference :debug-nonroot - :nonroot (bases):        1936649 bytes
+  difference golab-distroless-debug - golab-distroless: 1936569 bytes
+image config (User, WorkingDir, Entrypoint, Env):
+  gcr.io/distroless/static-debian13:debug      User="0" WorkingDir="/" Entrypoint=["/busybox/sh"] Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/busybox","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"]
+  gcr.io/distroless/static-debian13:debug-nonroot User="65532" WorkingDir="/home/nonroot" Entrypoint=["/busybox/sh"] Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/busybox","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"]
+  golab-distroless-debug:2026-12-13            User="0" WorkingDir="/" Entrypoint=["/app"] Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/busybox","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"]
+  golab-distroless-debug-nonroot:2026-12-13    User="65532" WorkingDir="/home/nonroot" Entrypoint=["/app"] Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/busybox","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"]
+
+## 2. Default user (the binary's info mode)
+$ docker run --rm --network none golab-distroless-debug:2026-12-13 info
+uid=0 gid=0
+user.Current: username=root home=/root
+NumCPU=12 GOMAXPROCS=12
+cpu.max="max 100000" memory.max="max"
+memory limit (debug.SetMemoryLimit(-1)) = MaxInt64 (no limit)
+time.LoadLocation(America/New_York): ok, 2026-12-12 12:00 UTC = 07:00 EST
+x509.SystemCertPool: empty=false
+/etc/ssl/certs/ca-certificates.crt: 148 certificates
+ip_unprivileged_port_start=0
+listen :80: ok
+PID=1
+
+$ docker run --rm --network none golab-distroless-debug-nonroot:2026-12-13 info
+uid=65532 gid=65532
+user.Current: username=nonroot home=/home/nonroot
+NumCPU=12 GOMAXPROCS=12
+cpu.max="max 100000" memory.max="max"
+memory limit (debug.SetMemoryLimit(-1)) = MaxInt64 (no limit)
+time.LoadLocation(America/New_York): ok, 2026-12-12 12:00 UTC = 07:00 EST
+x509.SystemCertPool: empty=false
+/etc/ssl/certs/ca-certificates.crt: 148 certificates
+ip_unprivileged_port_start=0
+listen :80: ok
+PID=1
+
+## 3. The busybox shell
+$ docker run --rm --network none --entrypoint sh golab-distroless-debug:2026-12-13 -c 'echo hi; id'
+  hi
+  uid=0(root) gid=0(root) groups=0(root)
+  exit=0
+$ docker run --rm --network none --entrypoint /busybox/sh golab-distroless-debug:2026-12-13 -c 'echo hi; id'
+  hi
+  uid=0(root) gid=0(root) groups=0(root)
+  exit=0
+$ docker run --rm --network none --entrypoint /bin/sh golab-distroless-debug:2026-12-13 -c 'echo hi; id'
+  docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/bin/sh": stat /bin/sh: no such file or directory
+  
+  Run 'docker run --help' for more information
+  exit=127
+$ docker run --rm --network none --entrypoint sh golab-distroless-debug-nonroot:2026-12-13 -c 'echo hi; id'
+  hi
+  uid=65532(nonroot) gid=65532(nonroot) groups=65532(nonroot)
+  exit=0
+$ docker run --rm --network none --entrypoint /busybox/sh golab-distroless-debug-nonroot:2026-12-13 -c 'echo hi; id'
+  hi
+  uid=65532(nonroot) gid=65532(nonroot) groups=65532(nonroot)
+  exit=0
+$ docker run --rm --network none --entrypoint /bin/sh golab-distroless-debug-nonroot:2026-12-13 -c 'echo hi; id'
+  docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/bin/sh": stat /bin/sh: no such file or directory
+  
+  Run 'docker run --help' for more information
+  exit=127
+$ docker run --rm --network none --entrypoint sh golab-distroless-debug-nonroot:2026-12-13 -c 'which sh; ls -l /busybox/sh /busybox/busybox; busybox | head -1'
+  /busybox/sh
+  -rwxr-xr-x    1 root     root       1177496 Jan  1  1970 /busybox/busybox
+  lrwxrwxrwx    1 root     root            16 Jan  1  1970 /busybox/sh -> /busybox/busybox
+  BusyBox v1.37.0 (2024-09-26 21:31:42 UTC) multi-call binary.
+$ docker run --rm --network none --entrypoint sh golab-distroless-debug-nonroot:2026-12-13 -c 'busybox --list | wc -l'
+  398
+applets (busybox --list, one line):
+  [ [[ acpid add-shell addgroup adduser adjtimex ar arch arp arping ascii ash awk base32 base64 
+  basename bc beep blkdiscard blkid blockdev bootchartd brctl bunzip2 bzcat bzip2 cal cat chat chattr 
+  chgrp chmod chown chpasswd chpst chroot chrt chvt cksum clear cmp comm conspy cp cpio crc32 crond 
+  crontab cryptpw cttyhack cut date dc dd deallocvt delgroup deluser depmod devmem df dhcprelay diff 
+  dirname dmesg dnsd dnsdomainname dos2unix dpkg dpkg-deb du dumpkmap dumpleases echo ed egrep eject 
+  env envdir envuidgid ether-wake expand expr factor fakeidentd fallocate false fatattr fbset 
+  fbsplash fdflush fdformat fdisk fgconsole fgrep find findfs flock fold free freeramdisk fsck 
+  fsck.minix fsfreeze fstrim fsync ftpd ftpget ftpput fuser getfattr getopt getty grep groups gunzip 
+  gzip halt hd hdparm head hexdump hexedit hostid hostname httpd hush hwclock i2cdetect i2cdump 
+  i2cget i2cset i2ctransfer id ifconfig ifdown ifenslave ifplugd ifup inetd init insmod install 
+  ionice iostat ip ipaddr ipcalc ipcrm ipcs iplink ipneigh iproute iprule iptunnel kbd_mode kill 
+  killall killall5 klogd less link linux32 linux64 linuxrc ln loadfont loadkmap logger login logname 
+  logread losetup lpd lpq lpr ls lsattr lsmod lsof lspci lsscsi lsusb lzcat lzma lzop makedevs 
+  makemime man md5sum mdev mesg microcom mim mkdir mkdosfs mke2fs mkfifo mkfs.ext2 mkfs.minix 
+  mkfs.vfat mknod mkpasswd mkswap mktemp modinfo modprobe more mount mountpoint mpstat mt mv nameif 
+  nanddump nandwrite nbd-client nc netstat nice nl nmeter nohup nologin nproc nsenter nslookup ntpd 
+  od openvt partprobe passwd paste patch pgrep pidof ping ping6 pipe_progress pivot_root pkill pmap 
+  popmaildir poweroff powertop printenv printf ps pscan pstree pwd pwdx raidautorun rdate rdev 
+  readahead readlink readprofile realpath reboot reformime remove-shell renice reset resize resume 
+  rev rm rmdir rmmod route rpm rpm2cpio rtcwake run-init run-parts runsv runsvdir rx script 
+  scriptreplay sed seedrng sendmail seq setarch setconsole setfattr setfont setkeycodes setlogcons 
+  setpriv setserial setsid setuidgid sh sha1sum sha256sum sha3sum sha512sum showkey shred shuf 
+  slattach sleep smemcap softlimit sort split ssl_client start-stop-daemon stat strings stty su 
+  sulogin sum sv svc svlogd svok swapoff swapon switch_root sync sysctl syslogd tac tail tar taskset 
+  tc tcpsvd tee telnet telnetd test tftp tftpd time timeout top touch tr traceroute traceroute6 tree 
+  true truncate ts tsort tty ttysize tunctl ubiattach ubidetach ubimkvol ubirename ubirmvol ubirsvol 
+  ubiupdatevol udhcpc udhcpc6 udhcpd udpsvd uevent umount uname unexpand uniq unix2dos unlink unlzma 
+  unshare unxz unzip uptime usleep uudecode uuencode vconfig vi vlock volname watch watchdog wc wget 
+  which whoami whois xargs xxd xz xzcat yes zcat zcip 
+$ docker run --rm --network none --entrypoint sh golab-distroless-debug-nonroot:2026-12-13 -c 'ls /busybox | wc -l; find /busybox -type l | wc -l'
+  382
+  381
+applets compiled in but with no link in /busybox (so not found on PATH; run as 'busybox <applet>'):
+  arch ascii base32 bc beep crc32 ether-wake fallocate getfattr hexedit i2ctransfer ifdown ifup logread mim nanddump nandwrite nologin nsenter nslookup readahead resume run-init seedrng setfattr svok tc tree ts tsort udhcpc6 unshare 
+common debugging tools: compiled in (busybox --list) / on PATH (which)
+  wget      compiled-in=yes on-PATH=yes
+  nslookup  compiled-in=yes on-PATH=no
+  nc        compiled-in=yes on-PATH=yes
+  ping      compiled-in=yes on-PATH=yes
+  ps        compiled-in=yes on-PATH=yes
+  top       compiled-in=yes on-PATH=yes
+  netstat   compiled-in=yes on-PATH=yes
+  ip        compiled-in=yes on-PATH=yes
+  vi        compiled-in=yes on-PATH=yes
+  less      compiled-in=yes on-PATH=yes
+  tar       compiled-in=yes on-PATH=yes
+  env       compiled-in=yes on-PATH=yes
+  cat       compiled-in=yes on-PATH=yes
+  ls        compiled-in=yes on-PATH=yes
+  id        compiled-in=yes on-PATH=yes
+  curl      compiled-in=no on-PATH=no
+  strace    compiled-in=no on-PATH=no
+
+## 4. File system: :debug-nonroot compared with :nonroot (docker create, then docker export | tar)
+entries in gcr.io/distroless/static-debian13:nonroot: 1402
+entries in gcr.io/distroless/static-debian13:debug-nonroot: 1785
+entries only in :debug-nonroot, by top-level directory:
+  383 busybox
+entries only in :nonroot: 0
+etc/passwd: identical
+
+## 5. A typical debugging session: the service runs as PID 1, a shell joins it with docker exec
+$ docker exec <c> sh -c 'id'
+  uid=65532(nonroot) gid=65532(nonroot) groups=65532(nonroot)
+$ docker exec <c> sh -c 'ps'
+  PID   USER     TIME  COMMAND
+      1 nonroot   0:00 /app serve
+     20 nonroot   0:00 ps
+$ docker exec <c> sh -c 'wget -q -O- -S http://127.0.0.1:8080/readyz 2>&1; echo'
+    HTTP/1.1 200 OK
+    Date: Sun, 13 Dec 2026 02:05:52 GMT
+    Content-Length: 0
+    Connection: close
+    
+  
+$ docker exec <c> sh -c 'ls /etc/ssl/certs'
+  ca-certificates.crt
+$ docker exec <c> sh -c 'ls /usr/share/zoneinfo | head -3'
+  Africa
+  America
+  Antarctica
+$ docker exec <c> sh -c 'nslookup example.com; echo "exit=$?"'
+  exit=127
+  sh: nslookup: not found
+$ docker exec <c> sh -c 'busybox nslookup example.com; echo "exit=$?"'
+  exit=1
+  nslookup: can't connect to remote host (192.168.65.7): Network unreachable
+
+## 6. Cleanup
+  removed the four golab-*:2026-12-13 images; kept golang:1.27.4 and the four gcr.io/distroless/static-debian13 bases
+  containers left from the lab: 0

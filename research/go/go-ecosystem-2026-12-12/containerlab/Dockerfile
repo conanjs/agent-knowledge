@@ -41,3 +41,16 @@ FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c86
 COPY --from=build /out/app /app
 ENTRYPOINT ["/app"]
 CMD ["serve"]
+
+# Stage 2e and 2f (added 2026-12-13): the same plain binary on the distroless
+# :debug tags, which add a busybox shell. For debugging only. Tag and digest as
+# pulled on 2026-12-13.
+FROM gcr.io/distroless/static-debian13:debug@sha256:a97e59debfbb00f104068c1de7d9c6d4163abc117d437d97797ba31b14e9ce9f AS distroless-debug
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]
+CMD ["serve"]
+
+FROM gcr.io/distroless/static-debian13:debug-nonroot@sha256:3e7f48d714a3298b4df1a69fbc8809dd6fadd16c306838862fffc2895b168158 AS distroless-debug-nonroot
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]
+CMD ["serve"]
