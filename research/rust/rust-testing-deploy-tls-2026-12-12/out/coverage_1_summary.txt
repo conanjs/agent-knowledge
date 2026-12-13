@@ -1,0 +1,55 @@
+# command: bash -c cargo llvm-cov --version; rustup +stable component list --installed | grep llvm; cargo +stable llvm-cov clean --workspace; cargo +stable llvm-cov -p testing-lab 2>&1 | grep -vE "^ +Compiling"
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+cargo-llvm-cov 0.9.4
+llvm-tools-x86_64-pc-windows-msvc
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.27s
+     Running unittests src\lib.rs (target\llvm-cov-target\debug\build\testing-lab/4aa21eab2bfb7760\out\testing_lab-4aa21eab2bfb7760.exe)
+
+running 6 tests
+test tests::fail_called_too_few_times ... ignored
+test tests::fail_sequence_violation ... ignored
+test tests::fail_unexpected_argument ... ignored
+test tests::rename_in_order ... ok
+test tests::async_trait_mock ... ok
+test tests::rename_saves_and_audits ... ok
+
+test result: ok. 3 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\runner.rs (target\llvm-cov-target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+
+running 12 tests
+test planted_failure ... ignored
+test flaky_once ... ok
+test global_one ... ok
+test global_two ... ok
+test slow_b ... ok
+test slow_d ... ok
+test slow_h ... ok
+test slow_f ... ok
+test slow_a ... ok
+test slow_e ... ok
+test slow_c ... ok
+test slow_g ... ok
+
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests\snapshots.rs (target\llvm-cov-target\debug\build\testing-lab/574fe46babb07d7e\out\snapshots-574fe46babb07d7e.exe)
+
+running 3 tests
+test lines_debug ... ok
+test receipt_text ... ok
+test invoice_json_redacted ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+Filename                                                                                                                                               Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+<REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\testing-lab\src\lib.rs         134                41    69.40%          20                 6    70.00%          95                31    67.37%           0                 0         -
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                                                                                      134                41    69.40%          20                 6    70.00%          95                31    67.37%           0                 0         -
+# exit code: 0

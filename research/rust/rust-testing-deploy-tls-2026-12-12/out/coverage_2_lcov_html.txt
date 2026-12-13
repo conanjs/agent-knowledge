@@ -1,0 +1,47 @@
+# command: bash -c mkdir -p target/llvm-cov; cargo +stable llvm-cov -p testing-lab --lcov --output-path target/llvm-cov/lcov.info 2>&1 | grep -E "Finished|Running|Doc-tests|test result|Finished report|error"; echo "exit=${PIPESTATUS[0]}"
+  echo "== lcov.info: size and record keys"; wc -c < target/llvm-cov/lcov.info; cut -d: -f1 target/llvm-cov/lcov.info | sed "s/,.*//" | sort | uniq -c
+  echo "== SF, FNF/FNH, LF/LH lines"; grep -E "^(SF|FNF|FNH|LF|LH|BRF|BRH):" target/llvm-cov/lcov.info
+  echo "== --html"; cargo +stable llvm-cov -p testing-lab --html 2>&1 | grep -E "Finished report|error"; echo "== files under target/llvm-cov/html"; find target/llvm-cov/html -type f | sort | sed -E "s|html/coverage/.*/testing-lab/|html/coverage/<path of the lab>/testing-lab/|"
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.61s
+     Running unittests src\lib.rs (target\llvm-cov-target\debug\build\testing-lab/4aa21eab2bfb7760\out\testing_lab-4aa21eab2bfb7760.exe)
+test result: ok. 3 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\runner.rs (target\llvm-cov-target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+test result: ok. 11 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.30s
+     Running tests\snapshots.rs (target\llvm-cov-target\debug\build\testing-lab/574fe46babb07d7e\out\snapshots-574fe46babb07d7e.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+    Finished report saved to target/llvm-cov/lcov.info
+exit=0
+== lcov.info: size and record keys
+4222
+      1 BRF
+      1 BRH
+     87 DA
+     25 FN
+     25 FNDA
+      1 FNF
+      1 FNH
+      1 LF
+      1 LH
+      1 SF
+      1 end_of_record
+== SF, FNF/FNH, LF/LH lines
+SF:<REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\testing-lab\src\lib.rs
+FNF:20
+FNH:14
+BRF:0
+BRH:0
+LF:95
+LH:64
+== --html
+    Finished report saved to <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\target\llvm-cov\html
+== files under target/llvm-cov/html
+target/llvm-cov/html/control.js
+target/llvm-cov/html/coverage/<path of the lab>/testing-lab/src/lib.rs.html
+target/llvm-cov/html/index.html
+target/llvm-cov/html/style.css
+# exit code: 0

@@ -1,0 +1,37 @@
+# command: bash -c cargo nextest --version | head -1; cargo +stable llvm-cov nextest -p testing-lab 2>&1 | grep -vE "^ +Compiling"
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+cargo-nextest 0.9.152 (26ebeda79 2026-11-13)
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.82s
+────────────
+ Nextest run ID c3e6f0b4-0e86-4e1f-b317-123ee771e79c with nextest profile: default
+    Starting 17 tests across 3 binaries (4 tests skipped)
+        PASS [   0.036s] ( 1/17) testing-lab tests::rename_in_order
+        PASS [   0.083s] ( 2/17) testing-lab::runner flaky_once
+        PASS [   0.103s] ( 3/17) testing-lab::runner global_one
+        PASS [   0.115s] ( 4/17) testing-lab tests::rename_saves_and_audits
+        PASS [   0.152s] ( 5/17) testing-lab tests::async_trait_mock
+        PASS [   0.159s] ( 6/17) testing-lab::runner global_two
+        PASS [   0.196s] ( 7/17) testing-lab::snapshots invoice_json_redacted
+        PASS [   0.189s] ( 8/17) testing-lab::snapshots lines_debug
+        PASS [   0.171s] ( 9/17) testing-lab::snapshots receipt_text
+        PASS [   0.363s] (10/17) testing-lab::runner slow_c
+        PASS [   0.372s] (11/17) testing-lab::runner slow_a
+        PASS [   0.394s] (12/17) testing-lab::runner slow_b
+        PASS [   0.424s] (13/17) testing-lab::runner slow_d
+        PASS [   0.437s] (14/17) testing-lab::runner slow_f
+        PASS [   0.468s] (15/17) testing-lab::runner slow_e
+        PASS [   0.443s] (16/17) testing-lab::runner slow_g
+        PASS [   0.405s] (17/17) testing-lab::runner slow_h
+────────────
+     Summary [   0.489s] 17 tests run: 17 passed, 4 skipped
+Filename                                                                                                                                               Regions    Missed Regions     Cover   Functions  Missed Functions  Executed       Lines      Missed Lines     Cover    Branches   Missed Branches     Cover
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+<REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\testing-lab\src\lib.rs         134                41    69.40%          20                 6    70.00%          95                31    67.37%           0                 0         -
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+TOTAL                                                                                                                                                      134                41    69.40%          20                 6    70.00%          95                31    67.37%           0                 0         -
+# exit code: 0

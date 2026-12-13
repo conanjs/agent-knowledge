@@ -1,0 +1,74 @@
+# command: bash -c 
+  LAB=$(pwd -W); IMG=ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5; CTX=<CTX>; TIMEFORMAT="wall time: %Rs"
+  echo "== pull $IMG"; time docker pull -q $IMG
+  for i in $IMG rust:1.100.1; do echo "image $i $(docker image inspect --format "{{index .RepoDigests 0}}" $i)"; done
+  echo "== environment the cross image sets"; docker run --rm $IMG sh -c "env | grep -iE \"aarch64|qemu|cross\" | sort; grep PRETTY /etc/os-release; ldd --version | head -1"
+  echo "== Linux toolchain from rust:1.100.1 into volumes, plus the aarch64 std"
+  docker run --rm -v rlab-rustup:/usr/local/rustup -v rlab-cargo:/usr/local/cargo rust:1.100.1 sh -c "rustup target add aarch64-unknown-linux-gnu 2>&1 | tail -1; rustup target list --installed"
+  run() { docker run --rm -v rlab-rustup:/rust/rustup -v rlab-cargo:/rust/cargo -v rlab-registry:/rust/cargo/registry -e RUSTUP_HOME=/rust/rustup -e CARGO_HOME=/rust/cargo -e PATH=/rust/cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin -v "$LAB:/src:ro" -v rlab-tgt-arm:/target -e CARGO_TARGET_DIR=/target -w /src "$@"; }
+  echo "== cargo build --locked --release -p deploy-lab --target aarch64-unknown-linux-gnu, in $IMG"
+  time run $IMG sh -c "rustc -V; cargo build --locked --release -p deploy-lab --target aarch64-unknown-linux-gnu 2>&1 | tail -1"
+  echo "== the same with RUSTFLAGS=\"-C target-feature=+crt-static\" (target dir /target/static)"
+  time run -e RUSTFLAGS="-C target-feature=+crt-static" -e CARGO_TARGET_DIR=/target/static $IMG sh -c "cargo build --locked --release -p deploy-lab --target aarch64-unknown-linux-gnu 2>&1 | grep -E \"Finished|error|statically linked\" | sort -u"
+  echo "== file, size, and a run under the image QEMU runner (\$CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER)"
+  run $IMG sh -c "for b in /target/aarch64-unknown-linux-gnu/release/deploy-lab /target/static/aarch64-unknown-linux-gnu/release/deploy-lab; do echo \"-- \$b\"; file -b \$b | sed \"s/BuildID\[sha1\]=[0-9a-f]*/BuildID[sha1]=.../\"; echo \"bytes: \$(stat -c %s \$b)\"; echo \"run: \$(\$CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER \$b 2>&1)\"; done"
+  echo "== cargo run under the runner (cargo picks the runner from the environment)"
+  run $IMG sh -c "cargo run --locked --release -p deploy-lab --target aarch64-unknown-linux-gnu 2>&1 | grep -vE \"^ +(Compiling|Finished)\""
+  echo "== static aarch64 binary on FROM --platform=linux/arm64 scratch, run by Docker Desktop with --platform linux/arm64"
+  mkdir -p "$CTX"
+  docker run --rm -v rlab-tgt-arm:/t:ro -v "$(cd "$CTX" && pwd -W):/out" alpine:3 cp /t/static/aarch64-unknown-linux-gnu/release/deploy-lab /out/deploy-lab-arm64
+  printf "FROM --platform=linux/arm64 scratch\nCOPY deploy-lab-arm64 /app\nENTRYPOINT [\"/app\"]\n" > "$CTX/Dockerfile"
+  docker build -q --platform linux/arm64 -t rlab-arm64-scratch "$CTX" >/dev/null
+  docker image inspect --format "image architecture: {{.Architecture}}, size {{.Size}} bytes" rlab-arm64-scratch
+  docker run --rm --platform linux/arm64 rlab-arm64-scratch; echo "exit=$?"
+
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0, aws-lc-sys 0.48.0
+
+== pull ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5
+ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5
+wall time: 38.675s
+image ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5 ghcr.io/cross-rs/aarch64-unknown-linux-gnu@sha256:7f8308a8734d9fcd2ebbe9a3e4bdea74af293f0799d80c3cc341e340cda49a4c
+image rust:1.100.1 rust@sha256:df62ac7989cb1de3fe91497ed50fdb5148534baafcb75bdabef0a5f7b965f7a2
+== environment the cross image sets
+BINDGEN_EXTRA_CLANG_ARGS_aarch64_unknown_linux_gnu=--sysroot=/usr/aarch64-linux-gnu
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER=/linux-runner aarch64
+CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc
+CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++
+PKG_CONFIG_PATH=/usr/lib/aarch64-linux-gnu/pkgconfig/:
+QEMU_LD_PREFIX=/usr/aarch64-linux-gnu
+PRETTY_NAME="Ubuntu 16.04.7 LTS"
+ldd (Ubuntu GLIBC 2.23-0ubuntu11.3) 2.23
+== Linux toolchain from rust:1.100.1 into volumes, plus the aarch64 std
+info: downloading component rust-std
+aarch64-unknown-linux-gnu
+x86_64-unknown-linux-gnu
+== cargo build --locked --release -p deploy-lab --target aarch64-unknown-linux-gnu, in ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5
+rustc 1.100.1 (20ddd0171 2026-11-25)
+    Finished `release` profile [optimized] target(s) in 41.49s
+wall time: 42.497s
+== the same with RUSTFLAGS="-C target-feature=+crt-static" (target dir /target/static)
+         /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core/src/slice/iter/macros.rs:180: Using 'getaddrinfo' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+         /rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/std/src/sys/paths/unix.rs:469: Using 'getpwuid_r' in statically linked applications requires at runtime the shared libraries from the glibc version used for linking
+    Finished `release` profile [optimized] target(s) in 39.46s
+wall time: 40.397s
+== file, size, and a run under the image QEMU runner ($CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER)
+-- /target/aarch64-unknown-linux-gnu/release/deploy-lab
+ELF 64-bit LSB shared object, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 3.7.0, BuildID[sha1]=..., not stripped
+bytes: 4558072
+run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+-- /target/static/aarch64-unknown-linux-gnu/release/deploy-lab
+ELF 64-bit LSB executable, ARM aarch64, version 1 (SYSV), statically linked, for GNU/Linux 3.7.0, BuildID[sha1]=..., not stripped
+bytes: 5086992
+run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+== cargo run under the runner (cargo picks the runner from the environment)
+     Running `/linux-runner aarch64 /target/aarch64-unknown-linux-gnu/release/deploy-lab`
+reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+== static aarch64 binary on FROM --platform=linux/arm64 scratch, run by Docker Desktop with --platform linux/arm64
+image architecture: arm64, size 2261589 bytes
+reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+exit=0
+# exit code: 0
