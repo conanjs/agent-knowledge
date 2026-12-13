@@ -1939,6 +1939,66 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
     - an early removal with the architect choosing it unprompted;
     - `--deprecation-days-*`, which archkit does not pass to oasdiff.
 
+### E63. The architect learns an unknown repository before a change (2026-12-12)
+- **Question:** a real task on a company frontend repository had 27 defects, and 12 of them came from not knowing the repository: where tests live, what is mocked, the commit rules, the design system. archkit now has a learning step (`archkit learn repo`, a skill with eight groups of questions, drafts that V approves). If the architect had run it first, how many of those 12 would it have known?
+- **Setup:**
+  - The repository: Next.js 15, React 18, TypeScript 5.9, Jest 29, a private design system, a git submodule, Conventional Commits checked by commitlint. A clean worktree at the base branch, so the task's own code is not in it.
+  - Tools and versions: Sonnet 5.5 at effort `medium` through Claude Code 2.1.340, headless (`archkit design -p`), Node 24.22.1.
+  - The prompt: learn the repository and the area the next change touches (the table of the page the task changed); do not design.
+- **Result** ✅[^lab] (four runs, $0.80 in all):
+  - **Run 1** ($0.06) stopped at its first command: a headless session has nobody to approve `archkit learn repo` ("This command requires approval"). archkit's session starter passes no `--allowedTools`. Run 2 passed `Bash(archkit:*)` and `Bash(git:*)`; the role's bash hook still limits which archkit commands run.
+  - **Run 2** ($0.47, 52 turns, about 1.6 minutes) wrote four drafts (235 lines): `repo.json` with whole-repository and affected-files checks, `testing.md`, `conventions.md`, and one feature document for the area with a six-step map of where a new column goes. It corrected a wrong module map in the existing overview and cited a file and line for each statement. The citations I opened were right.
+  - **Graded against the 12 defects:**
+
+    | Outcome | Defects | What the drafts say |
+    |---|---|---|
+    | Known | 4: submodule that follows a branch; commit rules; where tests live (2) | the submodule's `branch` in `.gitmodules`; commitlint with the ticket as scope; tests in `__test__/` next to the code |
+    | Partly known | 4 | the existing type errors of the submodule, but the proposed command does not filter them; the mock of the i18n library, described as a convention, not as a hazard (it returns a new object at every render, the root of a needless code change in the task); branch names and base branches, but not the PR size the team wants; a design-system skill folder in the repository, noticed but not read |
+    | Missed | 4 | a lint cache that hid errors; a build-info file the typecheck writes into the tree; the team's way of disabling one lint rule in tests; a hook side effect |
+
+  - **The biggest finding:** the repository already holds agent skills for other tools (`.github/skills/`, four of them). The design-system one documents the button's `color: 'danger'`, which the task's implementer missed (it wrote its own classes, and in another card invented `variant="error"`). archkit reads skills only from its own folders, so the workers never saw it.
+  - Two of the missed defects show only when a command runs (the cache, the generated file). The probe step, which V runs, records exit and time but not files a command leaves behind.
+- **Conclusion** (one run, one repository):
+  - Learning first would have given the workers 4 of the 12 and part of 4 more, for $0.47.
+  - Three changes follow: read the repository's own agent skills as a skill source; ask in the testing group which mocks behave differently from the real thing (identity, stability, side effects); make the probe report files a command creates or changes. And `archkit design -p` should allow the archkit commands the role may run.
+  - **After the four changes** (same day, archkit's suite 306 passing, 2 skipped):
+    - **Run 3** ($0.16, 22 turns): no `--allowedTools` passed by hand; `archkit learn` ran, so the headless fix holds. With the new mock questions, it wrote the hazard the task had hit: the i18n mock builds a new object at every call, a hook lists that object in its memo dependencies, and "a test that fails only under this mock is fixed in the mock". It ignored the list of the repository's agent skills.
+    - **Run 4** ($0.11, 14 turns), after `learn repo` named the unbound agent skills as a decision in its next step: it bound the design-system skill to the implementer and reviewer for the components folder, and wrote why the other three are not bound. archkit then stopped asking about a skill that `conventions.md` already explains.
+    - In runs 3 and 4 the architect tried `ls` and `find`, which are refused, said it could not list folders, and did not use Glob. Unexplained, still open.
+    - **Probe** (V allowed me to run it; 2 minutes 39 seconds): typecheck failed (12.5 s), lint failed (23.6 s), the whole test suite failed 2 of 2,135 tests (112.4 s); the affected-files test (27 tests) and lint passed in 5.2 s each. All three failures have one cause: the lab worktree took the submodule at the commit the parent pins, which lacks two feature-flag constants that the submodule's branch has. The pipeline reads the branch. So the probe surfaced the submodule defect as failing checks, not as a cause. No check left a file in the tree.
+    - **Install:** the three drafts moved into place, with a warning naming the failing checks. Every group is now approved and fresh.
+  - Not run yet: a second repository, and a change designed after learning.
+
+### E64. The same real task again, after learning and with a test strategy (2026-12-13)
+- **Question:** E63's task was built once before archkit learned the repository. That first build passed every check, yet review found about ten needless or wrong edits, four of one kind: the implementer changed real code to suit a mock that behaves unlike the real library (a session call added to a delete, a ref kept for an unstable i18n object, a handler for a case that cannot happen, a constant shared for nothing). Since then, archkit learned the repository (E63), the plan names a test strategy (which AC each test file checks, at which level, written by whom), and the implementer writes a `trace.yaml` with a reason for each change. Built again from the same spec, do those edits come back?
+- **Setup:**
+  - The same repository and spec, a worktree at a newer base branch, a local `archkit/…` branch. Later clarifications of the task (a country code the backend now requires) are not in the spec, so they are not in the result either.
+  - Sonnet 5.5 at effort `medium` for every role, through Claude Code 2.1.337, headless; Node 24.22.1. The checks for files: `jest --findRelatedTests {files}` and `eslint {files}`, from E63's learned `repo.json`.
+  - I approved the spec and the plan on V's behalf, and fixed archkit between builds; both are part of the setup.
+- **Result** ✅[^lab]:
+  - **Cost and time:** design $2.51 in 6 architect sessions (first build: $1.81). Build $11.86 over 10 builds and 21 card attempts (first build: at least $7.10). One story's card took $5.89 in 4 attempts. About 77 minutes from the first build to the last, including my fixes. In the end all 11 cards passed, and converge (the whole checks once) passed.
+  - **Eight stops, each a gap that only this real repository showed** (archkit's suite after the fixes: 330 tests, 328 passing, 2 skipped):
+
+    | # | Stop | Cause | Fix |
+    |---|---|---|---|
+    | 1 | the first design wrote nothing | a headless architect could not write files or list folders, and read the repository's local config while the learned one lives in the company brain | the headless architect's tool list; listing commands allowed |
+    | 2 | replan at the first card | making two fields required broke the one function that builds the type, which another task owned | the architect moved them into that task |
+    | 3 | the check command refused | the learned typecheck is `! (tsc … \| grep …)`; the harness checks each part of a compound command against the allowed list | the worker runs a check through one plain script that reads it from the card |
+    | 4 | a card blocked | `jest --findRelatedTests` exits 1 when a changed file has no test; eslint refused a `.scss` file | a check for files may name the file kinds its tool takes; the learned command gets `--passWithNoTests` |
+    | 5 | replan at a story | one test file held AC of two stories, so the first story's card needed the other's code | a test-author file tests one story's AC, checked before build |
+    | 6 | test defect | a lint rule broken in a protected test; the repository's test skill bound by code paths only, so it never reached the test-author | skills bind by the card's test files too |
+    | 7 | "review unreadable" | the reviewer rejected a `?.` guard the implementer added to real code because jsdom lacks `scrollIntoView`; the implementer then reported the test defect, which archkit did not route a second time | a defect met while fixing review findings goes to the test-author; the stop keeps its own name |
+    | 8 | replan at the last story (twice) | the last story blocks Submit while a BL has no file, which broke the setup of an earlier story's test in the same change; a task cannot fix it, because the implementer may not edit a test-author's file | a later story's AC may adjust an earlier story's test setup in one change; the adjusting session gets the new AC's text and must run the file |
+
+  - **Stop 7 is the first time a check caught a mock-shaped edit:** the reviewer read the guard as code changed for the test, and the fix went to the test (a stub for `scrollIntoView`), not the code.
+  - **The final diff** (30 files, +1,355 / −55): none of the four mock-shaped edits of the first build; tests next to the code in the repository's `__test__/` folders, no separate acceptance folder; no lint rule disabled. `archkit trace 001` printed a table of 13 AC rows plus tasks, and 12 "changes to existing behaviour", each with a reason.
+  - **Still wrong, as in the first build:** the red Upload button uses its own class with the design system's `red-600` instead of the button's danger colour (`red-500` in the design), although the design-system skill was bound to the implementer and reviewer; a `data-error` attribute exists only for the tests; the banner's message is plain text, so it keeps its size while the title shrinks on small screens. Only a person or a UI check finds the last one; archkit has no UI check yet.
+- **Conclusion** (one task, one repository):
+  - The test strategy, the trace and the learned test rules removed the kind of edit the first build hid. The price was a higher build cost, most of it from eight gaps that only a real repository showed, now fixed.
+  - Skills do not enforce what review must check: a bound skill that names the right colour did not stop the wrong one. A visual rule needs a check that measures it (T-42).
+  - Not checked: V's own review of the diff, the UI in a browser, and a second run with the fixes in place from the start.
+
+
 ---
 
 ## 4. Four ways to orchestrate, compared
