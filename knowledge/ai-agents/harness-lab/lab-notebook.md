@@ -2,9 +2,9 @@
 schema: deep-dive/v1
 topic: ai-agents/harness-lab
 status: verified
-applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11", "E62: Claude Code 2.1.340, archkit v2 after E61, oasdiff 1.42.0 (docs at v1.43.0), Sonnet 5.5, Node 24.22.1, 2026-12-11"]
+applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11", "E62: Claude Code 2.1.340, archkit v2 after E61, oasdiff 1.42.0 (docs at v1.43.0), Sonnet 5.5, Node 24.22.1, 2026-12-11", "E65: Claude Code 2.1.337, archkit v4 (one card per story, one change review), Sonnet 5.5, Node 24.22.1, 2026-12-14"]
 last-verified: 2026-11-27
-last-updated: 2026-12-10
+last-updated: 2026-12-14
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -1997,6 +1997,43 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - The test strategy, the trace and the learned test rules removed the kind of edit the first build hid. The price was a higher build cost, most of it from eight gaps that only a real repository showed, now fixed.
   - Skills do not enforce what review must check: a bound skill that names the right colour did not stop the wrong one. A visual rule needs a check that measures it (T-42).
   - Not checked: V's own review of the diff, the UI in a browser, and a second run with the fixes in place from the start.
+
+### E65. The same task through a slimmer harness: goal, context, done-when, guardrails (2026-12-14)
+- **Question:** After E64, archkit was cut down following the [unhobbling review](../unhobbling-agent-harnesses.md) and two audits of its prompts and code. The redesign keeps the boundaries and drops the prescribed steps:
+  - **Kept:** approvals of spec and plan, the locked acceptance tests, the write guard, the gate that runs the checks, the sensors as completion criteria, the trace, the turn caps.
+  - **Dropped:** the task list and one card per task (now one card per story, taken from the plan's `## Work`), the fixed chain of next steps and the orchestrator role, the reviewer after every card (now one review of the whole change), word caps and incident ids in prompts, whole schemas pasted into prompts (now a path and a one-line description each).
+  - **Changed:** a failing card resumes the implementer's session instead of starting over, and the attempt's patch is kept.
+  - Built again from E64's spec, does it cost less, stop less, and get right what E64 got wrong?
+- **Setup:**
+  - The same repository, base commit, installed packages and spec as E64, in a new worktree; the change name is the only edit to the spec.
+  - The repository's constitution is the newer approved one. It states the two rules E64 broke: the red Upload button uses the design system's danger colour, and the banner message is wrapped in the body text component. **E64 ran without them, so this run cannot separate the redesign's effect from the constitution's.**
+  - Sonnet 5.5 at effort `medium` for every role, Claude Code 2.1.337 headless, Node 24.22.1. I approved the spec and the plan on V's behalf.
+- **Result** ✅[^lab]:
+
+  | | E64 | E65 |
+  |---|---|---|
+  | Design | $2.51, 6 architect sessions | $0.84, 1 session (62 turns) |
+  | Build, all runs | $11.86 | $6.67 |
+  | Build, without the run lost to the lab setup and the two re-reviews after archkit fixes | | $4.23 |
+  | Builds | 10 | 4: one lost to the lab setup, one stopped by an archkit gap, two that only re-ran the review |
+  | Card runs | 21, of which 9 did not pass ($5.88, 49.6% of the build) | 5 story cards, of which 1 did not pass ($1.65, a commit hook, not the model's work) |
+  | Cards redone from scratch because the model's work was wrong | several | 0; two cards had one test-fix round inside the card, and the implementer resumed |
+  | Build time of the stories | about 77 min | about 18 min |
+  | Refused shell commands, last run of each card | 23 in 485 turns | 14 in 242 turns, mostly `cd …;` chains or heredoc writes |
+  | Red Upload button | its own class with `red-600` | the button's `color` prop: danger when a file is missing |
+  | Banner message | plain text | wrapped in the body text component |
+  | Edits made only to suit a mock, or attributes only for tests | none of E64's four kinds, but a test-only attribute | none found |
+
+  Tokens of the last passing run of each card: 4.59 million cache reads, 0.53 million cache writes, 93.7 thousand output, 228 uncached input.
+- **Three gaps the run found:**
+  1. **A failing commit hook throws away a card that passed.** The lab worktree lacked the hook framework's helper script. The first story passed its gate, `git commit` failed in the hook, and archkit rolled the card back: $1.65 lost. A real repository with a broken hook would lose the same (tracked, not fixed).
+  2. **Review targets did not reach the one review.** The story cards had no reviewer any more, but the final check still looked for a per-card review of the two design targets and reported gaps. Fixed: the change review's card carries every story's quality targets, and the final check reads its verdict.
+  3. **The reviewer passed "follows the design" without opening the design.** The plan named the two design images; the reviewer read the spec, the diff and the trace, not the plan. Fixed in the reviewer's context line: judge a review target against the source the plan names, or answer `unsure`. On the re-run it read the plan and opened both images; it compared the structure, said it could not check the wrapping at six screen widths, and still answered `pass`, not `unsure`.
+- **Conclusion** (one task, one repository, one run):
+  - Dropping the prescribed steps removed most of E64's cost: no card was redone from scratch, and design took one session. The boundaries that stayed (approvals, locked tests, gate, guard) caught nothing wrong here, which is what a boundary should cost when the work is right.
+  - The two visual defects of E64 did not come back, but the rules that name them were new in this run's constitution, so that result belongs to rules reaching the decision maker, not to the slimmer harness alone.
+  - A reviewer with the right context still rounds a partial check up to `pass`. A layout rule across screen widths needs a check that measures it in a browser (E64's conclusion stands).
+  - Not checked: a second run, V's review of the diff, the UI in a browser.
 
 
 ---
