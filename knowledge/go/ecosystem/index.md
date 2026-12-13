@@ -12,7 +12,7 @@ Widely used Go modules that are not part of the standard library, each run in th
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
-| [grpc-and-protobuf-services.md](grpc-and-protobuf-services.md) | concept | `.proto` → `buf generate` with local `protoc-gen-go`/`protoc-gen-go-grpc`; the generated API (`Unimplemented…Server`, generic stream types); unary and three streaming kinds; chained interceptors; deadline and cancel reaching the handler; `status` with error details; metadata; health; `GracefulStop` versus `Stop`; `bufconn` and the `passthrough:///` target | verified |
+| [grpc-and-protobuf-services.md](grpc-and-protobuf-services.md) | concept | `.proto` → `buf generate` with local `protoc-gen-go`/`protoc-gen-go-grpc`; the generated API (`Unimplemented…Server`, generic stream types); unary and three streaming kinds; chained interceptors; deadline and cancel reaching the handler; `status` with error details; metadata; health; `GracefulStop` versus `Stop`; `bufconn` and the `passthrough:///` target; keepalive ping strikes, `MaxConnectionIdle` and `MaxConnectionAge` measured over real TCP | verified |
 | [opentelemetry-tracing.md](opentelemetry-tracing.md) | concept | TracerProvider, resource, sampler, `BatchSpanProcessor` and `Shutdown`; W3C `traceparent` across an `otelhttp` and an `otelgrpc` hop (and the no-op default propagator that breaks it); `trace_id`/`span_id` on `slog` records; status, events and limits; route-shaped span names | verified |
 
 ## References
