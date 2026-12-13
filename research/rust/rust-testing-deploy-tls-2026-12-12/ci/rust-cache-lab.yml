@@ -1,0 +1,37 @@
+# Lab of 2026-12-13 (research/rust/rust-testing-deploy-tls-2026-12-12): Swatinem/rust-cache v2 on a cold and a
+# warm run. Lived only on the temporary branch lab/rust-cache-2026-12-13, deleted after the two runs.
+name: rust-cache lab
+on:
+  push:
+    branches: [lab/rust-cache-2026-12-13]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: research/rust/rust-testing-deploy-tls-2026-12-12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: research/rust/rust-testing-deploy-tls-2026-12-12
+      - name: versions and target/ before the build
+        run: |
+          rustc -V; cargo -V
+          echo "CARGO_INCREMENTAL=${CARGO_INCREMENTAL:-<unset>}"
+          if [ -d target ]; then echo "target/ entries: $(find target -type f | wc -l) files, $(du -sb target | cut -f1) bytes"; else echo "target/ absent"; fi
+      - name: cargo build --locked --release -p deploy-lab
+        shell: bash
+        env:
+          CARGO_TERM_COLOR: never
+        run: |
+          TIMEFORMAT="build wall time: %Rs"
+          time cargo build --locked --release -p deploy-lab > build.log 2>&1
+          echo "crates compiled: $(grep -cE '^ +Compiling' build.log)"
+          grep -E '^ +(Compiling|Finished)' build.log | sed 's/^ *//' || true
+      - name: run
+        run: target/release/deploy-lab
