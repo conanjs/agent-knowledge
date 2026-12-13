@@ -1,0 +1,70 @@
+# command: bash -c 
+  LAB=$(pwd -W); TIMEFORMAT="wall time: %Rs"
+  dr() { docker run --rm -v "$LAB:/src:ro" -v rlab-registry:/usr/local/cargo/registry -w /src "$@"; }
+  for i in rust:1.100.1-alpine rust:1.100.1; do echo "image $i $(docker image inspect --format "{{index .RepoDigests 0}}" $i)"; done
+  echo "== musl: rust:1.100.1-alpine, cargo build --locked --release -p deploy-lab (host target x86_64-unknown-linux-musl)"
+  time dr -v rlab-tgt-musl:/target -e CARGO_TARGET_DIR=/target rust:1.100.1-alpine sh -c "rustc -vV | grep host; cargo build --locked --release -p deploy-lab 2>&1 | tail -1"
+  echo "== gnu: rust:1.100.1, cargo build --locked --release -p deploy-lab (host target x86_64-unknown-linux-gnu)"
+  time dr -v rlab-tgt-gnu:/target -e CARGO_TARGET_DIR=/target rust:1.100.1 sh -c "rustc -vV | grep host; cargo build --locked --release -p deploy-lab 2>&1 | tail -1"
+  echo "== gnu + crt-static: rust:1.100.1, RUSTFLAGS=\"-C target-feature=+crt-static\" cargo build --locked --release -p deploy-lab --target x86_64-unknown-linux-gnu"
+  time dr -v rlab-tgt-gnu:/target -e CARGO_TARGET_DIR=/target -e RUSTFLAGS="-C target-feature=+crt-static" rust:1.100.1 sh -c "cargo build --locked --release -p deploy-lab --target x86_64-unknown-linux-gnu 2>&1 | grep -E \"statically linked|Finished|error\" | sort -u"
+  echo "== inspect the three binaries in rust:1.100.1 (file, ldd, size, run)"
+  docker run --rm -v rlab-tgt-musl:/musl:ro -v rlab-tgt-gnu:/gnu:ro rust:1.100.1 sh -c "
+    for b in /musl/release/deploy-lab /gnu/release/deploy-lab /gnu/x86_64-unknown-linux-gnu/release/deploy-lab; do
+      echo \"-- \$b\"; file -b \$b | sed \"s/BuildID\[sha1\]=[0-9a-f]*/BuildID[sha1]=.../\"; echo \"ldd: \$(ldd \$b 2>&1 | tr \"\n\" \" \" | sed \"s/ (0x[0-9a-f]*)//g\")\"; echo \"bytes: \$(stat -c %s \$b)\"; echo \"run: \$(\$b)\"
+    done"
+  echo "== FROM scratch images"
+  mkdir -p <CTX>
+  docker run --rm -v rlab-tgt-musl:/musl:ro -v rlab-tgt-gnu:/gnu:ro -v "$(cd <CTX> && pwd -W):/out" alpine:3 sh -c "cp /musl/release/deploy-lab /out/musl; cp /gnu/release/deploy-lab /out/gnu; cp /gnu/x86_64-unknown-linux-gnu/release/deploy-lab /out/gnu-static"
+  for b in musl gnu gnu-static; do
+    printf "FROM scratch\nCOPY %s /app\nENTRYPOINT [\"/app\"]\n" $b > <CTX>/Dockerfile.$b
+    docker build -q -t rlab-scratch-$b -f <CTX>/Dockerfile.$b <CTX> >/dev/null
+    echo "-- rlab-scratch-$b: image size $(docker image inspect --format "{{.Size}}" rlab-scratch-$b) bytes"
+    docker run --rm rlab-scratch-$b 2>&1; echo "exit=$?"
+  done
+
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0, aws-lc-sys 0.48.0
+
+image rust:1.100.1-alpine rust@sha256:5c7584b1eeb97b488e5124358520a0d1b00925a0a54c53b00d1175b1947430ef
+image rust:1.100.1 rust@sha256:df62ac7989cb1de3fe91497ed50fdb5148534baafcb75bdabef0a5f7b965f7a2
+== musl: rust:1.100.1-alpine, cargo build --locked --release -p deploy-lab (host target x86_64-unknown-linux-musl)
+host: x86_64-unknown-linux-musl
+    Finished `release` profile [optimized] target(s) in 1m 31s
+wall time: 93.281s
+== gnu: rust:1.100.1, cargo build --locked --release -p deploy-lab (host target x86_64-unknown-linux-gnu)
+host: x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s) in 40.72s
+wall time: 42.044s
+== gnu + crt-static: rust:1.100.1, RUSTFLAGS="-C target-feature=+crt-static" cargo build --locked --release -p deploy-lab --target x86_64-unknown-linux-gnu
+    Finished `release` profile [optimized] target(s) in 36.74s
+wall time: 37.630s
+== inspect the three binaries in rust:1.100.1 (file, ldd, size, run)
+-- /musl/release/deploy-lab
+ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, BuildID[sha1]=..., not stripped
+ldd: 	statically linked 
+bytes: 5610824
+run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+-- /gnu/release/deploy-lab
+ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, BuildID[sha1]=..., not stripped
+ldd: 	linux-vdso.so.1 	libgcc_s.so.1 => /lib/x86_64-linux-gnu/libgcc_s.so.1 	libc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 	/lib64/ld-linux-x86-64.so.2 
+bytes: 5587976
+run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+-- /gnu/x86_64-unknown-linux-gnu/release/deploy-lab
+ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), static-pie linked, for GNU/Linux 3.2.0, BuildID[sha1]=..., not stripped
+ldd: 	statically linked 
+bytes: 6769848
+run: reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+== FROM scratch images
+-- rlab-scratch-musl: image size 7770944 bytes
+reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+exit=0
+-- rlab-scratch-gnu: image size 7651631 bytes
+exec /app: no such file or directory
+exit=255
+-- rlab-scratch-gnu-static: image size 9354257 bytes
+reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+exit=0
+# exit code: 0

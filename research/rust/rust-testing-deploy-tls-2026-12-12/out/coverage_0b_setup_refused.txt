@@ -1,0 +1,29 @@
+# command: bash -c export PATH="$PWD/.tools/bin:$PATH" CARGO_TERM_COLOR=never; echo "== toolchain 1.100.0 (installed, no llvm-tools):"; rustup +1.100.0 component list --installed; echo "== CARGO_LLVM_COV_SETUP=no cargo +1.100.0 llvm-cov -p testing-lab"; CARGO_LLVM_COV_SETUP=no cargo +1.100.0 llvm-cov -p testing-lab; echo "exit=$?"; echo "== answering n: echo n | cargo +1.100.0 llvm-cov -p testing-lab"; echo n | cargo +1.100.0 llvm-cov -p testing-lab; echo "exit=$?"; echo "== toolchain 1.100.0 components afterwards:"; rustup +1.100.0 component list --installed
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+
+== toolchain 1.100.0 (installed, no llvm-tools):
+cargo-x86_64-pc-windows-msvc
+clippy-x86_64-pc-windows-msvc
+rust-src
+rust-std-x86_64-pc-windows-msvc
+rustc-x86_64-pc-windows-msvc
+rustfmt-x86_64-pc-windows-msvc
+== CARGO_LLVM_COV_SETUP=no cargo +1.100.0 llvm-cov -p testing-lab
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+error: failed to find llvm-tools-preview, please install llvm-tools-preview with `rustup component add llvm-tools-preview --toolchain 1.100.0-x86_64-pc-windows-msvc`
+exit=1
+== answering n: echo n | cargo +1.100.0 llvm-cov -p testing-lab
+info: cargo-llvm-cov currently setting cfg(coverage); you can opt-out it by passing --no-cfg-coverage
+I will run `rustup component add llvm-tools-preview --toolchain 1.100.0-x86_64-pc-windows-msvc` to install the `llvm-tools-preview` component for the selected toolchain.
+Proceed? [Y/n] error: aborting as per your request
+exit=1
+== toolchain 1.100.0 components afterwards:
+cargo-x86_64-pc-windows-msvc
+clippy-x86_64-pc-windows-msvc
+rust-src
+rust-std-x86_64-pc-windows-msvc
+rustc-x86_64-pc-windows-msvc
+rustfmt-x86_64-pc-windows-msvc
+# exit code: 0

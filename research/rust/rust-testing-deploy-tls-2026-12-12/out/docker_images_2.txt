@@ -1,0 +1,23 @@
+# command: bash -c docker version --format "{{.Server.Platform.Name}}, engine {{.Server.Version}} ({{.Server.Os}}/{{.Server.Arch}})"
+for i in rust:1.100.1 rust:1.100.1-alpine lukemathwalker/cargo-chef:0.1.78-rust-1.100.1 gcr.io/distroless/cc-debian13:nonroot gcr.io/distroless/static-debian13:nonroot redis:5.0 ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5; do
+  docker image inspect --format "$i  {{index .RepoDigests 0}}  {{.Size}} bytes  {{.Os}}/{{.Architecture}}" $i
+done
+echo "== operating system of the build images"
+for i in rust:1.100.1 rust:1.100.1-alpine lukemathwalker/cargo-chef:0.1.78-rust-1.100.1; do echo "$i: $(docker run --rm $i grep PRETTY_NAME /etc/os-release)"; done
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+
+Docker Desktop 4.96.3 (244472), engine 29.9.2 (linux/amd64)
+rust:1.100.1  rust@sha256:df62ac7989cb1de3fe91497ed50fdb5148534baafcb75bdabef0a5f7b965f7a2  2370301633 bytes  linux/amd64
+rust:1.100.1-alpine  rust@sha256:5c7584b1eeb97b488e5124358520a0d1b00925a0a54c53b00d1175b1947430ef  1401058469 bytes  linux/amd64
+lukemathwalker/cargo-chef:0.1.78-rust-1.100.1  lukemathwalker/cargo-chef@sha256:1bebc79cf26788bd85a5c38e202cd116427ef486257a2d1000c910bec777bcdd  2378441766 bytes  linux/amd64
+gcr.io/distroless/cc-debian13:nonroot  gcr.io/distroless/cc-debian13@sha256:147226966a55b5d45e282d5c504872f2b0abcc2ef2a3a7eba44f8e175f872bdd  42968376 bytes  linux/amd64
+gcr.io/distroless/static-debian13:nonroot  gcr.io/distroless/static-debian13@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5  6653928 bytes  linux/amd64
+redis:5.0  redis@sha256:fc5ecd863862f89f04334b7cbb57e93c9790478ea8188a49f6e57b0967d38c75  161792472 bytes  linux/amd64
+ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5  ghcr.io/cross-rs/aarch64-unknown-linux-gnu@sha256:7f8308a8734d9fcd2ebbe9a3e4bdea74af293f0799d80c3cc341e340cda49a4c  1738991446 bytes  linux/amd64
+== operating system of the build images
+rust:1.100.1: PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+rust:1.100.1-alpine: PRETTY_NAME="Alpine Linux v3.25"
+lukemathwalker/cargo-chef:0.1.78-rust-1.100.1: PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+# exit code: 0

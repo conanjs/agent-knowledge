@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: rust/project-structure
 status: verified
-applies-to: ["Rust and Cargo 1.100.1 (edition 2024), Windows 11 x64 native lab of 2026-12-12 (x86_64-pc-windows-msvc, MSVC Build Tools 14.52)", "Lab binary: tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0 (each the latest release on crates.io on 2026-12-12)", "Docs only, latest on 2026-12-12: cargo-chef 0.1.78, cross 0.2.5, dist (cargo-dist) 0.34.0, sccache 0.21.0, Swatinem/rust-cache v2, distroless Debian 13 images; no musl target was installed"]
-last-verified: 2026-12-12
-last-updated: 2026-12-12
+applies-to: ["Rust and Cargo 1.100.1 (edition 2024), Windows 11 x64 native lab of 2026-12-12 (x86_64-pc-windows-msvc, MSVC Build Tools 14.52)", "Lab binary: tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0 (each the latest release on crates.io on 2026-12-12)", "Docker lab of 2026-12-13, same machine, Docker Desktop 4.96.3 (engine 29.9.2, Linux containers): official images rust:1.100.1 (Debian 13) and rust:1.100.1-alpine, lukemathwalker/cargo-chef:0.1.78-rust-1.100.1, gcr.io/distroless/cc-debian13:nonroot, ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5 (digests in the lab README); cross 0.2.5 from crates.io", "Docs only, latest on 2026-12-12: dist (cargo-dist) 0.34.0, sccache 0.21.0, Swatinem/rust-cache v2"]
+last-verified: 2026-12-13
+last-updated: 2026-12-13
 tags: [rust, cargo, release-profile, lto, codegen-units, strip, panic-abort, opt-level, binary-size, build-time, static-linking, crt-static, msvc, musl, docker, multi-stage, cargo-chef, distroless, scratch, cross, cargo-dist, ci-cache, rust-cache, sccache]
 ranked-sources: true
 ---
@@ -13,8 +13,8 @@ ranked-sources: true
 # Release builds and deployment for Rust services
 
 ## Summary
-**TL;DR:** A Rust service usually ships as one binary, so deployment work comes down to three choices: how the release profile trades build time for size and speed, which C runtime the binary links, and how a Docker or CI build avoids recompiling every dependency. On a small Tokio + rustls service the lab built six profiles from clean, twice each: `lto = "fat"`, `codegen-units = 1`, `panic = "abort"` and `strip = true` together (`deploy`) cut the `.exe` from 3,217,408 to 2,401,280 bytes (25.4% smaller), while one clean build took 71–98 s for any profile ✅[^lab]. `strip = true` alone made the `.exe` 1,536 bytes larger, not smaller: Cargo already passed `-C strip=debuginfo` for `release` (`-C strip=symbols` for `strip = true`), and on `x86_64-pc-windows-msvc` debug information goes to a separate `.pdb` file, which kept the same size ✅[^lab] ✅[^rustc-codegen]. `-C target-feature=+crt-static` removed `VCRUNTIME140.dll` and the nine `api-ms-win-crt-*` imports for 194,048 more bytes ✅[^lab]. musl builds, cargo-chef images, distroless or scratch images, `cross`, `dist` and CI caches are described from their docs: the lab had no musl target and pulled no Docker images.
-**Versions:** profiles and `+crt-static` ran with Rust and Cargo 1.100.1 natively on Windows 11 x64 on 2026-12-12; the tools only read about are listed with their versions in `applies-to`.
+**TL;DR:** A Rust service usually ships as one binary, so deployment work comes down to three choices: how the release profile trades build time for size and speed, which C runtime the binary links, and how a Docker or CI build avoids recompiling every dependency. On a small Tokio + rustls service the lab built six profiles from clean, twice each: `lto = "fat"`, `codegen-units = 1`, `panic = "abort"` and `strip = true` together (`deploy`) cut the `.exe` from 3,217,408 to 2,401,280 bytes (25.4% smaller), while one clean build took 71–98 s for any profile ✅[^lab]. `strip = true` alone made the `.exe` 1,536 bytes larger, not smaller: Cargo already passed `-C strip=debuginfo` for `release` (`-C strip=symbols` for `strip = true`), and on `x86_64-pc-windows-msvc` debug information goes to a separate `.pdb` file, which kept the same size ✅[^lab] ✅[^rustc-codegen]. `-C target-feature=+crt-static` removed `VCRUNTIME140.dll` and the nine `api-ms-win-crt-*` imports for 194,048 more bytes ✅[^lab]. In Docker on Linux, a musl build came out `static-pie linked` and ran on `FROM scratch`, while the glibc build failed there with `exec /app: no such file or directory` until it was rebuilt with `+crt-static` ✅[^lab]. With cargo-chef, a source-only change rebuilt the image in 3.2 s against 46.8 s from cold (one run each), because the dependency layer stayed cached ✅[^lab] ✅[^cargo-chef]. cross 0.2.5 stopped on the Windows host before building, because rustup 1.29.3 refused the Linux toolchain it asked for; its aarch64 image built and ran the binary when given a Linux toolchain by hand ✅[^lab]. `dist` and CI caches are described from their docs.
+**Versions:** profiles and `+crt-static` on MSVC ran with Rust and Cargo 1.100.1 natively on Windows 11 x64 on 2026-12-12; the Linux builds, images and cross on 2026-12-13 in Docker Desktop on the same machine, with Rust 1.100.1 inside the images; images, tools and the ones only read about are listed in `applies-to`.
 **Use this when:** you set `[profile.release]` for a service, need a binary that runs without a C runtime installed, write a Dockerfile for a Rust service, cross-compile for Linux, publish release binaries, or speed up Rust builds in CI.
 **Not this doc:** what each profile key means, the profile defaults and a nine-profile size and speed table on Linux → [cargo-workspaces-features-and-profiles.md](cargo-workspaces-features-and-profiles.md); `[target.<triple>]` linkers, `rustflags` precedence and the musl build stopping at a missing `std` → [cargo-config-and-cross-compilation.md](cargo-config-and-cross-compilation.md); `panic = "abort"` and `Drop` (`RB-E8`) → `rust/best-practices/error-handling-and-panics.md`; where compile time goes → `rust/performance/compiler-pipeline-and-compile-times.md`.
 
@@ -61,15 +61,16 @@ strip = true
 ### 2. Static linking of the C runtime
 1. **Which targets.** Targets that offer both a static and a dynamic C runtime, such as MSVC and musl, choose with the `crt-static` target feature; the Reference lists musl targets such as `x86_64-unknown-linux-musl` as static by default ✅[^reference-linkage].
 2. **How.** `RUSTFLAGS='-C target-feature=+crt-static' cargo build --release`; C code linked into the binary has to be compiled to match (on MSVC, `/MT` or `/MD`), and Rust code can test `cfg(target_feature = "crt-static")` ✅[^reference-linkage]. The Reference advises inspecting the resulting binary to confirm the linkage ✅[^reference-linkage]; the lab used `dumpbin /dependents` ✅[^lab].
-3. **Linux.** A `*-unknown-linux-musl` build needs that target's standard library (`rustup target add`); without it the build stops at E0463, as `cargo-config-and-cross-compilation.md` shows. Not run here.
+3. **Linux.** A `*-unknown-linux-musl` build needs that target's standard library (`rustup target add`); without it the build stops at E0463, as `cargo-config-and-cross-compilation.md` shows. In the official `rust:1.100.1-alpine` image the host target already is `x86_64-unknown-linux-musl`, so a plain `cargo build --release` gave a `static-pie linked` binary for which `ldd` printed `statically linked` ✅[^lab]. The same build in `rust:1.100.1` (Debian 13) linked `libgcc_s.so.1`, `libc.so.6` and the loader `/lib64/ld-linux-x86-64.so.2` dynamically ✅[^lab].
+4. **glibc static.** `RUSTFLAGS="-C target-feature=+crt-static"` with `--target x86_64-unknown-linux-gnu` printed none of the `statically linked applications` linker warnings that the aarch64 build in the Worked example did, and gave a `static-pie linked` binary, 6,769,848 bytes against 5,587,976 for the dynamic glibc build and 5,610,824 for musl (all `release`, not stripped) ✅[^lab]. The Reference lists only musl targets among the static-by-default ones ✅[^reference-linkage]. The lab binary resolves no host names, so name lookup in a static glibc binary was not tested.
 
 ### 3. Docker images: multi-stage builds, cargo-chef, runtime image
 1. **Multi-stage builds.** Several `FROM` lines name stages (`AS builder`); `COPY --from=builder` copies named files from an earlier stage into the final one, and `docker build --target <stage>` stops at a stage ✅[^docker-multistage].
-2. **cargo-chef.** cargo-chef 0.1.78 moves the dependency build into its own Docker layer: `cargo chef prepare` writes a `recipe.json` (every `Cargo.toml` with its path, plus `Cargo.lock`), `cargo chef cook` builds only the dependencies from it, and the recipe, so the cached layer, stays the same as long as the dependencies do not change; the README reports speed-ups of up to 5× measured on some commercial projects ✅[^cargo-chef]. Its rules: the same Rust version in all stages, `cook` and `build` from the same working directory (Cargo's `.d` files hold absolute paths), `--target` on both `cook` and `build` in its musl example, and never run it locally on an existing codebase ✅[^cargo-chef].
-3. **Runtime images.** distroless images hold only the application and its runtime dependencies, with no shell or package manager; `:debug` tags add a busybox shell ✅[^distroless]. `gcr.io/distroless/static-debian13` has CA certificates, time-zone data and `/etc/passwd` but no glibc; `base-nossl` adds glibc; `base` adds libssl ✅[^distroless-base]. `cc-debian13` adds `libgcc1` to that glibc image and is meant for "mostly-statically compiled" languages like Rust ✅[^distroless-cc]. `FROM scratch` is Docker's reserved minimal starting point, and a binary runs there only if it has no runtime dependencies ✅[^docker-base].
-4. **A Dockerfile from those pieces** (the cargo-chef README's example, with its `debian:trixie-slim` runtime stage replaced by distroless `cc`; not built in the lab, because no Rust, cargo-chef or distroless image was available offline):
+2. **cargo-chef.** cargo-chef 0.1.78 moves the dependency build into its own Docker layer: `cargo chef prepare` writes a `recipe.json` (every `Cargo.toml` with its path, plus `Cargo.lock`), `cargo chef cook` builds only the dependencies from it, and the recipe, so the cached layer, stays the same as long as the dependencies do not change; the README reports speed-ups of up to 5× measured on some commercial projects ✅[^cargo-chef]. Its rules: the same Rust version in all stages, `cook` and `build` from the same working directory (Cargo's `.d` files hold absolute paths), `--target` on both `cook` and `build` in its musl example, and never run it locally on an existing codebase ✅[^cargo-chef]. Its images are tagged `<cargo-chef version>-rust-<rust tag>`, so `0.1.78-rust-1.100.1` pins both ✅[^cargo-chef]. In the lab, the `cook` layer was reused after a source-only change and rebuilt after a dependency change in `Cargo.toml` (timings in the worked example), with `cook` and `build` both limited to `-p deploy-lab` ✅[^lab].
+3. **Runtime images.** distroless images hold only the application and its runtime dependencies, with no shell or package manager; `:debug` tags add a busybox shell ✅[^distroless]. `gcr.io/distroless/static-debian13` has CA certificates, time-zone data and `/etc/passwd` but no glibc; `base-nossl` adds glibc; `base` adds libssl ✅[^distroless-base]. `cc-debian13` adds `libgcc1` to everything in `base` and is meant for "mostly-statically compiled" languages like Rust ✅[^distroless-cc]. The `:nonroot` image used in the lab set `User` to `65532`, the `nonroot` entry of its `/etc/passwd` ✅[^lab]. `FROM scratch` is Docker's reserved minimal starting point, and a binary runs there only if it has no runtime dependencies ✅[^docker-base].
+4. **A Dockerfile from those pieces**, built in the lab on 2026-12-13 as `docker/chef.Dockerfile`: the cargo-chef README's example with pinned images, `deploy-lab` instead of `app`, and its `debian:trixie-slim` runtime stage (which copies the binary to `/usr/local/bin`) replaced by distroless `cc` with the binary at `/app` ✅[^lab] ✅[^cargo-chef]. The build context was a copy of the lab workspace (root `Cargo.toml`, `Cargo.lock` and the four member folders):
    ```dockerfile
-   FROM lukemathwalker/cargo-chef:latest-rust-1 AS chef
+   FROM lukemathwalker/cargo-chef:0.1.78-rust-1.100.1 AS chef
    WORKDIR /app
 
    FROM chef AS planner
@@ -78,18 +79,21 @@ strip = true
 
    FROM chef AS builder
    COPY --from=planner /app/recipe.json recipe.json
-   RUN cargo chef cook --release --recipe-path recipe.json   # dependency layer, cached
+   RUN cargo chef cook --release -p deploy-lab --recipe-path recipe.json   # dependency layer, cached
    COPY . .
-   RUN cargo build --release --bin app
+   RUN cargo build --release -p deploy-lab --bin deploy-lab
 
    FROM gcr.io/distroless/cc-debian13:nonroot AS runtime
-   COPY --from=builder /app/target/release/app /app
+   COPY --from=builder /app/target/release/deploy-lab /app
    ENTRYPOINT ["/app"]
    ```
+   The musl variant, `docker/chef-musl.Dockerfile`, starts from `rust:1.100.1-alpine`, installs cargo-chef with `cargo install --locked cargo-chef --version 0.1.78` (the README's musl example runs `cargo install --locked cargo-chef`, without a version) and ends `FROM scratch`; Alpine's host target already is musl, so it needs no `--target` ✅[^lab] ✅[^cargo-chef].
    A glibc build runs on `cc`; a fully static musl build can use `static` or `scratch` ✅[^distroless-cc] ✅[^distroless-base] ✅[^docker-base]. A service whose rustls client trusts `webpki-roots` carries its roots in the binary; one that loads the system store needs CA files in the image (`rust/ecosystem/tls-and-crypto-for-services.md`).
 
 ### 4. Cross-compiling and publishing binaries
-- **`cross`** 0.2.5 does "zero setup" cross-compilation and cross-testing: it builds inside a container that provides the cross toolchain and cross-compiled libraries, needs Docker 20.10+ or Podman 3.4+, installs with `cargo install cross --git https://github.com/cross-rs/cross`, and reads settings from `Cross.toml` ✅[^cross]. `cross test` runs foreign binaries under QEMU, which needs a Linux kernel with `binfmt_misc` and runs unit tests one at a time ✅[^cross].
+- **`cross`** does "zero setup" cross-compilation and cross-testing: it builds inside a container that provides the cross toolchain and cross-compiled libraries and reads settings from `Cross.toml` ✅[^cross]. The README on `main` asks for Docker 20.10+ or Podman 3.4+ and installs the `main` branch with `cargo install cross --git https://github.com/cross-rs/cross` ✅[^cross]; 0.2.5 is the crates.io release. `cross test` runs foreign binaries under QEMU, which needs a Linux kernel with `binfmt_misc` and runs unit tests one at a time ✅[^cross].
+- **cross on a Windows host.** `cargo install --locked cross` from crates.io gave 0.2.5 ✅[^lab]. On any host other than `x86_64-unknown-linux-gnu`, for a target that needs Docker, cross 0.2.5 swaps the host triple in the toolchain path for `x86_64-unknown-linux-gnu` ✅[^cross-src], so on Windows it looked for `stable-x86_64-unknown-linux-gnu`, ran `rustup toolchain add stable-x86_64-unknown-linux-gnu --profile minimal` and stopped: rustup 1.29.3 answered `toolchain 'stable-x86_64-unknown-linux-gnu' may not be able to run on this system` and asked for `--force-non-host` ✅[^lab]. cross stopped at that step, before any Docker call, and built nothing ✅[^lab]; the aarch64 image that `out/cross_windows.txt` lists at the end was pulled by `scripts/cross_image.sh`, which ran before that capture.
+- **What the cross image provides.** `ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5`, the image cross 0.2.5 uses for that target, is Ubuntu 16.04 with glibc 2.23 and sets `CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc`, `CC_aarch64_unknown_linux_gnu`, `CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER=/linux-runner aarch64` and `QEMU_LD_PREFIX` ✅[^lab]. With the Linux toolchain of `rust:1.100.1` (plus `rustup target add aarch64-unknown-linux-gnu`) mounted in, a plain `cargo build --target aarch64-unknown-linux-gnu` built `deploy-lab`, and `cargo run` ran it through the QEMU runner ✅[^lab].
 - **dist** (the cargo-dist project, 0.34.0 on crates.io) "distributes your binaries": `dist init` generates a GitHub Actions `release.yml` that runs plan, build, host, publish and announce when a version tag is pushed, and it can produce shell, PowerShell, npm, Homebrew and MSI installers ✅[^cargo-dist].
 
 ### 5. Caching Rust builds in CI
@@ -121,6 +125,40 @@ Then `scripts/crt_static.sh` rebuilt `release` and `deploy` with `RUSTFLAGS="-C 
 
 Read the build times as magnitudes: the laptop had no load control, and one profile varied by up to 12.9 s between rounds; the sizes were identical in both rounds.
 
+**Linux builds in Docker** (2026-12-13, same laptop, Docker Desktop 4.96.3; `scripts/musl_static.sh`, `release` profile, one build each) ✅[^lab]:
+
+| Build | Image | `file` | `ldd` | Bytes | On `FROM scratch` |
+|---|---|---|---|---|---|
+| `x86_64-unknown-linux-musl` (host target) | `rust:1.100.1-alpine` | `static-pie linked` | `statically linked` | 5,610,824 | `reply=pong …`, exit 0 |
+| `x86_64-unknown-linux-gnu` | `rust:1.100.1` | `dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2` | `libgcc_s.so.1`, `libc.so.6`, `ld-linux-x86-64.so.2` | 5,587,976 | `exec /app: no such file or directory`, exit 255 |
+| gnu with `+crt-static`, `--target x86_64-unknown-linux-gnu` | `rust:1.100.1` | `static-pie linked` | `statically linked` | 6,769,848 | `reply=pong …`, exit 0 |
+
+The three clean builds took 93.3 s (musl, crates downloaded into an empty registry volume first), 42.0 s (gnu) and 37.6 s (gnu static) of wall time.
+
+**cargo-chef images** (`scripts/chef.sh`, the Dockerfile in How it works §3 and its musl variant; one run each; the context copy got a unique `[package.metadata]` value per run, so no layer from an earlier run could be reused) ✅[^lab]:
+
+| Build | distroless `cc` (glibc) | `scratch` (musl) |
+|---|---|---|
+| 1. Cold, `--no-cache` | 46.8 s; `cook` 43.2 s, `cargo build` 1.8 s | 182.4 s; `cargo install cargo-chef` 81.0 s, `cook` 92.7 s, `cargo build` 6.8 s |
+| 2. A comment appended to `src/main.rs` | 3.2 s; `cook` `CACHED`, `cargo build` 1.7 s | 8.4 s; `cook` `CACHED`, `cargo build` 6.9 s |
+| 3. Feature `"time"` added to the tokio dependency in `deploy-lab/Cargo.toml` | 47.3 s; `cook` 43.8 s | 97.9 s; `cook` 89.4 s |
+| Image size (`docker image inspect`) | 50,636,773 bytes (the base image alone: 42,968,376, `out/docker_images_2.txt`) | 7,788,689 bytes |
+| Files in `docker export` of a container | 1,642 | 7: `/app`, `.dockerenv`, `dev/console` and four files in `etc/` |
+| `User` | `65532` (`nonroot` in `/etc/passwd`) | empty: the Dockerfile sets no `USER` |
+| `docker run` | `reply=pong version=TLSv1_3 …` | the same |
+
+Like the Windows times, these are single runs on one laptop: magnitudes, not benchmarks.
+
+**aarch64** (`scripts/cross_windows.sh`, then `scripts/cross_image.sh`; the image pull took 38.7 s) ✅[^lab]:
+
+| Step | Result |
+|---|---|
+| `cross build -p deploy-lab --target aarch64-unknown-linux-gnu` on the Windows host | ``couldn't install toolchain `stable-x86_64-unknown-linux-gnu` ``, exit 1; toolchain list unchanged |
+| `cargo build --locked --release --target aarch64-unknown-linux-gnu` in the cross image | 42.5 s; `ELF 64-bit LSB shared object, ARM aarch64 … dynamically linked, interpreter /lib/ld-linux-aarch64.so.1`, 4,558,072 bytes |
+| The same with `+crt-static` | 40.4 s; linker warnings that `getaddrinfo` and `getpwuid_r` in a static binary need the build's glibc shared libraries at run time; `statically linked`, 5,086,992 bytes |
+| Both binaries under `/linux-runner aarch64` (QEMU), and `cargo run` | `reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384` |
+| Static binary in `FROM --platform=linux/arm64 scratch`, `docker run --platform linux/arm64` | image architecture `arm64`; the same reply, exit 0 (Docker Desktop emulated arm64 with no setup) |
+
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
@@ -129,8 +167,13 @@ Read the build times as magnitudes: the laptop had no load control, and one prof
 | `codegen-units = 1` without `lto` | Also turns off the default thin local LTO ✅[^rustc-codegen] | Still smaller here: 2,949,120 vs 3,217,408 bytes ✅[^lab] |
 | `panic = "abort"` with `cargo test` | Ignored: tests still unwind ✅[^cargo-profiles] | Cargo ignores `panic` for tests and benches ✅[^cargo-profiles] |
 | `+crt-static` in `RUSTFLAGS` | C code linked into the binary must be compiled to match (`/MT` rather than `/MD` on MSVC) ✅[^reference-linkage] | It is a target feature, set with `-C target-feature` ✅[^reference-linkage] |
-| glibc binary in `distroless/static` or `scratch` | No glibc in either image ✅[^distroless-base] ✅[^docker-base] | Use `cc` for glibc builds, or build for musl ✅[^distroless-cc] |
+| glibc binary in `distroless/static` or `scratch` | On `scratch`: `exec /app: no such file or directory`, exit 255 ✅[^lab] | No glibc in either image ✅[^distroless-base] ✅[^docker-base], and the binary needs the loader `/lib64/ld-linux-x86-64.so.2` ✅[^lab]; use `cc`, build for musl, or add `+crt-static` ✅[^distroless-cc] ✅[^lab] |
+| `+crt-static` on `x86_64-unknown-linux-gnu` | No linker warning in the Debian 13 image, `static-pie linked`, ran on `scratch`; 21% larger than the dynamic build ✅[^lab] | The Reference lists only musl targets as static by default and advises checking the result ✅[^reference-linkage]; `file` and `ldd` did ✅[^lab] |
+| cargo-chef, source-only change | `cook` layer `CACHED`; 3.2 s instead of 46.8 s ✅[^lab] | The recipe did not change ✅[^cargo-chef] |
+| cargo-chef, dependency change in `Cargo.toml` | `cook` ran again: 47.3 s ✅[^lab] | The recipe holds every manifest, so the layer key changed ✅[^cargo-chef] |
 | cargo-chef stages on different Rust versions | "caching will not work as expected" ✅[^cargo-chef] | The README requires one Rust version in all stages ✅[^cargo-chef] |
+| cross 0.2.5 on native Windows, rustup 1.29.3 | Stops before building: rustup refuses the non-host toolchain `stable-x86_64-unknown-linux-gnu` without `--force-non-host` ✅[^lab] | cross 0.2.5 uses the `x86_64-unknown-linux-gnu` toolchain on every other host for targets built in Docker ✅[^cross-src]; installing one with `--force-non-host` was not tried |
+| `+crt-static` for `aarch64-unknown-linux-gnu` | Linker warnings for `getaddrinfo` and `getpwuid_r`; the binary still ran ✅[^lab] | Those glibc functions load shared libraries at run time, as the warning says ✅[^lab] |
 | sccache with `CARGO_INCREMENTAL=1` | Error unless `SCCACHE_ALLOW_INCREMENTAL` ✅[^sccache-rust] | Incremental crates are not cached ✅[^sccache-rust] |
 | rust-cache restored, workspace crates still rebuild | Expected ✅[^rust-cache] | Only dependencies are cached ✅[^rust-cache] |
 
@@ -142,22 +185,25 @@ Read the build times as magnitudes: the laptop had no load control, and one prof
 | `panic = "abort"` | 2,695,680 bytes, the largest single cut ✅[^lab] | No unwinding and no `Drop` on panic (`RB-E8`) |
 | `strip = true` | No smaller `.exe` on MSVC (+1,536 bytes) ✅[^lab] | Unreadable backtraces and profiles ✅[^rustc-codegen] |
 | `+crt-static` (Windows) | No Visual C++ runtime DLLs imported ✅[^lab] | Larger `.exe` (3,411,456 vs 3,217,408 bytes) ✅[^lab] |
-| cargo-chef layer | Dependencies rebuilt only when they change ✅[^cargo-chef] | Extra stages; one Rust version everywhere ✅[^cargo-chef] |
-| distroless `cc` vs `scratch` | `cc` runs glibc builds ✅[^distroless-cc] | `scratch` needs a binary with no runtime dependencies ✅[^docker-base] |
+| cargo-chef layer | Dependencies rebuilt only when they change: 3.2 s vs 46.8 s after a source-only change ✅[^cargo-chef] ✅[^lab] | Extra stages; one Rust version everywhere ✅[^cargo-chef] |
+| distroless `cc` vs `scratch` | `cc` runs glibc builds and sets a non-root user ✅[^distroless-cc] ✅[^lab] | `scratch` needs a binary with no runtime dependencies ✅[^docker-base]; images of 50,636,773 vs 7,788,689 bytes, and `scratch` has no user set ✅[^lab] |
+| musl vs glibc `+crt-static` | Both static; the musl binary was 5,610,824 bytes ✅[^lab] | The static glibc binary was 6,769,848 bytes ✅[^lab] |
 | rust-cache vs sccache | rust-cache: one action, no cache server ✅[^rust-cache] | sccache: shared across machines, but not for linker-invoking crates ✅[^sccache-rust] |
 
 ## Takeaways
 - Measure profiles on your own binary: on this service `panic = "abort"` cut more than `lto` or `codegen-units` alone ✅[^lab]. [rule-candidate]
 - On MSVC, keep the `.pdb` out of the shipped package rather than relying on `strip` ✅[^rustc-codegen] ✅[^lab].
 - After enabling `+crt-static`, check the imports with `dumpbin /dependents` ✅[^reference-linkage] ✅[^lab].
-- In Docker, cook dependencies with cargo-chef in their own layer and run on distroless `cc` (glibc) or `static`/`scratch` (musl) ✅[^cargo-chef] ✅[^distroless-cc]. [rule-candidate]
+- In Docker, cook dependencies with cargo-chef in their own layer and run on distroless `cc` (glibc) or `static`/`scratch` (musl) ✅[^cargo-chef] ✅[^distroless-cc] ✅[^lab]. [rule-candidate]
+- Pin the cargo-chef image to `<cargo-chef version>-rust-<Rust version>`, so every stage uses one Rust version ✅[^cargo-chef].
+- Before shipping on `scratch`, check the binary with `file` or `ldd`: a dynamic glibc binary only fails when it starts ✅[^lab].
 - In CI, start with Swatinem/rust-cache; add sccache when several machines or pipelines should share compiled crates ✅[^rust-cache] ✅[^sccache].
 
 ## Verification status
-- Verified: 82 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
+- Verified: 129 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-13
 
 ## References
-- Lab: `deploy-lab/`, the profiles in the workspace `Cargo.toml`, `scripts/deploy.sh`, `scripts/deploy_matrix.sh` and `scripts/strip_flags.sh`, with `out/deploy_profiles.txt`, `out/deploy_crt_static.txt`, `out/deploy_strip_flags.txt`, `out/toolchain.txt` and `out/versions.txt`, run on 2026-12-12 natively on Windows 11 x64 with Rust 1.100.1. Programs, lock file and outputs: [`research/rust/rust-testing-deploy-tls-2026-12-12/`](../../../research/rust/rust-testing-deploy-tls-2026-12-12/README.md). [^lab]
+- Lab: `deploy-lab/`, the profiles in the workspace `Cargo.toml`, `scripts/deploy.sh`, `scripts/deploy_matrix.sh` and `scripts/strip_flags.sh`, with `out/deploy_profiles.txt`, `out/deploy_crt_static.txt`, `out/deploy_strip_flags.txt`, `out/toolchain.txt` and `out/versions.txt`, run on 2026-12-12 natively on Windows 11 x64 with Rust 1.100.1; `docker/chef.Dockerfile`, `docker/chef-musl.Dockerfile`, `scripts/musl_static.sh`, `scripts/chef.sh`, `scripts/cross_windows.sh` and `scripts/cross_image.sh`, with `out/deploy_musl_static.txt`, `out/deploy_chef_cc.txt`, `out/deploy_chef_musl.txt`, `out/cross_windows.txt`, `out/cross_image.txt`, `out/docker_images_2.txt`, `out/tools_install_2.txt` and `out/versions_2.txt`, run on 2026-12-13 on the same machine with Docker Desktop 4.96.3. Programs, lock file and outputs: [`research/rust/rust-testing-deploy-tls-2026-12-12/`](../../../research/rust/rust-testing-deploy-tls-2026-12-12/README.md). [^lab]
 - [Profiles](https://doc.rust-lang.org/cargo/reference/profiles.html) — The Cargo Book, living. Rank 1. Backs: How it works §1, Edge cases. [^cargo-profiles]
 - [Codegen options](https://doc.rust-lang.org/rustc/codegen-options/index.html) — The rustc book, living. Rank 1. Backs: Summary, How it works §1, Edge cases, Trade-offs, Takeaways. [^rustc-codegen]
 - [Linkage](https://doc.rust-lang.org/reference/linkage.html) — The Rust Reference, living. Rank 1. Backs: How it works §2, Edge cases, Takeaways (static and dynamic C runtimes). [^reference-linkage]
@@ -168,6 +214,7 @@ Read the build times as magnitudes: the laptop had no load control, and one prof
 - [distroless base image](https://github.com/GoogleContainerTools/distroless/blob/main/base/README.md) — GoogleContainerTools, living. Rank 1. Backs: How it works §3, Edge cases (`static`, `base-nossl`, `base`). [^distroless-base]
 - [distroless cc image](https://github.com/GoogleContainerTools/distroless/blob/main/cc/README.md) — GoogleContainerTools, living. Rank 1. Backs: How it works §3, Edge cases, Trade-offs, Takeaways. [^distroless-cc]
 - [cross](https://github.com/cross-rs/cross) — cross-rs, project README, living (0.2.5 on crates.io on 2026-12-12). Rank 1. Backs: How it works §4. [^cross]
+- [cross `src/rustc.rs` at v0.2.5](https://github.com/cross-rs/cross/blob/v0.2.5/src/rustc.rs) — cross-rs, 0.2.5 source. Rank 1. Backs: How it works §4 (the Linux toolchain path on other hosts). [^cross-src]
 - [dist](https://axodotdev.github.io/cargo-dist/book/) — axo, the dist (cargo-dist) book, living (0.34.0 on crates.io on 2026-12-12). Rank 1. Backs: How it works §4. [^cargo-dist]
 - [rust-cache](https://github.com/Swatinem/rust-cache) — Arpad Borsos, project README (v2), living. Rank 1. Backs: How it works §5, Edge cases, Trade-offs, Takeaways. [^rust-cache]
 - [sccache](https://github.com/mozilla/sccache) — Mozilla, project README, living (0.21.0 on crates.io on 2026-12-12). Rank 1. Backs: How it works §5, Takeaways. [^sccache]

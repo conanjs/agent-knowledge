@@ -1,0 +1,46 @@
+# command: bash -c echo "== default run: which test binaries ran (doctests?)"; cargo +stable llvm-cov -p testing-lab 2>&1 | grep -E "Running|Doc-tests"
+  echo "== --doctests on stable"; cargo +stable llvm-cov -p testing-lab --doctests 2>&1 | grep -E "^warning|^error|Doc-tests|Running|nightly|help:" | grep -v "process didn"; echo "exit=${PIPESTATUS[0]}"
+  echo "== nextest docs sequence on stable: --no-report nextest, --no-report --doc, report --doctests"
+  cargo +stable llvm-cov --no-report nextest -p testing-lab 2>&1 | tail -1
+  cargo +stable llvm-cov --no-report --doc -p testing-lab 2>&1 | grep -E "^warning|^error|Doc-tests|nightly" | grep -v "process didn"
+  cargo +stable llvm-cov report --doctests --lcov --output-path target/llvm-cov/lcov-doc.info 2>&1 | tail -3
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): mockall 0.15.0, insta 1.49.0, serde 1.0.230
+
+== default run: which test binaries ran (doctests?)
+     Running unittests src\lib.rs (target\llvm-cov-target\debug\build\testing-lab/4aa21eab2bfb7760\out\testing_lab-4aa21eab2bfb7760.exe)
+     Running tests\runner.rs (target\llvm-cov-target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+     Running tests\snapshots.rs (target\llvm-cov-target\debug\build\testing-lab/574fe46babb07d7e\out\snapshots-574fe46babb07d7e.exe)
+== --doctests on stable
+warning: --doctests option is unstable
+warning: --doctests flag requires nightly toolchain; consider using `cargo +nightly llvm-cov`
+     Running unittests src\lib.rs (target\llvm-cov-target\debug\build\testing-lab/4aa21eab2bfb7760\out\testing_lab-4aa21eab2bfb7760.exe)
+     Running tests\runner.rs (target\llvm-cov-target\debug\build\testing-lab/42e5871447c9b45c\out\runner-42e5871447c9b45c.exe)
+     Running tests\snapshots.rs (target\llvm-cov-target\debug\build\testing-lab/574fe46babb07d7e\out\snapshots-574fe46babb07d7e.exe)
+   Doc-tests testing_lab
+error: the option `Z` is only accepted on the nightly compiler
+error: the option `persist-doctests` is only accepted on the nightly compiler
+error: the option `merge-doctests` is only accepted on the nightly compiler
+error: 3 nightly options were parsed
+  = help: consider switching to a nightly toolchain: `rustup default nightly`
+  = note: for more information about Rust's stability policy, see <https://doc.rust-lang.org/book/appendix-07-nightly-rust.html#unstable-features>
+error: doctest failed, to rerun pass `-p testing-lab --doc`
+exit=1
+== nextest docs sequence on stable: --no-report nextest, --no-report --doc, report --doctests
+     Summary [   0.454s] 17 tests run: 17 passed, 4 skipped
+warning: --doc option is unstable
+warning: --doctests flag requires nightly toolchain; consider using `cargo +nightly llvm-cov`
+   Doc-tests testing_lab
+error: the option `Z` is only accepted on the nightly compiler
+error: the option `persist-doctests` is only accepted on the nightly compiler
+error: the option `merge-doctests` is only accepted on the nightly compiler
+error: 3 nightly options were parsed
+  = help: consider switching to a nightly toolchain: `rustup default nightly`
+  = note: for more information about Rust's stability policy, see <https://doc.rust-lang.org/book/appendix-07-nightly-rust.html#unstable-features>
+error: doctest failed, to rerun pass `-p testing-lab --doc`
+warning: --doctests flag requires nightly toolchain; consider using `cargo +nightly llvm-cov`
+
+    Finished report saved to target/llvm-cov/lcov-doc.info
+# exit code: 0

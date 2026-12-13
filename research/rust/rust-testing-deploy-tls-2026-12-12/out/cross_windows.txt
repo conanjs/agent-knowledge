@@ -1,0 +1,37 @@
+# command: bash -c 
+  cross --version 2>&1 | head -2; rustup --version 2>/dev/null
+  echo "== rustup toolchain list (before)"; rustup toolchain list
+  echo "== cross build -p deploy-lab --target aarch64-unknown-linux-gnu (downloads blocked)"
+  RUSTUP_DIST_SERVER=http://127.0.0.1:9 RUSTUP_UPDATE_ROOT=http://127.0.0.1:9 cross build -p deploy-lab --target aarch64-unknown-linux-gnu 2>&1 | sed "s/\x1b\[[0-9;]*m//g" | head -20
+  echo "exit=${PIPESTATUS[0]}"
+  echo "== rustup toolchain list (after)"; rustup toolchain list
+  echo "== cross images present"; docker image ls --format "{{.Repository}}:{{.Tag}}" | grep cross-rs || echo "(none)"
+
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+
+cross 0.2.5
+[cross] warning: `cross` does not provide a Docker image for target x86_64-pc-windows-msvc, specify a custom image in `Cross.toml`.
+rustup 1.29.3 (edbc831ce 2026-11-02)
+== rustup toolchain list (before)
+stable-x86_64-pc-windows-msvc (active, default)
+nightly-2026-12-02-x86_64-pc-windows-msvc
+1.99.0-x86_64-pc-windows-msvc
+1.100.0-x86_64-pc-windows-msvc
+== cross build -p deploy-lab --target aarch64-unknown-linux-gnu (downloads blocked)
+error: toolchain 'stable-x86_64-unknown-linux-gnu' may not be able to run on this system
+note: to build software for that platform, try `rustup target add x86_64-unknown-linux-gnu` instead
+note: add the `--force-non-host` flag to install the toolchain anyway
+Error: 
+   0: couldn't install toolchain `stable-x86_64-unknown-linux-gnu`
+   1: `rustup toolchain add stable-x86_64-unknown-linux-gnu --profile minimal` failed with exit code: 1
+exit=1
+== rustup toolchain list (after)
+stable-x86_64-pc-windows-msvc (active, default)
+nightly-2026-12-02-x86_64-pc-windows-msvc
+1.99.0-x86_64-pc-windows-msvc
+1.100.0-x86_64-pc-windows-msvc
+== cross images present
+ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5
+# exit code: 0

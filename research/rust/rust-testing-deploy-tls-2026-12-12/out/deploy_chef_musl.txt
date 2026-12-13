@@ -1,0 +1,138 @@
+# command: bash -c 
+    ctx="<CTX>/musl"; v=musl; TIMEFORMAT="wall time: %Rs"
+    steps() { awk '/^#[0-9]+ \[/ && !/ FROM / {print; p[$1]=1; next} ($1 in p) && / (CACHED|DONE [0-9.]+s)$/ {print; delete p[$1]}'; }
+    echo "Dockerfile: docker/chef-musl.Dockerfile"; for i in $(grep -oE "^FROM [^ ]+" "$ctx/Dockerfile" | cut -d" " -f2 | grep "[:/]" | sort -u); do echo "base $i $(docker image inspect --format "{{index .RepoDigests 0}}" $i)"; done
+    echo "== the run value in recipe.json (cargo chef prepare in the cargo-chef image)"
+    docker run --rm -v "$(cd "$ctx" && pwd -W):/app:ro" -w /app lukemathwalker/cargo-chef:0.1.78-rust-1.100.1 sh -c "cargo chef prepare --recipe-path /tmp/recipe.json && grep -o \"run = [^n]*\" /tmp/recipe.json | head -1"
+    echo "== 1. cold build (--no-cache)"
+    time docker build --no-cache --progress=plain -t rlab-chef-$v "$ctx" 2>&1 | steps
+    echo "== 2. source-only change (a comment appended to deploy-lab/src/main.rs)"
+    echo "// source-only change" >> "$ctx/deploy-lab/src/main.rs"
+    time docker build --progress=plain -t rlab-chef-$v "$ctx" 2>&1 | steps
+    echo "== 3. dependency change (tokio feature \"time\" added in deploy-lab/Cargo.toml)"
+    sed -i "s/features = \[\"rt\", \"net\", \"io-util\", \"macros\"\]/features = [\"rt\", \"net\", \"io-util\", \"macros\", \"time\"]/" "$ctx/deploy-lab/Cargo.toml"; grep "^tokio" "$ctx/deploy-lab/Cargo.toml"
+    time docker build --progress=plain -t rlab-chef-$v "$ctx" 2>&1 | steps
+    echo "== image"
+    docker image inspect --format "size {{.Size}} bytes, user \"{{.Config.User}}\", entrypoint {{.Config.Entrypoint}}" rlab-chef-$v
+    docker image ls --format "{{.Repository}}:{{.Tag}} {{.Size}}" rlab-chef-$v
+    echo "== run"; docker run --rm rlab-chef-$v; echo "exit=$?"
+    echo "== files in the image (docker export | tar -t), first 40"
+    c=$(docker create rlab-chef-$v); docker export $c | tar -t | grep -v "/$" | head -40; echo "files: $(docker export $c | tar -t | grep -vc "/$")"
+    if [ $v = cc ]; then echo "== /etc/passwd from the image"; docker cp $c:/etc/passwd - | tar -xO; fi
+    docker rm $c >/dev/null
+  
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0, aws-lc-sys 0.48.0
+
+Dockerfile: docker/chef-musl.Dockerfile
+base rust:1.100.1-alpine rust@sha256:5c7584b1eeb97b488e5124358520a0d1b00925a0a54c53b00d1175b1947430ef
+== the run value in recipe.json (cargo chef prepare in the cargo-chef image)
+run = \"1797125411\"\
+== 1. cold build (--no-cache)
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/rust:1.100.1-alpine
+#2 DONE 0.0s
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+#4 [internal] load build context
+#4 DONE 0.0s
+#4 [internal] load build context
+#4 DONE 0.0s
+#6 [chef 2/3] RUN cargo install --locked cargo-chef --version 0.1.78
+#6 DONE 81.0s
+#7 [chef 3/3] WORKDIR /app
+#7 DONE 0.1s
+#8 [planner 1/2] COPY . .
+#8 DONE 0.0s
+#9 [planner 2/2] RUN cargo chef prepare --recipe-path recipe.json
+#9 DONE 0.3s
+#10 [builder 1/4] COPY --from=planner /app/recipe.json recipe.json
+#10 DONE 0.0s
+#11 [builder 2/4] RUN cargo chef cook --release -p deploy-lab --recipe-path recipe.json
+#11 DONE 92.7s
+#12 [builder 3/4] COPY . .
+#12 DONE 0.1s
+#13 [builder 4/4] RUN cargo build --release -p deploy-lab --bin deploy-lab
+#13 DONE 6.8s
+#14 [runtime 1/1] COPY --from=builder /app/target/release/deploy-lab /app
+#14 DONE 0.0s
+wall time: 182.435s
+== 2. source-only change (a comment appended to deploy-lab/src/main.rs)
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/rust:1.100.1-alpine
+#2 DONE 0.0s
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+#4 [internal] load build context
+#4 DONE 0.0s
+#4 [internal] load build context
+#4 DONE 0.0s
+#6 [chef 2/3] RUN cargo install --locked cargo-chef --version 0.1.78
+#6 CACHED
+#7 [chef 3/3] WORKDIR /app
+#7 CACHED
+#8 [planner 1/2] COPY . .
+#8 DONE 0.0s
+#9 [planner 2/2] RUN cargo chef prepare --recipe-path recipe.json
+#9 DONE 0.3s
+#10 [builder 1/4] COPY --from=planner /app/recipe.json recipe.json
+#10 CACHED
+#11 [builder 2/4] RUN cargo chef cook --release -p deploy-lab --recipe-path recipe.json
+#11 CACHED
+#12 [builder 3/4] COPY . .
+#12 DONE 0.0s
+#13 [builder 4/4] RUN cargo build --release -p deploy-lab --bin deploy-lab
+#13 DONE 6.9s
+#14 [runtime 1/1] COPY --from=builder /app/target/release/deploy-lab /app
+#14 CACHED
+wall time: 8.418s
+== 3. dependency change (tokio feature "time" added in deploy-lab/Cargo.toml)
+tokio = { version = "1.54", features = ["rt", "net", "io-util", "macros", "time"] }
+tokio-rustls = "0.26"
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/rust:1.100.1-alpine
+#2 DONE 0.0s
+#3 [internal] load .dockerignore
+#3 DONE 0.0s
+#5 [internal] load build context
+#5 DONE 0.0s
+#6 [chef 2/3] RUN cargo install --locked cargo-chef --version 0.1.78
+#6 CACHED
+#7 [chef 3/3] WORKDIR /app
+#7 CACHED
+#8 [planner 1/2] COPY . .
+#8 DONE 0.0s
+#9 [planner 2/2] RUN cargo chef prepare --recipe-path recipe.json
+#9 DONE 0.3s
+#10 [builder 1/4] COPY --from=planner /app/recipe.json recipe.json
+#10 DONE 0.0s
+#11 [builder 2/4] RUN cargo chef cook --release -p deploy-lab --recipe-path recipe.json
+#11 DONE 89.4s
+#12 [builder 3/4] COPY . .
+#12 DONE 0.1s
+#13 [builder 4/4] RUN cargo build --release -p deploy-lab --bin deploy-lab
+#13 DONE 7.0s
+#14 [runtime 1/1] COPY --from=builder /app/target/release/deploy-lab /app
+#14 CACHED
+wall time: 97.941s
+== image
+size 7788689 bytes, user "", entrypoint [/app]
+rlab-chef-musl:latest 7.79MB
+== run
+reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+exit=0
+== files in the image (docker export | tar -t), first 40
+.dockerenv
+app
+dev/console
+etc/hostname
+etc/hosts
+etc/mtab
+etc/resolv.conf
+files: 7
+# exit code: 0

@@ -1,0 +1,32 @@
+# command: bash -c 
+for t in cargo-llvm-cov cargo-nextest cross; do
+  echo "== cargo +stable install --locked --root .tools $t (last 4 lines)"
+  cargo +stable install --locked --root .tools $t 2>&1 | grep -v "^warning: be sure" | tail -4
+done
+echo "== .tools/bin"; ls .tools/bin
+
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+
+== cargo +stable install --locked --root .tools cargo-llvm-cov (last 4 lines)
+   Compiling cargo-llvm-cov v0.9.4
+    Finished `release` profile [optimized] target(s) in 1m 36s
+  Installing <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\.tools\bin\cargo-llvm-cov.exe
+   Installed package `cargo-llvm-cov v0.9.4` (executable `cargo-llvm-cov.exe`)
+== cargo +stable install --locked --root .tools cargo-nextest (last 4 lines)
+   Compiling nextest-runner v0.130.0
+    Finished `release` profile [optimized] target(s) in 6m 25s
+  Installing <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\.tools\bin\cargo-nextest.exe
+   Installed package `cargo-nextest v0.9.152` (executable `cargo-nextest.exe`)
+== cargo +stable install --locked --root .tools cross (last 4 lines)
+    Finished `release` profile [optimized] target(s) in 1m 21s
+  Installing <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\.tools\bin\cross-util.exe
+  Installing <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\.tools\bin\cross.exe
+   Installed package `cross v0.2.5` (executables `cross-util.exe`, `cross.exe`)
+== .tools/bin
+cargo-llvm-cov.exe
+cargo-nextest.exe
+cross-util.exe
+cross.exe
+# exit code: 0
