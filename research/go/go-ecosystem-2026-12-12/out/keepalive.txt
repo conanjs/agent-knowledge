@@ -1,0 +1,223 @@
+# go-ecosystem-2026-12-12: gRPC keepalive over real TCP on 127.0.0.1 (follow-up)
+# date: 2026-12-13; go version go1.27.4 linux/amd64; image golang:1.27.4; docker run --network none
+# command: sh /lab/run-keepalive.sh  (go build ./cmd/kalab, then kalab <scenario> for six scenarios in parallel, one process each)
+# env: GRPC_GO_LOG_VERBOSITY_LEVEL=99 GRPC_GO_LOG_SEVERITY_LEVEL=info
+# modules: google.golang.org/grpc@v1.86.0 golang.org/x/net@v0.63.0 
+# times: seconds since the process started; frames are read from a wrapper around the server's net.Conn
+
+## strikes
+[   0.0s] scenario strikes: server on real TCP 127.0.0.1 (port not recorded)
+[   0.0s] client state CONNECTING
+[   0.0s] conn 1 accepted from the client
+[   0.0s] client state READY
+[   0.0s] conn 1 server->client PING data=02041010090e0707
+[   0.0s] conn 1 client->server PING ACK data=02041010090e0707
+[   0.0s] conn 1 client->server PING data=02041010090e0707
+[   0.0s] conn 1 server->client PING ACK data=02041010090e0707
+[   0.0s] first RPC: Check -> SERVING
+[  10.0s] conn 1 client->server PING data=0000000000000000
+[  10.0s] conn 1 server->client PING ACK data=0000000000000000
+[  20.0s] conn 1 client->server PING data=0000000000000000
+[  20.0s] conn 1 server->client PING ACK data=0000000000000000
+[  30.0s] conn 1 client->server PING data=0000000000000000
+[  30.0s] conn 1 server->client PING ACK data=0000000000000000
+[  30.0s] conn 1 server->client GOAWAY last-stream=1 code=ENHANCE_YOUR_CALM debug="too_many_pings"
+[  30.0s] client state IDLE
+[  30.0s] conn 1 closed (server-side Close)
+[  30.0s] conn 1 closed (server-side Close)
+[  30.5s] client state CONNECTING
+[  30.5s] conn 2 accepted from the client
+[  30.5s] client state READY
+[  30.5s] conn 2 server->client PING data=02041010090e0707
+[  30.5s] RPC after the GOAWAY: Check -> SERVING
+[  30.5s] conn 2 client->server PING ACK data=02041010090e0707
+[  30.5s] conn 2 client->server PING data=02041010090e0707
+[  30.5s] conn 2 server->client PING ACK data=02041010090e0707
+[  50.6s] conn 2 client->server PING data=0000000000000000
+[  50.6s] conn 2 server->client PING ACK data=0000000000000000
+[  70.6s] conn 2 client->server PING data=0000000000000000
+[  70.6s] conn 2 server->client PING ACK data=0000000000000000
+[  75.5s] end of scenario: client state READY
+[  75.5s] conn 2 client->server GOAWAY last-stream=1 code=NO_ERROR debug="client transport shutdown"
+[  75.5s] conn 2 closed (server-side Close)
+[  75.5s] conn 2 closed (server-side Close)
+--- grpc-go log lines (grep -iE 'keepalive|goaway|too_many_pings|enhance_your_calm|connectivity change|max_idle|max_age')
+WARNING: [core] Adjusting keepalive ping interval to minimum period of 10s
+INFO: [core] [Channel #2] Channel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to READY
+INFO: [transport] [server-transport 0x1e09f94b2000] loopyWriter exiting with error: second GOAWAY written and no active streams left to process
+ERROR: [transport] Client received GoAway with error code ENHANCE_YOUR_CALM and debug data equal to ASCII "too_many_pings".
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to IDLE
+INFO: [transport] [client-transport 0x1e09f9372fc8] loopyWriter exiting with error: received GOAWAY with no active streams
+INFO: [core] [Channel #2] Channel Connectivity change to IDLE
+INFO: [core] [Channel #2] Channel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to SHUTDOWN
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to SHUTDOWN
+
+## mintime
+[   0.0s] scenario mintime: server on real TCP 127.0.0.1 (port not recorded)
+[   0.0s] client state CONNECTING
+[   0.0s] conn 1 accepted from the client
+[   0.0s] client state READY
+[   0.0s] conn 1 server->client PING data=02041010090e0707
+[   0.0s] first RPC: Check -> SERVING
+[   0.0s] conn 1 client->server PING ACK data=02041010090e0707
+[   0.0s] conn 1 client->server PING data=02041010090e0707
+[   0.0s] conn 1 server->client PING ACK data=02041010090e0707
+[  10.0s] conn 1 client->server PING data=0000000000000000
+[  10.0s] conn 1 server->client PING ACK data=0000000000000000
+[  20.0s] conn 1 client->server PING data=0000000000000000
+[  20.0s] conn 1 server->client PING ACK data=0000000000000000
+[  30.0s] conn 1 client->server PING data=0000000000000000
+[  30.0s] conn 1 server->client PING ACK data=0000000000000000
+[  30.0s] conn 1 server->client GOAWAY last-stream=1 code=ENHANCE_YOUR_CALM debug="too_many_pings"
+[  30.0s] client state IDLE
+[  30.0s] conn 1 closed (server-side Close)
+[  30.0s] conn 1 closed (server-side Close)
+[  60.0s] end of scenario: client state IDLE
+--- grpc-go log lines (grep -iE 'keepalive|goaway|too_many_pings|enhance_your_calm|connectivity change|max_idle|max_age')
+INFO: [core] [Channel #2] Channel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to READY
+INFO: [transport] [server-transport 0x2b8f1338000] loopyWriter exiting with error: second GOAWAY written and no active streams left to process
+ERROR: [transport] Client received GoAway with error code ENHANCE_YOUR_CALM and debug data equal to ASCII "too_many_pings".
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to IDLE
+INFO: [transport] [client-transport 0x2b8f13c8008] loopyWriter exiting with error: received GOAWAY with no active streams
+INFO: [core] [Channel #2] Channel Connectivity change to IDLE
+INFO: [core] [Channel #2] Channel Connectivity change to SHUTDOWN
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to SHUTDOWN
+
+## compliant
+[   0.0s] scenario compliant: server on real TCP 127.0.0.1 (port not recorded)
+[   0.0s] client state CONNECTING
+[   0.0s] conn 1 accepted from the client
+[   0.0s] client state READY
+[   0.0s] conn 1 server->client PING data=02041010090e0707
+[   0.0s] first RPC: Check -> SERVING
+[   0.0s] conn 1 client->server PING ACK data=02041010090e0707
+[   0.0s] conn 1 client->server PING data=02041010090e0707
+[   0.0s] conn 1 server->client PING ACK data=02041010090e0707
+[  10.0s] conn 1 client->server PING data=0000000000000000
+[  10.0s] conn 1 server->client PING ACK data=0000000000000000
+[  20.0s] conn 1 client->server PING data=0000000000000000
+[  20.0s] conn 1 server->client PING ACK data=0000000000000000
+[  30.0s] conn 1 client->server PING data=0000000000000000
+[  30.0s] conn 1 server->client PING ACK data=0000000000000000
+[  40.0s] conn 1 client->server PING data=0000000000000000
+[  40.0s] conn 1 server->client PING ACK data=0000000000000000
+[  50.0s] conn 1 client->server PING data=0000000000000000
+[  50.0s] conn 1 server->client PING ACK data=0000000000000000
+[  60.0s] end of scenario: client state READY
+[  60.0s] conn 1 client->server GOAWAY last-stream=1 code=NO_ERROR debug="client transport shutdown"
+[  60.0s] conn 1 closed (server-side Close)
+[  60.0s] conn 1 closed (server-side Close)
+--- grpc-go log lines (grep -iE 'keepalive|goaway|too_many_pings|enhance_your_calm|connectivity change|max_idle|max_age')
+INFO: [core] [Channel #2] Channel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to SHUTDOWN
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to SHUTDOWN
+
+## nostream
+[   0.0s] scenario nostream: server on real TCP 127.0.0.1 (port not recorded)
+[   0.0s] client state CONNECTING
+[   0.0s] conn 1 accepted from the client
+[   0.0s] client state READY
+[   0.0s] conn 1 server->client PING data=02041010090e0707
+[   0.0s] first RPC: Check -> SERVING
+[   0.0s] conn 1 client->server PING ACK data=02041010090e0707
+[   0.0s] conn 1 client->server PING data=02041010090e0707
+[   0.0s] conn 1 server->client PING ACK data=02041010090e0707
+[  60.1s] end of scenario: client state READY
+[  60.1s] conn 1 closed (server-side Close)
+[  60.1s] conn 1 closed (server-side Close)
+--- grpc-go log lines (grep -iE 'keepalive|goaway|too_many_pings|enhance_your_calm|connectivity change|max_idle|max_age')
+INFO: [core] [Channel #2] Channel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to SHUTDOWN
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to SHUTDOWN
+
+## idle
+[   0.0s] scenario idle: server on real TCP 127.0.0.1 (port not recorded)
+[   0.0s] client state CONNECTING
+[   0.0s] conn 1 accepted from the client
+[   0.0s] client state READY
+[   0.0s] conn 1 server->client PING data=02041010090e0707
+[   0.0s] first RPC: Check -> SERVING
+[   0.0s] conn 1 client->server PING ACK data=02041010090e0707
+[   0.0s] conn 1 client->server PING data=02041010090e0707
+[   0.0s] conn 1 server->client PING ACK data=02041010090e0707
+[   5.0s] conn 1 server->client GOAWAY last-stream=2147483647 code=NO_ERROR debug="max_idle"
+[   5.0s] conn 1 server->client PING data=0106010800030309
+[   5.0s] client state IDLE
+[   5.0s] conn 1 closed (server-side Close)
+[   5.0s] conn 1 closed (server-side Close)
+[  15.0s] end of scenario: client state IDLE
+--- grpc-go log lines (grep -iE 'keepalive|goaway|too_many_pings|enhance_your_calm|connectivity change|max_idle|max_age')
+INFO: [core] [Channel #2] Channel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to READY
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to IDLE
+INFO: [transport] [client-transport 0x22d518be008] loopyWriter exiting with error: received GOAWAY with no active streams
+INFO: [core] [Channel #2] Channel Connectivity change to IDLE
+INFO: [core] [Channel #2] Channel Connectivity change to SHUTDOWN
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to SHUTDOWN
+
+## age
+[   0.0s] scenario age: server on real TCP 127.0.0.1 (port not recorded)
+[   0.0s] client state CONNECTING
+[   0.0s] conn 1 accepted from the client
+[   0.0s] client state READY
+[   0.0s] conn 1 server->client PING data=02041010090e0707
+[   0.0s] conn 1 client->server PING ACK data=02041010090e0707
+[   0.0s] Watch stream: SERVING
+[   0.0s] conn 1 client->server PING data=02041010090e0707
+[   0.0s] conn 1 server->client PING ACK data=02041010090e0707
+[   5.5s] conn 1 server->client GOAWAY last-stream=2147483647 code=NO_ERROR debug="max_age"
+[   5.5s] conn 1 server->client PING data=0106010800030309
+[   5.5s] client state IDLE
+[   5.5s] conn 1 client->server PING ACK data=0106010800030309
+[   5.5s] conn 1 server->client GOAWAY last-stream=1 code=NO_ERROR debug="max_age"
+[   6.5s] client state CONNECTING
+[   6.5s] conn 2 accepted from the client
+[   6.5s] client state READY
+[   6.5s] conn 2 server->client PING data=02041010090e0707
+[   6.5s] new RPC at 6.5s (after the age GOAWAY): Check -> SERVING
+[   6.5s] conn 2 client->server PING ACK data=02041010090e0707
+[   6.5s] conn 2 client->server PING data=02041010090e0707
+[   6.5s] conn 2 server->client PING ACK data=02041010090e0707
+[   9.5s] conn 1 closed (server-side Close)
+[   9.5s] conn 1 closed (server-side Close)
+[   9.5s] Watch stream ended: code=Unavailable msg="closing transport due to: connection error: desc = \"error reading from server: EOF\", received prior goaway: code: NO_ERROR, debug data: \"max_age\""
+[  11.1s] conn 2 server->client GOAWAY last-stream=2147483647 code=NO_ERROR debug="max_age"
+[  11.1s] conn 2 server->client PING data=0106010800030309
+[  11.1s] client state IDLE
+[  11.1s] conn 2 closed (server-side Close)
+[  11.1s] conn 2 closed (server-side Close)
+[  21.5s] end of scenario: client state IDLE
+--- grpc-go log lines (grep -iE 'keepalive|goaway|too_many_pings|enhance_your_calm|connectivity change|max_idle|max_age')
+INFO: [core] [Channel #2] Channel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to READY
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to IDLE
+INFO: [core] [Channel #2] Channel Connectivity change to IDLE
+INFO: [core] [Channel #2] Channel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to CONNECTING
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to READY
+INFO: [core] [Channel #2] Channel Connectivity change to READY
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to IDLE
+INFO: [transport] [client-transport 0x1f348b4ea488] loopyWriter exiting with error: received GOAWAY with no active streams
+INFO: [core] [Channel #2] Channel Connectivity change to IDLE
+INFO: [core] [Channel #2] Channel Connectivity change to SHUTDOWN
+INFO: [core] [Channel #2 SubChannel #4] Subchannel Connectivity change to SHUTDOWN

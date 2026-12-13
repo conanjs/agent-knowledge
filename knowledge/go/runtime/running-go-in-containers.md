@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: how-to
 topic: go/runtime
 status: verified
-applies-to: ["Go 1.27.4 (container-aware GOMAXPROCS: Go ≥ 1.25 with a `go 1.25` or later line in go.mod; GOMEMLIMIT: Go ≥ 1.19)", "Docker Engine 29.9.2 (Docker Desktop, WSL 2 kernel, cgroup v2, linux/amd64)", "images built FROM golang:1.27.4 and FROM scratch; distroless from its docs only"]
-last-verified: 2026-12-12
-last-updated: 2026-12-12
+applies-to: ["Go 1.27.4 (container-aware GOMAXPROCS: Go ≥ 1.25 with a `go 1.25` or later line in go.mod; GOMEMLIMIT: Go ≥ 1.19)", "Docker Engine 29.9.2 (Docker Desktop, WSL 2 kernel, cgroup v2, linux/amd64)", "images built FROM golang:1.27.4 and FROM scratch (2026-12-12), and FROM gcr.io/distroless/static-debian13 :latest and :nonroot, linux/amd64, digests as pulled on 2026-12-13"]
+last-verified: 2026-12-13
+last-updated: 2026-12-13
 tags: [go, golang, docker, containers, scratch, distroless, multi-stage, cgroups, gomaxprocs, gomemlimit, gogc, oom, sigterm, graceful-shutdown, healthcheck, non-root, tzdata, ca-certificates]
 ranked-sources: true
 ---
@@ -13,7 +13,7 @@ ranked-sources: true
 # Run a Go service in a container: image, limits and shutdown
 
 ## Summary
-**TL;DR:** Build a static binary (`CGO_ENABLED=0`) in a `golang` builder stage and copy it onto `scratch` (or a distroless `static` image); add the CA bundle, embedded time-zone data and a numeric non-root user yourself, because `scratch` has none of them. Start the binary with an exec-form `ENTRYPOINT` so it is PID 1 and receives `SIGTERM`, turn the signal into readiness 503 plus `http.Server.Shutdown`, and probe health with the binary itself. Leave `GOMAXPROCS` unset (Go ≥ 1.25 follows the CPU limit, and follows `docker update`), but set `GOMEMLIMIT` to about 90% of the memory limit: the runtime does not read the container's memory limit, and without `GOMEMLIMIT` a heap that fits the limit was killed by the kernel.
+**TL;DR:** Build a static binary (`CGO_ENABLED=0`) in a `golang` builder stage and copy it onto `scratch` (or a distroless `static` image); on `scratch`, add the CA bundle, embedded time-zone data and a numeric non-root user yourself, because it has none of them; distroless `static:nonroot` already ships all three (about 5.7 MB more in the lab). Start the binary with an exec-form `ENTRYPOINT` so it is PID 1 and receives `SIGTERM`, turn the signal into readiness 503 plus `http.Server.Shutdown`, and probe health with the binary itself. Leave `GOMAXPROCS` unset (Go ≥ 1.25 follows the CPU limit, and follows `docker update`), but set `GOMEMLIMIT` to about 90% of the memory limit: the runtime does not read the container's memory limit, and without `GOMEMLIMIT` a heap that fits the limit was killed by the kernel.
 **Use this when:** you write a Dockerfile for a Go service, choose between `scratch` and distroless, set CPU and memory limits for a Go container, or debug a container that ignores `docker stop`, gets OOM-killed (out-of-memory) or cannot load time zones or TLS roots.
 **Not this doc:** how `GOMAXPROCS` is computed and the scheduler → `go/runtime/scheduler-and-goroutine-stacks.md`; the `GOGC`/`GOMEMLIMIT` pacer and its measurements → `go/runtime/memory-allocation-and-gc.md`; readiness, liveness and shutdown order as rules → `go/best-practices/services-and-operations.md` (`GB-O6`, `GB-O7`, `GB-O10`); when `CGO_ENABLED=0`, `netgo` and `osusergo` matter → `go/best-practices/tooling-and-ci.md` (`GB-L9`); signals and `NotifyContext` → `go/standard-library/command-line-programs.md`; PID 1 and signal delivery in the kernel → `linux/processes/signals.md`; cgroup files → `linux/containers/cgroups-v2.md`; probes and termination in Kubernetes → `kubernetes/workloads/pod-lifecycle-and-probes.md`; CPU throttling and OOM kills → `kubernetes/cpu-limits-and-throttling.md`, `kubernetes/memory-limits-and-oom-kill.md`.
 
@@ -22,7 +22,7 @@ ranked-sources: true
 
 **Analogy:** shipping a meal in a lunchbox instead of the whole kitchen. The builder stage is the kitchen (compiler, libraries, 1.3 GB); the final image is the lunchbox, and anything not packed (a map of time zones, a list of trusted certificate authorities, a name tag for the user) is simply not there.
 
-**Artifact:** the lab's Dockerfile with its comments removed, two final stages built from one builder (`research/go/go-ecosystem-2026-12-12/containerlab/Dockerfile`):
+**Artifact:** the lab's Dockerfile with its comments removed, the builder and its two `scratch` final stages (`research/go/go-ecosystem-2026-12-12/containerlab/Dockerfile`; its two distroless stages are shown under "`scratch` versus distroless `static`" below):
 ```dockerfile
 FROM golang:1.27.4 AS build
 WORKDIR /src
@@ -52,7 +52,7 @@ ENTRYPOINT ["/app"]
 CMD ["serve"]
 ```
 
-**Needs:** Docker with BuildKit; the `golang:1.27.4` image already pulled (`go/lab-setup.md`); a service whose `go.mod` says `go 1.25` or later. The builds below ran with `--pull=false --network none`, because `scratch` is not an image to download.
+**Needs:** Docker with BuildKit; the `golang:1.27.4` image already pulled (`go/lab-setup.md`); a service whose `go.mod` says `go 1.25` or later. The builds below ran with `--pull=false --network none`, because `scratch` is not an image to download; the two distroless stages need their base images pulled once beforehand (`docker pull gcr.io/distroless/static-debian13:latest` and `…:nonroot`); the Dockerfile pins the digests pulled on 2026-12-13, so after a tag moves, update the digest or pull by digest.
 
 ## Steps
 1. **Build in one stage, ship from another.** Several `FROM` lines make a multi-stage build; `AS <name>` names a stage, `COPY --from=<name>` copies a file out of it, and `--target` picks which stage to build ✅[^multistage]. Only what you copy reaches the final image ✅[^multistage]. Lab: `golang:1.27.4` is 1,301,271,807 bytes, the `minimal` image 9,198,985 bytes and the `hardened` image 10,102,184 bytes ✅[^lab].
@@ -101,6 +101,7 @@ CMD ["serve"]
 | User | `docker image inspect --format '{{.Config.User}}' golab-hardened:2026-12-12` | `65532:65532` ✅[^lab] |
 | Time zones, roots, user, CPU | `docker run --rm --network none --cpus=2 --memory=256m golab-hardened:2026-12-12 info` | `07:00 EST`, `x509.SystemCertPool: empty=false`, `uid=65532`, `GOMAXPROCS=2` ✅[^lab] |
 | Memory | `docker run -d --network none --memory=192m --memory-swap=192m -e GOMEMLIMIT=172MiB golab-hardened:2026-12-12 mem 100 1500`, then `docker wait` | log line `memory limit=180355072 bytes (172.0 MiB)`, exit 0 ✅[^lab] |
+| Distroless user | `docker run --rm --network none golab-distroless-nonroot:2026-12-13 info` | `uid=65532 gid=65532`, `username=nonroot home=/home/nonroot`, `07:00 EST`, `148 certificates` ✅[^lab] |
 | Health | `docker inspect --format '{{.State.Health.Status}}' <c>` | `healthy` ✅[^lab] |
 | Shutdown | `docker stop <c>` during a slow request | the request gets 200, exit code 0, stop takes about the request's remaining time ✅[^lab] |
 
@@ -117,24 +118,48 @@ CMD ["serve"]
 | `GOMAXPROCS` does not change after `docker update --cpus` | `GOMAXPROCS` set in the environment or by code, which disables updates ✅[^runtime] ✅[^lab] | Remove the variable; use `runtime.SetDefaultGOMAXPROCS` to return to the default at run time ✅[^runtime] |
 | Binding `:80` as non-root works here but fails elsewhere | This Docker set `ip_unprivileged_port_start` to `0` in the container ✅[^lab]; the kernel default is 1024 ✅[^ip-sysctl] | Listen on a port ≥ 1024 (8080) and map it |
 | Need a shell to debug a `scratch` container | None exists | A distroless `:debug` tag adds a busybox shell ✅[^distroless]; or `docker cp` the binary into a debug image |
+| `docker run --entrypoint sh` on a distroless `static` image fails with `exec: "sh": executable file not found in $PATH`, exit 127 | `static` has no shell, in `:latest` and `:nonroot` alike ✅[^lab] | Use the `:debug` or `:debug-nonroot` tag for a busybox shell ✅[^distroless] |
 
-### `scratch` versus distroless `static` (from the docs; not pulled in this lab)
-Distroless images hold only the application and its runtime dependencies, with no shell or package manager, are based on Debian 13, and the README's Go example uses `gcr.io/distroless/static-debian13`, which comes with `latest`, `nonroot`, `debug` and `debug-nonroot` tags ✅[^distroless]. The `static` image already contains CA certificates, an `/etc/passwd` entry for root, a `/tmp` directory and tzdata ✅[^distroless-base], so it replaces steps 3 and 4 and the passwd file; the lab did not pull it, so its size and its non-root user ID are not measured here.
+### `scratch` versus distroless `static` (lab, 2026-12-13)
+Distroless images hold only the application and its runtime dependencies, with no shell or package manager, are based on Debian 13, and the README's Go example uses `gcr.io/distroless/static-debian13`, which comes with `latest`, `nonroot`, `debug` and `debug-nonroot` tags ✅[^distroless]. Its documentation lists CA certificates, an `/etc/passwd` entry for root, a `/tmp` directory and tzdata in the `static` image ✅[^distroless-base]. The lab pulled `:latest` and `:nonroot` on 2026-12-13 (linux/amd64, digests `sha256:4c2cd1de…` and `sha256:8ce6dd87…`, full values in `out/distroless.txt`) and put the plain binary on each, with no `timetzdata` tag and no certificates or passwd file of its own ✅[^lab]. The `:nonroot` stage of the lab's Dockerfile (the `distroless` stage is the same `FROM …:latest@sha256:4c2cd1de…`):
+```dockerfile
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5 AS distroless-nonroot
+COPY --from=build /out/app /app
+ENTRYPOINT ["/app"]
+CMD ["serve"]
+```
+
+The run recorded in `out/distroless.txt` (one run per image), Docker Engine 29.9.2, 12 CPUs, no limits, `--network none`; the `scratch` rebuild on 2026-12-13 gave the same sizes as on 2026-12-12 (9,198,985 and 10,102,184 bytes):
+
+| Measured | `hardened` (`scratch`, files copied in) | distroless `:latest` | distroless `:nonroot` |
+|---|---|---|---|
+| Final image size (`.Size`) | 10,102,184 bytes | 15,851,749 bytes; base 6,653,912 | 15,851,765 bytes; base 6,653,928 ✅[^lab] |
+| Image config `User` | `65532:65532` | `0` | `65532`, `WorkingDir` `/home/nonroot` ✅[^lab] |
+| `os.Getuid()`, `user.Current()` | `uid=65532`, `nonroot` | `uid=0`, `root`, home `/root` | `uid=65532`, `nonroot`, home `/home/nonroot` ✅[^lab] |
+| `/etc/passwd` | one `nonroot` line | `root`, `nobody` (65534), `nonroot` (65532), identical in both tags | same ✅[^lab] |
+| CA bundle | copied, 148 certificates | `/etc/ssl/certs/ca-certificates.crt`, 148 certificates, `SSL_CERT_FILE` set in `Env`, pool not empty | same ✅[^lab] |
+| Time zones | embedded with `timetzdata` | 879 files under `/usr/share/zoneinfo`; `America/New_York` loaded without `timetzdata` | same ✅[^lab] |
+| Shell | none | none: `--entrypoint sh` failed with `exec: "sh": executable file not found in $PATH`, `/bin/sh` and `/busybox/sh` with `no such file or directory`, exit 127; no files under `bin/`, `sbin/`, `usr/bin/`, `usr/sbin/` | same ✅[^lab] |
+
+What follows from the table:
+- **Size:** distroless cost 5,749,565 bytes more than the `scratch` image with the same three additions (15,851,749 − 10,102,184), even though its binary lacks the 409,600 bytes of embedded tzdata ✅[^lab].
+- **User:** `:latest` runs as root; `:nonroot` runs as UID 65532 with a passwd entry and a private home (`drwx------`, owner 65532), and `/tmp` is `drwxrwxrwt` ✅[^lab]. The two tags had the same list of 1,402 file-system entries and the same `/etc/passwd` (file contents beyond that were not compared; the bases differ by 16 bytes in `.Size`), and their image configs differ in `User` and `WorkingDir`; `/etc/debian_version` read `13.8` and `PRETTY_NAME` `Distroless` ✅[^lab]. The documentation's "A /etc/passwd entry for a root user" undercounts what this digest ships.
+- **Choice:** `static:nonroot` replaces steps 3 to 5 (CA bundle, time-zone data, non-root user with its passwd entry) and still has no shell; `scratch` plus copied files is smaller, and you choose every file in it.
 
 ## Rollback
-Remove the images and any stopped containers: `docker rmi golab-minimal:2026-12-12 golab-hardened:2026-12-12` and `docker container prune`; the builder image `golang:1.27.4` is left as it was. Undo a run-time change with `docker update --cpus=<old>` or by removing `GOMEMLIMIT` from the deployment.
+Remove the images and any stopped containers: `docker rmi golab-minimal:2026-12-12 golab-hardened:2026-12-12` (and the `golab-*:2026-12-13` images of the distroless run, which its script removes itself) and `docker container prune`; the builder image `golang:1.27.4` is left as it was. The pulled bases go with `docker rmi gcr.io/distroless/static-debian13:latest gcr.io/distroless/static-debian13:nonroot`. Undo a run-time change with `docker update --cpus=<old>` or by removing `GOMEMLIMIT` from the deployment.
 
 ## Takeaways
-- Ship Go services from `scratch` or distroless `static` only with `CGO_ENABLED=0`, the CA bundle, `timetzdata` and a numeric non-root `USER`; check all four with one `info` run of the image. [rule-candidate]
+- Ship Go services from `scratch` or distroless `static` only with `CGO_ENABLED=0`, the CA bundle, time-zone data and a numeric non-root user; on `scratch` add the last three yourself (`timetzdata`, `USER 65532`), on distroless pick the `:nonroot` tag, which brings them; check all four with one `info` run of the image. [rule-candidate]
 - Use the exec form for `ENTRYPOINT`, or `exec` as the last line of a wrapper script, so the Go binary is PID 1 and gets `SIGTERM`. [rule-candidate]
 - Set `GOMEMLIMIT` to about 90% of the container memory limit; the runtime does not derive it from the cgroup. [rule-candidate]
 - Do not set `GOMAXPROCS` in containers of Go ≥ 1.25 modules: it disables the runtime's tracking of CPU-limit changes.
 
 ## Verification status
-- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
+- Verified: 76 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-13
 
 ## References
-- `go/lab-setup.md` — the Go 1.27.4 lab. This doc's runs: `research/go/go-ecosystem-2026-12-12/run-containers.sh` and its output `research/go/go-ecosystem-2026-12-12/out/containers.txt` (Docker Engine 29.9.2 on Docker Desktop, WSL 2 kernel, cgroup v2, 12 CPUs, linux/amd64, 2026-12-12). [^lab]
+- `go/lab-setup.md` — the Go 1.27.4 lab. This doc's runs: `research/go/go-ecosystem-2026-12-12/run-containers.sh` and its output `research/go/go-ecosystem-2026-12-12/out/containers.txt` (Docker Engine 29.9.2 on Docker Desktop, WSL 2 kernel, cgroup v2, 12 CPUs, linux/amd64, 2026-12-12); the distroless follow-up `research/go/go-ecosystem-2026-12-12/run-distroless.sh` and its output `out/distroless.txt` (same host, `gcr.io/distroless/static-debian13` `:latest` and `:nonroot` pulled and run on 2026-12-13). [^lab]
 - [Multi-stage builds](https://docs.docker.com/build/building/multi-stage/) — Docker, living. Rank 1. Backs: Steps 1 (`FROM … AS`, `COPY --from`, `--target`, only copied files reach the final image). [^multistage]
 - [Dockerfile reference](https://docs.docker.com/reference/dockerfile/) — Docker, living. Rank 1. Backs: Steps 5, 6, 8; Troubleshooting (shell-form `ENTRYPOINT` does not pass signals; `USER <UID>[:<GID>]`; `HEALTHCHECK` exit codes and defaults). [^dockerfile]
 - [docker container stop](https://docs.docker.com/reference/cli/docker/container/stop/) — Docker, living. Rank 1. Backs: Step 7 (`SIGTERM`, then `SIGKILL` after 10 s for Linux containers). [^stop]
@@ -152,8 +177,8 @@ Remove the images and any stopped containers: `docker rmi golab-minimal:2026-12-
 - [Package os/signal: NotifyContext](https://pkg.go.dev/os/signal#NotifyContext) — Go team, Go 1.27 (page showed go1.27.5). Rank 1. Backs: Step 7, Troubleshooting (`NotifyContext`; `SIGTERM` makes a Go program exit by default). [^signal]
 - [Package net/http: Server.Shutdown](https://pkg.go.dev/net/http#Server.Shutdown) — Go team, Go 1.27 (page showed go1.27.5). Rank 1. Backs: Step 7 (listeners, then idle connections, then wait). [^http-pkg]
 - [IP Sysctl](https://docs.kernel.org/networking/ip-sysctl.html) — Linux kernel documentation, living. Rank 1. Backs: Troubleshooting (`ip_unprivileged_port_start` default 1024). [^ip-sysctl]
-- [Distroless Container Images (README)](https://github.com/GoogleContainerTools/distroless/blob/main/README.md) — GoogleContainerTools, living. Rank 1. Backs: Troubleshooting (no shell or package manager, Debian 13, `static-debian13`, tags, `:debug` busybox shell). [^distroless]
-- [Documentation for gcr.io/distroless/base and gcr.io/distroless/static](https://github.com/GoogleContainerTools/distroless/blob/main/base/README.md) — GoogleContainerTools, living. Rank 1. Backs: Troubleshooting (`static` contents: CA certificates, root passwd entry, `/tmp`, tzdata). [^distroless-base]
+- [Distroless Container Images (README)](https://github.com/GoogleContainerTools/distroless/blob/main/README.md) — GoogleContainerTools, living (read 2026-12-13). Rank 1. Backs: Troubleshooting (no shell or package manager, Debian 13, `static-debian13`, tags, `:debug` busybox shell). [^distroless]
+- [Documentation for gcr.io/distroless/base and gcr.io/distroless/static](https://github.com/GoogleContainerTools/distroless/blob/main/base/README.md) — GoogleContainerTools, living (read 2026-12-13). Rank 1. Backs: Troubleshooting (`static` contents: CA certificates, root passwd entry, `/tmp`, tzdata). [^distroless-base]
 
 ## Related
 - `go/runtime/scheduler-and-goroutine-stacks.md` — how `GOMAXPROCS` is chosen and what it controls.

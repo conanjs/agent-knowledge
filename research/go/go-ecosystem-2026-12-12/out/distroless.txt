@@ -1,0 +1,128 @@
+# go-ecosystem-2026-12-12: distroless follow-up
+# command: bash run-distroless.sh
+# modules: none (containerlab is standard library only)
+# date: 2026-12-13
+# docker: client 29.9.2, engine 29.9.2 linux/amd64
+# host: Docker Desktop, cgroup v2, 12 CPUs
+# builder image: golang:1.27.4 (go version go1.27.4 linux/amd64)
+# base image: gcr.io/distroless/static-debian13:latest sha256:4c2cd1dee442c9a99924a378c7c126fac8fef14771579ef567c3f2bdd7a5122a
+# base image: gcr.io/distroless/static-debian13:nonroot sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+
+## 1. Build: docker build --pull=false --network none --target minimal|hardened|distroless|distroless-nonroot
+  built golab-minimal:2026-12-13
+  built golab-hardened:2026-12-13
+  built golab-distroless:2026-12-13
+  built golab-distroless-nonroot:2026-12-13
+image sizes (docker image inspect .Size):
+  golang:1.27.4                                1301271807 bytes
+  gcr.io/distroless/static-debian13:latest     6653912 bytes
+  gcr.io/distroless/static-debian13:nonroot    6653928 bytes
+  golab-minimal:2026-12-13                     9198985 bytes
+  golab-hardened:2026-12-13                    10102184 bytes
+  golab-distroless:2026-12-13                  15851749 bytes
+  golab-distroless-nonroot:2026-12-13          15851765 bytes
+image config (User, WorkingDir, Env):
+  gcr.io/distroless/static-debian13:latest     User="0" WorkingDir="/" Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"]
+  gcr.io/distroless/static-debian13:nonroot    User="65532" WorkingDir="/home/nonroot" Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"]
+  golab-minimal:2026-12-13                     User="" WorkingDir="/" Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"]
+  golab-hardened:2026-12-13                    User="65532:65532" WorkingDir="/" Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"]
+  golab-distroless:2026-12-13                  User="0" WorkingDir="/" Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"]
+  golab-distroless-nonroot:2026-12-13          User="65532" WorkingDir="/home/nonroot" Env=["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin","SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"]
+
+## 2. What the process sees (the plain binary: no timetzdata, nothing copied but /app)
+$ docker run --rm --network none golab-distroless:2026-12-13 info
+uid=0 gid=0
+user.Current: username=root home=/root
+NumCPU=12 GOMAXPROCS=12
+cpu.max="max 100000" memory.max="max"
+memory limit (debug.SetMemoryLimit(-1)) = MaxInt64 (no limit)
+time.LoadLocation(America/New_York): ok, 2026-12-12 12:00 UTC = 07:00 EST
+x509.SystemCertPool: empty=false
+/etc/ssl/certs/ca-certificates.crt: 148 certificates
+ip_unprivileged_port_start=0
+listen :80: ok
+PID=1
+
+$ docker run --rm --network none golab-distroless-nonroot:2026-12-13 info
+uid=65532 gid=65532
+user.Current: username=nonroot home=/home/nonroot
+NumCPU=12 GOMAXPROCS=12
+cpu.max="max 100000" memory.max="max"
+memory limit (debug.SetMemoryLimit(-1)) = MaxInt64 (no limit)
+time.LoadLocation(America/New_York): ok, 2026-12-12 12:00 UTC = 07:00 EST
+x509.SystemCertPool: empty=false
+/etc/ssl/certs/ca-certificates.crt: 148 certificates
+ip_unprivileged_port_start=0
+listen :80: ok
+PID=1
+
+## 3. No shell
+$ docker run --rm --network none --entrypoint sh golab-distroless:2026-12-13 -c 'echo hi'
+  docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+  
+  Run 'docker run --help' for more information
+  exit=127
+$ docker run --rm --network none --entrypoint /bin/sh golab-distroless:2026-12-13 -c 'echo hi'
+  docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/bin/sh": stat /bin/sh: no such file or directory
+  
+  Run 'docker run --help' for more information
+  exit=127
+$ docker run --rm --network none --entrypoint /busybox/sh golab-distroless:2026-12-13 -c 'echo hi'
+  docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/busybox/sh": stat /busybox/sh: no such file or directory
+  
+  Run 'docker run --help' for more information
+  exit=127
+$ docker run --rm --network none --entrypoint sh golab-distroless-nonroot:2026-12-13 -c 'echo hi'
+  docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+  
+  Run 'docker run --help' for more information
+  exit=127
+$ docker run --rm --network none --entrypoint /bin/sh golab-distroless-nonroot:2026-12-13 -c 'echo hi'
+  docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/bin/sh": stat /bin/sh: no such file or directory
+  
+  Run 'docker run --help' for more information
+  exit=127
+$ docker run --rm --network none --entrypoint /busybox/sh golab-distroless-nonroot:2026-12-13 -c 'echo hi'
+  docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "/busybox/sh": stat /busybox/sh: no such file or directory
+  
+  Run 'docker run --help' for more information
+  exit=127
+
+## 4. File system of gcr.io/distroless/static-debian13:nonroot (docker create, then docker export | tar)
+entries in the image: 1402
+regular files (not directories or links): 965
+files under bin/, sbin/, usr/bin/, usr/sbin/: 0
+zoneinfo files under usr/share/zoneinfo/: 879
+usr/share/zoneinfo/America/New_York: 1 entry
+--- etc/passwd
+root:x:0:0:root:/root:/sbin/nologin
+nobody:x:65534:65534:nobody:/nonexistent:/sbin/nologin
+nonroot:x:65532:65532:nonroot:/home/nonroot:/sbin/nologin
+--- etc/group
+root:x:0:
+nobody:x:65534:
+tty:x:5:
+staff:x:50:
+nonroot:x:65532:
+--- etc/os-release is a link to usr/lib/os-release (PRETTY_NAME, NAME, VERSION_ID); etc/debian_version
+PRETTY_NAME="Distroless"
+NAME="Debian GNU/Linux"
+VERSION_ID="13"
+13.8
+--- etc/ssl/certs/ and the bundle
+  etc/ssl/certs/
+  etc/ssl/certs/ca-certificates.crt
+  certificates in etc/ssl/certs/ca-certificates.crt: 148
+--- tmp/ and home/ (mode, owner)
+  drwxr-xr-x 0/0 home/
+  drwx------ 65532/65532 home/nonroot/
+  drwx------ 0/0 root/
+  drwxrwxrwt 0/0 tmp/
+--- gcr.io/distroless/static-debian13:latest compared with :nonroot
+entries: 1402
+etc/passwd: identical
+file list: identical
+
+## 5. Cleanup
+  removed the four golab-*:2026-12-13 images; kept golang:1.27.4, gcr.io/distroless/static-debian13:latest and gcr.io/distroless/static-debian13:nonroot
+  containers left from the lab: 0
