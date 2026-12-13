@@ -1,0 +1,89 @@
+# command: bash -c 
+  for i in rust:1.100.1 ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5; do echo "image $i $(docker image inspect --format "{{index .RepoDigests 0}}" $i)"; done
+  docker info --format "host engine {{.ServerVersion}}, storage driver {{.Driver}}"
+  docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v /var/lib/rlab-cross:/var/lib/rlab-cross \
+    -v "$(pwd -W):/lab-ro:ro" rust:1.100.1 bash /lab-ro/scripts/cross_linux_inner.sh
+  docker run --rm -v /var/lib:/h alpine:3 rmdir /h/rlab-cross
+
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0, aws-lc-sys 0.48.0
+
+image rust:1.100.1 rust@sha256:df62ac7989cb1de3fe91497ed50fdb5148534baafcb75bdabef0a5f7b965f7a2
+image ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5 ghcr.io/cross-rs/aarch64-unknown-linux-gnu@sha256:7f8308a8734d9fcd2ebbe9a3e4bdea74af293f0799d80c3cc341e340cda49a4c
+host engine 29.9.2, storage driver overlayfs
+== outer container
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+rustc 1.100.1 (20ddd0171 2026-11-25)
+== apt-get install docker-cli
+docker-buildx 0.13.1+ds1-3
+docker-cli 26.1.5+dfsg1-9+deb13u1+b1
+docker client 26.1.5+dfsg1, server 29.9.2
+== cargo install --locked cross (last 2 lines)
+  Installing /usr/local/cargo/bin/cross-util
+   Installed package `cross v0.2.5` (executables `cross`, `cross-util`)
+wall time: 76.594s
+cross 0.2.5
+
+== A: CROSS_CONTAINER_IN_CONTAINER=true, project at /work in the outer container's filesystem
+outer container GraphDriver: {"Data":null,"Name":"overlayfs"}
+info: syncing channel updates for 1.100.1-x86_64-unknown-linux-gnu
+
+  1.100.1-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+
+info: checking for self-update (current version: 1.29.3)
+info: downloading component rust-std
+Error: 
+   0: want driver overlay2, got overlayfs
+wall time: 12.571s
+exit=1
+
+== B: same paths on both sides: project, CARGO_HOME and RUSTUP_HOME under /var/lib/rlab-cross (mounted from the Docker VM at /var/lib/rlab-cross)
+-- cross build -v (the + lines: commands cross runs)
++ cargo metadata --format-version 1 --filter-platform aarch64-unknown-linux-gnu
++ rustc --print sysroot
++ rustup toolchain list
++ rustup --verbose toolchain add 1.100.1-x86_64-unknown-linux-gnu --profile minimal
++ rustup target list --toolchain 1.100.1-x86_64-unknown-linux-gnu
++ rustup component list --toolchain 1.100.1-x86_64-unknown-linux-gnu
++ rustup --verbose component add rust-src --toolchain 1.100.1-x86_64-unknown-linux-gnu
++ /usr/bin/docker
++ /usr/bin/docker run --userns host -e 'PKG_CONFIG_ALLOW_CROSS=1' -e 'XARGO_HOME=/xargo' -e 'CARGO_HOME=/cargo' -e 'CARGO_TARGET_DIR=/target' -e 'CROSS_RUNNER=' -e 'USER=root' --rm --user 0:0 -v /root/.xargo:/xargo:z -v /var/lib/rlab-cross/cargo:/cargo:z -v /cargo/bin -v /var/lib/rlab-cross/lab:/project:z -v /var/lib/rlab-cross/rustup/toolchains/1.100.1-x86_64-unknown-linux-gnu:/rust:z,ro -v /var/lib/rlab-cross/lab/target:/target:z -w /project ghcr.io/cross-rs/aarch64-unknown-linux-gnu:0.2.5 sh -c 'PATH=$PATH:/rust/bin cargo build -v --locked --release -p deploy-lab --target aarch64-unknown-linux-gnu'
+    Finished `release` profile [optimized] target(s) in 49.15s
+wall time: 54.204s
+exit=0
+-- file
+ELF 64-bit LSB pie executable, ARM aarch64, version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-aarch64.so.1, for GNU/Linux 3.7.0, BuildID[sha1]=..., not stripped
+bytes: 4558112
+-- rustup target list --installed (cross added the target to the mounted toolchain)
+aarch64-unknown-linux-gnu
+x86_64-unknown-linux-gnu
+-- cross run
+info: syncing channel updates for 1.100.1-x86_64-unknown-linux-gnu
+
+  1.100.1-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+
+info: checking for self-update (current version: 1.29.3)
+    Finished `release` profile [optimized] target(s) in 0.17s
+     Running `/linux-runner aarch64 /target/aarch64-unknown-linux-gnu/release/deploy-lab`
+reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+wall time: 2.349s
+exit=0
+-- cross test
+info: syncing channel updates for 1.100.1-x86_64-unknown-linux-gnu
+
+  1.100.1-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+
+info: checking for self-update (current version: 1.29.3)
+    Finished `release` profile [optimized] target(s) in 0.57s
+     Running unittests src/main.rs (/target/aarch64-unknown-linux-gnu/release/build/deploy-lab/b59e46cb1bc5fbec/out/deploy_lab-b59e46cb1bc5fbec)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+wall time: 2.260s
+-- containers left running: 0
+# exit code: 0

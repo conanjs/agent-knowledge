@@ -1,0 +1,36 @@
+# command: bash -c 
+for t in cargo-llvm-cov cargo-dist sccache; do
+  echo "== cargo +stable install --locked --root .tools $t (last 4 lines)"
+  cargo +stable install --locked --root .tools $t 2>&1 | grep -v "^warning: be sure" | tail -4
+done
+echo "== .tools/bin"; ls .tools/bin
+echo "== versions"; .tools/bin/cargo-llvm-cov llvm-cov --version; .tools/bin/dist --version; .tools/bin/sccache --version
+
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+
+== cargo +stable install --locked --root .tools cargo-llvm-cov (last 4 lines)
+   Compiling cargo-llvm-cov v0.9.4
+    Finished `release` profile [optimized] target(s) in 2m 17s
+  Installing <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\.tools\bin\cargo-llvm-cov.exe
+   Installed package `cargo-llvm-cov v0.9.4` (executable `cargo-llvm-cov.exe`)
+== cargo +stable install --locked --root .tools cargo-dist (last 4 lines)
+   Compiling cargo-dist v0.34.0
+    Finished `release` profile [optimized] target(s) in 6m 38s
+  Installing <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\.tools\bin\dist.exe
+   Installed package `cargo-dist v0.34.0` (executable `dist.exe`)
+== cargo +stable install --locked --root .tools sccache (last 4 lines)
+   Compiling opendal v0.58.2
+    Finished `release` profile [optimized] target(s) in 12m 56s
+  Installing <REPO>\research\rust\rust-testing-deploy-tls-2026-12-12\.tools\bin\sccache.exe
+   Installed package `sccache v0.21.0` (executable `sccache.exe`)
+== .tools/bin
+cargo-llvm-cov.exe
+dist.exe
+sccache.exe
+== versions
+cargo-llvm-cov 0.9.4
+cargo-dist 0.34.0
+sccache 0.21.0
+# exit code: 0

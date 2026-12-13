@@ -1,0 +1,162 @@
+# command: bash -c 
+  S="$(pwd -W)/.tools/bin/sccache.exe"; TIMEFORMAT="wall time: %Rs"; export CARGO_TERM_COLOR=never
+  export SCCACHE_DIR="$(pwd -W)/cache/sccache"
+  "$S" --version; "$S" --stop-server >/dev/null 2>&1; rm -rf cache/sccache target/sccache-0 target/sccache-1 target/sccache-2 target/sccache-dev
+  stats() { "$S" --show-stats | grep -vE "^(Version|Cache location)" | sed "/^ *$/d"; }
+  build() { CARGO_TARGET_DIR="target/$1" cargo +stable build --locked "${@:2}" -p deploy-lab 2>&1 | grep -cE "^ +Compiling" | sed "s/^/crates compiled: /"; }
+  echo "== 0. baseline: cargo build --release, no wrapper, empty target/sccache-0"; time build sccache-0 --release
+  export RUSTC_WRAPPER="$S"
+  "$S" --start-server >/dev/null 2>&1; "$S" --zero-stats >/dev/null
+  echo "== 1. RUSTC_WRAPPER=sccache, empty cache, empty target/sccache-1"; time build sccache-1 --release; stats
+  echo "cache folder: $(du -sb cache/sccache | cut -f1) bytes, $(find cache/sccache -type f | wc -l) files"
+  "$S" --zero-stats >/dev/null
+  echo "== 2. the same, warm cache, empty target/sccache-2"; time build sccache-2 --release; stats
+  "$S" --zero-stats >/dev/null
+  echo "== 3. dev profile (cargo build, workspace crate incremental), empty target/sccache-dev"; time build sccache-dev; stats
+  echo "== 4. CARGO_INCREMENTAL=1, dev profile, after touching src/main.rs"
+  touch deploy-lab/src/main.rs
+  CARGO_INCREMENTAL=1 CARGO_TARGET_DIR=target/sccache-dev cargo +stable build --locked -p deploy-lab 2>&1 | grep -vE "^ +(Compiling|Finished)" | tail -6; echo "exit=${PIPESTATUS[0]}"
+  "$S" --stop-server >/dev/null 2>&1
+
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0, aws-lc-sys 0.48.0
+
+sccache 0.21.0
+== 0. baseline: cargo build --release, no wrapper, empty target/sccache-0
+crates compiled: 41
+wall time: 65.723s
+Statistics zeroed.
+== 1. RUSTC_WRAPPER=sccache, empty cache, empty target/sccache-1
+crates compiled: 41
+wall time: 118.156s
+Compile requests                    313
+Compile requests executed           300
+Cache hits                            0
+Direct cache hits                     0
+Cache misses                        298
+Cache misses (C/C++)                257
+Cache misses (Rust)                  41
+Direct cache misses                 257
+Direct cache misses (C/C++)         257
+Cache hits rate                    0.00 %
+Direct cache hits rate             0.00 %
+Cache hits rate (C/C++)            0.00 %
+Cache hits rate (Rust)             0.00 %
+Cache timeouts                        0
+Cache read errors                     0
+Forced recaches                       0
+Cache write errors                    0
+Cache errors                          0
+Compilations                        298
+Compilation failures                  2
+Non-cacheable compilations            0
+Non-cacheable calls                  13
+Non-compilation calls                 0
+Unsupported compiler calls            0
+Average cache write               0.004 s
+Average compiler                  1.912 s
+Average cache read hit            0.000 s
+Failed distributed compilations       0
+Non-cacheable reasons:
+crate-type (bin)                      7
+missing input                         4
+-                                     1
+crate-type (proc-macro)               1
+Base directories                (none)
+Use direct/preprocessor mode?   yes
+Cache size                           38 MiB
+Max cache size                       10 GiB
+cache folder: 49708962 bytes, 558 files
+Statistics zeroed.
+== 2. the same, warm cache, empty target/sccache-2
+crates compiled: 41
+wall time: 14.502s
+Compile requests                     313
+Compile requests executed            300
+Cache hits                           297
+Cache hits (C/C++)                   257
+Cache hits (Rust)                     40
+Direct cache hits                    257
+Direct cache hits (C/C++)            257
+Cache misses                           1
+Cache misses (Rust)                    1
+Direct cache misses                    0
+Cache hits rate                    99.66 %
+Direct cache hits rate            100.00 %
+Cache hits rate (C/C++)           100.00 %
+Cache hits rate (Rust)             97.56 %
+Cache timeouts                         0
+Cache read errors                      0
+Forced recaches                        0
+Cache write errors                     0
+Cache errors                           0
+Compilations                           1
+Compilation failures                   2
+Non-cacheable compilations             0
+Non-cacheable calls                   13
+Non-compilation calls                  0
+Unsupported compiler calls             0
+Average cache write                0.004 s
+Average compiler                   0.756 s
+Average cache read hit             0.001 s
+Failed distributed compilations        0
+Non-cacheable reasons:
+crate-type (bin)                       7
+missing input                          4
+-                                      1
+crate-type (proc-macro)                1
+Base directories                (none)
+Use direct/preprocessor mode?   yes
+Cache size                            42 MiB
+Max cache size                        10 GiB
+Statistics zeroed.
+== 3. dev profile (cargo build, workspace crate incremental), empty target/sccache-dev
+crates compiled: 41
+wall time: 98.972s
+Compile requests                    313
+Compile requests executed           300
+Cache hits                            0
+Direct cache hits                     0
+Cache misses                        298
+Cache misses (C/C++)                257
+Cache misses (Rust)                  41
+Direct cache misses                 257
+Direct cache misses (C/C++)         257
+Cache hits rate                    0.00 %
+Direct cache hits rate             0.00 %
+Cache hits rate (C/C++)            0.00 %
+Cache hits rate (Rust)             0.00 %
+Cache timeouts                        0
+Cache read errors                     0
+Forced recaches                       0
+Cache write errors                    0
+Cache errors                          0
+Compilations                        298
+Compilation failures                  2
+Non-cacheable compilations            0
+Non-cacheable calls                  13
+Non-compilation calls                 0
+Unsupported compiler calls            0
+Average cache write               0.005 s
+Average compiler                  1.649 s
+Average cache read hit            0.000 s
+Failed distributed compilations       0
+Non-cacheable reasons:
+crate-type (bin)                      7
+missing input                         4
+-                                     1
+crate-type (proc-macro)               1
+Base directories                (none)
+Use direct/preprocessor mode?   yes
+Cache size                           93 MiB
+Max cache size                       10 GiB
+== 4. CARGO_INCREMENTAL=1, dev profile, after touching src/main.rs
+sccache: incremental compilation is prohibited: Unset CARGO_INCREMENTAL to continue, or set SCCACHE_ALLOW_INCREMENTAL=1 to keep caching the non-incremental parts of the build, or SCCACHE_ALLOW_INCREMENTAL=cache to cache incremental crates too.
+error: could not compile `deploy-lab` (bin "deploy-lab")
+
+Caused by:
+  process didn't exit successfully: `<REPO>/research/rust/rust-testing-deploy-tls-2026-12-12/.tools/bin/sccache.exe '<HOME>\.rustup\toolchains\stable-x86_64-pc-windows-msvc\bin\rustc.exe' --crate-name deploy_lab --edition=2024 'deploy-lab\src\main.rs' --error-format=json --json=diagnostic-rendered-a
+exit=101
+# exit code: 0

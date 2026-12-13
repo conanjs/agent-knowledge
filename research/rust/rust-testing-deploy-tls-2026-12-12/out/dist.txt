@@ -1,0 +1,209 @@
+# command: bash -c 
+  LAB=$(pwd); DIST="$LAB/.tools/bin/dist.exe"; CTX=<CTX>; TIMEFORMAT="wall time: %Rs"
+  CTXW=$(mkdir -p "$CTX" && cd "$CTX" && pwd -W | sed "s|/|\\\\\\\\|g")
+  r() { sed -e "s|$CTXW|<CTX>|g" -e "s/\r$//"; }
+  "$DIST" --version
+  rm -rf "$CTX"/* "$CTX"/.git "$CTX"/.github "$CTX"/dist-workspace.toml
+  cp -r Cargo.toml Cargo.lock deploy-lab testing-lab tls-lab containers-lab "$CTX"/; cd "$CTX"
+  git init -q && git -c core.autocrlf=false add -A && git -c user.name=lab -c user.email=lab@example.invalid commit -qm copy
+  echo "== 1. dist init --yes on the copy as it is (workspace.package publish = false)"; "$DIST" init --yes 2>&1 | r; echo "exit=${PIPESTATUS[0]}"
+  echo "== 2. after adding [package.metadata.dist] dist = true to deploy-lab/Cargo.toml"
+  printf "\n[package.metadata.dist]\ndist = true\n" >> deploy-lab/Cargo.toml
+  "$DIST" init --yes 2>&1 | r; echo "exit=${PIPESTATUS[0]}"
+  echo "== 3. after adding repository = \"https://github.com/example/deploy-lab\" (a placeholder) to deploy-lab/Cargo.toml"
+  sed -i "s|^publish.workspace = true|publish.workspace = true\nrepository = \"https://github.com/example/deploy-lab\"|" deploy-lab/Cargo.toml
+  "$DIST" init --yes 2>&1 | r; echo "exit=${PIPESTATUS[0]}"
+  echo "== files changed or added (git status)"; git status --short -uall
+  echo "== git diff Cargo.toml"; git diff Cargo.toml | grep "^[+-][^+-]"
+  echo "== dist-workspace.toml (comments removed)"; grep -v "^#" dist-workspace.toml | sed "/^$/d"
+  echo "== .github/workflows/release.yml: $(wc -l < .github/workflows/release.yml) lines; trigger, permissions, jobs, dist and gh calls"
+  grep -nE "^on:|^  pull_request|^  push:|tags:|^      - .\*\*|^permissions|contents.: .write|^  [a-z-]+:$|runs-on: .ubuntu|cargo-dist/releases/download|dist (build|host)|gh release create" .github/workflows/release.yml | sed -E "s/^([0-9]+):/\1: /" | cut -c1-200
+  echo "== dist plan"; "$DIST" plan 2>&1 | r; echo "exit=${PIPESTATUS[0]}"
+  echo "== dist build (host target only, by default)"; time ( "$DIST" build 2>&1 | grep -vE "^ +(Compiling|Downloaded)" | r ); echo "exit=$?"
+  echo "== target/distrib"; ls -l target/distrib | awk "NR>1 {print \$5, \$9}"
+  echo "== checksum files"; for f in target/distrib/*.sha256 target/distrib/sha256.sum; do [ -f "$f" ] && { echo "-- $f"; cat "$f" | r; echo; }; done
+  echo "== sha256sum of the archives (to compare)"; (cd target/distrib && sha256sum *.zip *.tar.* 2>/dev/null)
+  echo "== archive contents"; for z in target/distrib/*.zip; do unzip -l "$z" | awk "NR>3 && \$4 {print \$1, \$4}" | grep -v "^-"; done
+  echo "== the archived binary runs"; mkdir -p x && unzip -oq target/distrib/*.zip -d x && find x -name "*.exe" -exec {} \;
+
+# date: 2026-12-13
+# toolchain: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc, Intel Core i7-10750H (6 cores, 12 threads), 32 GiB RAM
+# crates (Cargo.lock): tokio 1.54.2, tokio-rustls 0.26.6, rustls 0.23.49, rcgen 0.14.12, aws-lc-rs 1.20.0
+
+cargo-dist 0.34.0
+== 1. dist init --yes on the copy as it is (workspace.package publish = false)
+let's setup your dist config...
+
+✔ added [profile.dist] to your workspace Cargo.toml
+
+✔ added [dist] to your root dist-workspace.toml
+✔ dist is setup!
+
+running 'dist generate' to apply any changes
+
+  × This workspace doesn't have anything for dist to Release!
+  help: It appears that you have no packages in your workspace with distable binaries. You can rerun with
+        "--verbose=info" to see what dist thinks is in your workspace. Here are some typical issues:
+        
+            If you're trying to use dist to announce libraries, we require you explicitly select the library with e.g.
+        "--tag=my-library-v1.0.0", as this mode is experimental.
+        
+            If you have binaries in your workspace, `publish = false` could be hiding them and adding "dist = true" to
+        [package.metadata.dist] in your Cargo.toml may help.
+
+exit=127
+== 2. after adding [package.metadata.dist] dist = true to deploy-lab/Cargo.toml
+let's setup your dist config...
+
+
+✔ added [dist] to your root dist-workspace.toml
+✔ dist is setup!
+
+running 'dist generate' to apply any changes
+
+  × Github CI support requires you to specify the URL of your repository
+  help: Set the repository = "https://github.com/..." key in these manifests:
+        <CTX>\deploy-lab\Cargo.toml
+
+exit=127
+== 3. after adding repository = "https://github.com/example/deploy-lab" (a placeholder) to deploy-lab/Cargo.toml
+let's setup your dist config...
+
+
+✔ added [dist] to your root dist-workspace.toml
+✔ dist is setup!
+
+running 'dist generate' to apply any changes
+
+generated Github CI to <CTX>\.github\workflows\release.yml
+exit=0
+== files changed or added (git status)
+ M Cargo.toml
+ M deploy-lab/Cargo.toml
+?? .github/workflows/release.yml
+?? dist-workspace.toml
+== git diff Cargo.toml
+warning: in the working copy of 'Cargo.toml', LF will be replaced by CRLF the next time Git touches it
++# The profile that 'dist' will build with
++[profile.dist]
++inherits = "release"
++lto = "thin"
+== dist-workspace.toml (comments removed)
+[workspace]
+members = ["cargo:."]
+[dist]
+cargo-dist-version = "0.34.0"
+ci = "github"
+installers = []
+targets = ["aarch64-apple-darwin", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin", "x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"]
+== .github/workflows/release.yml: 296 lines; trigger, permissions, jobs, dist and gh calls
+17: permissions:
+18:   "contents": "write"
+41: on:
+42:   pull_request:
+43:   push:
+44:     tags:
+45:       - '**[0-9]+.[0-9]+.[0-9]+*'
+49:   plan:
+50:     runs-on: "ubuntu-22.04"
+67:         run: "curl --proto '=https' --tlsv1.2 -LsSf https://github.com/axodotdev/cargo-dist/releases/download/v0.34.0/cargo-dist-installer.sh | sh"
+91:   build-local-artifacts:
+145:           dist build ${{ needs.plan.outputs.tag-flag }} --print=linkage --output-format=json ${{ matrix.dist_args }} > dist-manifest.json
+169:   build-global-artifacts:
+173:     runs-on: "ubuntu-22.04"
+198:           dist build ${{ needs.plan.outputs.tag-flag }} --output-format=json "--artifacts=global" > dist-manifest.json
+215:   host:
+224:     runs-on: "ubuntu-22.04"
+248:           dist host ${{ needs.plan.outputs.tag-flag }} --steps=upload --steps=release --output-format=json > dist-manifest.json
+279:           gh release create "${{ needs.plan.outputs.tag }}" --target "$RELEASE_COMMIT" $PRERELEASE_FLAG --title "$ANNOUNCEMENT_TITLE" --notes-file "$RUNNER_TEMP/notes.txt" artifacts/*
+281:   announce:
+289:     runs-on: "ubuntu-22.04"
+== dist plan
+announcing v0.1.0
+  deploy-lab 0.1.0
+    source.tar.gz
+      [checksum] source.tar.gz.sha256
+    sha256.sum
+    deploy-lab-aarch64-apple-darwin.tar.xz
+      [bin] deploy-lab
+      [checksum] deploy-lab-aarch64-apple-darwin.tar.xz.sha256
+    deploy-lab-aarch64-unknown-linux-gnu.tar.xz
+      [bin] deploy-lab
+      [checksum] deploy-lab-aarch64-unknown-linux-gnu.tar.xz.sha256
+    deploy-lab-x86_64-apple-darwin.tar.xz
+      [bin] deploy-lab
+      [checksum] deploy-lab-x86_64-apple-darwin.tar.xz.sha256
+    deploy-lab-x86_64-pc-windows-msvc.zip
+      [bin] deploy-lab.exe
+      [checksum] deploy-lab-x86_64-pc-windows-msvc.zip.sha256
+    deploy-lab-x86_64-unknown-linux-gnu.tar.xz
+      [bin] deploy-lab
+      [checksum] deploy-lab-x86_64-unknown-linux-gnu.tar.xz.sha256
+
+exit=0
+== dist build (host target only, by default)
+building artifacts:
+  deploy-lab-x86_64-pc-windows-msvc.zip
+  deploy-lab-x86_64-pc-windows-msvc.zip.sha256
+  source.tar.gz
+  source.tar.gz.sha256
+  sha256.sum
+
+building x86_64-pc-windows-msvc target, using cargo profile dist --workspace)
+warning: use of deprecated function `rustls::crypto::ring::default_provider`: no support for post-quantum algorithms
+  --> tls-lab\src\bin\tls_handshake.rs:74:40
+   |
+74 |     let ring_provider = Arc::new(ring::default_provider());
+   |                                        ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated associated function `rustls::ClientConfig::builder`: use `builder_with_provider()` instead
+  --> tls-lab\src\bin\tls_handshake.rs:67:55
+   |
+67 |     let r = std::panic::catch_unwind(|| ClientConfig::builder());
+   |                                                       ^^^^^^^
+
+warning: `tls-lab` (bin "tls_handshake") generated 2 warnings
+    Finished `dist` profile [optimized] target(s) in 2m 43s
+announcing v0.1.0
+  deploy-lab 0.1.0
+    <CTX>\target\distrib\source.tar.gz
+      [checksum] <CTX>\target\distrib\source.tar.gz.sha256
+    <CTX>\target\distrib\sha256.sum
+    <CTX>\target\distrib\deploy-lab-x86_64-pc-windows-msvc.zip
+      [bin] deploy-lab.exe
+      [checksum] <CTX>\target\distrib\deploy-lab-x86_64-pc-windows-msvc.zip.sha256
+wall time: 179.741s
+exit=0
+== target/distrib
+0 deploy-lab-x86_64-pc-windows-msvc
+1636738 deploy-lab-x86_64-pc-windows-msvc.zip
+105 deploy-lab-x86_64-pc-windows-msvc.zip.sha256
+185 sha256.sum
+31036 source.tar.gz
+81 source.tar.gz.sha256
+== checksum files
+-- target/distrib/deploy-lab-x86_64-pc-windows-msvc.zip.sha256
+104d1964d10a5b1d7a84a879b826a513c7ec57164794595a29d6fe78bf0f7125 *deploy-lab-x86_64-pc-windows-msvc.zip
+
+
+-- target/distrib/source.tar.gz.sha256
+89a1e36d42d599b96efaa24be253d52c700e5210e0d89de250c4f7b553001548 *source.tar.gz
+
+
+-- target/distrib/sha256.sum
+104d1964d10a5b1d7a84a879b826a513c7ec57164794595a29d6fe78bf0f7125 *deploy-lab-x86_64-pc-windows-msvc.zip
+89a1e36d42d599b96efaa24be253d52c700e5210e0d89de250c4f7b553001548 *source.tar.gz
+
+
+== sha256sum of the archives (to compare)
+104d1964d10a5b1d7a84a879b826a513c7ec57164794595a29d6fe78bf0f7125 *deploy-lab-x86_64-pc-windows-msvc.zip
+89a1e36d42d599b96efaa24be253d52c700e5210e0d89de250c4f7b553001548 *source.tar.gz
+a7100151b44c0bca58de18b3b364bb798fd6dd1af4e5e90d8eb4e45a0285e755 *source.tar.gz.sha256
+== archive contents
+3431424 deploy-lab.exe
+== the archived binary runs
+reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+# exit code: 0

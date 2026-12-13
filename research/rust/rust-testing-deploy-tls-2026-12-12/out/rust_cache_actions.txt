@@ -1,0 +1,191 @@
+# GitHub Actions runs of ci/rust-cache-lab.yml on the temporary branch lab/rust-cache-2026-12-13 (deleted afterwards), 2026-12-13
+# source: gh run view <id> --log and gh run view <id> --json jobs, filtered to the lines below; ANSI colour codes removed;
+# runner: ubuntu-latest (GitHub-hosted), actions dtolnay/rust-toolchain@stable and Swatinem/rust-cache@v2 (SHAs in the logs);
+# the workspace path is the runner checkout of this repository. No tokens or personal data appear in these lines.
+
+######## run 0: first push; the build step failed in the workflow itself (colour codes defeated a grep under pipefail), so the post step was skipped
+run conclusion: failure
+== steps (name, conclusion, started, completed)
+Set up job	success	2026-12-13T02:03:34Z	2026-12-13T02:03:35Z
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	success	2026-12-13T02:03:35Z	2026-12-13T02:03:40Z
+Run dtolnay/rust-toolchain@stable	success	2026-12-13T02:03:40Z	2026-12-13T02:03:41Z
+Run Swatinem/rust-cache@v2	success	2026-12-13T02:03:41Z	2026-12-13T02:03:42Z
+versions and target/ before the build	success	2026-12-13T02:03:42Z	2026-12-13T02:03:42Z
+cargo build --locked --release -p deploy-lab	failure	2026-12-13T02:03:42Z	2026-12-13T02:04:39Z
+run	skipped	2026-12-13T02:04:39Z	2026-12-13T02:04:39Z
+Post Run Swatinem/rust-cache@v2	skipped	2026-12-13T02:04:39Z	2026-12-13T02:04:39Z
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	success	2026-12-13T02:04:39Z	2026-12-13T02:04:39Z
+Complete job	success	2026-12-13T02:04:39Z	2026-12-13T02:04:39Z
+== selected log lines (step, timestamp, text)
+Set up job	2026-12-13T02:03:34.0679742Z Version: 20261111.635
+Set up job	2026-12-13T02:03:34.0688414Z Image: ubuntu-26.04
+Set up job	2026-12-13T02:03:34.0688932Z Version: 20261129.15.1
+Set up job	2026-12-13T02:03:34.6229091Z Download action repository 'dtolnay/rust-toolchain@stable' (SHA:e3de266d830a87de7ef0d2a8fd0427848d6e58f1)
+Set up job	2026-12-13T02:03:34.7692214Z Download action repository 'Swatinem/rust-cache@v2' (SHA:d1527c8f67ef9af357290475d4af4b0fab8f12e0)
+Run dtolnay/rust-toolchain@stable	2026-12-13T02:03:40.8834944Z   stable-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+Run dtolnay/rust-toolchain@stable	2026-12-13T02:03:40.9104132Z   stable-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+Run dtolnay/rust-toolchain@stable	2026-12-13T02:03:40.9780664Z   echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:41.0742468Z   workspaces: research/rust/rust-testing-deploy-tls-2026-12-12
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:41.0744965Z   save-if: true
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2192698Z Cache Paths:
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2193235Z     /home/runner/.cargo/bin
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2193860Z     /home/runner/.cargo/.crates.toml
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2194491Z     /home/runner/.cargo/.crates2.json
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2195109Z     /home/runner/.cargo/registry
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2195599Z     /home/runner/.cargo/git
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2196782Z     /home/runner/work/agent-knowledge/agent-knowledge/research/rust/rust-testing-deploy-tls-2026-12-12/target
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2197474Z Restore Key:
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2198119Z     v0-rust-build-Linux-x64-0c0b627b
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2198594Z Cache Key:
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2199164Z     v0-rust-build-Linux-x64-0c0b627b-91434bb5
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2200365Z   - v0-rust-build-Linux-x64
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2201344Z   - Rust Versions:
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2202044Z     - 1.100.1 x86_64-unknown-linux-gnu 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.2211363Z ... Restoring cache ...
+Run Swatinem/rust-cache@v2	2026-12-13T02:03:42.4607079Z No cache found.
+versions and target/ before the build	2026-12-13T02:03:42.4686610Z echo "CARGO_INCREMENTAL=${CARGO_INCREMENTAL:-<unset>}"
+versions and target/ before the build	2026-12-13T02:03:42.4687980Z if [ -d target ]; then echo "target/ entries: $(find target -type f | wc -l) files, $(du -sb target | cut -f1) bytes"; else echo "target/ absent"; fi
+versions and target/ before the build	2026-12-13T02:03:42.4860986Z rustc 1.100.1 (20ddd0171 2026-11-25)
+versions and target/ before the build	2026-12-13T02:03:42.4943510Z cargo 1.100.1 (3acc79c0c 2026-11-05)
+versions and target/ before the build	2026-12-13T02:03:42.4947939Z CARGO_INCREMENTAL=0
+versions and target/ before the build	2026-12-13T02:03:42.4948355Z target/ absent
+cargo build --locked --release -p deploy-lab	2026-12-13T02:03:42.4982541Z ##[group]Run TIMEFORMAT="build wall time: %Rs"
+cargo build --locked --release -p deploy-lab	2026-12-13T02:03:42.4983011Z TIMEFORMAT="build wall time: %Rs"
+cargo build --locked --release -p deploy-lab	2026-12-13T02:04:39.0339271Z build wall time: 56.530s
+cargo build --locked --release -p deploy-lab	2026-12-13T02:04:39.0353734Z crates compiled: 0
+Complete job	2026-12-13T02:04:39.2771835Z Cleaning up orphan processes
+
+######## run 1: cold, after the workflow fix
+run conclusion: success
+== steps (name, conclusion, started, completed)
+Set up job	success	2026-12-13T02:05:52Z	2026-12-13T02:05:53Z
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	success	2026-12-13T02:05:53Z	2026-12-13T02:05:57Z
+Run dtolnay/rust-toolchain@stable	success	2026-12-13T02:05:57Z	2026-12-13T02:05:58Z
+Run Swatinem/rust-cache@v2	success	2026-12-13T02:05:58Z	2026-12-13T02:05:59Z
+versions and target/ before the build	success	2026-12-13T02:05:59Z	2026-12-13T02:05:59Z
+cargo build --locked --release -p deploy-lab	success	2026-12-13T02:05:59Z	2026-12-13T02:06:47Z
+run	success	2026-12-13T02:06:47Z	2026-12-13T02:06:47Z
+Post Run Swatinem/rust-cache@v2	success	2026-12-13T02:06:47Z	2026-12-13T02:06:51Z
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	success	2026-12-13T02:06:51Z	2026-12-13T02:06:52Z
+Complete job	success	2026-12-13T02:06:52Z	2026-12-13T02:06:52Z
+== selected log lines (step, timestamp, text)
+Set up job	2026-12-13T02:05:52.7716121Z Version: 20261111.635
+Set up job	2026-12-13T02:05:52.7721754Z Image: ubuntu-26.04
+Set up job	2026-12-13T02:05:52.7722157Z Version: 20261129.15.1
+Set up job	2026-12-13T02:05:53.1278477Z Download action repository 'dtolnay/rust-toolchain@stable' (SHA:e3de266d830a87de7ef0d2a8fd0427848d6e58f1)
+Set up job	2026-12-13T02:05:53.2077208Z Download action repository 'Swatinem/rust-cache@v2' (SHA:d1527c8f67ef9af357290475d4af4b0fab8f12e0)
+Run dtolnay/rust-toolchain@stable	2026-12-13T02:05:58.6479473Z   stable-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+Run dtolnay/rust-toolchain@stable	2026-12-13T02:05:58.6761716Z   stable-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+Run dtolnay/rust-toolchain@stable	2026-12-13T02:05:58.7359586Z   echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:58.8394786Z   workspaces: research/rust/rust-testing-deploy-tls-2026-12-12
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:58.8396013Z   save-if: true
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7929498Z Cache Paths:
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7929877Z     /home/runner/.cargo/bin
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7930287Z     /home/runner/.cargo/.crates.toml
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7930710Z     /home/runner/.cargo/.crates2.json
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7931146Z     /home/runner/.cargo/registry
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7931661Z     /home/runner/.cargo/git
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7932286Z     /home/runner/work/agent-knowledge/agent-knowledge/research/rust/rust-testing-deploy-tls-2026-12-12/target
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7932901Z Restore Key:
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7933266Z     v0-rust-build-Linux-x64-0c0b627b
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7933755Z Cache Key:
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7934140Z     v0-rust-build-Linux-x64-0c0b627b-91434bb5
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7935052Z   - v0-rust-build-Linux-x64
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7935807Z   - Rust Versions:
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7936263Z     - 1.100.1 x86_64-unknown-linux-gnu 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.7943499Z ... Restoring cache ...
+Run Swatinem/rust-cache@v2	2026-12-13T02:05:59.8721667Z No cache found.
+versions and target/ before the build	2026-12-13T02:05:59.8816582Z echo "CARGO_INCREMENTAL=${CARGO_INCREMENTAL:-<unset>}"
+versions and target/ before the build	2026-12-13T02:05:59.8817003Z if [ -d target ]; then echo "target/ entries: $(find target -type f | wc -l) files, $(du -sb target | cut -f1) bytes"; else echo "target/ absent"; fi
+versions and target/ before the build	2026-12-13T02:05:59.8990094Z rustc 1.100.1 (20ddd0171 2026-11-25)
+versions and target/ before the build	2026-12-13T02:05:59.9078282Z cargo 1.100.1 (3acc79c0c 2026-11-05)
+versions and target/ before the build	2026-12-13T02:05:59.9085320Z CARGO_INCREMENTAL=0
+versions and target/ before the build	2026-12-13T02:05:59.9085590Z target/ absent
+cargo build --locked --release -p deploy-lab	2026-12-13T02:05:59.9111992Z ##[group]Run TIMEFORMAT="build wall time: %Rs"
+cargo build --locked --release -p deploy-lab	2026-12-13T02:05:59.9112223Z TIMEFORMAT="build wall time: %Rs"
+cargo build --locked --release -p deploy-lab	2026-12-13T02:06:47.1542975Z build wall time: 47.236s
+cargo build --locked --release -p deploy-lab	2026-12-13T02:06:47.1560890Z crates compiled: 39
+cargo build --locked --release -p deploy-lab	2026-12-13T02:06:47.1583282Z Compiling deploy-lab v0.1.0 (/home/runner/work/agent-knowledge/agent-knowledge/research/rust/rust-testing-deploy-tls-2026-12-12/deploy-lab)
+cargo build --locked --release -p deploy-lab	2026-12-13T02:06:47.1583676Z Finished `release` profile [optimized] target(s) in 47.16s
+run	2026-12-13T02:06:47.1907182Z reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2873582Z Cache Paths:
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2873789Z     /home/runner/.cargo/bin
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2874020Z     /home/runner/.cargo/.crates.toml
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2874273Z     /home/runner/.cargo/.crates2.json
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2874566Z     /home/runner/.cargo/registry
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2874738Z     /home/runner/.cargo/git
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2875284Z     /home/runner/work/agent-knowledge/agent-knowledge/research/rust/rust-testing-deploy-tls-2026-12-12/target
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2875783Z Restore Key:
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2875988Z     v0-rust-build-Linux-x64-0c0b627b
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2876228Z Cache Key:
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2876442Z     v0-rust-build-Linux-x64-0c0b627b-91434bb5
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2876972Z   - v0-rust-build-Linux-x64
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2877440Z   - Rust Versions:
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:47.2877771Z     - 1.100.1 x86_64-unknown-linux-gnu 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:48.6040447Z ... Cleaning /home/runner/work/agent-knowledge/agent-knowledge/research/rust/rust-testing-deploy-tls-2026-12-12/target ...
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:48.6099918Z ... Cleaning cargo registry (cache-all-crates: false) ...
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:49.0905841Z ... Cleaning cargo/bin ...
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:49.0928669Z ... Cleaning cargo git cache ...
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:49.0931784Z ... Saving cache ...
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:50.6232417Z Sent 57737216 of 107297959 (53.8%), 55.0 MBs/sec
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:06:51.6230072Z Sent 107297959 of 107297959 (100.0%), 51.2 MBs/sec
+Complete job	2026-12-13T02:06:52.1348243Z Cleaning up orphan processes
+
+######## run 2: warm, an empty commit pushed right after run 1
+run conclusion: success
+== steps (name, conclusion, started, completed)
+Set up job	success	2026-12-13T02:07:13Z	2026-12-13T02:07:14Z
+Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	success	2026-12-13T02:07:14Z	2026-12-13T02:07:18Z
+Run dtolnay/rust-toolchain@stable	success	2026-12-13T02:07:18Z	2026-12-13T02:07:18Z
+Run Swatinem/rust-cache@v2	success	2026-12-13T02:07:18Z	2026-12-13T02:07:20Z
+versions and target/ before the build	success	2026-12-13T02:07:20Z	2026-12-13T02:07:20Z
+cargo build --locked --release -p deploy-lab	success	2026-12-13T02:07:20Z	2026-12-13T02:07:23Z
+run	success	2026-12-13T02:07:23Z	2026-12-13T02:07:23Z
+Post Run Swatinem/rust-cache@v2	success	2026-12-13T02:07:23Z	2026-12-13T02:07:23Z
+Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1	success	2026-12-13T02:07:23Z	2026-12-13T02:07:23Z
+Complete job	success	2026-12-13T02:07:23Z	2026-12-13T02:07:23Z
+== selected log lines (step, timestamp, text)
+Set up job	2026-12-13T02:07:13.0669949Z Version: 20261111.635
+Set up job	2026-12-13T02:07:13.0677562Z Image: ubuntu-26.04
+Set up job	2026-12-13T02:07:13.0678077Z Version: 20261129.15.1
+Set up job	2026-12-13T02:07:13.4558565Z Download action repository 'dtolnay/rust-toolchain@stable' (SHA:e3de266d830a87de7ef0d2a8fd0427848d6e58f1)
+Set up job	2026-12-13T02:07:13.7172599Z Download action repository 'Swatinem/rust-cache@v2' (SHA:d1527c8f67ef9af357290475d4af4b0fab8f12e0)
+Run dtolnay/rust-toolchain@stable	2026-12-13T02:07:18.6579848Z   stable-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+Run dtolnay/rust-toolchain@stable	2026-12-13T02:07:18.6866657Z   stable-x86_64-unknown-linux-gnu unchanged - rustc 1.100.1 (20ddd0171 2026-11-25)
+Run dtolnay/rust-toolchain@stable	2026-12-13T02:07:18.7309125Z   echo CARGO_INCREMENTAL=0 >> $GITHUB_ENV
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:18.8417013Z   workspaces: research/rust/rust-testing-deploy-tls-2026-12-12
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:18.8418543Z   save-if: true
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1632739Z Cache Paths:
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1635723Z     /home/runner/.cargo/bin
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1636529Z     /home/runner/.cargo/.crates.toml
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1637029Z     /home/runner/.cargo/.crates2.json
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1637504Z     /home/runner/.cargo/registry
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1637963Z     /home/runner/.cargo/git
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1638745Z     /home/runner/work/agent-knowledge/agent-knowledge/research/rust/rust-testing-deploy-tls-2026-12-12/target
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1639578Z Restore Key:
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1640005Z     v0-rust-build-Linux-x64-0c0b627b
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1640475Z Cache Key:
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1640890Z     v0-rust-build-Linux-x64-0c0b627b-91434bb5
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1641778Z   - v0-rust-build-Linux-x64
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1642612Z   - Rust Versions:
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1643166Z     - 1.100.1 x86_64-unknown-linux-gnu 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.1650585Z ... Restoring cache ...
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.2458361Z Cache hit for: v0-rust-build-Linux-x64-0c0b627b-91434bb5
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:19.7808517Z Cache Size: ~102 MB (107297959 B)
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:20.3333448Z Cache restored successfully
+Run Swatinem/rust-cache@v2	2026-12-13T02:07:20.3377717Z Restored from cache key "v0-rust-build-Linux-x64-0c0b627b-91434bb5" full match: true.
+versions and target/ before the build	2026-12-13T02:07:20.3503691Z echo "CARGO_INCREMENTAL=${CARGO_INCREMENTAL:-<unset>}"
+versions and target/ before the build	2026-12-13T02:07:20.3504440Z if [ -d target ]; then echo "target/ entries: $(find target -type f | wc -l) files, $(du -sb target | cut -f1) bytes"; else echo "target/ absent"; fi
+versions and target/ before the build	2026-12-13T02:07:20.3697553Z rustc 1.100.1 (20ddd0171 2026-11-25)
+versions and target/ before the build	2026-12-13T02:07:20.3785760Z cargo 1.100.1 (3acc79c0c 2026-11-05)
+versions and target/ before the build	2026-12-13T02:07:20.3791620Z CARGO_INCREMENTAL=0
+versions and target/ before the build	2026-12-13T02:07:20.3932184Z target/ entries: 889 files, 145788922 bytes
+cargo build --locked --release -p deploy-lab	2026-12-13T02:07:20.3961409Z ##[group]Run TIMEFORMAT="build wall time: %Rs"
+cargo build --locked --release -p deploy-lab	2026-12-13T02:07:20.3961742Z TIMEFORMAT="build wall time: %Rs"
+cargo build --locked --release -p deploy-lab	2026-12-13T02:07:23.4042308Z build wall time: 2.995s
+cargo build --locked --release -p deploy-lab	2026-12-13T02:07:23.4059018Z crates compiled: 1
+cargo build --locked --release -p deploy-lab	2026-12-13T02:07:23.4072391Z Compiling deploy-lab v0.1.0 (/home/runner/work/agent-knowledge/agent-knowledge/research/rust/rust-testing-deploy-tls-2026-12-12/deploy-lab)
+cargo build --locked --release -p deploy-lab	2026-12-13T02:07:23.4073218Z Finished `release` profile [optimized] target(s) in 2.97s
+run	2026-12-13T02:07:23.4521112Z reply=pong version=TLSv1_3 suite=TLS13_AES_256_GCM_SHA384
+Post Run Swatinem/rust-cache@v2	2026-12-13T02:07:23.5593422Z Cache up-to-date.
+Complete job	2026-12-13T02:07:23.8124751Z Cleaning up orphan processes
