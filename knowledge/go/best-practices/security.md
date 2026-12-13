@@ -5,7 +5,7 @@ topic: go/best-practices
 status: verified
 applies-to: ["Go 1.27 (go1.27.4, go line 1.27.4), lab of 2026-11-30 and 2026-12-01, linux/arm64 in the golang:1.27.4 image", "cipher.NewGCMWithRandomNonce and FIPS 140-3 mode: Go ≥ 1.24; http.CrossOriginProtection and os.Root.MkdirAll: Go ≥ 1.25; Server.MaxHeaderValueCount: Go ≥ 1.27", "golang.org/x/crypto v0.59.0, golang.org/x/crypto/x509roots/fallback v0.0.0-20261123192653-4dc4fb521066", "review re-run 2026-12-02: golang:1.27.4, linux/amd64 container on an Intel i7-10750H, shared host; request-body limits and archive extraction only", "follow-up run of 2026-12-02: the first lab's image by digest, linux/amd64 and linux/arm64; root-certificate counts only"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
+last-updated: 2026-12-13
 tags: [go, golang, best-practices, security, aes-gcm, nonce, argon2id, constant-time, tls, insecureskipverify, root-certificates, maxbytesreader, csrf, crossoriginprotection, zip-slip, path-traversal, integer-overflow, fips-140-3]
 ranked-sources: true
 ---
@@ -121,7 +121,7 @@ tr.TLSClientConfig = &tls.Config{RootCAs: pool}
 **Prefer:** in a multi-stage Dockerfile, `COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/`; or `import _ "golang.org/x/crypto/x509roots/fallback"` in `main`.
 **Why:** a nil `RootCAs` uses the host's root set ✅[^tls-pkg]; the fallback package embeds a root set and installs it with `x509.SetFallbackRoots` for systems that provide none ✅[^fallback-pkg].
 **Evidence:** with the bundle: `SystemCertPool` 153 certificates, verification of a public root succeeded; bundle removed: 0 certificates, `x509: certificate signed by unknown authority`; bundle removed but built with the fallback package: 111 certificates, success, binary 4,934,068 bytes against 4,799,510 ✅[^lab]. The 153 is not the image's own count: a follow-up run of the same image digest gave 148 certificates on both linux/amd64 and linux/arm64 (`ca-certificates 20250419+deb13u1`, 148 PEM blocks in `/etc/ssl/certs/ca-certificates.crt`), as did the later build of the tag ✅[^followup]. What caused the 5 extra certificates in the lab was not found, so check the count in the image you ship.
-**Exceptions:** binaries that never make outbound TLS calls.
+**Exceptions:** binaries that never make outbound TLS calls; distroless `static` bases, which already ship `/etc/ssl/certs/ca-certificates.crt` (measured in `go/runtime/running-go-in-containers.md`, 2026-12-13).
 **Check it:** run the image and call an HTTPS endpoint in a start-up check or smoke test.
 **Mechanism:** `go/standard-library/crypto-and-tls.md`; image building in `go/best-practices/tooling-and-ci.md`.
 
