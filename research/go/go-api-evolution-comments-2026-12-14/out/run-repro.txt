@@ -1,0 +1,25 @@
+start 2026-12-14T16:22:01Z
+
+==== versions
+go version go1.27.4 linux/amd64
+
+==== reproducible builds: the same module in two folders
+$ go build -o ../a-plain . && CGO_ENABLED=0 go build -trimpath -o ../a-trim .
+[exit 0]
+$ go build -o ../b-plain . && CGO_ENABLED=0 go build -trimpath -o ../b-trim .
+[exit 0]
+$ sha256sum a-plain b-plain a-trim b-trim | sed "s/  / /"
+4fa2ecbca90721ce4d1a335e8dbe03710c71a58fa2f806f73fb32c31ae336bcc a-plain
+4f2efd77af305a1796978393628d7c21173afb3e8f035c102da390b962af2ff9 b-plain
+e417fbf92b04c4033ae30aab9cebe4f49a59ec5cd00e4b4d3158eb1dbcf7f56b a-trim
+e417fbf92b04c4033ae30aab9cebe4f49a59ec5cd00e4b4d3158eb1dbcf7f56b b-trim
+[exit 0]
+$ grep -c "/tmp/work/repro/a" a-plain a-trim
+a-plain:1
+a-trim:0
+[exit 0]
+$ go version -m a-trim | grep -E "build\s+(-trimpath|CGO_ENABLED)"
+	build	-trimpath=true
+	build	CGO_ENABLED=0
+[exit 0]
+end 2026-12-14T16:22:02Z

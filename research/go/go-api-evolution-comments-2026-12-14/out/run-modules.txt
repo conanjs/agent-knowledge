@@ -1,0 +1,340 @@
+start 2026-12-14T16:44:53Z
+
+==== versions
+go version go1.27.4 linux/amd64
+file:///tmp/work/proxy
+example.com
+-mod=mod
+local
+staticcheck 2026.2.2 (0.8.2)
+
+==== retract: the go.mod files that carry retractions
+--- /tmp/work/src/example.com/greet@v1.0.2/go.mod
+module example.com/greet
+
+go 1.27
+
+retract v1.0.1 // Hello returns an empty string; use v1.0.2 or later.
+--- /tmp/work/src/example.com/greet@v1.1.1/go.mod
+module example.com/greet
+
+go 1.27
+
+retract (
+	v1.0.1 // Hello returns an empty string; use v1.0.2 or later.
+	[v1.1.0, v1.1.1] // v1.1.0 was tagged from a test branch; v1.1.1 only carries this retraction.
+)
+
+==== retract: listing versions
+$ go list -m -versions example.com/greet
+example.com/greet v1.0.0 v1.0.2
+[exit 0]
+$ go list -m -retracted -versions example.com/greet
+example.com/greet v1.0.0 v1.0.1 v1.0.2 v1.1.0 v1.1.1
+[exit 0]
+$ go list -m example.com/greet@latest
+example.com/greet v1.0.2
+[exit 0]
+$ go list -m -retracted example.com/greet@latest
+example.com/greet v1.1.1 (retracted)
+[exit 0]
+
+==== retract: depending on a retracted version
+$ go get example.com/greet@v1.0.1
+go: downloading example.com/greet v1.0.1
+go: warning: example.com/greet@v1.0.1: retracted by module author: Hello returns an empty string; use v1.0.2 or later.
+go: to switch to the latest unretracted version, run:
+	go get example.com/greet@latest
+go: added example.com/greet v1.0.1
+[exit 0]
+$ go run .
+""
+[exit 0]
+$ go mod tidy
+[exit 0]
+$ go build ./...
+[exit 0]
+$ go list -m -u example.com/greet
+example.com/greet v1.0.1 (retracted) [v1.0.2]
+[exit 0]
+$ go list -m -u all
+example.com/app
+example.com/greet v1.0.1 (retracted) [v1.0.2]
+[exit 0]
+$ go list -m -u -json example.com/greet | grep -A3 -E '"(Version|Retracted)"'
+	"Version": "v1.0.1",
+	"Time": "2026-12-02T10:00:00Z",
+	"Update": {
+		"Path": "example.com/greet",
+		"Version": "v1.0.2",
+		"Time": "2026-12-03T10:00:00Z"
+	},
+	"Dir": "/tmp/work/modcache/example.com/greet@v1.0.1",
+--
+	"Retracted": [
+		"Hello returns an empty string; use v1.0.2 or later."
+	],
+	"Sum": "h1:lA2qjOlSPDgO7J9Cy1M+iiaSgkE5V4YF1qrPdrf2ULE=",
+[exit 0]
+$ go get example.com/greet@latest
+go: downloading example.com/greet v1.0.2
+go: upgraded example.com/greet v1.0.1 => v1.0.2
+[exit 0]
+$ go run .
+"Hello, lab"
+[exit 0]
+
+==== retract: a retracted version above @latest
+$ go get example.com/greet@v1.1.0
+go: downloading example.com/greet v1.1.0
+go: warning: example.com/greet@v1.1.0: retracted by module author: v1.1.0 was tagged from a test branch; v1.1.1 only carries this retraction.
+go: to switch to the latest unretracted version, run:
+	go get example.com/greet@latest
+go: upgraded example.com/greet v1.0.2 => v1.1.0
+[exit 0]
+$ go list -m -u example.com/greet
+example.com/greet v1.1.0 (retracted)
+[exit 0]
+$ go get example.com/greet@upgrade
+go: warning: example.com/greet@v1.1.0: retracted by module author: v1.1.0 was tagged from a test branch; v1.1.1 only carries this retraction.
+go: to switch to the latest unretracted version, run:
+	go get example.com/greet@latest
+[exit 0]
+$ go get -u ./...
+go: warning: example.com/greet@v1.1.0: retracted by module author: v1.1.0 was tagged from a test branch; v1.1.1 only carries this retraction.
+go: to switch to the latest unretracted version, run:
+	go get example.com/greet@latest
+[exit 0]
+$ go list -m example.com/greet
+example.com/greet v1.1.0
+[exit 0]
+$ go get example.com/greet@latest
+go: downgraded example.com/greet v1.1.0 => v1.0.2
+[exit 0]
+
+==== deprecated module: go.mod of the latest version, and the deprecated package
+--- /tmp/work/src/example.com/oldlog@v1.0.0/go.mod
+module example.com/oldlog
+
+go 1.27
+--- /tmp/work/src/example.com/oldlog@v1.1.0/go.mod
+// Deprecated: use example.com/newlog instead; v1.1.0 is the last release.
+module example.com/oldlog
+
+go 1.27
+--- /tmp/work/src/example.com/oldlog@v1.1.0/legacy/legacy.go
+// Package legacy formats old-style log lines.
+//
+// Deprecated: use package example.com/oldlog instead.
+package legacy
+
+// Line formats one line.
+func Line(s string) string { return "> " + s }
+
+==== deprecated module: what the go command and the linters say
+$ go get example.com/oldlog@v1.0.0
+go: downloading example.com/oldlog v1.0.0
+go: module example.com/oldlog is deprecated: use example.com/newlog instead; v1.1.0 is the last release.
+go: added example.com/oldlog v1.0.0
+[exit 0]
+$ go build ./...
+[exit 0]
+$ go list -m -u example.com/oldlog
+example.com/oldlog v1.0.0 [v1.1.0] (deprecated)
+[exit 0]
+$ go list -m -u -json example.com/oldlog | grep -E '"(Version|Deprecated)"'
+	"Version": "v1.0.0",
+		"Version": "v1.1.0",
+	"Deprecated": "use example.com/newlog instead; v1.1.0 is the last release.",
+[exit 0]
+$ go list -m -u all
+lab.example/app
+example.com/oldlog v1.0.0 [v1.1.0] (deprecated)
+[exit 0]
+$ go get example.com/oldlog@latest
+go: downloading example.com/oldlog v1.1.0
+go: module example.com/oldlog is deprecated: use example.com/newlog instead; v1.1.0 is the last release.
+go: upgraded example.com/oldlog v1.0.0 => v1.1.0
+[exit 0]
+$ go vet ./...
+[exit 0]
+$ staticcheck ./...
+main.go:7:2: example.com/oldlog/legacy is deprecated: use package example.com/oldlog instead.  (SA1019)
+[exit 1]
+
+==== major versions: one build, both majors
+$ go get example.com/shape@v1.0.0 example.com/shape/v2@v2.0.0
+go: downloading example.com/shape/v2 v2.0.0
+go: downloading example.com/shape v1.0.0
+go: added example.com/shape v1.0.0
+go: added example.com/shape/v2 v2.0.0
+[exit 0]
+$ go run .
+v1: 7
+v2: 7 <nil>
+[exit 0]
+$ go list -m all
+lab.example/app
+example.com/shape v1.0.0
+example.com/shape/v2 v2.0.0
+[exit 0]
+
+==== major versions: a v2 value passed to v1
+$ go build -tags mix .
+# lab.example/app
+./mix.go:13:47: cannot use shapev2.Point{…} (value of struct type "example.com/shape/v2".Point) as "example.com/shape".Point value in argument to shape.Norm1
+[exit 1]
+$ go build -tags sw .
+[exit 0]
+$ go get example.com/shape@v1.1.0
+go: downloading example.com/shape v1.1.0
+go: upgraded example.com/shape v1.0.0 => v1.1.0
+[exit 0]
+$ go run -tags mix .
+mix: 3
+v1: 7
+v2: 7 <nil>
+[exit 0]
+$ go build -tags sw .
+# lab.example/app
+./switch.go:15:7: duplicate case "example.com/shape/v2".Point in type switch
+	./switch.go:13:7: previous case
+[exit 1]
+$ go list -m all
+lab.example/app
+example.com/shape v1.1.0
+example.com/shape/v2 v2.0.0
+[exit 0]
+
+==== gorelease: base versions in the proxy
+--- /tmp/work/src/example.com/calc@v1.0.0/calc.go
+package calc
+
+// Add returns a+b.
+func Add(a, b int) int { return a + b }
+
+// Sub returns a-b.
+func Sub(a, b int) int { return a - b }
+
+==== gorelease: no API change
+$ gorelease -base=v1.0.0
+# summary
+Suggested version: v1.0.1
+[exit 0]
+
+==== gorelease: a compatible addition
+$ gorelease -base=v1.0.0
+# example.com/calc
+## compatible changes
+Mul: added
+
+# summary
+Suggested version: v1.1.0
+[exit 0]
+$ gorelease -base=v1.0.0 -version=v1.0.1
+# example.com/calc
+## compatible changes
+Mul: added
+
+# summary
+v1.0.1 is not a valid semantic version for this release.
+There are compatible changes, but the minor version is not incremented
+over the base version (v1.0.0).
+
+[exit 1]
+$ gorelease
+# example.com/calc
+## compatible changes
+Mul: added
+
+# summary
+Inferred base version: v1.0.0
+Suggested version: v1.1.0
+[exit 0]
+
+==== gorelease: an incompatible change at v1
+$ gorelease -base=v1.0.0
+# example.com/calc
+## incompatible changes
+Sub: removed
+
+# summary
+Cannot suggest a release version.
+Incompatible changes were detected.
+
+[exit 1]
+$ gorelease -base=v1.0.0 -version=v1.1.0
+# example.com/calc
+## incompatible changes
+Sub: removed
+
+# summary
+v1.1.0 is not a valid semantic version for this release.
+There are incompatible changes.
+
+[exit 1]
+
+==== gorelease: an incompatible change at v0
+$ gorelease -base=v0.3.0
+# example.com/calc0
+## incompatible changes
+Sub: removed
+
+# summary
+Suggested version: v0.4.0
+[exit 0]
+
+==== gorelease: the same change as a new major version
+$ gorelease -base=example.com/calc@v1.0.0 -version=v2.0.0
+# example.com/calc
+## incompatible changes
+Sub: removed
+
+# summary
+v2.0.0 is a valid semantic version for this release.
+[exit 0]
+$ gorelease -base=none -version=v2.0.0
+# summary
+v2.0.0 is a valid semantic version for this release.
+[exit 0]
+
+==== gorelease: v1.1.0 of shape, which forwards to v2 through a type alias
+$ gorelease -base=v1.0.0
+# example.com/shape
+## incompatible changes
+Norm1: changed from func(Point) int to func(Point) int
+Point: changed from Point to example.com/shape/v2.Point
+
+# summary
+Cannot suggest a release version.
+Incompatible changes were detected.
+
+[exit 1]
+
+==== gorelease: the next greet release, after the retractions
+$ gorelease
+# example.com/greet
+## compatible changes
+Goodbye: added
+
+# summary
+Inferred base version: v1.0.2
+Suggested version: v1.1.0
+[exit 0]
+$ gorelease -base=v1.0.2 -version=v1.1.0
+# example.com/greet
+## compatible changes
+Goodbye: added
+
+# summary
+v1.1.0 is a valid semantic version for this release.
+[exit 0]
+$ gorelease -base=v1.0.2 -version=v1.2.0
+# example.com/greet
+## compatible changes
+Goodbye: added
+
+# summary
+v1.2.0 is a valid semantic version for this release.
+[exit 0]
+end 2026-12-14T16:44:57Z
