@@ -1,0 +1,13 @@
+# command: bash -c set -o pipefail; cd restriction && cargo +stable test --release 2>&1 | grep -E "^test |panicked|note: test did not panic|test result"
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+test checked::tests::average_and_errors ... ok
+test gaps::tests::total_overflows_in_a_debug_build - should panic ... FAILED
+test gaps::tests::log_twice_panics - should panic ... ok
+test gaps::tests::buffer_overflows - should panic ... ok
+note: test did not panic as expected at src\gaps.rs:27:8
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+# exit code: 101

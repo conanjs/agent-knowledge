@@ -1,0 +1,17 @@
+# command: bash -c cd deprecation && cargo +stable doc -q -p oldlib --no-deps && for f in fn.port type.Settings fn.future_deprecated fn.bad_since; do echo "== target/doc/oldlib/$f.html"; grep -o "Deprecated since [^:]*: <p>.\{0,80\}</p>" target/doc/oldlib/$f.html | head -1 | sed "s/<[^>]*>//g"; done; echo "== items with a Deprecated badge in target/doc/oldlib/index.html"; grep -o "class=\"stab deprecated\"" target/doc/oldlib/index.html | wc -l
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+== target/doc/oldlib/fn.port.html
+Deprecated since 1.2.0: use parse_port, which reports bad input
+== target/doc/oldlib/type.Settings.html
+Deprecated since 1.2.0: renamed to Config
+== target/doc/oldlib/fn.future_deprecated.html
+Deprecated since 99.0.0: scheduled for removal
+== target/doc/oldlib/fn.bad_since.html
+Deprecated since next release: use parse_port
+== items with a Deprecated badge in target/doc/oldlib/index.html
+7
+# exit code: 0

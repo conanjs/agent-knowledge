@@ -1,0 +1,186 @@
+# command: bash -c cd restriction && cargo +1.100.0 clippy --all-targets
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+    Checking restriction v0.1.0 (<REPO>\research\rust\rust-api-evolution-safety-2026-12-14\restriction)
+warning: arithmetic operation that can potentially result in unexpected side-effects
+ --> src\naive.rs:7:9
+  |
+7 |         sum += *r as u32;
+  |         ^^^^^^^^^^^^^^^^
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#arithmetic_side_effects
+  = note: requested on the command line with `-W clippy::arithmetic-side-effects`
+
+warning: using a potentially dangerous silent `as` conversion
+ --> src\naive.rs:7:16
+  |
+7 |         sum += *r as u32;
+  |                ^^^^^^^^^
+  |
+  = help: consider using a safe wrapper for this conversion
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#as_conversions
+  = note: requested on the command line with `-W clippy::as-conversions`
+
+warning: using a potentially dangerous silent `as` conversion
+ --> src\naive.rs:9:5
+  |
+9 |     (sum / readings.len() as u32) as u16
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: consider using a safe wrapper for this conversion
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#as_conversions
+
+warning: arithmetic operation that can potentially result in unexpected side-effects
+ --> src\naive.rs:9:5
+  |
+9 |     (sum / readings.len() as u32) as u16
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#arithmetic_side_effects
+
+warning: integer division
+ --> src\naive.rs:9:5
+  |
+9 |     (sum / readings.len() as u32) as u16
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: division of integers may cause loss of precision. consider using floats
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#integer_division
+  = note: requested on the command line with `-W clippy::integer-division`
+
+warning: using a potentially dangerous silent `as` conversion
+ --> src\naive.rs:9:12
+  |
+9 |     (sum / readings.len() as u32) as u16
+  |            ^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: consider using a safe wrapper for this conversion
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#as_conversions
+
+warning: indexing may panic
+  --> src\naive.rs:14:5
+   |
+14 |     readings[0]
+   |     ^^^^^^^^^^^
+   |
+   = help: consider using `.get(n)` or `.get_mut(n)` instead
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#indexing_slicing
+   = note: requested on the command line with `-W clippy::indexing-slicing`
+
+warning: floating-point arithmetic detected
+  --> src\naive.rs:19:5
+   |
+19 |     f32::from(raw) * 3.3 / 4095.0
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#float_arithmetic
+   = note: requested on the command line with `-W clippy::float-arithmetic`
+
+warning: used `unwrap()` on a `Result` value
+  --> src\naive.rs:24:5
+   |
+24 |     s.trim().parse().unwrap()
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: if this value is an `Err`, it will panic
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unwrap_used
+   = note: requested on the command line with `-W clippy::unwrap-used`
+
+warning: used `expect()` on a `Result` value
+  --> src\naive.rs:29:5
+   |
+29 |     s.parse().expect("header is a number")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: if this value is an `Err`, it will panic
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#expect_used
+   = note: requested on the command line with `-W clippy::expect-used`
+
+warning: `panic` should not be present in production code
+  --> src\naive.rs:35:9
+   |
+35 |         panic!("reading out of range: {raw}");
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#panic
+   = note: requested on the command line with `-W clippy::panic`
+
+warning: used `unwrap()` on an `Option` value
+  --> src\naive.rs:42:17
+   |
+42 |     let field = frame.split(',').next().unwrap();
+   |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: if this value is `None`, it will panic
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unwrap_used
+
+warning: used `panic!()` or assertion in a function that returns `Result`
+  --> src\naive.rs:47:1
+   |
+47 | / pub fn checksum(frame: &str) -> Result<u16, String> {
+48 | |     let sum: u16 = frame.trim().parse().unwrap();
+49 | |     assert!(sum <= 4095, "checksum out of range");
+50 | |     if sum == 0 {
+...  |
+53 | |     Ok(sum)
+54 | | }
+   | |_^
+   |
+   = help: `panic!()` or assertions should not be used in a function that returns `Result` as `Result` is expected to return an error instead of crashing
+note: return Err() instead of panicking
+  --> src\naive.rs:49:5
+   |
+49 |     assert!(sum <= 4095, "checksum out of range");
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#panic_in_result_fn
+   = note: requested on the command line with `-W clippy::panic-in-result-fn`
+
+warning: used `unwrap()` on a `Result` value
+  --> src\naive.rs:48:20
+   |
+48 |     let sum: u16 = frame.trim().parse().unwrap();
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: if this value is an `Err`, it will panic
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unwrap_used
+
+warning: `unwrap` used in a function that returns a `Result`
+  --> src\naive.rs:48:20
+   |
+48 |     let sum: u16 = frame.trim().parse().unwrap();
+   |                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+note: in this function signature
+  --> src\naive.rs:47:33
+   |
+47 | pub fn checksum(frame: &str) -> Result<u16, String> {
+   |                                 ^^^^^^^^^^^^^^^^^^^
+   = help: consider using the `?` operator or calling the `.map_err()` method
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unwrap_in_result
+   = note: requested on the command line with `-W clippy::unwrap-in-result`
+
+warning: usage of the `unreachable!` macro
+  --> src\naive.rs:61:14
+   |
+61 |         _ => unreachable!(),
+   |              ^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unreachable
+   = note: requested on the command line with `-W clippy::unreachable`
+
+warning: indexing into a string may panic if the index is within a UTF-8 character
+  --> src\naive.rs:67:6
+   |
+67 |     &frame[..3]
+   |      ^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#string_slice
+   = note: requested on the command line with `-W clippy::string-slice`
+
+warning: `restriction` (lib) generated 17 warnings
+warning: `restriction` (lib test) generated 17 warnings (17 duplicates)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+# exit code: 0

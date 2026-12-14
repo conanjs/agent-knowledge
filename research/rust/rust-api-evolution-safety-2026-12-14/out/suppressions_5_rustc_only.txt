@@ -1,0 +1,19 @@
+# command: bash -c cd suppressions && cargo +stable build 2>&1
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+   Compiling suppressions v0.1.0 (<REPO>\research\rust\rust-api-evolution-safety-2026-12-14\suppressions)
+warning: this lint expectation is unfulfilled
+  --> src\lib.rs:30:14
+   |
+30 |     #[expect(unused_variables, reason = "left over from an earlier version")]
+   |              ^^^^^^^^^^^^^^^^
+   |
+   = note: left over from an earlier version
+   = note: `#[warn(unfulfilled_lint_expectations)]` on by default
+
+warning: `suppressions` (lib) generated 1 warning
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.24s
+# exit code: 0

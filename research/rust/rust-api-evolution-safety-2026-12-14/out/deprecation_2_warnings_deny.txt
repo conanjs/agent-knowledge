@@ -1,0 +1,17 @@
+# command: bash -c cd deprecation && cargo +stable build -p caller --config "build.warnings=\"deny\""
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+warning: use of deprecated function `port`: use `parse_port`, which reports bad input
+  --> oldlib\src\lib.rs:68:5
+   |
+68 |     port("80")
+   |     ^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+error: `oldlib` (lib) generated 1 warning
+error: warnings are denied by `build.warnings` configuration
+# exit code: 101

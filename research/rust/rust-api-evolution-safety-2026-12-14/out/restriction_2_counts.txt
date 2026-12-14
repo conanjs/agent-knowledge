@@ -1,0 +1,21 @@
+# command: bash -c cd restriction && echo "count	file	lint (distinct spans, lib and test targets together)" && cargo +1.100.0 clippy -q --all-targets --message-format=json 2>/dev/null | node ../scripts/count_lints.mjs
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+count	file	lint (distinct spans, lib and test targets together)
+2	src/naive.rs	clippy::arithmetic_side_effects
+3	src/naive.rs	clippy::as_conversions
+1	src/naive.rs	clippy::expect_used
+1	src/naive.rs	clippy::float_arithmetic
+1	src/naive.rs	clippy::indexing_slicing
+1	src/naive.rs	clippy::integer_division
+1	src/naive.rs	clippy::panic
+1	src/naive.rs	clippy::panic_in_result_fn
+1	src/naive.rs	clippy::string_slice
+1	src/naive.rs	clippy::unreachable
+1	src/naive.rs	clippy::unwrap_in_result
+3	src/naive.rs	clippy::unwrap_used
+total	src/naive.rs	17
+# exit code: 0

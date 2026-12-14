@@ -1,0 +1,21 @@
+# command: bash -c cd suppressions && cargo +1.100.0 clippy -q --features show-reason 2>&1 | grep -B1 -A12 "unused variable"
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+
+warning: unused variable: `f`
+  --> src\lib.rs:39:9
+   |
+39 |     let f = 6;
+   |         ^ help: if this is intentional, prefix it with an underscore: `_f`
+   |
+   = note: every binding must be used
+note: the lint level is defined here
+  --> src\lib.rs:37:12
+   |
+37 |     #[warn(unused_variables, reason = "every binding must be used")]
+   |            ^^^^^^^^^^^^^^^^
+
+# exit code: 0

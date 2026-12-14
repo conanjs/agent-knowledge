@@ -1,0 +1,16 @@
+# command: bash -c cd suppressions && rustfmt +1.100.0 --version && echo "== rustfmt.toml:" && cat target/rustfmt-check/rustfmt.toml && rustfmt +1.100.0 --config-path target/rustfmt-check/rustfmt.toml --check src/lib.rs; echo "rustfmt exit: $?"; echo "== --config on the command line:"; rustfmt +1.100.0 --config report_todo=Always --check src/lib.rs
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+rustfmt 1.11.0-stable (0ef1bc3860 2026-11-09)
+== rustfmt.toml:
+report_todo = "Always"
+report_fixme = "Always"
+Warning: Unknown configuration option `report_fixme`
+Warning: Unknown configuration option `report_todo`
+rustfmt exit: 0
+== --config on the command line:
+invalid key=val pair: `report_todo=Always`
+# exit code: 1

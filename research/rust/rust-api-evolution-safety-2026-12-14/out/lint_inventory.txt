@@ -1,0 +1,50 @@
+# command: scripts/lint_inventory.sh
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+== Clippy lints (name, default level, group)
+unwrap_used	allow	restriction 
+expect_used	allow	restriction 
+panic	allow	restriction 
+unwrap_in_result	allow	restriction 
+panic_in_result_fn	allow	restriction 
+indexing_slicing	allow	restriction 
+string_slice	allow	restriction 
+todo	allow	restriction 
+unimplemented	allow	restriction 
+unreachable	allow	restriction 
+arithmetic_side_effects	allow	restriction 
+integer_division	allow	restriction 
+as_conversions	allow	restriction 
+float_arithmetic	allow	restriction 
+allow_attributes	allow	restriction 
+allow_attributes_without_reason	allow	restriction 
+dbg_macro	allow	restriction 
+deprecated_semver	deny	correctness default 
+undocumented_unsafe_blocks	allow	restriction 
+missing_safety_doc	warn	default style 
+missing_panics_doc	allow	pedantic 
+integer_arithmetic	NOT IN THIS CLIPPY
+== rustc lints (name, default level)
+deprecated	warn
+deprecated_in_future	allow
+useless_deprecated	deny
+unfulfilled_lint_expectations	warn
+renamed_and_removed_lints	warn
+unsafe_code	allow
+== Clippy and rustc lint names containing todo or fixme
+clippy::todo allow
+== Clippy lint groups and how many lints each has
+clippy::cargo 5
+clippy::complexity 145
+clippy::correctness 67
+clippy::default 495
+clippy::nursery 52
+clippy::pedantic 145
+clippy::perf 38
+clippy::restriction 135
+clippy::style 159
+clippy::suspicious 86
+# exit code: 0

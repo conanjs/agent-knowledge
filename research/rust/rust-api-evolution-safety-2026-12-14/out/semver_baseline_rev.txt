@@ -1,0 +1,35 @@
+# command: bash -c cd semver/target/git-demo && unset GIT_CEILING_DIRECTORIES && git log --oneline --decorate && git status --short && cargo +stable semver-checks --baseline-rev v1.0.0
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+a2f44f7 (HEAD -> main, tag: v1.0.0) evolib 1.0.0
+ M Cargo.toml
+ M src/lib.rs
+?? Cargo.lock
+     Cloning v1.0.0
+    Building evolib v1.1.0 (current)
+       Built [   0.425s] (current)
+     Parsing evolib v1.1.0 (current)
+      Parsed [   0.009s] (current)
+    Building evolib v1.0.0 (baseline)
+       Built [   0.406s] (baseline)
+     Parsing evolib v1.0.0 (baseline)
+      Parsed [   0.008s] (baseline)
+    Checking evolib v1.0.0 -> v1.1.0 (minor change)
+     Checked [   0.017s] 208 checks: 207 pass, 1 fail, 0 warn, 71 skip
+
+--- failure function_missing: pub fn removed or renamed ---
+
+Description:
+A publicly-visible function cannot be imported by its prior path. A `pub use` may have been removed, or the function itself may have been renamed or removed entirely.
+        ref: https://doc.rust-lang.org/cargo/reference/semver.html#item-remove
+       impl: https://github.com/obi1kenobi/cargo-semver-checks/tree/v0.52.0/src/lints/function_missing.ron
+
+Failed in:
+  function evolib::legacy_port, previously in file <REPO>\research\rust\rust-api-evolution-safety-2026-12-14\semver\target\git-demo\target\semver-checks\git-v1_0_0\2c6b71ee0d50cced2b157ffa4c22299080870444\src\lib.rs:9
+
+     Summary semver requires new major version: 1 major and 0 minor checks failed
+    Finished [   1.453s] evolib
+# exit code: 100

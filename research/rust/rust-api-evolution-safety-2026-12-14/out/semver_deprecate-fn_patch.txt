@@ -1,0 +1,30 @@
+# command: cargo +stable semver-checks --manifest-path semver/cases/deprecate-fn/Cargo.toml --baseline-root semver/base --release-type patch
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+    Building evolib v1.1.0 (current)
+       Built [   0.321s] (current)
+     Parsing evolib v1.1.0 (current)
+      Parsed [   0.009s] (current)
+    Building evolib v1.0.0 (baseline)
+       Built [   0.308s] (baseline)
+     Parsing evolib v1.0.0 (baseline)
+      Parsed [   0.007s] (baseline)
+    Checking evolib v1.0.0 -> v1.1.0 (assume patch change)
+     Checked [   0.015s] 235 checks: 234 pass, 1 fail, 0 warn, 44 skip
+
+--- failure function_marked_deprecated: function #[deprecated] added ---
+
+Description:
+A function is now #[deprecated]. Downstream crates will get a compiler warning when using this function.
+        ref: https://doc.rust-lang.org/reference/attributes/diagnostics.html#the-deprecated-attribute
+       impl: https://github.com/obi1kenobi/cargo-semver-checks/tree/v0.52.0/src/lints/function_marked_deprecated.ron
+
+Failed in:
+  function evolib::legacy_port in <REPO>\research\rust\rust-api-evolution-safety-2026-12-14\semver\cases\deprecate-fn\src\lib.rs:10
+
+     Summary semver requires new minor version: 0 major and 1 minor checks failed
+    Finished [   1.049s] evolib
+# exit code: 100

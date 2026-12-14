@@ -1,0 +1,15 @@
+# command: bash -c cd suppressions && cargo +1.100.0 clean -q && conf=$(mktemp -d) && echo "CLIPPY_CONF_DIR points at an empty temporary folder outside the lab, so allow-dbg-in-tests is not read" && CLIPPY_CONF_DIR="$conf" cargo +1.100.0 clippy -q --all-targets --message-format=json 2>/dev/null | node ../scripts/count_lints.mjs; cargo +1.100.0 clean -q
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+CLIPPY_CONF_DIR points at an empty temporary folder outside the lab, so allow-dbg-in-tests is not read
+2	src/lib.rs	clippy::allow_attributes
+2	src/lib.rs	clippy::allow_attributes_without_reason
+2	src/lib.rs	clippy::dbg_macro
+1	src/lib.rs	clippy::todo
+1	src/lib.rs	clippy::unimplemented
+1	src/lib.rs	unfulfilled_lint_expectations
+total	src/lib.rs	9
+# exit code: 0

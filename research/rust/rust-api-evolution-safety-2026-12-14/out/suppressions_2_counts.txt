@@ -1,0 +1,15 @@
+# command: bash -c cd suppressions && echo "count	file	lint (distinct spans, lib and test targets together)" && cargo +1.100.0 clippy -q --all-targets --message-format=json 2>/dev/null | node ../scripts/count_lints.mjs
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+count	file	lint (distinct spans, lib and test targets together)
+2	src/lib.rs	clippy::allow_attributes
+2	src/lib.rs	clippy::allow_attributes_without_reason
+1	src/lib.rs	clippy::dbg_macro
+1	src/lib.rs	clippy::todo
+1	src/lib.rs	clippy::unimplemented
+1	src/lib.rs	unfulfilled_lint_expectations
+total	src/lib.rs	8
+# exit code: 0
