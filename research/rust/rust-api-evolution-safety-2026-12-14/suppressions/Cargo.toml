@@ -1,0 +1,18 @@
+[package]
+name = "suppressions"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[features]
+# Turns one `#[warn(..., reason)]` into the lint that fires, to show where the reason is printed.
+show-reason = []
+
+[lints.clippy]
+# Every suppression is an `expect` with a reason.
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"
+# Placeholders and debug output do not reach the main branch.
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"

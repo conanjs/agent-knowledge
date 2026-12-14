@@ -1,0 +1,155 @@
+# command: bash -c cd deprecation && cargo +stable build -p caller && echo "== run" && cargo +stable run -q -p caller
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+   Compiling oldlib v1.2.0 (<REPO>\research\rust\rust-api-evolution-safety-2026-12-14\deprecation\oldlib)
+warning: use of deprecated function `port`: use `parse_port`, which reports bad input
+  --> oldlib\src\lib.rs:68:5
+   |
+68 |     port("80")
+   |     ^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `oldlib` (lib) generated 1 warning
+   Compiling caller v0.1.0 (<REPO>\research\rust\rust-api-evolution-safety-2026-12-14\deprecation\caller)
+warning: use of deprecated macro `oldlib::old_port`: call `parse_port`
+  --> caller\src\main.rs:16:13
+   |
+16 |     let q = oldlib::old_port!("443"); // deprecated macro
+   |             ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated function `oldlib::port`: use `parse_port`, which reports bad input
+ --> caller\src\main.rs:8:21
+  |
+8 |     let p = oldlib::port("8080"); // deprecated function
+  |                     ^^^^
+
+warning: use of deprecated unit struct `oldlib::OldConfig`: use `Config`
+ --> caller\src\main.rs:9:22
+  |
+9 |     let _c = oldlib::OldConfig; // deprecated struct
+  |                      ^^^^^^^^^
+
+warning: use of deprecated unit variant `oldlib::Mode::Quick`: use `Mode::Fast`
+  --> caller\src\main.rs:14:20
+   |
+14 |     let _m = Mode::Quick; // deprecated variant
+   |                    ^^^^^
+
+warning: use of deprecated function `oldlib::legacy::helper`: use the crate root
+  --> caller\src\main.rs:15:29
+   |
+15 |     let h = oldlib::legacy::helper(); // item of a deprecated module
+   |                             ^^^^^^
+
+warning: use of deprecated function `oldlib::future_deprecated`: scheduled for removal
+  --> caller\src\main.rs:17:13
+   |
+17 |     oldlib::future_deprecated(); // `since` in the future
+   |             ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated function `oldlib::bad_since`: use `parse_port`
+  --> caller\src\main.rs:18:13
+   |
+18 |     oldlib::bad_since();
+   |             ^^^^^^^^^
+
+warning: use of deprecated type alias `oldlib::Settings`: renamed to `Config`
+  --> caller\src\main.rs:19:24
+   |
+19 |     let alias: oldlib::Settings = Config { host: "b".into(), hostname: String::new() }; // deprecated type alias
+   |                        ^^^^^^^^
+
+warning: use of deprecated field `oldlib::Config::hostname`: use `host`
+  --> caller\src\main.rs:12:9
+   |
+12 |         hostname: "a".into(), // deprecated field
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated field `oldlib::Config::hostname`: use `host`
+  --> caller\src\main.rs:19:62
+   |
+19 |     let alias: oldlib::Settings = Config { host: "b".into(), hostname: String::new() }; // deprecated type alias
+   |                                                              ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `caller` (bin "caller") generated 10 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.66s
+== run
+warning: use of deprecated function `port`: use `parse_port`, which reports bad input
+  --> oldlib\src\lib.rs:68:5
+   |
+68 |     port("80")
+   |     ^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated macro `oldlib::old_port`: call `parse_port`
+  --> caller\src\main.rs:16:13
+   |
+16 |     let q = oldlib::old_port!("443"); // deprecated macro
+   |             ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: use of deprecated function `oldlib::port`: use `parse_port`, which reports bad input
+ --> caller\src\main.rs:8:21
+  |
+8 |     let p = oldlib::port("8080"); // deprecated function
+  |                     ^^^^
+
+warning: use of deprecated unit struct `oldlib::OldConfig`: use `Config`
+ --> caller\src\main.rs:9:22
+  |
+9 |     let _c = oldlib::OldConfig; // deprecated struct
+  |                      ^^^^^^^^^
+
+warning: use of deprecated unit variant `oldlib::Mode::Quick`: use `Mode::Fast`
+  --> caller\src\main.rs:14:20
+   |
+14 |     let _m = Mode::Quick; // deprecated variant
+   |                    ^^^^^
+
+warning: use of deprecated function `oldlib::legacy::helper`: use the crate root
+  --> caller\src\main.rs:15:29
+   |
+15 |     let h = oldlib::legacy::helper(); // item of a deprecated module
+   |                             ^^^^^^
+
+warning: use of deprecated function `oldlib::future_deprecated`: scheduled for removal
+  --> caller\src\main.rs:17:13
+   |
+17 |     oldlib::future_deprecated(); // `since` in the future
+   |             ^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated function `oldlib::bad_since`: use `parse_port`
+  --> caller\src\main.rs:18:13
+   |
+18 |     oldlib::bad_since();
+   |             ^^^^^^^^^
+
+warning: use of deprecated type alias `oldlib::Settings`: renamed to `Config`
+  --> caller\src\main.rs:19:24
+   |
+19 |     let alias: oldlib::Settings = Config { host: "b".into(), hostname: String::new() }; // deprecated type alias
+   |                        ^^^^^^^^
+
+warning: use of deprecated field `oldlib::Config::hostname`: use `host`
+  --> caller\src\main.rs:12:9
+   |
+12 |         hostname: "a".into(), // deprecated field
+   |         ^^^^^^^^^^^^^^^^^^^^
+
+warning: use of deprecated field `oldlib::Config::hostname`: use `host`
+  --> caller\src\main.rs:19:62
+   |
+19 |     let alias: oldlib::Settings = Config { host: "b".into(), hostname: String::new() }; // deprecated type alias
+   |                                                              ^^^^^^^^^^^^^^^^^^^^^^^
+
+8080 a 1 443
+1 2 80 81 0
+# exit code: 0

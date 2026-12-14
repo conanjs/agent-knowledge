@@ -1,0 +1,19 @@
+# command: bash -c set -o pipefail; cd deprecation && touch caller/src/main.rs && cargo +stable rustc -q -p caller -- -D warnings 2>&1 | grep -E "^(warning|error)"
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+warning: use of deprecated function `port`: use `parse_port`, which reports bad input
+error: use of deprecated macro `oldlib::old_port`: call `parse_port`
+error: use of deprecated function `oldlib::port`: use `parse_port`, which reports bad input
+error: use of deprecated unit struct `oldlib::OldConfig`: use `Config`
+error: use of deprecated unit variant `oldlib::Mode::Quick`: use `Mode::Fast`
+error: use of deprecated function `oldlib::legacy::helper`: use the crate root
+error: use of deprecated function `oldlib::future_deprecated`: scheduled for removal
+error: use of deprecated function `oldlib::bad_since`: use `parse_port`
+error: use of deprecated type alias `oldlib::Settings`: renamed to `Config`
+error: use of deprecated field `oldlib::Config::hostname`: use `host`
+error: use of deprecated field `oldlib::Config::hostname`: use `host`
+error: could not compile `caller` (bin "caller") due to 10 previous errors
+# exit code: 101

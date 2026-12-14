@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: reference
 topic: rust/best-practices
 status: verified
-applies-to: ["Rust and Cargo 1.100.0, Clippy 0.1.100, rustfmt 1.11.0 (lab of 2026-12-01)", "Cargo lints and the lints.cargo table: Rust 1.100 and later", "build.warnings: Cargo 1.97 and later", "the expect lint attribute: Rust 1.81 and later", "the lints manifest table: Cargo 1.74 and later"]
+applies-to: ["Rust and Cargo 1.100.0, Clippy 0.1.100, rustfmt 1.11.0 (lab of 2026-12-01)", "Cargo lints and the lints.cargo table: Rust 1.100 and later", "build.warnings: Cargo 1.97 and later", "the expect lint attribute: Rust 1.81 and later", "the lints manifest table: Cargo 1.74 and later", "RB-L11 and RB-L12: Windows 11 x64 native lab of 2026-12-14 with Rust 1.100.1 and Clippy 0.1.100 (toolchain 1.100.0); The Rust Reference and the Clippy docs as read on 2026-12-14"]
 last-verified: 2026-12-02
-last-updated: 2026-12-02
-tags: [rust, best-practices, lints, clippy, workspace-lints, priority, expect, all-targets, deny-warnings, build-warnings, rust-version, msrv, rustfmt, style-edition, rustdoc, unused-dependencies, ci]
+last-updated: 2026-12-14
+tags: [rust, best-practices, lints, clippy, workspace-lints, priority, expect, all-targets, deny-warnings, build-warnings, rust-version, msrv, rustfmt, style-edition, rustdoc, unused-dependencies, ci, allow-attributes, lint-reasons, todo, unimplemented, dbg-macro]
 derived-from: [rust/best-practices/best-practices-lab-deep-dive.md]
 ranked-sources: true
 ---
@@ -14,12 +14,12 @@ ranked-sources: true
 # Rust best practices: lints, formatting and CI
 
 ## Summary
-**TL;DR:** Ten practices for configuring rustc, Clippy, rustfmt, rustdoc and Cargo's own lints so that a continuous integration (CI) run catches what a human review misses, without turning the next compiler release into a broken build. Lint levels belong in `Cargo.toml` (`[lints]`, `[workspace.lints]`), and a member that does not opt in gets none of them; since Cargo 1.100 a warning says so ✅[^lab]. Groups need a lower `priority` than the single lints that override them, or Clippy refuses to build ✅[^lab]. `#[expect]` with a `reason` beats `#[allow]` because it reports when it is no longer needed ✅[^lab]. Warnings become errors in CI through `build.warnings` or `-D warnings` flags, not through `#![deny(warnings)]` in the source, which breaks the crate's own build each time a new toolchain adds a warning ✅[^deny-warnings]; crates that depend on it from crates.io or git are not affected, because Cargo compiles them with `--cap-lints allow` ✅[^cap-lints] ✅[^rerun].
-**Use this when:** you set up linting for a crate or a workspace, write a CI pipeline for Rust, silence a lint, or declare a minimum supported Rust version (MSRV).
-**Not this doc:** `rustfmt`, Clippy and `cargo fix` basics → `rust/fundamentals/toolchain-cargo-and-editions.md`; required doc comments and `missing_docs` → `code-documentation/doc-comments.md`; `undocumented_unsafe_blocks` → `rust/unsafe/unsafe-rust-and-undefined-behavior.md`; feature unification checks in CI → `rust/project-structure/cargo-workspaces-features-and-profiles.md`; the lab → [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) §4.4.
+**TL;DR:** Twelve practices for configuring rustc, Clippy, rustfmt, rustdoc and Cargo's own lints so that a continuous integration (CI) run catches what a human review misses, without turning the next compiler release into a broken build. Lint levels belong in `Cargo.toml` (`[lints]`, `[workspace.lints]`), and a member that does not opt in gets none of them; since Cargo 1.100 a warning says so ✅[^lab]. Groups need a lower `priority` than the single lints that override them, or Clippy refuses to build ✅[^lab]. `#[expect]` with a `reason` beats `#[allow]` because it reports when it is no longer needed ✅[^lab]. Warnings become errors in CI through `build.warnings` or `-D warnings` flags, not through `#![deny(warnings)]` in the source, which breaks the crate's own build each time a new toolchain adds a warning ✅[^deny-warnings]; crates that depend on it from crates.io or git are not affected, because Cargo compiles them with `--cap-lints allow` ✅[^cap-lints] ✅[^rerun]. Two Clippy lints make the `expect`-with-`reason` rule enforceable: `allow_attributes` flags every `#[allow]` and `allow_attributes_without_reason` every suppression without a reason ✅[^supp]; `todo`, `unimplemented` and `dbg_macro` keep placeholders and debug output out of the main branch, while `clippy.toml` can still allow `dbg!` in tests ✅[^supp].
+**Use this when:** you set up linting for a crate or a workspace, write a CI pipeline for Rust, silence a lint, require a reason for each suppression, keep `todo!()` or `dbg!` out of merged code, or declare a minimum supported Rust version (MSRV).
+**Not this doc:** `rustfmt`, Clippy and `cargo fix` basics → `rust/fundamentals/toolchain-cargo-and-editions.md`; required doc comments and `missing_docs` → `code-documentation/doc-comments.md`; `undocumented_unsafe_blocks` → `rust/unsafe/unsafe-rust-and-undefined-behavior.md`; feature unification checks in CI → `rust/project-structure/cargo-workspaces-features-and-profiles.md`; the lab → [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) §4.4; `// TODO` and `// FIXME` comments → [code-style-and-naming.md](code-style-and-naming.md) `RB-N11`; a stricter profile with `unwrap_used`, `panic` and arithmetic lints → [safety-critical-profile.md](safety-critical-profile.md).
 
 ## Scope
-Ten practices, `RB-L1` to `RB-L10`, measured with Cargo 1.100.0 and Clippy 0.1.100 ✅[^lab]. Lint names and groups change between Clippy releases ✅[^clippy-lints]; each note gives the version a behaviour was seen on.
+Twelve practices, `RB-L1` to `RB-L12`. The first ten were measured with Cargo 1.100.0 and Clippy 0.1.100 ✅[^lab]; `RB-L11` and `RB-L12` were added on 2026-12-14, measured natively on Windows 11 x64 with Clippy 0.1.100 through `cargo +1.100.0 clippy` (the installed 1.100.0 toolchain; stable 1.100.1 has no Clippy component) and a plain build with rustc 1.100.1 ✅[^supp]; the `last-verified` date below is that of the first ten. Lint names and groups change between Clippy releases ✅[^clippy-lints]; each note gives the version a behaviour was seen on.
 
 How to read **Applies**: `always` (every crate), `workspace` (multi-crate repositories), `CI` (the pipeline, not local builds), `library` (crates others depend on).
 
@@ -42,6 +42,8 @@ How to read **Applies**: `always` (every crate), `workspace` (multi-crate reposi
 | `RB-L8` | Formatting checked by eye | `cargo fmt --all --check` in CI; set `style_edition` in `rustfmt.toml` so editors that call `rustfmt` directly agree with `cargo fmt` | CI | Exit 1 with a diff ✅[^lab] ✅[^rustfmt]; the style edition follows the edition ✅[^rustfmt-config] |
 | `RB-L9` | `cargo doc` only run locally | `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps` in CI (or `CARGO_BUILD_WARNINGS=deny` on Cargo 1.97 and later) | CI | A broken intra-doc link: exit 0 normally, 101 with the flag ✅[^lab] ✅[^rustdoc-lints], 101 with `CARGO_BUILD_WARNINGS=deny` ✅[^rerun] |
 | `RB-L10` | A dependency no longer used | Remove it when Cargo's `unused_dependencies` warns; configure it in `[lints.cargo]` | always | `cargo build` warned "unused dependency `itoa`" ✅[^lab]; stable in Rust 1.100 ✅[^stabilized] |
+| `RB-L11` | `RB-L4` agreed in review, yet `#[allow]` and reason-less suppressions keep landing | Set `allow_attributes` and `allow_attributes_without_reason` to `warn` in `[lints.clippy]`, and deny warnings in CI | always | `allow_attributes` fired on both `#[allow]`s, with and without a reason; `allow_attributes_without_reason` on the `allow` and the `expect` without one ✅[^supp] |
+| `RB-L12` | `todo!()`, `unimplemented!()` or `dbg!` reaching the main branch | Set `todo`, `unimplemented` and `dbg_macro` to `warn`; `allow-dbg-in-tests = true` in `clippy.toml` if tests may print | always | One finding each; the `dbg!` in a test was reported only without `clippy.toml` ✅[^supp] ✅[^clippy-conf] |
 
 ## Lookup notes
 ### `RB-L1` and `RB-L2` One lint table for the workspace, with priorities
@@ -91,26 +93,55 @@ cargo clippy --all-targets -- -D warnings              # older Cargo: rustc and 
 ### `RB-L10` Let Cargo find unused dependencies
 **Why:** Cargo 1.100 stabilized its own lint system and the `[lints.cargo]` table ✅[^stabilized]; `unused_dependencies` warns by default ✅[^cargo-lints]. **Evidence:** an unused `itoa` gave "warning: unused dependency `itoa`" with the hint to remove it; `[lints.cargo] unused_dependencies = "allow"` silenced it ✅[^lab]. The older rustc lint `unused_crate_dependencies` is allow-by-default because it gives false positives in some build set-ups ✅[^unused-crate-deps].
 
+### `RB-L11` Make every suppression an `expect` with a reason
+**Prefer:**
+```toml
+[lints.clippy]
+allow_attributes = "warn"                  # suggests `expect` for each outer #[allow]
+allow_attributes_without_reason = "warn"   # an allow or expect needs `reason = "…"`
+```
+**Why:** each lint attribute (`allow`, `expect`, `warn`, `deny`, `forbid`) takes an optional `reason`, and the Reference says the reason is displayed as part of the lint message when the lint is emitted at the level the attribute defined ✅[^lint-reasons]. An `expect` whose lint did not fire emits `unfulfilled_lint_expectations` at the attribute (`RB-L4`) ✅[^expect] ✅[^rustc-warn]. Clippy describes `allow_attributes` as checking `#[allow]` and suggesting `#[expect]`, for outer attributes only, since inner `#![allow]` usually sets lints for a whole crate or module, and `allow_attributes_without_reason` as checking attributes that allow lints without a reason; both are in the `restriction` group, allowed by default ✅[^clippy-lints] ✅[^supp]. **Evidence** (Clippy 0.1.100, one file with six suppressions): "#[allow] attribute found … help: replace it with: `expect`" at both `#[allow]`s, the one with a reason included; "`allow` attribute without specifying a reason" and "`expect` attribute without specifying a reason" with "help: try adding a reason at the end with `, reason = ".."`"; nothing for the `expect` with a reason whose lint fired; and for the stale `#[expect(unused_variables, reason = "left over from an earlier version")]`: "this lint expectation is unfulfilled" followed by "= note: left over from an earlier version", under plain `cargo build` too ✅[^supp]. A `#[warn(unused_variables, reason = "every binding must be used")]` printed "= note: every binding must be used" under the warning ✅[^supp]. **Exceptions:** the `RB-L4` exception (a lint that fires only on some targets or feature sets) still needs an `#[allow(…, reason = "…")]`, which `allow_attributes` flags as well ✅[^supp]; a crate with many of those keeps `allow_attributes_without_reason` and leaves `allow_attributes` off.
+
+### `RB-L12` Keep placeholders and debug output out of the main branch
+**Prefer:**
+```toml
+# Cargo.toml
+[lints.clippy]
+todo = "warn"
+unimplemented = "warn"
+dbg_macro = "warn"
+```
+```toml
+# clippy.toml, if tests may print with dbg!
+allow-dbg-in-tests = true
+```
+**Why:** Clippy explains `todo` as "the `todo!` macro indicates the presence of unfinished code", `unimplemented` as a macro that "may be unwanted in production code", and `dbg_macro` as "a debugging tool" that should not be in released software or committed to version control; all three are `restriction` lints, allowed by default ✅[^supp] ✅[^clippy-lints]. `allow-dbg-in-tests` (default `false`) lets `dbg!` stay in tests ✅[^clippy-conf]. **Evidence:** "`todo` should not be present in production code", "`unimplemented` should not be present in production code", and "the `dbg!` macro is intended as a debugging tool" with the suggestion to remove the invocation, one each ✅[^supp]. With `allow-dbg-in-tests = true` the `dbg!` inside a `#[test]` was not reported (8 findings in all); with `CLIPPY_CONF_DIR` pointing at an empty folder it was (9) ✅[^supp]. Under `-D warnings` or `build.warnings = "deny"` (`RB-L6`) each finding fails CI. **Exceptions:** `unimplemented!("only IPv4 for now")` documents a deliberate limit rather than unfinished work; a typed error usually serves callers better, and where the panic is the intent, an `#[expect(clippy::unimplemented, reason = "…")]` says so. A `// TODO` comment is not seen by any of these lints ([code-style-and-naming.md](code-style-and-naming.md) `RB-N11`).
+
 ## Takeaways
 - Every workspace member says `[lints] workspace = true`, or an empty `[lints]` on purpose ✅[^lab]. [rule-candidate]
 - Give lint groups `priority = -1` in `[lints]` ✅[^lab]. [rule-candidate]
 - Silence lints with `#[expect(…, reason = "…")]`, not `#[allow]` ✅[^expect]. [rule-candidate]
 - CI runs `clippy --all-targets`, `fmt --check` and `doc` with warnings denied; the crate's source does not say `#![deny(warnings)]` ✅[^deny-warnings]. [rule-candidate]
+- `allow_attributes`, `allow_attributes_without_reason`, `todo`, `unimplemented` and `dbg_macro` are set to `warn` in `[lints.clippy]` ✅[^supp]. [rule-candidate]
 
 ## Verification status
-- Verified: 71 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
+- Verified: 91 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-02
 
 ## References
 - Lab: experiments L1 to L10 in [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) §4.4, run on 2026-12-01 in `rustlab-bp:1` (Cargo 1.100.0, Clippy 0.1.100, rustfmt 1.11.0); projects, scripts and raw output there, with the re-runs of 2026-12-02 recorded in its references. [^lab]
 - Re-run: on 2026-12-02 in `rustlab-bp:1` (Cargo 1.100.0, Clippy 0.1.100, `--network none`), the lab's `ws` and `docs` projects with `CARGO_BUILD_WARNINGS=deny cargo clippy -q -p lib_b` and `CARGO_BUILD_WARNINGS=deny cargo doc -q --no-deps`: both exit 101, "warnings are denied by `build.warnings` configuration"; a crate `depw` with `#![deny(warnings)]` and an unused variable: its own `cargo build` failed, a dependent with `depw = { path = … }` failed, a dependent with `depw = { git = "file:///…" }` finished, its `cargo build -v` showing `--cap-lints allow` for `depw`; a crate `p2` whose only warnings were Clippy's `needless_return` and a broken intra-doc link: `cargo clippy` and `cargo doc --no-deps` exit 0, and exit 101 with `CARGO_BUILD_WARNINGS=deny` ("warnings are denied by `build.warnings` configuration"). [^rerun]
+- Lab for `RB-L11` and `RB-L12`: on 2026-12-14, Windows 11 x64 native (`x86_64-pc-windows-msvc`), rustc 1.100.1, Clippy 0.1.100 from the installed 1.100.0 toolchain: `scripts/suppressions.sh` on the `suppressions/` crate (outputs `out/suppressions_*.txt`) and the lint texts in `out/clippy_explain.txt`. Programs and outputs: [`research/rust/rust-api-evolution-safety-2026-12-14/`](../../../research/rust/rust-api-evolution-safety-2026-12-14/README.md). [^supp]
 - [The manifest format: the lints section](https://doc.rust-lang.org/cargo/reference/manifest.html#the-lints-section) — The Cargo Book, living. Rank 1. Backs: Catalog `RB-L2`, Lookup notes. [^manifest-lints]
 - [Workspaces: the lints table](https://doc.rust-lang.org/cargo/reference/workspaces.html#the-lints-table) — The Cargo Book, living. Rank 1. Backs: Lookup notes `RB-L1`. [^ws-lints]
 - [Lints](https://doc.rust-lang.org/cargo/reference/lints.html) — The Cargo Book, living. Rank 1. Backs: Catalog `RB-L1`, `RB-L10`, Lookup notes. [^cargo-lints]
 - [Unstable features: stabilized and removed features](https://doc.rust-lang.org/cargo/reference/unstable.html#stabilized-and-removed-features) — The Cargo Book, living. Rank 1. Backs: Catalog `RB-L10`, Lookup notes. [^stabilized]
-- [Diagnostic attributes: expect](https://doc.rust-lang.org/reference/attributes/diagnostics.html#the-expect-attribute) — The Rust Reference, living. Rank 1. Backs: Catalog `RB-L4`, Lookup notes, Takeaways. [^expect]
+- [Diagnostic attributes: expect](https://doc.rust-lang.org/reference/attributes/diagnostics.html#the-expect-attribute) — The Rust Reference, living. Rank 1. Backs: Catalog `RB-L4`, Lookup notes, Takeaways; Lookup notes `RB-L11` (read 2026-12-14). [^expect]
+- [Diagnostic attributes: lint reasons](https://doc.rust-lang.org/reference/attributes/diagnostics.html#lint-reasons) — The Rust Reference, living (read 2026-12-14). Rank 1. Backs: Lookup notes `RB-L11`. [^lint-reasons]
+- [Warn-by-default lints: unfulfilled_lint_expectations](https://doc.rust-lang.org/rustc/lints/listing/warn-by-default.html#unfulfilled-lint-expectations) — The rustc book, living (read 2026-12-14). Rank 1. Backs: Lookup notes `RB-L11`. [^rustc-warn]
 - [Announcing Rust 1.81.0](https://blog.rust-lang.org/2024/09/05/Rust-1.81.0/) — The Rust Release Team, 2024. Rank 1. Backs: Lookup notes `RB-L4`. [^rel-181]
 - [Clippy documentation](https://doc.rust-lang.org/clippy/) — Rust project, living. Rank 1. Backs: Catalog `RB-L3`, Lookup notes. [^clippy]
-- [Clippy lints, Rust 1.100.0](https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html) — Clippy project, 2026. Rank 1. Backs: Scope, Catalog `RB-L7`, Lookup notes. [^clippy-lints]
+- [Clippy lints, Rust 1.100.0](https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html) — Clippy project, 2026. Rank 1. Backs: Scope, Catalog `RB-L7`, Lookup notes; Lookup notes `RB-L11`, `RB-L12` (groups and default levels; read 2026-12-14). [^clippy-lints]
+- [Lint Configuration Options](https://doc.rust-lang.org/clippy/lint_configuration.html) — Clippy documentation, Rust project, living (read 2026-12-14). Rank 1. Backs: Catalog `RB-L12`, Lookup notes `RB-L12` (`allow-dbg-in-tests`, default `false`). [^clippy-conf]
 - [Configuration: build.warnings](https://doc.rust-lang.org/cargo/reference/config.html#buildwarnings) — The Cargo Book, living. Rank 1. Backs: Catalog `RB-L6`, Lookup notes. [^build-warnings]
 - [Rust version](https://doc.rust-lang.org/cargo/reference/rust-version.html) — The Cargo Book, living. Rank 1. Backs: Lookup notes `RB-L7`. [^rust-version]
 - [rustfmt README](https://github.com/rust-lang/rustfmt) — rustfmt project, living. Rank 1. Backs: Catalog `RB-L8`, Lookup notes. [^rustfmt]
@@ -124,5 +155,6 @@ cargo clippy --all-targets -- -D warnings              # older Cargo: rustc and 
 - [best-practices-lab-deep-dive.md](best-practices-lab-deep-dive.md) — the projects, scripts and outputs.
 - [dependencies-and-releases.md](dependencies-and-releases.md) — `--locked`, `rust-version` and advisories in the same pipeline.
 - [tests-and-documentation.md](tests-and-documentation.md) — what the test and doctest steps of the pipeline should cover.
+- [safety-critical-profile.md](safety-critical-profile.md) — a larger set of `restriction` lints for code that must not panic.
 - `rust/fundamentals/toolchain-cargo-and-editions.md` — rustup, Cargo, editions, rustfmt and Clippy basics.
 - `code-documentation/doc-comments.md` — the `missing_docs` lint and doc comments across languages.

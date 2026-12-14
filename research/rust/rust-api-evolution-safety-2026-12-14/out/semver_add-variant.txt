@@ -1,0 +1,30 @@
+# command: cargo +stable semver-checks --manifest-path semver/cases/add-variant/Cargo.toml --baseline-root semver/base
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+    Building evolib v1.1.0 (current)
+       Built [   0.342s] (current)
+     Parsing evolib v1.1.0 (current)
+      Parsed [   0.010s] (current)
+    Building evolib v1.0.0 (baseline)
+       Built [   0.313s] (baseline)
+     Parsing evolib v1.0.0 (baseline)
+      Parsed [   0.008s] (baseline)
+    Checking evolib v1.0.0 -> v1.1.0 (minor change)
+     Checked [   0.017s] 208 checks: 207 pass, 1 fail, 0 warn, 71 skip
+
+--- failure enum_variant_added: enum variant added on exhaustive enum ---
+
+Description:
+A publicly-visible enum without #[non_exhaustive] has a new variant.
+        ref: https://doc.rust-lang.org/cargo/reference/semver.html#enum-variant-new
+       impl: https://github.com/obi1kenobi/cargo-semver-checks/tree/v0.52.0/src/lints/enum_variant_added.ron
+
+Failed in:
+  variant Mode:Paranoid in <REPO>\research\rust\rust-api-evolution-safety-2026-12-14\semver\cases\add-variant\src\lib.rs:27
+
+     Summary semver requires new major version: 1 major and 0 minor checks failed
+    Finished [   1.135s] evolib
+# exit code: 100

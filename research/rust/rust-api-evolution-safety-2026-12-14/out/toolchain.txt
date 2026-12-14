@@ -1,0 +1,46 @@
+# command: bash -c 
+echo "== rustup toolchain list"; rustup toolchain list
+echo "== components of stable (1.100.1)"; rustup component list --installed --toolchain stable
+echo "== components of 1.100.0"; rustup component list --installed --toolchain 1.100.0
+echo "== cargo +1.100.0 clippy -V"; cargo +1.100.0 clippy -V
+echo "== rustfmt +1.100.0 --version"; rustfmt +1.100.0 --version
+echo "== .tools/bin"; ls .tools/bin
+echo "== cargo-semver-checks"; PATH="$PWD/.tools/bin:$PATH" cargo +stable semver-checks --version
+echo "== node"; node --version
+echo "== git"; git --version
+
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+== rustup toolchain list
+stable-x86_64-pc-windows-msvc (active, default)
+nightly-2026-12-02-x86_64-pc-windows-msvc
+1.99.0-x86_64-pc-windows-msvc
+1.100.0-x86_64-pc-windows-msvc
+== components of stable (1.100.1)
+cargo-x86_64-pc-windows-msvc
+llvm-tools-x86_64-pc-windows-msvc
+rust-std-x86_64-pc-windows-msvc
+rustc-x86_64-pc-windows-msvc
+== components of 1.100.0
+cargo-x86_64-pc-windows-msvc
+clippy-x86_64-pc-windows-msvc
+rust-src
+rust-std-x86_64-pc-windows-msvc
+rustc-x86_64-pc-windows-msvc
+rustfmt-x86_64-pc-windows-msvc
+== cargo +1.100.0 clippy -V
+clippy 0.1.100 (0ef1bc3860 2026-11-09)
+== rustfmt +1.100.0 --version
+rustfmt 1.11.0-stable (0ef1bc3860 2026-11-09)
+== .tools/bin
+cargo-semver-checks.exe
+== cargo-semver-checks
+cargo-semver-checks 0.52.0
+== node
+v24.22.1
+== git
+git version 2.56.0.windows.3
+# exit code: 0

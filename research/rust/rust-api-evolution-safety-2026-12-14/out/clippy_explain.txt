@@ -1,0 +1,285 @@
+# command: scripts/clippy_explain.sh
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+======== unwrap_used
+### What it does
+Checks for `.unwrap()` or `.unwrap_err()` calls on `Result`s and `.unwrap()` call on `Option`s.
+
+### Why restrict this?
+It is better to handle the `None` or `Err` case,
+or at least call `.expect(_)` with a more helpful message. Still, for a lot of
+quick-and-dirty code, `unwrap` is a good choice, which is why this lint is
+`Allow` by default.
+
+`result.unwrap()` will let the thread panic on `Err` values.
+Normally, you want to implement more sophisticated error handling,
+and propagate errors upwards with `?` operator.
+
+Even if you want to panic on errors, not all `Error`s implement good
+messages on display. Therefore, it may be beneficial to look at the places
+where they may get displayed. Activate this lint to do just that.
+
+======== expect_used
+### What it does
+Checks for `.expect()` or `.expect_err()` calls on `Result`s and `.expect()` call on `Option`s.
+
+### Why restrict this?
+Usually it is better to handle the `None` or `Err` case.
+Still, for a lot of quick-and-dirty code, `expect` is a good choice, which is why
+this lint is `Allow` by default.
+
+`result.expect()` will let the thread panic on `Err`
+values. Normally, you want to implement more sophisticated error handling,
+and propagate errors upwards with `?` operator.
+
+======== panic
+### What it does
+Checks for usage of `panic!`.
+
+### Why restrict this?
+This macro, or panics in general, may be unwanted in production code.
+
+======== unwrap_in_result
+### What it does
+Checks for functions of type `Result` that contain `expect()` or `unwrap()`
+
+### Why restrict this?
+These functions promote recoverable errors to non-recoverable errors,
+which may be undesirable in code bases which wish to avoid panics,
+or be a bug in the specific function.
+
+### Known problems
+This can cause false positives in functions that handle both recoverable and non recoverable errors.
+
+======== panic_in_result_fn
+### What it does
+Checks for usage of `panic!` or assertions in a function whose return type is `Result`.
+
+### Why restrict this?
+For some codebases, it is desirable for functions of type result to return an error instead of crashing. Hence panicking macros should be avoided.
+
+### Known problems
+Functions called from a function returning a `Result` may invoke a panicking macro. This is not checked.
+
+======== indexing_slicing
+### What it does
+Checks for usage of indexing or slicing that may panic at runtime.
+
+This lint does not report on indexing or slicing operations
+that always panic, [out_of_bounds_indexing](#out_of_bounds_indexing) already
+handles those cases.
+
+### Why restrict this?
+To avoid implicit panics from indexing and slicing.
+
+There are “checked” alternatives which do not panic, and can be used with `unwrap()` to make
+an explicit panic when it is desired.
+
+### Limitations
+This lint does not check for the usage of indexing or slicing on strings. These are covered
+by the more specific `string_slice` lint.
+
+======== string_slice
+### What it does
+Checks for slice operations on strings
+
+### Why restrict this?
+UTF-8 characters span multiple bytes, and it is easy to inadvertently confuse character
+counts and string indices. This may lead to panics, and should warrant some test cases
+containing wide UTF-8 characters. This lint is most useful in code that should avoid
+panics at all costs.
+
+### Known problems
+Probably lots of false positives. If an index comes from a known valid position (e.g.
+obtained via `char_indices` over the same string), it is totally OK.
+
+======== todo
+### What it does
+Checks for usage of `todo!`.
+
+### Why restrict this?
+The `todo!` macro indicates the presence of unfinished code,
+so it should not be present in production code.
+
+======== unimplemented
+### What it does
+Checks for usage of `unimplemented!`.
+
+### Why restrict this?
+This macro, or panics in general, may be unwanted in production code.
+
+======== unreachable
+### What it does
+Checks for usage of `unreachable!`.
+
+### Why restrict this?
+This macro, or panics in general, may be unwanted in production code.
+
+======== arithmetic_side_effects
+### What it does
+Checks any kind of arithmetic operation of any type.
+
+Operators like `+`, `-`, `*` or `<<` are usually capable of overflowing according to the [Rust
+Reference](https://doc.rust-lang.org/reference/expressions/operator-expr.html#overflow),
+or can panic (`/`, `%`).
+
+Known safe built-in types like `Wrapping` or `Saturating`, floats, operations in constant
+environments, allowed types and non-constant operations that won't overflow are ignored.
+
+### Why restrict this?
+For integers, overflow will trigger a panic in debug builds or wrap the result in
+release mode; division by zero will cause a panic in either mode. As a result, it is
+desirable to explicitly call checked, wrapping or saturating arithmetic methods.
+
+#### Example
+```rust
+// `n` can be any number, including `i32::MAX`.
+fn foo(n: i32) -> i32 {
+    n + 1
+}
+```
+
+Third-party types can also overflow or present unwanted side-effects.
+
+#### Example
+```rust
+use rust_decimal::Decimal;
+let _n = Decimal::MAX + Decimal::MAX;
+```
+
+### Configuration for clippy::arithmetic_side_effects:
+
+- `arithmetic-side-effects-allowed`:  Suppress checking of the passed type names in all types of operations.
+
+ If a specific operation is desired, consider using `arithmetic_side_effects_allowed_binary` or `arithmetic_side_effects_allowed_unary` instead.
+
+ #### Example
+
+ ```toml
+ arithmetic-side-effects-allowed = ["SomeType", "AnotherType"]
+ ```
+
+ #### Noteworthy
+
+ A type, say `SomeType`, listed in this configuration has the same behavior of
+ `["SomeType" , "*"], ["*", "SomeType"]` in `arithmetic_side_effects_allowed_binary`.
+
+
+   (default: `[]`)
+- `arithmetic-side-effects-allowed-binary`:  Suppress checking of the passed type pair names in binary operations like addition or
+ multiplication.
+
+ Supports the "*" wildcard to indicate that a certain type won't trigger the lint regardless
+ of the involved counterpart. For example, `["SomeType", "*"]` or `["*", "AnotherType"]`.
+
+ Pairs are asymmetric, which means that `["SomeType", "AnotherType"]` is not the same as
+ `["AnotherType", "SomeType"]`.
+
+ #### Example
+
+ ```toml
+ arithmetic-side-effects-allowed-binary = [["SomeType" , "f32"], ["AnotherType", "*"]]
+ ```
+
+
+   (default: `[]`)
+- `arithmetic-side-effects-allowed-unary`:  Suppress checking of the passed type names in unary operations like "negation" (`-`).
+
+ #### Example
+
+ ```toml
+ arithmetic-side-effects-allowed-unary = ["SomeType", "AnotherType"]
+ ```
+
+
+   (default: `[]`)
+======== integer_division
+### What it does
+Checks for division of integers
+
+### Why restrict this?
+When outside of some very specific algorithms,
+integer division is very often a mistake because it discards the
+remainder.
+
+======== as_conversions
+### What it does
+Checks for usage of `as` conversions.
+
+Note that this lint is specialized in linting *every single* use of `as`
+regardless of whether good alternatives exist or not. If you want more
+precise lints for `as`, please consider using these separate lints:
+
+- `clippy::cast_lossless`
+- `clippy::cast_possible_truncation`
+- `clippy::cast_possible_wrap`
+- `clippy::cast_precision_loss`
+- `clippy::cast_sign_loss`
+- `clippy::char_lit_as_u8`
+- `clippy::fn_to_numeric_cast`
+- `clippy::fn_to_numeric_cast_with_truncation`
+- `clippy::ptr_as_ptr`
+- `clippy::unnecessary_cast`
+- `invalid_reference_casting`
+
+There is a good explanation the reason why this lint should work in this
+way and how it is useful [in this
+issue](https://github.com/rust-lang/rust-clippy/issues/5122).
+
+### Why restrict this?
+`as` conversions will perform many kinds of
+conversions, including silently lossy conversions and dangerous coercions.
+There are cases when it makes sense to use `as`, so the lint is
+Allow by default.
+
+======== float_arithmetic
+### What it does
+Checks for float arithmetic.
+
+### Why restrict this?
+For some embedded systems or kernel development, it
+can be useful to rule out floating-point numbers.
+
+======== allow_attributes
+### What it does
+Checks for usage of the `#[allow]` attribute and suggests replacing it with
+the `#[expect]` attribute (See [RFC 2383](https://rust-lang.github.io/rfcs/2383-lint-reasons.html))
+
+This lint only warns outer attributes (`#[allow]`), as inner attributes
+(`#![allow]`) are usually used to enable or disable lints on a global scale.
+
+### Why is this bad?
+`#[expect]` attributes suppress the lint emission, but emit a warning, if
+the expectation is unfulfilled. This can be useful to be notified when the
+lint is no longer triggered.
+
+======== allow_attributes_without_reason
+### What it does
+Checks for attributes that allow lints without a reason.
+
+### Why restrict this?
+Justifying each `allow` helps readers understand the reasoning,
+and may allow removing `allow` attributes if their purpose is obsolete.
+
+======== dbg_macro
+### What it does
+Checks for usage of the [`dbg!`](https://doc.rust-lang.org/std/macro.dbg.html) macro.
+
+### Why restrict this?
+The `dbg!` macro is intended as a debugging tool. It should not be present in released
+software or committed to a version control system.
+
+======== deprecated_semver
+### What it does
+Checks for `#[deprecated]` annotations with a `since`
+field that is not a valid semantic version. Also allows "TBD" to signal
+future deprecation.
+
+### Why is this bad?
+For checking the version of the deprecation, it must be
+a valid semver. Failing that, the contained information is useless.
+
+# exit code: 0

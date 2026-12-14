@@ -1,0 +1,27 @@
+# command: bash -c cd deprecation && cargo +1.100.0 clippy -p oldlib
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+    Checking oldlib v1.2.0 (<REPO>\research\rust\rust-api-evolution-safety-2026-12-14\deprecation\oldlib)
+error: the since field must contain a semver-compliant version
+  --> oldlib\src\lib.rs:62:14
+   |
+62 | #[deprecated(since = "next release", note = "use `parse_port`")]
+   |              ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#deprecated_semver
+   = note: `#[deny(clippy::deprecated_semver)]` on by default
+
+warning: use of deprecated function `port`: use `parse_port`, which reports bad input
+  --> oldlib\src\lib.rs:68:5
+   |
+68 |     port("80")
+   |     ^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+warning: `oldlib` (lib) generated 1 warning
+error: could not compile `oldlib` (lib) due to 1 previous error; 1 warning emitted
+# exit code: 101

@@ -1,0 +1,13 @@
+# command: bash -c cd restriction && touch src/lib.rs && cargo +1.100.0 clippy -q --lib -- -A clippy::all -A clippy::restriction -W clippy::integer_arithmetic 2>&1 | grep -E -A4 "renamed" | head -6
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+warning: lint `clippy::integer_arithmetic` has been renamed to `clippy::arithmetic_side_effects`
+  |
+  = help: use the new name `clippy::arithmetic_side_effects`
+  = note: requested on the command line with `-W clippy::integer_arithmetic`
+  = note: `#[warn(renamed_and_removed_lints)]` on by default
+
+# exit code: 0

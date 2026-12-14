@@ -1,0 +1,28 @@
+# command: bash -c cd deprecation && cargo +stable build -p oldlib --features useless-on-impl
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+   Compiling oldlib v1.2.0 (<REPO>\research\rust\rust-api-evolution-safety-2026-12-14\deprecation\oldlib)
+warning: use of deprecated function `port`: use `parse_port`, which reports bad input
+  --> oldlib\src\lib.rs:68:5
+   |
+68 |     port("80")
+   |     ^^^^
+   |
+   = note: `#[warn(deprecated)]` on by default
+
+error: the `deprecated` attribute cannot be used on trait impl blocks
+  --> oldlib\src\lib.rs:82:3
+   |
+82 | #[deprecated = "message"]
+   |   ^^^^^^^^^^
+   |
+   = help: the `deprecated` attribute can be applied to associated consts, associated types, constants, crates, data types, enum variants, foreign statics, functions, inherent impl blocks, macro defs, modules, statics, struct fields, traits, type aliases, and use statements
+   = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+   = note: `#[deny(useless_deprecated)]` on by default
+
+warning: `oldlib` (lib) generated 1 warning
+error: could not compile `oldlib` (lib) due to 1 previous error; 1 warning emitted
+# exit code: 101

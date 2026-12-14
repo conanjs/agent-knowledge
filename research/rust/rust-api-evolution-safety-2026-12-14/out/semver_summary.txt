@@ -1,0 +1,92 @@
+# summary of out/semver_<case>.txt and out/semver_<case>_patch.txt (cargo-semver-checks 0.52.0, --baseline-root semver/base)
+== remove-fn: removes the public function `legacy_port`.
+  -- release type from the version numbers (minor)
+       Checked 208 checks: 207 pass, 1 fail, 0 warn, 71 skip
+  --- failure function_missing: pub fn removed or renamed ---
+       Summary semver requires new major version: 1 major and 0 minor checks failed
+  # exit code: 100
+  -- with --release-type patch
+       Checked 235 checks: 234 pass, 1 fail, 0 warn, 44 skip
+  --- failure function_missing: pub fn removed or renamed ---
+       Summary semver requires new major version: 1 major and 0 minor checks failed
+  # exit code: 100
+== add-variant: adds the variant `Mode::Paranoid` to an exhaustive enum.
+  -- release type from the version numbers (minor)
+       Checked 208 checks: 207 pass, 1 fail, 0 warn, 71 skip
+  --- failure enum_variant_added: enum variant added on exhaustive enum ---
+       Summary semver requires new major version: 1 major and 0 minor checks failed
+  # exit code: 100
+  -- with --release-type patch
+       Checked 235 checks: 234 pass, 1 fail, 0 warn, 44 skip
+  --- failure enum_variant_added: enum variant added on exhaustive enum ---
+       Summary semver requires new major version: 1 major and 0 minor checks failed
+  # exit code: 100
+== add-field: adds the public field `host` to a struct whose fields are all public.
+  -- release type from the version numbers (minor)
+       Checked 208 checks: 207 pass, 1 fail, 0 warn, 71 skip
+  --- failure constructible_struct_adds_field: struct exhaustively constructible through public API adds field ---
+       Summary semver requires new major version: 1 major and 0 minor checks failed
+  # exit code: 100
+  -- with --release-type patch
+       Checked 235 checks: 234 pass, 1 fail, 0 warn, 44 skip
+  --- failure constructible_struct_adds_field: struct exhaustively constructible through public API adds field ---
+       Summary semver requires new major version: 1 major and 0 minor checks failed
+  # exit code: 100
+== deprecate-fn: marks `legacy_port` as deprecated.
+  -- release type from the version numbers (minor)
+       Checked 208 checks: 208 pass, 71 skip
+       Summary no semver update required
+  # exit code: 0
+  -- with --release-type patch
+       Checked 235 checks: 234 pass, 1 fail, 0 warn, 44 skip
+  --- failure function_marked_deprecated: function #[deprecated] added ---
+       Summary semver requires new minor version: 0 major and 1 minor checks failed
+  # exit code: 100
+== must-use-added: adds `#[must_use]` to `parse_port`.
+  -- release type from the version numbers (minor)
+       Checked 208 checks: 208 pass, 71 skip
+       Summary no semver update required
+  # exit code: 0
+  -- with --release-type patch
+       Checked 235 checks: 234 pass, 1 fail, 0 warn, 44 skip
+  --- failure function_must_use_added: function #[must_use] added ---
+       Summary semver requires new minor version: 0 major and 1 minor checks failed
+  # exit code: 100
+== param-added: adds a third parameter to `scale`.
+  -- release type from the version numbers (minor)
+       Checked 208 checks: 207 pass, 1 fail, 0 warn, 71 skip
+  --- failure function_parameter_count_changed: pub fn parameter count changed ---
+       Summary semver requires new major version: 1 major and 0 minor checks failed
+  # exit code: 100
+  -- with --release-type patch
+       Checked 235 checks: 234 pass, 1 fail, 0 warn, 44 skip
+  --- failure function_parameter_count_changed: pub fn parameter count changed ---
+       Summary semver requires new major version: 1 major and 0 minor checks failed
+  # exit code: 100
+== param-type-changed: changes the type of `scale`'s first parameter and its return type from `u32` to `u64`.
+  -- release type from the version numbers (minor)
+       Checked 208 checks: 208 pass, 71 skip
+       Summary no semver update required
+  # exit code: 0
+  -- with --release-type patch
+       Checked 235 checks: 235 pass, 44 skip
+       Summary no semver update required
+  # exit code: 0
+== behavior-change: changes what `default_port` and `legacy_port` return, with the same signatures.
+  -- release type from the version numbers (minor)
+       Checked 208 checks: 208 pass, 71 skip
+       Summary no semver update required
+  # exit code: 0
+  -- with --release-type patch
+       Checked 235 checks: 235 pass, 44 skip
+       Summary no semver update required
+  # exit code: 0
+== msrv-bump: raises `rust-version` from 1.70 to 1.87 and uses `u32::is_multiple_of` (stable in 1.87).
+  -- release type from the version numbers (minor)
+       Checked 208 checks: 208 pass, 71 skip
+       Summary no semver update required
+  # exit code: 0
+  -- with --release-type patch
+       Checked 235 checks: 235 pass, 44 skip
+       Summary no semver update required
+  # exit code: 0

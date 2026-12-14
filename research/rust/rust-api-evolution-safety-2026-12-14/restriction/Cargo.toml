@@ -1,0 +1,31 @@
+[package]
+name = "restriction"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# A restriction profile: every lint here is allow-by-default in Clippy 0.1.100.
+# "warn" in the manifest; CI turns warnings into errors with build.warnings = "deny".
+[lints.clippy]
+# Panics
+unwrap_used = "warn"
+expect_used = "warn"
+panic = "warn"
+unwrap_in_result = "warn"
+panic_in_result_fn = "warn"
+indexing_slicing = "warn"
+string_slice = "warn"
+todo = "warn"
+unimplemented = "warn"
+unreachable = "warn"
+# Arithmetic and conversions
+arithmetic_side_effects = "warn"
+integer_division = "warn"
+as_conversions = "warn"
+float_arithmetic = "warn"
+# Every exception is an expect with a reason
+allow_attributes = "warn"
+allow_attributes_without_reason = "warn"

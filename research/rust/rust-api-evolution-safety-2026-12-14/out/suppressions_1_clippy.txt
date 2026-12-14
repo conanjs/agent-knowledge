@@ -1,0 +1,88 @@
+# command: bash -c cd suppressions && cargo +1.100.0 clippy --all-targets
+# date: 2026-12-14
+# rustc/cargo: rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+    Checking suppressions v0.1.0 (<REPO>\research\rust\rust-api-evolution-safety-2026-12-14\suppressions)
+warning: #[allow] attribute found
+ --> src\lib.rs:5:7
+  |
+5 |     #[allow(unused_variables)]
+  |       ^^^^^ help: replace it with: `expect`
+  |
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#allow_attributes
+  = note: requested on the command line with `-W clippy::allow-attributes`
+
+warning: `allow` attribute without specifying a reason
+ --> src\lib.rs:5:5
+  |
+5 |     #[allow(unused_variables)]
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = help: try adding a reason at the end with `, reason = ".."`
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#allow_attributes_without_reason
+  = note: requested on the command line with `-W clippy::allow-attributes-without-reason`
+
+warning: #[allow] attribute found
+  --> src\lib.rs:11:7
+   |
+11 |     #[allow(unused_variables, reason = "kept for the demo")]
+   |       ^^^^^ help: replace it with: `expect`
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#allow_attributes
+
+warning: `expect` attribute without specifying a reason
+  --> src\lib.rs:23:5
+   |
+23 |     #[expect(unused_variables)]
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: try adding a reason at the end with `, reason = ".."`
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#allow_attributes_without_reason
+
+warning: `todo` should not be present in production code
+  --> src\lib.rs:45:5
+   |
+45 |     todo!()
+   |     ^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#todo
+   = note: requested on the command line with `-W clippy::todo`
+
+warning: `unimplemented` should not be present in production code
+  --> src\lib.rs:51:5
+   |
+51 |     unimplemented!("only IPv4 for now")
+   |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#unimplemented
+   = note: requested on the command line with `-W clippy::unimplemented`
+
+warning: the `dbg!` macro is intended as a debugging tool
+  --> src\lib.rs:57:5
+   |
+57 |     dbg!(x)
+   |     ^^^^^^^
+   |
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.100.0/index.html#dbg_macro
+   = note: requested on the command line with `-W clippy::dbg-macro`
+help: remove the invocation before committing it to a version control system
+   |
+57 -     dbg!(x)
+57 +     x
+   |
+
+warning: this lint expectation is unfulfilled
+  --> src\lib.rs:30:14
+   |
+30 |     #[expect(unused_variables, reason = "left over from an earlier version")]
+   |              ^^^^^^^^^^^^^^^^
+   |
+   = note: left over from an earlier version
+   = note: `#[warn(unfulfilled_lint_expectations)]` on by default
+
+warning: `suppressions` (lib) generated 8 warnings (4 duplicates) (run `cargo clippy --fix --lib -p suppressions -- ` to apply 1 suggestion)
+warning: `suppressions` (lib test) generated 8 warnings (4 duplicates) (run `cargo clippy --fix --lib -p suppressions --tests -- ` to apply 2 suggestions)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s
+# exit code: 0
