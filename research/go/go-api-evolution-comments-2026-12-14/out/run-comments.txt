@@ -1,0 +1,289 @@
+start 2026-12-14T16:44:58Z
+
+==== versions
+go version go1.27.4 linux/amd64
+staticcheck 2026.2.2 (0.8.2)
+golangci-lint has version 2.15.0 with go1.27.4 from
+
+==== notes: the sample
+--- notes.go
+// Package supp holds the lab's samples of comments that tools read:
+// notes, suppression directives and generated-code markers.
+package supp
+
+// TODO(alice): accept a context so callers can cancel the cleanup.
+
+// BUG(bob): Trim ignores Unicode spaces outside Latin-1.
+
+// FIXME(carol) the colon after the uid is optional.
+
+// TODO: a note without a uid.
+
+// todo(dave): a lower-case marker.
+
+// X(erin): a one-letter marker.
+
+// Notes has a doc comment of its own; each candidate note above is a
+// separate comment group, set off by a blank line.
+var Notes = 1
+
+// NoteInBody holds a note inside a function body.
+func NoteInBody() {
+	// TODO(frank): a note inside a function body.
+}
+
+==== notes: what go/doc collects (scripts/notes, go/doc.NewFromFiles)
+$ /tmp/work/bin/notes /tmp/work/supp example.com/supp
+BUG uid="bob" notes.go:7 body="Trim ignores Unicode spaces outside Latin-1."
+FIXME uid="carol" notes.go:9 body="the colon after the uid is optional."
+TODO uid="alice" notes.go:5 body="accept a context so callers can cancel the cleanup."
+TODO uid="frank" notes.go:23 body="a note inside a function body."
+Bugs (deprecated field): 1
+[exit 0]
+
+==== notes: what go doc prints
+$ go doc .
+package supp // import "example.com/supp"
+
+Package supp holds the lab's samples of comments that tools read: notes,
+suppression directives and generated-code markers.
+
+var Notes = 1
+func Cleanup(a, b, c, d, e, f, g string)
+func GenCleanup(p string)
+func LaxCleanup(p string)
+func NoteInBody()
+func Trim(s string) string
+func TrimAll(s string) string
+func TrimNolint(s string) string
+
+BUG: Trim ignores Unicode spaces outside Latin-1.
+
+[exit 0]
+$ go doc -all . | tail -4
+
+
+BUG: Trim ignores Unicode spaces outside Latin-1.
+
+[exit 0]
+$ go doc -all . | grep -nE 'TODO|FIXME|todo|X[(]|BUG'
+38:BUG: Trim ignores Unicode spaces outside Latin-1.
+[exit 0]
+
+==== notes: godox (golangci-lint, default keywords)
+--- golangci.godox.yml
+version: "2"
+linters:
+  default: none
+  enable: [godox]
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+$ golangci-lint run --output.text.print-issued-lines=false -c golangci.godox.yml ./...   (lines matching godox)
+notes.go:5:2: Line contains TODO/BUG/FIXME: "TODO(alice): accept a context so callers..." (godox)
+notes.go:7:2: Line contains TODO/BUG/FIXME: "BUG(bob): Trim ignores Unicode spaces ou..." (godox)
+notes.go:9:2: Line contains TODO/BUG/FIXME: "FIXME(carol) the colon after the uid is ..." (godox)
+notes.go:11:2: Line contains TODO/BUG/FIXME: "TODO: a note without a uid." (godox)
+notes.go:13:2: Line contains TODO/BUG/FIXME: "todo(dave): a lower-case marker." (godox)
+notes.go:23:3: Line contains TODO/BUG/FIXME: "TODO(frank): a note inside a function bo..." (godox)
+6 issues:
+* godox: 6
+[exit 1]
+
+==== staticcheck directives: the samples
+--- lintignore.go
+package supp
+
+import "strings"
+
+// Trim shows staticcheck's line-based directive; SA4017 reports a discarded
+// call to a pure function.
+func Trim(s string) string {
+	//lint:ignore SA4017 kept to show a suppression that carries its reason
+	strings.TrimSpace(s)
+	//lint:ignore SA4017
+	strings.ToUpper(s)
+	//lint:ignore SA4017 nothing on the next line triggers SA4017
+	s = strings.ToLower(s)
+	strings.ToTitle(s)
+	return s
+}
+--- fileignore.go
+// File-wide directives sit near the top of the file, as staticcheck's docs advise.
+
+//lint:file-ignore SA4017 this file collects discarded calls on purpose
+//lint:file-ignore SA1019 nothing in this file is deprecated
+
+package supp
+
+import "strings"
+
+// TrimAll discards a pure call, covered by the file-wide directive.
+func TrimAll(s string) string {
+	strings.TrimSpace(s)
+	return s
+}
+--- nolintsc.go
+package supp
+
+import "strings"
+
+// TrimNolint silences SA4017 with golangci-lint's directive instead.
+func TrimNolint(s string) string {
+	strings.TrimSpace(s) //nolint:staticcheck // kept to compare the two directive syntaxes
+	return s
+}
+
+==== staticcheck directives: staticcheck (default checks)
+$ staticcheck ./...
+lintignore.go:11:2: ToUpper doesn't have side effects and its return value is ignored (SA4017)
+lintignore.go:11:2: malformed linter directive; missing the required reason field? (compile)
+lintignore.go:12:2: this linter directive didn't match anything; should it be removed? (staticcheck)
+lintignore.go:14:2: ToTitle doesn't have side effects and its return value is ignored (SA4017)
+nolintsc.go:7:2: TrimSpace doesn't have side effects and its return value is ignored (SA4017)
+[exit 1]
+
+==== staticcheck directives: the same package through golangci-lint (standard set)
+$ golangci-lint run --output.text.print-issued-lines=false -c golangci.standard.yml ./...   (lines matching ignore.go|nolintsc.go)
+level=warning msg="[runner/nolint_filter] Found unknown linters in //nolint directives: errchek"
+fileignore.go:12:2: SA4017: TrimSpace doesn't have side effects and its return value is ignored (staticcheck)
+lintignore.go:9:2: SA4017: TrimSpace doesn't have side effects and its return value is ignored (staticcheck)
+lintignore.go:11:2: SA4017: ToUpper doesn't have side effects and its return value is ignored (staticcheck)
+lintignore.go:14:2: SA4017: ToTitle doesn't have side effects and its return value is ignored (staticcheck)
+6 issues:
+* errcheck: 2
+* staticcheck: 4
+[exit 1]
+
+==== nolint: the sample
+--- nolint.go
+package supp
+
+import "os"
+
+// Cleanup removes files; every line shows one form of a //nolint directive.
+func Cleanup(a, b, c, d, e, f, g string) {
+	os.Remove(a) //nolint
+	os.Remove(b) //nolint:errcheck
+	os.Remove(c) //nolint:errcheck // best-effort cleanup; a leftover temp file is harmless
+	os.Remove(d) // nolint:errcheck // a space after the slashes
+	os.Remove(e) //nolint:all // suppress every linter on this line
+	os.Remove(f) //nolint:errchek // misspelled linter name
+	_ = g        //nolint:errcheck // nothing on this line to suppress
+}
+
+==== nolint: standard linters, no nolintlint
+--- golangci.standard.yml
+version: "2"
+linters:
+  default: standard
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+$ golangci-lint run --output.text.print-issued-lines=false -c golangci.standard.yml ./...   (lines matching nolint.go)
+level=warning msg="[runner/nolint_filter] Found unknown linters in //nolint directives: errchek"
+nolint.go:12:11: Error return value of `os.Remove` is not checked (errcheck)
+6 issues:
+* errcheck: 2
+* staticcheck: 4
+[exit 1]
+
+==== nolint: nolintlint with its default settings
+--- golangci.nolintlint-defaults.yml
+version: "2"
+linters:
+  default: standard
+  enable: [nolintlint]
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+$ golangci-lint run --output.text.print-issued-lines=false -c golangci.nolintlint-defaults.yml ./...   (lines matching nolint.go)
+level=warning msg="[runner/nolint_filter] Found unknown linters in //nolint directives: errchek"
+nolint.go:12:11: Error return value of `os.Remove` is not checked (errcheck)
+nolint.go:10:15: directive `// nolint:errcheck // a space after the slashes` should be written without leading space as `//nolint:errcheck // a space after the slashes` (nolintlint)
+nolint.go:13:15: directive `//nolint:errcheck // nothing on this line to suppress` is unused for linter "errcheck" (nolintlint)
+8 issues:
+* errcheck: 2
+* nolintlint: 2
+* staticcheck: 4
+[exit 1]
+
+==== nolint: nolintlint with require-explanation, require-specific, allow-unused: false
+--- golangci.nolintlint-strict.yml
+version: "2"
+linters:
+  default: standard
+  enable: [nolintlint]
+  settings:
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+      allow-unused: false
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+$ golangci-lint run --output.text.print-issued-lines=false -c golangci.nolintlint-strict.yml ./...   (lines matching nolint.go)
+level=warning msg="[runner/nolint_filter] Found unknown linters in //nolint directives: errchek"
+nolint.go:12:11: Error return value of `os.Remove` is not checked (errcheck)
+nolint.go:7:15: directive `//nolint` should mention specific linter such as `//nolint:my-linter` (nolintlint)
+nolint.go:7:15: directive `//nolint` should provide explanation such as `//nolint // this is why` (nolintlint)
+nolint.go:8:15: directive `//nolint:errcheck` should provide explanation such as `//nolint:errcheck // this is why` (nolintlint)
+nolint.go:10:15: directive `// nolint:errcheck // a space after the slashes` should be written without leading space as `//nolint:errcheck // a space after the slashes` (nolintlint)
+nolint.go:11:15: directive `//nolint:all // suppress every linter on this line` should mention specific linter such as `//nolint:my-linter` (nolintlint)
+nolint.go:13:15: directive `//nolint:errcheck // nothing on this line to suppress` is unused for linter "errcheck" (nolintlint)
+12 issues:
+* errcheck: 2
+* nolintlint: 6
+* staticcheck: 4
+[exit 1]
+
+==== generated files: the two markers
+$ head -1 gen.go gen_lax.go
+==> gen.go <==
+// Code generated by labgen. DO NOT EDIT.
+
+==> gen_lax.go <==
+// Code generated by hand; do not edit.
+[exit 0]
+
+==== generated files: default exclusion (no exclusions.generated key)
+$ golangci-lint run --output.text.print-issued-lines=false -c golangci.standard.yml ./...   (lines matching gen)
+level=warning msg="[runner/nolint_filter] Found unknown linters in //nolint directives: errchek"
+gen_lax.go:8:38: Error return value of `os.Remove` is not checked (errcheck)
+6 issues:
+* errcheck: 2
+* staticcheck: 4
+[exit 1]
+
+==== generated files: generated: lax
+--- golangci.generated-lax.yml
+version: "2"
+linters:
+  default: standard
+  exclusions:
+    generated: lax
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false
+$ golangci-lint run --output.text.print-issued-lines=false -c golangci.generated-lax.yml ./...   (lines matching gen)
+level=warning msg="[runner/nolint_filter] Found unknown linters in //nolint directives: errchek"
+5 issues:
+* errcheck: 1
+* staticcheck: 4
+[exit 1]
+
+==== generated files: generated: disable
+$ golangci-lint run --output.text.print-issued-lines=false -c golangci.generated-disable.yml ./...   (lines matching gen)
+level=warning msg="[runner/nolint_filter] Found unknown linters in //nolint directives: errchek"
+gen.go:8:38: Error return value of `os.Remove` is not checked (errcheck)
+gen_lax.go:8:38: Error return value of `os.Remove` is not checked (errcheck)
+7 issues:
+* errcheck: 3
+* staticcheck: 4
+[exit 1]
+end 2026-12-14T16:45:03Z

@@ -1,0 +1,3 @@
+module lab.example/notes
+
+go 1.27.4
