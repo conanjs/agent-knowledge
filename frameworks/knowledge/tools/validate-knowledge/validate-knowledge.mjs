@@ -88,7 +88,9 @@ function frontMatter(text) {
   return fm;
 }
 const body = (text) => text.replace(/^---\n[\s\S]*?\n---\n/, '');
-const stripFences = (t) => t.replace(/^(`{3,})[^\n]*\n[\s\S]*?^\1\s*$/gm, '');
+// A fence may be indented: inside a list item it sits at the item's content column (CommonMark 0.31.2,
+// section 4.5 "Fenced code blocks" and 5.2 "List items"). The closing fence may be indented differently.
+const stripFences = (t) => t.replace(/^[ \t]*(`{3,})[^\n]*\n[\s\S]*?^[ \t]*\1\s*$/gm, '');
 const h2s = (t) => [...stripFences(t).matchAll(/^## (.+?)\s*$/gm)].map((m) => m[1]);
 function section(t, name) {
   const clean = stripFences(t);

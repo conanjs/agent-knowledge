@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-215 Validator: stripFences misses indented code fences
+- status: done
+- next: frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs line 91: the stripFences pattern only matches a fence that starts at column 0, so a fence indented inside a list item is read as prose by every rule that uses it (URL extraction, KD-9 counts, headings, KB-7). Seen as 5 KB-3 warnings for http://127.0.0.1:3000 curl lines in knowledge/rust/async/building-an-async-http-service.md. Allow leading spaces per the CommonMark fenced-code-block rule, add scenarios to tests/validate-knowledge.feature, and diff the validator output over knowledge/ before and after.
+- from: 2026-12-16
+- closed: 2026-12-16
+
 ### T-214 Software roles KB: decide pmi.org rank rules and save more PMI pages
 - status: done
 - next: Proposed by run pmi-project-management-2026-12-09 (report.md): www.pmi.org /standards/, /certifications/, /about/ at Rank 1 (not /learning/library/). Pages to save through the built-in browser for a follow-up: PMP new-exam page and Exam Content Outline (domain weights), rest of the PMP page (training options), Talent Triangle update FAQs, /standards/pmbok/about, Code of Ethics PDF
