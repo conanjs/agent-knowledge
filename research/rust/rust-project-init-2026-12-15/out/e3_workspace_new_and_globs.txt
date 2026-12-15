@@ -1,0 +1,78 @@
+# command: scripts/workspace_new_and_globs.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+== A. explicit members list, first member created with cargo new
+[workspace]
+resolver = "3"
+members = []
+    Creating library `billing` package
+      Adding `billing` as member of workspace at `<REPO>\research\rust\rust-project-init-2026-12-15\tmp\ws-new`
+note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+---- root [workspace] after cargo new
+[workspace]
+resolver = "3"
+members = ["crates/billing"]
+
+---- crates/billing/Cargo.toml
+[package]
+name = "billing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
+== B. glob members: cargo new crates/orders
+    Creating binary (application) `orders` package
+note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+---- root [workspace] after cargo new
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+---- crates/orders/Cargo.toml
+[package]
+name = "orders"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
+== C. cargo build with both members
+exit 0
+== D. a folder matched by the glob that has no Cargo.toml (crates/notes/README.md)
+error: failed to load manifest for workspace member `<REPO>\research\rust\rust-project-init-2026-12-15\tmp\ws-new\crates\notes`
+referenced via `crates/*` by workspace at `<REPO>\research\rust\rust-project-init-2026-12-15\tmp\ws-new\Cargo.toml`
+
+Caused by:
+  failed to read `<REPO>\research\rust\rust-project-init-2026-12-15\tmp\ws-new\crates\notes\Cargo.toml`
+
+Caused by:
+  The system cannot find the file specified. (os error 2)
+exit 101
+== E. the same with exclude = ["crates/notes"]
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+exclude = ["crates/notes"]
+exit 0
+== F. a member that tries to inherit name: name.workspace = true
+error: invalid type: map, expected a string
+ --> crates\orders\Cargo.toml:2:1
+  |
+2 | name.workspace = true
+  | ^^^^
+error: failed to load manifest for workspace member `<REPO>\research\rust\rust-project-init-2026-12-15\tmp\ws-new\crates\orders`
+referenced via `crates/*` by workspace at `<REPO>\research\rust\rust-project-init-2026-12-15\tmp\ws-new\Cargo.toml`
+exit 101
+# exit code: 0

@@ -1,0 +1,81 @@
+# command: scripts/sqlx_checkout.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+== versions
+checkout v0.1.0 (<REPO>\research\rust\rust-project-init-2026-12-15\sqlx-tx)
+├── sqlx v0.9.1
+└── tokio v1.54.2
+== checkout scenarios: cargo run -q -- checkout
+embedded migrations: 2
+start: stock(A-1)=5, orders=0
+1. place_order(id 1, qty 2) in a transaction: Ok(())
+   now: stock(A-1)=3, orders=1
+2. place_order(id 1 again, qty 2) in a transaction: Err("error returned from database: (code: 1555) UNIQUE constraint failed: orders.id")
+   now: stock(A-1)=3, orders=1
+3. same call without a transaction: Err("error returned from database: (code: 1555) UNIQUE constraint failed: orders.id")
+   now: stock(A-1)=1, orders=1
+4. qty 9 (more than in stock) in a transaction: Err("no rows returned by a query that expected to return at least one row")
+   now: stock(A-1)=1, orders=1
+exit 0
+== migration scenarios: cargo run -q -- migrations
+A. one folder (migrations/) per database
+   run: ok; applied [1, 2]
+   run again: ok
+B. a folder per module on one database
+   module-a (0001, 0002): ok
+   module-b (0003): error: migration 1 was previously applied but is missing in the resolved migrations (VersionMissing(1))
+   module-b with set_ignore_missing(true): ok; applied [1, 2, 3]
+   module-a again: error: migration 3 was previously applied but is missing in the resolved migrations (VersionMissing(3))
+C. an applied migration edited afterwards
+   first run: ok
+   after editing 0001_items.sql: error: migration 1 was previously applied but has been modified (VersionMismatch(1))
+exit 0
+== a generic Executor used twice (--features executor-twice)
+error[E0382]: use of moved value: `exec`
+  --> src\orders.rs:26:77
+   |
+24 | pub async fn count_twice<'e, E: Executor<'e, Database = Sqlite>>(exec: E) -> Result<i64, sqlx::Error> {
+   |                                                                  ---- move occurs because `exec` has type `E`, which does not implement the `Copy` trait
+25 |     let a: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM orders").fetch_one(exec).await?;
+   |                                                                              ---- value moved here
+26 |     let b: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM items").fetch_one(exec).await?;
+   |                                                                             ^^^^ value used here after move
+   |
+help: if `E` implemented `Clone`, you could clone the value
+  --> src\orders.rs:24:30
+   |
+24 | pub async fn count_twice<'e, E: Executor<'e, Database = Sqlite>>(exec: E) -> Result<i64, sqlx::Error> {
+   |                              ^ consider constraining this type parameter with `Clone`
+25 |     let a: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM orders").fetch_one(exec).await?;
+   |                                                                              ---- you could clone this value
+help: consider further restricting type parameter `E` with trait `Copy`
+   |
+24 | pub async fn count_twice<'e, E: Executor<'e, Database = Sqlite> + Copy>(exec: E) -> Result<i64, sqlx::Error> {
+   |                                                                 ++++++
+
+For more information about this error, try `rustc --explain E0382`.
+error: could not compile `checkout` (lib) due to 1 previous error
+exit 101
+== #[sqlx::test]: cargo test -q --test it
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+exit 0
+---- what #[sqlx::test] left under target/sqlx (passing tests clean up)
+target/sqlx
+target/sqlx/test-dbs
+target/sqlx/test-dbs/it
+target/sqlx/test-dbs/it/checkout_tests
+(end of listing)
+== build.rs and sqlx::migrate!(): add migrations/0003_notes.sql
+---- without build.rs: cargo build -v, then count embedded migrations
+       Fresh checkout v0.1.0 (<REPO>\research\rust\rust-project-init-2026-12-15\sqlx-tx)
+embedded migrations: 2
+---- with build.rs (cargo::rerun-if-changed=migrations): cargo build -v, then count
+       Dirty checkout v0.1.0 (<REPO>\research\rust\rust-project-init-2026-12-15\sqlx-tx): the file `migrations` has changed (13441784807.657227100s, 47s after last build at 13441784760.095393900s)
+   Compiling checkout v0.1.0 (<REPO>\research\rust\rust-project-init-2026-12-15\sqlx-tx)
+embedded migrations: 3
+embedded migrations: 2
+# exit code: 0
