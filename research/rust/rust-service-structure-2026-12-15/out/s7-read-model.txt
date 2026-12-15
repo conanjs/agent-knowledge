@@ -1,0 +1,23 @@
+# command: scripts/probe.sh read-model
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+######## cargo run -q -p probes -- read-model
+5 orders over 3 items; statements counted by pg_stat_statements
+== A. orders::list_recent, then inventory::find_item once per order
+   1 x  SELECT id, customer, sku, quantity, total_cents FROM orders ORDER BY id DESC LIMIT $1
+   5 x  SELECT sku, name, unit_price_cents, stock FROM items WHERE sku = $1
+   statements executed: 6
+== B. queries::order_summaries (one JOIN)
+   1 x  SELECT o.id, o.sku, i.name, o.quantity, i.stock FROM orders o JOIN items i ON i.sku = o.sku ORDER BY o.id DESC LIMIT $1
+   statements executed: 1
+== same rows from both: true
+   order 5 B-2 "Notebook" qty 10 stock now 50
+   order 4 C-3 "Stapler" qty 1 stock now 2
+   order 3 A-1 "Desk lamp" qty 2 stock now 5
+   order 2 B-2 "Notebook" qty 3 stock now 50
+   order 1 A-1 "Desk lamp" qty 1 stock now 5
+exit 0
+# exit code: 0

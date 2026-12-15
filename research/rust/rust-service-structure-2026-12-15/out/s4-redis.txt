@@ -1,0 +1,23 @@
+# command: scripts/probe.sh redis
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+######## cargo run -q -p probes -- redis
+== A. Pub/Sub: 3 messages while no subscriber is connected, then 2 with one connected
+   PUBLISH m1 -> delivered to 0 subscriber(s)
+   PUBLISH m2 -> delivered to 0 subscriber(s)
+   PUBLISH m3 -> delivered to 0 subscriber(s)
+   PUBLISH m4 -> delivered to 1 subscriber(s)
+   PUBLISH m5 -> delivered to 1 subscriber(s)
+   the subscriber received ["m4", "m5"]: 2 of 5, 3 lost
+== B. Streams with a consumer group: 5 entries while no consumer is running
+   XLEN = 5
+   worker-1 starts, XREADGROUP > : ["m1", "m2", "m3", "m4", "m5"]
+   worker-1 acknowledges m1..m3 and crashes; XPENDING count = 2
+   worker-2, XREADGROUP > : 0 entries (the two are pending for worker-1, not new)
+   worker-1 restarts, XREADGROUP 0 : ["m4", "m5"]
+   after acknowledging them: XPENDING count = 0, XLEN = 5
+exit 0
+# exit code: 0

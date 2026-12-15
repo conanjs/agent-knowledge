@@ -1,0 +1,156 @@
+# command: scripts/s6_config.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+######## cargo run -q -p probes -- config
+== 1. a complete set of variables, passed as a literal list (no process environment involved)
+api    -> AppConfig {
+    http: HttpConfig {
+        listen: 127.0.0.1:56480,
+        body_limit_bytes: 16384,
+    },
+    ws: WsConfig {
+        buffer: 16,
+        close_on_shutdown: true,
+    },
+    db: Config {
+        url: [REDACTED],
+        max_connections: 5,
+        acquire_timeout_ms: 3000,
+    },
+    orders: Config {
+        max_quantity: 25,
+    },
+    payments: Config {
+        charge_attempts: 2,
+    },
+    acmepay: Config {
+        base_url: "http://127.0.0.1:56481",
+        api_key: [REDACTED],
+        timeout_ms: 2000,
+        send_idempotency_key: true,
+    },
+}
+worker -> WorkerConfig { loops: LoopConfig { relay_every_ms: 500, relay_batch: 50, job_every_ms: 60000, consumer_name: "worker-1" }, db: Config { url: [REDACTED], max_connections: 5, acquire_timeout_ms: 3000 }, redis: Config { url: "redis://127.0.0.1:56479/", stream: "shop.events", group: "payments" }, inventory: Config { low_stock_below: 3 } }
+== 2. five problems at once: one missing, two malformed, one out of range, one empty secret
+api    -> 5 configuration problem(s):
+  HTTP_LISTEN: invalid value "localhost:eighty": invalid socket address syntax
+  DB_URL: missing
+  ORDERS_MAX_QUANTITY: must be at least 1
+  ACMEPAY_API_KEY: empty
+  ACMEPAY_TIMEOUT_MS: invalid value "soon": invalid digit found in string
+-- the same variables for the worker, which composes other sections
+worker -> 2 configuration problem(s):
+  DB_URL: missing
+  REDIS_URL: missing
+== 3. the real api binary with DB_URL missing and HTTP_LISTEN malformed
+    [api stderr] api: not started. 2 configuration problem(s):
+    [api stderr]   HTTP_LISTEN: invalid value "localhost:eighty": invalid socket address syntax
+    [api stderr]   DB_URL: missing
+   exit code Some(2) after 127 ms; no port was opened, no request was served
+== 4. the real api binary, complete configuration, plus one handler that calls std::env::var when a request arrives
+    [api stdout] api: configuration ok: AppConfig { http: HttpConfig { listen: 127.0.0.1:56480, body_limit_bytes: 16384 }, ws: WsConfig { buffer: 16, close_on_shutdown: true }, db: Config { url: [REDACTED], max_connections: 5, acquire_timeout_ms: 3000 }, orders: Config { max_quantity: 100 }, payments: Config { charge_attempts: 2 }, acmepay: Config { base_url: "http://127.0.0.1:56481", api_key: [REDACTED], timeout_ms: 2000, send_idempotency_key: true } }
+    [api stdout] api: listening on 127.0.0.1:56480
+   api ready: true
+-- first request to the handler that reads PAYMENTS_WEBHOOK_SECRET itself
+   > GET /lab/late-env  
+    [api stderr] api: 500: PAYMENTS_WEBHOOK_SECRET: environment variable not found
+   < 500 Internal Server Error  [application/json]
+   < {"error":"internal","message":"internal error"}
+    [api stdout] api: stop requested
+    [api stdout] api: http server returned
+    [api stdout] api: websocket tasks ended: true
+    [api stdout] api: stopped cleanly
+   api exit code: Some(0)
+exit 0
+
+######## configlab: versions
+configlab v0.1.0 (<REPO>\research\rust\rust-service-structure-2026-12-15\configlab)
+├── clap v4.6.10
+├── config v0.15.27
+├── envcfg v0.1.0 (<REPO>\research\rust\rust-service-structure-2026-12-15\shop\crates\envcfg)
+├── envy v0.4.2
+├── figment v0.10.19
+├── secrecy v0.10.3
+└── serde v1.0.230
+
+######## four loaders, one broken environment: HTTP listen address malformed, ORDERS max quantity malformed, DB url missing
+-- config 0.15.27: Environment::with_prefix("APP").prefix_separator("_").separator("__"), then try_deserialize::<Settings>()
+   error: invalid type: string "many", expected an integer for key `orders.max_quantity` in the environment
+-- figment 0.10.19: Figment::new().merge(Env::prefixed("APP_").split("__")), then extract::<Settings>()
+   error count: 1
+   error: invalid socket address syntax for key "HTTP.LISTEN" in `APP_` environment variable(s)
+-- envy 0.4.2: envy::prefixed("APP_").from_env::<Flat>()
+   error: invalid socket address syntax
+-- clap 4.6.10: #[arg(env = ...)] on one Args struct per owner, #[command(flatten)] in the root
+   error: invalid value 'localhost:eighty' for '--http-listen <LISTEN>': invalid socket address syntax
+   For more information, try '--help'.
+-- envy from a list instead of the environment: envy::prefixed("APP_").from_iter(pairs)
+   loaded: Flat { http_listen: 127.0.0.1:8080, db_url: "postgres://example/app", orders_max_quantity: 25 }
+-- config from a map instead of the environment: Environment::...source(Some(map))
+   loaded: Settings { http: Http { listen: 127.0.0.1:8080 }, db: Db { url: "postgres://example/app" }, orders: Orders { max_quantity: 25 } }
+exit 0
+
+######## a secret in {:?} output: cargo run --bin secrets
+derive(Debug), String field:        PlainConfig { url: "http://127.0.0.1", api_key: "sk_test_lab_0123456789" }
+derive(Debug), envcfg::Secret:      WrappedConfig { url: "http://127.0.0.1", api_key: [REDACTED] }
+  Display of envcfg::Secret:        [REDACTED]
+  .expose() has 22 characters
+derive(Debug), secrecy::SecretString: SecrecyConfig { url: "http://127.0.0.1", api_key: SecretBox<str>([REDACTED]) }
+  .expose_secret() has 22 characters
+exit 0
+---- printing a secrecy::SecretString with {} (--features lab-secrecy-display)
+error[E0277]: `SecretBox<str>` doesn't implement `std::fmt::Display`
+  --> src\bin\secrets.rs:50:56
+   |
+50 |     println!("  Display of secrecy::SecretString: {}", secrecy.api_key);
+   |                                                   --   ^^^^^^^^^^^^^^^ `SecretBox<str>` cannot be formatted with the default formatter
+   |                                                   |
+   |                                                   required by this formatting parameter
+   |
+   = help: the trait `std::fmt::Display` is not implemented for `SecretBox<str>`
+   = note: in format strings you may be able to use `{:?}` (or `{:#?}` for pretty-print) instead
+
+For more information about this error, try `rustc --explain E0277`.
+error: could not compile `configlab` (bin "secrets") due to 1 previous error
+exit 101
+
+######## a global static and two tests that need different limits
+---- cargo test --test global_static -- --test-threads=1
+running 2 tests
+. 1/2
+b_limit_of_1000_accepts_500 --- FAILED
+failures:
+---- b_limit_of_1000_accepts_500 stdout ----
+thread 'b_limit_of_1000_accepts_500' (<thread id>) panicked at tests\global_static.rs:13:5:
+500 must be within a limit of 1000
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+failures:
+    b_limit_of_1000_accepts_500
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+error: test failed, to rerun pass `--test global_static`
+exit 101
+---- the failing test alone: cargo test --test global_static b_limit
+running 1 test
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+exit 0
+---- the same two tests with the limit as a parameter: cargo test --test injected
+running 2 tests
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+######## std::env::set_var in a test, edition 2024 (--features lab-set-var)
+error[E0133]: call to unsafe function `set_var` is unsafe and requires unsafe block
+ --> tests\set_var.rs:6:5
+  |
+6 |     std::env::set_var("ORDERS_MAX_QUANTITY", "10");
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ call to unsafe function
+  |
+  = note: consult the function's documentation for information on how to avoid undefined behavior
+
+For more information about this error, try `rustc --explain E0133`.
+error: could not compile `configlab` (test "set_var") due to 1 previous error
+exit 101
+# exit code: 0

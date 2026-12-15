@@ -1,0 +1,50 @@
+# command: scripts/s4_rabbitmq.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+== broker and client
+RabbitMQ 4.4.2
+├── lapin v4.13.0
+== 1. a durable queue, a fresh database, 3 persistent messages published with publisher confirms
+$ rabbit-lab reset
+   database rsvc_rabbit recreated, queue rsvc.orders declared durable
+   exit 0
+$ rabbit-lab publish
+   published order-1-placed: broker confirmed = true
+   published order-2-placed: broker confirmed = true
+   published order-3-placed: broker confirmed = true
+   exit 0
+-- rabbitmqctl list_queues name durable messages_ready messages_unacknowledged
+   name	durable	messages_ready	messages_unacknowledged
+   rsvc.orders	true	3	0
+== 2. the consumer handles the deliveries (database commit each) and dies before it acknowledges any
+$ rabbit-lab consume --crash-before-ack
+   delivery tag 1 redelivered=false: applied
+   delivery tag 2 redelivered=false: applied
+   delivery tag 3 redelivered=false: applied
+   CRASH now: 3 delivery(ies) are committed in the database and not acknowledged
+   exit 87
+$ rabbit-lab state
+   database: ana owes 3399, bob owes 400, processed_events rows: 3
+   exit 0
+-- list_queues after the consumer's connection is gone
+   name	durable	messages_ready	messages_unacknowledged
+   rsvc.orders	true	3	0
+== 3. the consumer starts again
+$ rabbit-lab consume
+   delivery tag 1 redelivered=true: duplicate, skipped
+   acknowledged delivery tag 1
+   delivery tag 2 redelivered=true: duplicate, skipped
+   acknowledged delivery tag 2
+   delivery tag 3 redelivered=true: duplicate, skipped
+   acknowledged delivery tag 3
+   exit 0
+$ rabbit-lab state
+   database: ana owes 3399, bob owes 400, processed_events rows: 3
+   exit 0
+-- list_queues after the acknowledgements
+   name	durable	messages_ready	messages_unacknowledged
+   rsvc.orders	true	0	0
+# exit code: 0

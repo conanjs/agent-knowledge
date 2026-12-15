@@ -1,0 +1,47 @@
+# command: scripts/s4_kafka.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+== broker and client
+4.4.0
+├── krafka v0.34.0
+├── lapin v4.13.0
+== 1. a topic with one partition, a fresh database, 3 events produced
+WARNING: Due to limitations in metric names, topics with a period ('.') or underscore ('_') could collide. To avoid issues it is best to use either, but not both.
+Created topic rsvc.orders.
+$ kafka-lab reset
+   database rsvc_kafka recreated
+   exit 0
+$ kafka-lab produce
+   produced order-1-placed to rsvc.orders-0 at offset 0
+   produced order-2-placed to rsvc.orders-0 at offset 1
+   produced order-3-placed to rsvc.orders-0 at offset 2
+   exit 0
+== 2. the consumer handles the records (database commit each) and dies before it commits an offset
+$ kafka-lab consume --crash-before-commit
+   consumed rsvc.orders-0 offset 0: applied
+   consumed rsvc.orders-0 offset 1: applied
+   consumed rsvc.orders-0 offset 2: applied
+   CRASH now: 3 record(s) are committed in the database, no offset is committed in Kafka
+   exit 87
+$ kafka-lab state
+   database: ana owes 3399, bob owes 400, processed_events rows: 3
+   exit 0
+-- what Kafka knows about group 'payments' (waiting 8 s for the dead member's 6 s session to expire)
+Consumer group 'payments' has no active members.
+== 3. the consumer starts again: no committed offset, so Kafka serves the same records again
+$ kafka-lab consume
+   consumed rsvc.orders-0 offset 0: duplicate, skipped
+   consumed rsvc.orders-0 offset 1: duplicate, skipped
+   consumed rsvc.orders-0 offset 2: duplicate, skipped
+   committed the offset after 3 record(s)
+   exit 0
+$ kafka-lab state
+   database: ana owes 3399, bob owes 400, processed_events rows: 3
+   exit 0
+Consumer group 'payments' has no active members.
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+payments        rsvc.orders     0          3               3               0               -               -               -
+# exit code: 0

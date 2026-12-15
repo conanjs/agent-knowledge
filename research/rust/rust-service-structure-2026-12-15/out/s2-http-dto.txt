@@ -1,0 +1,74 @@
+# command: scripts/probe.sh http
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+######## cargo run -q -p probes -- http
+== start api with HTTP_BODY_LIMIT_BYTES=1024 and ORDERS_MAX_QUANTITY=10; items: A-1 stock 5 at 1250, B-2 stock 50 at 400, C-3 stock 2 at 899
+    [api stdout] api: configuration ok: AppConfig { http: HttpConfig { listen: 127.0.0.1:56480, body_limit_bytes: 1024 }, ws: WsConfig { buffer: 16, close_on_shutdown: true }, db: Config { url: [REDACTED], max_connections: 5, acquire_timeout_ms: 3000 }, orders: Config { max_quantity: 10 }, payments: Config { charge_attempts: 2 }, acmepay: Config { base_url: "http://127.0.0.1:56481", api_key: [REDACTED], timeout_ms: 2000, send_idempotency_key: true } }
+    [api stdout] api: listening on 127.0.0.1:56480
+-- 1. a valid request
+   > POST /orders  {"order_id":1,"customer":"ana","sku":"A-1","quantity":2}
+   < 201 Created  [application/json]
+   < {"id":1,"sku":"A-1","qty":2,"total_cents":2500}
+-- 2. an unknown field, DTO with #[serde(deny_unknown_fields)]
+   > POST /orders  {"order_id":2,"customer":"ana","sku":"A-1","quantity":1,"coupon":"FREE"}
+   < 422 Unprocessable Entity  [text/plain; charset=utf-8]
+   < Failed to deserialize the JSON body into the target type: coupon: unknown field `coupon`, expected one of `order_id`, `customer`, `sku`, `quantity` at line 1 column 64
+-- 3. the same body, DTO without deny_unknown_fields
+   > POST /orders-lenient  {"order_id":2,"customer":"ana","sku":"A-1","quantity":1,"coupon":"FREE"}
+   < 201 Created  [application/json]
+   < {"id":2,"sku":"A-1","qty":1,"total_cents":1250}
+-- 4. a field of the wrong type
+   > POST /orders  {"order_id":3,"customer":"ana","sku":"A-1","quantity":"two"}
+   < 422 Unprocessable Entity  [text/plain; charset=utf-8]
+   < Failed to deserialize the JSON body into the target type: quantity: invalid type: string "two", expected u32 at line 1 column 59
+-- 5. a missing field
+   > POST /orders  {"order_id":3,"customer":"ana","sku":"A-1"}
+   < 422 Unprocessable Entity  [text/plain; charset=utf-8]
+   < Failed to deserialize the JSON body into the target type: missing field `quantity` at line 1 column 43
+-- 6. malformed JSON
+   > POST /orders  {"order_id":3,"customer":"ana",
+   < 400 Bad Request  [text/plain; charset=utf-8]
+   < Failed to parse the request body as JSON: EOF while parsing a value at line 1 column 31
+-- 7. no Content-Type header
+   > POST /orders  {"order_id":3,"customer":"ana","sku":"A-1","quantity":1}
+   < 415 Unsupported Media Type  [text/plain; charset=utf-8]
+   < Expected request with `Content-Type: application/json`
+-- 8. a body over the limit (1024 bytes)
+   > POST /orders  {"order_id":3,"customer":"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx... (2053 bytes)
+   < 413 Payload Too Large  [text/plain; charset=utf-8]
+   < Failed to buffer the request body: length limit exceeded
+-- 9. well-formed but invalid: quantity 0 (TryFrom<CreateOrderRequest> for NewOrder fails)
+   > POST /orders  {"order_id":3,"customer":"ana","sku":"A-1","quantity":0}
+   < 422 Unprocessable Entity  [application/json]
+   < {"error":"validation","message":"must be at least 1","field":"quantity"}
+-- 10. over the configured limit: quantity 11 with ORDERS_MAX_QUANTITY=10
+   > POST /orders  {"order_id":3,"customer":"ana","sku":"B-2","quantity":11}
+   < 422 Unprocessable Entity  [application/json]
+   < {"error":"validation","message":"quantity 11 is over the limit of 10","field":"quantity"}
+-- 11. an unknown sku
+   > POST /orders  {"order_id":3,"customer":"ana","sku":"Z-9","quantity":1}
+   < 422 Unprocessable Entity  [application/json]
+   < {"error":"validation","message":"unknown sku","field":"sku"}
+-- 12. more than is in stock (C-3 has 2)
+   > POST /orders  {"order_id":3,"customer":"ana","sku":"C-3","quantity":3}
+   < 409 Conflict  [application/json]
+   < {"error":"insufficient_stock","message":"not enough stock: 2 left"}
+-- 13. an order id that exists
+   > POST /orders  {"order_id":1,"customer":"ana","sku":"B-2","quantity":1}
+   < 409 Conflict  [application/json]
+   < {"error":"duplicate_order","message":"order 1 already exists"}
+-- 14. the read model
+   > GET /orders/summary  
+   < 200 OK  [application/json]
+   < [{"order_id":2,"sku":"A-1","product":"Desk lamp","qty":1,"in_stock":2},{"order_id":1,"sku":"A-1","product":"Desk lamp","qty":2,"in_stock":2}]
+== state: stock A-1=2, B-2=50, C-3=2
+    [api stdout] api: stop requested
+    [api stdout] api: http server returned
+    [api stdout] api: websocket tasks ended: true
+    [api stdout] api: stopped cleanly
+== api exit code: Some(0)
+exit 0
+# exit code: 0

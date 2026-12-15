@@ -1,0 +1,72 @@
+# command: scripts/probe.sh dual-write outbox
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+######## cargo run -q -p probes -- dual-write
+stock A-1 = 5
+== A. dual write: the adapter publishes to Redis inside place(), before the commit
+   place(order 1, 2 x A-1) -> Ok(1)
+   listener received: Some("{\"event_id\":\"order-1-placed\",\"order_id\":1,\"customer\":\"ana\",\"sku\":\"A-1\",\"quantity\":2,\"total_cents\":2500}")
+   place(order 2, 9 x A-1) -> Err("not enough stock: 3 left")
+   listener received: Some("{\"event_id\":\"order-2-placed\",\"order_id\":2,\"customer\":\"ana\",\"sku\":\"A-1\",\"quantity\":9,\"total_cents\":11250}")
+   order 2 in the database: false; stock A-1 = 3
+   => the listener was told about order 2, which does not exist
+== B. outbox: the adapter writes a row through the same transaction; nothing is published here
+   place(order 3, 9 x A-1) -> Err("not enough stock: 3 left")
+   order 3 in the database: false; outbox rows: 0 waiting, 0 sent
+   place(order 4, 1 x A-1) -> Ok(4)
+   order 4 in the database: true; outbox rows: 1 waiting, 0 sent
+   listener received meanwhile: None
+exit 0
+######## cargo run -q -p probes -- outbox
+== 1. place order 1 (ana, 2 x A-1 at 1250): order row and outbox row in one transaction
+   place -> Ok(2500)
+   outbox rows: 1 waiting, 0 sent; stream entries: 0
+== 2. the relay publishes, then dies before it marks the row as sent
+   $ worker relay-once --crash-after-publish
+    [worker stdout] relay: published order-1-placed to rsvc.events as entry 1797352200882-0
+    [worker stdout] relay: CRASH now, before marking order-1-placed as sent
+   exit code Some(86)
+   outbox rows: 1 waiting, 0 sent; stream entries: 1
+== 3. the relay starts again: the row is still waiting, so it is published a second time
+   $ worker relay-once
+    [worker stdout] relay: published order-1-placed to rsvc.events as entry 1797352201090-0
+    [worker stdout] relay: 1 event(s) published and marked
+   exit code Some(0)
+   outbox rows: 0 waiting, 1 sent; stream entries: 2  <- one event, delivered twice
+== 4. a consumer without a duplicate check (group 'naive') handles both entries
+   $ worker consume-once --naive
+    [worker stdout] consumer[naive/worker-1]: entry 1797352200882-0 (order-1-placed): applied without a duplicate check
+    [worker stdout] consumer[naive/worker-1]: entry 1797352201090-0 (order-1-placed): applied without a duplicate check
+    [worker stdout] consumer: 2 entry(ies) handled and acknowledged
+   exit code Some(0)
+   ana owes 5000 cents (the order's total is 2500)
+   (the accounts table is emptied, so the next consumer starts from 0)
+== 5. the idempotent consumer (group 'payments') handles the same two entries
+   $ worker consume-once
+    [worker stdout] consumer[payments/worker-1]: entry 1797352200882-0 (order-1-placed): applied
+    [worker stdout] consumer[payments/worker-1]: entry 1797352201090-0 (order-1-placed): duplicate, skipped
+    [worker stdout] consumer: 2 entry(ies) handled and acknowledged
+   exit code Some(0)
+   ana owes 2500 cents; processed_events rows: 1
+== 6. place order 2 (bob, 1 x B-2 at 400), relay it, then the consumer dies after its commit and before XACK
+   place -> Ok(400)
+   $ worker relay-once
+    [worker stdout] relay: published order-2-placed to rsvc.events as entry 1797352201746-0
+    [worker stdout] relay: 1 event(s) published and marked
+   exit code Some(0)
+   $ worker consume-once --crash-before-ack
+    [worker stdout] consumer[payments/worker-1]: entry 1797352201746-0 (order-2-placed): applied
+    [worker stdout] consumer[payments/worker-1]: CRASH now, after the commit and before XACK of 1797352201746-0
+   exit code Some(87)
+   bob owes 400 cents; entries read and not acknowledged in group 'payments': 1
+== 7. the consumer starts again: Redis hands it the unacknowledged entry once more
+   $ worker consume-once
+    [worker stdout] consumer[payments/worker-1]: entry 1797352201746-0 (order-2-placed, delivered again): duplicate, skipped
+    [worker stdout] consumer: 1 entry(ies) handled and acknowledged
+   exit code Some(0)
+   bob owes 400 cents; not acknowledged: 0
+exit 0
+# exit code: 0

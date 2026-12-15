@@ -1,0 +1,43 @@
+# command: scripts/s8_worker.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+== direct dependencies of each binary's package (cargo tree -e normal --depth 1)
+---- api
+acmepay v0.1.0 axum v0.8.9 db v0.1.0 envcfg v0.1.0 eventwire v0.1.0 inventory v0.1.0 orders v0.1.0 outbox v0.1.0 payments v0.1.0 queries v0.1.0 serde v1.0.230 serde_json v1.0.157 sqlx v0.9.1 tokio v1.54.2 tokio-util v0.7.20 
+---- worker
+db v0.1.0 envcfg v0.1.0 eventwire v0.1.0 inventory v0.1.0 outbox v0.1.0 payments v0.1.0 redisbus v0.1.0 sqlx v0.9.1 tokio v1.54.2 tokio-util v0.7.20 
+---- is redis below api? cargo tree -e normal -p api -i redis
+error: package ID specification `redis` did not match any packages
+
+---- is axum below worker? cargo tree -e normal -p worker -i axum
+error: package ID specification `axum` did not match any packages
+
+---- is orders below worker? cargo tree -e normal -p worker -i orders
+error: package ID specification `orders` did not match any packages
+
+
+######## cargo run -q -p probes -- worker-run
+== start `worker run` (relay every 100 ms, job every 400 ms), then place two orders
+    [worker stdout] job: run 1: 1 item(s) below 3 in stock
+place(order 1) -> Ok(5000)
+    [worker stdout] job: run 2: 2 item(s) below 3 in stock
+place(order 2) -> Ok(800)
+    [worker stdout] relay: published order-1-placed to rsvc.events.run as entry 1797351336373-0
+    [worker stdout] relay: published order-2-placed to rsvc.events.run as entry 1797351336378-0
+    [worker stdout] consumer[payments/worker-1]: entry 1797351336373-0 (order-1-placed): applied
+    [worker stdout] consumer[payments/worker-1]: entry 1797351336378-0 (order-2-placed): applied
+    [worker stdout] job: run 3: 2 item(s) below 3 in stock
+    [worker stdout] job: run 4: 2 item(s) below 3 in stock
+    [worker stdout] job: run 5: 2 item(s) below 3 in stock
+== after 1.2 s: ana owes 5000, bob owes 800; outbox rows: 0 waiting, 2 sent
+    [worker stdout] worker: stop requested
+    [worker stdout] worker: job loop ended after 5 run(s)
+    [worker stdout] worker: relay loop ended
+    [worker stdout] worker: consumer loop ended
+    [worker stdout] worker: all loops ended: true
+== worker exit code: Some(0)
+exit 0
+# exit code: 0
