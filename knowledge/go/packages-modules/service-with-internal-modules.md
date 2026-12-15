@@ -4,6 +4,7 @@ type: concept
 topic: go/packages-modules
 status: verified
 applies-to: ["Go 1.27 (go1.27.4, linux/amd64, golang:1.27.4 image), lab of 2026-12-15", "PostgreSQL 17.12 (postgres:17 image) through github.com/lib/pq v1.12.3, for the transaction, read-model and integration-test runs"]
+derived-from: [go/packages-modules/service-structure-deep-dive.md]
 last-verified: 2026-12-15
 last-updated: 2026-12-15
 tags: [go, golang, project-layout, internal, modular-monolith, import-cycle, composition-root, consumer-interface, shared-kernel, dto, read-model, transactions, database-sql, context, migrations, go-embed, testdata, build-tags, integration-tests, coverpkg]
@@ -15,10 +16,10 @@ ranked-sources: true
 ## Summary
 **TL;DR:** Inside one deployable Go service, make each business module one package under `internal/` whose exported names are its facade, let each module declare the small interfaces it needs, and wire the modules together only in `cmd/<name>/main.go`; the arrows between modules then point one way and the `go` command rejects a cycle. In the lab, a module could not import another module's nested `internal/` package; passing one `*sql.Tx` explicitly kept a declined order atomic, while in the transaction-in-`context` style, whose stores fell back to the pool when the context held no transaction, one call given the outer context took 7 units of stock outside the transaction; a read model answered with 1 query where the facades needed 6 ✅[^lab].
 **Use this when:** a service grows several business areas (orders, inventory, payments) that share one database; you meet `import cycle not allowed`; you choose how one transaction spans two modules; or you decide where unit tests, black-box tests, integration tests and test data go.
-**Not this doc:** layouts for other kinds of projects and `main` → `run` wiring → `go/packages-modules/project-layout-and-wiring.md`; how imports and `internal/` work in general → `go/packages-modules/packages-and-initialization.md`; architecture styles in any language (vertical slices, bounded contexts, clean architecture) → `software-design/architecture-styles/`, `software-design/ddd/bounded-contexts.md`; transactions inside one function → `go/standard-library/database-sql.md`; test helpers, golden files and test doubles → `go/best-practices/testing.md`, `go/best-practices/testing-design-and-doubles.md`.
+**Not this doc:** layouts for other kinds of projects and `main` → `run` wiring → `go/packages-modules/project-layout-and-wiring.md`; how imports and `internal/` work in general → `go/packages-modules/packages-and-initialization.md`; architecture styles in any language (vertical slices, bounded contexts, clean architecture) → `software-design/architecture-styles/`, `software-design/ddd/bounded-contexts.md`; transactions inside one function → `go/standard-library/database-sql.md`; test helpers, golden files and test doubles → `go/best-practices/testing.md`, `go/best-practices/testing-design-and-doubles.md`. The edges of the same service: HTTP request DTOs, WebSocket, external APIs and jobs → `go/packages-modules/service-transports-and-integrations.md`; events through a broker → `go/packages-modules/service-messaging-and-outbox.md`; environment variables → `go/packages-modules/service-configuration.md`; why this structure and not another → `go/packages-modules/service-structure-deep-dive.md`.
 
 ## Problem
-One microservice in a larger system often holds several business areas of its own. Organized as horizontal folders (`handlers/`, `services/`, `models/`), one feature touches every folder and every package imports `models`. Organized as modules that call each other freely, the first two-way call stops the build with `import cycle not allowed`. Then the database questions arrive: one user action writes tables owned by two modules and must be all-or-nothing; one screen needs data from three modules; the JSON (JavaScript Object Notation) response shows a field the domain added for internal use; and integration tests that pass one at a time fail in CI (continuous integration) because two packages reset the same database at once.
+One microservice in a larger system often holds several business areas of its own. Organized as horizontal folders (`handlers/`, `services/`, `models/`), one feature touches every folder and every package imports `models`. Organized as modules that call each other freely, the first two-way call stops the build with `import cycle not allowed`. Then the database questions arrive: one user action writes tables owned by two modules and must be all-or-nothing; one screen needs data from three modules; the JSON (JavaScript Object Notation) response shows a field the domain added for internal use; and integration tests that pass one at a time fail in CI (continuous integration) because two packages reset the same database at once. In this doc a "module" is a business area held in one Go package (orders, inventory, payments); it is not a Go module, which is the whole unit that one `go.mod` file declares.
 
 ## Mental model
 **Analogy:** a department store in one building. Each department (module) has a stockroom (its unexported code and a nested `internal/`) and one counter (its exported names). No department walks into another's stockroom; when the toy department needs gift wrapping it writes down what it needs ("someone who wraps"), and the store manager (the composition root in `cmd/`) assigns the wrapping desk to it on opening day. The price-tag rack (the shared kernel package) is used by every department, so a change to the tag format reaches every department at once.
@@ -91,6 +92,8 @@ package example.com/shop/cmd/shopdemo
 |---|---|---|
 | `orders.Order`, the domain type | `{"ID":7,"SKU":"pen","Qty":2,"Total":300,"PaymentToken":"tok_secret"}` | `{"ID":7,"SKU":"pen","Qty":2,"TotalCents":300,"PaymentToken":"tok_secret"}` |
 | `orders.Response`, the DTO | `{"id":7,"sku":"pen","qty":2,"total_cents":300}` | the same; its golden-file test still passed |
+
+A DTO exists for each direction. The table above is the response. For the request, `orders.CreateRequest` lists the only fields a client may send; the handler decodes into it with unknown fields rejected, validates it and maps it to the facade's input. Decoded straight into the domain type instead, the body `{"SKU":"pen","Qty":1,"ID":999,"Total":1,"PaymentToken":"forged"}` set the order's ID, total and payment token without an error ✅[^lab2]. Events sent to a broker and the structs of an external provider's API are wire contracts of the same kind, each with its own struct: `go/packages-modules/service-transports-and-integrations.md` and `go/packages-modules/service-messaging-and-outbox.md` show them.
 
 ### 6. Reads across modules: a read model
 A screen that lists orders with product names and stock needs data that `orders` and `inventory` own. Through the facades, whose `inventory.Product` reads one SKU per call, that took one query for the orders plus one per order; the read-model package `internal/queries/ordersummary` returned the same rows from one `SELECT … JOIN …` over both modules' tables (Worked example) ✅[^lab]. The read model only reads; every write still goes through the owning module. The N+1 query pattern in general: `performance/database-query-performance.md`.
@@ -167,10 +170,12 @@ first row: {OrderID:1 SKU:pen Name:Pen Qty:1 InStock:7}
 - In CI, vet and build integration tests with their tag, isolate the database per test package or use `-p 1`, and measure tests outside the code with `-coverpkg`. [rule-candidate]
 
 ## Verification status
-- Verified: 56 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-15
+- Verified: 57 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-15
 
 ## References
 - `research/go/go-project-init-2026-12-15/` — lab run of 2026-12-15 in `golang:1.27.4` (Go 1.27.4, linux/amd64): module `shop/` with the scenarios of `out/run-service.txt` (offline, `--network none`: imports, cycle, nested `internal/`, `*sql.Tx` parameter, shared kernel, DTO rename, `//go:embed`, test placement, `gofmt` over `testdata`), `out/rerun-b4.txt` (review re-run of the shared-kernel test-cache check, offline, empty cache, then a second copy in the same container) and `out/run-tx.txt` (PostgreSQL 17.12 in the `postgres:17` image on an internal Docker network, `github.com/lib/pq` v1.12.3 from `proxy.golang.org`: the transaction styles, read model, integration tests with and without `-p 1`, `-coverpkg`). [^lab]
+- `research/go/go-service-structure-2026-12-15/` — lab run of 2026-12-15 in `golang:1.27.4` (Go 1.27.4, linux/amd64) that grows the same module: `out/run-edges.txt`, E1 (the create-order handler, its request DTO, and the same body decoded into the domain type). [^lab2]
+- `knowledge/go/packages-modules/service-structure-deep-dive.md` — the decision notebook: the options considered for each section of this doc and what each cost.
 - [Organizing a Go module](https://go.dev/doc/modules/layout) — Go team, living. Rank 1. Backs: server packages in `internal/`, which other projects cannot import. [^layout]
 - [The Go Programming Language Specification](https://go.dev/ref/spec) — Go team, living. Rank 1. Backs: §Import declarations (no package imports itself directly or indirectly). [^spec]
 - [Command go](https://pkg.go.dev/cmd/go) — Go team, Go 1.27. Rank 1. Backs: §Package lists and patterns (`testdata` not matched by `./...`, `_test` packages compiled separately), §Test packages (cache match needs the same test binary and unchanged opened files), §Testing flags (`-coverpkg` default), §Compile packages and dependencies (`-p` default). [^cmd-go]
@@ -185,6 +190,10 @@ first row: {OrderID:1 SKU:pen Name:Pen Qty:1 InStock:7}
 - [Go Style Best Practices](https://google.github.io/styleguide/go/best-practices) — Google, living. Rank 4. Backs: §Interfaces, "Avoid unnecessary interfaces" (breaking a dependency cycle as a reason for an interface, and the caution that it often signals badly structured packages). [^google-bp]
 
 ## Related
+- `go/packages-modules/service-structure-deep-dive.md` — why this structure: every option considered, and one order followed through every folder.
+- `go/packages-modules/service-transports-and-integrations.md` — HTTP request and response DTOs, WebSocket, external APIs, jobs and a second binary.
+- `go/packages-modules/service-messaging-and-outbox.md` — events out through an outbox and in through Redis, Kafka or RabbitMQ.
+- `go/packages-modules/service-configuration.md` — one `Config` struct per module, loaded once in `main`.
 - `go/packages-modules/starting-a-new-project.md` — the first commit of the repository this service grows in.
 - `go/packages-modules/project-layout-and-wiring.md` — official layouts and `main` → `run` wiring.
 - `go/standard-library/database-sql.md` and `go/best-practices/database-and-sql.md` — `database/sql` mechanics and practices.

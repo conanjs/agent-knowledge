@@ -1,0 +1,327 @@
+
+==== go doc net/http.MaxBytesReader
+package http // import "net/http"
+
+func MaxBytesReader(w ResponseWriter, r io.ReadCloser, n int64) io.ReadCloser
+    MaxBytesReader is similar to io.LimitReader but is intended for limiting
+    the size of incoming request bodies. In contrast to io.LimitReader,
+    MaxBytesReader's result is a ReadCloser, returns a non-nil error of type
+    *MaxBytesError for a Read beyond the limit, and closes the underlying reader
+    when its Close method is called.
+
+    MaxBytesReader prevents clients from accidentally or maliciously sending
+    a large request and wasting server resources. If possible, it tells the
+    ResponseWriter to close the connection after the limit has been reached.
+
+
+==== go doc net/http.MaxBytesError
+package http // import "net/http"
+
+type MaxBytesError struct {
+	Limit int64
+}
+    MaxBytesError is returned by MaxBytesReader when its read limit is exceeded.
+
+func (e *MaxBytesError) Error() string
+
+==== go doc net/http.Server.Shutdown
+package http // import "net/http"
+
+func (s *Server) Shutdown(ctx context.Context) error
+    Shutdown gracefully shuts down the server without interrupting any active
+    connections. Shutdown works by first closing all open listeners, then
+    closing all idle connections, and then waiting indefinitely for connections
+    to return to idle and then shut down. If the provided context expires before
+    the shutdown is complete, Shutdown returns the context's error, otherwise it
+    returns any error returned from closing the Server's underlying Listener(s).
+
+    When Shutdown is called, Serve, ServeTLS, ListenAndServe, and
+    ListenAndServeTLS immediately return ErrServerClosed. Make sure the program
+    doesn't exit and waits instead for Shutdown to return.
+
+    Shutdown does not attempt to close nor wait for hijacked connections
+    such as WebSockets. The caller of Shutdown should separately notify such
+    long-lived connections of shutdown and wait for them to close, if desired.
+    See Server.RegisterOnShutdown for a way to register shutdown notification
+    functions.
+
+    Once Shutdown has been called on a server, it may not be reused; future
+    calls to methods such as Serve will return ErrServerClosed.
+
+
+==== go doc net/http.Server.RegisterOnShutdown
+package http // import "net/http"
+
+func (s *Server) RegisterOnShutdown(f func())
+    RegisterOnShutdown registers a function to call on Server.Shutdown.
+    This can be used to gracefully shutdown connections that have undergone
+    ALPN protocol upgrade or that have been hijacked. This function should start
+    protocol-specific graceful shutdown, but should not wait for shutdown to
+    complete.
+
+
+==== go doc encoding/json.Decoder.DisallowUnknownFields
+package json // import "encoding/json"
+
+func (dec *Decoder) DisallowUnknownFields()
+    DisallowUnknownFields causes the Decoder to return an error when the
+    destination is a struct and the input contains object keys which do not
+    match any non-ignored, exported fields in the destination.
+
+
+==== go doc encoding/json/v2.RejectUnknownMembers
+package json // import "encoding/json/v2"
+
+func RejectUnknownMembers(v bool) Options
+    RejectUnknownMembers specifies that unknown members should be rejected when
+    unmarshaling a JSON object.
+
+    This only affects unmarshaling and is ignored when marshaling.
+
+
+==== go doc encoding/json/v2.MatchCaseInsensitiveNames
+package json // import "encoding/json/v2"
+
+func MatchCaseInsensitiveNames(v bool) Options
+    MatchCaseInsensitiveNames specifies that JSON object members are matched
+    against Go struct fields using a case-insensitive match of the name.
+    If a name matches multiple fields, the field whose name matches exactly is
+    chosen. If there is none, an error is reported. Go struct fields explicitly
+    marked with `case:strict` or `case:ignore` always use case-sensitive (or
+    case-insensitive) name matching, regardless of the value of this option.
+
+    This affects either marshaling or unmarshaling.
+
+    Matching names case-insensitively also affects duplicate name detection
+    (assuming jsontext.AllowDuplicateNames is false) since variations
+    of the same name may match the same Go struct field. For example,
+    when unmarshaling, the names "foo" and "Foo" may both match the same Go
+    struct field and therefore be considered a duplicate name. When marshaling,
+    normally it is impossible for any two Go struct fields to serialize in a
+    way where they unmarshal into the same Go struct field since they all have
+    unique exact names. However, it is possible for an embedded fallback to
+    contain a name that also matches the name for a Go struct field, resulting
+    in a duplicate name error.
+
+
+==== go doc os.LookupEnv
+package os // import "os"
+
+func LookupEnv(key string) (string, bool)
+    LookupEnv retrieves the value of the environment variable named by the key.
+    If the variable is present in the environment the value (which may be empty)
+    is returned and the boolean is true. Otherwise the returned value will be
+    empty and the boolean will be false.
+
+
+==== go doc os.Getenv
+package os // import "os"
+
+func Getenv(key string) string
+    Getenv retrieves the value of the environment variable named by the key.
+    It returns the value, which will be empty if the variable is not present.
+    To distinguish between an empty value and an unset value, use LookupEnv.
+
+
+==== go doc errors.Join
+package errors // import "errors"
+
+func Join(errs ...error) error
+    Join returns an error that wraps the given errors. Any nil error values are
+    discarded. Join returns nil if every value in errs is nil. The error formats
+    as the concatenation of the strings obtained by calling the Error method of
+    each element of errs, with a newline between each string.
+
+    A non-nil error returned by Join implements the Unwrap() []error method.
+    The errors may be inspected with Is and As.
+
+
+==== go doc log/slog.LogValuer
+package slog // import "log/slog"
+
+type LogValuer interface {
+	LogValue() Value
+}
+    A LogValuer is any Go value that can convert itself into a Value for
+    logging.
+
+    This mechanism may be used to defer expensive operations until they are
+    needed, or to expand a single value into a sequence of components.
+
+
+==== go doc testing.T.Setenv
+package testing // import "testing"
+
+func (t *T) Setenv(key, value string)
+    Setenv calls os.Setenv(key, value) and uses Cleanup to restore the
+    environment variable to its original value after the test.
+
+    Because Setenv affects the whole process, it cannot be used in parallel
+    tests or tests with parallel ancestors.
+
+
+==== go doc testing.T.Parallel
+package testing // import "testing"
+
+func (t *T) Parallel()
+    Parallel signals that this test is to be run in parallel with (and only
+    with) other parallel tests, and pauses until all non-parallel tests have
+    finished.
+
+    When a test is run multiple times due to use of -test.count or -test.cpu,
+    multiple instances of a single test never run in parallel with each other.
+
+
+==== go doc context.WithTimeout
+package context // import "context"
+
+func WithTimeout(parent Context, timeout time.Duration) (Context, CancelFunc)
+    WithTimeout returns WithDeadline(parent, time.Now().Add(timeout)).
+
+    Canceling this context releases resources associated with it, so code should
+    call cancel as soon as the operations running in this Context complete:
+
+        func slowOperationWithTimeout(ctx context.Context) (Result, error) {
+        	ctx, cancel := context.WithTimeout(ctx, 100*time.Millisecond)
+        	defer cancel()  // releases resources if slowOperation completes before timeout elapses
+        	return slowOperation(ctx)
+        }
+
+
+==== go doc crypto/rand.Text
+package rand // import "crypto/rand"
+
+func Text() string
+    Text returns a cryptographically random string using the standard RFC
+    4648 base32 alphabet for use when a secret string, token, password, or
+    other text is needed. The result contains at least 128 bits of randomness,
+    enough to prevent brute force guessing attacks and to make the likelihood
+    of collisions vanishingly small. A future version may return longer texts as
+    needed to maintain those properties.
+
+
+==== go doc sync.WaitGroup.Go
+package sync // import "sync"
+
+func (wg *WaitGroup) Go(f func())
+    Go calls f in a new goroutine and adds that task to the WaitGroup. When f
+    returns, the task is removed from the WaitGroup.
+
+    The function f must not panic.
+
+    If the WaitGroup is empty, Go must happen before a WaitGroup.Wait.
+    Typically, this simply means Go is called to start tasks before Wait is
+    called. If the WaitGroup is not empty, Go may happen at any time. This means
+    a goroutine started by Go may itself call Go. If a WaitGroup is reused to
+    wait for several independent sets of tasks, new Go calls must happen after
+    all previous Wait calls have returned.
+
+    In the terminology of the Go memory model, the return from f "synchronizes
+    before" the return of any Wait call that it unblocks.
+
+[the Go memory model]: https://go.dev/ref/mem
+
+
+==== go doc os/signal.NotifyContext
+package signal // import "os/signal"
+
+func NotifyContext(parent context.Context, signals ...os.Signal) (ctx context.Context, stop context.CancelFunc)
+    NotifyContext returns a copy of the parent context that is marked done (its
+    Done channel is closed) when one of the listed signals arrives, when the
+    returned stop function is called, or when the parent context's Done channel
+    is closed, whichever happens first.
+
+    The stop function unregisters the signal behavior, which, like signal.Reset,
+    may restore the default behavior for a given signal. For example,
+    the default behavior of a Go program receiving os.Interrupt is to exit.
+    Calling NotifyContext(parent, os.Interrupt) will change the behavior to
+    cancel the returned context. Future interrupts received will not trigger the
+    default (exit) behavior until the returned stop function is called.
+
+    If a signal causes the returned context to be canceled, calling
+    context.Cause on it will return an error describing the signal.
+
+    The stop function releases resources associated with it, so code should call
+    stop as soon as the operations running in this Context complete and signals
+    no longer need to be diverted to the context.
+
+
+==== go doc encoding/json/v2 (package comment, first 40 lines)
+package json // import "encoding/json/v2"
+
+Package json implements semantic processing of JSON as specified in RFC 8259.
+JSON is a simple data interchange format that can represent primitive data types
+such as booleans, strings, and numbers, in addition to structured data types
+such as objects and arrays.
+
+See the Working with JSON tutorial for an introduction to this package.
+
+Marshal and Unmarshal encode and decode Go values to/from JSON text contained
+within a []byte. MarshalWrite and UnmarshalRead operate on JSON text by writing
+to or reading from an io.Writer or io.Reader. MarshalEncode and UnmarshalDecode
+operate on JSON text by encoding to or decoding from a jsontext.Encoder or
+jsontext.Decoder. Options may be passed to each of the marshal or unmarshal
+functions to configure the semantic behavior of marshaling and unmarshaling
+(i.e., alter how JSON data is understood as Go data and vice versa).
+jsontext.Options may also be passed to the marshal or unmarshal functions to
+configure the syntactic behavior of encoding or decoding.
+
+The data types of JSON are mapped to/from the data types of Go based on the
+closest logical equivalent between the two type systems. For example, a JSON
+boolean corresponds with a Go bool, a JSON string corresponds with a Go string,
+a JSON number corresponds with a Go int, uint or float, a JSON array corresponds
+with a Go slice or array, and a JSON object corresponds with a Go struct or map.
+See the documentation on Marshal and Unmarshal for a comprehensive list of how
+the JSON and Go type systems correspond.
+
+Arbitrary Go types can customize their JSON representation by implementing
+Marshaler, MarshalerTo, Unmarshaler, or UnmarshalerFrom. This provides
+authors of Go types with control over how their types are serialized as JSON.
+Alternatively, users can implement functions that match MarshalFunc,
+MarshalToFunc, UnmarshalFunc, or UnmarshalFromFunc to specify the JSON
+representation for arbitrary types. This provides callers of JSON functionality
+with control over how any arbitrary type is serialized as JSON.
+
+# JSON Representation of Go structs
+
+A Go struct is naturally represented as a JSON object, where each Go struct
+field corresponds with a JSON object member. When marshaling, all Go struct
+fields are recursively encoded in depth-first order as JSON object members
+
+==== api/go1.*.txt: the release that added each symbol
+go1.21.txt:pkg context, func WithoutCancel(Context) Context #40221
+go1.24.txt:pkg crypto/rand, func Text() string #67057
+go1.10.txt:pkg encoding/json, method (*Decoder) DisallowUnknownFields()
+go1.27.txt:pkg encoding/json/v2, func RejectUnknownMembers(bool) jsonopts.Options #71497
+go1.20.txt:pkg errors, func Join(...error) error #53435
+go1.21.txt:pkg log/slog, type LogValuer interface { LogValue } #56345
+go1.txt:pkg net/http, func MaxBytesReader(ResponseWriter, io.ReadCloser, int64) io.ReadCloser
+go1.9.txt:pkg net/http, method (*Server) RegisterOnShutdown(func())
+go1.8.txt:pkg net/http, method (*Server) Shutdown(context.Context) error
+go1.19.txt:pkg net/http, type MaxBytesError struct #30715
+go1.5.txt:pkg os, func LookupEnv(string) (string, bool)
+go1.16.txt:pkg os/signal, func NotifyContext(context.Context, ...os.Signal) (context.Context, context.CancelFunc)
+go1.25.txt:pkg sync, method (*WaitGroup) Go(func()) #63796
+go1.24.txt:pkg testing, method (*T) Context() context.Context #36532
+go1.17.txt:pkg testing, method (*T) Setenv(string, string)
+
+==== go help test: the test result cache
+In package list mode only, go test caches successful package test
+results to avoid unnecessary repeated running of tests. When the
+result of a test can be recovered from the cache, go test will
+redisplay the previous output instead of running the test binary
+again. When this happens, go test prints '(cached)' in place of the
+elapsed time in the summary line.
+
+The rule for a match in the cache is that the run involves the same
+test binary and the flags on the command line come entirely from a
+restricted set of 'cacheable' test flags, defined as -benchtime,
+-coverprofile, -cpu, -failfast, -fullpath, -list, -outputdir, -parallel,
+-run, -short, -skip, -timeout and -v.
+If a run of go test has any test or non-test flags outside this set,
+the result is not cached. To disable test caching, use any test flag
+or argument other than the cacheable flags. The idiomatic way to disable
+test caching explicitly is to use -count=1. Tests that open files within
+the package's module or that consult environment variables only
+match future runs in which the files and environment variables are
+unchanged. A cached test result is treated as executing in no time
