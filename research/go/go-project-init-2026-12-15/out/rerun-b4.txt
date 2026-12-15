@@ -1,0 +1,38 @@
+go version go1.27.4 linux/amd64
+== execution 1 (fresh copy, empty build and test cache)
+-- first run
+ok  	internal/orders	ran
+ok  	internal/payments	ran
+ok  	internal/platform/sqldb	ran
+ok  	tests/integration	ran
+-- second run
+ok  	internal/orders	(cached)
+ok  	internal/payments	(cached)
+ok  	internal/platform/sqldb	(cached)
+ok  	tests/integration	(cached)
+-- after adding Cents.String
+ok  	internal/orders	ran
+ok  	internal/payments	ran
+ok  	internal/platform/sqldb	(cached)
+ok  	tests/integration	ran
+-- again
+ok  	internal/orders	(cached)
+ok  	internal/payments	(cached)
+ok  	internal/platform/sqldb	(cached)
+ok  	tests/integration	(cached)
+== execution 2 (fresh copy, same build and test cache)
+-- first run
+ok  	internal/orders	ran
+ok  	internal/payments	(cached)
+ok  	internal/platform/sqldb	(cached)
+ok  	tests/integration	(cached)
+-- second run
+ok  	internal/orders	(cached)
+ok  	internal/payments	(cached)
+ok  	internal/platform/sqldb	(cached)
+ok  	tests/integration	(cached)
+-- after adding Cents.String
+ok  	internal/orders	ran
+ok  	internal/payments	(cached)
+ok  	internal/platform/sqldb	(cached)
+ok  	tests/integration	(cached)

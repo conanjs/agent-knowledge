@@ -1,0 +1,70 @@
+
+==== C1 explicit *sql.Tx vs transaction in context; facades vs one join
+$ go run ./cmd/shopdemo
+embedded migrations: [0001_products_and_stock.sql 0002_orders.sql]
+start                                        orders=0 pen_in_stock=10
+explicit tx: Place(pen, 2) err = <nil>
+after accepted order                         orders=1 pen_in_stock=8
+explicit tx: Place(pen, 7) err = payments: declined
+after declined order (explicit tx)           orders=1 pen_in_stock=8
+ctx tx: PlaceCtx(pen, 7) err = payments: declined
+after declined order (ctx tx, correct)       orders=0 pen_in_stock=10
+ctx tx with slip: PlaceCtx(pen, 7) err = payments: declined
+after declined order (ctx tx, slip)          orders=0 pen_in_stock=3
+HasTx(txCtx) = true
+HasTx(context.WithoutCancel(txCtx)) = true
+HasTx(context.Background()) = false
+read via facades: 5 rows, 6 queries
+read via one join: 5 rows, 1 queries
+same rows: true
+first row: {OrderID:1 SKU:pen Name:Pen Qty:1 InStock:7}
+[exit 0]
+
+==== C2 tests that need the database
+$ go test -count=1 ./...
+?   	example.com/shop/cmd/shopdemo	[no test files]
+?   	example.com/shop/internal/inventory	[no test files]
+?   	example.com/shop/internal/inventory/internal/stockrules	[no test files]
+?   	example.com/shop/internal/kernel	[no test files]
+ok  	example.com/shop/internal/orders	0.003s
+ok  	example.com/shop/internal/payments	0.004s
+ok  	example.com/shop/internal/platform/sqldb	0.003s
+?   	example.com/shop/internal/queries/ordersummary	[no test files]
+?   	example.com/shop/migrations	[no test files]
+ok  	example.com/shop/tests/integration	0.030s
+[exit 0]
+# two packages whose tests both reset the same database, run once with -v:
+$ go test -count=1 -tags integration -v ./internal/inventory ./tests/integration
+=== RUN   TestTakeOutOfStock
+    store_integration_test.go:30: pq: relation "products" does not exist (42P01)
+--- FAIL: TestTakeOutOfStock (0.02s)
+FAIL
+FAIL	example.com/shop/internal/inventory	0.028s
+=== RUN   TestDeclinedOrderLeavesStock
+--- PASS: TestDeclinedOrderLeavesStock (0.03s)
+PASS
+ok  	example.com/shop/tests/integration	0.030s
+FAIL
+[exit 1]
+# ten runs each: default package parallelism, then -p 1
+$ for i in 1 2 3 4 5 6 7 8 9 10; do go test -count=1 -tags integration ./internal/inventory ./tests/integration >/dev/null 2>&1 && echo pass || echo fail; done | sort | uniq -c
+     10 fail
+[exit 0]
+$ for i in 1 2 3 4 5 6 7 8 9 10; do go test -p 1 -count=1 -tags integration ./internal/inventory ./tests/integration >/dev/null 2>&1 && echo pass || echo fail; done | sort | uniq -c
+     10 pass
+[exit 0]
+$ nproc; go help build | grep -A3 "^	-p n"
+12
+	-p n
+		the number of programs, such as build commands or
+		test binaries, that can be run in parallel.
+		The default is GOMAXPROCS, normally the number of CPUs available.
+[exit 0]
+
+==== C3 coverage of a test package that lives outside the modules
+$ go test -count=1 -cover ./tests/integration
+ok  	example.com/shop/tests/integration	0.030s	coverage: [no statements]
+[exit 0]
+$ go test -count=1 -coverpkg=./internal/... ./tests/integration
+ok  	example.com/shop/tests/integration	0.031s	coverage: 37.6% of statements in ./internal/...
+[exit 0]

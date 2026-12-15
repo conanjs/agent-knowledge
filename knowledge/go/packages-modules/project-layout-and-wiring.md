@@ -5,7 +5,7 @@ topic: go/packages-modules
 status: verified
 applies-to: ["Go ≥ 1.18 (go.work)", "Go 1.21–1.27", "go.dev/doc/modules/layout (2023, living)"]
 last-verified: 2026-12-12
-last-updated: 2026-12-12
+last-updated: 2026-12-15
 tags: [go, golang, project-layout, packages, cmd, internal, dependency-injection, wiring, modules, architecture]
 ranked-sources: true
 ---
@@ -150,3 +150,5 @@ Why every piece pays off:
 - `go/best-practices/services-and-operations.md` — graceful shutdown order (`GB-O7`) and debug listeners (`GB-O5`).
 - `go/standard-library/command-line-programs.md` — `flag.FlagSet`, exit codes, and `signal.NotifyContext`.
 - `go/best-practices/style-guides-comparison.md` — package naming, `init()`, and global-state rules across style guides.
+- `go/packages-modules/starting-a-new-project.md` — the day-one checklist for a new module.
+- `go/packages-modules/service-with-internal-modules.md` — one service whose `internal/` holds many business modules.
