@@ -5,7 +5,7 @@ topic: rust/ecosystem
 status: verified
 applies-to: ["Rust 1.100.0 (edition 2024)", "Lab versions (built and run, Windows 11 x64, 2026-12-12): clap 4.6.10, figment 0.10.19, config 0.15.27, ratatui 0.29.0", "Latest on docs.rs on 2026-12-12: clap 4.6.10, figment 0.10.19, config 0.15.27, ratatui 0.30.2, clap_complete 4.6.12 (docs only), crossterm 0.29.0 (docs only)"]
 last-verified: 2026-12-12
-last-updated: 2026-12-12
+last-updated: 2026-12-16
 tags: [rust, ecosystem, cli, tui, configuration, clap, figment, config, ratatui, crossterm, serde]
 ranked-sources: true
 ---
@@ -55,7 +55,7 @@ clap invalid enum error kind: InvalidValue
 
 ### 2. Layered configuration: `figment` versus `config`
 - **`figment`** layers `Provider`s via `.merge(…)` (higher-priority overwrites) and `.join(…)` (lower-priority fills gaps), has two built-in profiles (`default` and `global`) plus any custom profile name such as `debug` or `release`, deserializes via `serde`, and retains **value provenance metadata** so error messages name the exact file or env var that supplied an invalid field ✅[^figment].
-- **`config`** uses `Config::builder().add_source(File::with_name(…)).add_source(Environment::with_prefix("APP").separator("__")).build()?.try_deserialize::<AppConfig>()` to merge files (TOML, JSON, YAML, INI, RON, JSON5 and Corn, each behind a Cargo feature) and environment variables into one `serde::Deserialize` struct ✅[^config].
+- **`config`** uses `Config::builder().add_source(File::with_name(…)).add_source(Environment::with_prefix("APP").separator("__")).build()?.try_deserialize::<AppConfig>()` to merge files (TOML, JSON, YAML, INI, RON, JSON5 and Corn, each behind a Cargo feature) and environment variables into one `serde::Deserialize` struct ✅[^config]. With `separator("__")` set and no `prefix_separator`, the separator between the prefix and the rest of the name is `__` as well, because `prefix_separator` defaults to the separator when one is set and to `_` otherwise ✅[^config-env]; a service lab on the same `config` 0.15.27 added `.prefix_separator("_")`, and the variable `APP_ORDERS__MAX_QUANTITY` then reached the key `orders.max_quantity` ✅[^svc-lab].
 - In both crates, a disciplined precedence order keeps operations predictable: **code defaults → config file → environment variables → explicit CLI flags**.
 
 ### 3. Terminal UIs with `ratatui`
@@ -100,14 +100,16 @@ Layered config and immediate-mode TUI rendering verified in `src/bin/extra_ecosy
 - In `ratatui` apps, always ensure terminal raw mode and the alternate screen are restored on both normal exit and panic ✅[^ratatui]. [rule-candidate]
 
 ## Verification status
-- Verified: 41 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
+- Verified: 43 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-12
 
 ## References
 - Lab: `src/bin/cli_tracing.rs`, `src/bin/extra_ecosystem.rs` and captured outputs (`out/cli_tracing.txt`, `out/extra_ecosystem.txt`), run on 2026-12-12 natively on Windows 11 x64 with Rust 1.100.0, `clap 4.6.10`, `figment 0.10.19`, `config 0.15.27` and `ratatui 0.29.0`. Programs and outputs: [`research/rust/rust-ecosystem-2026-12-12/`](../../../research/rust/rust-ecosystem-2026-12-12/README.md). [^lab]
+- Service lab: [`research/rust/rust-service-structure-2026-12-15/`](../../../research/rust/rust-service-structure-2026-12-15/README.md), run on 2026-12-15 natively on Windows 11 x64 with Rust 1.100.1 and `config 0.15.27`: `configlab/src/bin/loaders.rs` and its output `out/s6-config.txt` (the `config` loader built with `.prefix_separator("_").separator("__")`). [^svc-lab]
 - [clap](https://docs.rs/clap/) — docs.rs (4.6.10 on 2026-12-12, the lab version), living. Rank 1. Backs: Summary, How it works §1, Edge cases, Trade-offs, Takeaways (`Parser`, `Subcommand`, `ValueEnum`, `Arg::env`, `value_parser!`, `debug_assert`). [^clap]
 - [clap_complete](https://docs.rs/clap_complete/) — docs.rs (4.6.12 on 2026-12-12), living. Rank 1. Backs: How it works §1 (supported shells). [^clap-complete]
 - [figment](https://docs.rs/figment/) — docs.rs (0.10.19 on 2026-12-12, the lab version), living. Rank 1. Backs: Summary, How it works §2, Edge cases, Trade-offs, Takeaways (`Provider`, `merge`/`join`, profiles, provenance). [^figment]
 - [config](https://docs.rs/config/) — docs.rs (0.15.27 on 2026-12-12, the lab version), living. Rank 1. Backs: Summary, How it works §2, Edge cases, Trade-offs, Takeaways (`Config::builder`, multi-format merging). [^config]
+- [Environment in config](https://docs.rs/config/0.15.27/config/struct.Environment.html) — docs.rs, config 0.15.27 (read 2026-12-16). Rank 1. Backs: How it works §2 (`prefix_separator` and its default). [^config-env]
 - [ratatui](https://docs.rs/ratatui/) — docs.rs (0.30.2 on 2026-12-12; the lab built 0.29.0, whose docs are at <https://docs.rs/ratatui/0.29.0/ratatui/>), living. Rank 1. Backs: Summary, How it works §3, Edge cases, Trade-offs, Takeaways (immediate-mode diffed rendering, widgets, `crossterm`, `init`/`restore` since 0.28.1, `run` since 0.30.0). [^ratatui]
 
 ## Related

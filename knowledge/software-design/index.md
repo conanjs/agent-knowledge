@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: software-design
-last-updated: 2026-12-01
+last-updated: 2026-12-16
 ---
 
 # Software design
@@ -20,7 +20,7 @@ Software design covers design principles, model structure, boundaries, and depen
 | [design-principles/](design-principles/) | Paradigm-neutral design principles: SOLID, DRY, KISS/YAGNI, separation of concerns, least astonishment, cohesion and coupling. |
 | [oop/](oop/) | Object-oriented modeling practices for behavior-owning types, dependency wiring, and contracts. |
 | [ddd/](ddd/) | Domain-Driven Design tactical and strategic patterns for business-model boundaries. |
-| [architecture-styles/](architecture-styles/) | Hexagonal (ports and adapters), clean architecture's dependency rule, onion, and how they combine with DDD. |
+| [architecture-styles/](architecture-styles/) | Hexagonal (ports and adapters), clean architecture's dependency rule, onion, and how they combine with DDD; the modular monolith (one deployable, business areas with checked boundaries). |
 | [functional-modeling/](functional-modeling/) | Functional modeling practices for immutable data, pipelines, and effects at the edge. |
 | [batch-commands/](batch-commands/index.md) | Learning path: batch validation and error contracts, synchronization, atomic writes and retries, measured ordering costs, and reproducible tests. |
 

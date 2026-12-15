@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: software-design/architecture-styles
-last-updated: 2026-11-14
+last-updated: 2026-12-16
 ---
 
 # Architecture styles
 
-How the code inside one deployable is arranged so that business rules stay independent of technology: hexagonal (ports and adapters), clean architecture's dependency rule, onion, and how they combine with DDD. Not covered: DDD modeling building blocks (see `software-design/ddd/`) and how services talk to each other (contracts, distributed systems).
+How the code inside one deployable is arranged so that business rules stay independent of technology: hexagonal (ports and adapters), clean architecture's dependency rule, onion, and how they combine with DDD; and how one deployable is divided into business areas whose boundaries a tool checks (the modular monolith). Not covered: DDD modeling building blocks (see `software-design/ddd/`) and how services talk to each other (contracts, distributed systems).
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -20,6 +20,7 @@ How the code inside one deployable is arranged so that business rules stay indep
 | [screaming-architecture-deep-dive.md](screaming-architecture-deep-dive.md) | deep-dive | Folders that show the business, not the framework: packaging options and when to switch to feature-first. | verified |
 | [combining-styles.md](combining-styles.md) | concept | What DDD, layered, onion, hexagonal and clean each contribute, and which one a given import rule comes from. | verified |
 | [vertical-slice-architecture.md](vertical-slice-architecture.md) | concept | One folder per request across all layers; the slice rule (no slice imports another) that replaces the layer rule, and the tested `eslint-plugin-boundaries` configuration. | verified |
+| [modular-monolith.md](modular-monolith.md) | concept | One deployable program divided by business area, with boundaries a tool checks: who uses the name, the six rules the Go and Rust service docs share (what broke without each in the labs, what can enforce it), the rules at the edges, and the trade-off against layer folders and separate services. | verified |
 | [use-case-folders.md](use-case-folders.md) | concept | Folders inside a module: one per use case in each layer (default) and one per aggregate in `domain/`, full vertical slices, or commands/queries; the placement rule (deepest folder containing all users) and where it needs a second rule. | verified |
 
 ## References
