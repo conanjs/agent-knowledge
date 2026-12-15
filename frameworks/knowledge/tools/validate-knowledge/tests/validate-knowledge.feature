@@ -225,6 +225,21 @@ Feature: Knowledge validator
     When the tool runs
     Then it passes with no warnings
 
+  Scenario: KD-9 ✅ marks inside a fenced code block indented in a list item are not counted as claims
+    Given in "knowledge/demo/concept.md", `## Worked example\n` becomes `## Worked example\n1. Run it.\n   ```text\n   ok ✅\n   ```\n`
+    When the tool runs
+    Then it passes with no warnings
+
+  Scenario: KD-2 an unverified marker inside a fenced code block indented in a list item is not a claim
+    Given in "knowledge/demo/concept.md", `## Worked example\n` becomes `## Worked example\n1. Run it.\n   ```text\n   still ⚠️ unverified\n   ```\n`
+    When the tool runs
+    Then it passes with no warnings
+
+  Scenario: KB-3 a URL inside a fenced code block indented in a list item is not probed
+    Given in "knowledge/demo/concept.md", `## Worked example\n` becomes `## Worked example\n1. Run it.\n   ```text\n   $ curl http://127.0.0.1:9/closed\n   ```\n`
+    When the tool runs with "--urls"
+    Then it passes with no warnings
+
   Scenario: KD-9 a status line in another wording fails
     Given in "knowledge/demo/concept.md", `- Verified: 1 claim (✅)` becomes `- Verified: 1 claim ✅`
     When the tool runs
