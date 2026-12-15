@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: go/introduction
 status: verified
-applies-to: ["Go 1.27 (go1.27.4)", "Go 1.21 and later for toolchain switching and GODEBUG defaults"]
+applies-to: ["Go 1.27 (go1.27.4)", "Go 1.21 and later for toolchain switching and GODEBUG defaults", "go mod init compared across go1.26.0, go1.26.12, go1.27.0 and go1.27.4 (2026-12-15)"]
 last-verified: 2026-11-24
-last-updated: 2026-11-24
+last-updated: 2026-12-15
 tags: [go, golang, toolchain, go-command, gofmt, compatibility, go-mod, gotoolchain, godebug, release-policy]
 ranked-sources: true
 ---
@@ -107,6 +107,7 @@ Step by step:
 - `go mod init [module-path]` creates `go.mod` in the current folder; the file must not exist yet ✅[^5].
 - The Go 1.26 release notes say a 1.N.X toolchain writes `go 1.(N-1).0`, to favour versions that supported releases can still build ✅[^10]; the go1.26.0 source calls a `DefaultModInitGoVersion` function that steps back one release (two for pre-releases) ✅[^13].
 - Go 1.27.4 behaves differently: its source passes the toolchain's own version to the new `go` line ✅[^12], and in the lab `go mod init lab` wrote `go 1.27.4` with both `GOTOOLCHAIN=local` and `GOTOOLCHAIN=auto` ✅[^1]. The Go 1.27 release notes do not mention the change ✅[^11]. Run `go get go@1.26.0` (or edit the line) right after `go mod init` when the module should build with an older supported release.
+- Among stable releases, the lower default shipped only in Go 1.26.0 (the Go 1.26 release candidates had it too, two releases back ✅[^10]). In a lab run on 2026-12-15, with each toolchain fetched as a module through `GOTOOLCHAIN=<version>`, `go mod init example.com/app` wrote `go 1.25.0` with go1.26.0, `go 1.26.12` with go1.26.12, `go 1.27.0` with go1.27.0 and `go 1.27.4` with go1.27.4 ✅[^15]. The go1.26.1 source already passes the toolchain's own version ✅[^16], while the Go 1.26 release notes still describe the lower default ✅[^10]. The Edge cases table names the issue behind the change.
 
 ## Worked example
 The same program changes behaviour when only the `go` line changes. The program recovers from `panic(nil)`:
@@ -141,6 +142,7 @@ Why: Go 1.21 added the `panicnil` setting with default `panicnil=0`, which turns
 | `godebug` lines in a dependency's `go.mod` | Ignored ✅[^9] | Only the main module or workspace decides |
 | Unkeyed literal `pkg.T{3, "x"}` of another package's struct | May stop compiling when that struct gains a field ✅[^6] | Listed exception to the compatibility promise; use keyed literals |
 | `go test` on a module declaring an old `go` line uses a too-new standard-library function | Since Go 1.27, `go test` runs the `stdversion` vet check by default and reports it ✅[^11] | The `go` line also limits which standard-library symbols a file may use |
+| Two new modules, one created with Go 1.26.0 and one with Go 1.26.1 or later | The first says `go 1.25.0`, the second the toolchain's own version ✅[^15] ✅[^16] | Issue 77653 asked to change the `go mod init` default back to the toolchain's version; its Go 1.26 backport, issue 77860, was closed in the Go1.26.1 milestone ✅[^17] ✅[^18] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -157,10 +159,11 @@ Why: Go 1.21 added the `panicnil` setting with default `panicnil=0`, which turns
 - When an upgrade changes behaviour, look for a GODEBUG setting before rewriting code, and plan to drop it: compatibility settings last at least two years.
 
 ## Verification status
-- Verified: 63 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 71 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
 
 ## References
 - `go/lab-setup.md` — the Go 1.27.4 lab (`golang:1.27.4`) where every behaviour marked with this note ran on 2026-11-24. [^1]
+- `research/go/go-project-init-2026-12-15/` — lab run of 2026-12-15 in `golang:1.27.4` (linux/amd64, `--network none`), with the go1.26.0, go1.26.12 and go1.27.0 toolchains downloaded as `golang.org/toolchain` modules from `proxy.golang.org` beforehand; `go mod init` under each toolchain (`out/run-init.txt`, section A3). [^15]
 - [The Go Programming Language Specification](https://go.dev/ref/spec) — Go team, living. Rank 1. Backs: §Program execution, §Import declarations. [^2]
 - [Effective Go](https://go.dev/doc/effective_go) — Go team, living. Rank 1. Backs: §Formatting (`gofmt`, `go fmt`). [^3]
 - [Frequently Asked Questions (FAQ)](https://go.dev/doc/faq) — Go team, living. Rank 1. Backs: unused variables and imports are errors, no warnings, blank-identifier workaround, `goimports`. [^4]
@@ -174,6 +177,9 @@ Why: Go 1.21 added the `panicnil` setting with default `panicnil=0`, which turns
 - [cmd/go/internal/modload/init.go at go1.27.4](https://github.com/golang/go/blob/go1.27.4/src/cmd/go/internal/modload/init.go) — Go team, 2026. Rank 1. Backs: `CreateModFile` adds the toolchain's own version as the `go` line. [^12]
 - [cmd/go/internal/modload/init.go at go1.26.0](https://github.com/golang/go/blob/go1.26.0/src/cmd/go/internal/modload/init.go) — Go team, 2026. Rank 1. Backs: `DefaultModInitGoVersion` in Go 1.26.0. [^13]
 - [Go 1.21 Release Notes](https://go.dev/doc/go1.21) — Go team, 2023. Rank 1. Backs: the first release of a family is numbered `1.N.0` starting with Go 1.21. [^14]
+- [cmd/go/internal/modload/init.go at go1.26.1](https://github.com/golang/go/blob/go1.26.1/src/cmd/go/internal/modload/init.go) — Go team, 2026. Rank 1. Backs: `CreateModFile` passes `gover.Local()`, the toolchain's own version, from Go 1.26.1 on (§6 and Edge cases). [^16]
+- [Issue 77653: cmd/go: change `go mod init` default go directive back to 1.N](https://github.com/golang/go/issues/77653) — Go project issue tracker, 2026. Rank 6. Backs: Edge cases (why the default changed back). [^17]
+- [Issue 77860: cmd/go: change `go mod init` default go directive back to 1.N [1.26 backport]](https://github.com/golang/go/issues/77860) — Go project issue tracker, 2026. Rank 6. Backs: Edge cases (closed in the Go1.26.1 milestone). [^18]
 
 ## Related
 - `go/learning-path.md` — where this doc sits in the learning order.

@@ -1,0 +1,242 @@
+
+==== B0 the base layout builds; who imports whom inside the module
+$ find . -type f | grep -v "/testdata/" | sort
+./cmd/shopdemo/main.go
+./go.mod
+./go.sum
+./internal/inventory/internal/stockrules/stockrules.go
+./internal/inventory/inventory.go
+./internal/inventory/store_integration_test.go
+./internal/kernel/kernel.go
+./internal/orders/http.go
+./internal/orders/orders.go
+./internal/orders/orders_external_test.go
+./internal/orders/orders_test.go
+./internal/payments/payments.go
+./internal/payments/payments_test.go
+./internal/platform/sqldb/sqldb.go
+./internal/platform/sqldb/sqldb_test.go
+./internal/queries/ordersummary/ordersummary.go
+./migrations/0001_products_and_stock.sql
+./migrations/0002_orders.sql
+./migrations/migrations.go
+./tests/integration/flow_test.go
+[exit 0]
+$ go build ./...
+[exit 0]
+$ go vet ./...
+[exit 0]
+cmd/shopdemo -> internal/inventory internal/kernel internal/orders internal/payments internal/platform/sqldb internal/queries/ordersummary migrations
+internal/inventory -> internal/inventory/internal/stockrules internal/kernel internal/platform/sqldb
+internal/inventory/internal/stockrules
+internal/kernel
+internal/orders -> internal/kernel internal/platform/sqldb
+internal/payments -> internal/kernel
+internal/platform/sqldb
+internal/queries/ordersummary -> internal/kernel internal/platform/sqldb
+migrations
+tests/integration
+
+==== B1 import cycle: orders imports inventory, inventory imports orders
+$ go build ./...
+package example.com/shop/cmd/shopdemo
+	imports example.com/shop/internal/inventory from main.go
+	imports example.com/shop/internal/orders from cycle_inventory.go
+	imports example.com/shop/internal/inventory from cycle_orders.go: import cycle not allowed
+[exit 1]
+$ go vet ./internal/orders
+package example.com/shop/internal/orders
+	imports example.com/shop/internal/inventory from cycle_orders.go
+	imports example.com/shop/internal/orders from cycle_inventory.go: import cycle not allowed
+[exit 1]
+$ go list -e -f "{{.ImportPath}} {{if .Error}}{{.Error}}{{end}}" ./internal/orders
+example.com/shop/internal/orders package example.com/shop/internal/orders
+	imports example.com/shop/internal/inventory from cycle_orders.go
+	imports example.com/shop/internal/orders from cycle_inventory.go: import cycle not allowed
+[exit 0]
+$ go build ./...
+[exit 0]
+
+==== B2 a module's private package: internal/inventory/internal/stockrules
+$ go build ./...
+package example.com/shop/internal/orders
+	internal/orders/peek_stockrules.go:3:8: use of internal package example.com/shop/internal/inventory/internal/stockrules not allowed
+[exit 1]
+
+==== B3 a method that requires *sql.Tx, called with *sql.DB
+$ go build ./...
+# example.com/shop/cmd/shopdemo
+cmd/shopdemo/pass_db.go:12:44: cannot use db (variable of type *sql.DB) as *sql.Tx value in argument to inventory.NewService(db).Take
+[exit 1]
+
+==== B4 the shared kernel: what a change to it re-runs
+$ go list -f '{{.ImportPath}}{{range .Deps}}{{if eq . "example.com/shop/internal/kernel"}} DEPENDS-ON-KERNEL{{end}}{{end}}' ./... | sed 's|example.com/shop/||'
+cmd/shopdemo DEPENDS-ON-KERNEL
+internal/inventory DEPENDS-ON-KERNEL
+internal/inventory/internal/stockrules
+internal/kernel
+internal/orders DEPENDS-ON-KERNEL
+internal/payments DEPENDS-ON-KERNEL
+internal/platform/sqldb
+internal/queries/ordersummary DEPENDS-ON-KERNEL
+migrations
+tests/integration
+[exit 0]
+$ go test ./...
+?   	example.com/shop/cmd/shopdemo	[no test files]
+?   	example.com/shop/internal/inventory	[no test files]
+?   	example.com/shop/internal/inventory/internal/stockrules	[no test files]
+?   	example.com/shop/internal/kernel	[no test files]
+ok  	example.com/shop/internal/orders	0.004s
+ok  	example.com/shop/internal/payments	(cached)
+ok  	example.com/shop/internal/platform/sqldb	(cached)
+?   	example.com/shop/internal/queries/ordersummary	[no test files]
+?   	example.com/shop/migrations	[no test files]
+ok  	example.com/shop/tests/integration	(cached)
+[exit 0]
+$ go test ./...
+?   	example.com/shop/cmd/shopdemo	[no test files]
+?   	example.com/shop/internal/inventory	[no test files]
+?   	example.com/shop/internal/inventory/internal/stockrules	[no test files]
+?   	example.com/shop/internal/kernel	[no test files]
+ok  	example.com/shop/internal/orders	(cached)
+ok  	example.com/shop/internal/payments	(cached)
+ok  	example.com/shop/internal/platform/sqldb	(cached)
+?   	example.com/shop/internal/queries/ordersummary	[no test files]
+?   	example.com/shop/migrations	[no test files]
+ok  	example.com/shop/tests/integration	(cached)
+[exit 0]
+$ go test ./...
+?   	example.com/shop/cmd/shopdemo	[no test files]
+?   	example.com/shop/internal/inventory	[no test files]
+?   	example.com/shop/internal/inventory/internal/stockrules	[no test files]
+?   	example.com/shop/internal/kernel	[no test files]
+ok  	example.com/shop/internal/orders	0.004s
+ok  	example.com/shop/internal/payments	(cached)
+ok  	example.com/shop/internal/platform/sqldb	(cached)
+?   	example.com/shop/internal/queries/ordersummary	[no test files]
+?   	example.com/shop/migrations	[no test files]
+ok  	example.com/shop/tests/integration	(cached)
+[exit 0]
+$ go test ./...
+?   	example.com/shop/cmd/shopdemo	[no test files]
+?   	example.com/shop/internal/inventory	[no test files]
+?   	example.com/shop/internal/inventory/internal/stockrules	[no test files]
+?   	example.com/shop/internal/kernel	[no test files]
+ok  	example.com/shop/internal/orders	(cached)
+ok  	example.com/shop/internal/payments	(cached)
+ok  	example.com/shop/internal/platform/sqldb	(cached)
+?   	example.com/shop/internal/queries/ordersummary	[no test files]
+?   	example.com/shop/migrations	[no test files]
+ok  	example.com/shop/tests/integration	(cached)
+[exit 0]
+
+==== B5 domain type vs transport DTO, before and after renaming a domain field
+$ go test -run "PrintJSON|ResponseJSON" -v ./internal/orders | grep -E "domain type|DTO|^(--- |ok|FAIL)"
+    json_demo_test.go:14: domain type: {"ID":7,"SKU":"pen","Qty":2,"Total":300,"PaymentToken":"tok_secret"}
+    json_demo_test.go:15: DTO:         {"id":7,"sku":"pen","qty":2,"total_cents":300}
+--- PASS: TestPrintJSON (0.00s)
+--- PASS: TestResponseJSON (0.00s)
+ok  	example.com/shop/internal/orders	0.004s
+[exit 0]
+$ grep -n "TotalCents" internal/orders/orders.go internal/orders/http.go
+internal/orders/orders.go:18:	TotalCents   kernel.Cents
+internal/orders/orders.go:63:	o := Order{SKU: sku, Qty: qty, TotalCents: total(qty, unit)}
+internal/orders/orders.go:65:		id, err := insert(ctx, tx, sku, qty, o.TotalCents)
+internal/orders/orders.go:73:		return s.pay.Authorize(ctx, o.TotalCents)
+internal/orders/orders.go:82:	o := Order{SKU: sku, Qty: qty, TotalCents: total(qty, unit)}
+internal/orders/orders.go:84:		id, err := insert(txCtx, sqldb.From(txCtx, s.db), sku, qty, o.TotalCents)
+internal/orders/orders.go:96:		return s.pay.Authorize(txCtx, o.TotalCents)
+internal/orders/orders.go:111:		if err := rows.Scan(&o.ID, &o.SKU, &o.Qty, &o.TotalCents); err != nil {
+internal/orders/http.go:10:	TotalCents int64  `json:"total_cents"`
+internal/orders/http.go:15:	return Response{ID: int64(o.ID), SKU: string(o.SKU), Qty: o.Qty, TotalCents: int64(o.TotalCents)}
+[exit 0]
+$ go test -run "PrintJSON|ResponseJSON" -v ./internal/orders | grep -E "domain type|DTO|^(--- |ok|FAIL)"
+    json_demo_test.go:14: domain type: {"ID":7,"SKU":"pen","Qty":2,"TotalCents":300,"PaymentToken":"tok_secret"}
+    json_demo_test.go:15: DTO:         {"id":7,"sku":"pen","qty":2,"total_cents":300}
+--- PASS: TestPrintJSON (0.00s)
+--- PASS: TestResponseJSON (0.00s)
+ok  	example.com/shop/internal/orders	0.004s
+[exit 0]
+
+==== B6 migrations: embed from the folder itself, not from above it
+$ go list -f '{{.ImportPath}} EmbedPatterns={{.EmbedPatterns}} EmbedFiles={{.EmbedFiles}}' ./migrations
+example.com/shop/migrations EmbedPatterns=[*.sql] EmbedFiles=[0001_products_and_stock.sql 0002_orders.sql]
+[exit 0]
+$ go build ./internal/platform/dbmigrate
+internal/platform/dbmigrate/embed_up.go:8:12: pattern ../../../migrations/*.sql: invalid pattern syntax
+[exit 1]
+
+==== B7 where tests go: testdata, _test packages, build tags, tests/
+$ go list ./...
+example.com/shop/cmd/shopdemo
+example.com/shop/internal/inventory
+example.com/shop/internal/inventory/internal/stockrules
+example.com/shop/internal/kernel
+example.com/shop/internal/orders
+example.com/shop/internal/payments
+example.com/shop/internal/platform/sqldb
+example.com/shop/internal/queries/ordersummary
+example.com/shop/migrations
+example.com/shop/tests/integration
+[exit 0]
+$ go list -f "{{.ImportPath}} GoFiles={{.GoFiles}} TestGoFiles={{.TestGoFiles}} XTestGoFiles={{.XTestGoFiles}} IgnoredGoFiles={{.IgnoredGoFiles}}" ./internal/orders ./internal/inventory ./tests/integration
+example.com/shop/internal/orders GoFiles=[http.go orders.go] TestGoFiles=[orders_test.go] XTestGoFiles=[orders_external_test.go] IgnoredGoFiles=[]
+example.com/shop/internal/inventory GoFiles=[inventory.go] TestGoFiles=[] XTestGoFiles=[] IgnoredGoFiles=[store_integration_test.go]
+example.com/shop/tests/integration GoFiles=[] TestGoFiles=[] XTestGoFiles=[flow_test.go] IgnoredGoFiles=[]
+[exit 0]
+$ go list -tags integration -f "{{.ImportPath}} XTestGoFiles={{.XTestGoFiles}} IgnoredGoFiles={{.IgnoredGoFiles}}" ./internal/inventory
+example.com/shop/internal/inventory XTestGoFiles=[store_integration_test.go] IgnoredGoFiles=[]
+[exit 0]
+$ ls internal/orders/testdata internal/orders/testdata/notgo
+internal/orders/testdata:
+notgo
+response.golden
+
+internal/orders/testdata/notgo:
+broken.go
+[exit 0]
+$ go vet ./...
+[exit 0]
+$ gofmt -l .
+internal/orders/testdata/notgo/broken.go:3:14: expected ')', found '{'
+[exit 2]
+$ out=$(gofmt -l . 2>&1) && test -z "$out"
+[exit 2]
+$ go test -count=1 ./...
+?   	example.com/shop/cmd/shopdemo	[no test files]
+?   	example.com/shop/internal/inventory	[no test files]
+?   	example.com/shop/internal/inventory/internal/stockrules	[no test files]
+?   	example.com/shop/internal/kernel	[no test files]
+ok  	example.com/shop/internal/orders	0.004s
+ok  	example.com/shop/internal/payments	0.003s
+ok  	example.com/shop/internal/platform/sqldb	0.003s
+?   	example.com/shop/internal/queries/ordersummary	[no test files]
+?   	example.com/shop/migrations	[no test files]
+ok  	example.com/shop/tests/integration	0.003s
+[exit 0]
+$ go test -count=1 ./...
+?   	example.com/shop/cmd/shopdemo	[no test files]
+?   	example.com/shop/internal/inventory	[no test files]
+?   	example.com/shop/internal/inventory/internal/stockrules	[no test files]
+?   	example.com/shop/internal/kernel	[no test files]
+ok  	example.com/shop/internal/orders	0.003s
+ok  	example.com/shop/internal/payments	0.003s
+ok  	example.com/shop/internal/platform/sqldb	0.003s
+?   	example.com/shop/internal/queries/ordersummary	[no test files]
+?   	example.com/shop/migrations	[no test files]
+ok  	example.com/shop/tests/integration	0.004s
+[exit 0]
+$ go vet ./...
+[exit 0]
+$ go test -count=1 -tags integration ./internal/inventory
+# example.com/shop/internal/inventory_test [example.com/shop/internal/inventory.test]
+internal/inventory/store_integration_test.go:43:13: cannot use "not an int" (untyped string constant) as int value in variable declaration
+FAIL	example.com/shop/internal/inventory [build failed]
+FAIL
+[exit 1]
+$ go vet -tags integration ./internal/inventory
+# example.com/shop/internal/inventory_test
+# [example.com/shop/internal/inventory_test]
+vet: internal/inventory/store_integration_test.go:43:13: cannot use "not an int" (untyped string constant) as int value in variable declaration
+[exit 1]

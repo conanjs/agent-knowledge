@@ -5,7 +5,7 @@ topic: go/best-practices
 status: verified
 applies-to: ["Go 1.22–1.27 (sql.Null[T]: Go ≥ 1.22; SetConnMaxIdleTime: Go ≥ 1.15; Context methods: Go ≥ 1.8)"]
 last-verified: 2026-12-12
-last-updated: 2026-12-12
+last-updated: 2026-12-15
 tags: [go, golang, best-practices, database, database-sql, connection-pool, transactions, prepared-statements, sql-null, db-stats]
 ranked-sources: true
 ---
@@ -115,3 +115,4 @@ The `ctx` passed to `db.PrepareContext` or `tx.StmtContext` governs only the pre
 - `go/best-practices/services-and-operations.md` — shutdown order (`GB-O7`: drain server before `db.Close()`).
 - `go/concurrency/context-and-cancellation.md` — context deadlines and cancellation propagation.
 - `go/best-practices/logging-and-observability.md` — exporting bounded service metrics alongside `db.Stats()`.
+- `go/packages-modules/service-with-internal-modules.md` — one transaction across two modules: `*sql.Tx` passed explicitly vs carried in `context`.
