@@ -1,0 +1,46 @@
+# command: scripts/probe.sh ws
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+######## cargo run -q -p probes -- ws
+== A. the two channel shapes, without any socket
+-- mpsc::channel(8), sender awaits `send`, receiver not reading
+   sends that returned: 8; send number 9 was still waiting after 300 ms
+   try_send on the full channel: Err("no available capacity")
+-- broadcast::channel(16), 100 sends, one receiver that reads only afterwards
+   100 sends returned in 93 microseconds, none waited
+   first recv: Err(Lagged(84))
+   then 16 values, 84 to 99
+    [api stdout] api: configuration ok: AppConfig { http: HttpConfig { listen: 127.0.0.1:56480, body_limit_bytes: 16384 }, ws: WsConfig { buffer: 16, close_on_shutdown: true }, db: Config { url: [REDACTED], max_connections: 5, acquire_timeout_ms: 3000 }, orders: Config { max_quantity: 100 }, payments: Config { charge_attempts: 2 }, acmepay: Config { base_url: "http://127.0.0.1:56481", api_key: [REDACTED], timeout_ms: 2000, send_idempotency_key: true } }
+    [api stdout] api: listening on 127.0.0.1:56480
+== B. the real service: WS_BUFFER=16, two sockets, 100 orders through POST /orders
+   100 of 100 requests answered 201 in 726 ms in total; the slowest took 109 ms
+   fast socket: 100 order messages, 0 lag notice(s), 0 missed
+   slow socket: 21 order messages, 17 lag notice(s), 79 missed; 21 + 79 = 100
+    [api stdout] api: stop requested
+    [api stdout] api: http server returned
+    [api stdout] api: websocket tasks ended: true
+    [api stdout] api: stopped cleanly
+   api exit code: Some(0)
+== C. stop the service with one socket open, WS_CLOSE_ON_SHUTDOWN=true
+    [api stdout] api: configuration ok: AppConfig { http: HttpConfig { listen: 127.0.0.1:56480, body_limit_bytes: 16384 }, ws: WsConfig { buffer: 16, close_on_shutdown: true }, db: Config { url: [REDACTED], max_connections: 5, acquire_timeout_ms: 3000 }, orders: Config { max_quantity: 100 }, payments: Config { charge_attempts: 2 }, acmepay: Config { base_url: "http://127.0.0.1:56481", api_key: [REDACTED], timeout_ms: 2000, send_idempotency_key: true } }
+    [api stdout] api: listening on 127.0.0.1:56480
+    [api stdout] api: stop requested
+    [api stdout] api: http server returned
+   the client saw, 0 ms after the stop: close frame, code 1001 (Away), reason "server shutting down"
+    [api stdout] api: websocket tasks ended: true
+    [api stdout] api: stopped cleanly
+   api exit code: Some(0), 106 ms after the stop
+== C. stop the service with one socket open, WS_CLOSE_ON_SHUTDOWN=false
+    [api stdout] api: configuration ok: AppConfig { http: HttpConfig { listen: 127.0.0.1:56480, body_limit_bytes: 16384 }, ws: WsConfig { buffer: 16, close_on_shutdown: false }, db: Config { url: [REDACTED], max_connections: 5, acquire_timeout_ms: 3000 }, orders: Config { max_quantity: 100 }, payments: Config { charge_attempts: 2 }, acmepay: Config { base_url: "http://127.0.0.1:56481", api_key: [REDACTED], timeout_ms: 2000, send_idempotency_key: true } }
+    [api stdout] api: listening on 127.0.0.1:56480
+    [api stdout] api: stop requested
+    [api stdout] api: http server returned
+    [api stdout] api: 1 websocket task(s) still open, not waiting (WS_CLOSE_ON_SHUTDOWN=false)
+   the client saw, 0 ms after the stop: error: WebSocket protocol error: Connection reset without closing handshake
+    [api stdout] api: stopped cleanly
+   api exit code: Some(0), 109 ms after the stop
+exit 0
+# exit code: 0

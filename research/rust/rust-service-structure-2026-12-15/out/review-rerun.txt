@@ -1,0 +1,102 @@
+# command: scripts/review_rerun.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+######## R1: the four loaders on the broken environment of S6, 6 runs: which problem does each report?
+---- run 1
+-- config 0.15.27: Environment::with_prefix("APP").prefix_separator("_").separator("__"), then try_deserialize::<Settings>()
+   error: invalid socket address syntax for key `http.listen`
+-- figment 0.10.19: Figment::new().merge(Env::prefixed("APP_").split("__")), then extract::<Settings>()
+   error count: 1
+   error: invalid socket address syntax for key "HTTP.LISTEN" in `APP_` environment variable(s)
+-- envy 0.4.2: envy::prefixed("APP_").from_env::<Flat>()
+   error: invalid socket address syntax
+-- clap 4.6.10: #[arg(env = ...)] on one Args struct per owner, #[command(flatten)] in the root
+   error: invalid value 'localhost:eighty' for '--http-listen <LISTEN>': invalid socket address syntax
+---- run 2
+-- config 0.15.27: Environment::with_prefix("APP").prefix_separator("_").separator("__"), then try_deserialize::<Settings>()
+   error: invalid socket address syntax for key `http.listen`
+-- figment 0.10.19: Figment::new().merge(Env::prefixed("APP_").split("__")), then extract::<Settings>()
+   error count: 1
+   error: invalid socket address syntax for key "HTTP.LISTEN" in `APP_` environment variable(s)
+-- envy 0.4.2: envy::prefixed("APP_").from_env::<Flat>()
+   error: invalid socket address syntax
+-- clap 4.6.10: #[arg(env = ...)] on one Args struct per owner, #[command(flatten)] in the root
+   error: invalid value 'localhost:eighty' for '--http-listen <LISTEN>': invalid socket address syntax
+---- run 3
+-- config 0.15.27: Environment::with_prefix("APP").prefix_separator("_").separator("__"), then try_deserialize::<Settings>()
+   error: invalid type: string "many", expected an integer for key `orders.max_quantity` in the environment
+-- figment 0.10.19: Figment::new().merge(Env::prefixed("APP_").split("__")), then extract::<Settings>()
+   error count: 1
+   error: invalid socket address syntax for key "HTTP.LISTEN" in `APP_` environment variable(s)
+-- envy 0.4.2: envy::prefixed("APP_").from_env::<Flat>()
+   error: invalid socket address syntax
+-- clap 4.6.10: #[arg(env = ...)] on one Args struct per owner, #[command(flatten)] in the root
+   error: invalid value 'localhost:eighty' for '--http-listen <LISTEN>': invalid socket address syntax
+---- run 4
+-- config 0.15.27: Environment::with_prefix("APP").prefix_separator("_").separator("__"), then try_deserialize::<Settings>()
+   error: invalid type: string "many", expected an integer for key `orders.max_quantity` in the environment
+-- figment 0.10.19: Figment::new().merge(Env::prefixed("APP_").split("__")), then extract::<Settings>()
+   error count: 1
+   error: invalid socket address syntax for key "HTTP.LISTEN" in `APP_` environment variable(s)
+-- envy 0.4.2: envy::prefixed("APP_").from_env::<Flat>()
+   error: invalid socket address syntax
+-- clap 4.6.10: #[arg(env = ...)] on one Args struct per owner, #[command(flatten)] in the root
+   error: invalid value 'localhost:eighty' for '--http-listen <LISTEN>': invalid socket address syntax
+---- run 5
+-- config 0.15.27: Environment::with_prefix("APP").prefix_separator("_").separator("__"), then try_deserialize::<Settings>()
+   error: invalid socket address syntax for key `http.listen`
+-- figment 0.10.19: Figment::new().merge(Env::prefixed("APP_").split("__")), then extract::<Settings>()
+   error count: 1
+   error: invalid socket address syntax for key "HTTP.LISTEN" in `APP_` environment variable(s)
+-- envy 0.4.2: envy::prefixed("APP_").from_env::<Flat>()
+   error: invalid socket address syntax
+-- clap 4.6.10: #[arg(env = ...)] on one Args struct per owner, #[command(flatten)] in the root
+   error: invalid value 'localhost:eighty' for '--http-listen <LISTEN>': invalid socket address syntax
+---- run 6
+-- config 0.15.27: Environment::with_prefix("APP").prefix_separator("_").separator("__"), then try_deserialize::<Settings>()
+   error: invalid type: string "many", expected an integer for key `orders.max_quantity` in the environment
+-- figment 0.10.19: Figment::new().merge(Env::prefixed("APP_").split("__")), then extract::<Settings>()
+   error count: 1
+   error: invalid socket address syntax for key "HTTP.LISTEN" in `APP_` environment variable(s)
+-- envy 0.4.2: envy::prefixed("APP_").from_env::<Flat>()
+   error: invalid socket address syntax
+-- clap 4.6.10: #[arg(env = ...)] on one Args struct per owner, #[command(flatten)] in the root
+   error: invalid value 'localhost:eighty' for '--http-listen <LISTEN>': invalid socket address syntax
+---- summary of the 6 runs
+config named http.listen:          3 run(s)
+config named orders.max_quantity:  3 run(s)
+figment 'error count: 1':          6 run(s)
+figment named HTTP.LISTEN:         6 run(s)
+envy 'invalid socket address syntax' with no name: 6 run(s)
+clap named --http-listen:          6 run(s)
+any loader named the missing DB url: 0 line(s)
+
+######## R2: which crates below orders depend on serde directly? cargo tree -e normal -p orders -i serde --depth 1
+serde v1.0.230
+├── either v1.19.0
+├── smallvec v1.16.6
+├── sqlx-core v0.9.1
+├── sqlx-core v0.9.1
+├── sqlx-macros-core v0.9.1
+└── sqlx-postgres v0.9.1
+
+######## R3: direct third-party dependencies of the shop workspace, with --no-dedupe
+(the list in out/00-toolchain.txt lacks redis: without --no-dedupe, cargo tree prints the member redisbus
+ first as a dependency cut off by --depth 1 and later as a root marked (*) without its own dependencies)
+
+axum v0.8.9
+futures-util v0.3.34
+krafka v0.34.0
+lapin v4.13.0
+redis v1.8.5
+reqwest v0.13.5
+serde v1.0.230
+serde_json v1.0.157
+sqlx v0.9.1
+tokio v1.54.2
+tokio-tungstenite v0.30.0
+tokio-util v0.7.20
+# exit code: 0

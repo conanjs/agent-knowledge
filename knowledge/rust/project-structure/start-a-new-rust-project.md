@@ -171,6 +171,8 @@ Run from the workspace root; the expected results are the lab's ✅[^lab].
 
 ## Related
 - [structuring-a-service-with-many-modules.md](structuring-a-service-with-many-modules.md) — the next decision: modules or crates for the domains of one service.
+- [service-structure-deep-dive.md](service-structure-deep-dive.md) — that decision worked through option by option, with one request followed through the folders.
+- [service-configuration.md](service-configuration.md), [service-transports-and-integrations.md](service-transports-and-integrations.md), [service-messaging-and-outbox.md](service-messaging-and-outbox.md) — what comes after the first endpoint: environment variables, the other edges of the service, and events.
 - [cargo-workspaces-features-and-profiles.md](cargo-workspaces-features-and-profiles.md) — resolution, feature unification and profiles behind these tables.
 - `rust/best-practices/lints-formatting-and-ci.md` and `rust/best-practices/dependencies-and-releases.md` — the CI policies this checklist links to.
 - [build-a-command-line-tool.md](build-a-command-line-tool.md) — a thin `main` over a library, end to end.

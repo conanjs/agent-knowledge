@@ -1,0 +1,31 @@
+[package]
+name = "api"
+description = "Binary 1: the HTTP and WebSocket edge. Composition root for requests."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+# business areas
+orders.workspace = true
+inventory.workspace = true
+payments.workspace = true
+# technical crates
+envcfg.workspace = true
+db.workspace = true
+outbox.workspace = true
+eventwire.workspace = true
+acmepay.workspace = true
+queries.workspace = true
+# third-party
+axum.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true
+
+[features]
+# Turns on code that must not compile (lab only).
+lab-uses-provider-dto = []  # name acmepay's private dto module from this crate

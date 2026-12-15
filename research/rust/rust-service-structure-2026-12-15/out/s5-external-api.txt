@@ -1,0 +1,54 @@
+# command: scripts/probe.sh external
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+######## cargo run -q -p probes -- external
+== 1. the provider answers: domain request -> provider JSON -> domain receipt
+   charge_order(order 1, 2500 cents) -> Ok(Charged { receipt: Receipt { provider_ref: "ch_1" }, attempts: 1 })
+   provider saw 1 call(s), created 1 charge(s); calls carrying 'Authorization: Bearer ...': 1
+== 2. the provider declines (HTTP 402 with its own error JSON): mapped to the domain's error, not retried
+   charge_order(order 2, 66600 cents) -> Err(Declined { reason: "insufficient funds (card_declined)" })
+   provider saw 1 call(s), created 0 charge(s)
+== 3. the first answer is late (provider needs 1500 ms, client timeout 300 ms), retry WITH the Idempotency-Key header
+   charge_order(order 3, 1250 cents) -> Ok(Charged { receipt: Receipt { provider_ref: "ch_1" }, attempts: 2 }) in 311 ms
+   provider saw 2 call(s), created 1 charge(s)
+== 4. the same, retry WITHOUT the header (ACMEPAY_SEND_IDEMPOTENCY_KEY=false)
+   charge_order(order 4, 1250 cents) -> Ok(Charged { receipt: Receipt { provider_ref: "ch_2" }, attempts: 2 }) in 311 ms
+   provider saw 2 call(s), created 2 charge(s)  <- the customer of order 4 is charged twice
+== 5. every answer is late: both attempts time out
+   charge_order(order 5, 1250 cents) -> Err(ProviderUnavailable { attempts: 2, last: "no answer within 300 ms" }) in 616 ms
+   provider saw 2 call(s), created 1 charge(s)
+== 6. nothing listens on the provider's address (client timeout 5000 ms, one attempt)
+   charge_order(order 6) -> Err(ProviderUnavailable { attempts: 1, last: "request failed: No connection could be made because the target machine actively refused it. (os error 10061)" }) in 2034 ms
+== 7. through HTTP: the domain's error becomes a status code at the edge
+    [api stdout] api: configuration ok: AppConfig { http: HttpConfig { listen: 127.0.0.1:56480, body_limit_bytes: 16384 }, ws: WsConfig { buffer: 16, close_on_shutdown: true }, db: Config { url: [REDACTED], max_connections: 5, acquire_timeout_ms: 3000 }, orders: Config { max_quantity: 100 }, payments: Config { charge_attempts: 2 }, acmepay: Config { base_url: "http://127.0.0.1:56481", api_key: [REDACTED], timeout_ms: 2000, send_idempotency_key: true } }
+    [api stdout] api: listening on 127.0.0.1:56480
+-- place order 1 (2 x A-1)
+   > POST /orders  {"order_id":1,"customer":"ana","sku":"A-1","quantity":2}
+   < 201 Created  [application/json]
+   < {"id":1,"sku":"A-1","qty":2,"total_cents":2500}
+-- charge order 1
+   > POST /orders/1/charge  
+   < 200 OK  [application/json]
+   < {"order_id":1,"provider_ref":"ch_1","attempts":1}
+-- place order 2 (1 x D-4, an amount the mock declines)
+   > POST /orders  {"order_id":2,"customer":"ana","sku":"D-4","quantity":1}
+   < 201 Created  [application/json]
+   < {"id":2,"sku":"D-4","qty":1,"total_cents":66600}
+-- charge order 2
+   > POST /orders/2/charge  
+   < 402 Payment Required  [application/json]
+   < {"error":"payment_declined","message":"payment declined: insufficient funds (card_declined)"}
+-- charge an order that does not exist
+   > POST /orders/9/charge  
+   < 404 Not Found  [application/json]
+   < {"error":"not_found","message":"order 9"}
+    [api stdout] api: stop requested
+    [api stdout] api: http server returned
+    [api stdout] api: websocket tasks ended: true
+    [api stdout] api: stopped cleanly
+== api exit code: Some(0)
+exit 0
+# exit code: 0

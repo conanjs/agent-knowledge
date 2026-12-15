@@ -1,0 +1,38 @@
+# One service, two binaries (api, worker), three business areas (orders,
+# inventory, payments), one PostgreSQL database. A virtual workspace: this
+# manifest has no [package], only the member list and shared settings.
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+publish = false
+
+[workspace.dependencies]
+# business areas (domain crates)
+orders = { path = "crates/orders" }
+inventory = { path = "crates/inventory" }
+payments = { path = "crates/payments" }
+# technical crates
+envcfg = { path = "crates/envcfg" }
+db = { path = "crates/db" }
+outbox = { path = "crates/outbox" }
+eventwire = { path = "crates/eventwire" }
+redisbus = { path = "crates/redisbus" }
+acmepay = { path = "crates/acmepay" }
+queries = { path = "crates/queries" }
+api = { path = "crates/api" }
+# third-party
+axum = { version = "0.8.9", default-features = false, features = ["http1", "json", "query", "tokio", "ws"] }
+futures-util = { version = "0.3.34", default-features = false, features = ["sink", "std"] }
+redis = { version = "1.8.5", default-features = false, features = ["tokio-comp", "streams"] }
+reqwest = { version = "0.13.5", default-features = false, features = ["json"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+sqlx = { version = "0.9.1", default-features = false, features = ["runtime-tokio", "postgres", "migrate", "macros"] }
+tokio = { version = "1.54.2", features = ["macros", "rt-multi-thread", "net", "time", "sync", "signal", "io-util", "io-std", "process"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "handshake"] }
+tokio-util = { version = "0.7.20", default-features = false, features = ["rt"] }

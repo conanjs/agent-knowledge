@@ -1,0 +1,20 @@
+[package]
+name = "brokerlab"
+description = "Lab drivers for Kafka and RabbitMQ: the consumer shape of worker::consume_once (decode, call payments in a transaction, commit, acknowledge) on two other brokers."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+payments.workspace = true
+db.workspace = true
+eventwire.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+futures-util.workspace = true
+# Kafka: pure Rust; its default feature `ring` compiles C and assembly with the
+# platform's C compiler (here MSVC), no CMake and no librdkafka.
+krafka = "0.34.0"
+# RabbitMQ (AMQP 0-9-1): pure Rust, no TLS feature enabled.
+lapin = { version = "4.13.0", default-features = false, features = ["default-runtime"] }

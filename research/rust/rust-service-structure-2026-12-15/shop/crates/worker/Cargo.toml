@@ -1,0 +1,22 @@
+[package]
+name = "worker"
+description = "Binary 2: no HTTP. Outbox relay, message consumer, scheduled job."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+# business areas (no `orders`: the worker never places an order)
+inventory.workspace = true
+payments.workspace = true
+# technical crates
+envcfg.workspace = true
+db.workspace = true
+outbox.workspace = true
+eventwire.workspace = true
+redisbus.workspace = true
+# third-party
+sqlx.workspace = true
+tokio.workspace = true
+tokio-util.workspace = true

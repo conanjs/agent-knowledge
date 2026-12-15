@@ -1,0 +1,16 @@
+[package]
+name = "orders"
+description = "Business area: orders. Owns the orders table and declares the ports it needs."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+envcfg.workspace = true
+sqlx.workspace = true
+
+[features]
+# Each feature turns on one piece of code that must not compile (lab only).
+lab-serde-on-domain = []      # #[derive(serde::Serialize)] on a domain type: serde is not a dependency here
+lab-uses-provider-types = []  # use acmepay::... : the provider adapter is not a dependency here
