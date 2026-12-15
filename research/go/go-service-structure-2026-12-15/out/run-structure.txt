@@ -1,0 +1,197 @@
+go version go1.27.4 linux/amd64
+
+==== S0 the final layout builds; who imports whom inside the module
+$ go build ./...
+[exit 0]
+$ go vet ./...
+[exit 0]
+cmd/api -> internal/inventory internal/orders internal/payments internal/platform/env internal/platform/httpapi internal/platform/outbox internal/platform/sqldb internal/platform/ws
+cmd/shopdemo -> internal/inventory internal/kernel internal/orders internal/payments internal/platform/bus internal/platform/env internal/platform/outbox internal/platform/redisbus internal/platform/sqldb internal/platform/ws internal/queries/ordersummary migrations tests/fakeprovider
+cmd/worker -> internal/inventory internal/orders internal/platform/bus internal/platform/env internal/platform/kafkabus internal/platform/outbox internal/platform/rabbitbus internal/platform/redisbus internal/platform/sqldb
+internal/inventory -> internal/inventory/internal/stockrules internal/kernel internal/platform/sqldb
+internal/inventory/internal/stockrules
+internal/kernel
+internal/orders -> internal/kernel internal/platform/env internal/platform/httpapi internal/platform/sqldb
+internal/payments -> internal/kernel internal/payments/internal/provider internal/platform/env
+internal/payments/internal/provider
+internal/platform/bus
+internal/platform/env
+internal/platform/httpapi -> internal/platform/env
+internal/platform/kafkabus -> internal/platform/bus internal/platform/env
+internal/platform/outbox
+internal/platform/rabbitbus -> internal/platform/bus internal/platform/env
+internal/platform/redisbus -> internal/platform/bus internal/platform/env
+internal/platform/sqldb -> internal/platform/env
+internal/platform/ws -> internal/platform/env
+internal/queries/ordersummary -> internal/kernel internal/platform/sqldb
+migrations
+tests/fakeprovider
+tests/integration
+$ sh /lab/scripts/check-imports.sh
+import rules hold: areas do not import each other; kernel and platform import no area
+[exit 0]
+
+==== S1 what each binary links, and what the orders package depends on
+# third-party modules linked into cmd/api:
+  github.com/coder/websocket
+  github.com/lib/pq
+# third-party modules linked into cmd/worker:
+  github.com/cespare/xxhash/v2
+  github.com/klauspost/compress
+  github.com/lib/pq
+  github.com/pierrec/lz4/v4
+  github.com/rabbitmq/amqp091-go
+  github.com/redis/go-redis/v9
+  github.com/twmb/franz-go
+  github.com/twmb/franz-go/pkg/kmsg
+  go.uber.org/atomic
+  golang.org/x/sys
+# third-party modules linked into cmd/shopdemo:
+  github.com/cespare/xxhash/v2
+  github.com/coder/websocket
+  github.com/lib/pq
+  github.com/redis/go-redis/v9
+  go.uber.org/atomic
+  golang.org/x/sys
+# third-party packages that internal/orders depends on:
+  none
+$ go list -deps ./internal/orders | grep -c '^net/http$'
+1
+[exit 0]
+$ go list -deps ./internal/payments | grep -E 'payments|net/http$'
+net/http
+example.com/shop/internal/payments/internal/provider
+example.com/shop/internal/payments
+[exit 0]
+$ go build -o /tmp/bin/ ./cmd/... && ls -l /tmp/bin | awk "NR>1 {printf \"%s %d bytes\n\", \$NF, \$5}"
+api 12828806 bytes
+shopdemo 17093898 bytes
+worker 20311751 bytes
+[exit 0]
+
+==== S2 rejected: business areas that import each other (import cycle)
+$ go build ./...
+package example.com/shop/cmd/api
+	imports example.com/shop/internal/inventory from main.go
+	imports example.com/shop/internal/orders from cycle_inventory.go
+	imports example.com/shop/internal/inventory from cycle_orders.go: import cycle not allowed
+[exit 1]
+
+==== S3 a business area's private package: nested internal/
+$ go build ./...
+package example.com/shop/internal/orders
+	internal/orders/peek_stockrules.go:3:8: use of internal package example.com/shop/internal/inventory/internal/stockrules not allowed
+[exit 1]
+$ go build ./...
+package example.com/shop/internal/orders
+	internal/orders/peek_provider.go:3:8: use of internal package example.com/shop/internal/payments/internal/provider not allowed
+[exit 1]
+
+==== S4 what the compiler does NOT reject, and a go list check that does
+$ go build ./...
+[exit 0]
+$ sh /lab/scripts/check-imports.sh
+RULE 1 BROKEN: internal/orders imports internal/inventory
+[exit 1]
+$ go build ./...
+[exit 0]
+$ sh /lab/scripts/check-imports.sh
+RULE 2 BROKEN: a kernel or platform package imports internal/orders
+[exit 1]
+
+==== S5 rejected: one flat package (module example.com/flatshop)
+$ find . -type f | sort
+./go.mod
+./inventory.go
+./orders.go
+./payments.go
+./shop_test.go
+[exit 0]
+$ go list ./...
+example.com/flatshop
+[exit 0]
+$ go vet ./...
+[exit 0]
+$ go test -count=1 -v . 2>&1 | grep -E "stock|^(--- |ok|FAIL|PASS)"
+    shop_test.go:7: after placeOrder("pen", 15): stock["pen"] = -5
+--- PASS: TestOrdersReachIntoInventory (0.00s)
+--- PASS: TestTake (0.00s)
+--- PASS: TestAuthorize (0.00s)
+PASS
+ok  	example.com/flatshop	0.002s
+[exit 0]
+
+==== S6 rejected: folders by technical layer (module example.com/layershop)
+$ find . -type f | sort
+./go.mod
+./handlers/handlers.go
+./handlers/handlers_test.go
+./models/models.go
+./repositories/repositories.go
+./repositories/repositories_test.go
+./services/services.go
+./services/services_test.go
+[exit 0]
+handlers -> models repositories services
+models
+repositories -> models
+services -> models repositories
+$ go test -count=1 -v ./handlers 2>&1 | grep -E "orders handler|^(--- |ok|FAIL)"
+    handlers_test.go:17: orders handler wrote inventory's storage directly: status 200, pens in stock = -5
+--- PASS: TestShortcutSkipsTheStockRule (0.00s)
+ok  	example.com/layershop/handlers	0.003s
+[exit 0]
+$ grep -rlE '\bOrder\b' --include='*.go' . | grep -v _test.go | sort
+./handlers/handlers.go
+./models/models.go
+./repositories/repositories.go
+./services/services.go
+[exit 0]
+
+==== S7 what one change re-tests, with an empty build and test cache per tree
+# flat: every test lives in the one package; the text of errDeclined changed
+second run:
+  example.com/flatshop	(cached)
+after a change to payments.go (the text of errDeclined):
+  example.com/flatshop	ran
+# layers: a field added to models.Product (an inventory type)
+second run:
+  handlers	(cached)
+  repositories	(cached)
+  services	(cached)
+after a change to models/models.go (field Reserved added):
+  handlers	ran
+  repositories	ran
+  services	ran
+# shop: the text of payments.ErrDeclined changed
+second run:
+  cmd/api	(cached)
+  internal/orders	(cached)
+  internal/payments	(cached)
+  internal/platform/env	(cached)
+  internal/platform/sqldb	(cached)
+  tests/integration	(cached)
+after a change to internal/payments/payments.go:
+  cmd/api	ran
+  internal/orders	(cached)
+  internal/payments	ran
+  internal/platform/env	(cached)
+  internal/platform/sqldb	(cached)
+  tests/integration	ran
+
+==== S8 rejected: pkg/ (a second module tries to import the shop's packages)
+$ cd /tmp/work/other && go build .
+package example.com/other
+	main.go:6:2: use of internal package example.com/shop/internal/kernel not allowed
+[exit 1]
+$ cd /tmp/work/other && go build . && ./other
+1
+[exit 0]
+
+==== S9 rejected: a root configuration package that the business areas import
+$ go build ./...
+package example.com/shop/cmd/api
+	imports example.com/shop/internal/orders from main.go
+	imports example.com/shop/internal/config from orders_reads_root.go
+	imports example.com/shop/internal/orders from rootconfig.go: import cycle not allowed
+[exit 1]

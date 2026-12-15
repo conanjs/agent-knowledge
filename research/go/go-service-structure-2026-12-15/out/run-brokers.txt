@@ -1,0 +1,95 @@
+$ docker exec gsvc-kafka /opt/kafka/bin/kafka-topics.sh --version
+4.4.0
+
+==== K1 Kafka: 3 events; the consumer is killed after the database commit, before the offset commit
+go version go1.27.4 linux/amd64
+$ /tmp/bin/shopdemo seed 3
+seed: placed order 1 (1 pen); its event row is in the outbox
+seed: placed order 2 (1 pen); its event row is in the outbox
+seed: placed order 3 (1 pen); its event row is in the outbox
+state: orders=3 outbox_unsent=3 outbox_sent=0 units_sold(pen)=0 processed_events=0
+[exit 0]
+$ WORKER_ROLES=relay WORKER_LAB_EXIT_AFTER_IDLE=2s env BUS_KIND=kafka KAFKA_BROKERS=gsvc-kafka:9092 KAFKA_SESSION_TIMEOUT=6s WORKER_RELAY_INTERVAL=100ms /tmp/bin/worker
+worker[worker-1]: started: bus=kafka roles=[relay] group=inventory
+worker[worker-1]: relay: published 3 event(s) and marked them as sent
+worker[worker-1]: idle for 2s, stopping
+worker[worker-1]: stopped
+[exit 0]
+$ WORKER_ROLES=consumer WORKER_LAB_KILL_BEFORE_ACK=1 env BUS_KIND=kafka KAFKA_BROKERS=gsvc-kafka:9092 KAFKA_SESSION_TIMEOUT=6s WORKER_RELAY_INTERVAL=100ms /tmp/bin/worker
+worker[worker-1]: started: bus=kafka roles=[consumer] group=inventory
+worker[worker-1]: consumer: delivery partition 0 offset 0 redelivered=false applied=true
+worker[worker-1]: consumer: database change committed; LAB: killing this process before the acknowledgement
+Killed
+[exit 137]
+$ /tmp/bin/shopdemo state
+state: orders=3 outbox_unsent=0 outbox_sent=3 units_sold(pen)=1 processed_events=1
+[exit 0]
+# the broker's view of the group, from its own tool:
+$ docker exec gsvc-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group inventory
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                   HOST            CLIENT-ID
+inventory       orders.placed   0          -               3               -               worker-1-a2d485e0-0e31-4392-b9d2-f1d59956e732 /172.18.0.6     worker-1
+
+==== K2 Kafka: the consumer starts again in the same group
+$ WORKER_ROLES=consumer WORKER_LAB_EXIT_AFTER_IDLE=15s env BUS_KIND=kafka KAFKA_BROKERS=gsvc-kafka:9092 KAFKA_SESSION_TIMEOUT=6s WORKER_RELAY_INTERVAL=100ms /tmp/bin/worker
+worker[worker-1]: started: bus=kafka roles=[consumer] group=inventory
+worker[worker-1]: consumer: delivery partition 0 offset 0 redelivered=false applied=false
+worker[worker-1]: consumer: delivery partition 0 offset 1 redelivered=false applied=true
+worker[worker-1]: consumer: delivery partition 0 offset 2 redelivered=false applied=true
+worker[worker-1]: idle for 15s, stopping
+worker[worker-1]: stopped
+[exit 0]
+$ /tmp/bin/shopdemo state
+state: orders=3 outbox_unsent=0 outbox_sent=3 units_sold(pen)=3 processed_events=3
+[exit 0]
+$ docker exec gsvc-kafka /opt/kafka/bin/kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group inventory
+
+Consumer group 'inventory' has no active members.
+
+GROUP           TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID     HOST            CLIENT-ID
+inventory       orders.placed   0          3               3               0               -               -               -
+$ docker exec gsvc-rabbitmq rabbitmqctl -q version
+4.4.2
+
+==== R1 RabbitMQ: 3 events; the consumer is killed after the database commit, before the acknowledgement
+$ /tmp/bin/shopdemo seed 3
+seed: placed order 1 (1 pen); its event row is in the outbox
+seed: placed order 2 (1 pen); its event row is in the outbox
+seed: placed order 3 (1 pen); its event row is in the outbox
+state: orders=3 outbox_unsent=3 outbox_sent=0 units_sold(pen)=0 processed_events=0
+[exit 0]
+$ WORKER_ROLES=relay WORKER_LAB_EXIT_AFTER_IDLE=2s env BUS_KIND=rabbitmq RABBITMQ_URL=amqp://lab:lab-only-password@gsvc-rabbitmq:5672/ WORKER_RELAY_INTERVAL=100ms /tmp/bin/worker
+worker[worker-1]: started: bus=rabbitmq roles=[relay] group=inventory
+worker[worker-1]: relay: published 3 event(s) and marked them as sent
+worker[worker-1]: idle for 2s, stopping
+worker[worker-1]: stopped
+[exit 0]
+$ WORKER_ROLES=consumer WORKER_LAB_KILL_BEFORE_ACK=1 env BUS_KIND=rabbitmq RABBITMQ_URL=amqp://lab:lab-only-password@gsvc-rabbitmq:5672/ WORKER_RELAY_INTERVAL=100ms /tmp/bin/worker
+worker[worker-1]: started: bus=rabbitmq roles=[consumer] group=inventory
+worker[worker-1]: consumer: delivery ZAM2VWTAN5LFQY26TH7R575VYI redelivered=false applied=true
+worker[worker-1]: consumer: database change committed; LAB: killing this process before the acknowledgement
+Killed
+[exit 137]
+$ /tmp/bin/shopdemo state
+state: orders=3 outbox_unsent=0 outbox_sent=3 units_sold(pen)=1 processed_events=1
+[exit 0]
+# the broker's view of the queue, from its own tool:
+$ docker exec gsvc-rabbitmq rabbitmqctl -q list_queues name messages_ready messages_unacknowledged
+name	messages_ready	messages_unacknowledged
+orders.placed.inventory	3	0
+
+==== R2 RabbitMQ: the consumer starts again on the same queue
+$ WORKER_ROLES=consumer WORKER_LAB_EXIT_AFTER_IDLE=2s env BUS_KIND=rabbitmq RABBITMQ_URL=amqp://lab:lab-only-password@gsvc-rabbitmq:5672/ WORKER_RELAY_INTERVAL=100ms /tmp/bin/worker
+worker[worker-1]: started: bus=rabbitmq roles=[consumer] group=inventory
+worker[worker-1]: consumer: delivery ZAM2VWTAN5LFQY26TH7R575VYI redelivered=true applied=false
+worker[worker-1]: consumer: delivery SDDZQSJGAG5NZZVXRHAEQX5UPD redelivered=false applied=true
+worker[worker-1]: consumer: delivery NXAGXLDVJFQNQ4EDJXLBOCCGUQ redelivered=false applied=true
+worker[worker-1]: idle for 2s, stopping
+worker[worker-1]: stopped
+[exit 0]
+$ /tmp/bin/shopdemo state
+state: orders=3 outbox_unsent=0 outbox_sent=3 units_sold(pen)=3 processed_events=3
+[exit 0]
+$ docker exec gsvc-rabbitmq rabbitmqctl -q list_queues name messages_ready messages_unacknowledged
+name	messages_ready	messages_unacknowledged
+orders.placed.inventory	0	0
