@@ -1,0 +1,73 @@
+# command: scripts/shapes_compile.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+machine: 12 logical CPUs; Intel Core i7-10750H, 32 GB RAM; Windows 11 x64; dev profile
+================ mono
+round 1 clean build: 43435 ms (exit 0)
+    recompiled: shop-mono
+round 2 clean build: 54071 ms (exit 0)
+round 3 clean build: 46219 ms (exit 0)
+round 1 body edit in inventory: 7718 ms (exit 0)
+    recompiled: shop-mono
+round 2 body edit in inventory: 7136 ms (exit 0)
+round 3 body edit in inventory: 7069 ms (exit 0)
+round 1 body edit in catalog: 7475 ms (exit 0)
+    recompiled: shop-mono
+round 2 body edit in catalog: 7164 ms (exit 0)
+round 3 body edit in catalog: 7075 ms (exit 0)
+round 1 body edit in kernel: 7532 ms (exit 0)
+    recompiled: shop-mono
+round 2 body edit in kernel: 7580 ms (exit 0)
+round 3 body edit in kernel: 8931 ms (exit 0)
+round 1 signature edit in inventory: 9289 ms (exit 0)
+    recompiled: shop-mono
+round 2 signature edit in inventory: 8955 ms (exit 0)
+round 3 signature edit in inventory: 11126 ms (exit 0)
+grand total 60240
+================ ws
+round 1 clean build: 23879 ms (exit 0)
+    recompiled: kernel
+    recompiled: payments
+    recompiled: inventory
+    recompiled: catalog
+    recompiled: billing
+    recompiled: orders
+    recompiled: shipping
+    recompiled: app
+round 2 clean build: 23151 ms (exit 0)
+round 3 clean build: 23383 ms (exit 0)
+round 1 body edit in inventory: 5346 ms (exit 0)
+    recompiled: inventory
+    recompiled: orders
+    recompiled: shipping
+    recompiled: app
+round 2 body edit in inventory: 5671 ms (exit 0)
+round 3 body edit in inventory: 5079 ms (exit 0)
+round 1 body edit in catalog: 3939 ms (exit 0)
+    recompiled: catalog
+    recompiled: app
+round 2 body edit in catalog: 4637 ms (exit 0)
+round 3 body edit in catalog: 5195 ms (exit 0)
+round 1 body edit in kernel: 5559 ms (exit 0)
+    recompiled: kernel
+    recompiled: payments
+    recompiled: inventory
+    recompiled: catalog
+    recompiled: orders
+    recompiled: billing
+    recompiled: shipping
+    recompiled: app
+round 2 body edit in kernel: 5475 ms (exit 0)
+round 3 body edit in kernel: 5708 ms (exit 0)
+round 1 signature edit in inventory: 5492 ms (exit 0)
+    recompiled: inventory
+    recompiled: orders
+    recompiled: shipping
+    recompiled: app
+round 2 signature edit in inventory: 5359 ms (exit 0)
+round 3 signature edit in inventory: 4581 ms (exit 0)
+grand total 60240
+# exit code: 0

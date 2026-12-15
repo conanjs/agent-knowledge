@@ -1,0 +1,67 @@
+# command: scripts/tests_layout.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+machine: 12 logical CPUs; Intel Core i7-10750H, 32 GB RAM; Windows 11 x64
+================ split
+---- cargo test --no-run: executables
+  Executable unittests src\lib.rs (...)
+  Executable tests\t01.rs (...)
+  Executable tests\t02.rs (...)
+  Executable tests\t03.rs (...)
+  Executable tests\t04.rs (...)
+  Executable tests\t05.rs (...)
+  Executable tests\t06.rs (...)
+  Executable tests\t07.rs (...)
+  Executable tests\t08.rs (...)
+  Executable tests\t09.rs (...)
+  Executable tests\t10.rs (...)
+  Executable tests\t11.rs (...)
+  Executable tests\t12.rs (...)
+  Executable tests\t13.rs (...)
+  Executable tests\t14.rs (...)
+  Executable tests\t15.rs (...)
+  Executable tests\t16.rs (...)
+  Executable tests\t17.rs (...)
+  Executable tests\t18.rs (...)
+  Executable tests\t19.rs (...)
+  Executable tests\t20.rs (...)
+test executables: 21, total size: 21486592 bytes
+round 1 a) own targets from clean: 2702 ms (exit 0)
+round 1 b) after editing src/lib.rs: 2607 ms (exit 0)
+round 1 c) after editing tests/t07.rs: 623 ms (exit 0)
+round 1 d) cargo test (built): 2761 ms (exit 0)
+round 2 a) own targets from clean: 2837 ms (exit 0)
+round 2 b) after editing src/lib.rs: 2618 ms (exit 0)
+round 2 c) after editing tests/t07.rs: 582 ms (exit 0)
+round 2 d) cargo test (built): 2227 ms (exit 0)
+round 3 a) own targets from clean: 2795 ms (exit 0)
+round 3 b) after editing src/lib.rs: 2884 ms (exit 0)
+round 3 c) after editing tests/t07.rs: 644 ms (exit 0)
+round 3 d) cargo test (built): 2550 ms (exit 0)
+---- tests run (cargo test -q, summary lines)
+22 result lines, 101 passed
+================ single
+---- cargo test --no-run: executables
+  Executable unittests src\lib.rs (...)
+  Executable tests\it\main.rs (...)
+test executables: 2, total size: 2108928 bytes
+round 1 a) own targets from clean: 1363 ms (exit 0)
+round 1 b) after editing src/lib.rs: 1124 ms (exit 0)
+round 1 c) after editing tests/it/t07.rs: 823 ms (exit 0)
+round 1 d) cargo test (built): 441 ms (exit 0)
+round 2 a) own targets from clean: 1237 ms (exit 0)
+round 2 b) after editing src/lib.rs: 1003 ms (exit 0)
+round 2 c) after editing tests/it/t07.rs: 776 ms (exit 0)
+round 2 d) cargo test (built): 424 ms (exit 0)
+round 3 a) own targets from clean: 1293 ms (exit 0)
+round 3 b) after editing src/lib.rs: 1072 ms (exit 0)
+round 3 c) after editing tests/it/t07.rs: 764 ms (exit 0)
+round 3 d) cargo test (built): 389 ms (exit 0)
+---- tests run (cargo test -q, summary lines)
+3 result lines, 101 passed
+================ single: run one module only
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 95 filtered out; finished in 0.00s
+# exit code: 0

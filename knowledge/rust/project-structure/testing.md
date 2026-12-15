@@ -3,16 +3,16 @@ schema: knowledge-doc/v1
 type: concept
 topic: rust/project-structure
 status: verified
-applies-to: ["Rust 1.100.0", "edition 2024", "proptest 1.12"]
+applies-to: ["Rust 1.100.0", "edition 2024", "proptest 1.12", "Integration-test layout rows (20 files in tests/ against one tests/it/main.rs): Windows 11 x64 native lab of 2026-12-15, Rust and Cargo 1.100.1"]
 last-verified: 2026-11-24
-last-updated: 2026-11-24
-tags: [rust, testing, cargo-test, libtest, unit-tests, integration-tests, doc-tests, should-panic, ignore, test-threads, output-capture, proptest, property-testing, shrinking]
+last-updated: 2026-12-15
+tags: [rust, testing, cargo-test, libtest, unit-tests, integration-tests, doc-tests, should-panic, ignore, test-threads, output-capture, proptest, property-testing, shrinking, test-layout, tests-main-rs]
 ---
 
 # Testing in Rust: unit, integration, doc and property tests
 
 ## Summary
-**TL;DR:** `cargo test` builds and runs three kinds of tests: **unit tests** in a `#[cfg(test)] mod tests` next to the code (they can call private items), **integration tests** in `tests/*.rs` (each file is its own crate and sees only the public API), and **doc tests** taken from code blocks in `///` comments (merged into one binary in edition 2024). A test passes when it returns without panicking, or returns `Ok`; `#[should_panic(expected = "…")]` inverts that and `#[ignore]` skips a test unless you pass `--ignored` or `--include-ignored`. The harness runs tests on parallel threads of one process: three 500 ms tests took 0.50 s, and 1.51 s with `--test-threads=1`. It hides the output of passing tests unless you pass `--show-output` or `--no-capture` (`--nocapture` is a deprecated alias). proptest generates random inputs and **shrinks** a failure: an `(a + b) / 2` overflow shrank to `a = 1096256322, b = 3198710974`, whose sum is exactly 2³².
+**TL;DR:** `cargo test` builds and runs three kinds of tests: **unit tests** in a `#[cfg(test)] mod tests` next to the code (they can call private items), **integration tests** in `tests/*.rs` (each file is its own crate and sees only the public API), and **doc tests** taken from code blocks in `///` comments (merged into one binary in edition 2024). A test passes when it returns without panicking, or returns `Ok`; `#[should_panic(expected = "…")]` inverts that and `#[ignore]` skips a test unless you pass `--ignored` or `--include-ignored`. The harness runs tests on parallel threads of one process: three 500 ms tests took 0.50 s, and 1.51 s with `--test-threads=1`. It hides the output of passing tests unless you pass `--show-output` or `--no-capture` (`--nocapture` is a deprecated alias). proptest generates random inputs and **shrinks** a failure: an `(a + b) / 2` overflow shrank to `a = 1096256322, b = 3198710974`, whose sum is exactly 2³². Twenty integration-test files gave 21 test executables, which took 2.6–2.9 s to rebuild after a library edit; the same files as modules of one `tests/it/main.rs` gave 2 executables, rebuilt in 1.0–1.1 s (Windows lab, 3 rounds) ✅[^13].
 **Use this when:** organising tests in a crate; a test passes alone and fails in the full run; output of a test does not appear; you need to run a subset; you want to test a property over many inputs.
 **Not this doc:** testing concurrent code with loom → `rust/concurrency/atomics-and-memory-ordering.md`; finding undefined behaviour with Miri → `rust/unsafe/unsafe-rust-and-undefined-behavior.md`; benchmarks with criterion → `rust/performance/zero-cost-abstractions-and-optimization.md`; testing a binary end to end through its exit codes → `rust/project-structure/build-a-command-line-tool.md`; pinning legacy behaviour before a change → `testing/characterization-tests.md`.
 
@@ -123,12 +123,15 @@ Step 5 is the documented fallback: `SourceParallel` walks up from the test file 
 | `panic = "abort"` for tests | Not supported by default ✅[^5] | Tests rely on catching panics in one process |
 | Unit tests' working directory | The package root ✅[^12] | Relative paths in tests resolve from there |
 | Integration-test property failures | Regression file lands in `tests/`, next to the test file ✅[^1] | No `lib.rs`/`main.rs` above `tests/` ✅[^9] |
+| 20 test files directly in `tests/` (5 tests each, a library using `serde_json`) | 21 test executables (one per file, plus the unit tests), 21,486,592 bytes in all; 2.7–2.8 s to build the package's own targets, 2.6–2.9 s to rebuild after a library edit, 2.2–2.8 s for `cargo test` ✅[^13] | Each file is a separate crate and executable, and `cargo test` runs the executables one after another ✅[^4] ✅[^14] |
+| The same 20 files as modules of `tests/it/main.rs` | 2 executables, 2,108,928 bytes; 1.2–1.4 s, 1.0–1.1 s after a library edit, 0.39–0.44 s for `cargo test`; an edit to one test file rebuilt the whole test crate in 0.76–0.82 s, against 0.58–0.64 s for one separate file ✅[^13] | A `main.rs` in a subfolder of `tests/` makes one target named after the folder ✅[^15]; `cargo test --test it t07::` ran that module's 5 tests ✅[^13] |
 
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
 | Unit tests in `mod tests` | Reach private items; live next to the code ✅[^4] | Can couple tests to internals |
 | Integration tests in `tests/` | Test only the public API, as a user would ✅[^4] | One more crate to compile per file |
+| One integration-test crate (`tests/it/main.rs` plus modules) | 2 executables instead of 21, and rebuilds after a library edit about 2.5× faster in the lab ✅[^13]; the Cargo Book suggests it for many integration tests, with parallel runs inside one harness ✅[^14] | An edit to one test file recompiles every test module (0.76–0.82 s against 0.58–0.64 s) ✅[^13] |
 | Doc tests | Examples in the docs cannot go stale ✅[^6] | Each block is a small program to compile; edition 2024 merges them to cut that cost ✅[^6] |
 | Property tests | Find inputs nobody thought of; shrink to a minimal case ✅[^1] | Random by default; 256 cases per property cost time ✅[^8] |
 | `--test-threads=1` | No interference through shared state ✅[^3] | Total time adds up (1.51 s vs 0.50 s in the lab) ✅[^1] |
@@ -138,11 +141,12 @@ Step 5 is the documented fallback: `SourceParallel` walks up from the test file 
 - Give each test its own temporary file names and never mutate process-wide state such as environment variables in parallel tests. [rule-candidate]
 - Use `#[should_panic(expected = "…")]`, never a bare `#[should_panic]`, so an unrelated panic cannot pass the test. [rule-candidate]
 - Write `--no-capture`, not the deprecated `--nocapture`.
+- Past a handful of integration-test files, make them modules of one `tests/<name>/main.rs`.
 - Commit proptest regression files so every run replays past failures; the generated file's own header recommends it ✅[^1].
 - Mark slow tests `#[ignore = "reason"]` and run them in CI with `-- --include-ignored`.
 
 ## Verification status
-- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 77 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
 
 ## References
 - `linux/lab-setup.md` — the Rust 1.100.0 lab (`rustlab:1`) where every behaviour marked with this note ran on 2026-11-24. [^1]
@@ -157,6 +161,9 @@ Step 5 is the documented fallback: `SourceParallel` walks up from the test file 
 - [Primitive type u32: midpoint](https://doc.rust-lang.org/std/primitive.u32.html#method.midpoint) — Rust standard library, living. Backs: `midpoint` never overflows, rounds toward zero. [^10]
 - [Environment Variables](https://doc.rust-lang.org/cargo/reference/environment-variables.html) — The Cargo Book, living. Backs: `CARGO_BIN_EXE_<name>` in integration tests. [^11]
 - [cargo test](https://doc.rust-lang.org/cargo/commands/cargo-test.html) — The Cargo Book, living. Backs: doc tests from the library target, Cargo options versus harness options, working directory. [^12]
+- Lab of 2026-12-15 (Windows 11 x64 native, Rust and Cargo 1.100.1, Intel Core i7-10750H with 12 logical CPUs): experiment E6 of [`research/rust/rust-project-init-2026-12-15/`](../../../research/rust/rust-project-init-2026-12-15/README.md), `scripts/gen_tests_layout.mjs` and `scripts/tests_layout.sh`, output `out/e6_tests_layout.txt`; times are wall-clock ranges over 3 rounds. [^13]
+- [Cargo Targets: integration tests](https://doc.rust-lang.org/cargo/reference/cargo-targets.html#integration-tests) — The Cargo Book, living (read 2026-12-15). Backs: one executable per integration test, run serially, and the advice to use a single integration test split into modules. [^14]
+- [Package Layout](https://doc.rust-lang.org/cargo/guide/project-layout.html) — The Cargo Book, living (read 2026-12-15). Backs: multi-file integration tests as `tests/<name>/main.rs`, named after the folder. [^15]
 
 ## Related
 - `rust/project-structure/build-a-command-line-tool.md` — unit tests plus an end-to-end test of a binary.
