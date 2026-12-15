@@ -152,3 +152,6 @@ Why every piece pays off:
 - `go/best-practices/style-guides-comparison.md` — package naming, `init()`, and global-state rules across style guides.
 - `go/packages-modules/starting-a-new-project.md` — the day-one checklist for a new module.
 - `go/packages-modules/service-with-internal-modules.md` — one service whose `internal/` holds many business modules.
+- `go/packages-modules/service-structure-deep-dive.md` — how that layout is chosen: each rejected option and what it cost in a lab.
+- `go/packages-modules/service-transports-and-integrations.md` and `go/packages-modules/service-messaging-and-outbox.md` — where handlers, WebSocket, brokers, external APIs and a second binary go.
+- `go/packages-modules/service-configuration.md` — configuration loaded once in `run`, one struct per owner.

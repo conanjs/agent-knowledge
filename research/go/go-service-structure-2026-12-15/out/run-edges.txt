@@ -1,0 +1,239 @@
+go version go1.27.4 linux/amd64
+
+==== E1 create-order handler: request DTO, validation, response DTO
+$ go test -count=1 -v -run "TestCreateHandler|TestUnknownFieldWithoutDisallow|TestDecodeIntoDomainType|TestBodyIsReadOnlyToTheLimit" ./internal/orders | sh /lab/scripts/logs.sh
+valid request                      -> 201 {"id":7,"sku":"pen","qty":2,"total_cents":300}
+unknown field                      -> 400 {"error":"bad_json","detail":"json: unknown field \"total_cents\""}
+wrong type                         -> 400 {"error":"bad_json","detail":"json: cannot unmarshal string into Go struct field CreateRequest.qty of type int"}
+second JSON value after the first  -> 400 {"error":"bad_json","detail":"unexpected data after the JSON value"}
+not JSON                           -> 400 {"error":"bad_json","detail":"invalid character 's' looking for beginning of value"}
+body of 1,000 bytes, limit 256     -> 413 {"error":"body_too_large"}
+three invalid fields               -> 422 {"error":"validation_failed","fields":[{"field":"sku","problem":"must be 1 to 32 characters of a-z, 0-9 or -"},{"field":"qty","problem":"must be between 1 and the configured maximum"},{"field":"unit_cents","problem":"must be positive"}]}
+facade returns out of stock        -> 409 {"error":"out_of_stock"}
+facade returns an unknown error    -> 500 {"error":"internal_error"}
+without DisallowUnknownFields  -> 201 {"id":7,"sku":"pen","qty":2,"total_cents":300} (total_cents:1 was ignored without a word)
+decoded into orders.Order: err=<nil> value={ID:999 SKU:pen Qty:1 Total:1 PaymentToken:forged}
+decoded into orders.CreateRequest with DisallowUnknownFields: err=json: unknown field "ID"
+body offered: 1048586 bytes; bytes the handler read before answering 413: 257
+ok  	example.com/shop/internal/orders	0.006s
+[exit 0]
+
+==== E2 encoding/json and encoding/json/v2 on the same request bodies
+$ go test -count=1 -v -run TestJSONv1AndV2 ./internal/orders | sh /lab/scripts/logs.sh
+exact field names: {"sku":"pen","qty":2,"unit_cents":150}
+  encoding/json Unmarshal                          ok {SKU:pen Qty:2 UnitCents:150}
+  encoding/json Decoder + DisallowUnknownFields    ok {SKU:pen Qty:2 UnitCents:150}
+  encoding/json/v2 Unmarshal                       ok {SKU:pen Qty:2 UnitCents:150}
+  encoding/json/v2 Unmarshal + RejectUnknownMembers ok {SKU:pen Qty:2 UnitCents:150}
+unknown field: {"sku":"pen","qty":2,"unit_cents":150,"admin":true}
+  encoding/json Unmarshal                          ok {SKU:pen Qty:2 UnitCents:150}
+  encoding/json Decoder + DisallowUnknownFields    error: json: unknown field "admin"
+  encoding/json/v2 Unmarshal                       ok {SKU:pen Qty:2 UnitCents:150}
+  encoding/json/v2 Unmarshal + RejectUnknownMembers error: json: cannot unmarshal JSON string into Go orders.CreateRequest: unknown object member name "admin"
+field name in another case: {"SKU":"pen","QTY":2,"Unit_Cents":150}
+  encoding/json Unmarshal                          ok {SKU:pen Qty:2 UnitCents:150}
+  encoding/json Decoder + DisallowUnknownFields    ok {SKU:pen Qty:2 UnitCents:150}
+  encoding/json/v2 Unmarshal                       ok {SKU: Qty:0 UnitCents:0}
+  encoding/json/v2 Unmarshal + RejectUnknownMembers error: json: cannot unmarshal JSON string into Go orders.CreateRequest: unknown object member name "SKU"
+the same field twice: {"sku":"pen","qty":2,"qty":50,"unit_cents":150}
+  encoding/json Unmarshal                          ok {SKU:pen Qty:50 UnitCents:150}
+  encoding/json Decoder + DisallowUnknownFields    ok {SKU:pen Qty:50 UnitCents:150}
+  encoding/json/v2 Unmarshal                       error: jsontext: duplicate object member name "qty"
+  encoding/json/v2 Unmarshal + RejectUnknownMembers error: jsontext: duplicate object member name "qty"
+data after the value: {"sku":"pen","qty":2,"unit_cents":150} trailing
+  encoding/json Unmarshal                          error: invalid character 't' after top-level value
+  encoding/json Decoder + DisallowUnknownFields    ok {SKU:pen Qty:2 UnitCents:150}
+  encoding/json/v2 Unmarshal                       error: jsontext: invalid character 't' after top-level value after offset 39
+  encoding/json/v2 Unmarshal + RejectUnknownMembers error: jsontext: invalid character 't' after top-level value after offset 39
+ok  	example.com/shop/internal/orders	0.004s
+[exit 0]
+
+==== E3 external API: the payments area calls a provider (httptest server)
+$ go test -count=1 -v ./internal/payments | sh /lab/scripts/logs.sh
+amount 300:  err=<nil>; provider calls=1 charges=1; Idempotency-Key sent=true (26 characters); Authorization sent=true
+amount 5000: err=payments: declined; errors.Is(err, payments.ErrDeclined)=true; provider calls for this amount=1 (a 402 is not retried) charges=0
+provider answers after 300ms, PAYMENTS_TIMEOUT=100ms: returned after 100ms; errors.Is(err, payments.ErrUnavailable)=true; err=payments: provider unavailable: Post "http://127.0.0.1:34837/v1/charges": context deadline exceeded
+retry with an idempotency key:                 err=<nil>; provider calls=2 charges=1
+retry without a key (unsafe):                  err=<nil>; provider calls=2 charges=2
+no key, so no retry:                           err=payments: provider unavailable: provider: status 503, code "unavailable"; provider calls=1 charges=1
+ok  	example.com/shop/internal/payments	0.127s
+[exit 0]
+
+==== E4 configuration: per-owner structs, a fake lookup, all errors at once
+$ go test -count=1 -race -v ./cmd/api | sh /lab/scripts/logs.sh
+subtest with HTTP_ADDR=:8082 read :8082
+subtest with HTTP_ADDR=:8081 read :8081
+subtest with HTTP_ADDR=:8083 read :8083
+    --- PASS: TestLoadConfigInParallel/:8082 (0.00s)
+    --- PASS: TestLoadConfigInParallel/:8081 (0.00s)
+    --- PASS: TestLoadConfigInParallel/:8083 (0.00s)
+fmt %+v: {HTTP:{Addr::8080 MaxBodyBytes:1048576 ReadHeaderTimeout:5s ShutdownTimeout:10s} Database:{URL:[REDACTED] MaxOpenConns:10} WS:{SendBuffer:16 WriteTimeout:5s} Orders:{MaxQty:100} Payments:{ProviderURL:https://provider.example APIKey:[REDACTED] Timeout:2s Attempts:3}}
+slog JSON: {"time":"2026-12-15T16:20:21.929842297Z","level":"INFO","msg":"configuration loaded","config":{"HTTP":{"Addr":":8080","MaxBodyBytes":1048576,"ReadHeaderTimeout":5000000000,"ShutdownTimeout":10000000000},"Database":{"URL":"[REDACTED]","MaxOpenConns":10},"WS":{"SendBuffer":16,"WriteTimeout":5000000000},"Orders":{"MaxQty":100},"Payments":{"ProviderURL":"https://provider.example","APIKey":"[REDACTED]","Timeout":2000000000,"Attempts":3}}}
+loadConfig returned one error:
+DATABASE_URL: required, but not set
+PAYMENTS_PROVIDER_URL: not an absolute http(s) URL
+PAYMENTS_TIMEOUT: not a duration such as 500ms or 2s: "2sec"
+run with an empty environment: invalid configuration:
+DATABASE_URL: required, but not set
+PAYMENTS_PROVIDER_URL: required, but not set
+PAYMENTS_API_KEY: required, but not set
+ok  	example.com/shop/cmd/api	1.014s
+[exit 0]
+$ go test -count=1 -v -run TestReaderCollectsEveryError ./internal/platform/env | sh /lab/scripts/logs.sh
+one error value for 4 problems:
+A_PORT: not an integer: "eighty"
+A_WAIT: not a duration such as 500ms or 2s: "5 minutes"
+B_KEY: required, but not set
+B_URL: required, but not set
+ok  	example.com/shop/internal/platform/env	0.003s
+[exit 0]
+# the real binaries with a broken environment (env -i: nothing inherited)
+$ env -i PAYMENTS_PROVIDER_URL=provider PAYMENTS_TIMEOUT=2sec PAYMENTS_API_KEY=lab-only-api-key /tmp/bin/api
+api: invalid configuration:
+DATABASE_URL: required, but not set
+PAYMENTS_PROVIDER_URL: not an absolute http(s) URL
+PAYMENTS_TIMEOUT: not a duration such as 500ms or 2s: "2sec"
+[exit 1]
+$ env -i DATABASE_URL=postgres://lab@db/shop BUS_KIND=nats /tmp/bin/worker
+worker: invalid configuration:
+BUS_KIND: must be redis, kafka or rabbitmq, got "nats"
+[exit 1]
+$ env -i DATABASE_URL=postgres://lab@db/shop BUS_KIND=kafka WORKER_ROLES=relay,cron /tmp/bin/worker
+worker: invalid configuration:
+WORKER_ROLES: unknown role "cron" (want relay, consumer, jobs)
+KAFKA_BROKERS: required, but not set
+[exit 1]
+# time from start to exit for the first of them, 5 runs, in milliseconds:
+4 4 4 4 4 
+
+==== E5 a secret type: what each printing path shows
+$ go test -count=1 -v -run TestSecretPrinting ./internal/platform/env | sh /lab/scripts/logs.sh
+== type naive string, with String()
+  fmt %v                   ok    [REDACTED]
+  fmt %+v                  ok    [REDACTED]
+  fmt %s                   ok    [REDACTED]
+  fmt %q                   ok    "[REDACTED]"
+  fmt %#v                  LEAK  "hunter2"
+  fmt %x                   ok    5b52454441435445445d
+  fmt %d                   LEAK  %!d(env_test.naive=hunter2)
+  fmt %+v of a struct      LEAK  {Exported:[REDACTED] hidden:hunter2}
+  fmt %#v of a struct      LEAK  env_test.holder[example.com/shop/internal/platform/env_test.naive]{Exported:"hunter2", hidden:"hunter2"}
+  fmt.Errorf(%v)           ok    dial failed with [REDACTED]
+  json.Marshal             LEAK  "hunter2" (err=<nil>)
+  slog text handler        LEAK  level=INFO msg=m secret=[REDACTED] cfg="{Exported:[REDACTED] hidden:hunter2}"
+  slog JSON handler        LEAK  {"level":"INFO","msg":"m","secret":"hunter2","cfg":{"Exported":"hunter2"}}
+== type boxed struct{ v string }, with String()
+  fmt %v                   ok    [REDACTED]
+  fmt %+v                  ok    [REDACTED]
+  fmt %s                   ok    [REDACTED]
+  fmt %q                   ok    "[REDACTED]"
+  fmt %#v                  LEAK  env_test.boxed{v:"hunter2"}
+  fmt %x                   ok    5b52454441435445445d
+  fmt %d                   LEAK  {%!d(string=hunter2)}
+  fmt %+v of a struct      LEAK  {Exported:[REDACTED] hidden:{v:hunter2}}
+  fmt %#v of a struct      LEAK  env_test.holder[example.com/shop/internal/platform/env_test.boxed]{Exported:env_test.boxed{v:"hunter2"}, hidden:env_test.boxed{v:"hunter2"}}
+  fmt.Errorf(%v)           ok    dial failed with [REDACTED]
+  json.Marshal             ok    {} (err=<nil>)
+  slog text handler        LEAK  level=INFO msg=m secret=[REDACTED] cfg="{Exported:[REDACTED] hidden:{v:hunter2}}"
+  slog JSON handler        ok    {"level":"INFO","msg":"m","secret":{},"cfg":{"Exported":{}}}
+== env.Secret (pointer inside; String, GoString, LogValue, MarshalText)
+  fmt %v                   ok    [REDACTED]
+  fmt %+v                  ok    [REDACTED]
+  fmt %s                   ok    [REDACTED]
+  fmt %q                   ok    "[REDACTED]"
+  fmt %#v                  ok    [REDACTED]
+  fmt %x                   ok    5b52454441435445445d
+  fmt %d                   ok    {26411376494688}
+  fmt %+v of a struct      ok    {Exported:[REDACTED] hidden:{v:0x180560b6c860}}
+  fmt %#v of a struct      ok    env_test.holder[example.com/shop/internal/platform/env.Secret]{Exported:[REDACTED], hidden:env.Secret{v:(*string)(0x180560b6c860)}}
+  fmt.Errorf(%v)           ok    dial failed with [REDACTED]
+  json.Marshal             ok    "[REDACTED]" (err=<nil>)
+  slog text handler        ok    level=INFO msg=m secret=[REDACTED] cfg="{Exported:[REDACTED] hidden:{v:0x180560b6c860}}"
+  slog JSON handler        ok    {"level":"INFO","msg":"m","secret":"[REDACTED]","cfg":{"Exported":"[REDACTED]"}}
+ok  	example.com/shop/internal/platform/env	0.004s
+[exit 0]
+
+==== E6 rejected: a package-level configuration variable (module example.com/configstyles)
+$ go test -count=1 -race -run "TestLowLimit|TestHighLimit" ./globalcfg 2>&1 | grep -vE "^(      |  )[a-z/]" | head -40
+==================
+WARNING: DATA RACE
+Write at 0x0000007ea7f8 by goroutine 8:
+
+Previous write at 0x0000007ea7f8 by goroutine 9:
+
+Goroutine 8 (running) created at:
+      _testmain.go:52 +0x164
+
+Goroutine 9 (running) created at:
+      _testmain.go:52 +0x164
+==================
+--- FAIL: TestHighLimit (0.02s)
+    parallel_test.go:23: limit 10000: Authorize(500) = declined, want nil (C.Limit is now 100)
+    testing.go:1867: race detected during execution of test
+--- FAIL: TestLowLimit (0.02s)
+    testing.go:1867: race detected during execution of test
+FAIL
+FAIL	example.com/configstyles/globalcfg	0.032s
+FAIL
+[exit 0]
+$ for i in 1 2 3 4 5 6 7 8 9 10; do go test -count=1 -run "TestLowLimit|TestHighLimit" ./globalcfg >/dev/null 2>&1 && echo pass || echo fail; done | sort | uniq -c
+     10 fail
+[exit 0]
+$ go test -count=1 -v -run Seq ./globalcfg 2>&1 | sh /lab/scripts/logs.sh
+expected the default limit 1000, but C.Limit is 100: Authorize(500) = declined
+--- FAIL: TestSeqExpectsDefault (0.00s)
+FAIL
+FAIL	example.com/configstyles/globalcfg	0.003s
+FAIL
+[exit 0]
+$ go test -count=1 -race -v ./passed 2>&1 | grep -E "^(--- |ok|FAIL)"
+--- PASS: TestLowLimit (0.02s)
+--- PASS: TestHighLimit (0.02s)
+ok  	example.com/configstyles/passed	1.030s
+[exit 0]
+$ for i in 1 2 3 4 5 6 7 8 9 10; do go test -count=1 -race ./passed >/dev/null 2>&1 && echo pass || echo fail; done | sort | uniq -c
+     10 pass
+[exit 0]
+
+==== E7 t.Setenv together with t.Parallel
+$ go test -count=1 -v -run TestParallelThenSetenv ./setenv 2>&1 | grep -E "panic:|^(--- |ok|FAIL)" | head -5
+--- FAIL: TestParallelThenSetenv (0.00s)
+panic: testing: test using t.Setenv, t.Chdir, or cryptotest.SetGlobalRandom can not use t.Parallel [recovered, repanicked]
+FAIL	example.com/configstyles/setenv	0.005s
+FAIL
+[exit 0]
+$ go test -count=1 -v -run TestSetenvThenParallel ./setenv 2>&1 | grep -E "panic:|^(--- |ok|FAIL)" | head -5
+--- FAIL: TestSetenvThenParallel (0.00s)
+panic: testing: test using t.Setenv, t.Chdir, or cryptotest.SetGlobalRandom can not use t.Parallel [recovered, repanicked]
+FAIL	example.com/configstyles/setenv	0.004s
+FAIL
+[exit 0]
+$ go test -count=1 -v -run TestSetenvAlone ./setenv 2>&1 | grep -E "panic:|^(--- |ok|FAIL)"
+--- PASS: TestSetenvAlone (0.00s)
+ok  	example.com/configstyles/setenv	0.002s
+[exit 0]
+
+==== E8 rejected: os.Getenv while a request is handled
+lazyapi listening on 127.0.0.1:8099
+$ curl -s -o /dev/null -w "GET /healthz -> %{http_code}\n" http://127.0.0.1:8099/healthz
+GET /healthz -> 200
+[exit 0]
+$ curl -s -w " -> %{http_code}\n" -X POST http://127.0.0.1:8099/pay
+internal error: PAYMENTS_PROVIDER_URL is not set
+ -> 500
+[exit 0]
+
+==== E9 one configuration library: github.com/caarlos0/env/v11
+$ grep caarlos go.mod
+require github.com/caarlos0/env/v11 v11.4.2
+[exit 0]
+$ go test -count=1 -v . 2>&1 | sh /lab/scripts/logs.sh
+err=<nil>
+parsed: {HTTP:{Addr::9000 MaxBodyBytes:1048576} Payments:{ProviderURL:https://provider.example APIKey:lab-only-api-key Timeout:2s}}
+one call returned: env: parse error on field "MaxBodyBytes" of type "int": strconv.ParseInt: parsing "abc": invalid syntax; required environment variable "PAYMENTS_PROVIDER_URL" is not set; parse error on field "Timeout" of type "time.Duration": unable to parse duration: time: unknown unit "sec" in duration "2sec"
+errors.As(err, &env.AggregateError{}) = true, with 3 errors inside
+  env.ParseError: parse error on field "MaxBodyBytes" of type "int": strconv.ParseInt: parsing "abc": invalid syntax
+  env.VarIsNotSetError: required environment variable "PAYMENTS_PROVIDER_URL" is not set
+  env.ParseError: parse error on field "Timeout" of type "time.Duration": unable to parse duration: time: unknown unit "sec" in duration "2sec"
+ok  	example.com/configlibs	0.002s
+[exit 0]

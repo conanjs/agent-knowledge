@@ -154,5 +154,7 @@ ranked-sources: true
 - `go/introduction/toolchain-and-compatibility.md` — the `go` and `toolchain` lines, and what `go mod init` writes per release.
 - `go/packages-modules/project-layout-and-wiring.md` — the official layouts and `main` → `run` wiring.
 - `go/packages-modules/service-with-internal-modules.md` — the next step for a service: modules, transactions and test placement.
+- `go/packages-modules/service-structure-deep-dive.md` — the reasoning behind that structure, and where transports, brokers and configuration go.
+- `go/packages-modules/service-configuration.md` — environment variables: one struct per owner, validated at start.
 - `go/best-practices/tooling-and-ci.md` — the CI gates (`GB-L1` to `GB-L10`).
 - `go/packages-modules/modules-and-dependencies.md` — `go.sum`, `go.work` and the `tool` directive in the module system.

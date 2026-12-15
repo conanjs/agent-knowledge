@@ -1,0 +1,230 @@
+go version go1.27.4 linux/amd64
+$ /tmp/bin/shopdemo versions
+PostgreSQL server_version: 17.12 (Debian 17.12-1.pgdg13+1)
+Redis redis_version:8.12.0
+[exit 0]
+
+==== D1 transaction passed explicitly against transaction in context (re-run of the previous lab's scenario)
+$ /tmp/bin/shopdemo tx
+embedded migrations: [0001_products_and_stock.sql 0002_orders.sql 0003_outbox.sql 0004_sales_and_processed_events.sql]
+start                                        orders=0 pen_in_stock=10
+explicit tx: Place(pen, 2) err = <nil>
+after accepted order                         orders=1 pen_in_stock=8
+explicit tx: Place(pen, 7) err = payments: declined
+after declined order (explicit tx)           orders=1 pen_in_stock=8
+ctx tx: PlaceCtx(pen, 7) err = payments: declined
+after declined order (ctx tx, correct)       orders=0 pen_in_stock=10
+ctx tx with slip: PlaceCtx(pen, 7) err = payments: declined
+after declined order (ctx tx, slip)          orders=0 pen_in_stock=3
+HasTx(txCtx) = true
+HasTx(context.WithoutCancel(txCtx)) = true
+HasTx(context.Background()) = false
+read via facades: 5 rows, 6 queries
+read via one join: 5 rows, 1 queries
+same rows: true
+first row: {OrderID:1 SKU:pen Name:Pen Qty:1 InStock:7}
+[exit 0]
+
+==== D2 WebSocket: a slow client, Shutdown, two replicas
+$ /tmp/bin/shopdemo ws
+-- A. naive hub (Broadcast writes to each connection and waits): 2 reading clients, 1 that never reads
+Broadcast of 64 KiB messages: number 41 did not return within 1s
+PlaceOrder with the naive hub returned within 2s: false
+orders committed meanwhile: 1 (the commit is done; the caller still waits for the announcement)
+reading clients received 41 and 41 messages so far
+-- B. bounded hub (buffer of 8 messages per client, a full buffer disconnects that client)
+300 broadcasts of 64 KiB: slowest Broadcast call 90µs
+reading clients received 300 and 300 of 300
+the client that never reads was disconnected at broadcast 51; clients left in the hub: 2; clients dropped as too slow: 1
+PlaceOrder with the bounded hub returned within 2s: true (2ms); a reading client got 1 new message
+-- C. http.Server.Shutdown with 2 open WebSocket connections
+srv.Shutdown returned <nil> after 20µs
+WebSocket clients still registered in the hub: 2
+messages the 2 clients received after Shutdown returned: 1 and 1
+a new TCP connection to the listener is refused: true
+hub.Shutdown returned <nil> after 390µs; close codes seen by the clients: 1001 and 1001
+-- D. two replicas, each with its own hub; the client is connected to replica 2, the order is placed on replica 1
+in-process hub only: the client on replica 2 received 0 message(s)
+through a Redis Pub/Sub channel: the client on replica 2 received 1 message(s)
+[exit 0]
+
+==== D3 dual write, then the outbox
+$ /tmp/bin/shopdemo dualwrite
+-- A. publish inside the transaction, then the payment is declined
+PlaceDualWrite(pen, 7) err = payments: declined
+consumer received: type=orders.placed order_id=1 sku=pen qty=7
+rows in orders with id 1: 0
+-- B. commit first, then publish, and the broker cannot be reached
+redis: 2026/12/15 16:21:04 pool.go:914: redis: connection pool: failed to dial after 5 attempts: dial tcp 127.0.0.1:1: connect: connection refused
+PlaceDualWrite(pen, 2) returned an error: true
+rows in orders with id 2: 1
+events added to the stream: 0
+-- C. outbox: the event row is written in the order's transaction
+PlaceOrder(pen, 7) err = payments: declined
+after the declined order: orders=0 outbox=0
+PlaceOrder(pen, 2) err = <nil>
+after the accepted order: orders=1 outbox=1
+outbox payload (event_id differs per run): {"event_id":"FZ2DAXFV2CO5VHBNIL4VXFC775","type":"orders.placed","version":1,"order_id":2,"sku":"pen","qty":2,"total_cents":300}
+[exit 0]
+
+==== D4 Redis Pub/Sub against a Stream with a consumer group
+$ /tmp/bin/shopdemo redis
+-- A. Pub/Sub: 5 messages while the subscriber is connected, 5 while it is away
+PUBLISH return values (subscribers that received each message): [1 1 1 1 1 0 0 0 0 0]
+published 10, received 5, lost 5
+-- B. Stream with a consumer group: the same 5 + 5
+published 10, received 5 while connected and 5 after coming back, lost 0
+-- C. Stream: 3 more entries; the consumer handles 1, then fails on the 2nd without acknowledging
+handled payload 11 (redelivered=false), acknowledged
+consumer stopped: simulated crash while handling payload 12
+after the failure: XPENDING lists 2 entr(ies) [consumer=c1 deliveries=1] [consumer=c1 deliveries=1]
+handled payload 12 (redelivered=true), acknowledged
+handled payload 13 (redelivered=true), acknowledged
+after the restart: XPENDING lists 0 entr(ies)
+[exit 0]
+
+==== D5 outbox relay killed between publish and mark-as-sent; a naive and an idempotent consumer
+$ /tmp/bin/shopdemo seed 1
+seed: placed order 1 (1 pen); its event row is in the outbox
+state: orders=1 outbox_unsent=1 outbox_sent=0 units_sold(pen)=0 processed_events=0
+state: redis stream orders.placed holds 0 entries
+[exit 0]
+$ WORKER_ROLES=relay WORKER_LAB_KILL_AFTER_PUBLISH=1 env BUS_KIND=redis WORKER_RELAY_INTERVAL=100ms REDIS_BLOCK=200ms /tmp/bin/worker
+worker[worker-1]: started: bus=redis roles=[relay] group=inventory
+worker[worker-1]: relay: published event D3IVZAW6DIVWZGAVVQFQ47HW26; LAB: killing this process before the row is marked as sent
+Killed
+[exit 137]
+$ /tmp/bin/shopdemo state
+state: orders=1 outbox_unsent=1 outbox_sent=0 units_sold(pen)=0 processed_events=0
+state: redis stream orders.placed holds 1 entries
+[exit 0]
+$ WORKER_ROLES=relay WORKER_LAB_EXIT_AFTER_IDLE=1s env BUS_KIND=redis WORKER_RELAY_INTERVAL=100ms REDIS_BLOCK=200ms /tmp/bin/worker
+worker[worker-1]: started: bus=redis roles=[relay] group=inventory
+worker[worker-1]: relay: published 1 event(s) and marked them as sent
+worker[worker-1]: idle for 1s, stopping
+worker[worker-1]: stopped
+[exit 0]
+$ /tmp/bin/shopdemo state
+state: orders=1 outbox_unsent=0 outbox_sent=1 units_sold(pen)=0 processed_events=0
+state: redis stream orders.placed holds 2 entries
+[exit 0]
+# consumer group inventory-naive: every delivery counts
+$ WORKER_ROLES=consumer WORKER_GROUP=inventory-naive WORKER_LAB_NAIVE=1 WORKER_LAB_EXIT_AFTER_IDLE=1s env BUS_KIND=redis WORKER_RELAY_INTERVAL=100ms REDIS_BLOCK=200ms /tmp/bin/worker
+worker[worker-1]: started: bus=redis roles=[consumer] group=inventory-naive
+worker[worker-1]: consumer: delivery 1797351667543-0 redelivered=false applied=true
+worker[worker-1]: consumer: delivery 1797351667569-0 redelivered=false applied=true
+worker[worker-1]: idle for 1s, stopping
+worker[worker-1]: stopped
+[exit 0]
+$ /tmp/bin/shopdemo state
+state: orders=1 outbox_unsent=0 outbox_sent=1 units_sold(pen)=2 processed_events=0
+state: redis stream orders.placed holds 2 entries
+[exit 0]
+$ /tmp/bin/shopdemo clear-sales
+clear-sales: sales and processed_events emptied
+[exit 0]
+# consumer group inventory: the event ID is recorded in the same transaction as the change
+$ WORKER_ROLES=consumer WORKER_GROUP=inventory WORKER_LAB_EXIT_AFTER_IDLE=1s env BUS_KIND=redis WORKER_RELAY_INTERVAL=100ms REDIS_BLOCK=200ms /tmp/bin/worker
+worker[worker-1]: started: bus=redis roles=[consumer] group=inventory
+worker[worker-1]: consumer: delivery 1797351667543-0 redelivered=false applied=true
+worker[worker-1]: consumer: delivery 1797351667569-0 redelivered=false applied=false
+worker[worker-1]: idle for 1s, stopping
+worker[worker-1]: stopped
+[exit 0]
+$ /tmp/bin/shopdemo state
+state: orders=1 outbox_unsent=0 outbox_sent=1 units_sold(pen)=1 processed_events=1
+state: redis stream orders.placed holds 2 entries
+[exit 0]
+
+==== D6 Redis Stream: the consumer is killed after the database commit, before XACK
+$ /tmp/bin/shopdemo seed 3
+seed: placed order 1 (1 pen); its event row is in the outbox
+seed: placed order 2 (1 pen); its event row is in the outbox
+seed: placed order 3 (1 pen); its event row is in the outbox
+state: orders=3 outbox_unsent=3 outbox_sent=0 units_sold(pen)=0 processed_events=0
+state: redis stream orders.placed holds 0 entries
+[exit 0]
+$ WORKER_ROLES=relay WORKER_LAB_EXIT_AFTER_IDLE=1s env BUS_KIND=redis WORKER_RELAY_INTERVAL=100ms REDIS_BLOCK=200ms /tmp/bin/worker
+worker[worker-1]: started: bus=redis roles=[relay] group=inventory
+worker[worker-1]: relay: published 3 event(s) and marked them as sent
+worker[worker-1]: idle for 1s, stopping
+worker[worker-1]: stopped
+[exit 0]
+$ WORKER_ROLES=consumer WORKER_LAB_KILL_BEFORE_ACK=1 env BUS_KIND=redis WORKER_RELAY_INTERVAL=100ms REDIS_BLOCK=200ms /tmp/bin/worker
+worker[worker-1]: started: bus=redis roles=[consumer] group=inventory
+worker[worker-1]: consumer: delivery 1797351670868-0 redelivered=false applied=true
+worker[worker-1]: consumer: database change committed; LAB: killing this process before the acknowledgement
+Killed
+[exit 137]
+$ /tmp/bin/shopdemo state
+state: orders=3 outbox_unsent=0 outbox_sent=3 units_sold(pen)=1 processed_events=1
+state: redis stream orders.placed holds 3 entries
+[exit 0]
+$ WORKER_ROLES=consumer WORKER_LAB_EXIT_AFTER_IDLE=1s env BUS_KIND=redis WORKER_RELAY_INTERVAL=100ms REDIS_BLOCK=200ms /tmp/bin/worker
+worker[worker-1]: started: bus=redis roles=[consumer] group=inventory
+worker[worker-1]: consumer: delivery 1797351670868-0 redelivered=true applied=false
+worker[worker-1]: consumer: delivery 1797351670869-0 redelivered=true applied=true
+worker[worker-1]: consumer: delivery 1797351670870-0 redelivered=true applied=true
+worker[worker-1]: idle for 1s, stopping
+worker[worker-1]: stopped
+[exit 0]
+$ /tmp/bin/shopdemo state
+state: orders=3 outbox_unsent=0 outbox_sent=3 units_sold(pen)=3 processed_events=3
+state: redis stream orders.placed holds 3 entries
+[exit 0]
+
+==== D7 one request through both binaries: cmd/api, then cmd/worker
+fake provider listening on 127.0.0.1:9090
+api listening on 127.0.0.1:8080
+$ API_URL=http://127.0.0.1:8080 /tmp/bin/shopdemo e2e
+POST http://127.0.0.1:8080/orders {"sku":"pen","qty":2,"unit_cents":150}
+HTTP response: 201 {"id":1,"sku":"pen","qty":2,"total_cents":300}
+WebSocket client received: {"type":"order_placed","order_id":1,"sku":"pen","qty":2} (err=<nil>)
+state: orders=1 outbox_unsent=0 outbox_sent=1 units_sold(pen)=2 processed_events=1
+state: redis stream orders.placed holds 1 entries
+[exit 0]
+# three more requests: over the payment limit, more than the stock, invalid
+$ curl -s -w " -> %{http_code}\n" -X POST -H "Content-Type: application/json" http://127.0.0.1:8080/orders -d '{"sku":"pen","qty":7,"unit_cents":150}'
+{"error":"payment_declined"}
+ -> 402
+[exit 0]
+$ curl -s -w " -> %{http_code}\n" -X POST -H "Content-Type: application/json" http://127.0.0.1:8080/orders -d '{"sku":"pen","qty":20,"unit_cents":10}'
+{"error":"out_of_stock"}
+ -> 409
+[exit 0]
+$ curl -s -w " -> %{http_code}\n" -X POST -H "Content-Type: application/json" http://127.0.0.1:8080/orders -d '{"sku":"pen","qty":0,"unit_cents":150}'
+{"error":"validation_failed","fields":[{"field":"qty","problem":"must be between 1 and the configured maximum"}]}
+ -> 422
+[exit 0]
+$ /tmp/bin/shopdemo state
+state: orders=1 outbox_unsent=0 outbox_sent=1 units_sold(pen)=2 processed_events=1
+state: redis stream orders.placed holds 1 entries
+[exit 0]
+api exit status: 0
+worker exit status: 0
+# api stdout:
+api listening on 127.0.0.1:8080
+api stopped
+# api stderr (one JSON log line; the time and the two secrets are the parts to look at):
+{"time":"2026-12-15T16:21:13.265091308Z","level":"INFO","msg":"configuration loaded","config":{"HTTP":{"Addr":"127.0.0.1:8080","MaxBodyBytes":1048576,"ReadHeaderTimeout":5000000000,"ShutdownTimeout":10000000000},"Database":{"URL":"[REDACTED]","MaxOpenConns":10},"WS":{"SendBuffer":16,"WriteTimeout":5000000000},"Orders":{"MaxQty":100},"Payments":{"ProviderURL":"http://127.0.0.1:9090","APIKey":"[REDACTED]","Timeout":2000000000,"Attempts":3}}}
+# worker stdout:
+worker[worker-1]: started: bus=redis roles=[relay consumer] group=inventory
+worker[worker-1]: relay: published 1 event(s) and marked them as sent
+worker[worker-1]: consumer: delivery 1797351674370-0 redelivered=false applied=true
+worker[worker-1]: stopped
+
+==== D8 scheduled job in cmd/worker: a ticker that calls a facade, stopped by SIGTERM
+worker exit status: 0
+worker[worker-1]: started: bus=redis roles=[jobs] group=inventory
+worker[worker-1]: job low-stock run 1: below 6 units: [book]
+worker[worker-1]: job low-stock run 2: below 6 units: [book]
+worker[worker-1]: job low-stock run 3: below 6 units: [book]
+worker[worker-1]: job low-stock run 4: below 6 units: [book]
+worker[worker-1]: job low-stock run 5: below 6 units: [book]
+worker[worker-1]: stopped
+
+==== D9 an external call inside a database transaction: pool of 2, six orders at once
+$ /tmp/bin/shopdemo pool
+provider called inside the transaction (PlaceOrder): 6 orders took 1.22s; waits for a pool connection: 4, total wait 2.04s
+provider called before the transaction: 6 orders took 210ms; waits for a pool connection: 4, total wait 20ms
+[exit 0]
