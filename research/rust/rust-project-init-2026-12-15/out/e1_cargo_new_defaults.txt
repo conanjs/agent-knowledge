@@ -1,0 +1,109 @@
+# command: scripts/new_defaults.sh
+# date: 2026-12-15
+# rustc/cargo (stable): rustc 1.100.1 (20ddd0171 2026-11-25) / cargo 1.100.1 (3acc79c0c 2026-11-05)
+# clippy: clippy 0.1.100 (0ef1bc3860 2026-11-09) (toolchain 1.100.0, the only installed toolchain with Clippy and rustfmt)
+# host: Windows 11 x64 native, x86_64-pc-windows-msvc
+
+== outside any repository: git rev-parse in the temp folder
+(fatal): not a git repository (or any of the parent directories): .git
+== cargo +stable new demo-app (binary, the default)
+    Creating binary (application) `demo-app` package
+note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+./.gitignore
+./Cargo.toml
+./src/main.rs
+./.git/ (a git repository was created)
+---- Cargo.toml
+[package]
+name = "demo-app"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+---- .gitignore
+/target
+---- src/main.rs
+fn main() {
+    println!("Hello, world!");
+}
+== cargo +stable new --lib demo-lib
+    Creating library `demo-lib` package
+note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+./.gitignore
+./Cargo.toml
+./src/lib.rs
+./.git/ (a git repository was created)
+---- Cargo.toml
+[package]
+name = "demo-lib"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+---- .gitignore
+/target
+---- src/lib.rs
+pub fn add(left: u64, right: u64) -> u64 {
+    left + right
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_works() {
+        let result = add(2, 2);
+        assert_eq!(result, 4);
+    }
+}
+== cargo +stable build && cargo +stable test in demo-lib (the generated unit test)
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+== demo-lib: does git consider Cargo.lock ignored? (git check-ignore exit 1 = not ignored)
+check-ignore exit: 1
+== inside this git worktree, in a folder git does not ignore: cargo +stable new probe-not-ignored
+    Creating binary (application) `probe-not-ignored` package
+note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+./Cargo.toml
+./src/main.rs
+(no .git folder)
+---- Cargo.toml
+[package]
+name = "probe-not-ignored"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+---- src/main.rs
+fn main() {
+    println!("Hello, world!");
+}
+== inside this git worktree, in a folder its .gitignore ignores (tmp/): cargo +stable new tmp/inside-ignored
+research/rust/rust-project-init-2026-12-15/.gitignore:2:tmp/	tmp/inside-ignored
+    Creating binary (application) `inside-ignored` package
+note: see more `Cargo.toml` keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+./.gitignore
+./Cargo.toml
+./src/main.rs
+./.git/ (a git repository was created)
+---- Cargo.toml
+[package]
+name = "inside-ignored"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+---- .gitignore
+/target
+---- src/main.rs
+fn main() {
+    println!("Hello, world!");
+}
+# exit code: 0

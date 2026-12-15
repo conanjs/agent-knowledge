@@ -1,0 +1,21 @@
+// One integration-test crate: Cargo builds tests/it/main.rs as the target `it`.
+mod t01;
+mod t02;
+mod t03;
+mod t04;
+mod t05;
+mod t06;
+mod t07;
+mod t08;
+mod t09;
+mod t10;
+mod t11;
+mod t12;
+mod t13;
+mod t14;
+mod t15;
+mod t16;
+mod t17;
+mod t18;
+mod t19;
+mod t20;

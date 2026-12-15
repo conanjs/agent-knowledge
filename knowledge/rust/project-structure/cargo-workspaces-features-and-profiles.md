@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: rust/project-structure
 status: verified
-applies-to: ["Rust 1.100.0", "Cargo 1.100.0", "edition 2024", "serde 1.0.229", "serde_json 1.0.154"]
+applies-to: ["Rust 1.100.0", "Cargo 1.100.0", "edition 2024", "serde 1.0.229", "serde_json 1.0.154", "Edge cases on a virtual workspace without resolver and on member globs: Windows 11 x64 native lab of 2026-12-15, Cargo 1.100.1"]
 last-verified: 2026-11-24
-last-updated: 2026-11-24
+last-updated: 2026-12-15
 tags: [rust, cargo, dependencies, semver, cargo-lock, workspaces, features, feature-unification, build-rs, profiles, lto, codegen-units, opt-level, cargo-install, publishing]
 ---
 
@@ -67,7 +67,7 @@ cargo build -p alpha                                   (all local)
    - A bare requirement is a caret requirement: `1.2.3` means `>=1.2.3, <2.0.0`, `0.2.3` means `>=0.2.3, <0.3.0`, and `0.0.3` means `>=0.0.3, <0.0.4`; `~1.2.3`, `1.2.*`, `>=`, `<` and `=1.2.3` give other ranges ✅[^3].
    - Cargo prefers the highest version that matches, but a version already in `Cargo.lock` wins while it still matches ✅[^4].
    - Within one SemVer-compatible range there is only one version per build, so two conflicting exact requirements such as `=0.4.11` and `=0.4.8` are an error; incompatible majors (`0.6` and `0.7`) can coexist, and `cargo tree -d` lists such duplicates ✅[^4].
-   - Edition 2024 packages default to resolver `"3"`, which prefers versions whose `rust-version` fits yours ✅[^4]. A virtual workspace has no edition to infer it from, so its root must set `resolver` ✅[^5].
+   - Edition 2024 packages default to resolver `"3"`, which prefers versions whose `rust-version` fits yours ✅[^4]. A virtual workspace has no edition to infer it from, so its root must set `resolver` ✅[^5]; that is the Cargo Book's wording, and Cargo 1.100.1 still built a virtual workspace without it, with resolver 1 and a warning (Edge cases) ✅[^19].
    - The lab workspace resolved `serde 1.0.229` from the crates.io index into the single root `Cargo.lock` ✅[^1].
 2. **Workspace sharing.** All members share one `Cargo.lock` and one output directory at the root ✅[^5] ✅[^6]. `[profile.*]`, `[patch]` and `[replace]` are read only from the root manifest ✅[^5]; in the lab, a `[profile.release]` in `alpha/Cargo.toml` printed `warning: profiles for the non root package will be ignored, specify profiles at the workspace root` ✅[^1]. Members inherit shared values with `serde = { workspace = true }` from `[workspace.dependencies]` and `version.workspace = true` from `[workspace.package]`; a member's `features` are added to the workspace's ✅[^5]. With no `default-members`, commands at the root of a virtual workspace act on every member ✅[^5].
 3. **Feature resolver.**
@@ -139,6 +139,8 @@ Reading it:
 | `cargo::warning` with `-q` on the first build | Not shown; a later no-op build replayed `warning: stamp@0.3.1: build script ran for profile debug` ✅[^1] | Warnings show for path dependencies; `-vv` shows all ✅[^8] |
 | Feature named `no_std` that removes code | Breaks crates that need std once unified | Features must be additive ✅[^7] |
 | Path-only dependency | The crate cannot be published to crates.io ✅[^3] | Add a `version` next to `path` |
+| Virtual workspace without `resolver`, members on edition 2024 | Builds with resolver 1 and ``warning: virtual workspace defaulting to `resolver = "1"` ``, which `cargo build -q` does not print; a feature that only a build dependency enabled was on in the program's copy of the crate (`extra=true`), and off with `resolver = "3"` ✅[^19] | Resolver 2 and later keep the features of build dependencies apart from normal ones; resolver 1 does not ✅[^7]; an `edition` in `[workspace.package]` did not change the default ✅[^19] |
+| `members = ["crates/*"]` and a folder `crates/notes/` with no `Cargo.toml` | `cargo build` failed with "failed to load manifest for workspace member", exit 101 ✅[^19] | Members are folders with a `Cargo.toml` ✅[^5]; `exclude` removes a path that a glob matches ✅[^5] |
 | `cargo tally --top 3` with an executable `cargo-tally` on `PATH` | Cargo runs it: the script received `tally --top 3`, and `cargo --list` listed `tally` ✅[^1] | Cargo turns `cargo <name>` into a call to an external tool `cargo-<name>`, passing the subcommand name before the remaining arguments ✅[^18] |
 
 ## Trade-offs
@@ -161,7 +163,7 @@ Reading it:
 - Run `cargo package --list` before the first `cargo publish`: a published version is permanent.
 
 ## Verification status
-- Verified: 84 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
+- Verified: 91 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-11-24
 
 ## References
 - `linux/lab-setup.md` — the Rust 1.100.0 lab (`rustlab:1`) where every behaviour marked with this note ran on 2026-11-24. [^1]
@@ -183,6 +185,7 @@ Reading it:
 - [Lints](https://doc.rust-lang.org/cargo/reference/lints.html) — The Cargo Book, living. Backs: `unused_dependencies` lint, warn by default. [^17]
 - [Customizing Builds with Release Profiles](https://doc.rust-lang.org/book/ch14-01-release-profiles.html) — The Rust Programming Language, living. Background: `dev` and `release` opt-levels and overriding them.
 - [External tools](https://doc.rust-lang.org/cargo/reference/external-tools.html) — The Cargo Book, living. Backs: custom subcommands `cargo-<name>` found on `PATH`, and the order of their arguments. [^18]
+- Lab of 2026-12-15 (Windows 11 x64 native, Cargo 1.100.1): experiments E3 and E4 of [`research/rust/rust-project-init-2026-12-15/`](../../../research/rust/rust-project-init-2026-12-15/README.md), `scripts/workspace_new_and_globs.sh` and `scripts/resolver.sh`, outputs `out/e3_workspace_new_and_globs.txt` and `out/e4_resolver_missing.txt`. [^19]
 - [Extending Cargo with Custom Commands](https://doc.rust-lang.org/book/ch14-05-extending-cargo.html) — The Rust Programming Language, living. Background: custom subcommands and `cargo --list`.
 
 ## Related
