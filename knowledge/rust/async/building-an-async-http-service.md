@@ -5,7 +5,7 @@ topic: rust/async
 status: verified
 applies-to: ["Rust 1.100.0, edition 2024", "tokio 1.54.1, axum 0.8.9 (hyper 1.13.0, hyper-util 0.1.21), tower 0.5.3, tower-http 0.7.1, sqlx 0.9.1, versions from Cargo.lock", "PostgreSQL 18.3 (postgres:18.3 image)", "Windows 11 x64 native (Smart App Control off), x86_64-pc-windows-msvc", "linux/amd64 in the rust:1.100.0 image"]
 last-verified: 2026-12-03
-last-updated: 2026-12-03
+last-updated: 2026-12-16
 tags: [rust, async, tokio, axum, hyper, tower, tower-http, sqlx, postgresql, http-server, graceful-shutdown, sigterm, docker-stop, request-timeout, body-limit, connection-pool, acquire-timeout, statement-timeout, cancellation, spawn-blocking, query-macros, sqlx-offline]
 ---
 
@@ -151,6 +151,7 @@ The Rust snippets are shortened from the lab's `src/main.rs`: fewer routes, and 
    - When the signal future completes, `serve` stops its accept loop and drops the listener, tells each open connection to shut down gracefully (hyper's `graceful_shutdown`, which turns keep-alive off), and returns only after every connection task has ended ✅[^serve-src] ✅[^graceful] ✅[^hyper].
    - `tokio::signal::ctrl_c` is the portable Ctrl+C: SIGINT on Unix, `CTRL_C_EVENT` on Windows ✅[^ctrlc]. SIGTERM, which `docker stop` sends first, needs `signal::unix::signal(SignalKind::terminate())` ✅[^sigkind] ✅[^docker-stop]. Windows also has `ctrl_break`, `ctrl_close`, `ctrl_logoff` and `ctrl_shutdown` listeners ✅[^tokio-win].
    - Graceful shutdown waits for every in-flight request, so the request timeout of step 4 is also the longest a shutdown can take for a request that never ends on its own (Verify 5).
+   - That wait did not cover an upgraded WebSocket connection in the one lab run of `rust/project-structure/service-transports-and-integrations.md` (section 3, axum 0.8.9), with the socket task's close branch switched off: `serve` returned while 1 socket task was still open, the program exited without waiting for it, and the client saw "Connection reset without closing handshake" ✅[^ws-lab], so such sockets need a shutdown signal of their own.
    - For a protocol other than HTTP, keep the same `TcpListener` and write the loop yourself: `accept`, then one spawned task per socket ✅[^io].
 
 8. **Save the query data for builds without a database:**
@@ -350,7 +351,7 @@ Every output below is from the lab in `research/rust/async-http-service-lab/`, r
 - Prefer `query!`/`query_as!` and commit `.sqlx`; run `cargo sqlx prepare --check` in CI and build with `SQLX_OFFLINE=true`. [rule-candidate]
 
 ## Verification status
-- Verified: 118 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
+- Verified: 119 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-03
 
 ## References
 - `research/rust/async-http-service-lab/` — the lab crate (`Cargo.toml`, `Cargo.lock`, `src/`, `.sqlx/`, `setup.sql`) and its scripts `run-windows.ps1`, `compile-checks.ps1`, `run-linux.sh` and `quiet-wave.ps1`; PostgreSQL 18.3 in the `postgres:18.3` image (`sha256:7e32e9833a6fb1c92c32552794cb6ed569d51b445a54907d35fc112ef39684db`), Docker Desktop 29.9.2, Intel Core i7-10750H, 2026-12-03. [^lab]
@@ -358,6 +359,7 @@ Every output below is from the lab in `research/rust/async-http-service-lab/`, r
 - `research/rust/async-http-service-lab/out/compile-checks-windows-native.txt` — `query!` compile errors, `cargo sqlx prepare`, offline builds and `--check`, Windows 11 x64 native, Rust 1.100.0, sqlx-cli 0.9.1, 2026-12-03. [^cc]
 - `research/rust/async-http-service-lab/out/run-linux-amd64.txt` — offline build with `--network none` and the runtime behaviours with SIGTERM and `docker stop`, linux/amd64 in `rust:1.100.0` (`rust@sha256:e84068000361bf3d4a5ba2b7647f62893528b1eb9f847d7a23b493f5ce8ea254`), 2026-12-03. [^linux]
 - `research/rust/async-http-service-lab/out/quiet-wave-windows-native.txt`, `out/quiet-wave-cpu.txt` and `out/quiet-wave-server/` (the four server logs) — `pwsh -NoProfile -File quiet-wave.ps1 -Bin <debug dir>` with the debug binaries of the runs above (their source is the committed `src/`), PostgreSQL 18.3 recreated per the lab README, alone on the machine; Windows 11 x64 native (Smart App Control off), Intel Core i7-10750H, AC power, pwsh 7.6.9, 2026-12-03 06:39:07–06:39:18 UTC. [^load]
+- `research/rust/rust-service-structure-2026-12-15/out/s3-websocket.txt` — a later lab (2026-12-15, Rust 1.100.1, axum 0.8.9, Windows 11 x64 native, one run): stopping the service with one WebSocket open, with and without a close branch in the socket task. [^ws-lab]
 - [serve in axum](https://docs.rs/axum/0.8.9/axum/fn.serve.html) — axum 0.8.9 docs, 2026. Backs: takes a Tokio listener, HTTP/1 and HTTP/2, no configuration (hyper or hyper-util for that). [^serve]
 - [Serve in axum::serve](https://docs.rs/axum/0.8.9/axum/serve/struct.Serve.html) — axum 0.8.9 docs, 2026. Backs: `with_graceful_shutdown` returns `Ok(())` only after the signal future completes. [^graceful]
 - [axum src/serve/mod.rs](https://docs.rs/crate/axum/0.8.9/source/src/serve/mod.rs) — axum 0.8.9 source, 2026. Backs: on the signal the accept loop stops and the listener is dropped, each connection gets `graceful_shutdown`, and `serve` waits for every connection task. [^serve-src]

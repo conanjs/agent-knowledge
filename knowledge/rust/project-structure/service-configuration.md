@@ -75,7 +75,7 @@ pub fn load(vars: &Vars) -> Result<Self, ConfigErrors> {
     // … all sections are Some here: build AppConfig
 }
 ```
-The two programs have different roots. Given the same broken set of variables, `api` reported 5 problems and `worker` 2, because `worker` composes neither the HTTP (Hypertext Transfer Protocol) section nor the payment provider's ✅[^s6]. A variable both need, such as `DB_URL`, still has one owner: the `db` crate, whose section both roots include ✅[^lab].
+The two programs have different roots. Given the same broken set of variables, `api` reported 5 problems and `worker` 2, because `worker` composes none of the three sections the other problems belong to: the HTTP (Hypertext Transfer Protocol) section, the orders section and the payment provider's ✅[^s6]. A variable both need, such as `DB_URL`, still has one owner: the `db` crate, whose section both roots include ✅[^lab].
 
 ### 3. `main` reads once and refuses to start
 ```rust
@@ -188,5 +188,6 @@ Reading and validating once at the start, then passing typed values, is the prac
 - [service-transports-and-integrations.md](service-transports-and-integrations.md) — the adapters whose settings these sections hold.
 - [structuring-a-service-with-many-modules.md](structuring-a-service-with-many-modules.md) — the crate boundaries that make "owner" well defined.
 - `operations/config-at-startup.md` — the same principle for TypeScript, Python and Go.
+- `software-design/architecture-styles/modular-monolith.md` — the service shape this configuration belongs to, without Rust.
 - `rust/ecosystem/cli-tui-and-configuration.md` — `figment`, `config` and `clap` for layered files, variables and flags.
 - `rust/best-practices/untrusted-input-and-secrets.md` — rule RB-S7 on secrets.

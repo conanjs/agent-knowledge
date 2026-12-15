@@ -6,7 +6,7 @@ status: verified
 applies-to: ["Go 1.27 (go1.27.4, linux/amd64, golang:1.27.4 image), lab of 2026-12-15", "os.LookupEnv: Go ≥ 1.5; testing.T.Setenv: Go ≥ 1.17; errors.Join: Go ≥ 1.20; log/slog and slog.LogValuer: Go ≥ 1.21", "github.com/caarlos0/env/v11 v11.4.2 for the library comparison"]
 derived-from: [go/packages-modules/service-structure-deep-dive.md]
 last-verified: 2026-12-15
-last-updated: 2026-12-15
+last-updated: 2026-12-16
 tags: [go, golang, configuration, environment-variables, twelve-factor, composition-root, fail-fast, errors-join, secrets, slog-logvaluer, testing, t-setenv, global-state, viper, envconfig]
 ranked-sources: true
 ---
@@ -263,6 +263,7 @@ Go has no official configuration package and no single prescribed pattern; these
 
 ## Related
 - `operations/config-at-startup.md` — the same rule without Go: validate at startup, fail fast.
+- `software-design/architecture-styles/modular-monolith.md` — the service shape this configuration belongs to, without Go.
 - `go/packages-modules/service-structure-deep-dive.md` — configuration among the other structure decisions.
 - `go/packages-modules/project-layout-and-wiring.md` — `main` → `run` with the environment passed in.
 - `go/packages-modules/service-with-internal-modules.md` — the composition root that receives these structs.

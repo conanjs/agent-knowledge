@@ -213,6 +213,7 @@ Step 3 is the bug the transaction prevents: two modules each did their job corre
 - [start-a-new-rust-project.md](start-a-new-rust-project.md) — the workspace manifest, toolchain file and CI gates these shapes build on.
 - [packages-crates-and-modules.md](packages-crates-and-modules.md) — the module tree and privacy rules behind section 1.
 - [testing.md](testing.md) — test kinds and the one-binary measurement.
+- `software-design/architecture-styles/modular-monolith.md` — the same rules without Rust, beside their Go form.
 - `software-design/architecture-styles/hexagonal-architecture.md`, `software-design/architecture-styles/vertical-slice-architecture.md` — ports, adapters and slices, language-neutral.
 - `software-design/oop/dependency-injection.md` — composition-root shapes for a modular monolith.
 - `software-design/ddd/bounded-contexts.md` — the shared kernel and other context relationships.

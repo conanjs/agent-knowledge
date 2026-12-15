@@ -6,7 +6,7 @@ status: verified
 applies-to: ["Go 1.27 (go1.27.4, linux/amd64, golang:1.27.4 image), lab of 2026-12-15", "PostgreSQL 17.12 (postgres:17 image) through github.com/lib/pq v1.12.3, for the transaction, read-model and integration-test runs"]
 derived-from: [go/packages-modules/service-structure-deep-dive.md]
 last-verified: 2026-12-15
-last-updated: 2026-12-15
+last-updated: 2026-12-16
 tags: [go, golang, project-layout, internal, modular-monolith, import-cycle, composition-root, consumer-interface, shared-kernel, dto, read-model, transactions, database-sql, context, migrations, go-embed, testdata, build-tags, integration-tests, coverpkg]
 ranked-sources: true
 ---
@@ -198,5 +198,6 @@ first row: {OrderID:1 SKU:pen Name:Pen Qty:1 InStock:7}
 - `go/packages-modules/project-layout-and-wiring.md` — official layouts and `main` → `run` wiring.
 - `go/standard-library/database-sql.md` and `go/best-practices/database-and-sql.md` — `database/sql` mechanics and practices.
 - `go/concurrency/context-and-cancellation.md` — what `context` is for.
+- `software-design/architecture-styles/modular-monolith.md` — the same rules without Go, beside their Rust form.
 - `software-design/architecture-styles/` and `software-design/ddd/` — the same structure without Go.
 - `postgresql/testing-database-code.md` — isolating tests that share a database.
