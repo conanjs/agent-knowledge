@@ -1,0 +1,75 @@
+# P7: build, unit tests and one start of the API program per source tree. TypeScript 6.0.3, Vitest 5.1.2, PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1)
+# 2026-12-16T03:10:43Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# options B and C share the source tree shop/bc-files (they differ in their rule files only); one run each
+
+## option A: shop/a-barrel
+$ tsc -p tsconfig.build.json
+[exit 0]
+files in dist/: 73; of them index.js under dist/areas/: 3; files at the top of dist/: api.module.js api.setup.js main.js migrate.js worker.js worker.module.js 
+$ vitest run
+ ✓ src/areas/inventory/stock-rules.spec.ts > canTake (private to the inventory area) > allows a quantity up to what is on hand
+ ✓ src/areas/inventory/stock-rules.spec.ts > canTake (private to the inventory area) > refuses more than what is on hand, zero and fractions
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > repeats a call that got no answer, with the same idempotency key
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > does not repeat a refusal
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > passes its one transaction to the stock port, the store and the outbox
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > refuses a quantity over the limit before any port is called
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > writes no event and tells no listener when the payment is declined
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+[exit 0]
+$ node dist/migrate.js
+applied: InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+[exit 0]
+$ node dist/main.js   (HTTP_PORT=56610 DB_SCHEMA=psurf_a), then two requests, then the process is stopped
+[Nest] LOG [NestApplication] Nest application successfully started +2ms
+Nest log lines 'dependencies initialized': 15; routes mapped: 3
+GET /orders          -> [] [HTTP 200]
+GET /order-summaries -> [] [HTTP 200]
+
+## option B and C: shop/bc-files
+$ tsc -p tsconfig.build.json
+[exit 0]
+files in dist/: 70; of them index.js under dist/areas/: 0; files at the top of dist/: api.module.js api.setup.js main.js migrate.js worker.js worker.module.js 
+$ vitest run
+ ✓ src/areas/inventory/stock-rules.spec.ts > canTake (private to the inventory area) > allows a quantity up to what is on hand
+ ✓ src/areas/inventory/stock-rules.spec.ts > canTake (private to the inventory area) > refuses more than what is on hand, zero and fractions
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > repeats a call that got no answer, with the same idempotency key
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > does not repeat a refusal
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > passes its one transaction to the stock port, the store and the outbox
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > refuses a quantity over the limit before any port is called
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > writes no event and tells no listener when the payment is declined
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+[exit 0]
+$ node dist/migrate.js
+applied: InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+[exit 0]
+$ node dist/main.js   (HTTP_PORT=56611 DB_SCHEMA=psurf_bc), then two requests, then the process is stopped
+[Nest] LOG [NestApplication] Nest application successfully started +2ms
+Nest log lines 'dependencies initialized': 15; routes mapped: 3
+GET /orders          -> [] [HTTP 200]
+GET /order-summaries -> [] [HTTP 200]
+
+## option D: shop/d-internal
+$ tsc -p tsconfig.build.json
+[exit 0]
+files in dist/: 70; of them index.js under dist/areas/: 0; files at the top of dist/: api.module.js api.setup.js main.js migrate.js worker.js worker.module.js 
+$ vitest run
+ ✓ src/areas/inventory/internal/stock-rules.spec.ts > canTake (private to the inventory area) > allows a quantity up to what is on hand
+ ✓ src/areas/inventory/internal/stock-rules.spec.ts > canTake (private to the inventory area) > refuses more than what is on hand, zero and fractions
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > repeats a call that got no answer, with the same idempotency key
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > does not repeat a refusal
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > passes its one transaction to the stock port, the store and the outbox
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > refuses a quantity over the limit before any port is called
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > writes no event and tells no listener when the payment is declined
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+[exit 0]
+$ node dist/migrate.js
+applied: InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+[exit 0]
+$ node dist/main.js   (HTTP_PORT=56612 DB_SCHEMA=psurf_d), then two requests, then the process is stopped
+[Nest] LOG [NestApplication] Nest application successfully started +3ms
+Nest log lines 'dependencies initialized': 15; routes mapped: 3
+GET /orders          -> [] [HTTP 200]
+GET /order-summaries -> [] [HTTP 200]

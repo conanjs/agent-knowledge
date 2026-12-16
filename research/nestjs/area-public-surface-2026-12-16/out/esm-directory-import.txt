@@ -1,0 +1,19 @@
+# A folder import in an ES module project ('type': 'module', module nodenext). TypeScript 6.0.3; one run
+# 2026-12-16T03:12:00Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+--- main-folder.ts: import { ordersService } from './areas/orders';
+--- main-index.ts: import { ordersService } from './areas/orders/index.js';
+--- main-file.ts: import { ordersService } from './areas/orders/orders.service.js';
+$ tsc -p tsconfig.json
+main-folder.ts(2,31): error TS2834: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Consider adding an extension to the import path.
+[exit 2]
+files emitted in spite of the error: 5
+$ node dist/main-folder.js
+Error [ERR_UNSUPPORTED_DIR_IMPORT]: Directory import '<lab>/shop/esm-probe/dist/areas/orders' is not supported resolving ES modules imported from <lab>/shop/esm-probe/dist/main-folder.js
+  code: 'ERR_UNSUPPORTED_DIR_IMPORT',
+[exit 1]
+$ node dist/main-index.js
+index.js import: orders.service
+[exit 0]
+$ node dist/main-file.js
+file import: orders.service
+[exit 0]

@@ -61,7 +61,7 @@ A gateway is a class with `@WebSocketGateway()`, listed in a module's `providers
 - **A program without a WebSocket adapter.** `NestFactory.create()` on the API's root module with no adapter set exited with code 1 at `init()`: `No driver (WebSockets) has been selected. In order to use the default driver, please, install the "@nestjs/platform-socket.io" package`. Nest fell back to its default driver, the Socket.IO one, and the lab's project does not install that package; with it installed the program would not stop here (not run). `createApplicationContext()` on the same module started, built the gateway and never called `afterInit()`, so nothing listened to the feed ✅[^lab].
 
 ### 5. An external API: one private folder behind a port
-`areas/payments/provider/` holds the client and the provider's JSON; `areas/payments/index.ts` exports neither. The orders area declares what it needs as `PaymentGateway.authorize(amount, key)` and the root binds it to `PaymentsService` (see `nestjs/project-structure/service-with-business-area-modules.md`). The client does four things ✅[^lab]:
+`areas/payments/provider/` holds the client and the provider's JSON; neither is one of the area's public files (in the lab, the area's `index.ts` exported neither). The orders area declares what it needs as `PaymentGateway.authorize(amount, key)` and the root binds it to `PaymentsService` (see `nestjs/project-structure/service-with-business-area-modules.md`). The client does four things ✅[^lab]:
 
 | Concern | Where | Lab result |
 |---|---|---|

@@ -1,0 +1,226 @@
+# Option D. No barrel, folder convention: internal/ is private (shop/d-internal). TypeScript 6.0.3, ESLint v10.17.0, eslint-plugin-boundaries 7.4.5, dependency-cruiser 18.9.1
+# 2026-12-16T02:57:36Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# rule files: eslint.config.mjs (ESLint with eslint-plugin-boundaries), eslint.core.config.mjs (ESLint core, no-restricted-imports), .dependency-cruiser.cjs (dependency-cruiser); one run per probe
+
+## P1: the clean service
+files under src/areas/: 28; index.ts files under src/areas/: 0
+$ tsc -p tsconfig.json
+[exit 0]
+$ eslint -c eslint.config.mjs src test
+[exit 0]
+$ eslint -c eslint.core.config.mjs src test
+[exit 0]
+$ depcruise src test --config .dependency-cruiser.cjs
+
+✔ no dependency violations found (97 modules, 243 dependencies cruised)
+
+[exit 0]
+
+## P2: one boundary violation per probe
+
+### V1 an area imports another area's private file
++ src/areas/orders/v1-deep-import.ts
+    import { InventoryStore } from '../inventory/internal/inventory.store';
+    export const reachedIntoInventory = InventoryStore.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:32 error There is no policy allowing dependencies from elements of type "area" and captured values: area="orders" to elements of type "area" and captured values: area="inventory" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../inventory/internal/inventory.store' import is restricted from being used by a pattern. An area does not import another area no-restricted-imports
+dependency-cruiser        : exit 1  error area-not-to-other-area: src/areas/orders/v1-deep-import.ts → src/areas/inventory/internal/inventory.store.ts
+
+### V2 an area imports another area's public entry
++ src/areas/orders/v2-area-entry.ts
+    import { InventoryService } from '../inventory/inventory.service';
+    export const usesInventoryFacade = InventoryService.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:34 error There is no policy allowing dependencies from elements of type "area" and captured values: area="orders" to elements of type "area" and captured values: area="inventory" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../inventory/inventory.service' import is restricted from being used by a pattern. An area does not import another area no-restricted-imports
+dependency-cruiser        : exit 1  error area-not-to-other-area: src/areas/orders/v2-area-entry.ts → src/areas/inventory/inventory.service.ts
+
+### V3 a type-only import of another area's private entity
++ src/areas/orders/v3-type-only.ts
+    import type { StockEntity } from '../inventory/internal/stock.entity';
+    export function onHand(row: StockEntity): number {
+      return row.onHand;
+    }
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:34 error There is no policy allowing dependencies from elements of type "area" and captured values: area="orders" to elements of type "area" and captured values: area="inventory" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../inventory/internal/stock.entity' import is restricted from being used by a pattern. An area does not import another area no-restricted-imports
+dependency-cruiser        : exit 1  error area-not-to-other-area: src/areas/orders/v3-type-only.ts → src/areas/inventory/internal/stock.entity.ts
+
+### V4 kernel/ imports an area
++ src/kernel/v4-kernel-up.ts
+    import { OrdersConfig } from '../areas/orders/orders.config';
+    export const kernelKnowsOrders = OrdersConfig.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:30 error There is no policy allowing dependencies from elements of type "kernel" to elements of type "area" and captured values: area="orders" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../areas/orders/orders.config' import is restricted from being used by a pattern. This folder does not import a business area no-restricted-imports
+dependency-cruiser        : exit 1  error kernel-imports-nothing: src/kernel/v4-kernel-up.ts → src/areas/orders/orders.config.ts
+
+### V5 platform/ imports an area
++ src/platform/http/v5-platform-up.ts
+    import { PaymentsService } from '../../areas/payments/payments.service';
+    export const platformKnowsPayments = PaymentsService.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:33 error There is no policy allowing dependencies from elements of type "platform" to elements of type "area" and captured values: area="payments" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../../areas/payments/payments.service' import is restricted from being used by a pattern. This folder does not import a business area no-restricted-imports
+dependency-cruiser        : exit 1  error platform-not-up: src/platform/http/v5-platform-up.ts → src/areas/payments/payments.service.ts
+
+### V6 a program root imports an area's private file
++ src/v6-root-deep.ts
+    import { InventoryStore } from './areas/inventory/internal/inventory.store';
+    export const rootReachedDeep = InventoryStore.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:32 error internal/inventory.store.ts is private to the inventory area: import a file outside its internal/ folder boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error './areas/inventory/internal/inventory.store' import is restricted from being used by a pattern. internal/ is private to its area: import a file outside it no-restricted-imports
+dependency-cruiser        : exit 1  error area-internal-is-private: src/v6-root-deep.ts → src/areas/inventory/internal/inventory.store.ts
+
+### V7 queries/ imports an area
++ src/queries/order-summaries/v7-query-area.ts
+    import { InventoryService } from '../../areas/inventory/inventory.service';
+    export const queryKnowsInventory = InventoryService.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:34 error There is no policy allowing dependencies from elements of type "queries" to elements of type "area" and captured values: area="inventory" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../../areas/inventory/inventory.service' import is restricted from being used by a pattern. This folder does not import a business area no-restricted-imports
+dependency-cruiser        : exit 1  error queries-import-no-area: src/queries/order-summaries/v7-query-area.ts → src/areas/inventory/inventory.service.ts
+
+### V9 a file under test/ imports an area's private file
++ test/v9-test-deep.ts
+    import { InventoryStore } from '../src/areas/inventory/internal/inventory.store';
+    export const testReachedDeep = InventoryStore.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:32 error internal/inventory.store.ts is private to the inventory area: import a file outside its internal/ folder boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../src/areas/inventory/internal/inventory.store' import is restricted from being used by a pattern. internal/ is private to its area: import a file outside it no-restricted-imports
+dependency-cruiser        : exit 1  error area-internal-is-private: test/v9-test-deep.ts → src/areas/inventory/internal/inventory.store.ts
+
+## P6: a cycle between two files inside one area (V8 of the main lab)
++ src/areas/orders/v8-cycle-a.ts
+    import { b } from './v8-cycle-b';
+    export const a = 'a';
+    export const seenFromA = b;
++ src/areas/orders/v8-cycle-b.ts
+    import { a } from './v8-cycle-a';
+    export const b = 'b';
+    export const seenFromB = a;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 1  error no-circular: src/areas/orders/v8-cycle-a.ts → 
+
+## P3: a file of an area imports the area's own public entry
+
+### X1 orders.controller.ts imports OrdersService from './index' (there is no index.ts)
+5:import { OrdersService } from './index';
+tsc (type-check)          : exit 2 src/areas/orders/internal/orders.controller.ts(5,31): error TS2307: Cannot find module './index' or its corresponding type declarations.
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (98 modules, 243 dependencies cruised)
+
+### X2 a new file that imports the folder itself
++ src/areas/orders/x2-own-folder.ts
+    import { OrdersService } from '.';
+    export const viaOwnFolder = OrdersService.name;
+tsc (type-check)          : exit 2 src/areas/orders/x2-own-folder.ts(1,31): error TS2307: Cannot find module '.' or its corresponding type declarations.
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (99 modules, 244 dependencies cruised)
+
+### X3 a new file that imports the public file by its name (the ordinary import inside an area)
++ src/areas/orders/x3-own-file.ts
+    import { OrdersService } from './orders.service';
+    export const viaOwnFile = OrdersService.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (98 modules, 244 dependencies cruised)
+
+## P4: adding a file to an area
+
+### N1 a new private file, and a program root that imports it
++ src/areas/orders/internal/pricing.ts
+    export function priceWithTax(cents: number): number {
+      return Math.round(cents * 1.1);
+    }
++ src/n1-outside.ts
+    import { priceWithTax } from './areas/orders/internal/pricing';
+    export const n1 = priceWithTax(100);
+edited besides the new file: nothing
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:30 error internal/pricing.ts is private to the orders area: import a file outside its internal/ folder boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error './areas/orders/internal/pricing' import is restricted from being used by a pattern. internal/ is private to its area: import a file outside it no-restricted-imports
+dependency-cruiser        : exit 1  error area-internal-is-private: src/n1-outside.ts → src/areas/orders/internal/pricing.ts
+
+### N2 a new public file orders.events.ts, nothing else edited, and a program root that imports it
++ src/areas/orders/orders.events.ts
+    export const ORDER_EVENTS = ['orders.order-placed.v1'] as const;
++ src/n2-outside.ts
+    import { ORDER_EVENTS } from './areas/orders/orders.events';
+    export const n2 = ORDER_EVENTS.length;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (99 modules, 244 dependencies cruised)
+(N3: no edit is needed, a file directly in the area folder is public)
+
+### N4 the slip: a file meant to be private that is importable from outside with no rule file edited
+a private helper created directly in the area folder and not under internal/: src/areas/orders/pricing.ts
++ src/areas/orders/pricing.ts
+    export function priceWithTax(cents: number): number {
+      return Math.round(cents * 1.1);
+    }
++ src/n4-outside.ts
+    import { priceWithTax } from './areas/orders/pricing';
+    export const n4 = priceWithTax(100);
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (99 modules, 244 dependencies cruised)
+
+### N5 a second name exported from a public file (orders.config.ts) that the area does not mean to publish
+~ src/areas/orders/orders.config.ts: export const ORDERS_DEBUG_DEFAULTS = { maxQty: 1 };
++ src/n5-outside.ts
+    import { ORDERS_DEBUG_DEFAULTS } from './areas/orders/orders.config';
+    export const n5 = ORDERS_DEBUG_DEFAULTS.maxQty;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (98 modules, 244 dependencies cruised)
+
+## P5: adding a whole new area, shipping
+
+### A1 the new area and a program root that imports its module; no rule file edited
++ src/areas/shipping/shipping.service.ts
+    import { Injectable } from '@nestjs/common';
+    @Injectable()
+    export class ShippingService {}
++ src/areas/shipping/shipping.module.ts
+    import { Module } from '@nestjs/common';
+    import { ShippingService } from './shipping.service';
+    @Module({ providers: [ShippingService], exports: [ShippingService] })
+    export class ShippingModule {}
++ src/n-root-uses-shipping.ts
+    import { ShippingModule } from './areas/shipping/shipping.module';
+    export const rootUsesShipping = ShippingModule.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (100 modules, 247 dependencies cruised)
+
+### A3 an existing area imports the new area (a violation); rule files as they are now
++ src/areas/orders/a3-into-shipping.ts
+    import { ShippingService } from '../shipping/shipping.service';
+    export const ordersKnowsShipping = ShippingService.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:33 error There is no policy allowing dependencies from elements of type "area" and captured values: area="orders" to elements of type "area" and captured values: area="shipping" boundaries/dependencies
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 1  error area-not-to-other-area: src/areas/orders/a3-into-shipping.ts → src/areas/shipping/shipping.service.ts
+
+### A4 the same after the one edit: the name of the new area in eslint.core.config.mjs
+~ eslint.core.config.mjs: const areas = 'orders|inventory|payments|shipping'; // only the rule 'an area does not import another area' needs the names
+eslint no-restricted-imp. : exit 1  1:1 error '../shipping/shipping.service' import is restricted from being used by a pattern. An area does not import another area no-restricted-imports
+
+## after every probe: the tree is clean again
+$ depcruise src test --config .dependency-cruiser.cjs
+
+✔ no dependency violations found (97 modules, 243 dependencies cruised)
+
+[exit 0]
