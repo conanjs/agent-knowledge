@@ -1,0 +1,417 @@
+# Option E. Workspace packages with an exports map (shop/e-packages). TypeScript 6.0.3, ESLint v10.17.0, dependency-cruiser 18.9.1
+# 2026-12-16T05:32:12Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# tools: tsc -b (project references, from the workspace root); node (one require() of the import path, from the importing package's dist/ folder);
+# eslint.config.mjs (ESLint core, one no-restricted-imports pattern); .dependency-cruiser.cjs (three rules); one run per probe
+
+## P1: the clean service
+packages: app inventory kernel orders payments platform queries 
+package.json files: 8 (1 of the workspace root, 7 of the packages); tsconfig files: 13; source files under packages/*/src and packages/app/test: 78; index.ts files in the three area packages: 0
+exports of @shop/orders: ./orders.module ./orders.service ./orders.ports ./orders.config
+exports of @shop/inventory: ./inventory.module ./inventory.service ./sales.handler
+exports of @shop/payments: ./payments.module ./payments.service ./payments.config
+$ tsc -b
+[exit 0]
+$ eslint packages
+[exit 0]
+$ depcruise packages --config .dependency-cruiser.cjs
+
+✔ no dependency violations found (115 modules, 243 dependencies cruised)
+
+[exit 0]
+
+## P2: one boundary violation per probe (the importing package does not declare the other one, except the app package, which declares all six)
+
+### V1 an area imports another area's private file
++ packages/orders/src/v1-deep-import.ts
+    import { InventoryStore } from '@shop/inventory/inventory.store';
+    export const reachedIntoInventory = InventoryStore.name;
+tsc -b                    : exit 2 packages/orders/src/v1-deep-import.ts(1,32): error TS2307: Cannot find module '@shop/inventory/inventory.store' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module '@shop/inventory/inventory.store' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### V2 an area imports another area's public entry, without declaring the package
++ packages/orders/src/v2-area-entry.ts
+    import { InventoryService } from '@shop/inventory/inventory.service';
+    export const usesInventoryFacade = InventoryService.name;
+tsc -b                    : exit 2 packages/orders/src/v2-area-entry.ts(1,34): error TS2307: Cannot find module '@shop/inventory/inventory.service' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module '@shop/inventory/inventory.service' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### V3 a type-only import of another area's private entity
++ packages/orders/src/v3-type-only.ts
+    import type { StockEntity } from '@shop/inventory/stock.entity';
+    export function onHand(row: StockEntity): number {
+      return row.onHand;
+    }
+tsc -b                    : exit 2 packages/orders/src/v3-type-only.ts(1,34): error TS2307: Cannot find module '@shop/inventory/stock.entity' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module '@shop/inventory/stock.entity' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### V4 the kernel package imports an area
++ packages/kernel/src/v4-kernel-up.ts
+    import { OrdersConfig } from '@shop/orders/orders.config';
+    export const kernelKnowsOrders = OrdersConfig.name;
+tsc -b                    : exit 2 packages/kernel/src/v4-kernel-up.ts(1,30): error TS2307: Cannot find module '@shop/orders/orders.config' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module '@shop/orders/orders.config' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### V5 the platform package imports an area
++ packages/platform/src/http/v5-platform-up.ts
+    import { PaymentsService } from '@shop/payments/payments.service';
+    export const platformKnowsPayments = PaymentsService.name;
+tsc -b                    : exit 2 packages/platform/src/http/v5-platform-up.ts(1,33): error TS2307: Cannot find module '@shop/payments/payments.service' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module '@shop/payments/payments.service' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### V6 the app package (which declares @shop/inventory) imports an area's private file
++ packages/app/src/v6-root-deep.ts
+    import { InventoryStore } from '@shop/inventory/inventory.store';
+    export const rootReachedDeep = InventoryStore.name;
+tsc -b                    : exit 2 packages/app/src/v6-root-deep.ts(1,32): error TS2307: Cannot find module '@shop/inventory/inventory.store' or its corresponding type declarations.
+node require()            : exit 1 Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './inventory.store' is not defined by "exports" code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### V7 the queries package imports an area
++ packages/queries/src/order-summaries/v7-query-area.ts
+    import { InventoryService } from '@shop/inventory/inventory.service';
+    export const queryKnowsInventory = InventoryService.name;
+tsc -b                    : exit 2 packages/queries/src/order-summaries/v7-query-area.ts(1,34): error TS2307: Cannot find module '@shop/inventory/inventory.service' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module '@shop/inventory/inventory.service' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### V9 a file under the app package's test/ imports an area's private file
++ packages/app/test/v9-test-deep.ts
+    import { InventoryStore } from '@shop/inventory/inventory.store';
+    export const testReachedDeep = InventoryStore.name;
+tsc -b                    : exit 2 packages/app/test/v9-test-deep.ts(1,32): error TS2307: Cannot find module '@shop/inventory/inventory.store' or its corresponding type declarations.
+node require()            : exit 1 Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './inventory.store' is not defined by "exports" code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+## P2b: paths that go around the package name
+
+### C1 an area climbs into a neighbour's src/ folder (the neighbour is not declared)
++ packages/orders/src/c1-climb-src.ts
+    import { InventoryStore } from '../../inventory/src/inventory.store';
+    export const climbed = InventoryStore.name;
+tsc -b                    : exit 2 packages/inventory/src/inventory.store.ts(4,29): error TS6059: File '<lab>/shop/e-packages/packages/inventory/src/stock.entity.ts' is not under 'rootDir' '<lab>/shop/e-packages/packages/orders/src'. 'rootDir' is expected to contain all source files.
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 1  1:1 error '../../inventory/src/inventory.store' import is restricted from being used by a pattern. Import another package by its name (@shop/<package>/<entry>), never by a path into its src/ or dist/ folder no-restricted-imports
+dependency-cruiser        : exit 2  error not-into-a-neighbours-folder: packages/orders/src/c1-climb-src.ts → packages/inventory/src/inventory.store.js
+files tsc wrote outside every dist/ folder (removed): packages/inventory/src/inventory.store.d.ts packages/inventory/src/inventory.store.js packages/inventory/src/stock.entity.d.ts packages/inventory/src/stock.entity.js
+
+### C2 the app package climbs into the src/ folder of a package it declares and references
++ packages/app/src/c2-climb-src.ts
+    import { InventoryStore } from '../../inventory/src/inventory.store';
+    export const climbed = InventoryStore.name;
+tsc -b                    : exit 0 
+node require()            : exit 1 Error: Cannot find module '../../inventory/src/inventory.store' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 1  1:1 error '../../inventory/src/inventory.store' import is restricted from being used by a pattern. Import another package by its name (@shop/<package>/<entry>), never by a path into its src/ or dist/ folder no-restricted-imports
+dependency-cruiser        : exit 1  error not-into-a-neighbours-folder: packages/app/src/c2-climb-src.ts → packages/inventory/src/inventory.store.ts
+
+### C3 the app package climbs into the dist/ folder of a package it declares
++ packages/app/src/c3-climb-dist.ts
+    import { InventoryStore } from '../../inventory/dist/inventory.store';
+    export const climbed = InventoryStore.name;
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 1  1:1 error '../../inventory/dist/inventory.store' import is restricted from being used by a pattern. Import another package by its name (@shop/<package>/<entry>), never by a path into its src/ or dist/ folder no-restricted-imports
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### C4 an area climbs into the dist/ folder of an area it does not declare
++ packages/orders/src/c4-climb-dist.ts
+    import { InventoryStore } from '../../inventory/dist/inventory.store';
+    export const climbed = InventoryStore.name;
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 1  1:1 error '../../inventory/dist/inventory.store' import is restricted from being used by a pattern. Import another package by its name (@shop/<package>/<entry>), never by a path into its src/ or dist/ folder no-restricted-imports
+dependency-cruiser        : exit 1  error area-not-to-other-area: packages/orders/src/c4-climb-dist.ts → packages/inventory/dist/inventory.store.js
+
+### C5 the app package names the dist/ folder through the package name
++ packages/app/src/c5-name-dist.ts
+    import { InventoryStore } from '@shop/inventory/dist/inventory.store';
+    export const reached = InventoryStore.name;
+tsc -b                    : exit 2 packages/app/src/c5-name-dist.ts(1,32): error TS2307: Cannot find module '@shop/inventory/dist/inventory.store' or its corresponding type declarations.
+node require()            : exit 1 Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './dist/inventory.store' is not defined by "exports" code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### U1 a package imports an outside package it does not declare (the kernel package and zod)
++ packages/kernel/src/u1-undeclared.ts
+    import { z } from 'zod';
+    export const schema = z.string();
+tsc -b                    : exit 2 packages/kernel/src/u1-undeclared.ts(1,19): error TS2307: Cannot find module 'zod' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module 'zod' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+## P6: a cycle between two files inside one package
++ packages/orders/src/v8-cycle-a.ts
+    import { b } from './v8-cycle-b';
+    export const a = 'a';
+    export const seenFromA = b;
++ packages/orders/src/v8-cycle-b.ts
+    import { a } from './v8-cycle-a';
+    export const b = 'b';
+    export const seenFromB = a;
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 1  error no-circular: packages/orders/src/v8-cycle-a.ts → 
+
+## P3: a file of an area imports the area's own public entry
+
+### X1 orders.controller.ts imports OrdersService from './index' (there is no index.ts)
+5:import { OrdersService } from './index';
+tsc -b                    : exit 2 packages/orders/src/orders.controller.ts(5,31): error TS2307: Cannot find module './index' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module './index' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (116 modules, 243 dependencies cruised)
+
+### X2 a new file of the orders package imports the package by its own name
++ packages/orders/src/x2-own-name.ts
+    import { OrdersService } from '@shop/orders/orders.service';
+    export const viaOwnName = OrdersService.name;
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### X2b the same for a private file of the package
++ packages/orders/src/x2b-own-name-private.ts
+    import { OrdersStore } from '@shop/orders/orders.store';
+    export const viaOwnName = OrdersStore.name;
+tsc -b                    : exit 2 packages/orders/src/x2b-own-name-private.ts(1,29): error TS2307: Cannot find module '@shop/orders/orders.store' or its corresponding type declarations.
+node require()            : exit 1 Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './orders.store' is not defined by "exports" code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### X3 a new file imports the file by its relative path (the ordinary import inside a package)
++ packages/orders/src/x3-own-file.ts
+    import { OrdersService } from './orders.service';
+    export const viaOwnFile = OrdersService.name;
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (116 modules, 244 dependencies cruised)
+
+## P4: adding a file to an area
+
+### N1 a new private file, and the app package imports it
++ packages/orders/src/pricing.ts
+    export function priceWithTax(cents: number): number {
+      return Math.round(cents * 1.1);
+    }
++ packages/app/src/n1-outside.ts
+    import { priceWithTax } from '@shop/orders/pricing';
+    export const n1 = priceWithTax(100);
+edited besides the new file: nothing
+tsc -b                    : exit 2 packages/app/src/n1-outside.ts(1,30): error TS2307: Cannot find module '@shop/orders/pricing' or its corresponding type declarations.
+node require()            : exit 1 Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './pricing' is not defined by "exports" code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (118 modules, 244 dependencies cruised)
+
+### N2 a new public file orders.events.ts, nothing else edited, and the app package imports it
++ packages/orders/src/orders.events.ts
+    export const ORDER_EVENTS = ['orders.order-placed.v1'] as const;
++ packages/app/src/n2-outside.ts
+    import { ORDER_EVENTS } from '@shop/orders/orders.events';
+    export const n2 = ORDER_EVENTS.length;
+tsc -b                    : exit 2 packages/app/src/n2-outside.ts(1,30): error TS2307: Cannot find module '@shop/orders/orders.events' or its corresponding type declarations.
+node require()            : exit 1 Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './orders.events' is not defined by "exports" code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (118 modules, 244 dependencies cruised)
+
+### N3 the same after the one edit that makes the file public: an entry in the exports map of packages/orders/package.json (no install)
+~ packages/orders/package.json exports: ./orders.module ./orders.service ./orders.ports ./orders.config ./orders.events
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (118 modules, 244 dependencies cruised)
+
+### N4 the slip: the exports map still names ./orders.events and the file is gone; the tree is otherwise clean
+packages/orders/src/orders.events.ts exists: no
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (115 modules, 243 dependencies cruised)
+
+### N4b with that entry still in the map, a helper is created under that name and the app package imports it
++ packages/orders/src/orders.events.ts
+    export const ORDER_EVENTS = ['orders.order-placed.v1'] as const;
++ packages/app/src/n4-outside.ts
+    import { ORDER_EVENTS } from '@shop/orders/orders.events';
+    export const n4 = ORDER_EVENTS.length;
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (118 modules, 244 dependencies cruised)
+
+### N5 a second name exported from a public file (orders.config.ts) that the area does not mean to publish
+~ packages/orders/src/orders.config.ts: export const ORDERS_DEBUG_DEFAULTS = { maxQty: 1 };
++ packages/app/src/n5-outside.ts
+    import { ORDERS_DEBUG_DEFAULTS } from '@shop/orders/orders.config';
+    export const n5 = ORDERS_DEBUG_DEFAULTS.maxQty;
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (116 modules, 244 dependencies cruised)
+
+### N6 an exports map with a pattern and no list (the payments package): every file is public, the provider/ folder is not
+~ packages/payments/package.json exports: {"./provider/*":null,"./*":{"types":"./dist/*.d.ts","default":"./dist/*.js"}}
+--- the clean service
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (115 modules, 243 dependencies cruised)
+--- the app package imports a file of the provider/ folder
++ packages/app/src/n6-outside.ts
+    import { ProviderClient } from '@shop/payments/provider/provider.client';
+    export const n6 = ProviderClient.name;
+tsc -b                    : exit 1 packages/app/src/n6-outside.ts(1,32): error TS2307: Cannot find module '@shop/payments/provider/provider.client' or its corresponding type declarations.
+node require()            : exit 1 Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './provider/provider.client' is not defined by "exports" code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+--- a new helper directly in packages/payments/src/, and the app package imports it
++ packages/payments/src/pricing.ts
+    export function priceWithTax(cents: number): number {
+      return Math.round(cents * 1.1);
+    }
++ packages/app/src/n6b-outside.ts
+    import { priceWithTax } from '@shop/payments/pricing';
+    export const n6b = priceWithTax(100);
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (118 modules, 244 dependencies cruised)
+
+## P5: adding a whole new area, the package @shop/shipping
+
+### A1 the new package (4 files) and the app package imports its module; no other file edited, no install
++ packages/shipping/package.json
+    {
+      "name": "@shop/shipping",
+      "private": true,
+      "version": "0.0.0",
+      "exports": {
+        "./shipping.module": { "types": "./dist/shipping.module.d.ts", "default": "./dist/shipping.module.js" },
+        "./shipping.service": { "types": "./dist/shipping.service.d.ts", "default": "./dist/shipping.service.js" }
+      },
+      "scripts": { "build": "tsc -p tsconfig.json" },
+      "dependencies": { "@nestjs/common": "12.6.3", "@nestjs/core": "12.6.3", "reflect-metadata": "0.2.2", "rxjs": "7.8.2" }
+    }
++ packages/shipping/tsconfig.json
+    {
+      "extends": "../../tsconfig.base.json",
+      "compilerOptions": { "rootDir": "./src", "outDir": "./dist", "tsBuildInfoFile": "./dist/tsconfig.tsbuildinfo" },
+      "include": ["src"],
+      "exclude": ["src/**/*.spec.ts"]
+    }
++ packages/shipping/src/shipping.service.ts
+    import { Injectable } from '@nestjs/common';
+    @Injectable()
+    export class ShippingService {}
++ packages/shipping/src/shipping.module.ts
+    import { Module } from '@nestjs/common';
+    import { ShippingService } from './shipping.service';
+    @Module({ providers: [ShippingService], exports: [ShippingService] })
+    export class ShippingModule {}
++ packages/app/src/n-root-uses-shipping.ts
+    import { ShippingModule } from '@shop/shipping/shipping.module';
+    export const rootUsesShipping = ShippingModule.name;
+tsc -b                    : exit 2 packages/app/src/n-root-uses-shipping.ts(1,32): error TS2307: Cannot find module '@shop/shipping/shipping.module' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module '@shop/shipping/shipping.module' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (120 modules, 247 dependencies cruised)
+
+### A2 the three edits: the dependency in packages/app/package.json, the reference in packages/app/tsconfig.json, the reference in the root tsconfig.json
+--- before any install
+tsc -b                    : exit 1 packages/shipping/src/shipping.module.ts(1,24): error TS2307: Cannot find module '@nestjs/common' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module '@shop/shipping/shipping.module' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (120 modules, 247 dependencies cruised)
+--- the install CI runs: the lockfile does not know the new package
+$ pnpm install --frozen-lockfile --offline
+Scope: all 9 workspace projects
+Error: ERR_PNPM_OUTDATED_LOCKFILE
+[exit 1]
+--- the install that rewrites the lockfile, from the local store only
+$ pnpm install --offline
+Scope: all 9 workspace projects
+✓ Lockfile passes supply-chain policies (verified 5m ago)
+Done in <time> using pnpm v12.21.0
+[exit 0]
+pnpm-lock.yaml: 18 lines added, 0 removed
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (119 modules, 247 dependencies cruised)
+
+### A3 an existing area imports the new package without declaring it (a violation)
++ packages/orders/src/a3-into-shipping.ts
+    import { ShippingService } from '@shop/shipping/shipping.service';
+    export const ordersKnowsShipping = ShippingService.name;
+tsc -b                    : exit 2 packages/orders/src/a3-into-shipping.ts(1,33): error TS2307: Cannot find module '@shop/shipping/shipping.service' or its corresponding type declarations.
+node require()            : exit 1 Error: Cannot find module '@shop/shipping/shipping.service' code: 'MODULE_NOT_FOUND', 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (121 modules, 248 dependencies cruised)
+
+## P9: one area declares another, and then both declare each other
+
+### D1 the orders package declares @shop/inventory (package.json and tsconfig.json) and imports its public entry
+~ packages/orders/package.json: "@shop/inventory": "workspace:*"; packages/orders/tsconfig.json: { "path": "../inventory" }
+$ pnpm install --offline
+Scope: all 8 workspace projects
+✓ Lockfile passes supply-chain policies (verified 5m ago)
+Done in <time> using pnpm v12.21.0
+[exit 0]
++ packages/orders/src/d1-declared.ts
+    import { InventoryService } from '@shop/inventory/inventory.service';
+    export const usesInventoryFacade = InventoryService.name;
+tsc -b                    : exit 0 
+node require()            : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 1  error area-not-to-other-area: packages/orders/src/d1-declared.ts → packages/inventory/dist/inventory.service.js
+--- and its private file
++ packages/orders/src/d1-declared.ts
+    import { InventoryStore } from '@shop/inventory/inventory.store';
+    export const reachedIntoInventory = InventoryStore.name;
+tsc -b                    : exit 2 packages/orders/src/d1-declared.ts(1,32): error TS2307: Cannot find module '@shop/inventory/inventory.store' or its corresponding type declarations.
+node require()            : exit 1 Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './inventory.store' is not defined by "exports" code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+### D2 the inventory package declares @shop/orders as well: a cycle of two packages
+~ packages/inventory/package.json: "@shop/orders": "workspace:*"; packages/inventory/tsconfig.json: { "path": "../orders" }
+$ pnpm install --offline
+Scope: all 8 workspace projects
+[WARN] There are cyclic workspace dependencies: <lab>/shop/e-packages/packages/inventory, <lab>/shop/e-packages/packages/orders
+✓ Lockfile passes supply-chain policies (verified 20s ago)
+Done in <time> using pnpm v12.21.0
+[exit 0]
+$ tsc -b
+error TS6202: Project references may not form a circular graph. Cycle detected: <lab>/shop/e-packages/tsconfig.json
+<lab>/shop/e-packages/packages/orders/tsconfig.json
+<lab>/shop/e-packages/packages/inventory/tsconfig.json
+[exit 4]
+$ pnpm -r run build
+Scope: 7 of 8 workspace projects
+Error: ERR_PNPM_TASK_CYCLE
+[exit 1]
+
+## after every probe: the tree is clean again
+$ tsc -b
+[exit 0]
+$ depcruise packages --config .dependency-cruiser.cjs
+
+✔ no dependency violations found (115 modules, 243 dependencies cruised)
+
+[exit 0]
+files of shop/e-packages that differ from the committed tree: 0

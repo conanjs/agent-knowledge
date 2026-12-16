@@ -1,0 +1,17 @@
+# The same service as one package (shop/bc-files), built beside option E. TypeScript 6.0.3; every time is one observation, not a benchmark
+# 2026-12-16T05:41:51Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+
+## T1 a clean build: one command, one tsconfig
+$ tsc -p tsconfig.build.json
+[exit 0; 5.8 s]
+files in dist/: 70
+
+## T2 the same command after an edit inside one method of src/areas/orders/orders.service.ts
+~ 21:  private readonly editedForTheLab = 1;
+$ tsc -p tsconfig.build.json
+[exit 0; 5.5 s]
+
+## W1 option E inside an installed enclosing workspace: the kernel package imports zod, which it does not declare (U1 of out/e-packages.txt)
+shop/node_modules/zod exists: yes; packages/kernel/node_modules/zod exists: no
+tsc -b                    : exit 0 
+node require()            : exit 0 
