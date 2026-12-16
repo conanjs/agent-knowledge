@@ -1,0 +1,22 @@
+# E1 reconnection delay, desktop app's built-in browser, 2026-12-16
+# userAgent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.9903.1 Chrome/156.0.8078.129 Safari/537.36 MSIX
+# /sse/once sends one event with id n (n = Last-Event-ID + 1), then ends the 200 response after 50 ms.
+# Page-side events (ms since new EventSource):
+## no retry field
+39ms open rs=1 | 39ms message data=event 1 lastEventId=1 | 83ms error rs=0
+3104ms open | message event 2 lastEventId=2 | 3157ms error rs=0
+6166ms open | message event 3 | 6224ms error rs=0
+9238ms open | message event 4 | 9298ms error rs=0
+12310ms open | message event 5 | 12370ms error rs=0
+## retry: 500
+5ms open | message event 1 | 62ms error rs=0
+569ms open | event 2 | 625ms error
+1131ms open | event 3 | 1189ms error
+1709ms open | event 4 | 1766ms error
+2274ms open | event 5 | 2374ms error
+2883ms open | event 6 | 2941ms error
+3452ms open | event 7 | 3506ms error
+# Server side (server-log.jsonl): gaps between connection opens
+default gaps [3074, 3063, 3072, 3072] ms  (response lasts ~55 ms, so ~3.0 s from close to reconnect)
+retry500 gaps [564, 561, 578, 566, 609, 569] ms
+# Every reconnect carried Last-Event-ID = id of the last event (null on the first), Accept: text/event-stream, HTTP/1.1.

@@ -1,0 +1,1300 @@
+{
+ "profile": "ground-truth",
+ "question": "What do the official docs and specs say, with the version each page describes, about serving Server-Sent Events (SSE): NestJS @Sse(); FastAPI / Starlette StreamingResponse and sse-starlette EventSourceResponse (ping, client disconnect, shutdown); Go net/http Flusher, ResponseController (Flush, SetWriteDeadline), Request.Context() on disconnect, Server.Shutdown and RegisterOnShutdown; ASP.NET Core TypedResults.ServerSentEvents and System.Net.ServerSentEvents (SseItem<T>, SseFormatter, SseParser); the Streams Standard on ReadableStream and backpressure; the Kubernetes pod termination sequence (SIGTERM, terminationGracePeriodSeconds, preStop, endpoint removal) as it bears on long-lived connections.",
+ "terms": [
+  "server-sent events",
+  "EventSource",
+  "text/event-stream",
+  "Last-Event-ID",
+  "readable stream",
+  "underlying source",
+  "push source",
+  "pull source",
+  "internal queue",
+  "queuing strategy",
+  "high water mark",
+  "desired size",
+  "backpressure"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://docs.nestjs.com/techniques/server-sent-events",
+   "cache": "cache/1d78e596fa2f.txt",
+   "fetched": "2026-12-16T08:57:59Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (NestJS docs); page is a JavaScript app, saved text holds only the title, no facts taken",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://github.com/nestjs/nest/blob/v11.1.6/packages/core/router/sse-stream.ts",
+   "cache": "cache/06dd80bede09.txt",
+   "fetched": "2026-12-16T08:59:49Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (NestJS source at release tag v11.1.6)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://github.com/nestjs/nest/blob/v11.1.6/packages/core/router/router-response-controller.ts",
+   "cache": "cache/27f646ef2ce2.txt",
+   "fetched": "2026-12-16T08:59:50Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (NestJS source at release tag v11.1.6)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+   "cache": "cache/fa46f3b7824f.txt",
+   "fetched": "2026-12-16T08:58:01Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (FastAPI docs, SSE page found from the seed home page)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://starlette.dev/responses/",
+   "cache": "cache/87875739f085.txt",
+   "fetched": "2026-12-16T08:59:20Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Starlette docs)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://github.com/sysid/sse-starlette",
+   "cache": "cache/e1d8ec3f5f55.txt",
+   "fetched": "2026-12-16T08:58:01Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (sse-starlette repository README)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://pkg.go.dev/net/http",
+   "cache": "cache/75405f80decc.txt",
+   "fetched": "2026-12-16T08:58:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Go standard library package docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses",
+   "cache": "cache/d67ea71c2036.txt",
+   "fetched": "2026-12-16T08:58:03Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "learn.microsoft.com/",
+   "rank_basis": "tier A: learn.microsoft.com/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S9",
+   "url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.serversentevents",
+   "cache": "cache/3f1997508403.txt",
+   "fetched": "2026-12-16T08:58:04Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "learn.microsoft.com/",
+   "rank_basis": "tier A: learn.microsoft.com/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S10",
+   "url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.serversentevents.sseformatter",
+   "cache": "cache/719b15bd0f9e.txt",
+   "fetched": "2026-12-16T08:58:28Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "learn.microsoft.com/",
+   "rank_basis": "tier A: learn.microsoft.com/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S11",
+   "url": "https://streams.spec.whatwg.org/",
+   "cache": "cache/6e81d496e6aa.txt",
+   "fetched": "2026-12-16T08:51:26Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "*.spec.whatwg.org/",
+   "rank_basis": "tier A: *.spec.whatwg.org/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S12",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-lifecycle/",
+   "cache": "cache/3e34f258a95a.txt",
+   "fetched": "2026-12-16T08:57:51Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "kubernetes.io/docs/",
+   "rank_basis": "tier A: kubernetes.io/docs/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S13",
+   "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/",
+   "cache": "cache/0a26c80a9a19.txt",
+   "fetched": "2026-12-16T09:01:08Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "kubernetes.io/docs/",
+   "rank_basis": "tier A: kubernetes.io/docs/",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S2",
+   "summary": "NestJS v11.1.6 SseStream writes status 200 with Content-Type text/event-stream and Connection keep-alive when piped to an HTTP response.",
+   "quote": "'Content-Type': 'text/event-stream', Connection: 'keep-alive',",
+   "loc": {
+    "heading": "export class SseStream extends Transform {",
+    "lines": [
+     80,
+     81
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S2",
+   "summary": "NestJS sets a no-cache, no-transform Cache-Control header and X-Accel-Buffering: no on SSE responses.",
+   "quote": "'Cache-Control': 'private, no-cache, no-store, must-revalidate, max-age=0, no-transform',",
+   "loc": {
+    "heading": "export class SseStream extends Transform {",
+    "lines": [
+     83,
+     84
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S2",
+   "summary": "NestJS sets the X-Accel-Buffering header to no (for NGINX).",
+   "quote": "'X-Accel-Buffering': 'no',",
+   "loc": {
+    "heading": "export class SseStream extends Transform {",
+    "lines": [
+     87,
+     88
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S2",
+   "summary": "Given the request, NestJS enables TCP keep-alive, disables Nagle's algorithm and turns off the socket timeout for the SSE connection.",
+   "quote": "req.socket.setKeepAlive(true); req.socket.setNoDelay(true); req.socket.setTimeout(0);",
+   "loc": {
+    "heading": "export class SseStream extends Transform {",
+    "lines": [
+     63,
+     65
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S2",
+   "summary": "A NestJS SSE message is an object with data (string, or an object turned into JSON), type, id and retry.",
+   "quote": "A message is an object with one or more of the following properties: … data (String or object, which gets turned into JSON)",
+   "loc": {
+    "heading": "import { Transform } from 'stream';",
+    "lines": [
+     48,
+     49
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S2",
+   "summary": "When a message has no id, NestJS assigns an incrementing numeric id itself.",
+   "quote": "if (!message.id) { this.lastEventId!++; message.id = this.lastEventId!.toString();",
+   "loc": {
+    "heading": "export class SseStream extends Transform {",
+    "lines": [
+     118,
+     120
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S2",
+   "summary": "writeMessage waits for the stream's 'drain' event before calling back when write() returns false (Node stream backpressure).",
+   "quote": "if (!this.write(message, 'utf-8')) { this.once('drain', cb);",
+   "loc": {
+    "heading": "export class SseStream extends Transform {",
+    "lines": [
+     123,
+     124
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S2",
+   "summary": "Object data is serialized with JSON.stringify before being split into data lines.",
+   "quote": "if (isObject(data)) { return toDataString(JSON.stringify(data));",
+   "loc": {
+    "heading": "function toDataString(data: string | object): string {",
+    "lines": [
+     11,
+     12
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S3",
+   "summary": "NestJS v11.1.6 throws a ReferenceError if an @Sse() handler does not return an Observable.",
+   "quote": "throw new ReferenceError( 'You must return an Observable stream to use Server-Sent Events (SSE).',",
+   "loc": {
+    "heading": "private assertObservable(value: any) {",
+    "lines": [
+     168,
+     170
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S3",
+   "summary": "A non-object value emitted by the Observable is wrapped as { data: value }.",
+   "quote": "return { data: message as object | string };",
+   "loc": {
+    "heading": "public sse<",
+    "lines": [
+     133,
+     133
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S3",
+   "summary": "Messages are written one at a time with concatMap, each waiting for the write callback (which waits for drain).",
+   "quote": "concatMap( message => new Promise<void>(resolve => stream.writeMessage(message, () => resolve()),",
+   "loc": {
+    "heading": "public sse<",
+    "lines": [
+     135,
+     138
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S3",
+   "summary": "An error in the Observable is sent as an SSE event of type 'error' carrying the error message, then the stream ends (EMPTY).",
+   "quote": "catchError(err => { const data = err instanceof Error ? err.message : err; stream.writeMessage({ type: 'error', data }, writeError => {",
+   "loc": {
+    "heading": "public sse<",
+    "lines": [
+     141,
+     143
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S3",
+   "summary": "When the Observable completes, NestJS ends the HTTP response.",
+   "quote": "complete: () => { response.end(); },",
+   "loc": {
+    "heading": "public sse<",
+    "lines": [
+     153,
+     155
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S3",
+   "summary": "On the request's 'close' event (client disconnect), NestJS unsubscribes from the Observable and ends the SSE stream.",
+   "quote": "request.on('close', () => { subscription.unsubscribe(); if (!stream.writableEnded) { stream.end();",
+   "loc": {
+    "heading": "public sse<",
+    "lines": [
+     158,
+     161
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S4",
+   "summary": "FastAPI's built-in SSE support was added in FastAPI 0.135.0.",
+   "quote": "Added in FastAPI 0.135.0.",
+   "loc": {
+    "heading": "Server-Sent Events (SSE)&para;",
+    "lines": [
+     455,
+     455
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S4",
+   "summary": "In FastAPI you yield from the path operation and set response_class=EventSourceResponse, imported from fastapi.sse.",
+   "quote": "To stream SSE with FastAPI, use yield in your path operation function and set response_class=EventSourceResponse. Import EventSourceResponse from fastapi.sse:",
+   "loc": {
+    "heading": "Stream SSE with FastAPI&para;",
+    "lines": [
+     477,
+     479
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S4",
+   "summary": "Yield ServerSentEvent objects to set event, id, retry or comment fields.",
+   "quote": "If you need to set SSE fields like event, id, retry, or comment, you can yield ServerSentEvent objects instead of plain data.",
+   "loc": {
+    "heading": "ServerSentEvent&para;",
+    "lines": [
+     731,
+     731
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S4",
+   "summary": "FastAPI always JSON-encodes the data field; raw_data sends text without encoding, and the two cannot be set together.",
+   "quote": "The data field is always encoded as JSON. You can pass any value that can be serialized as JSON, including Pydantic models.",
+   "loc": {
+    "heading": "ServerSentEvent&para;",
+    "lines": [
+     759,
+     759
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S4",
+   "summary": "data and raw_data are mutually exclusive on one ServerSentEvent.",
+   "quote": "data and raw_data are mutually exclusive. You can only set one of them on each ServerSentEvent.",
+   "loc": {
+    "heading": "Raw Data&para;",
+    "lines": [
+     786,
+     786
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S4",
+   "summary": "To resume, the handler reads the Last-Event-ID header the browser sends on reconnect, as a header parameter.",
+   "quote": "When a browser reconnects after a connection drop, it sends the last received id in the Last-Event-ID header. You can read it as a header parameter and use it to resume the stream from where the client left off:",
+   "loc": {
+    "heading": "Resuming with Last-Event-ID&para;",
+    "lines": [
+     790,
+     792
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S4",
+   "summary": "FastAPI SSE works with any HTTP method, e.g. POST as MCP uses.",
+   "quote": "SSE works with any HTTP method, not just GET. This is useful for protocols like MCP that stream SSE over POST:",
+   "loc": {
+    "heading": "SSE with POST&para;",
+    "lines": [
+     825,
+     827
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S4",
+   "summary": "FastAPI sends a keep-alive ping comment every 15 seconds of idle time.",
+   "quote": "Send a \"keep alive\" ping comment every 15 seconds when there hasn't been any message, to prevent some proxies from closing the connection",
+   "loc": {
+    "heading": "Technical Details&para;",
+    "lines": [
+     851,
+     851
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S4",
+   "summary": "FastAPI sets Cache-Control: no-cache and X-Accel-Buffering: no on SSE responses.",
+   "quote": "Set the Cache-Control: no-cache header to prevent caching of the stream. Set a special header X-Accel-Buffering: no to prevent buffering in some proxies like Nginx.",
+   "loc": {
+    "heading": "Technical Details&para;",
+    "lines": [
+     853,
+     855
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S5",
+   "summary": "Starlette's StreamingResponse streams the body from an async generator or a normal generator/iterator.",
+   "quote": "Takes an async generator or a normal generator/iterator and streams the response body.",
+   "loc": {
+    "heading": "StreamingResponse",
+    "lines": [
+     289,
+     289
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S5",
+   "summary": "Starlette lists EventSourceResponse (sse-starlette) as a third-party response class for SSE, not a built-in.",
+   "quote": "A response class that implements Server-Sent Events. It enables event streaming from the server to the client without the complexity of websockets.",
+   "loc": {
+    "heading": "EventSourceResponse",
+    "lines": [
+     342,
+     346
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S6",
+   "summary": "sse-starlette EventSourceResponse pings every 15 seconds by default; 0 disables keep-alive pings.",
+   "quote": "ping | int | 15 | Ping interval in seconds (0 disables keep-alive pings) |",
+   "loc": {
+    "heading": "EventSourceResponse Parameters",
+    "lines": [
+     776,
+     779
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S6",
+   "summary": "Default line separator is \\r\\n.",
+   "quote": "sep | str | \"\\r\\n\" | Line separator (\\r\\n, \\r, \\n) |",
+   "loc": {
+    "heading": "EventSourceResponse Parameters",
+    "lines": [
+     781,
+     784
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S6",
+   "summary": "send_timeout defaults to None (no limit) and must be greater than 0 when set.",
+   "quote": "send_timeout | float | None | Send operation timeout in seconds; must be > 0 (None = no limit) |",
+   "loc": {
+    "heading": "EventSourceResponse Parameters",
+    "lines": [
+     786,
+     789
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S6",
+   "summary": "The README's fix for connections hanging after client disconnect: check request.is_disconnected() in loops and use send_timeout to detect dead connections.",
+   "quote": "Always check await request.is_disconnected() in loops",
+   "loc": {
+    "heading": "Hanging connections after client disconnect",
+    "lines": [
+     994,
+     996
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S6",
+   "summary": "By default generators are cancelled immediately on server shutdown; cooperative shutdown lets them send farewell events within a grace period.",
+   "quote": "By default, generators are cancelled immediately when the server shuts down. With cooperative shutdown, generators can detect the shutdown signal, send farewell events to clients, and exit gracefully within a configurable grace period.",
+   "loc": {
+    "heading": "Cooperative Shutdown",
+    "lines": [
+     707,
+     709
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S6",
+   "summary": "On shutdown the library sets the given shutdown_event; a generator that exits within shutdown_grace_period ends cleanly, otherwise it is force-cancelled.",
+   "quote": "On server shutdown, the library sets your shutdown_event … If the generator exits within shutdown_grace_period, shutdown is clean (no CancelledError) … If the generator doesn't exit in time, it is force-cancelled as before",
+   "loc": {
+    "heading": "How it works:",
+    "lines": [
+     739,
+     745
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S6",
+   "summary": "shutdown_grace_period should be below the ASGI server's graceful shutdown timeout (e.g. uvicorn --timeout-graceful-shutdown).",
+   "quote": "Important: shutdown_grace_period should be less than your ASGI server's graceful shutdown timeout (e.g. uvicorn's --timeout-graceful-shutdown), otherwise the process is killed before the grace period expires.",
+   "loc": {
+    "heading": "Cooperative Shutdown",
+    "lines": [
+     747,
+     749
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S6",
+   "summary": "shutdown_grace_period defaults to 0 seconds.",
+   "quote": "shutdown_grace_period | float | 0 | Seconds to wait after setting shutdown_event before force-cancel |",
+   "loc": {
+    "heading": "EventSourceResponse Parameters",
+    "lines": [
+     811,
+     814
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S6",
+   "summary": "cleanup_timeout defaults to 30.0 s and close_handler_timeout to 5.0 s.",
+   "quote": "cleanup_timeout | float | 30.0 | Seconds to wait for the body iterator's aclose()",
+   "loc": {
+    "heading": "EventSourceResponse Parameters",
+    "lines": [
+     816,
+     819
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S6",
+   "summary": "close_handler_timeout defaults to 5.0 seconds for client_close_handler_callable.",
+   "quote": "close_handler_timeout | float | 5.0 | Seconds to wait for client_close_handler_callable, then cancel it and log a warning (None = no limit) |",
+   "loc": {
+    "heading": "EventSourceResponse Parameters",
+    "lines": [
+     821,
+     824
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S6",
+   "summary": "Cleanup belongs in finally: a cut-short stream ends with CancelledError or GeneratorExit depending on timing.",
+   "quote": "Put cleanup in finally, not in except CancelledError. When a stream is cut short (client disconnect, server shutdown, send timeout), the generator ends in one of two ways: with CancelledError if it is waiting at an await, or with GeneratorExit if it is suspended at a yield.",
+   "loc": {
+    "heading": "Error Handling and Timeouts",
+    "lines": [
+     673,
+     676
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S6",
+   "summary": "On http.disconnect the stream is cancelled and the close handler starts at once, running beside the stream teardown.",
+   "quote": "When http.disconnect arrives, the stream is cancelled and the handler starts, in that order and without delay.",
+   "loc": {
+    "heading": "Close Handler",
+    "lines": [
+     858,
+     859
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S6",
+   "summary": "A sync iterable runs in a worker thread that cannot be cancelled, so after a disconnect the response stays open until the iterator returns.",
+   "quote": "A sync iterable runs in a worker thread, and a thread cannot be cancelled: after a disconnect the response stays open until the iterator returns.",
+   "loc": {
+    "heading": "Close Handler",
+    "lines": [
+     875,
+     877
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S6",
+   "summary": "A semaphore held in the endpoint does not limit streams, because the stream runs after the endpoint returns.",
+   "quote": "An endpoint only builds the response; the stream runs after the endpoint has returned. A semaphore held in the endpoint (async with semaphore: return EventSourceResponse(...)) is therefore released before the first event is sent and limits nothing.",
+   "loc": {
+    "heading": "Limiting Concurrent Streams",
+    "lines": [
+     1002,
+     1002
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S7",
+   "summary": "The saved net/http docs describe Go version go1.27.5.",
+   "quote": "Version: go1.27.5",
+   "loc": {
+    "heading": "Version:",
+    "lines": [
+     131,
+     132
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S7",
+   "summary": "http.Flusher lets a handler flush buffered data; default HTTP/1.x and HTTP/2 writers support it but wrappers may not, so handlers should test for it at runtime.",
+   "quote": "The default HTTP/1.x and HTTP/2 ResponseWriter implementations support Flusher, but ResponseWriter wrappers may not. Handlers should always test for this ability at runtime.",
+   "loc": {
+    "heading": "type Flusher ¶",
+    "lines": [
+     2610,
+     2612
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S7",
+   "summary": "For server requests, Request.Context() is cancelled when the client's connection closes, the request is cancelled (HTTP/2), or ServeHTTP returns.",
+   "quote": "For incoming server requests, the context is canceled when the client's connection closes, the request is canceled (with HTTP/2), or when the ServeHTTP method returns.",
+   "loc": {
+    "heading": "func (*Request) Context ¶",
+    "lines": [
+     3759,
+     3761
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S7",
+   "summary": "ResponseController (added in go1.20) controls the response and may not be used after ServeHTTP has returned.",
+   "quote": "A ResponseController is used by an HTTP handler to control the response. A ResponseController may not be used after the Handler.ServeHTTP method has returned.",
+   "loc": {
+    "heading": "type ResponseController ¶",
+    "lines": [
+     4279,
+     4281
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S7",
+   "summary": "ResponseController returns an error matching ErrNotSupported when the writer lacks a method.",
+   "quote": "If the ResponseWriter does not support a method, ResponseController returns an error matching ErrNotSupported.",
+   "loc": {
+    "heading": "func NewResponseController ¶",
+    "lines": [
+     4305,
+     4306
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S7",
+   "summary": "ResponseController.Flush (go1.20) flushes buffered data to the client and returns an error.",
+   "quote": "func (c *ResponseController) Flush() error Flush flushes buffered data to the client.",
+   "loc": {
+    "heading": "func (*ResponseController) Flush ¶",
+    "lines": [
+     4331,
+     4333
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S7",
+   "summary": "SetWriteDeadline sets the write deadline for the response; zero means none, and an exceeded deadline cannot be extended.",
+   "quote": "SetWriteDeadline sets the deadline for writing the response. Writes to the response body after the deadline has been exceeded will not block, but may succeed if the data has been buffered. A zero value means no deadline. Setting the write deadline after it has been exceeded will not extend it.",
+   "loc": {
+    "heading": "func (*ResponseController) SetWriteDeadline ¶",
+    "lines": [
+     4365,
+     4370
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S7",
+   "summary": "Server.WriteTimeout bounds writes of the response, is reset when a new request's header is read, and is not per-request; zero or negative means none.",
+   "quote": "WriteTimeout is the maximum duration before timing out … It is reset whenever a new … request's header is read. Like ReadTimeout, it does not … let Handlers make decisions on a per-request basis. … A zero or negative value means there will be no timeout.",
+   "loc": {
+    "heading": "type Server ¶",
+    "lines": [
+     4880,
+     4884
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S7",
+   "summary": "Server.Shutdown (go1.8) closes listeners, then idle connections, then waits indefinitely for connections to go idle; if the context expires first it returns the context's error.",
+   "quote": "Shutdown works by first closing all open listeners, then closing all idle connections, and then waiting indefinitely for connections to return to idle and then shut down. If the provided context expires before the shutdown is complete, Shutdown returns the context's error",
+   "loc": {
+    "heading": "func (*Server) Shutdown ¶",
+    "lines": [
+     5099,
+     5104
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S7",
+   "summary": "On Shutdown, Serve and ListenAndServe return ErrServerClosed at once; the program must wait for Shutdown to return.",
+   "quote": "When Shutdown is called, Serve, ServeTLS, ListenAndServe, and ListenAndServeTLS immediately return ErrServerClosed. Make sure the program doesn't exit and waits instead for Shutdown to return.",
+   "loc": {
+    "heading": "func (*Server) Shutdown ¶",
+    "lines": [
+     5107,
+     5109
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S7",
+   "summary": "Shutdown neither closes nor waits for hijacked connections such as WebSockets; the caller must notify them, e.g. via RegisterOnShutdown.",
+   "quote": "Shutdown does not attempt to close nor wait for hijacked connections such as WebSockets. The caller of Shutdown should separately notify such long-lived connections of shutdown and wait for them to close, if desired.",
+   "loc": {
+    "heading": "func (*Server) Shutdown ¶",
+    "lines": [
+     5111,
+     5114
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S7",
+   "summary": "RegisterOnShutdown (go1.9) registers a function called on Shutdown; it should start graceful shutdown but not wait for it.",
+   "quote": "RegisterOnShutdown registers a function to call on Server.Shutdown. This can be used to gracefully shutdown connections that have undergone ALPN protocol upgrade or that have been hijacked. This function should start protocol-specific graceful shutdown, but should not wait for shutdown to complete.",
+   "loc": {
+    "heading": "func (*Server) RegisterOnShutdown ¶",
+    "lines": [
+     5037,
+     5041
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S7",
+   "summary": "Server.Close immediately closes listeners and new, active and idle connections; it does not know about hijacked connections.",
+   "quote": "Close immediately closes all active net.Listeners and any connections in state StateNew, StateActive, or StateIdle. For a graceful shutdown, use Server.Shutdown.",
+   "loc": {
+    "heading": "func (*Server) Close ¶",
+    "lines": [
+     4987,
+     4989
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S8",
+   "summary": "The saved ASP.NET Core page is not the latest version; a .NET 11 version exists (the page mentions ASP.NET Core 10 features).",
+   "quote": "This isn't the latest version of this article. For the current release, see the .NET 11 version of this article.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     61,
+     61
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S8",
+   "summary": "TypedResults.ServerSentEvents takes an IAsyncEnumerable<SseItem<T>>; SseItem<T> may carry an event type, an ID and a data payload of type T.",
+   "quote": "In .NET, the event messages are represented as SseItem<T> objects, which may contain an event type, an ID, and a data payload of type T. The TypedResults class has a static method called ServerSentEvents that can be used to return a ServerSentEvents result. The first parameter to this method is an IAsyncEnumerable<SseItem<T>> that represents the stream of event messages to be sent to the client.",
+   "loc": {
+    "heading": "Server-Sent Events (SSE)",
+    "lines": [
+     362,
+     364
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S8",
+   "summary": "The example loops until the CancellationToken is cancelled and sets SseItem.ReconnectionInterval.",
+   "quote": "while (!cancellationToken.IsCancellationRequested) { var heartRate = Random.Shared.Next(60, 100); yield return new SseItem<int>(heartRate, eventType: \"heartRate\") { ReconnectionInterval = TimeSpan.FromMinutes(1) };",
+   "loc": {
+    "heading": "Server-Sent Events (SSE)",
+    "lines": [
+     372,
+     378
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S8",
+   "summary": "Returning IAsyncEnumerable<SseItem<T>> directly (not through TypedResults.ServerSentEvents) serializes it as JSON instead of SSE.",
+   "quote": "Always return the stream through TypedResults.ServerSentEvents. A handler that returns IAsyncEnumerable<SseItem<T>> directly compiles and runs, but the result is serialized as JSON rather than sent as Server-Sent Events.",
+   "loc": {
+    "heading": "Server-Sent Events (SSE)",
+    "lines": [
+     389,
+     389
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S8",
+   "summary": "The SseItem<T> overload takes no eventType; for one event name across the stream pass IAsyncEnumerable<T> plus eventType.",
+   "quote": "The SseItem<T> overload doesn't take an eventType parameter, because each SseItem<T> carries its own event type. To apply a single event name to every message in the stream, pass a plain IAsyncEnumerable<T> and supply eventType.",
+   "loc": {
+    "heading": "Server-Sent Events (SSE)",
+    "lines": [
+     391,
+     391
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S9",
+   "summary": "System.Net.ServerSentEvents provides SseFormatter (formatting), SseParser/SseParser<T> (parsing) and SseItem<T>; the page carries a prerelease notice.",
+   "quote": "Provides classes and delegates for working with server-sent events, including formatting, parsing, and representing event data.",
+   "loc": {
+    "heading": "System.Net.ServerSentEvents Namespace",
+    "lines": [
+     59,
+     59
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S9",
+   "summary": "SseParser is described as a parser for server-sent events.",
+   "quote": "Provides a parser for parsing server-sent events.",
+   "loc": {
+    "heading": "System.Net.ServerSentEvents Namespace",
+    "lines": [
+     78,
+     78
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S10",
+   "summary": "The SseFormatter page describes package System.Net.ServerSentEvents v11.0.0 (prerelease notice on page).",
+   "quote": "Package: System.Net.ServerSentEvents v11.0.0",
+   "loc": {
+    "heading": "Definition",
+    "lines": [
+     75,
+     77
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S10",
+   "summary": "SseFormatter.WriteAsync writes an IAsyncEnumerable of SseItem to a Stream, with a string overload and a generic overload taking a serializer callback, both with a CancellationToken.",
+   "quote": "WriteAsync<T>(IAsyncEnumerable<SseItem<T>>, Stream, Action<SseItem<T>,IBufferWriter<Byte>>, CancellationToken) | Writes the source of server-sent events to the destination stream.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     124,
+     128
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S11",
+   "summary": "The saved Streams Standard is the Living Standard last updated 25 October 2026.",
+   "quote": "Living Standard — Last Updated 25 October 2026",
+   "loc": {
+    "heading": "Streams",
+    "lines": [
+     9,
+     9
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S11",
+   "summary": "Backpressure is the signal propagated back through a pipe chain telling the original source to slow down.",
+   "quote": "If any step in the chain cannot yet accept chunks, it propagates a signal backwards through the pipe chain, until eventually the original source is told to stop producing chunks so fast. This process of normalizing flow from the original source according to how fast the chain can process chunks is called backpressure.",
+   "loc": {
+    "heading": "2.4. Pipe chains and backpressure",
+    "lines": [
+     497,
+     501
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S11",
+   "summary": "A queuing strategy sizes chunks and compares the queue total to the high water mark; the difference is the desired size.",
+   "quote": "A queuing strategy is an object that determines how a stream should signal backpressure based on the state of its internal queue. The queuing strategy assigns a size to each chunk, and compares the total size of all chunks in the queue to a specified number, known as the high water mark. The resulting difference, high water mark minus total size, is used to determine the desired size to fill the stream’s queue.",
+   "loc": {
+    "heading": "2.5. Internal queues and queuing strategies",
+    "lines": [
+     528,
+     532
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S11",
+   "summary": "An underlying source can use the desired size as a backpressure signal and slow chunk generation.",
+   "quote": "For readable streams, an underlying source can use this desired size as a backpressure signal, slowing down chunk generation so as to try to keep the desired size above or at zero.",
+   "loc": {
+    "heading": "2.5. Internal queues and queuing strategies",
+    "lines": [
+     534,
+     536
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S11",
+   "summary": "For byte streams highWaterMark is in bytes; otherwise the default unit is chunks, unless a size() function is given.",
+   "quote": "For byte streams the highWaterMark always has units of bytes. For other streams the default unit is chunks, but a size() function can be included in the strategy object which returns the size for a given chunk.",
+   "loc": {
+    "heading": "2.5. Internal queues and queuing strategies",
+    "lines": [
+     540,
+     543
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S11",
+   "summary": "Without a strategy, new ReadableStream() behaves like a CountQueuingStrategy with a high water mark of 1.",
+   "quote": "If it is not provided, the default behavior will be the same as a CountQueuingStrategy with a high water mark of 1.",
+   "loc": {
+    "heading": "4.2.4. Constructor, methods, and properties",
+    "lines": [
+     918,
+     920
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S11",
+   "summary": "pull() is called whenever the queue's desired size becomes positive, repeatedly until it reaches the high water mark; push sources use it to resume a paused flow.",
+   "quote": "A function that is called whenever the stream’s internal queue of chunks becomes not full, i.e. whenever the queue’s desired size becomes positive. Generally, it will be called repeatedly until the queue reaches its high water mark",
+   "loc": {
+    "heading": "pull(controller), of type UnderlyingSourcePullCallback",
+    "lines": [
+     826,
+     828
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S11",
+   "summary": "If pull() returns a promise it is not called again until the promise fulfills; a rejection errors the stream.",
+   "quote": "If the function returns a promise, then it will not be called again until that promise fulfills. (If the promise rejects, the stream will become errored.)",
+   "loc": {
+    "heading": "pull(controller), of type UnderlyingSourcePullCallback",
+    "lines": [
+     842,
+     843
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S11",
+   "summary": "cancel(reason) is called when the consumer cancels the stream, generally to release the underlying resource.",
+   "quote": "A function that is called whenever the consumer cancels the stream, via stream.cancel() or reader.cancel().",
+   "loc": {
+    "heading": "cancel(reason), of type UnderlyingSourceCancelCallback",
+    "lines": [
+     849,
+     851
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S12",
+   "summary": "The pod lifecycle page (Kubernetes 1.37 docs) says a Pod's graceful termination term defaults to 30 seconds.",
+   "quote": "A Pod is granted a term to terminate gracefully, which defaults to 30 seconds.",
+   "loc": {
+    "heading": "Pod phase",
+    "lines": [
+     2032,
+     2032
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S12",
+   "summary": "Summary flow: TERM to each container's main process with a grace period, then KILL to remaining processes when it expires.",
+   "quote": "by first sending a TERM (aka. SIGTERM) signal, with a grace period timeout, to the main process in each container. Once the grace period has expired, the KILL signal is sent to any remaining processes, and the Pod is then deleted from the API Server.",
+   "loc": {
+    "heading": "Termination of Pods",
+    "lines": [
+     2834,
+     2837
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S12",
+   "summary": "A failed readiness probe makes the EndpointSlice controller remove the Pod's IP from matching Services' EndpointSlices.",
+   "quote": "If the readiness probe returns a failed state, the EndpointSlice controller removes the Pod's IP address from the EndpointSlices of all Services that match the Pod.",
+   "loc": {
+    "heading": "Readiness probe",
+    "lines": [
+     2812,
+     2815
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S12",
+   "summary": "The page describes Kubernetes 1.37.",
+   "quote": "In Kubernetes 1.37 you can opt in to a legacy behavior",
+   "loc": {
+    "heading": "Detection of kubelet restarts",
+    "lines": [
+     2883,
+     2883
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S13",
+   "summary": "The kubelet asks the runtime to send TERM (or the image's STOPSIGNAL) to each container's main process; requests are async and unordered; KILL follows when the grace period expires.",
+   "quote": "The requests to stop the containers are processed by the container runtime asynchronously. There is no guarantee to the order of processing for these requests. Many container runtimes respect the STOPSIGNAL value defined in the container image and, if different, send the container image configured STOPSIGNAL instead of TERM.",
+   "loc": {
+    "heading": "Termination of Pods",
+    "lines": [
+     1880,
+     1883
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S13",
+   "summary": "The kubelet runs a preStop hook when one is defined and terminationGracePeriodSeconds is not 0; the default terminationGracePeriodSeconds is 30 seconds.",
+   "quote": "If one of the Pod's containers has defined a preStop hook and the terminationGracePeriodSeconds in the Pod spec is not set to 0, the kubelet runs that hook inside of the container. The default terminationGracePeriodSeconds setting is 30 seconds.",
+   "loc": {
+    "heading": "Pod Termination Flow",
+    "lines": [
+     1941,
+     1944
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S13",
+   "summary": "A preStop hook still running at grace-period expiry gets a one-off 2-second extension.",
+   "quote": "If the preStop hook is still running after the grace period expires, the kubelet requests a small, one-off grace period extension of 2 seconds.",
+   "loc": {
+    "heading": "Pod Termination Flow",
+    "lines": [
+     1946,
+     1947
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S13",
+   "summary": "If preStop needs longer than the default grace period, terminationGracePeriodSeconds must be raised.",
+   "quote": "If the preStop hook needs longer to complete than the default grace period allows, you must modify terminationGracePeriodSeconds to suit this.",
+   "loc": {
+    "heading": "Pod Termination Flow",
+    "lines": [
+     1950,
+     1951
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S13",
+   "summary": "TERM goes to process 1 in each container after the preStop step.",
+   "quote": "The kubelet triggers the container runtime to send a TERM signal to process 1 inside each container.",
+   "loc": {
+    "heading": "Pod Termination Flow",
+    "lines": [
+     1953,
+     1954
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S13",
+   "summary": "Endpoint removal is evaluated at the same time as the kubelet starts graceful shutdown, not after it.",
+   "quote": "At the same time as the kubelet is starting graceful shutdown of the Pod, the control plane evaluates whether to remove that shutting-down Pod from EndpointSlice objects",
+   "loc": {
+    "heading": "Pod Termination Flow",
+    "lines": [
+     1962,
+     1963
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S13",
+   "summary": "Slowly stopping Pods should stop serving regular traffic and finish open connections; some need session draining.",
+   "quote": "Pods that shut down slowly should not continue to serve regular traffic and should start terminating and finish processing open connections.",
+   "loc": {
+    "heading": "Pod Termination Flow",
+    "lines": [
+     1969,
+     1970
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S13",
+   "summary": "Terminating endpoints stay in EndpointSlices with a terminating status and ready=false, so load balancers skip them for regular traffic; the serving condition shows actual readiness.",
+   "quote": "Any endpoints that represent the terminating Pods are not immediately removed from EndpointSlices, and a status indicating terminating state is exposed from the EndpointSlice API. Terminating endpoints always have their ready status as false (for backward compatibility with versions before 1.26), so load balancers will not use it for regular traffic.",
+   "loc": {
+    "heading": "Pod Termination Flow",
+    "lines": [
+     1974,
+     1978
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S13",
+   "summary": "At grace-period expiry the runtime sends SIGKILL to any process still running.",
+   "quote": "When the grace period expires, if there is still any container running in the Pod, the kubelet triggers forcible shutdown. The container runtime sends SIGKILL to any processes still running in any container in the Pod.",
+   "loc": {
+    "heading": "The kubelet ensures the Pod is shut down and terminated",
+    "lines": [
+     1986,
+     1988
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S13",
+   "summary": "kubectl delete --grace-period=<seconds> overrides the 30-second default.",
+   "quote": "By default, all deletes are graceful within 30 seconds. The kubectl delete command supports the --grace-period=<seconds> option which allows you to override the default and specify your own value.",
+   "loc": {
+    "heading": "Forced Pod termination",
+    "lines": [
+     2004,
+     2006
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "Does KILL follow exactly at grace-period expiry?",
+   "facts": [
+    "F72",
+    "F77"
+   ],
+   "note": "the lifecycle summary says KILL is sent once the grace period expires; the termination page adds a one-off 2 s extension when preStop is still running"
+  },
+  {
+   "id": "X2",
+   "topic": "Which EventSourceResponse class?",
+   "facts": [
+    "F16",
+    "F25"
+   ],
+   "note": "FastAPI 0.135.0 ships its own fastapi.sse.EventSourceResponse; Starlette docs point to the third-party sse-starlette class of the same name"
+  },
+  {
+   "id": "X3",
+   "topic": "Cache-Control header sent with SSE",
+   "facts": [
+    "F2",
+    "F23"
+   ],
+   "note": "NestJS sends private, no-cache, no-store, must-revalidate, max-age=0, no-transform; FastAPI sends no-cache"
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "node24": {
+   "image": "node:24.22.1-alpine",
+   "id": "sha256:06d7adf3e0ef61a13f1d28682726366f97a15aa1888c934d3ecec86c33918b53"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-01",
+   "mode": "verify",
+   "runtime": "node24",
+   "expect": "stdout:before=1,after=-2",
+   "uses": null,
+   "repeat": 1,
+   "line": 134,
+   "file": "probe-01.js",
+   "block_sha": "9c7dcde6900f",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "before=1,after=-2\n",
+   "stderr": "",
+   "duration_ms": 4801,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-02",
+   "mode": "verify",
+   "runtime": "node24",
+   "expect": "stdout:auth-ok,echo:hi",
+   "uses": null,
+   "repeat": 1,
+   "line": 153,
+   "file": "probe-02.js",
+   "block_sha": "f5e26cb631a2",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "text/event-stream auth-ok,echo:hi\n",
+   "stderr": "",
+   "duration_ms": 9927,
+   "runs": 1
+  }
+ ]
+}
