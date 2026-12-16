@@ -1,0 +1,1198 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "summary (claims judged as role 1)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^manual]",
+      "url": "https://threejs.org/manual/pages/webgpurenderer.html",
+      "cache": "cache/70fa5aa1cf20.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: threejs.org manual is the project's own docs; claims are about three.js"
+    },
+    {
+      "ref": "[^docs-tsl]",
+      "url": "https://threejs.org/docs/pages/TSL.html",
+      "cache": "cache/ba00720d23a0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own API reference"
+    },
+    {
+      "ref": "[^docs-nm]",
+      "url": "https://threejs.org/docs/pages/NodeMaterial.html",
+      "cache": "cache/774fd88f1a0e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own API reference"
+    },
+    {
+      "ref": "[^docs-msnm]",
+      "url": "https://threejs.org/docs/pages/MeshStandardNodeMaterial.html",
+      "cache": "cache/5f28a905b4dd.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own API reference"
+    },
+    {
+      "ref": "[^docs-wgpu]",
+      "url": "https://threejs.org/docs/pages/WebGPURenderer.html",
+      "cache": "cache/693a3f0b967f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own API reference"
+    },
+    {
+      "ref": "[^docs-wgl]",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own API reference"
+    },
+    {
+      "ref": "[^wiki-tsl]",
+      "url": "https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language",
+      "cache": "cache/8c05da294226.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: the wiki of the project's own repository (mrdoob/three.js)"
+    },
+    {
+      "ref": "[^wiki-mig]",
+      "url": "https://github.com/mrdoob/three.js/wiki/Migration-Guide",
+      "cache": "cache/af1467f1ef69.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: the wiki of the project's own repository"
+    },
+    {
+      "ref": "[^src-renderer]",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/renderers/common/Renderer.js",
+      "cache": "cache/47a43c82d249.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2 (and class: source code at a tag)"
+    },
+    {
+      "ref": "[^src-wgpur]",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgpu/WebGPURenderer.js",
+      "cache": "cache/4bc3ea4d0313.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2 (and class: source code at a tag)"
+    },
+    {
+      "ref": "[^src-nms]",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/materials/nodes/NodeMaterials.js",
+      "cache": "cache/9cce8477519a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2 (and class: source code at a tag)"
+    },
+    {
+      "ref": "[^pkg]",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/package.json",
+      "cache": "cache/17ab45bfb07d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2 (and class: source code at a tag)"
+    },
+    {
+      "ref": "[^ex-particles]",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_compute_particles.html",
+      "cache": "cache/182ae8b0e430.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: official example in the project's repository at tag r187"
+    },
+    {
+      "ref": "[^ex-sea]",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_tsl_raging_sea.html",
+      "cache": "cache/7b6080d25105.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: official example in the project's repository at tag r187"
+    },
+    {
+      "ref": "[^rel-r187]",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+      "cache": "cache/de8c72df8d1a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: the project's official release notes"
+    },
+    {
+      "ref": "[^llms]",
+      "url": "https://threejs.org/docs/llms.txt",
+      "cache": "cache/0bf2ed8e6158.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: hosted on the project's own docs site"
+    },
+    {
+      "ref": "[^issue-26719]",
+      "url": "https://github.com/mrdoob/three.js/issues/26719",
+      "cache": "cache/9f6b34c849b8.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^forum-imports]",
+      "url": "https://discourse.threejs.org/t/import-from-three-tsl-warning-multiple-instances-of-three-js-being-imported/70303",
+      "cache": "cache/245bcd2959cd.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 class: community forum thread; no originator, project-docs or maintainer-mailing-list evidence applies"
+    },
+    {
+      "ref": "[^forum-fn]",
+      "url": "https://discourse.threejs.org/t/whats-the-purpose-of-fn-in-tsl/88894",
+      "cache": "cache/30d49b6108fc.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 class: community forum thread"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 53,
+    "checked_roles_1_5": 53,
+    "claims_role_6": 27,
+    "checked_role_6": 27,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "WebGPURenderer is the modern alternative to WebGLRenderer: it targets WebGPU, can fall back automatically to a WebGL 2 backend, and runs node materials whose shader logic is written in TSL ... transpiled to WGSL or GLSL depending on the available backend",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Shader code written in TSL can be transpiled to WGSL or GLSL depending on the available backend.",
+      "note": "Also lines 14-16 and 23 of the manual (modern alternative, automatic WebGL 2 fallback, node-based material system)."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "Custom materials based on ShaderMaterial, RawShaderMaterial or onBeforeCompile() are not supported in WebGPURenderer and must be ported to node materials and TSL",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "are not supported in `WebGPURenderer`. This part of your application must be ported to node materials and TSL.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "the wiki Migration Guide already had a 187 → 188 section",
+      "source": "[^wiki-mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "187 → 188",
+      "note": "Section heading at line 195."
+    },
+    {
+      "id": "C4",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "llms.txt pins three@0.187.0 in its import map",
+      "source": "[^llms]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"three\": \"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js\",",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "WebGPURenderer is designed to be the modern alternative ... can automatically fall back to a WebGL 2 backend ... WebGLRenderer is still maintained and the recommended choice for pure WebGL 2 applications, with no plans to add larger new features",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`WebGLRenderer` is still maintained and the recommended choice for pure WebGL 2 applications. However, keep in mind that there are no plans to add larger new features",
+      "note": "Fallback wording at lines 14-16 matches."
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Materials are node materials, and TSL lets developers write shader code with JavaScript in a platform-independent manner",
+      "source": "[^manual]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "`WebGPURenderer` comes with a new node-based material system which allows to develop custom materials with greater flexibility",
+      "note": "The TSL half is entailed. The manual says the renderer comes with a node-based material system and that ShaderMaterial-style custom materials must be ported; it never says that all materials on WebGPURenderer are node materials. Wider scope than the page. The r187 particles example itself uses a classic MeshBasicMaterial with WebGPURenderer."
+    },
+    {
+      "id": "C7",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "TSL is a node-based shader abstraction written in JavaScript, and all TSL components extend the Node class",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All TSL components are extended from Node class.",
+      "note": "Also line 404: 'TSL is a Node-based shader abstraction, written in JavaScript.'"
+    },
+    {
+      "id": "C8",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "One concrete line, from the TSL wiki, sets a material's color to a texture multiplied by a detail texture: material.colorNode = texture( colorMap ).mul( detail );",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "material.colorNode = texture( colorMap ).mul( detail );",
+      "note": "detail is defined as texture( detailMap, uv().mul( 10 ) )."
+    },
+    {
+      "id": "C9",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The manual calls WebGPURenderer still experimental, although its maturity has greatly improved ... you will encounter missing features or better performance with WebGLRenderer",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The renderer itself is still in an experimental state although its maturity level has been greatly improved in the last years.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "llms.txt says to use WebGLRenderer for maximum browser compatibility, and WebGPURenderer when you need custom shaders or materials in TSL, compute shaders, or advanced node-based materials",
+      "source": "[^llms]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "**Use WebGPURenderer** when you need: - Custom shaders/materials using TSL (Three.js Shading Language) - Compute shaders - Advanced node-based materials",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "In r187, WebGPURenderer extends a shared Renderer base class and imports two backends, WebGPUBackend and WebGLBackend, the latter from a webgl-fallback folder",
+      "source": "[^src-wgpur]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import WebGLBackend from '../webgl-fallback/WebGLBackend.js'; import WebGPUBackend from './WebGPUBackend.js';",
+      "note": "class WebGPURenderer extends Renderer."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "WebGLRenderer is a separate renderer that uses WebGL 2; WebGL 1 is not supported since r163",
+      "source": "[^docs-wgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This renderer uses WebGL 2 to display scenes. WebGL 1 is not supported since r163.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The three targets are the r187 package.json exports of package three version 0.187.0",
+      "source": "[^pkg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"./webgpu\": \"./build/three.webgpu.js\", \"./tsl\": \"./build/three.tsl.js\"",
+      "note": "version 0.187.0; '.' maps import to three.module.js and require to three.cjs, as the table says."
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Since r171, the migration guide says to import modules related to WebGPURenderer and NodeMaterial from three/webgpu, and TSL functions from three/tsl",
+      "source": "[^wiki-mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use three/webgpu to import modules related to WebGPURenderer and NodeMaterial. Use three/tsl to import modules/functions related to TSL.",
+      "note": "Under the 170 → 171 heading."
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "In an import map, the manual recommends pointing both three and three/webgpu at three.webgpu.js, and three/tsl at three.tsl.js",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"three\": \"../build/three.webgpu.js\", \"three/webgpu\": \"../build/three.webgpu.js\", \"three/tsl\": \"../build/three.tsl.js\",",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "NodeMaterial extends Material and is the base class for all node materials; most classic material types have a node counterpart, for example MeshBasicNodeMaterial for MeshBasicMaterial",
+      "source": "[^docs-nm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Most classic material types have a node pendant e.g. for MeshBasicMaterial there is MeshBasicNodeMaterial.",
+      "note": "Inheritance line 'EventDispatcher → Material → NodeMaterial' and 'Base class for all node materials.'"
+    },
+    {
+      "id": "C17",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The r187 node material module exports NodeMaterial, NodeMaterialInstance, LineBasicNodeMaterial, ... VolumeNodeMaterial",
+      "source": "[^src-nms]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export { default as NodeMaterial } from './NodeMaterial.js'; export { default as NodeMaterialInstance } from './NodeMaterialInstance.js';",
+      "note": "All 19 names listed are exported. The module also exports NodeMaterialObserver, which the doc does not list; the doc does not claim the list is complete."
+    },
+    {
+      "id": "C18",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A node material exposes slots: properties named ...Node that are null by default; setting one overwrites part of the built-in material logic with a node",
+      "source": "[^docs-nm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This node property allows to overwrite the default and define the diffuse color with a node instead. ... Default is null.",
+      "note": "Every ...Node property listed shows 'Default is null.'"
+    },
+    {
+      "id": "C19",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The signatures and return types in this table are the threejs.org TSL API reference's",
+      "source": "[^docs-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ".compute( node : Node, count : number | Array.<number>, workgroupSize : Array.<number> ) : ComputeNode",
+      "note": "Checked every row: uniform, attribute, varying, texture, storage, instancedArray, attributeArray, compute, If (StackNode), Loop (LoopNode), assign (AssignNode), Var (VarNode) all match."
+    },
+    {
+      "id": "C20",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Fn has no entry there; the TSL wiki documents it as Fn( function, layout = null ), and names NodeBuilder as the class that writes the shader code, with two subclasses: WGSLNodeBuilder for WebGPU and GLSLNodeBuilder for WebGL2",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently NodeBuilder has two extended classes, the WGSLNodeBuilder aimed at WebGPU and GLSLNodeBuilder aimed at WebGL2.",
+      "note": "Wiki line 935 'Fn( function, layout = null )'. Searched docs-tsl for a '.Fn(' entry: none, only uses in examples."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If parameters.forceWebGL is set, the r187 constructor uses WebGLBackend. Otherwise it uses WebGPUBackend and installs a getFallback callback that warns ... and returns a new WebGLBackend",
+      "source": "[^src-wgpur]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "warn( 'WebGPURenderer: WebGPU is not available, running under WebGL2 backend.' ); return new WebGLBackend( parameters );",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "init() awaits the backend's own init(); on throw with a fallback, renderer.backend is replaced and initialized; if that fails or no fallback, the promise rejects; then managers are created, _initialized = true, resolves; a second call returns the same stored promise",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this.backend = backend = this._getFallback( error ); await backend.init( this );",
+      "note": "Lines 903-975: reject paths, NodeManager and other managers, _initialized = true, early return of _initPromise."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The manual explains that WebGPU is initialized asynchronously",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's important to understand that WebGPU is initialized in an asynchronous fashion.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Table of calls before init in r187: render() throws; setAnimationLoop awaits init(); compute() warns and returns computeAsync(); computeAsync awaits init then compute; renderAsync warns once deprecated (r181), awaits init, render; hasFeature throws",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "throw new Error( 'THREE.Renderer: .render() called before the backend is initialized. Use \"await renderer.init();\" before rendering.' );",
+      "note": "Each row checked: lines 2391-2398, 3222-3230, 3347-3351, 1484-1490 (warnOnce, // @deprecated r181), 3388-3392."
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The TSL wiki describes the build in three phases: setup, analyze, generate; a node used in several places, such as positionWorld, is declared and computed only once",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The build process is based on three pillars: setup, analyze and generate.",
+      "note": "Line 376: positionWorld calculations 'will only be performed once'; line 374: Node System 'will only declare and include it once'."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Uniforms are values such as colors or transformations that can change without recreating the shader program; a uniform can update itself through .onObjectUpdate(), .onRenderUpdate() or .onFrameUpdate(), or be set by hand through .value",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Uniforms are useful to update values of variables like colors, lighting, or transformations without having to recreate the shader program.",
+      "note": "Update events and '.value' example at lines 811-829."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A classic JavaScript function only allows inline approaches; Fn() creates a controllable environment with a stack ... parameters as an array or as an object",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Fn() creates a controllable environment, allowing the use of stack where you can use assign and conditional, while the classic function only allows inline approaches.",
+      "note": "Array and object parameter forms at lines 942 and 957."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Method chaining covers operators, converters, math and some core functions, and these can be used on any node; the wiki's oscillator is t.add( 0.75 ).mul( Math.PI * 2 ).sin().mul( 0.5 ).add( 0.5 )",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Method chaining will only be including operators, converters, math and some core functions. These functions, however, can be used on any node.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": ".toVar() (or Var()) turns a node into a reusable shader variable and .toConst() (or Const()) into an inline constant; .assign() writes a value and returns the node, with .addAssign() and other compound forms",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Converts a node into a reusable variable in the shader. ... Converts a node into an inline constant. ... Assign one or more value to a and return the same.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If( conditional, function ).ElseIf( ... ).Else( function ), with a capital I, is used within Fn(); a ternary, select(), returns a value and, unlike if-else, can be used outside Fn()",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Different from if-else, a ternary conditional will return a value and can be used outside of Fn().",
+      "note": "Line 1108 says if-else 'can be used within Fn()'; read with the contrast in the ternary section, the restriction to Fn() is what the page says."
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Loop( count, ( { i } ) => { } ) basic form; object form sets start, end, type, condition and name; Loop( 10, 5, ... ) nests; Loop( { start: 10 }, () => {} ) runs backwards",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Loops that should run backwards can be defined like so: Loop( { start: 10 }, () => {} );",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "vertexStage( node ) computes a node in the vertex stage, varying( node, name ) also passes the interpolated value; a varying() used only in material.positionNode creates no varying",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If varying() is added only to material.positionNode, it will only return a simple variable and varying will not be created",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "compute( node, count, workgroupSize ) takes the TSL logic, the compute count or dispatch size and a workgroup size whose default is [64]; computeKernel( node, workgroupSize ) creates a compute kernel node without a count; in the compute stage, instanceIndex is the global index of an invocation",
+      "source": "[^docs-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Within the compute stage, instanceIndex will represent the global index of a compute invocation within the 3-dimensional compute workgroup load.",
+      "note": "'The compute count or dispatch size.' and 'Default is [64].' at lines 2656-2680; computeKernel signature has no count."
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "renderer.compute( computeNodes, dispatchSize = null ) ... dispatchSize is a count, an [x, y, z] array, or an IndirectStorageBufferAttribute. It throws when given anything but ComputeNodes, and throws when a dispatch size is passed for a node created with compute( count )",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "throw new Error( 'THREE.Renderer: \".compute()\" expects a \"ComputeNode\".' );",
+      "note": "Dispatch-size error at line 3244."
+    },
+    {
+      "id": "C35",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "renderer.getArrayBufferAsync( attribute, target, offset, count ) transfers a storage buffer attribute's data from the GPU to the CPU in the context of compute shaders, and returns a promise of the data",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Can be used to transfer buffer data from a storage buffer attribute from the GPU to the CPU in context of compute shaders.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "setAnimationLoop() ensures the renderer is initialized when the first frame renders, and with a window.requestAnimationFrame() loop, or when the renderer is used in the init routine, the manual adds await renderer.init();",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this approach will automatically ensure the renderer is initialized when rendering the first frame.",
+      "note": "Code block matches manual lines 56-60 and 73."
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "To force WebGL 2, for testing or to exclude WebGPU, the manual passes { antialias: true, forceWebGL: true }",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "+ const renderer = new THREE.WebGPURenderer( { antialias: true, forceWebGL: true } );",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Input: PlaneGeometry( 2, 2, 256, 256 ) and MeshStandardNodeMaterial( { color: '#271442', roughness: 0.15 } ); Fn with array input, .toVar(), Loop from float( 1 ) to smallWavesIterations.add( 1 ), subAssign, positionNode assignment",
+      "source": "[^ex-sea]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Loop( { start: float( 1 ), end: smallWavesIterations.add( 1 ) }, ( { i } ) => {",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Normals rebuilt from two shifted samples with a cross product as material.normalNode = transformNormalToView( normal ); emissiveNode = emissiveColor.mul( elevation.remap(...).pow( emissivePower ) ); setAnimationLoop( animate ) in a non-async init() and never calls await renderer.init()",
+      "source": "[^ex-sea]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "material.normalNode = transformNormalToView( normal );",
+      "note": "Searched for 'renderer.init': absent; 'function init()' is not async."
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "particleCount = 200000, uniforms gravity = -0.00098, bounce = 0.8, friction = 0.99, size = 0.12, and three instancedArray( particleCount, 'vec3' ) buffers",
+      "source": "[^ex-particles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const particleCount = 200000; const gravity = uniform( - .00098 ); const bounce = uniform( .8 );",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "update kernel adds gravity, bounces below y = 0 with If; SpriteNodeMaterial colorNode / positionNode; Sprite count = particleCount; setAnimationLoop, then await renderer.init(), then renderer.compute( computeInit ); animate computes then renders",
+      "source": "[^ex-particles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "material.positionNode = positions.toAttribute();",
+      "note": "Order of setAnimationLoop / await renderer.init() / renderer.compute( computeInit ) confirmed."
+    },
+    {
+      "id": "C42",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "compute( 12, [ 4 ] ) writes invocationLocalIndex [0,1,2,3,...] and workgroupId.x [0,0,0,0,1,...]; compute( 512, [ 128 ] ) gives numWorkgroups.x = 4, and compute( 512 ) gives 8",
+      "source": "[^docs-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Buffer One ( Invocation Local Index ) = [ 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3 ];",
+      "note": "numWorkgroups example at lines 666-676."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WebGPURenderer options table (r187): defaults and meanings of logarithmicDepthBuffer ... outputBufferType",
+      "source": "[^src-wgpur]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@property {number} [samples=0] - When `antialias` is `true`, `4` samples are used by default.",
+      "note": "All 11 rows match the JSDoc typedef."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "On WebGLRenderer, alpha defaults to false and controls the default clear alpha, and antialias also defaults to false",
+      "source": "[^docs-wgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Controls the default clear alpha value. When set totrue, the value is 0. Otherwise it's 1. Default is false.",
+      "note": "antialias 'Default is false.' at line 1304ff."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The NodeMaterial slots table is the API reference's, where every one of these slots defaults to null",
+      "source": "[^docs-nm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike NodeMaterial#fragmentNode, the built-in material logic (diffuse color, lighting, etc.) is still evaluated; assigning a node only replaces the resulting output color.",
+      "note": "Each row's type, inferred source and 'modify instead' node checked."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Other slots include aoNode, backdropNode, backdropAlphaNode, castShadowNode, depthNode, envNode, geometryNode, lightsNode, mrtNode and receivedShadowNode",
+      "source": "[^docs-nm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ".receivedShadowNode : function | FunctionNode.<vec4>",
+      "note": "All ten present."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "MeshStandardNodeMaterial adds emissiveNode (Node.<vec3>), metalnessNode and roughnessNode (Node.<float>), and sets lights to true",
+      "source": "[^docs-msnm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Set to true because standard materials react on lights. Default is true.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Custom materials based on ShaderMaterial or RawShaderMaterial, and built-in materials changed through onBeforeCompile(), are not supported; that part must be ported",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This part of your application must be ported to node materials and TSL.",
+      "note": "MUST in the doc matches 'must' in the page."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "render() can only be called once the renderer is initialized: inside setAnimationLoop() that is guaranteed; for on-demand rendering you must call init() before rendering",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For all other use cases (like when using on-demand rendering), you must call {@link Renderer#init} before rendering.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A dispatch size cannot be passed to renderer.compute() for nodes created with compute( count ); use computeKernel() instead",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A dispatch size cannot be passed to \"renderer.compute()\" for nodes created with \"compute( count )\". Use \"computeKernel()\" instead.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "getArrayBufferAsync() throws when its byte offset, or a positive byte count, is not a multiple of 4",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if ( offset % 4 !== 0 || ( count > 0 && count % 4 !== 0 ) ) {",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "TSL If / ElseIf / Else are used within Fn()",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If-else conditionals can be used within Fn().",
+      "note": "Read with 'Different from if-else, a ternary ... can be used outside of Fn()', the page limits If-else to Fn(); the doc states no stronger modal."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "r187 migration entries: struct storage buffers as arrays (storage.element( 0 ).get( 'member' )); CustomLight.registerNode( CustomLightNode ); implicit coercion to broader common types",
+      "source": "[^wiki-mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "TSL now always treats struct storage buffers as arrays, even when they contain a single element.",
+      "note": "All three under the 186 → 187 heading."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "EffectComposer and its passes are not supported by WebGPURenderer ... SSGI, SSS and a better depth of field exist only for the new renderer",
+      "source": "[^manual]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We have also added new effects like SSGI, SSS or a better DoF exclusively for the new renderer.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The minDepth and maxDepth parameters of setViewport() are documented as WebGPU only",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@param {number} minDepth - The minimum depth value of the viewport. WebGPU only.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Since r183, WebGLCubeRenderTarget cannot be used with WebGPURenderer; use CubeRenderTarget",
+      "source": "[^wiki-mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGLCubeRenderTarget can't be used with WebGPURenderer anymore. Please use CubeRenderTarget instead.",
+      "note": "Line 329 falls under the 182 → 183 heading (line 313)."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A 2023 issue reports onBeforeCompile does not run with WebGPURenderer (troika text); Mugen87 replied no support for ShaderMaterial and RawShaderMaterial, so three-bmfont won't work until updated",
+      "source": "[^issue-26719]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There is no support for ShaderMaterial and RawShaderMaterial for WebGPURenderer so three-bmfont won't work with WebGPURenderer until they update their project.",
+      "note": "Rank 6 source, role 6: allowed."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Another collaborator added WebGPU uses WGSL rather than GLSL ... to their knowledge no plan to transpile GLSL to WGSL",
+      "source": "[^issue-26719]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We do not, to my knowledge, plan to transpile shaders from GLSL to WGSL.",
+      "note": "donmccurdy is labelled Collaborator."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "slots can override parts of the shader or the whole vertex and fragment flow, which a contributor called more reliable than onBeforeCompile()",
+      "source": "[^issue-26719]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This should be a lot more reliable that using onBeforeCompile() where you rely on the shader code remaining consistent over releases.",
+      "note": "aardgoose is labelled Contributor."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The reporter believed WebGPURenderer falls back to WebGLRenderer internally; Mugen87 answered the MeshBasicMaterial shader is not used or converted, and with node materials/TSL you need not worry about the backend",
+      "source": "[^issue-26719]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When implementing custom materials with the node material/TSL, you don't have to worry about which native backend is used.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In r187, render() before initialization throws an Error that tells you to await renderer.init()",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use \"await renderer.init();\" before rendering.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "compute() before init warns and defers to computeAsync(); hasFeature() doc comment says it always returns false before init while its code throws",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "renderer has not been initialized, this method always returns `false`.",
+      "note": "Code at line 3392 throws."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In r187, three resolves to three.module.js and three/webgpu to three.webgpu.js, two different builds",
+      "source": "[^pkg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"import\": \"./build/three.module.js\",",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A 2024 forum thread reports the warning may appear and a bundled app ends up with duplicate Three.js libraries, possibly without the user noticing",
+      "source": "[^forum-imports]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Now, the user may have no idea, but due to the package.json exports of Three.js, their app bundle will now have duplicate Three.js libs",
+      "note": "Rank 6, role 6: allowed."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "sunag replied: for WebGPURenderer only use three.webgpu.js and never import both together, because many classes such as PMREMGenerator were modified",
+      "source": "[^forum-imports]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For WebGPURenderer only use three.webgpu.js, never import both together.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The same 2024 thread shows ./tsl mapped to ./build/three.webgpu.js in the package.json of that time",
+      "source": "[^forum-imports]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"./tsl\": \"./build/three.webgpu.js\"",
+      "note": "Disagreement with r187 package.json resolved in favour of the Rank 1 source."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A JavaScript if inside Fn runs while the shader is built: only the taken branch ends up in the generated code; TSL If().Else() produces both branches",
+      "source": "[^forum-fn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note, that only one of the branches exists in the shader.",
+      "note": "'the compiled code has both branches' for TSL If."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TSL If outside Fn() fails with Uncaught TypeError ... because If calls currentStack.If(); a chained .discard() outside Fn() gives no error and does nothing",
+      "source": "[^forum-fn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As one example, this code does not throw or log any error, and does not work:",
+      "note": "Error text and 'const If = ( ...params ) => currentStack.If( ...params );' at lines 20-23."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The r181 migration entry lists renderAsync(), computerAsync(), clearAsync(), initTextureAsync() and hasFeatureAsync() as deprecated",
+      "source": "[^wiki-mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "renderAsync() and computerAsync() of WebGPURenderer as well as other async methods like clearAsync(), initTextureAsync() or hasFeatureAsync() have been deprecated.",
+      "note": "Under 180 → 181."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In r187 computeAsync() carries no deprecation marker while renderAsync() warns; computeAsync's doc comment says the promise resolves when compute has finished although its code only awaits init() and calls compute()",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@return {Promise} A Promise that resolve when the compute has finished.",
+      "note": "No @deprecated in the computeAsync JSDoc (lines 3335-3346)."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "llms.txt shows await renderer.init() right after the constructor with no condition",
+      "source": "[^llms]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const renderer = new THREE.WebGPURenderer(); await renderer.init();",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The API docs say the renderer falls back to WebGL 2 when the browser does not support WebGPU",
+      "source": "[^docs-wgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, the renderer tries to use a WebGPU backend if the browser supports WebGPU. If not, WebGPURenderer falls backs to a WebGL 2 backend.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "r187 was released on 30 October",
+      "source": "[^rel-r187]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "released this 30 Oct 08:03",
+      "note": "No year on the page; the doc's claim gives none either."
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The TSL wiki, last edited on 24 June 2026, types colorNode as vec4 and names the first parameter of instancedArray() array and of storage() attribute",
+      "source": "[^wiki-tsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "sunag edited this page Jun 24, 2026",
+      "note": "'.colorNode | ... | vec4', 'instancedArray( array, type )', 'storage( attribute, type, count )' all found."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The webgpu_compute_particles info text says 500k Particles, but its code sets particleCount = 200000",
+      "source": "[^ex-particles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "<small>500k Particles.</small>",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "r186: PCFSoftShadowMap was removed from WebGPURenderer; PCFShadowMap is now soft as well",
+      "source": "[^wiki-mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "PCFSoftShadowMap with WebGPURenderer has been removed, see #33987. Use PCFShadowMap which is now soft as well.",
+      "note": "Under 185 → 186."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The r187 renderer source checks for it, warns ... and switches the type to PCFShadowMap",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "warn( 'WebGPURenderer: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.' ); this.shadowMap.type = PCFShadowMap;",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "r185: premultiplied alpha change fixed with opaque Scene.background or clear color; positionLocal in material.positionNode does not update SkinnedMesh transforms, use positionGeometry",
+      "source": "[^wiki-mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use positionGeometry to get the vertices from the pre-transformed geometry.",
+      "note": "Both under 184 → 185."
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "waitForGPU() has been removed: in r187 calling it logs an error saying so and pointing to issue #32012",
+      "source": "[^src-renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "error( 'Renderer: waitForGPU() has been removed. Read https://github.com/mrdoob/three.js/issues/32012 for more information.' );",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The migration guide recommends upgrading in increments of 10 releases, because deprecation warnings last for 10 releases",
+      "source": "[^wiki-mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Updating in steps helps manage API changes, as deprecation warnings last for 10 releases",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "colorNode type and parameter names of instancedArray()/storage()",
+      "winner": "[^docs-nm] / [^docs-tsl] rank 1 (API reference, current)",
+      "loser": "[^wiki-tsl] rank 1 (wiki, last edited before r187)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Is computeAsync() deprecated?",
+      "winner": "[^src-renderer] rank 1 (r187 tag)",
+      "loser": "[^wiki-mig] rank 1 (r181 entry)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "When the WebGL 2 fallback happens",
+      "winner": "[^src-renderer] / [^src-wgpur] rank 1 (r187 tag)",
+      "loser": "[^docs-wgpu] rank 1 (narrower wording)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Is await renderer.init() always needed?",
+      "winner": "[^src-renderer] rank 1",
+      "loser": "[^llms] rank 1 (unconditional example)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "./tsl export target",
+      "winner": "[^pkg] rank 1 (r187)",
+      "loser": "[^forum-imports] rank 6 (2024 package.json)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Particle count of webgpu_compute_particles",
+      "winner": "[^ex-particles] code (particleCount = 200000)",
+      "loser": "[^ex-particles] info text (500k)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "C6: 'Materials are node materials' widens the manual's 'comes with a new node-based material system'; the manual never says every material on WebGPURenderer is a node material, and the r187 particles example uses a classic MeshBasicMaterial with WebGPURenderer."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "Role 6 is organized as misconception blocks with Harm/Instead lines but has no decision table summarizing which renderer or construct to choose; §4.1 shows setup code with no observed output."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 1. Mental model",
+      "action": "Replace 'Materials are node materials, and TSL lets ...' with 'It comes with a node-based material system for custom materials, and TSL lets developers write shader code with JavaScript in a platform-independent manner ✅[^manual].' (manual lines 23-27)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Optional: add a short decision table (situation → renderer/construct → reason) covering ShaderMaterial/onBeforeCompile code, pure WebGL 2 apps, compute needs, and mixed three/three-webgpu imports, each row citing the source already used in that block."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

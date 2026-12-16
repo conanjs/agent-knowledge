@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>three r187 lab: R6 RenderPipeline probes</title>
+<script type="importmap">{ "imports": {
+  "three": "/node_modules/three/build/three.webgpu.js",
+  "three/webgpu": "/node_modules/three/build/three.webgpu.js",
+  "three/tsl": "/node_modules/three/build/three.tsl.js" } }</script></head>
+<body><pre id="out">running…</pre>
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { pass } from 'three/tsl';
+const out = { three: THREE.REVISION, userAgent: navigator.userAgent, navigatorGpu: !!navigator.gpu };
+const warnings = []; const ow = console.warn; console.warn = (...a) => { warnings.push(a.join(' ')); ow(...a); };
+try {
+  const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera();
+  for (const antialias of [false, true]) {
+    const r = new THREE.WebGPURenderer({ antialias }); await r.init(); r.setSize(64, 64);
+    const p = new THREE.RenderPipeline(r); const sp = pass(scene, camera); p.outputNode = sp; p.render();
+    out['antialias_' + antialias] = { backend: r.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL', rendererSamples: r.samples, scenePassTargetSamples: sp.renderTarget.samples };
+    p.dispose?.(); r.dispose();
+  }
+  const r = new THREE.WebGPURenderer(); await r.init(); warnings.length = 0;
+  const old = new THREE.PostProcessing(r); new THREE.PostProcessing(r);
+  out.postProcessing = { isRenderPipeline: old instanceof THREE.RenderPipeline, warnings: [...warnings] };
+} catch (e) { out.error = String(e && e.stack || e); }
+document.getElementById('out').textContent = JSON.stringify(out, null, 1);
+fetch('/result/r6-webgpu-pipeline', { method: 'POST', body: JSON.stringify(out, null, 1) });
+</script></body></html>

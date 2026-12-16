@@ -1,0 +1,1076 @@
+{
+  "profile": "ground-truth",
+  "question": "The exact Three.js r187 (npm three 0.187.0) behaviour, values and rules for rendering performance: WebGLRenderer.info draw calls and reset; mergeGeometries inputs and failure result; Object3D.frustumCulled; InstancedMesh update rules; BatchedMesh capacity, compatibility, sorting and culling; LOD level selection; compile/compileAsync; dispose() on BufferGeometry, Material, Texture, WebGLRenderTarget; ImageBitmap.close; setPixelRatio and the drawing buffer size.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "fetched": "2026-12-16T09:24:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/how-to-dispose-of-objects.html",
+      "cache": "cache/2e8712bbeb61.txt",
+      "fetched": "2026-12-16T09:29:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/manual/pages/optimize-lots-of-objects.html",
+      "cache": "cache/b88e1577a9b1.txt",
+      "fetched": "2026-12-16T09:29:27Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/LOD.html",
+      "cache": "cache/8b07d9849119.txt",
+      "fetched": "2026-12-16T09:29:27Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/renderers/webgl/WebGLInfo.js",
+      "cache": "cache/23caf498853f.txt",
+      "fetched": "2026-12-16T09:24:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/objects/InstancedMesh.js",
+      "cache": "cache/5dd19d5aa4af.txt",
+      "fetched": "2026-12-16T09:29:28Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/objects/BatchedMesh.js",
+      "cache": "cache/070c184a6958.txt",
+      "fetched": "2026-12-16T09:31:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/utils/BufferGeometryUtils.js",
+      "cache": "cache/1905b7ac88ff.txt",
+      "fetched": "2026-12-16T09:29:29Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js addon source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://threejs.org/docs/pages/Object3D.html",
+      "cache": "cache/bbd4fd81b489.txt",
+      "fetched": "2026-12-16T09:29:28Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html",
+      "cache": "cache/53cc3bb15feb.txt",
+      "fetched": "2026-12-16T09:29:47Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "*.spec.whatwg.org/",
+      "rank_basis": "tier A: *.spec.whatwg.org/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "WebGLRenderer.info data are reset at each render call by default; with several render passes per frame (e.g. post-processing) the docs suggest setting autoReset to false.",
+      "quote": "By default these data are reset at each render call but when having multiple render passes per frame (e.g. when using post processing) it can be preferred to reset with a custom pattern. First, set autoReset to false.",
+      "loc": {
+        "heading": ".info : WebGLRenderer~Info",
+        "lines": [
+          108,
+          111
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "With autoReset off, the app calls info.reset() itself after finishing a frame.",
+      "quote": "Call reset() whenever you have finished to render a single frame.",
+      "loc": {
+        "heading": ".info : WebGLRenderer~Info",
+        "lines": [
+          115,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Info.autoReset controls automatic reset by the renderer; its default is true.",
+      "quote": "Whether to automatically reset the info by the renderer or not. … Default is true.",
+      "loc": {
+        "heading": ".Info",
+        "lines": [
+          1126,
+          1128
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Info.programs is an array of the WebGLPrograms used for rendering.",
+      "quote": "An array WebGLPrograms used for rendering.",
+      "loc": {
+        "heading": ".Info",
+        "lines": [
+          1155,
+          1155
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "info.memory.geometries and info.memory.textures count active geometries and active textures.",
+      "quote": "The number of active geometries. … The number of active textures.",
+      "loc": {
+        "heading": ".InfoMemory",
+        "lines": [
+          1177,
+          1186
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "info.render.calls is documented as draw calls per frame; triangles and points are rendered primitives per frame.",
+      "quote": "The number of draw calls per frame. … The number of rendered triangles primitives per frame. … The number of rendered points primitives per frame.",
+      "loc": {
+        "heading": ".InfoRender",
+        "lines": [
+          1208,
+          1226
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "compile() compiles all materials of a scene for a camera so shaders are ready before the first render; a third argument gives the target scene when adding an object to an existing scene. It returns the precompiled materials.",
+      "quote": "Compiles all materials in the scene with the camera. This is useful to precompile shaders before the first rendering. If you want to add a 3D object to an existing scene, use the third optional parameter for applying the target scene.",
+      "loc": {
+        "heading": ".compile( scene : Object3D, camera : Camera, targetScene : Scene ) : Set.<Material>",
+        "lines": [
+          237,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Lighting and environment of the (target) scene must be set up before compile() is called.",
+      "quote": "Note that the (target) scene's lighting and environment must be configured before calling this method.",
+      "loc": {
+        "heading": ".compile( scene : Object3D, camera : Camera, targetScene : Scene ) : Set.<Material>",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "compileAsync() is the asynchronous compile, uses the KHR_parallel_shader_compile WebGL extension, and is recommended over compile() whenever possible.",
+      "quote": "Asynchronous version of WebGLRenderer#compile. … This method makes use of the KHR_parallel_shader_compile WebGL extension. Hence, it is recommended to use this version of compile() whenever possible.",
+      "loc": {
+        "heading": ".compileAsync( scene : Object3D, camera : Camera, targetScene : Scene ) : Promise (async)",
+        "lines": [
+          270,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "setPixelRatio(value) stores the pixel ratio and resizes the canvas if necessary.",
+      "quote": "Sets the given pixel ratio and resizes the canvas if necessary.",
+      "loc": {
+        "heading": ".setPixelRatio( value : number )",
+        "lines": [
+          823,
+          823
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The drawing buffer size equals the logical width and height multiplied by the pixel ratio.",
+      "quote": "The size of the drawing buffer is computed with this formula: … size.x = width * pixelRatio; size.y = height * pixelRatio;",
+      "loc": {
+        "heading": ".setDrawingBufferSize( width : number, height : number, pixelRatio : number )",
+        "lines": [
+          758,
+          762
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "getDrawingBufferSize returns the size in physical pixels, taking the pixel ratio into account.",
+      "quote": "Returns the drawing buffer size in physical pixels. This method honors the pixel ratio.",
+      "loc": {
+        "heading": ".getDrawingBufferSize( target : Vector2 ) : Vector2",
+        "lines": [
+          457,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "setSize resizes the canvas to the given logical size with the device pixel ratio applied and sets the viewport to match; updateStyle false skips CSS style changes.",
+      "quote": "Resizes the output canvas to (width, height) with device pixel ratio taken into account, and also sets the viewport to fit that size, starting in (0, 0). Setting updateStyle to false prevents any style changes to the output canvas.",
+      "loc": {
+        "heading": ".setSize( width : number, height : number, updateStyle : boolean )",
+        "lines": [
+          911,
+          913
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "GPU-side objects that three.js creates for geometries or materials (buffers, shader programs) are not released automatically; the app must call the dispose API.",
+      "quote": "It's important to highlight that these objects are not released automatically. Instead, the application has to use a special API in order to free such resources.",
+      "loc": {
+        "heading": "How to dispose of Objects",
+        "lines": [
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "three.js creates one WebGLBuffer per geometry attribute, and those buffers are deleted only by BufferGeometry.dispose().",
+      "quote": "for each attribute. These entities are only deleted if you call `BufferGeometry.dispose()`.",
+      "loc": {
+        "heading": "Geometries",
+        "lines": [
+          18,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Shader programs are shared between materials when possible, so a program is deleted only once every related material has been disposed.",
+      "quote": "Shader programs can only be deleted if the respective material is disposed. For performance reasons, *three.js* tries to reuse existing shader programs if possible. So a shader program is only deleted if all related materials are disposed.",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          24,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Disposing a material does not dispose its textures; each texture's WebGLTexture is deleted only by Texture.dispose().",
+      "quote": "The disposal of a material has no effect on textures. … Similar to buffers, this object can only be deleted by calling `Texture.dispose()`.",
+      "loc": {
+        "heading": "Textures",
+        "lines": [
+          30,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "For an ImageBitmap texture source, the app has to call ImageBitmap.close() itself for CPU-side resources; Texture.dispose() cannot call it because the engine does not know if the bitmap is used elsewhere.",
+      "quote": "If you use an `ImageBitmap` as the texture's data source, you have to call [link:https://developer.mozilla.org/en-US/docs/Web/API/ImageBitmap/close ImageBitmap.close]() at the application level to dispose of all CPU-side resources. An automated call of `ImageBitmap.close()` in `Texture.dispose()` is not possible, since the image bitmap becomes unusable, and the engine has no way of knowing if the image bitmap is used elsewhere.",
+      "loc": {
+        "heading": "Textures",
+        "lines": [
+          34,
+          35
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "A WebGLRenderTarget allocates a WebGLTexture plus framebuffers and renderbuffers, freed only by WebGLRenderTarget.dispose().",
+      "quote": "Objects of type `WebGLRenderTarget` not only allocate an instance of … These objects are only deallocated by executing `WebGLRenderTarget.dispose()`.",
+      "loc": {
+        "heading": "Render Targets",
+        "lines": [
+          39,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Removing a mesh from the scene does not dispose its geometry or material; they must be disposed explicitly.",
+      "quote": "No, you have to explicitly dispose the geometry and material via *dispose()*. Keep in mind that geometries and materials can be shared among 3D objects like meshes.",
+      "loc": {
+        "heading": "Does removing a mesh from the scene also dispose its geometry and material?",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Texture GPU resources are allocated only once the image has fully loaded; disposing before that does nothing.",
+      "quote": "Internal resources for a texture are only allocated if the image has fully loaded. If you dispose a texture before the image was loaded, nothing happens.",
+      "loc": {
+        "heading": "What happens when you call `dispose()` on a texture but the image is not loaded yet?",
+        "lines": [
+          74,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Using a disposed geometry, material, texture, render target or pass makes the engine recreate its resources, costing time in that frame; disposed controls and renderers cannot be reused.",
+      "quote": "For geometries, materials, textures, render targets and post processing passes the deleted internal resources can be created again by the engine. So no runtime error will occur but you might notice a negative performance impact for the current frame, especially when shader programs have to be compiled. … Controls and renderers are an exception. Instances of these classes can not be used after `dispose()` has been called.",
+      "loc": {
+        "heading": "What happens when I call `dispose()` and then use the respective object at a later point?",
+        "lines": [
+          79,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "renderer.info.memory may still report some geometries and textures after a full cleanup, because the engine keeps internal ones (envMap, background, environment) that are reused, not leaked.",
+      "quote": "It is expected that `renderer.info.memory` will still report them even after a full scene cleanup. However, they do not leak, but they are reused on consecutive scene cleanup/repopulating cycles.",
+      "loc": {
+        "heading": "Why `renderer.info.memory` is still reporting geometries and textures after traversing the scene and disposing all reachable textures and geometries?",
+        "lines": [
+          95,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The manual states each Mesh is one or more draw requests and that merging meshes is one way to cut that overhead.",
+      "quote": "Every Mesh you create and three.js represents 1 or more requests by the system to draw something. Drawing 2 things has more overhead than drawing 1 even if the results are the same so one way to optimize is to merge meshes.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          14,
+          17
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The manual's worked example merges about 19000 boxes into one geometry, removing 18999 draw operations.",
+      "quote": "We're currently drawing around 19000 boxes. By merging them into a single geometry we'd remove 18999 operations.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          303,
+          304
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "The example calls BufferGeometryUtils.mergeGeometries with useGroups false and puts the result in one Mesh.",
+      "quote": "const mergedGeometry = BufferGeometryUtils.mergeGeometries( geometries, false);",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          472,
+          473
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Trade-off named by the manual: once merged into one mesh, the former separate parts are no longer easy to move.",
+      "quote": "The problem with making everything one mesh though is it's no longer easy to move any part that was previously separate.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          492,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Each LOD level is tied to an object, and rendering switches between levels at the given distances.",
+      "quote": "Every LOD level is associated with an object, and rendering can be switched between them at the distances specified.",
+      "loc": {
+        "heading": "LOD",
+        "lines": [
+          13,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "LOD.autoUpdate (default true) makes the renderer update the LOD each frame; if false, the app must call LOD.update in its render loop.",
+      "quote": "Whether the LOD object is updated automatically by the renderer per frame or not. If set to false, you have to call LOD#update in the render loop by yourself. … Default is true.",
+      "loc": {
+        "heading": ".autoUpdate : boolean",
+        "lines": [
+          40,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "addLevel(object, distance, hysteresis) shows the object from that distance and greater; distance defaults to 0.",
+      "quote": "Adds a mesh that will display at a certain distance and greater. Typically the further away the distance, the lower the detail on the mesh.",
+      "loc": {
+        "heading": ".addLevel( object : Object3D, distance : number, hysteresis : number ) : LOD",
+        "lines": [
+          60,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "hysteresis is a fraction of the level distance used to avoid flickering at level boundaries; default 0.",
+      "quote": "Threshold used to avoid flickering at LOD boundaries, as a fraction of distance. … Default is 0.",
+      "loc": {
+        "heading": ".addLevel( object : Object3D, distance : number, hysteresis : number ) : LOD",
+        "lines": [
+          82,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "LOD.update(camera) picks the visible level from the camera's current distance.",
+      "quote": "Updates the LOD by computing which LOD level should be visible according to the current distance of the given camera.",
+      "loc": {
+        "heading": ".update( camera : Camera )",
+        "lines": [
+          146,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "In r187, every call of WebGLInfo.update (one per draw submitted) adds 1 to render.calls, whatever the instance count.",
+      "quote": "function update( count, mode, instanceCount ) { render.calls ++;",
+      "loc": {
+        "heading": "function WebGLInfo( gl ) {",
+        "lines": [
+          22,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Triangles are counted as instanceCount times count/3 for gl.TRIANGLES; points as instanceCount times count.",
+      "quote": "case gl.TRIANGLES: render.triangles += instanceCount * ( count / 3 );",
+      "loc": {
+        "heading": "function WebGLInfo( gl ) {",
+        "lines": [
+          28,
+          29
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "reset() zeroes calls, triangles, points and lines only; render.frame and the memory counters are not in it.",
+      "quote": "function reset() { render.calls = 0; render.triangles = 0; render.points = 0; render.lines = 0;",
+      "loc": {
+        "heading": "function WebGLInfo( gl ) {",
+        "lines": [
+          56,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "The info object starts with programs null and autoReset true.",
+      "quote": "programs: null, autoReset: true,",
+      "loc": {
+        "heading": "function WebGLInfo( gl ) {",
+        "lines": [
+          68,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "InstancedMesh is for many objects sharing geometry and material with different transforms, to reduce draw calls.",
+      "quote": "this class if you have to render a large number of objects with the same … geometry and material(s) but with different world transformations.",
+      "loc": {
+        "heading": "src/objects/InstancedMesh.js",
+        "lines": [
+          25,
+          26
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "The constructor allocates instanceMatrix with room for exactly count matrices (count * 16 floats) and sets this.count to count.",
+      "quote": "this.instanceMatrix = new InstancedBufferAttribute( new Float32Array( count * 16 ), 16 );",
+      "loc": {
+        "heading": "constructor( geometry, material, count ) {",
+        "lines": [
+          61,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "After changing matrices with setMatrixAt, instanceMatrix.needsUpdate must be set to true.",
+      "quote": "Sets the given local transformation matrix to the defined instance. Make sure you set the `needsUpdate` flag of … {@link InstancedMesh#instanceMatrix} to `true` after updating all the matrices.",
+      "loc": {
+        "heading": "setColorAt( index, color ) {",
+        "lines": [
+          336,
+          337
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "instanceColor is null by default and is created on the first setColorAt call, sized from instanceMatrix.count and filled with 1 (white).",
+      "quote": "if ( this.instanceColor === null ) { this.instanceColor = new InstancedBufferAttribute( new Float32Array( this.instanceMatrix.count * 3 ).fill( 1 ), 3 );",
+      "loc": {
+        "heading": "setColorAt( index, color ) {",
+        "lines": [
+          324,
+          326
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "After changing colors with setColorAt, instanceColor.needsUpdate must be set to true.",
+      "quote": "Sets the given color to the defined instance. Make sure you set the `needsUpdate` flag of … {@link InstancedMesh#instanceColor} to `true` after updating all the colors.",
+      "loc": {
+        "heading": "raycast( raycaster, intersects ) {",
+        "lines": [
+          315,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "The bounding box is never computed by the engine; the app must call computeBoundingBox, and may need to again after setMatrixAt.",
+      "quote": "The bounding box is not automatically computed by the engine; this method must be called by your app. … You may need to recompute the bounding box if an instance is transformed via {@link InstancedMesh#setMatrixAt}.",
+      "loc": {
+        "heading": "constructor( geometry, material, count ) {",
+        "lines": [
+          116,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "The engine computes the bounding sphere automatically when needed (ray casting, frustum culling); after setMatrixAt it may need recomputing by the app.",
+      "quote": "The engine automatically computes the bounding sphere when it is needed, e.g., for ray casting or view frustum culling. … You may need to recompute the bounding sphere if an instance is transformed via {@link InstancedMesh#setMatrixAt}.",
+      "loc": {
+        "heading": "computeBoundingBox() {",
+        "lines": [
+          152,
+          153
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "computeBoundingSphere unions the geometry sphere transformed by each of the first this.count instance matrices.",
+      "quote": "const count = this.count; … for ( let i = 0; i < count; i ++ ) { this.getMatrixAt( i, _instanceLocalMatrix );",
+      "loc": {
+        "heading": "computeBoundingSphere() {",
+        "lines": [
+          158,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "InstancedMesh.dispose() frees its GPU resources, including instanceMatrix, instanceColor if present, and morphTexture.",
+      "quote": "Frees the GPU-related resources allocated by this instance. Call this … method whenever this instance is no longer used in your app.",
+      "loc": {
+        "heading": "updateMorphTargets() {",
+        "lines": [
+          397,
+          398
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S7",
+      "summary": "The first geometry added fixes the batch layout; later geometries must match its index usage and give attributes with the same itemSize and normalized; extra attributes are ignored.",
+      "quote": "The first geometry added defines the layout of the batch. All subsequent geometries must … match its index usage and provide its attributes with the same itemSize and normalized … values. Additional attributes are ignored.",
+      "loc": {
+        "heading": "src/objects/BatchedMesh.js",
+        "lines": [
+          185,
+          187
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S7",
+      "summary": "Constructor capacity: maxInstanceCount, maxVertexCount, and maxIndexCount which defaults to maxVertexCount * 2.",
+      "quote": "constructor( maxInstanceCount, maxVertexCount, maxIndexCount = maxVertexCount * 2, material ) {",
+      "loc": {
+        "heading": "class BatchedMesh extends Mesh {",
+        "lines": [
+          201,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S7",
+      "summary": "Adding a geometry whose index presence differs from the batch throws an error.",
+      "quote": "throw new Error( 'THREE.BatchedMesh: All geometries must consistently have \"index\".' );",
+      "loc": {
+        "heading": "_validateGeometry( geometry ) {",
+        "lines": [
+          440,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "A geometry missing a batch attribute, or with a different itemSize or normalized value, throws an error.",
+      "quote": "All geometries must have consistent attributes.` ); … if ( srcAttribute.itemSize !== dstAttribute.itemSize || srcAttribute.normalized !== dstAttribute.normalized ) {",
+      "loc": {
+        "heading": "_validateGeometry( geometry ) {",
+        "lines": [
+          450,
+          456
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "addInstance throws 'Maximum item count reached.' when the instance list is at maxInstanceCount and no freed ids are available.",
+      "quote": "const atCapacity = this._instanceInfo.length >= this.maxInstanceCount; … if ( atCapacity && this._availableInstanceIds.length === 0 ) { throw new Error( 'THREE.BatchedMesh: Maximum item count reached.' );",
+      "loc": {
+        "heading": "addInstance( geometryId ) {",
+        "lines": [
+          581,
+          586
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "addGeometry throws when the reserved vertex or index space would go past maxVertexCount or maxIndexCount.",
+      "quote": "throw new Error( 'THREE.BatchedMesh: Reserved space request exceeds the maximum buffer size.' );",
+      "loc": {
+        "heading": "addGeometry( geometry, reservedVertexCount = - 1, reservedIndexCount = - 1 ) {",
+        "lines": [
+          690,
+          690
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "setInstanceCount resizes the buffers for a new instance capacity; shrinking throws when ids at the end of the list are still in use.",
+      "quote": "Resizes the necessary buffers to support the provided number of instances. … If the provided arguments shrink the number of instances but there are not enough … unused Ids at the end of the list then an error is thrown.",
+      "loc": {
+        "heading": "src/objects/BatchedMesh.js",
+        "lines": [
+          1278,
+          1280
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "perObjectFrustumCulled defaults to true: each object in the batch is frustum culled.",
+      "quote": "When set ot `true`, the individual objects of a batch are frustum culled. … @default true … this.perObjectFrustumCulled = true;",
+      "loc": {
+        "heading": "constructor( maxInstanceCount, maxVertexCount, maxIndexCount = maxVertexCount * 2, material ) {",
+        "lines": [
+          215,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "sortObjects defaults to true: objects are sorted, back to front for transparent materials and front to back otherwise.",
+      "quote": "When set to `true`, the individual objects of a batch are sorted to improve overdraw-related artifacts. … If the material is marked as \"transparent\" objects are rendered back to front and if not then they are … rendered front to back.",
+      "loc": {
+        "heading": "constructor( maxInstanceCount, maxVertexCount, maxIndexCount = maxVertexCount * 2, material ) {",
+        "lines": [
+          223,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "Per-object culling tests each instance's world-transformed bounding sphere against the camera frustum.",
+      "quote": "this.getBoundingSphereAt( geometryId, _sphere ).applyMatrix4( _matrix ); … culled = ! frustum.intersectsSphere( _sphere );",
+      "loc": {
+        "heading": "_updateDrawParameters( camera, geometry, material, drawFormat = 'multiDraw' ) {",
+        "lines": [
+          1664,
+          1670
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "When customSort is null the default opaque or transparent sort is used; otherwise customSort is called with the list and the camera.",
+      "quote": "if ( customSort === null ) { list.sort( material.transparent ? sortTransparent : sortOpaque ); } else { customSort.call( this, list, camera );",
+      "loc": {
+        "heading": "_updateDrawParameters( camera, geometry, material, drawFormat = 'multiDraw' ) {",
+        "lines": [
+          1690,
+          1696
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "If visibility has not changed and both culling and sorting are off, the per-frame pass over all instances is skipped.",
+      "quote": "if ( ! this._visibilityChanged && ! this.perObjectFrustumCulled && ! this.sortObjects ) {",
+      "loc": {
+        "heading": "_updateDrawParameters( camera, geometry, material, drawFormat = 'multiDraw' ) {",
+        "lines": [
+          1589,
+          1589
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "In onBeforeRender, WebGLRenderer recomputes draw parameters (culling and sorting) on the CPU each render; WebGPURenderer only flags the indirect texture for update.",
+      "quote": "if ( renderer.isWebGPURenderer === true ) { if ( this._visibilityChanged || this.perObjectFrustumCulled || this.sortObjects ) { this._indirectTexture.needsUpdate = true; } } else { this._updateDrawParameters( camera, geometry, material );",
+      "loc": {
+        "heading": "onBeforeRender( renderer, scene, camera, geometry, material/*, _group*/ ) {",
+        "lines": [
+          1803,
+          1813
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "optimize() repacks sub-geometries to reclaim space left by deleted geometries.",
+      "quote": "Repacks the sub geometries in BatchedMesh to remove any unused space remaining from … previously deleted geometry, freeing up space to add new geometry.",
+      "loc": {
+        "heading": "src/objects/BatchedMesh.js",
+        "lines": [
+          892,
+          893
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "BatchedMesh.setMatrixAt does not support negatively scaled matrices.",
+      "quote": "Negatively scaled matrices are not supported.",
+      "loc": {
+        "heading": "src/objects/BatchedMesh.js",
+        "lines": [
+          1087,
+          1087
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "The BatchedMesh bounding box is not computed by default and must be recomputed when instances change.",
+      "quote": "Bounding boxes aren't computed by default. They need to be explicitly computed, … otherwise they are `null`. Must be recomputed when instances change.",
+      "loc": {
+        "heading": "src/objects/BatchedMesh.js",
+        "lines": [
+          514,
+          515
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "The BatchedMesh bounding sphere is computed once by the engine when needed and must be recomputed when instances change.",
+      "quote": "The engine computes the bounding sphere once when it is needed. Must be … recomputed when instances change.",
+      "loc": {
+        "heading": "src/objects/BatchedMesh.js",
+        "lines": [
+          544,
+          545
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S8",
+      "summary": "mergeGeometries(geometries, useGroups = false) needs compatible attributes in all geometries and returns null when the merge fails.",
+      "quote": "Merges a set of geometries into a single instance. All geometries must have compatible attributes. … @param {boolean} [useGroups=false] - Whether to use groups or not. … @return {?BufferGeometry} The merged geometry. Returns `null` if the merge does not succeed.",
+      "loc": {
+        "heading": "examples/jsm/utils/BufferGeometryUtils.js",
+        "lines": [
+          154,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S8",
+      "summary": "All geometries must be indexed, or none; otherwise it logs an error naming the geometry index and returns null.",
+      "quote": "// ensure that all geometries are indexed, or none … make sure index attribute exists among all geometries, or in none of them.' ); return null;",
+      "loc": {
+        "heading": "function mergeGeometries( geometries, useGroups = false ) {",
+        "lines": [
+          183,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S8",
+      "summary": "Every attribute name must exist in all geometries, and each geometry must have the same number of attributes; otherwise null.",
+      "quote": "make sure \"' + name + '\" attribute exists among all geometries, or in none of them.' ); … Make sure all geometries have the same number of attributes.' ); return null;",
+      "loc": {
+        "heading": "function mergeGeometries( geometries, useGroups = false ) {",
+        "lines": [
+          198,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S8",
+      "summary": "morphTargetsRelative and the morph attributes (names and target counts) must also be consistent across geometries.",
+      "quote": ".morphTargetsRelative must be consistent throughout all geometries.' );",
+      "loc": {
+        "heading": "function mergeGeometries( geometries, useGroups = false ) {",
+        "lines": [
+          224,
+          224
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S8",
+      "summary": "With useGroups true, one group per input geometry is added, using the index count (indexed) or the position count, with materialIndex equal to the geometry's position in the array.",
+      "quote": "if ( isIndexed ) { count = geometry.index.count; } else if ( geometry.attributes.position !== undefined ) { count = geometry.attributes.position.count; … mergedGeometry.addGroup( offset, count, i );",
+      "loc": {
+        "heading": "function mergeGeometries( geometries, useGroups = false ) {",
+        "lines": [
+          266,
+          281
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S8",
+      "summary": "Matching attributes must share array type, itemSize, normalized and gpuType, or mergeAttributes fails and mergeGeometries returns null.",
+      "quote": "BufferAttribute.array must be of consistent array types across matching attributes.' ); … BufferAttribute.itemSize must be consistent across matching attributes.' ); … BufferAttribute.normalized must be consistent across matching attributes.' );",
+      "loc": {
+        "heading": "function mergeAttributes( attributes ) {",
+        "lines": [
+          392,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S9",
+      "summary": "Object3D.frustumCulled: when true the object is subject to view frustum culling; default true.",
+      "quote": "When set to true, the 3D object is honored by view frustum culling. … Default is true.",
+      "loc": {
+        "heading": ".frustumCulled : boolean",
+        "lines": [
+          57,
+          59
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S10",
+      "summary": "ImageBitmap.close() releases the bitmap's underlying bitmap data.",
+      "quote": "Releases imageBitmap's underlying bitmap data.",
+      "loc": {
+        "heading": "8.11.2 The ImageBitmap interface",
+        "lines": [
+          355,
+          355
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S10",
+      "summary": "close() sets the [[Detached]] slot to true and unsets the bitmap data; a detached bitmap then reports width and height 0.",
+      "quote": "Set this's [[Detached]] internal slot value to true. … Unset this's bitmap data. … If this's [[Detached]] internal slot's value is true, then return 0.",
+      "loc": {
+        "heading": "8.11.2 The ImageBitmap interface",
+        "lines": [
+          680,
+          689
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S10",
+      "summary": "createImageBitmap rejects with InvalidStateError when given an ImageBitmap whose [[Detached]] slot is true (e.g. after close()).",
+      "quote": "Rejects the promise with an \"InvalidStateError\" DOMException if the source image is not in a valid state (e.g., an img element that hasn't loaded successfully, an ImageBitmap object whose [[Detached]] internal slot value is true,",
+      "loc": {
+        "heading": "8.11.2 The ImageBitmap interface",
+        "lines": [
+          340,
+          343
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what ImageBitmap.close frees",
+      "facts": [
+        "F18",
+        "F69"
+      ],
+      "note": "the three.js manual says close() disposes all CPU-side resources; the HTML spec only says it releases the underlying bitmap data and detaches the bitmap"
+    }
+  ]
+}

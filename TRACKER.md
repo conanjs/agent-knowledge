@@ -27,3 +27,23 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
+
+### T-216 Three.js: re-judge the textures-color-and-assets deep dive (draft)
+- status: open
+- next: knowledge/threejs/textures-color-and-assets/textures-color-and-assets-deep-dive.md is status draft after 3 FAIL rounds (4.0, 3.75, 4.25): fix its 3 warning claims from the saved cache in research/threejs/textures-color-and-assets-2026-12-16/, re-run the knowledge-judge once, set verified on PASS (the typed docs are already verified)
+- from: 2026-12-16
+
+### T-217 Three.js: decide the proposed source-ranks rules
+- status: open
+- next: research/threejs/research-plan.md section 10 lists the proposed Rank 1 rules (threejs.org docs and manual, mrdoob/three.js source, Khronos glTF registry, gltf-transform.dev, pmndrs R3F/postprocessing/drei, three-types); V decides which to add to source-ranks.json
+- from: 2026-12-16
+
+### T-218 Three.js: cover the 31 manual pages not yet in the KB
+- status: open
+- next: knowledge/threejs/learning-path.md lists them (WebXR, physics, fog, text, lines, OffscreenCanvas, Setup, most Tips and Solutions); also settle the R3F legacy prop conflict (Canvas page says Enables, hooks page says Disables) from the @react-three/fiber 9.8.2 source; plan one research run per group with V's approval
+- from: 2026-12-16
+
+### T-219 Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
+- status: open
+- next: fetch-source.mjs rewrites sources.json without a lock, so parallel research workers erased each other's entries (Three.js R8, 2026-12-16); the ledger check takes one --cap for all profiles, so ground-truth runs with cap 6 fail at the default 4: add a file lock and read each profile's cap from plan.md
+- from: 2026-12-16

@@ -1,0 +1,1236 @@
+{
+  "profile": "ground-truth",
+  "question": "For Three.js r187 (npm three 0.187.0): WebGPURenderer constructor parameters and defaults, WebGL 2 fallback, init(), render vs renderAsync, compute vs computeAsync; NodeMaterial slots (what each replaces, its type); TSL semantics (Fn, uniform updates, varying, method chaining, If/ElseIf/Else, Loop forms, toVar/assign); NodeBuilder/WGSLNodeBuilder/GLSLNodeBuilder; storage buffers and compute() dispatch sizes.",
+  "terms": [
+    "WebGPURenderer",
+    "WebGLRenderer",
+    "Renderer",
+    "WebGPUBackend",
+    "WebGLBackend",
+    "forceWebGL",
+    "getFallback",
+    "NodeMaterial",
+    "MeshStandardNodeMaterial",
+    "colorNode",
+    "positionNode",
+    "normalNode",
+    "outputNode",
+    "fragmentNode",
+    "vertexNode",
+    "Fn",
+    "uniform",
+    "varying",
+    "vertexStage",
+    "If",
+    "Loop",
+    "toVar",
+    "assign",
+    "storage",
+    "instancedArray",
+    "attributeArray",
+    "compute",
+    "computeKernel",
+    "workgroupSize",
+    "NodeBuilder",
+    "WGSLNodeBuilder",
+    "GLSLNodeBuilder"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/docs/pages/WebGPURenderer.html",
+      "cache": "cache/693a3f0b967f.txt",
+      "fetched": "2026-12-16T08:30:13Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs, WebGPURenderer)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "fetched": "2026-12-16T08:42:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs, WebGLRenderer)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/mrdoob/three.js/wiki/Three.js-Shading-Language",
+      "cache": "cache/8c05da294226.txt",
+      "fetched": "2026-12-16T08:30:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository wiki, TSL specification)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/MeshStandardNodeMaterial.html",
+      "cache": "cache/5f28a905b4dd.txt",
+      "fetched": "2026-12-16T08:42:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs, MeshStandardNodeMaterial)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/renderers/common/Renderer.js",
+      "cache": "cache/47a43c82d249.txt",
+      "fetched": "2026-12-16T08:41:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/renderers/webgpu/WebGPURenderer.js",
+      "cache": "cache/4bc3ea4d0313.txt",
+      "fetched": "2026-12-16T08:32:30Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://threejs.org/docs/pages/TSL.html",
+      "cache": "cache/ba00720d23a0.txt",
+      "fetched": "2026-12-16T08:28:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs, TSL reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://threejs.org/docs/pages/NodeMaterial.html",
+      "cache": "cache/774fd88f1a0e.txt",
+      "fetched": "2026-12-16T08:28:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs, NodeMaterial)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "WebGPURenderer uses a WebGPU backend when the browser supports WebGPU and otherwise falls back to a WebGL 2 backend.",
+      "quote": "By default, the renderer tries to use a WebGPU backend if the browser supports WebGPU. If not, WebGPURenderer falls backs to a WebGL 2 backend.",
+      "loc": {
+        "heading": "WebGPURenderer",
+        "lines": [
+          11,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The antialias option turns on MSAA; its default is false.",
+      "quote": "Whether MSAA as the default anti-aliasing should be enabled or not. Default is false.",
+      "loc": {
+        "heading": "antialias",
+        "lines": [
+          109,
+          111
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The samples option defaults to 0; with antialias true, 4 samples are used unless samples is set to another non-zero integer.",
+      "quote": "When antialias is true, 4 samples are used by default. Set this parameter to any other integer value than 0 to overwrite the default. Default is 0.",
+      "loc": {
+        "heading": "samples",
+        "lines": [
+          120,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "forceWebGL true makes the renderer use the WebGL 2 backend even when WebGPU is available; default false.",
+      "quote": "If set to true, the renderer uses a WebGL 2 backend no matter if WebGPU is supported or not. Default is false.",
+      "loc": {
+        "heading": "forceWebGL",
+        "lines": [
+          131,
+          133
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The alpha option (transparent default framebuffer) defaults to true for WebGPURenderer.",
+      "quote": "Whether the default framebuffer (which represents the final contents of the canvas) should be transparent or opaque. Default is true.",
+      "loc": {
+        "heading": "alpha",
+        "lines": [
+          76,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The depth option (depth buffer on the default framebuffer) defaults to true.",
+      "quote": "Whether the default framebuffer should have a depth buffer or not. Default is true.",
+      "loc": {
+        "heading": "depth",
+        "lines": [
+          87,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "stencil defaults to false.",
+      "quote": "Whether the default framebuffer should have a stencil buffer or not. Default is false.",
+      "loc": {
+        "heading": "stencil",
+        "lines": [
+          98,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "outputBufferType defaults to HalfFloatType; UnsignedByteType saves memory and bandwidth at lower quality.",
+      "quote": "Defines the type of output buffers. The default HalfFloatType is recommend for best quality. To save memory and bandwidth, UnsignedByteType might be used. This will reduce rendering quality though. Default is HalfFloatType.",
+      "loc": {
+        "heading": "outputBufferType",
+        "lines": [
+          162,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "WebGLRenderer renders with WebGL 2 only; WebGL 1 support was dropped in r163.",
+      "quote": "This renderer uses WebGL 2 to display scenes. WebGL 1 is not supported since r163.",
+      "loc": {
+        "heading": "WebGLRenderer",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "WebGLRenderer's antialias option (default MSAA) defaults to false.",
+      "quote": "Whether to use the default MSAA or not. Default is false.",
+      "loc": {
+        "heading": "antialias",
+        "lines": [
+          1309,
+          1311
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "WebGLRenderer's alpha option controls the default clear alpha and defaults to false (unlike WebGPURenderer, where alpha defaults to true).",
+      "quote": "Controls the default clear alpha value. When set totrue, the value is 0. Otherwise it's 1. Default is false.",
+      "loc": {
+        "heading": "alpha",
+        "lines": [
+          1287,
+          1289
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S6",
+      "summary": "In the r187 constructor, forceWebGL selects WebGLBackend directly; otherwise WebGPUBackend is used and a getFallback callback is installed that warns and returns a new WebGLBackend.",
+      "quote": "if ( parameters.forceWebGL ) { … BackendClass = WebGLBackend; … BackendClass = WebGPUBackend; … parameters.getFallback = () => { … warn( 'WebGPURenderer: WebGPU is not available, running under WebGL2 backend.' ); … return new WebGLBackend( parameters );",
+      "loc": {
+        "heading": "class WebGPURenderer extends Renderer {",
+        "lines": [
+          61,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S6",
+      "summary": "WebGPURenderer replaces the renderer's generic node library with StandardNodeLibrary for type mapping.",
+      "quote": "this.library = new StandardNodeLibrary();",
+      "loc": {
+        "heading": "class WebGPURenderer extends Renderer {",
+        "lines": [
+          90,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S5",
+      "summary": "Renderer options include getFallback (default null), a callback that provides a fallback backend when the primary backend cannot be targeted.",
+      "quote": "@property {?Function} [getFallback=null] - This callback function can be used to provide a fallback backend, if the primary backend can't be targeted.",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          147,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S5",
+      "summary": "The base Renderer constructor destructures its options with these defaults: antialias false, samples 0, alpha true, depth true, stencil false, getFallback null, outputBufferType HalfFloatType, multiview false.",
+      "quote": "logarithmicDepthBuffer = false, reversedDepthBuffer = false, alpha = true, depth = true, stencil = false, antialias = false, samples = 0, getFallback = null, outputBufferType = HalfFloatType, multiview = false",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          174,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S5",
+      "summary": "init() is async and resolves when the renderer is ready; repeated calls return the same stored promise.",
+      "quote": "Initializes the renderer so it is ready for usage. @async @return {Promise<this>} A Promise that resolves when the renderer has been initialized. … async init() { if ( this._initPromise !== null ) { return this._initPromise;",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          898,
+          907
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S5",
+      "summary": "init() awaits backend.init(); if that throws and a getFallback callback exists, it swaps in the fallback backend and initializes it, otherwise it rejects.",
+      "quote": "await backend.init( this ); } catch ( error ) { if ( this._getFallback !== null ) { try the fallback try { this.backend = backend = this._getFallback( error ); await backend.init( this );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          917,
+          928
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S5",
+      "summary": "After the backend is ready, init() creates the node manager, pipelines, bindings and other internal managers, then sets _initialized to true.",
+      "quote": "this._nodes = new NodeManager( this, backend );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          954,
+          954
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S5",
+      "summary": "render() works only after init; inside a setAnimationLoop loop init is guaranteed, otherwise (for example on-demand rendering) init() must be called first.",
+      "quote": "Renders the scene or 3D object with the given camera. This method can only be called if the renderer has been initialized. When using `render()` inside an animation loop, it's guaranteed the renderer will be initialized. The animation loop must be defined with {@link Renderer#setAnimationLoop} though. For all other use cases (like when using on-demand rendering), you must call {@link Renderer#init} before rendering.",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          1809,
+          1815
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S5",
+      "summary": "render() before init throws an Error telling the user to await renderer.init().",
+      "quote": "throw new Error( 'THREE.Renderer: .render() called before the backend is initialized. Use \"await renderer.init();\" before rendering.' );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          1827,
+          1827
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S5",
+      "summary": "renderAsync() is deprecated since r181; it awaits init() and then calls render().",
+      "quote": "warnOnce( 'Renderer: \"renderAsync()\" has been deprecated. Use \"render()\" and \"await renderer.init();\" when creating the renderer.' ); // @deprecated r181 await this.init(); this.render( scene, camera );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          1486,
+          1490
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S5",
+      "summary": "setAnimationLoop() awaits init() if the renderer is not yet initialized.",
+      "quote": "async setAnimationLoop( callback ) { if ( this._initialized === false ) await this.init();",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          2391,
+          2393
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S5",
+      "summary": "compute() accepts one compute node or an array, with an optional dispatchSize that is a count, an [x, y, z] array, or an IndirectStorageBufferAttribute.",
+      "quote": "Execute a single or an array of compute nodes. This method can only be called if the renderer has been initialized. @param {Node|Array<Node>} computeNodes - The compute node(s). @param {number|Array<number>|IndirectStorageBufferAttribute} [dispatchSize=null] - A single number representing count, or - An array [x, y, z] representing dispatch size, or - A IndirectStorageBufferAttribute for indirect dispatch size.",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3212,
+          3219
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S5",
+      "summary": "If compute() is called before init, it warns and delegates to computeAsync(), returning its promise.",
+      "quote": "warn( 'Renderer: \".compute()\" called before the backend is initialized. Try using \".computeAsync()\" instead.' ); return this.computeAsync( computeNodes, dispatchSize );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3228,
+          3230
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S5",
+      "summary": "compute() throws if passed anything other than ComputeNodes, and throws if a dispatchSize is passed for nodes built with compute( count ); computeKernel() is the alternative.",
+      "quote": "throw new Error( 'THREE.Renderer: A dispatch size cannot be passed to \"renderer.compute()\" for nodes created with \"compute( count )\". Use \"computeKernel()\" instead.' );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3242,
+          3244
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "computeAsync() awaits init() when needed and then calls compute().",
+      "quote": "async computeAsync( computeNodes, dispatchSize = null ) { if ( this._initialized === false ) await this.init(); this.compute( computeNodes, dispatchSize );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3347,
+          3351
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "hasFeature() throws an Error when called before the backend is initialized.",
+      "quote": "throw new Error( 'THREE.Renderer: .hasFeature() called before the backend is initialized. Use \"await renderer.init();\" before using this method.' );",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3392,
+          3392
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "initTextureAsync() is deprecated since r181 in favour of initTexture() plus await renderer.init().",
+      "quote": "warnOnce( 'Renderer: \"initTextureAsync()\" has been deprecated. Use \"initTexture()\" and \"await renderer.init();\" when creating the renderer.' ); // @deprecated r181",
+      "loc": {
+        "heading": "class Renderer {",
+        "lines": [
+          3422,
+          3422
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S8",
+      "summary": "colorNode is typed Node.<vec3>; it overrides the diffuse color otherwise inferred from color and map; materialColor modifies instead of replacing.",
+      "quote": ".colorNode : Node.<vec3> The diffuse color of node materials is by default inferred from the color and map properties. This node property allows to overwrite the default and define the diffuse color with a node instead.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          91,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S8",
+      "summary": "fragmentNode (Node.<vec4>) replaces the built-in fragment-stage material logic entirely.",
+      "quote": ".fragmentNode : Node.<vec4> This node property can be used if you need complete freedom in implementing the fragment shader. Assigning a node will replace the built-in material logic used in the fragment stage.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          135,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S8",
+      "summary": "vertexNode (Node.<vec4>) replaces the built-in vertex-stage material logic entirely.",
+      "quote": ".vertexNode : Node.<vec4> This node property can be used if you need complete freedom in implementing the vertex shader. Assigning a node will replace the built-in material logic used in the vertex stage.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          277,
+          281
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S8",
+      "summary": "outputNode (Node.<vec4>) replaces only the final output color; diffuse color and lighting are still evaluated.",
+      "quote": ".outputNode : Node.<vec4> This node can be used to overwrite the final output of the material. Unlike NodeMaterial#fragmentNode, the built-in material logic (diffuse color, lighting, etc.) is still evaluated; assigning a node only replaces the resulting output color.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          226,
+          232
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S8",
+      "summary": "positionNode (Node.<vec3>) overrides local vertex positions; positionLocal is used to modify instead of replacing.",
+      "quote": ".positionNode : Node.<vec3> The local vertex positions are computed based on multiple factors like the attribute data, morphing, skinning, instancing or batching. This node property allows to overwrite the default and define local vertex positions with nodes instead.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          236,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S8",
+      "summary": "normalNode (Node.<vec3>) overrides normals otherwise inferred from normalMap/normalScale or bumpMap/bumpScale.",
+      "quote": ".normalNode : Node.<vec3> The normals of node materials are by default inferred from the normalMap/normalScale or bumpMap/bumpScale properties. This node property allows to overwrite the default and define the normals with a node instead.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          204,
+          208
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S8",
+      "summary": "opacityNode (Node.<float>) overrides opacity otherwise inferred from opacity and alphaMap.",
+      "quote": ".opacityNode : Node.<float> The opacity of node materials is by default inferred from the opacity and alphaMap properties. This node property allows to overwrite the default and define the opacity with a node instead.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          215,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S8",
+      "summary": "alphaTestNode (Node.<float>) overrides the alpha test otherwise inferred from alphaTest.",
+      "quote": ".alphaTestNode : Node.<float> The alpha test of node materials is by default inferred from the alphaTest property. This node property allows to overwrite the default and define the alpha test with a node instead.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          21,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S8",
+      "summary": "The base NodeMaterial lights property defaults to false; each slot listed on the page defaults to null.",
+      "quote": ".lights : boolean Whether this material is affected by lights or not. Default is false.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          163,
+          167
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "MeshStandardNodeMaterial adds emissiveNode (Node.<vec3>), overriding emissive, emissiveIntensity and emissiveMap.",
+      "quote": ".emissiveNode : Node.<vec3> The emissive color of standard materials is by default inferred from the emissive, emissiveIntensity and emissiveMap properties. This node property allows to overwrite the default and define the emissive color with a node instead.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          28,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "metalnessNode (Node.<float>) overrides metalness and metalnessMap.",
+      "quote": ".metalnessNode : Node.<float> The metalness of standard materials is by default inferred from the metalness, and metalnessMap properties. This node property allows to overwrite the default and define the metalness with a node instead.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          53,
+          57
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "roughnessNode (Node.<float>) overrides roughness and roughnessMap.",
+      "quote": ".roughnessNode : Node.<float> The roughness of standard materials is by default inferred from the roughness, and roughnessMap properties. This node property allows to overwrite the default and define the roughness with a node instead.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          64,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "MeshStandardNodeMaterial sets lights to true by default.",
+      "quote": "Set to true because standard materials react on lights. Default is true.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          47,
+          49
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "NodeBuilder generates the shader code; WGSLNodeBuilder targets WebGPU and GLSLNodeBuilder targets WebGL2.",
+      "quote": "The main class responsible for creating the code is NodeBuilder. This class can be extended to any output programming language, so you can use TSL for a third language if you wish. Currently NodeBuilder has two extended classes, the WGSLNodeBuilder aimed at WebGPU and GLSLNodeBuilder aimed at WebGL2.",
+      "loc": {
+        "heading": "Architecture",
+        "lines": [
+          382,
+          382
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "The build has three phases: setup (TSL builds the node output), analyze (decides caching/variables), generate (each node returns a code string).",
+      "quote": "The build process is based on three pillars: setup, analyze and generate.",
+      "loc": {
+        "heading": "Architecture",
+        "lines": [
+          384,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "Shared nodes such as positionWorld are declared and computed only once in the generated shader.",
+      "quote": "the Node System will only declare and include it once.",
+      "loc": {
+        "heading": "Why TSL?",
+        "lines": [
+          374,
+          376
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "Uniforms can update automatically per object, per render or per frame through onObjectUpdate, onRenderUpdate and onFrameUpdate, or manually through .value.",
+      "quote": ".onObjectUpdate( function ) | It will be updated every time an object like Mesh is rendered with this node in Material. | .onRenderUpdate( function ) | It will be updated once per render, common and shared materials, fog, tone mapping, etc. | .onFrameUpdate( function ) | It will be updated only once per frame",
+      "loc": {
+        "heading": "uniform.on*Update()",
+        "lines": [
+          811,
+          818
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "A uniform's value can also be set manually through its .value property.",
+      "quote": "// you can also update manually using the .value property posY.value = object.position.y;",
+      "loc": {
+        "heading": "uniform.on*Update()",
+        "lines": [
+          828,
+          829
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "Fn( function, layout = null ) creates a stack-based environment where assign and conditionals work; plain JS functions only allow inline expressions.",
+      "quote": "Fn( function, layout = null ) It is possible to use classic JS functions or a Fn() interface. The main difference is that Fn() creates a controllable environment, allowing the use of stack where you can use assign and conditional, while the classic function only allows inline approaches.",
+      "loc": {
+        "heading": "Function",
+        "lines": [
+          935,
+          937
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "Fn parameters can be passed as an object, which suits functions with many optional arguments.",
+      "quote": "TSL allows the entry of parameters as object, this is useful in functions that have many optional arguments.",
+      "loc": {
+        "heading": "Function",
+        "lines": [
+          953,
+          953
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "The callback's second parameter (first when there are no inputs) is the NodeBuilder, giving access to material, geometry, object and camera.",
+      "quote": "The second parameter of the function, if there are any parameters, will always be the first if there are none, and is dedicated to NodeBuilder.",
+      "loc": {
+        "heading": "Function",
+        "lines": [
+          982,
+          982
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S3",
+      "summary": "toVar()/Var() turns a node into a reusable shader variable; toConst()/Const() makes an inline constant; names are generated when null.",
+      "quote": ".toVar( node, name = null ) or Var( node, name = null ) | Converts a node into a reusable variable in the shader.",
+      "loc": {
+        "heading": "Variables",
+        "lines": [
+          993,
+          995
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S3",
+      "summary": "assign() writes a value into a node and returns it; addAssign/subAssign/mulAssign/divAssign are the compound forms.",
+      "quote": ".assign( node | value ) | Assign one or more value to a and return the same.",
+      "loc": {
+        "heading": "Operators",
+        "lines": [
+          913,
+          914
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S3",
+      "summary": "vertexStage(node) computes in the vertex stage; varying(node, name) does so and passes interpolated values to the fragment shader.",
+      "quote": "vertexStage( node ) | Computes the node in the vertex stage. | varying( node, name = null ) | Computes the node in the vertex stage and passes interpolated values to the fragment shader.",
+      "loc": {
+        "heading": "Varying",
+        "lines": [
+          1083,
+          1087
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S3",
+      "summary": "varying() used only in positionNode creates no varying, because positionNode is already computed in the vertex stage.",
+      "quote": "If varying() is added only to material.positionNode, it will only return a simple variable and varying will not be created because material.positionNode is one of the only node material input that are computed at the vertex stage.",
+      "loc": {
+        "heading": "Varying",
+        "lines": [
+          1104,
+          1104
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S3",
+      "summary": "If/ElseIf/Else (capital I) are used inside Fn(); select() is a ternary that returns a value and can be used outside Fn().",
+      "quote": "If-else conditionals can be used within Fn(). Conditionals in TSL are built using the If function: If( conditional, function ) .ElseIf( conditional, function ) .Else( function ) Notice here the i in If is capitalized.",
+      "loc": {
+        "heading": "If-else",
+        "lines": [
+          1110,
+          1116
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S3",
+      "summary": "select() returns a value and, unlike If, can be used outside Fn().",
+      "quote": "Different from if-else, a ternary conditional will return a value and can be used outside of Fn().",
+      "loc": {
+        "heading": "Ternary",
+        "lines": [
+          1197,
+          1197
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S3",
+      "summary": "Loop takes a count, or an object with start, end, type, condition and name.",
+      "quote": "Loop( count, ( { i } ) => { } ); However, it is also possible to define a start and end ranges, data types and loop conditions: Loop( { start: int( 0 ), end: int( 10 ), type: 'int', condition: '<', name: 'i' }, ( { i } ) => {",
+      "loc": {
+        "heading": "Loop",
+        "lines": [
+          1207,
+          1213
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S3",
+      "summary": "Loop also has a compact nested form with several counts, a backwards form, and a while-like boolean form.",
+      "quote": "Nested loops can be defined in a compacted form: Loop( 10, 5, ( { i, j } ) => { … Loops that should run backwards can be defined like so: Loop( { start: 10 }, () => {} ); It is possible to execute with boolean values, similar to the while syntax.",
+      "loc": {
+        "heading": "Loop",
+        "lines": [
+          1217,
+          1227
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S3",
+      "summary": "Method chaining covers operators, converters, math and some core functions, usable on any node.",
+      "quote": "Method chaining will only be including operators, converters, math and some core functions. These functions, however, can be used on any node.",
+      "loc": {
+        "heading": "Method chaining",
+        "lines": [
+          1437,
+          1437
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S3",
+      "summary": "The wiki gives compute( node, count = null, workgroupSize = [ 64 ] ).",
+      "quote": "compute( node, count = null, workgroupSize = [ 64 ] ) | Creates a compute node.",
+      "loc": {
+        "heading": "Compute",
+        "lines": [
+          2173,
+          2174
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S3",
+      "summary": "Compute example: instancedArray(count, 'vec3') storage, Fn indexed by instanceIndex, .compute(count), then renderer.compute().",
+      "quote": "const positionArray = instancedArray( count, 'vec3' ); … const position = positionArray.element( instanceIndex ); … } )().compute( count ); … renderer.compute( computeShader );",
+      "loc": {
+        "heading": "Compute",
+        "lines": [
+          2235,
+          2249
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S3",
+      "summary": "The wiki names the first parameter of instancedArray/attributeArray array.",
+      "quote": "instancedArray( array, type ) | Creates an instanced buffer attribute array.",
+      "loc": {
+        "heading": "Array Storage",
+        "lines": [
+          1070,
+          1071
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S3",
+      "summary": "The wiki names storage()'s first parameter attribute.",
+      "quote": "storage( attribute, type, count ) | Creates a storage buffer.",
+      "loc": {
+        "heading": "Storage",
+        "lines": [
+          2258,
+          2259
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S3",
+      "summary": "The wiki's slot table types colorNode as vec4 (replacing color * map).",
+      "quote": ".colorNode | Replace the logic of material.color * material.map. | materialColor | vec4 |",
+      "loc": {
+        "heading": "Basic",
+        "lines": [
+          2490,
+          2493
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S3",
+      "summary": "The wiki says normalNode is the normal direction in view space, typed vec3, replacing normalMap/normalScale and bumpMap/bumpScale logic.",
+      "quote": ".normalNode | Represents the normals direction in view-space. Replace the logic of material.normalMap * material.normalScale and material.bumpMap * material.bumpScale. | materialNormal | vec3 |",
+      "loc": {
+        "heading": "Lighting",
+        "lines": [
+          2527,
+          2530
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S3",
+      "summary": "The wiki's texture() signature stops at level (no bias).",
+      "quote": "texture( texture, uv = uv(), level = null ) | Retrieves texels from a texture. |",
+      "loc": {
+        "heading": "Method chaining",
+        "lines": [
+          1459,
+          1460
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "r187 docs: compute(node, count, workgroupSize); count is the compute count or dispatch size.",
+      "quote": ".compute( node : Node, count : number | Array.<number>, workgroupSize : Array.<number> ) : ComputeNode TSL function for creating a compute node.",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          2656,
+          2658
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "The compute() workgroupSize default is [64].",
+      "quote": "workgroupSize | The workgroup size. Default is [64].",
+      "loc": {
+        "heading": ".compute( node : Node, count : number | Array.<number>, workgroupSize : Array.<number> ) : ComputeNode",
+        "lines": [
+          2674,
+          2679
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "computeKernel(node, workgroupSize) creates a compute kernel node without a count; workgroupSize defaults to [64].",
+      "quote": ".computeKernel( node : Node, workgroupSize : Array.<number> ) : ComputeNode TSL function for creating a compute kernel node.",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          2703,
+          2705
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S7",
+      "summary": "Worked numbers: 512 invocations with workgroup size 128 gives numWorkgroups.x = 4; with the default 64 it gives 8.",
+      "quote": "Run 512 invocations/threads with a workgroup size of 128. … numWorkgroups.x = 4 … })().compute(512, [128]); Run 512 invocations/threads with the default workgroup size of 64. … numWorkgroups.x = 8",
+      "loc": {
+        "heading": ".numWorkgroups : ComputeBuiltinNode.<uvec3> (constant)",
+        "lines": [
+          667,
+          674
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "r187 docs: instancedArray(count, type) creates a StorageBufferNode with a StorageInstancedBufferAttribute; count may be a typed array; type defaults to 'float'.",
+      "quote": ".instancedArray( count : number | TypedArray, type : string | Struct ) : StorageBufferNode TSL function for creating a storage buffer node with a configured StorageInstancedBufferAttribute. count | The data count. It is also valid to pass a typed array as an argument.",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          4301,
+          4308
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "r187 docs: attributeArray(count, type) creates a StorageBufferNode with a StorageBufferAttribute; type defaults to 'float'.",
+      "quote": ".attributeArray( count : number | TypedArray, type : string | Struct ) : StorageBufferNode TSL function for creating a storage buffer node with a configured StorageBufferAttribute.",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1582,
+          1584
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "r187 docs: storage(value, type, count) takes a StorageBufferAttribute, StorageInstancedBufferAttribute or BufferAttribute; type defaults to null, count to 0.",
+      "quote": ".storage( value : StorageBufferAttribute | StorageInstancedBufferAttribute | BufferAttribute, type : string | Struct, count : number ) : StorageBufferNode TSL function for creating a storage buffer node.",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          7837,
+          7839
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "storage() count defaults to 0.",
+      "quote": "The buffer count. Default is 0.",
+      "loc": {
+        "heading": ".storage( value : StorageBufferAttribute | StorageInstancedBufferAttribute | BufferAttribute, type : string | Struct, count : number ) : StorageBufferNode",
+        "lines": [
+          7860,
+          7862
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "r187 docs: uniform(value, type) creates a UniformNode; the type is derived from the value when not given.",
+      "quote": "The node type. If no explicit type is defined, the node tries to derive the type from its value.",
+      "loc": {
+        "heading": ".uniform( value : any | string, type : string ) : UniformNode",
+        "lines": [
+          9159,
+          9159
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "r187 docs: varying(node, name) returns a VaryingNode; vertexStage(node) computes the node in the vertex stage.",
+      "quote": ".varying( node : Node, name : string ) : VaryingNode TSL function for creating a varying node.",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          9393,
+          9395
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "r187 docs: If returns a StackNode and chains ElseIf/Else.",
+      "quote": ".If( …params : any ) : StackNode Represent a conditional node using if/else statements. If( condition, function ) .ElseIf( condition, function ) .Else( function )",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1002,
+          1008
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "r187 docs: Loop takes any number of loop parameters followed by the body and returns a LoopNode.",
+      "quote": ".Loop( …params : LoopNode~Params | loopBodyCallback ) : LoopNode TSL function for creating a loop node.",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1019,
+          1021
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "r187 docs: assign(targetNode, sourceNode) returns an AssignNode.",
+      "quote": ".assign( targetNode : Node, sourceNode : Node ) : AssignNode TSL function for creating an assign node.",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1309,
+          1311
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "r187 docs: Var(node, name) creates a VarNode.",
+      "quote": ".Var( node : Node, name : string ) : VarNode TSL function for creating a var node.",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          1054,
+          1056
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S7",
+      "summary": "r187 docs: texture() takes value, uvNode, levelNode and biasNode.",
+      "quote": ".texture( value : Texture | TextureNode, uvNode : Node.<(vec2|vec3)>, levelNode : Node.<int>, biasNode : Node.<float> ) : TextureNode",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          8403,
+          8403
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "type of NodeMaterial.colorNode",
+      "facts": [
+        "F29",
+        "F63"
+      ],
+      "note": "r187 API docs type colorNode as Node.<vec3>; the wiki slot table lists vec4"
+    },
+    {
+      "id": "X2",
+      "topic": "first parameter of instancedArray/attributeArray",
+      "facts": [
+        "F70",
+        "F71",
+        "F61"
+      ],
+      "note": "r187 API docs name it count (number or TypedArray); the wiki names it array"
+    },
+    {
+      "id": "X3",
+      "topic": "storage() first parameter",
+      "facts": [
+        "F72",
+        "F62"
+      ],
+      "note": "r187 API docs call it value (StorageBufferAttribute, StorageInstancedBufferAttribute or BufferAttribute); the wiki calls it attribute"
+    },
+    {
+      "id": "X4",
+      "topic": "texture() parameters",
+      "facts": [
+        "F80",
+        "F65"
+      ],
+      "note": "r187 API docs list a fourth biasNode parameter; the wiki signature stops at level"
+    },
+    {
+      "id": "X5",
+      "topic": "compute count and passing a dispatch size",
+      "facts": [
+        "F59",
+        "F66",
+        "F25"
+      ],
+      "note": "the wiki gives count = null as default and the docs call count 'the compute count or dispatch size'; r187 Renderer.compute() throws when a dispatchSize is also passed for a node created with compute( count ), pointing to computeKernel()"
+    },
+    {
+      "id": "X6",
+      "topic": "when the WebGL 2 fallback happens",
+      "facts": [
+        "F1",
+        "F17"
+      ],
+      "note": "the docs say 'if the browser supports WebGPU'; the r187 source falls back whenever WebGPUBackend.init() throws and getFallback is set"
+    }
+  ]
+}

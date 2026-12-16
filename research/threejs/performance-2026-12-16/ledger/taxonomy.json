@@ -1,0 +1,922 @@
+{
+  "profile": "taxonomy",
+  "question": "For Three.js r187 (npm three 0.187.0), name the parts of rendering performance and their r187 terms (WebGLRenderer.info, InstancedMesh, BatchedMesh, LOD, Object3D.frustumCulled, BufferGeometryUtils.mergeGeometries, renderer.compile/compileAsync, dispose(), setPixelRatio, Inspector/profiling tools): what each term denotes, which object owns it, and whether it is WebGL-only or shared with WebGPURenderer.",
+  "terms": [
+    "WebGLRenderer.info",
+    "WebGLRenderer~InfoMemory",
+    "WebGLRenderer~InfoRender",
+    "Info (renderers/common)",
+    "autoReset",
+    "reset()",
+    "render.calls",
+    "render.drawCalls",
+    "render.frameCalls",
+    "render.triangles",
+    "render.frame",
+    "memory.geometries",
+    "memory.textures",
+    "memory.total",
+    "programs",
+    "InstancedMesh",
+    "instanceMatrix",
+    "instanceColor",
+    "setMatrixAt",
+    "setColorAt",
+    "computeBoundingBox",
+    "computeBoundingSphere",
+    "BatchedMesh",
+    "maxInstanceCount",
+    "maxVertexCount",
+    "maxIndexCount",
+    "addGeometry",
+    "addInstance",
+    "perObjectFrustumCulled",
+    "sortObjects",
+    "setCustomSort",
+    "optimize",
+    "LOD",
+    "addLevel",
+    "hysteresis",
+    "autoUpdate",
+    "compile",
+    "compileAsync",
+    "KHR_parallel_shader_compile",
+    "setPixelRatio",
+    "dispose",
+    "InspectorBase"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/docs/pages/Info.html",
+      "cache": "cache/d9d4c91b0220.txt",
+      "fetched": "2026-12-16T09:24:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs, page for src/renderers/common/Info.js)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/docs/pages/InstancedMesh.html",
+      "cache": "cache/ad2d5f68f3f2.txt",
+      "fetched": "2026-12-16T09:24:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/BatchedMesh.html",
+      "cache": "cache/eb0b5ea0820a.txt",
+      "fetched": "2026-12-16T09:24:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "fetched": "2026-12-16T09:24:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/docs/pages/InspectorBase.html",
+      "cache": "cache/f9ccc5a2c3ae.txt",
+      "fetched": "2026-12-16T09:24:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/renderers/webgl/WebGLInfo.js",
+      "cache": "cache/23caf498853f.txt",
+      "fetched": "2026-12-16T09:24:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at release tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/objects/LOD.js",
+      "cache": "cache/86b5edd1631e.txt",
+      "fetched": "2026-12-16T09:24:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at release tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Info is a renderer module (source file src/renderers/common/Info.js, the module used by WebGPURenderer's common renderer) that reports GPU memory and rendering statistics.",
+      "quote": "This renderer module provides a series of statistical information about the GPU memory and the rendering process. Useful for debugging and monitoring.",
+      "loc": {
+        "heading": "Info",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The common Info page names its source file as src/renderers/common/Info.js.",
+      "quote": "src/renderers/common/Info.js",
+      "loc": {
+        "heading": "Source",
+        "lines": [
+          489,
+          491
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Common Info.autoReset (default true) controls automatic reset of frame metrics; apps that manage their own animation loop should set it to false and call renderer.info.reset() once per frame.",
+      "quote": "Whether frame related metrics should automatically be resetted or not. This property should be set to false by apps which manage their own animation loop. They must then call renderer.info.reset() once per frame manually.",
+      "loc": {
+        "heading": ".autoReset : boolean",
+        "lines": [
+          21,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Common Info.frame is the current frame ID, managed by NodeFrame.",
+      "quote": "The current frame ID. This ID is managed by NodeFrame.",
+      "loc": {
+        "heading": ".frame : number (readonly)",
+        "lines": [
+          68,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "In common Info, render.calls counts render calls since app start, while render.frameCalls counts render calls of the current frame.",
+      "quote": "The number of render calls since the app has been started. … The number of render calls of the current frame.",
+      "loc": {
+        "heading": ".render : Object (readonly)",
+        "lines": [
+          250,
+          268
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Common Info has render.drawCalls, the draw calls of the current frame, and render.triangles, the triangle primitives rendered in the current frame.",
+      "quote": "The number of draw calls of the current frame. … The number of rendered triangle primitives of the current frame.",
+      "loc": {
+        "heading": ".render : Object (readonly)",
+        "lines": [
+          272,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Common Info.memory counts active geometries and textures, and adds byte sizes such as texturesSize.",
+      "quote": "The number of active geometries.",
+      "loc": {
+        "heading": ".memory : Object (readonly)",
+        "lines": [
+          97,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Common Info.memory.programs is a count of active programs (with programsSize in bytes), not an array.",
+      "quote": "The number of active programs.",
+      "loc": {
+        "heading": ".memory : Object (readonly)",
+        "lines": [
+          142,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Common Info.memory.total gives the total memory size in bytes.",
+      "quote": "The total memory size in bytes.",
+      "loc": {
+        "heading": ".memory : Object (readonly)",
+        "lines": [
+          241,
+          246
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Common Info also has compute metrics (compute.calls, compute.frameCalls, compute.timestamp).",
+      "quote": "The number of compute calls since the app has been started.",
+      "loc": {
+        "heading": ".compute : Object (readonly)",
+        "lines": [
+          37,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "InstancedMesh (Object3D -> Mesh -> InstancedMesh) renders many objects with the same geometry and material but different world transforms, reducing draw calls.",
+      "quote": "Use this class if you have to render a large number of objects with the same geometry and material(s) but with different world transformations. The usage of 'InstancedMesh' will help you to reduce the number of draw calls and thus improve the overall rendering performance in your application.",
+      "loc": {
+        "heading": "InstancedMesh",
+        "lines": [
+          11,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "InstancedMesh.count is the number of instances and overrides Mesh#count.",
+      "quote": "The number of instances. Overrides: Mesh#count",
+      "loc": {
+        "heading": ".count : number",
+        "lines": [
+          58,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "instanceMatrix is an InstancedBufferAttribute holding every instance's local transform; its needsUpdate must be set to true after setMatrixAt edits.",
+      "quote": "Represents the local transformation of all instances. You have to set its BufferAttribute#needsUpdate flag to true if you modify instanced data via InstancedMesh#setMatrixAt.",
+      "loc": {
+        "heading": ".instanceMatrix : InstancedBufferAttribute",
+        "lines": [
+          72,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "instanceColor is an InstancedBufferAttribute for per-instance color, null by default; needsUpdate must be set after setColorAt edits.",
+      "quote": "Represents the color of all instances. You have to set its BufferAttribute#needsUpdate flag to true if you modify instanced data via InstancedMesh#setColorAt. Default is null.",
+      "loc": {
+        "heading": ".instanceColor : InstancedBufferAttribute",
+        "lines": [
+          64,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "setMatrixAt(index, matrix) writes one instance's local matrix; the caller must then set instanceMatrix.needsUpdate to true.",
+      "quote": "Sets the given local transformation matrix to the defined instance. Make sure you set the needsUpdate flag of InstancedMesh#instanceMatrix to true after updating all the matrices.",
+      "loc": {
+        "heading": ".setMatrixAt( index : number, matrix : Matrix4 ) : InstancedMesh",
+        "lines": [
+          192,
+          195
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "setColorAt(index, color) writes one instance's color; the caller must then set instanceColor.needsUpdate to true.",
+      "quote": "Sets the given color to the defined instance. Make sure you set the needsUpdate flag of InstancedMesh#instanceColor to true after updating all the colors.",
+      "loc": {
+        "heading": ".setColorAt( index : number, color : Color ) : InstancedMesh",
+        "lines": [
+          171,
+          174
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "InstancedMesh bounding box is never computed by the engine; the app must call computeBoundingBox, and may need to recompute after setMatrixAt.",
+      "quote": "The bounding box is not automatically computed by the engine; this method must be called by your app. You may need to recompute the bounding box if an instance is transformed via InstancedMesh#setMatrixAt.",
+      "loc": {
+        "heading": ".computeBoundingBox()",
+        "lines": [
+          94,
+          98
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "InstancedMesh bounding sphere is computed automatically when needed (ray casting, frustum culling), but may need recomputing after instances move.",
+      "quote": "The engine automatically computes the bounding sphere when it is needed, e.g., for ray casting or view frustum culling. You may need to recompute the bounding sphere if an instance is transformed via InstancedMesh#setMatrixAt.",
+      "loc": {
+        "heading": ".computeBoundingSphere()",
+        "lines": [
+          100,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "InstancedMesh.dispose() frees its GPU-related resources and overrides Mesh#dispose.",
+      "quote": "Frees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.",
+      "loc": {
+        "heading": ".dispose()",
+        "lines": [
+          106,
+          109
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "BatchedMesh (Object3D -> Mesh -> BatchedMesh) uses multi draw batch rendering for many objects sharing one material but with different geometries or transforms, reducing draw calls.",
+      "quote": "A special version of a mesh with multi draw batch rendering support. Use this class if you have to render a large number of objects with the same material but with different geometries or world transformations.",
+      "loc": {
+        "heading": "BatchedMesh",
+        "lines": [
+          11,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The first geometry added fixes the batch layout; later geometries must match its index usage and attribute itemSize/normalized, and extra attributes are ignored.",
+      "quote": "The first geometry added defines the layout of the batch. All subsequent geometries must match its index usage and provide its attributes with the same itemSize and normalized values. Additional attributes are ignored.",
+      "loc": {
+        "heading": "BatchedMesh",
+        "lines": [
+          17,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The constructor takes maxInstanceCount, maxVertexCount, maxIndexCount and material; maxIndexCount defaults to maxVertexCount*2.",
+      "quote": "new BatchedMesh( maxInstanceCount : number, maxVertexCount : number, maxIndexCount : number, material : Material | Array.<Material> )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          44,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "maxIndexCount is the index budget shared by all unique geometries, defaulting to maxVertexCount*2.",
+      "quote": "The maximum number of indices to be used by all unique geometries Default is maxVertexCount*2.",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          62,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "addGeometry adds a geometry and returns a geometry id; optional reservedVertexCount/reservedIndexCount reserve space for a larger replacement later.",
+      "quote": "Adds the given geometry to the batch and returns the associated geometry id referring to it to be used in other functions.",
+      "loc": {
+        "heading": ".addGeometry( geometry : BufferGeometry, reservedVertexCount : number, reservedIndexCount : number ) : number",
+        "lines": [
+          138,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "addInstance(geometryId) creates an instance of a previously added geometry and returns an instance id.",
+      "quote": "Adds a new instance to the batch using the geometry of the given ID and returns a new id referring to the new instance to be used by other functions.",
+      "loc": {
+        "heading": ".addInstance( geometryId : number ) : number",
+        "lines": [
+          176,
+          179
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "BatchedMesh.setMatrixAt sets an instance's local matrix and does not support negatively scaled matrices.",
+      "quote": "Sets the given local transformation matrix to the defined instance. Negatively scaled matrices are not supported.",
+      "loc": {
+        "heading": ".setMatrixAt( instanceId : number, matrix : Matrix4 ) : BatchedMesh",
+        "lines": [
+          479,
+          482
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "perObjectFrustumCulled (default true) frustum-culls the individual objects inside a batch.",
+      "quote": "When set ot true, the individual objects of a batch are frustum culled. Default is true.",
+      "loc": {
+        "heading": ".perObjectFrustumCulled : boolean",
+        "lines": [
+          114,
+          118
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "sortObjects (default true) sorts batch objects: back to front for transparent materials, front to back otherwise.",
+      "quote": "When set to true, the individual objects of a batch are sorted to improve overdraw-related artifacts. If the material is marked as \"transparent\" objects are rendered back to front and if not then they are rendered front to back.",
+      "loc": {
+        "heading": ".sortObjects : boolean",
+        "lines": [
+          120,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "setCustomSort installs a sort function run before render that receives the instance list (with a z field) and the camera.",
+      "quote": "Takes a sort a function that is run before render. The function takes a list of instances to sort and a camera. The objects in the list include a \"z\" field to perform a depth-ordered sort with.",
+      "loc": {
+        "heading": ".setCustomSort( func : function ) : BatchedMesh",
+        "lines": [
+          390,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "optimize() repacks sub-geometries to reclaim space left by deleted geometry.",
+      "quote": "Repacks the sub geometries in BatchedMesh to remove any unused space remaining from previously deleted geometry, freeing up space to add new geometry.",
+      "loc": {
+        "heading": ".optimize() : BatchedMesh",
+        "lines": [
+          363,
+          366
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "BatchedMesh bounding boxes are not computed by default; the bounding sphere is computed once when needed; both must be recomputed when instances change.",
+      "quote": "Bounding boxes aren't computed by default. They need to be explicitly computed, otherwise they are null. Must be recomputed when instances change.",
+      "loc": {
+        "heading": ".computeBoundingBox()",
+        "lines": [
+          190,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "setInstanceCount and setGeometrySize resize the batch buffers, throwing an error if shrinking would drop used space.",
+      "quote": "Resizes the necessary buffers to support the provided number of instances. If the provided arguments shrink the number of instances but there are not enough unused Ids at the end of the list then an error is thrown.",
+      "loc": {
+        "heading": ".setInstanceCount( maxInstanceCount : number )",
+        "lines": [
+          466,
+          470
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "WebGLRenderer renders with WebGL 2; WebGL 1 has not been supported since r163.",
+      "quote": "This renderer uses WebGL 2 to display scenes. WebGL 1 is not supported since r163.",
+      "loc": {
+        "heading": "WebGLRenderer",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "WebGLRenderer.info (type WebGLRenderer~Info) holds GPU memory and render statistics; it is reset at each render call by default, and with several render passes per frame you set autoReset to false and call reset() after each frame.",
+      "quote": "By default these data are reset at each render call but when having multiple render passes per frame (e.g. when using post processing) it can be preferred to reset with a custom pattern. First, set autoReset to false.",
+      "loc": {
+        "heading": ".info : WebGLRenderer~Info",
+        "lines": [
+          103,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "WebGLRenderer~Info has autoReset (default true), memory (InfoMemory), render (InfoRender), programs (an array of WebGLProgram) and reset.",
+      "quote": "An array WebGLPrograms used for rendering.",
+      "loc": {
+        "heading": ".Info",
+        "lines": [
+          1150,
+          1155
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "WebGLRenderer~Info.autoReset defaults to true.",
+      "quote": "Whether to automatically reset the info by the renderer or not. Default is true.",
+      "loc": {
+        "heading": ".Info",
+        "lines": [
+          1121,
+          1128
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "WebGLRenderer~InfoMemory has geometries and textures, the counts of active geometries and textures.",
+      "quote": "The number of active geometries. … The number of active textures.",
+      "loc": {
+        "heading": ".InfoMemory",
+        "lines": [
+          1168,
+          1186
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "WebGLRenderer~InfoRender has frame (frame ID) and calls, which in WebGL is the number of draw calls per frame.",
+      "quote": "The frame ID. … The number of draw calls per frame.",
+      "loc": {
+        "heading": ".InfoRender",
+        "lines": [
+          1190,
+          1208
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "WebGLRenderer~InfoRender also has triangles and points, each counted per frame.",
+      "quote": "The number of rendered triangles primitives per frame. … The number of rendered points primitives per frame.",
+      "loc": {
+        "heading": ".InfoRender",
+        "lines": [
+          1212,
+          1226
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "WebGLRenderer~InfoRender.lines counts rendered line primitives per frame.",
+      "quote": "The number of rendered lines primitives per frame.",
+      "loc": {
+        "heading": ".InfoRender",
+        "lines": [
+          1230,
+          1235
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "WebGLRenderer.compile(scene, camera, targetScene) precompiles all scene materials before first render, returning the precompiled materials; lighting and environment must be set up first.",
+      "quote": "Compiles all materials in the scene with the camera. This is useful to precompile shaders before the first rendering. If you want to add a 3D object to an existing scene, use the third optional parameter for applying the target scene. Note that the (target) scene's lighting and environment must be configured before calling this method.",
+      "loc": {
+        "heading": ".compile( scene : Object3D, camera : Camera, targetScene : Scene ) : Set.<Material>",
+        "lines": [
+          235,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "compileAsync is the asynchronous version of compile, using the KHR_parallel_shader_compile WebGL extension, and is recommended over compile whenever possible.",
+      "quote": "This method makes use of the KHR_parallel_shader_compile WebGL extension. Hence, it is recommended to use this version of compile() whenever possible.",
+      "loc": {
+        "heading": ".compileAsync( scene : Object3D, camera : Camera, targetScene : Scene ) : Promise (async)",
+        "lines": [
+          268,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "WebGLRenderer.setPixelRatio(value) sets the pixel ratio and resizes the canvas if needed.",
+      "quote": "Sets the given pixel ratio and resizes the canvas if necessary.",
+      "loc": {
+        "heading": ".setPixelRatio( value : number )",
+        "lines": [
+          821,
+          823
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "WebGLRenderer.dispose() frees the renderer's GPU-related resources when it is no longer used.",
+      "quote": "Frees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.",
+      "loc": {
+        "heading": ".dispose()",
+        "lines": [
+          386,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "InspectorBase is the base class of all inspectors and can only be used with WebGPURenderer.",
+      "quote": "InspectorBase is the base class for all inspectors. Can only be used with WebGPURenderer.",
+      "loc": {
+        "heading": "InspectorBase",
+        "lines": [
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "InspectorBase.enabled defaults to true and isRunning defaults to false.",
+      "quote": "Indicates whether the inspector is enabled. Default is true.",
+      "loc": {
+        "heading": ".enabled : boolean",
+        "lines": [
+          25,
+          29
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "InspectorBase hooks are called by the renderer around frames and render or compute operations (begin, finish, beginRender, beginCompute).",
+      "quote": "Called when a render operation begins.",
+      "loc": {
+        "heading": ".beginRender( uid : string, scene : Scene, camera : Camera, renderTarget : RenderTarget )",
+        "lines": [
+          65,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "InspectorBase is defined in src/renderers/common/InspectorBase.js and attaches to a renderer through setRenderer.",
+      "quote": "src/renderers/common/InspectorBase.js",
+      "loc": {
+        "heading": "Source",
+        "lines": [
+          211,
+          213
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "In r187 source, WebGLInfo's memory object holds only geometries and textures, both starting at 0.",
+      "quote": "const memory = { geometries: 0, textures: 0 };",
+      "loc": {
+        "heading": "function WebGLInfo( gl ) {",
+        "lines": [
+          9,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "In r187 source, WebGLInfo's render object holds frame, calls, triangles, points and lines.",
+      "quote": "const render = { frame: 0, calls: 0, triangles: 0, points: 0, lines: 0 };",
+      "loc": {
+        "heading": "function WebGLInfo( gl ) {",
+        "lines": [
+          14,
+          20
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "WebGLInfo.update increments render.calls once per call and adds instanceCount * (count / 3) triangles for gl.TRIANGLES.",
+      "quote": "render.calls ++;",
+      "loc": {
+        "heading": "function WebGLInfo( gl ) {",
+        "lines": [
+          22,
+          29
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "WebGLInfo.reset() zeroes calls, triangles, points and lines; it does not reset frame.",
+      "quote": "function reset() { render.calls = 0; render.triangles = 0; render.points = 0; render.lines = 0; }",
+      "loc": {
+        "heading": "function WebGLInfo( gl ) {",
+        "lines": [
+          56,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "WebGLInfo returns memory, render, programs (initially null), autoReset true, reset and update.",
+      "quote": "programs: null, autoReset: true,",
+      "loc": {
+        "heading": "function WebGLInfo( gl ) {",
+        "lines": [
+          65,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "LOD (extends Object3D) switches rendering between level objects at given camera distances.",
+      "quote": "Every LOD level is associated with an object, and rendering can be switched between them at the distances specified.",
+      "loc": {
+        "heading": "class LOD extends Object3D {",
+        "lines": [
+          12,
+          17
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "LOD.autoUpdate (default true) lets the renderer update the LOD each frame; if false, the app must call LOD#update in its render loop.",
+      "quote": "Whether the LOD object is updated automatically by the renderer per frame or not. If set to `false`, you have to call {@link LOD#update} in the render loop by yourself.",
+      "loc": {
+        "heading": "class LOD extends Object3D {",
+        "lines": [
+          79,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "addLevel(object, distance = 0, hysteresis = 0) adds a level shown at that distance and beyond; hysteresis is a fraction of distance that avoids flicker at boundaries.",
+      "quote": "@param {number} [hysteresis=0] - Threshold used to avoid flickering at LOD boundaries, as a fraction of distance.",
+      "loc": {
+        "heading": "class LOD extends Object3D {",
+        "lines": [
+          111,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "LOD.update(camera) measures the camera-to-LOD distance divided by camera.zoom.",
+      "quote": "const distance = _v1.distanceTo( _v2 ) / camera.zoom;",
+      "loc": {
+        "heading": "class LOD extends Object3D {",
+        "lines": [
+          256,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "The hysteresis reduction applied in update is levelDistance -= levelDistance * hysteresis when the level object is visible.",
+      "quote": "levelDistance -= levelDistance * levels[ i ].hysteresis;",
+      "loc": {
+        "heading": "class LOD extends Object3D {",
+        "lines": [
+          271,
+          277
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what render.calls counts",
+      "facts": [
+        "F38",
+        "F50",
+        "F5",
+        "F6"
+      ],
+      "note": "WebGLRenderer docs and WebGLInfo.js: render.calls = draw calls per frame; common Info (WebGPURenderer): render.calls = render calls since app start, with drawCalls/frameCalls for the current frame"
+    },
+    {
+      "id": "X2",
+      "topic": "what programs is",
+      "facts": [
+        "F35",
+        "F52",
+        "F8"
+      ],
+      "note": "WebGLRenderer~Info.programs is an array of WebGLProgram (null in WebGLInfo.js until set); common Info.memory.programs is a count of active programs"
+    },
+    {
+      "id": "X3",
+      "topic": "when to set autoReset = false",
+      "facts": [
+        "F34",
+        "F3"
+      ],
+      "note": "WebGL docs: when several render passes run per frame (post processing); common Info: when the app manages its own animation loop"
+    }
+  ]
+}
