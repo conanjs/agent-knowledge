@@ -1,0 +1,1158 @@
+{
+  "profile": "ground-truth",
+  "question": "What exactly happens, step by step, in Vue 3.5 SSR and hydration (stable 3.5.47; source at tag v3.5.47), and what rules must a user follow, each with the source's modal verb? Plus Nuxt 4.x useFetch/useAsyncData server/client behaviour, routeRules options, and what Nitro is.",
+  "terms": [
+    "renderToString",
+    "SSR context",
+    "useSSRContext",
+    "hydration",
+    "hydration mismatch",
+    "data-allow-mismatch",
+    "useId",
+    "app.config.idPrefix",
+    "HydrationStrategy",
+    "hydrateOnIdle",
+    "hydrateOnVisible",
+    "hydrateOnMediaQuery",
+    "hydrateOnInteraction",
+    "getSSRProps",
+    "cross-request state pollution",
+    "payload",
+    "useFetch",
+    "useAsyncData",
+    "$fetch",
+    "route rules",
+    "hybrid rendering",
+    "Nitro"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/api/ssr.html",
+      "cache": "cache/14c6d0f894f8.txt",
+      "fetched": "2026-12-16T08:35:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/components/async.html",
+      "cache": "cache/e6007dc4a56d.txt",
+      "fetched": "2026-12-16T08:37:38Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/api/composition-api-helpers.html",
+      "cache": "cache/017b9ef62c10.txt",
+      "fetched": "2026-12-16T08:45:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
+      "cache": "cache/5997010a93f1.txt",
+      "fetched": "2026-12-16T08:37:40Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Nuxt official docs, facts about Nuxt)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/hydration.ts",
+      "cache": "cache/38a95b031811.txt",
+      "fetched": "2026-12-16T08:45:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/hydrationStrategies.ts",
+      "cache": "cache/d57762a7050c.txt",
+      "fetched": "2026-12-16T08:45:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://vuejs.org/guide/scaling-up/ssr.html",
+      "cache": "cache/c74ec4384298.txt",
+      "fetched": "2026-12-16T08:35:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official SSR guide, facts about Vue)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://nuxt.com/docs/4.x/guide/concepts/rendering",
+      "cache": "cache/7cbfe645b5b9.txt",
+      "fetched": "2026-12-16T08:35:05Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Nuxt official docs, facts about Nuxt)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "renderToString takes an App or VNode and an optional SSR context, and returns a Promise of a string.",
+      "quote": "function renderToString( input: App | VNode, context?: SSRContext ): Promise<string>",
+      "loc": {
+        "heading": "renderToString()",
+        "lines": [
+          190,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "An optional context object passed to renderToString records extra data during render, such as Teleport content, exposed as ctx.teleports keyed by target selector.",
+      "quote": "You can pass an optional context object, which can be used to record additional data during the render, for example accessing content of Teleports: … console.log(ctx.teleports) // { '#teleported': 'teleported content' }",
+      "loc": {
+        "heading": "SSR Context",
+        "lines": [
+          213,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "useSSRContext retrieves the context object passed to renderToString or another server render API; the example guards the call so it only runs during SSR.",
+      "quote": "A runtime API used to retrieve the context object passed to renderToString() or other server render APIs. … // make sure to only call it during SSR … if (import.meta.env.SSR) {",
+      "loc": {
+        "heading": "useSSRContext()",
+        "lines": [
+          366,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "renderToNodeStream is not supported in the ESM build of vue/server-renderer; pipeToNodeWritable is the replacement there.",
+      "quote": "This method is not supported in the ESM build of vue/server-renderer, which is decoupled from Node.js environments. Use pipeToNodeWritable instead.",
+      "loc": {
+        "heading": "renderToNodeStream()",
+        "lines": [
+          247,
+          247
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Where no global ReadableStream constructor exists, pipeToWebWritable should be used instead of renderToWebStream.",
+      "quote": "In environments that do not expose ReadableStream constructor in the global scope, pipeToWebWritable() should be used instead.",
+      "loc": {
+        "heading": "renderToWebStream()",
+        "lines": [
+          292,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "data-allow-mismatch is a special attribute that suppresses hydration mismatch warnings.",
+      "quote": "A special attribute that can be used to suppress hydration mismatch warnings.",
+      "loc": {
+        "heading": "data-allow-mismatch",
+        "lines": [
+          391,
+          391
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The attribute value limits the allowed mismatch type to text, children (direct children only), class, style or attribute.",
+      "quote": "The value can limit the allowed mismatch to a specific type. Allowed values are: text children (only allows mismatch for direct children) class style attribute",
+      "loc": {
+        "heading": "data-allow-mismatch",
+        "lines": [
+          398,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "With no value, data-allow-mismatch allows all mismatch types.",
+      "quote": "If no value is provided, all types of mismatches will be allowed.",
+      "loc": {
+        "heading": "data-allow-mismatch",
+        "lines": [
+          410,
+          410
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "Lazy hydration applies only with SSR; from Vue 3.5 an async component can control when it hydrates by being given a hydration strategy.",
+      "quote": "This section only applies if you are using Server-Side Rendering. … In Vue 3.5+, async components can control when they are hydrated by providing a hydration strategy.",
+      "loc": {
+        "heading": "Lazy Hydration",
+        "lines": [
+          327,
+          329
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Built-in strategies must be imported one by one so unused ones are tree-shaken.",
+      "quote": "These built-in strategies need to be individually imported so they can be tree-shaken if not used.",
+      "loc": {
+        "heading": "Lazy Hydration",
+        "lines": [
+          331,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "hydrateOnIdle hydrates via requestIdleCallback and optionally takes a max timeout; it is passed as the hydrate option of defineAsyncComponent.",
+      "quote": "Hydrates via requestIdleCallback: … hydrate: hydrateOnIdle(/* optionally pass a max timeout */)",
+      "loc": {
+        "heading": "Hydrate on Idle",
+        "lines": [
+          337,
+          344
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "hydrateOnVisible hydrates when the element(s) become visible via IntersectionObserver and optionally takes observer options such as rootMargin.",
+      "quote": "Hydrate when element(s) become visible via IntersectionObserver. … hydrateOnVisible({ rootMargin: '100px' })",
+      "loc": {
+        "heading": "Hydrate on Visible",
+        "lines": [
+          349,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "hydrateOnMediaQuery hydrates when the given media query matches.",
+      "quote": "Hydrates when the specified media query matches.",
+      "loc": {
+        "heading": "Hydrate on Media Query",
+        "lines": [
+          366,
+          366
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "hydrateOnInteraction hydrates when given event(s) fire on the component's elements, replays the triggering event after hydration, and accepts one event name or a list.",
+      "quote": "Hydrates when specified event(s) are triggered on the component element(s). The event that triggered the hydration will also be replayed once hydration is complete. … hydrateOnInteraction(['wheel', 'mouseover'])",
+      "loc": {
+        "heading": "Hydrate on Interaction",
+        "lines": [
+          378,
+          391
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "A custom HydrationStrategy is a function of (hydrate, forEachElement) that calls hydrate when ready and may return a teardown function; forEachElement walks the root elements because the root may be a fragment.",
+      "quote": "const myStrategy: HydrationStrategy = (hydrate, forEachElement) => { forEachElement is a helper to iterate through all the root elements in the component's non-hydrated DOM, since the root can be a fragment instead of a single element … call `hydrate` when ready hydrate() return () => { return a teardown function if needed",
+      "loc": {
+        "heading": "Custom Strategy",
+        "lines": [
+          398,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "useId() takes no arguments and returns a string.",
+      "quote": "function useId(): string",
+      "loc": {
+        "heading": "useId()",
+        "lines": [
+          279,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "useId IDs are unique per application; repeated calls in one component and calls from multiple instances of the same component give different IDs.",
+      "quote": "IDs generated by useId() are unique-per-application. It can be used to generate IDs for form elements and accessibility attributes. Multiple calls in the same component will generate different IDs; multiple instances of the same component calling useId() will also have different IDs.",
+      "loc": {
+        "heading": "useId()",
+        "lines": [
+          299,
+          299
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "useId IDs are guaranteed stable across server and client renders, so they do not cause hydration mismatches.",
+      "quote": "IDs generated by useId() are also guaranteed to be stable across the server and client renders, so they can be used in SSR applications without leading to hydration mismatches.",
+      "loc": {
+        "heading": "useId()",
+        "lines": [
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "With more than one Vue app on the same page, each app can be given an ID prefix via app.config.idPrefix to avoid ID conflicts.",
+      "quote": "If you have more than one Vue application instance of the same page, you can avoid ID conflicts by giving each app an ID prefix via app.config.idPrefix.",
+      "loc": {
+        "heading": "useId()",
+        "lines": [
+          303,
+          303
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "useId should not be called inside computed(); declare the ID outside and reference it inside.",
+      "quote": "useId() should not be called inside a computed() property as it may cause instance conflicts. Instead, declare the ID outside of computed() and reference it within the computed function.",
+      "loc": {
+        "heading": "Caution",
+        "lines": [
+          307,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "useFetch wraps $fetch and fetches data only once in universal rendering.",
+      "quote": "useFetch is a wrapper around $fetch that fetches data only once in universal rendering.",
+      "loc": {
+        "heading": "Data Fetching",
+        "lines": [
+          98,
+          98
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "Calling plain $fetch in a component's setup may fetch twice: on the server to render HTML and again on the client during hydration.",
+      "quote": "If the $fetch function is used to perform data fetching in the setup function of a Vue component, this may cause data to be fetched twice, once on the server (to render the HTML) and once again on the client (when the HTML is hydrated).",
+      "loc": {
+        "heading": "The Need for useFetch and useAsyncData",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "useFetch and useAsyncData forward server-fetched data to the client in the payload (useNuxtApp().payload), which the client uses to avoid refetching during hydration.",
+      "quote": "The useFetch and useAsyncData composables solve this problem by ensuring that if an API call is made on the server, the data is forwarded to the client in the payload. … The payload is a JavaScript object accessible through useNuxtApp().payload. It is used on the client to avoid refetching the same data when the code is executed in the browser during hydration.",
+      "loc": {
+        "heading": "The Need for useFetch and useAsyncData",
+        "lines": [
+          108,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "useFetch(url) is nearly equivalent to useAsyncData(url, () => event.$fetch(url)).",
+      "quote": "useFetch(url) is nearly equivalent to useAsyncData(url, () => event.$fetch(url)).",
+      "loc": {
+        "heading": "useAsyncData",
+        "lines": [
+          260,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "useAsyncData's first argument is a unique cache key; it can be omitted (auto-generated from the call location), but the page recommends always setting your own.",
+      "quote": "The first argument of useAsyncData is a unique key used to cache the response of the second argument, the querying function. This key can be ignored by directly passing the querying function, the key will be auto-generated. … it is recommended to always create your own key to avoid unwanted behavior",
+      "loc": {
+        "heading": "useAsyncData",
+        "lines": [
+          277,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "useFetch derives its key from URL, fetch options and call location, so the same URL in two components makes two requests unless an explicit shared key is given.",
+      "quote": "useFetch generates a key from the URL, the fetch options and the location of the call in your source code. This means two useFetch calls with the same URL in different components have different keys and will each perform their own request.",
+      "loc": {
+        "heading": "Keys",
+        "lines": [
+          430,
+          430
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Calls sharing a key share data/error/status refs; handler, deep, transform, pick, getCachedData and default must be consistent across them.",
+      "quote": "When multiple components use the same key with useAsyncData or useFetch, they will share the same data, error and status refs. … The following options must be consistent across all calls with the same key: handler function deep option transform function pick array getCachedData function default value",
+      "loc": {
+        "heading": "Shared State and Option Consistency",
+        "lines": [
+          440,
+          454
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "server, lazy, immediate, dedupe and watch may differ between calls sharing a key without warnings.",
+      "quote": "The following options can safely differ without triggering warnings: server lazy immediate dedupe watch",
+      "loc": {
+        "heading": "Shared State and Option Consistency",
+        "lines": [
+          460,
+          470
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "By default the composables block navigation until resolved via Vue Suspense; lazy skips this on client-side navigation.",
+      "quote": "By default, data fetching composables will wait for the resolution of their asynchronous function before navigating to a new page by using Vue's Suspense. This feature can be ignored on client-side navigation with the lazy option.",
+      "loc": {
+        "heading": "Lazy",
+        "lines": [
+          345,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Awaiting a lazy call still blocks server rendering, but on client-side navigation the await resolves immediately without waiting for the request.",
+      "quote": "If you await a lazy call (for example await useLazyFetch(...) or await useFetch(..., { lazy: true })), it still blocks server rendering as usual, but on client-side navigation the await resolves immediately without waiting for the request.",
+      "loc": {
+        "heading": "A note on await",
+        "lines": [
+          164,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "server: false runs the call only on the client; on initial load data is not fetched before hydration completes, on later client navigation it is awaited.",
+      "quote": "Set the server option to false to only perform the call on the client-side. On initial load, the data will not be fetched before hydration is complete so you have to handle a pending state, though on subsequent client-side navigation the data will be awaited before loading the page.",
+      "loc": {
+        "heading": "Client-only fetching",
+        "lines": [
+          381,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "useFetch is meant to be called in setup or at the top level of a function in lifecycle hooks; elsewhere $fetch should be used.",
+      "quote": "The useFetch composable is meant to be invoked in setup method or called directly at the top level of a function in lifecycle hooks, otherwise you should use $fetch method.",
+      "loc": {
+        "heading": "Client-only fetching",
+        "lines": [
+          394,
+          394
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "useFetch starts fetching when invoked; immediate: false prevents that.",
+      "quote": "The useFetch composable will start fetching data the moment it is invoked. You may prevent this by setting immediate: false, for example, to wait for user interaction.",
+      "loc": {
+        "heading": "Not immediate",
+        "lines": [
+          624,
+          624
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "pick and transform do not stop the full data being fetched but keep unwanted fields out of the server-to-client payload.",
+      "quote": "Both pick and transform don't prevent the unwanted data from being fetched initially. But they will prevent unwanted data from being added to the payload transferred from server to client.",
+      "loc": {
+        "heading": "Minimize payload size",
+        "lines": [
+          420,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "If the hydration container is empty, Vue warns (dev or with the prod-details flag) and performs a full client mount instead.",
+      "quote": "if (!container.hasChildNodes()) { ;(__DEV__ || __FEATURE_PROD_HYDRATION_MISMATCH_DETAILS__) && warn( `Attempting to hydrate existing markup but container is empty. ` + `Performing full mount instead.`, ) patch(null, vnode, container)",
+      "loc": {
+        "heading": "const hydrate: RootHydrateFunction = (vnode, container) => {",
+        "lines": [
+          124,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "Any mismatch logs one console.error 'Hydration completed but contains mismatches.' at most once, and this message is meant to appear in production.",
+      "quote": "let hasLoggedMismatchError = false const logMismatchError = () => { if (__TEST__ || hasLoggedMismatchError) { return } this error should show up in production console.error('Hydration completed but contains mismatches.') hasLoggedMismatchError = true",
+      "loc": {
+        "heading": "export enum DOMNodeTypes {",
+        "lines": [
+          62,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "A text-node mismatch emits a detailed warning only in dev or when the prod mismatch-details feature flag is on, then patches the DOM text to the client value.",
+      "quote": ";(__DEV__ || __FEATURE_PROD_HYDRATION_MISMATCH_DETAILS__) && warn( `Hydration text mismatch in`, … logMismatchError() ;(node as Text).data = vnode.children as string",
+      "loc": {
+        "heading": "const hydrateNode = (",
+        "lines": [
+          189,
+          199
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "When the server element has more child nodes than the client vdom, Vue warns (unless children mismatch is allowed) and removes the extra nodes.",
+      "quote": "if (next && !isMismatchAllowed(el, MismatchTypes.CHILDREN)) { … `\\nServer rendered element contains more child nodes than client vdom.`, ) logMismatchError() } while (next) { The SSRed DOM contains more nodes than it should. Remove them.",
+      "loc": {
+        "heading": "const hydrateNode = (",
+        "lines": [
+          467,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "On an element text-content mismatch Vue warns unless text mismatch is allowed, and in all cases overwrites textContent with the client value.",
+      "quote": "if (!isMismatchAllowed(el, MismatchTypes.TEXT)) { … logMismatchError() } el.textContent = vnode.children as string",
+      "loc": {
+        "heading": "const hydrateNode = (",
+        "lines": [
+          499,
+          509
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "Prop (attribute/class/style) mismatch checking runs only in dev or with the prod-details flag, and is skipped for nodes whose directives have created hooks.",
+      "quote": "(__DEV__ || __FEATURE_PROD_HYDRATION_MISMATCH_DETAILS__) && #11189 skip if this node has directives that have created hooks as it could have mutated the DOM in any possible way !(dirs && dirs.some(d => d.dir.created)) && propHasMismatch(el, key, props[key], vnode, parentComponent)",
+      "loc": {
+        "heading": "const hydrateNode = (",
+        "lines": [
+          532,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "A node-type mismatch emits a 'Hydration node mismatch' warning (dev or prod-details flag) unless the node or vnode allows the mismatch.",
+      "quote": "if (!isNodeMismatchAllowed(node, vnode)) { ;(__DEV__ || __FEATURE_PROD_HYDRATION_MISMATCH_DETAILS__) && warn( `Hydration node mismatch:\\n- rendered on server:`,",
+      "loc": {
+        "heading": "const handleMismatch = (",
+        "lines": [
+          728,
+          731
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S5",
+      "summary": "After a node mismatch, Vue removes the server-rendered node and mounts the client vnode fresh in its place (patch with null old vnode).",
+      "quote": "const next = nextSibling(node) const container = parentNode(node)! remove(node) patch( null, vnode, container, next,",
+      "loc": {
+        "heading": "const handleMismatch = (",
+        "lines": [
+          759,
+          767
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Attribute, class and style mismatches are check-only: the warning says the DOM will not be rectified in production because of performance overhead.",
+      "quote": "const preSegment = `Hydration ${MismatchTypeString[mismatchType]} mismatch on` … `\\n  Note: this mismatch is check-only. The DOM will not be rectified ` + `in production due to performance overhead.` + `\\n  You should fix the source of the mismatch.`",
+      "loc": {
+        "heading": "if (mismatchType != null && !isMismatchAllowed(el, mismatchType)) {",
+        "lines": [
+          943,
+          949
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The data-allow-mismatch type strings are exactly text, children, class, style and attribute.",
+      "quote": "const MismatchTypeString: Record<MismatchTypes, string> = { [MismatchTypes.TEXT]: 'text', [MismatchTypes.CHILDREN]: 'children', [MismatchTypes.CLASS]: 'class', [MismatchTypes.STYLE]: 'style', [MismatchTypes.ATTRIBUTE]: 'attribute',",
+      "loc": {
+        "heading": "const allowMismatchAttr = 'data-allow-mismatch'",
+        "lines": [
+          1054,
+          1059
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "An empty attribute value allows everything; otherwise the value is split on commas, and 'children' also allows text mismatches.",
+      "quote": "if (allowedAttr == null) { return false } else if (allowedAttr === '') { return true } else { const list = allowedAttr.split(',') text is a subset of children if (allowedType === MismatchTypes.TEXT && list.includes('children')) { return true }",
+      "loc": {
+        "heading": "function isMismatchAllowedByAttr(",
+        "lines": [
+          1084,
+          1093
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "For text and children mismatches, the check walks up parent elements to the nearest one carrying data-allow-mismatch.",
+      "quote": "allowedType === MismatchTypes.TEXT || allowedType === MismatchTypes.CHILDREN ) { while (el && !el.hasAttribute(allowMismatchAttr)) { el = el.parentElement }",
+      "loc": {
+        "heading": "function isMismatchAllowed(",
+        "lines": [
+          1067,
+          1072
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "An async component whose lazy hydration strategy has not fired yet leaves its subtree unhydrated and gets a placeholder vnode matching its adopted DOM.",
+      "quote": "the component has resolved, but uses a lazy hydration strategy that has not fired yet, so hydrating its subtree was deferred",
+      "loc": {
+        "heading": "const hydrateNode = (",
+        "lines": [
+          319,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "HydrationStrategy type: receives hydrate() and forEachElement(cb) and may return a teardown function, called if the component unmounts before hydrating.",
+      "quote": "@returns a teardown function to be called if the async component is unmounted before it is hydrated. … export type HydrationStrategy = ( hydrate: () => void, forEachElement: (cb: (el: Element) => any) => void, ) => (() => void) | void",
+      "loc": {
+        "heading": "* A lazy hydration strategy for async components.",
+        "lines": [
+          20,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "Built-in strategies are factories taking an optional options value and returning a HydrationStrategy.",
+      "quote": "export type HydrationStrategyFactory<Options> = ( options?: Options, ) => HydrationStrategy",
+      "loc": {
+        "heading": "* A lazy hydration strategy for async components.",
+        "lines": [
+          29,
+          31
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "hydrateOnIdle takes a number timeout defaulting to 10000 ms, passed to requestIdleCallback; the teardown cancels the idle callback.",
+      "quote": "export const hydrateOnIdle: HydrationStrategyFactory<number> = (timeout = 10000) => hydrate => { const id = requestIdleCallback(hydrate, { timeout }) return () => cancelIdleCallback(id)",
+      "loc": {
+        "heading": "export const hydrateOnIdle: HydrationStrategyFactory<number> =",
+        "lines": [
+          33,
+          37
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "Where requestIdleCallback is missing (Safari), it is polyfilled with setTimeout(cb, 1).",
+      "quote": "// Polyfills for Safari support … getGlobalThis().requestIdleCallback || (cb => setTimeout(cb, 1))",
+      "loc": {
+        "heading": "// Polyfills for Safari support",
+        "lines": [
+          8,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "hydrateOnVisible takes IntersectionObserverInit options, and hydrates at once if an element is already in the viewport.",
+      "quote": "export const hydrateOnVisible: HydrationStrategyFactory< IntersectionObserverInit … = opts => (hydrate, forEach) => { … if (elementIsVisibleInViewport(el)) { hydrate() ob.disconnect()",
+      "loc": {
+        "heading": "export const hydrateOnVisible: HydrationStrategyFactory<",
+        "lines": [
+          50,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "hydrateOnMediaQuery takes a query string; it hydrates now if it matches, else on the first change event.",
+      "quote": "export const hydrateOnMediaQuery: HydrationStrategyFactory<string> = query => hydrate => { if (query) { const mql = matchMedia(query) if (mql.matches) { hydrate() } else { mql.addEventListener('change', hydrate, { once: true })",
+      "loc": {
+        "heading": "export const hydrateOnMediaQuery: HydrationStrategyFactory<string> =",
+        "lines": [
+          83,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "hydrateOnInteraction takes one event name or an array of them (default empty), and after hydrating re-dispatches a copy of the triggering event on its target.",
+      "quote": "keyof HTMLElementEventMap | Array<keyof HTMLElementEventMap> … = (interactions = []) => … replay event e.target!.dispatchEvent(new (e.constructor as any)(e.type, e))",
+      "loc": {
+        "heading": "export const hydrateOnInteraction: HydrationStrategyFactory<",
+        "lines": [
+          97,
+          109
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "renderToString takes an app instance and returns a Promise resolving to the rendered HTML; streaming via Node or Web Streams is also possible.",
+      "quote": "renderToString() takes a Vue app instance and returns a Promise that resolves to the rendered HTML of the app. It is also possible to stream rendering using the Node.js Stream API or Web Streams API.",
+      "loc": {
+        "heading": "Rendering an App",
+        "lines": [
+          337,
+          337
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "Hydration recreates the same app on the client, matches each component to the DOM nodes it controls, and attaches event listeners; createSSRApp is needed for hydration mode.",
+      "quote": "During hydration, it creates the same Vue application that was run on the server, matches each component to the DOM nodes it should control, and attaches DOM event listeners. … To mount an app in hydration mode, we need to use createSSRApp() instead of createApp():",
+      "loc": {
+        "heading": "Client Hydration",
+        "lines": [
+          385,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "Reactivity is disabled by default during SSR, since there is no interaction or DOM update on the server.",
+      "quote": "There is no user interaction and no DOM updates, so reactivity is unnecessary on the server. By default, reactivity is disabled during SSR for better performance.",
+      "loc": {
+        "heading": "Reactivity on the Server",
+        "lines": [
+          479,
+          479
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "mounted/updated hooks are not called during SSR because there are no dynamic updates; only beforeCreate and created run on the server.",
+      "quote": "Since there are no dynamic updates, lifecycle hooks such as mountedonMounted or updatedonUpdated will NOT be called during SSR and will only be executed on the client. The only hooks that are called during SSR are beforeCreate and created",
+      "loc": {
+        "heading": "Component Lifecycle Hooks",
+        "lines": [
+          483,
+          483
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "Side effects needing cleanup should be avoided in setup/created because unmount hooks never run during SSR; move them to onMounted.",
+      "quote": "You should avoid code that produces side effects that need cleanup in beforeCreate and createdsetup() or the root scope of <script setup>. … because the unmount hooks will never be called during SSR, the timers will stay around forever. To avoid this, move your side-effect code into mountedonMounted instead.",
+      "loc": {
+        "heading": "Component Lifecycle Hooks",
+        "lines": [
+          485,
+          485
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "Module-scope singleton state is shared across server requests (cross-request state pollution); the recommended fix is a new app instance, router and stores per request.",
+      "quote": "If we mutate the shared singleton state with data specific to one user, it can be accidentally leaked to a request from another user. We call this cross-request state pollution. … The recommended solution is to create a new instance of the entire application - including the router and global stores - on each request.",
+      "loc": {
+        "heading": "Cross-Request State Pollution",
+        "lines": [
+          503,
+          507
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "A hydration mismatch occurs when the pre-rendered DOM structure differs from the client app's expected output.",
+      "quote": "If the DOM structure of the pre-rendered HTML does not match the expected output of the client-side app, there will be a hydration mismatch error.",
+      "loc": {
+        "heading": "Hydration Mismatch",
+        "lines": [
+          531,
+          531
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "On a mismatch Vue tries to recover by adjusting the pre-rendered DOM to the client state, at a performance cost; mismatches should still be fixed in development.",
+      "quote": "When Vue encounters a hydration mismatch, it will attempt to automatically recover and adjust the pre-rendered DOM to match the client-side state. This will lead to some rendering performance loss due to incorrect nodes being discarded and new nodes being mounted, but in most cases, the app should continue to work as expected.",
+      "loc": {
+        "heading": "Hydration Mismatch",
+        "lines": [
+          553,
+          553
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "From Vue 3.5, data-allow-mismatch can selectively suppress inevitable mismatches.",
+      "quote": "In Vue 3.5+, it is possible to selectively suppress inevitable hydration mismatches by using the data-allow-mismatch attribute.",
+      "loc": {
+        "heading": "Suppressing Hydration Mismatches",
+        "lines": [
+          557,
+          557
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "Custom directives are ignored during SSR; the getSSRProps hook returns props to render and receives only the binding.",
+      "quote": "Since most custom directives involve direct DOM manipulation, they are ignored during SSR. However, if you want to specify how a custom directive should be rendered (i.e. what attributes it should add to the rendered element), you can use the getSSRProps directive hook: … // getSSRProps only receives the directive binding.",
+      "loc": {
+        "heading": "Custom Directives",
+        "lines": [
+          561,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "Teleported content is not part of the rendered string; it is exposed on the SSR context's teleports property and must be injected into the page by the user.",
+      "quote": "If the rendered app contains Teleports, the teleported content will not be part of the rendered string. … If you do need to hydrate teleported content, they are exposed under the teleports property of the ssr context object:",
+      "loc": {
+        "heading": "Teleports",
+        "lines": [
+          582,
+          584
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "Do not target body with Teleports under SSR; use a dedicated container holding only teleported content.",
+      "quote": "Avoid targeting body when using Teleports and SSR together - usually, <body> will contain other server-rendered content which makes it impossible for Teleports to determine the correct starting location for hydration.",
+      "loc": {
+        "heading": "Teleports",
+        "lines": [
+          596,
+          596
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S8",
+      "summary": "Nuxt uses universal rendering by default; the mode can be switched in one line of configuration.",
+      "quote": "By default, Nuxt uses universal rendering to provide better user experience, performance and to optimize search engine indexing, but you can switch rendering modes in one line of configuration.",
+      "loc": {
+        "heading": "Universal Rendering",
+        "lines": [
+          154,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S8",
+      "summary": "Hybrid rendering sets per-route caching and rendering via route rules; Nuxt wraps routes with cache handlers using Nitro's caching layer.",
+      "quote": "Hybrid rendering allows different caching rules per route using Route Rules and decides how the server should respond to a new request on a given URL. … Nuxt server will automatically register corresponding middleware and wrap routes with cache handlers using Nitro caching layer.",
+      "loc": {
+        "heading": "Hybrid Rendering",
+        "lines": [
+          356,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S8",
+      "summary": "ssr: false disables server rendering for matching routes, so they render only in the browser.",
+      "quote": "ssr: boolean - Disables server-side rendering of the HTML for sections of your app and make them render only in the browser with ssr: false",
+      "loc": {
+        "heading": "Route Rules",
+        "lines": [
+          396,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S8",
+      "summary": "swr (number or boolean) caches the response for a TTL and serves stale while regenerating in the background; true adds a stale-while-revalidate header without MaxAge.",
+      "quote": "swr: number | boolean - Add cache headers to the server response and cache it on the server or reverse proxy for a configurable TTL (time to live). The node-server preset of Nitro is able to cache the full response. When the TTL expired, the cached response will be sent while the page will be regenerated in the background. If true is used, a stale-while-revalidate header is added without a MaxAge.",
+      "loc": {
+        "heading": "Route Rules",
+        "lines": [
+          402,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S8",
+      "summary": "isr behaves like swr but can add the response to the CDN cache on supporting platforms (Netlify, Vercel); true keeps it until the next deploy.",
+      "quote": "isr: number | boolean - The behavior is the same as swr except that we are able to add the response to the CDN cache on platforms that support this (currently Netlify or Vercel). If true is used, the content persists until the next deploy inside the CDN.",
+      "loc": {
+        "heading": "Route Rules",
+        "lines": [
+          404,
+          404
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S8",
+      "summary": "prerender: true renders routes at build time as static assets.",
+      "quote": "prerender: boolean - Prerenders routes at build time and includes them in your build as static assets",
+      "loc": {
+        "heading": "Route Rules",
+        "lines": [
+          406,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S8",
+      "summary": "Other route-rule properties: redirect, proxy, cors, headers, noScripts and appMiddleware.",
+      "quote": "redirect: string - Define server-side redirects. … proxy: string | object - Proxy requests to another URL … cors: boolean - Automatically adds cors headers with cors: true … headers: object - Add specific headers to sections of your site … noScripts: boolean - Disables rendering of Nuxt scripts and JS resource hints for sections of your site. … appMiddleware: string | string[] | Record<string, boolean>",
+      "loc": {
+        "heading": "Route Rules",
+        "lines": [
+          392,
+          410
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S8",
+      "summary": "isr/swr routes also emit _payload.json files that client navigation loads instead of re-fetching.",
+      "quote": "Routes using isr or swr also generate _payload.json files alongside HTML. Client-side navigation loads these cached payloads instead of re-fetching data.",
+      "loc": {
+        "heading": "Route Rules",
+        "lines": [
+          412,
+          412
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S8",
+      "summary": "Route rules are not a security boundary; redirect and proxy may be handled before server middleware or by the host, so not for endpoints needing authorization.",
+      "quote": "Route rules are not intended as a security measure, and applying middleware there is a convenience and not a security boundary. For example, redirect and proxy rules are applied before server middleware and may be handled by your hosting platform without reaching your server, so do not use them for endpoints that require authorization.",
+      "loc": {
+        "heading": "Route Rules",
+        "lines": [
+          414,
+          414
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S8",
+      "summary": "Hybrid rendering is not available with nuxt generate.",
+      "quote": "Note that Hybrid Rendering is not available when using nuxt generate.",
+      "loc": {
+        "heading": "Server Bundle Size with ssr: false",
+        "lines": [
+          432,
+          432
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S8",
+      "summary": "Nitro is the server engine powering Nuxt, with cross-platform support (Node.js, Deno, Cloudflare Workers and more), which enables edge-side rendering.",
+      "quote": "Edge-side rendering is possible thanks to Nitro, the server engine that powers Nuxt. It offers cross-platform support for Node.js, Deno, Cloudflare Workers, and more.",
+      "loc": {
+        "heading": "Edge-Side Rendering",
+        "lines": [
+          448,
+          448
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does Vue fix the DOM on a hydration mismatch?",
+      "facts": [
+        "F61",
+        "F42"
+      ],
+      "note": "guide says Vue adjusts the pre-rendered DOM to match the client; source says attribute/class/style mismatches are check-only and not rectified in production (text/children/node mismatches are patched: F37, F38, F39, F41, F77)"
+    },
+    {
+      "id": "X2",
+      "topic": "scope of data-allow-mismatch=\"children\"",
+      "facts": [
+        "F7",
+        "F45"
+      ],
+      "note": "API page says children only allows mismatch for direct children; source walks up ancestors to the nearest element carrying the attribute for text and children checks"
+    },
+    {
+      "id": "X3",
+      "topic": "accepted data-allow-mismatch values",
+      "facts": [
+        "F7",
+        "F44"
+      ],
+      "note": "API page lists single values; source also accepts a comma-separated list and treats children as covering text"
+    }
+  ]
+}

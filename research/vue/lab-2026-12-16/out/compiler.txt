@@ -1,0 +1,25 @@
+# node v24.22.1 | 2026-12-16T08:26:52Z | node src/compiler.mjs
+import { createElementVNode as _createElementVNode, toDisplayString as _toDisplayString, normalizeClass as _normalizeClass, renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+const _hoisted_1 = { class: "static" }
+const _hoisted_2 = { key: 0 }
+
+export function render(_ctx, _cache) {
+  return (_openBlock(), _createElementBlock("div", _hoisted_1, [
+    _cache[0] || (_cache[0] = _createElementVNode("p", null, "Hello", -1 /* CACHED */)),
+    _createElementVNode("p", {
+      class: _normalizeClass(_ctx.cls)
+    }, _toDisplayString(_ctx.msg), 3 /* TEXT, CLASS */),
+    _createElementVNode("ul", null, [
+      (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (i) => {
+        return (_openBlock(), _createElementBlock("li", {
+          key: i.id
+        }, _toDisplayString(i.name), 1 /* TEXT */))
+      }), 128 /* KEYED_FRAGMENT */))
+    ]),
+    (_ctx.ok)
+      ? (_openBlock(), _createElementBlock("span", _hoisted_2, "yes"))
+      : _createCommentVNode("v-if", true)
+  ]))
+}
+exit=0

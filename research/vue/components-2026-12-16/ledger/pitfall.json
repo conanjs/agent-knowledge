@@ -1,0 +1,763 @@
+{
+  "profile": "pitfall",
+  "question": "For Vue 3.5 (vue 3.5.47) components with <script setup>: misconceptions and failure modes (fallthrough attributes, KeepAlive, Teleport, Suspense, async lifecycle registration, props destructuring), each with what goes wrong, for whom, and what to do instead, as the source states it.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/components/attrs.html",
+      "cache": "cache/af8e106cb9a7.txt",
+      "fetched": "2026-12-16T08:34:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs.org, Vue's official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/built-ins/keep-alive.html",
+      "cache": "cache/150a7d87418c.txt",
+      "fetched": "2026-12-16T08:34:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs.org, Vue's official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/guide/built-ins/teleport.html",
+      "cache": "cache/a401d428a8dc.txt",
+      "fetched": "2026-12-16T08:34:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs.org, Vue's official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vuejs.org/guide/built-ins/suspense.html",
+      "cache": "cache/cb245d1ba6ef.txt",
+      "fetched": "2026-12-16T08:34:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs.org, Vue's official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vuejs.org/api/composition-api-setup.html",
+      "cache": "cache/5535c21e9c4f.txt",
+      "fetched": "2026-12-16T08:40:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs.org, Vue's official docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/issues/6704",
+      "cache": "cache/3522a827286e.txt",
+      "fetched": "2026-12-16T08:39:09Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/issues/7708",
+      "cache": "cache/0a204aab52a5.txt",
+      "fetched": "2026-12-16T08:39:10Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "A fallthrough attribute is an attribute or v-on listener passed to a component but not declared in its props or emits; class, style and id are the common cases.",
+      "quote": "A \"fallthrough attribute\" is an attribute or v-on event listener that is passed to a component, but is not explicitly declared in the receiving component's props or emits. Common examples of this include class, style, and id attributes.",
+      "loc": {
+        "heading": "Attribute Inheritance",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "On a single-root component, fallthrough attributes are added to the root element automatically.",
+      "quote": "When a component renders a single root element, fallthrough attributes will be automatically added to the root element's attributes.",
+      "loc": {
+        "heading": "Attribute Inheritance",
+        "lines": [
+          243,
+          243
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Inherited class and style are merged with the root element's existing class and style rather than replacing them (btn + large gives \"btn large\").",
+      "quote": "If the child component's root element already has existing class or style attributes, it will be merged with the class and style values that are inherited from the parent.",
+      "loc": {
+        "heading": "class and style Merging",
+        "lines": [
+          263,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A parent v-on listener lands on the child root element; if that element already has its own listener for the same event, both fire.",
+      "quote": "If the native <button> already has a click listener bound with v-on, then both listeners will trigger.",
+      "loc": {
+        "heading": "v-on Listener Inheritance",
+        "lines": [
+          281,
+          281
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "When the root is another component, fallthrough attributes are forwarded to it, minus the props and declared-event listeners the middle component consumed.",
+      "quote": "Then the fallthrough attributes received by <MyButton> will be automatically forwarded to <BaseButton>. … Forwarded attributes do not include any attributes that are declared as props, or v-on listeners of declared events by <MyButton> - in other words, the declared props and listeners have been \"consumed\" by <MyButton>.",
+      "loc": {
+        "heading": "Nested Component Inheritance",
+        "lines": [
+          291,
+          295
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "inheritAttrs: false turns off automatic inheritance; since 3.3 it can be set with defineOptions in <script setup>.",
+      "quote": "If you do not want a component to automatically inherit attributes, you can set inheritAttrs: false in the component's options. Since 3.3 you can also use defineOptions directly in <script setup>:",
+      "loc": {
+        "heading": "Disabling Attribute Inheritance",
+        "lines": [
+          301,
+          303
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Fallthrough attributes keep their original casing in JavaScript, and a v-on listener appears as an onX function on $attrs.",
+      "quote": "Unlike props, fallthrough attributes preserve their original casing in JavaScript, so an attribute like foo-bar needs to be accessed as $attrs['foo-bar']. A v-on event listener like @click will be exposed on the object as a function under $attrs.onClick.",
+      "loc": {
+        "heading": "Disabling Attribute Inheritance",
+        "lines": [
+          324,
+          326
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "To put attributes on an inner element instead of the root wrapper, combine inheritAttrs: false with v-bind=\"$attrs\" on that element.",
+      "quote": "We want all fallthrough attributes like class and v-on listeners to be applied to the inner <button>, not the outer <div>. We can achieve this with inheritAttrs: false and v-bind=\"$attrs\":",
+      "loc": {
+        "heading": "Disabling Attribute Inheritance",
+        "lines": [
+          335,
+          335
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Multi-root components get no automatic fallthrough, and Vue issues a runtime warning if $attrs is not bound explicitly.",
+      "quote": "Unlike components with a single root node, components with multiple root nodes do not have an automatic attribute fallthrough behavior. If $attrs are not bound explicitly, a runtime warning will be issued.",
+      "loc": {
+        "heading": "Attribute Inheritance on Multiple Root Nodes",
+        "lines": [
+          346,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Binding $attrs explicitly on one of the roots suppresses the multi-root warning.",
+      "quote": "The warning will be suppressed if $attrs is explicitly bound:",
+      "loc": {
+        "heading": "Attribute Inheritance on Multiple Root Nodes",
+        "lines": [
+          358,
+          358
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The attrs object from useAttrs() is current but not reactive, so watchers cannot observe it; use a prop, or onUpdated() for side effects.",
+      "quote": "Note that although the attrs object here always reflects the latest fallthrough attributes, it isn't reactive (for performance reasons). You cannot use watchers to observe its changes. If you need reactivity, use a prop. Alternatively, you can use onUpdated() to perform side effects with the latest attrs on each update.",
+      "loc": {
+        "heading": "Accessing Fallthrough Attributes in JavaScript",
+        "lines": [
+          386,
+          386
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Without KeepAlive, switching away from a dynamic component unmounts it and its changed state is lost; it comes back as a fresh instance.",
+      "quote": "By default, an active component instance will be unmounted when switching away from it. This will cause any changed state it holds to be lost. When this component is displayed again, a new instance will be created with only the initial state.",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          240,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "include and exclude accept a comma-delimited string, a RegExp, or an array of either; the RegExp and array forms need v-bind.",
+      "quote": "Both props can be a comma-delimited string, a RegExp, or an array containing either types:",
+      "loc": {
+        "heading": "Include / Exclude",
+        "lines": [
+          274,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "include/exclude match against the component's name option, so a conditionally cached component must declare a name.",
+      "quote": "The match is checked against the component's name option, so components that need to be conditionally cached by KeepAlive must explicitly declare a name option.",
+      "loc": {
+        "heading": "Include / Exclude",
+        "lines": [
+          292,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Since 3.2.34, a <script setup> SFC infers its name option from its filename.",
+      "quote": "Since version 3.2.34, a single-file component using <script setup> will automatically infer its name option based on the filename, removing the need to manually declare the name.",
+      "loc": {
+        "heading": "Include / Exclude",
+        "lines": [
+          296,
+          296
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "With max set, KeepAlive acts as an LRU (least recently used) cache and destroys the least recently accessed instance when the count would exceed max.",
+      "quote": "When max is specified, <KeepAlive> behaves like an LRU cache: if the number of cached instances is about to exceed the specified max count, the least recently accessed cached instance will be destroyed to make room for the new one.",
+      "loc": {
+        "heading": "Max Cached Instances",
+        "lines": [
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "A cached instance removed from the DOM is deactivated, not unmounted; reinserted, it is activated.",
+      "quote": "When a component instance is removed from the DOM but is part of a component tree cached by <KeepAlive>, it goes into a deactivated state instead of being unmounted. When a component instance is inserted into the DOM as part of a cached tree, it is activated.",
+      "loc": {
+        "heading": "Lifecycle of Cached Instance",
+        "lines": [
+          309,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "onActivated also runs on initial mount and onDeactivated also on unmount, not only on cache moves.",
+      "quote": "onActivatedactivated is also called on mount, and onDeactivateddeactivated on unmount.",
+      "loc": {
+        "heading": "Lifecycle of Cached Instance",
+        "lines": [
+          344,
+          344
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The activated/deactivated hooks fire for descendant components in the cached tree, not just its root.",
+      "quote": "Both hooks work for not only the root component cached by <KeepAlive>, but also the descendant components in the cached tree.",
+      "loc": {
+        "heading": "Lifecycle of Cached Instance",
+        "lines": [
+          346,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Without Teleport, a position: fixed modal breaks when an ancestor has transform, perspective or filter, and its z-index is limited by its containers.",
+      "quote": "position: fixed only places the element relative to the viewport when no ancestor element has transform, perspective or filter property set. If, for example, we intend to animate the ancestor <div class=\"outer\"> with a CSS transform, it would break the modal layout!",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          315,
+          315
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The to target takes a CSS selector string or a DOM node.",
+      "quote": "The to target of <Teleport> expects a CSS selector string or an actual DOM node.",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          331,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The target must already be in the DOM when the Teleport mounts; a Vue-rendered target must be mounted before the Teleport.",
+      "quote": "The teleport to target must be already in the DOM when the <Teleport> component is mounted. Ideally, this should be an element outside the entire Vue application. If targeting another element rendered by Vue, you need to make sure that element is mounted before the <Teleport>.",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          341,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Teleport changes only the rendered DOM; the teleported component stays the logical child, so props and events work as before.",
+      "quote": "<Teleport> only alters the rendered DOM structure - it does not affect the logical hierarchy of the components. That is to say, if <Teleport> contains a component, that component will remain a logical child of the parent component containing the <Teleport>. Props passing and event emitting will continue to work the same way.",
+      "loc": {
+        "heading": "Using with Components",
+        "lines": [
+          345,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Injections from the parent still work, and Devtools shows the child under its logical parent.",
+      "quote": "This also means that injections from a parent component work as expected, and that the child component will be nested below the parent component in the Vue Devtools, instead of being placed where the actual content moved to.",
+      "loc": {
+        "heading": "Using with Components",
+        "lines": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The disabled prop can be toggled dynamically to render the content inline instead of teleporting it.",
+      "quote": "<Teleport> supports the disabled prop which can be dynamically toggled:",
+      "loc": {
+        "heading": "Disabling Teleport",
+        "lines": [
+          351,
+          351
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Several Teleports can target one element; their content is appended in mount order.",
+      "quote": "multiple <Teleport> components can mount their content to the same target element. The order will be a simple append, with later mounts located after earlier ones, but all within the target element.",
+      "loc": {
+        "heading": "Multiple Teleports on the Same Target",
+        "lines": [
+          362,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "In Vue 3.5+, the defer prop delays target resolution until the rest of the app has mounted, so the target can be a Vue-rendered element later in the tree.",
+      "quote": "In Vue 3.5 and above, we can use the defer prop to defer the target resolving of a Teleport until other parts of the application have mounted. This allows the Teleport to target a container element that is rendered by Vue, but in a later part of the component tree:",
+      "loc": {
+        "heading": "Deferred Teleport",
+        "lines": [
+          384,
+          384
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "defer only helps when the target renders in the same mount/update tick; a target mounted later still makes the Teleport report an error.",
+      "quote": "Note that the target element must be rendered in the same mount / update tick with the Teleport - i.e. if the <div> is only mounted a second later, the Teleport will still report an error. The defer works similarly to the mounted lifecycle hook.",
+      "loc": {
+        "heading": "Deferred Teleport",
+        "lines": [
+          392,
+          392
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Suspense is experimental, may never become stable, and its API may change.",
+      "quote": "<Suspense> is an experimental feature. It is not guaranteed to reach stable status and the API may change before it does.",
+      "loc": {
+        "heading": "Suspense",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Suspense waits on two kinds of async dependency: components with async setup() (including <script setup> with top-level await) and async components.",
+      "quote": "There are two types of async dependencies that <Suspense> can wait on: Components with an async setup() hook. This includes components using <script setup> with top-level await expressions. Async Components.",
+      "loc": {
+        "heading": "Async Dependencies",
+        "lines": [
+          261,
+          265
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Async components are suspensible by default: under a Suspense, their own loading, error, delay and timeout options are ignored.",
+      "quote": "Async components are \"suspensible\" by default. This means that if it has a <Suspense> in the parent chain, it will be treated as an async dependency of that <Suspense>. In this case, the loading state will be controlled by the <Suspense>, and the component's own loading, error, delay and timeout options will be ignored.",
+      "loc": {
+        "heading": "Async Components",
+        "lines": [
+          296,
+          296
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "An async component opts out of Suspense control with suspensible: false.",
+      "quote": "The async component can opt-out of Suspense control and let the component always control its own loading state by specifying suspensible: false in its options.",
+      "loc": {
+        "heading": "Async Components",
+        "lines": [
+          298,
+          298
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "The #default and #fallback slots each allow only one immediate child node.",
+      "quote": "The <Suspense> component has two slots: #default and #fallback. Both slots only allow for one immediate child node.",
+      "loc": {
+        "heading": "Loading State",
+        "lines": [
+          302,
+          302
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "On first render Suspense renders the default slot in memory, shows fallback while pending, and shows the default content once every encountered dependency resolves.",
+      "quote": "On initial render, <Suspense> will render its default slot content in memory. If any async dependencies are encountered during the process, it will enter a pending state. During the pending state, the fallback content will be displayed. When all encountered async dependencies have been resolved, <Suspense> enters a resolved state and the resolved default slot content is displayed.",
+      "loc": {
+        "heading": "Loading State",
+        "lines": [
+          315,
+          315
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Once resolved, Suspense goes back to pending only when the root node of #default is replaced; new deeper async dependencies do not trigger it.",
+      "quote": "Once in a resolved state, <Suspense> will only revert to a pending state if the root node of the #default slot is replaced. New async dependencies nested deeper in the tree will not cause the <Suspense> to revert to a pending state.",
+      "loc": {
+        "heading": "Loading State",
+        "lines": [
+          319,
+          319
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "On a revert, the previous default content stays visible; timeout (ms) switches to fallback after that delay, and timeout 0 shows fallback immediately.",
+      "quote": "When a revert happens, fallback content will not be immediately displayed. Instead, <Suspense> will display the previous #default content while waiting for the new content and its async dependencies to be resolved. This behavior can be configured with the timeout prop: <Suspense> will switch to fallback content if it takes longer than timeout milliseconds to render the new default content. A timeout value of 0 will cause the fallback content to be displayed immediately when default content is replaced.",
+      "loc": {
+        "heading": "Loading State",
+        "lines": [
+          321,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Suspense emits pending, resolve and fallback events.",
+      "quote": "The <Suspense> component emits 3 events: pending, resolve and fallback.",
+      "loc": {
+        "heading": "Events",
+        "lines": [
+          325,
+          325
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "Suspense has no error handling of its own; errors are caught with errorCaptured / onErrorCaptured() in the parent of the Suspense.",
+      "quote": "<Suspense> currently does not provide error handling via the component itself - however, you can use the errorCaptured option or the onErrorCaptured() hook to capture and handle async errors in the parent component of <Suspense>.",
+      "loc": {
+        "heading": "Error Handling",
+        "lines": [
+          331,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "The nesting order of Suspense with Transition and KeepAlive matters; the page gives RouterView > Transition > KeepAlive > Suspense.",
+      "quote": "The nesting order of these components is important to get them all working correctly.",
+      "loc": {
+        "heading": "Combining with Other Components",
+        "lines": [
+          335,
+          335
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Vue Router lazy-loaded route components are not async components and do not trigger Suspense, though async descendants still can.",
+      "quote": "Vue Router has built-in support for lazily loading components using dynamic imports. These are distinct from async components and currently they will not trigger <Suspense>.",
+      "loc": {
+        "heading": "Combining with Other Components",
+        "lines": [
+          360,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "Nested Suspense needs 3.3+; without it, a changed inner dynamic async component renders an empty node until resolved.",
+      "quote": "Only supported in 3.3+ … when we change DynamicAsyncInner, the nested DynamicAsyncInner renders an empty node until it has been resolved (instead of the previous one or fallback slot).",
+      "loc": {
+        "heading": "Nested Suspense",
+        "lines": [
+          364,
+          375
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "Without the suspensible prop, an inner Suspense is treated as a sync component by the outer one, which can cause empty nodes and several patch cycles; with it, the parent handles all async dependencies and events.",
+      "quote": "If you don't set the suspensible prop, the inner <Suspense> will be treated like a sync component by the parent <Suspense>. That means that it has its own fallback slot and if both Dynamic components change at the same time, there might be empty nodes and multiple patching cycles while the child <Suspense> is loading its own dependency tree, which might not be desirable.",
+      "loc": {
+        "heading": "Nested Suspense",
+        "lines": [
+          388,
+          388
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "setup() should return synchronously; async setup() is only usable when the component is a descendant of Suspense.",
+      "quote": "setup() should return an object synchronously. The only case when async setup() can be used is when the component is a descendant of a Suspense component.",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          217,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Destructuring the props object loses reactivity; the page recommends props.xxx access, or toRefs()/toRef() when destructuring or passing a prop on.",
+      "quote": "Note that if you destructure the props object, the destructured variables will lose reactivity. It is therefore recommended to always access props in the form of props.xxx.",
+      "loc": {
+        "heading": "Accessing Props",
+        "lines": [
+          233,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "toRefs() and toRef() keep reactivity when you must destructure props or pass one to an external function.",
+      "quote": "If you really need to destructure the props, or need to pass a prop into an external function while retaining reactivity, you can do so with the toRefs() and toRef() utility APIs:",
+      "loc": {
+        "heading": "Accessing Props",
+        "lines": [
+          235,
+          235
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "attrs and slots should not be destructured, their properties are not reactive, and side effects on their changes belong in onBeforeUpdate.",
+      "quote": "This means you should avoid destructuring them and always reference properties as attrs.x or slots.x. Also note that, unlike props, the properties of attrs and slots are not reactive. If you intend to apply side effects based on changes to attrs or slots, you should do so inside an onBeforeUpdate lifecycle hook.",
+      "loc": {
+        "heading": "Setup Context",
+        "lines": [
+          282,
+          282
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "A Vue team member states that an empty <script setup> block (or no script block) gets no compiler-inferred name, so KeepAlive include/exclude cannot match it.",
+      "quote": "O think the actual issue that for A.vue, the compiler misses to add a name property, and you can only use include/exclude on components that have an explicit name set. for script setup, the compiler usually uses the file name, but that fails to happen for an empty script-setup block.",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          296,
+          298
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "The issue is labelled a compiler edge case and, as saved on 2026-12-16, is open with no linked fix; it was auto-closed and reopened on Sep 18, 2026.",
+      "quote": "github-actions closed this as not plannedon Sep 18, 2026 edison1105 reopened this on Sep 18, 2026",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          320,
+          325
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "A user whose component file was index.vue expected the route name to match include; a Vue team member answered that KeepAlive caches by the file-derived name, unrelated to the route.",
+      "quote": "路由里name是Priceterms，组件文件名是index.vue（priceterms文件夹下的index.vue），然后index.vue中没手动声明name … keepalive是根据文件名字缓存的，跟路由没关系。",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          308,
+          326
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "The issue was closed as completed on Feb 15, 2023 without a code change (reported on vue 3.2.41).",
+      "quote": "edison1105 closed this as completedon Feb 15, 2023",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          265,
+          266
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "which hook to use for side effects on non-reactive attrs",
+      "facts": [
+        "F11",
+        "F46"
+      ],
+      "note": "attrs guide says onUpdated(); setup() API page says onBeforeUpdate"
+    },
+    {
+      "id": "X2",
+      "topic": "does every <script setup> SFC get an inferred name for KeepAlive include?",
+      "facts": [
+        "F15",
+        "F47"
+      ],
+      "note": "docs state inference since 3.2.34 without condition; open issue #6704 says it fails for an empty <script setup> or no script block"
+    }
+  ]
+}

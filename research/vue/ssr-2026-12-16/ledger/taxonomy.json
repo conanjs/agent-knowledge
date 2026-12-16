@@ -1,0 +1,935 @@
+{
+ "profile": "taxonomy",
+ "question": "What are Vue's own names for the parts of server-side rendering (Vue 3.5.47 stable; Nuxt 4.7.1), and what is each not?",
+ "terms": [
+  "server-side rendering (SSR)",
+  "static site generation (SSG) / pre-rendering",
+  "client-side rendering",
+  "single-page application (SPA)",
+  "isomorphic / universal code",
+  "hydration",
+  "hydration mismatch",
+  "SSR context",
+  "createSSRApp",
+  "vue/server-renderer",
+  "renderToString",
+  "renderToNodeStream",
+  "pipeToNodeWritable",
+  "renderToWebStream",
+  "pipeToWebWritable",
+  "renderToSimpleStream",
+  "useSSRContext",
+  "cross-request state pollution",
+  "lazy hydration / hydration strategy",
+  "hydrateOnIdle",
+  "hydrateOnVisible",
+  "hydrateOnMediaQuery",
+  "hydrateOnInteraction",
+  "HydrationStrategy",
+  "data-allow-mismatch",
+  "useId",
+  "onServerPrefetch",
+  "getSSRProps",
+  "universal rendering",
+  "hybrid rendering",
+  "route rules",
+  "edge-side rendering (ESR)",
+  "Nitro",
+  "payload",
+  "useFetch",
+  "useAsyncData",
+  "$fetch"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://vuejs.org/guide/scaling-up/ssr.html",
+   "cache": "cache/c74ec4384298.txt",
+   "fetched": "2026-12-16T08:35:04Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vue official guide)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://vuejs.org/api/ssr.html",
+   "cache": "cache/14c6d0f894f8.txt",
+   "fetched": "2026-12-16T08:35:04Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vue official API reference)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://nuxt.com/docs/4.x/guide/concepts/rendering",
+   "cache": "cache/7cbfe645b5b9.txt",
+   "fetched": "2026-12-16T08:35:05Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Nuxt 4.x official docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://nuxt.com/docs/4.x/getting-started/introduction",
+   "cache": "cache/25bf99aaa6bb.txt",
+   "fetched": "2026-12-16T08:35:05Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Nuxt 4.x official docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://vuejs.org/guide/components/async.html",
+   "cache": "cache/e6007dc4a56d.txt",
+   "fetched": "2026-12-16T08:37:38Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vue official guide)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://vuejs.org/api/composition-api-lifecycle.html",
+   "cache": "cache/35f2e0f97aaa.txt",
+   "fetched": "2026-12-16T08:37:39Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vue official API reference)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://blog.vuejs.org/posts/vue-3-5",
+   "cache": "cache/361722899f0e.txt",
+   "fetched": "2026-12-16T08:37:39Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vue official blog, 3.5 release announcement)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://nuxt.com/docs/4.x/getting-started/data-fetching",
+   "cache": "cache/5997010a93f1.txt",
+   "fetched": "2026-12-16T08:37:40Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Nuxt 4.x official docs)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "Vue's SSR renders the same components to HTML strings on the server, sends them to the browser, then hydrates the static markup into an interactive app; by default Vue renders DOM in the browser.",
+   "quote": "By default, Vue components produce and manipulate DOM in the browser as output. However, it is also possible to render the same components into HTML strings on the server, send them directly to the browser, and finally \"hydrate\" the static markup into a fully interactive app on the client.",
+   "loc": {
+    "heading": "What is SSR?",
+    "lines": [
+     261,
+     261
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "Vue calls a server-rendered app \"isomorphic\" or \"universal\" because most of its code runs on both server and client.",
+   "quote": "A server-rendered Vue.js app can also be considered \"isomorphic\" or \"universal\", in the sense that the majority of your app's code runs on both the server and the client.",
+   "loc": {
+    "heading": "What is SSR?",
+    "lines": [
+     263,
+     263
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "The guide contrasts SSR with a client-side Single-Page Application (SPA).",
+   "quote": "Compared to a client-side Single-Page Application (SPA), the advantage of SSR primarily lies in:",
+   "loc": {
+    "heading": "Why SSR?",
+    "lines": [
+     267,
+     267
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Static Site Generation (SSG) is also called pre-rendering: pages are rendered once at build time and served as static HTML, instead of on each request.",
+   "quote": "Static Site Generation (SSG), also referred to as pre-rendering, is another popular technique for building fast websites. If the data needed to server-render a page is the same for every user, then instead of rendering the page every time a request comes in, we can render it only once, ahead of time, during the build process.",
+   "loc": {
+    "heading": "SSR vs. SSG",
+    "lines": [
+     291,
+     291
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "SSG applies only to pages whose data is known at build time; any data change needs a new deployment.",
+   "quote": "SSG can only be applied to pages providing static data, i.e. data that is known at build time and can not change between requests. Every time the data changes, a new deployment is needed.",
+   "loc": {
+    "heading": "SSR vs. SSG",
+    "lines": [
+     293,
+     293
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "Hydration creates the same app as on the server, matches each component to the DOM nodes it controls, and attaches event listeners.",
+   "quote": "During hydration, it creates the same Vue application that was run on the server, matches each component to the DOM nodes it should control, and attaches DOM event listeners.",
+   "loc": {
+    "heading": "Client Hydration",
+    "lines": [
+     385,
+     385
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "Mounting in hydration mode requires createSSRApp() instead of createApp(); an SSR app mounted on the client hydrates rather than mounting new DOM nodes.",
+   "quote": "To mount an app in hydration mode, we need to use createSSRApp() instead of createApp(): … hydration instead of mounting new DOM nodes.",
+   "loc": {
+    "heading": "Client Hydration",
+    "lines": [
+     387,
+     399
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "Files shared between server and client are called universal code.",
+   "quote": "This file and its dependencies are shared between the server and the client - we call them universal code.",
+   "loc": {
+    "heading": "Code Structure",
+    "lines": [
+     421,
+     421
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "A hydration mismatch is when the pre-rendered DOM structure does not match what the client app expects; the guide calls it an error.",
+   "quote": "If the DOM structure of the pre-rendered HTML does not match the expected output of the client-side app, there will be a hydration mismatch error.",
+   "loc": {
+    "heading": "Hydration Mismatch",
+    "lines": [
+     531,
+     531
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "On a mismatch Vue tries to recover by adjusting the pre-rendered DOM, discarding wrong nodes and mounting new ones, at a performance cost.",
+   "quote": "When Vue encounters a hydration mismatch, it will attempt to automatically recover and adjust the pre-rendered DOM to match the client-side state. This will lead to some rendering performance loss due to incorrect nodes being discarded and new nodes being mounted",
+   "loc": {
+    "heading": "Hydration Mismatch",
+    "lines": [
+     553,
+     553
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "From Vue 3.5, the data-allow-mismatch attribute selectively suppresses inevitable hydration mismatches.",
+   "quote": "In Vue 3.5+, it is possible to selectively suppress inevitable hydration mismatches by using the data-allow-mismatch attribute.",
+   "loc": {
+    "heading": "Suppressing Hydration Mismatches",
+    "lines": [
+     557,
+     557
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "Custom directives are mostly ignored during SSR; the getSSRProps directive hook specifies what attributes a directive renders on the server.",
+   "quote": "Since most custom directives involve direct DOM manipulation, they are ignored during SSR. However, if you want to specify how a custom directive should be rendered (i.e. what attributes it should add to the rendered element), you can use the getSSRProps directive hook:",
+   "loc": {
+    "heading": "Custom Directives",
+    "lines": [
+     561,
+     561
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "getSSRProps receives only the directive binding.",
+   "quote": "// getSSRProps only receives the directive binding.",
+   "loc": {
+    "heading": "Custom Directives",
+    "lines": [
+     573,
+     573
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "In SSR, singleton state shared across requests can leak one user's data to another; Vue names this cross-request state pollution.",
+   "quote": "If we mutate the shared singleton state with data specific to one user, it can be accidentally leaked to a request from another user. We call this cross-request state pollution.",
+   "loc": {
+    "heading": "State Management",
+    "lines": [
+     503,
+     503
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "renderToString is exported from vue/server-renderer and takes an App or VNode plus an optional SSRContext, returning a Promise of a string.",
+   "quote": "Exported from vue/server-renderer … function renderToString( input: App | VNode, context?: SSRContext ): Promise<string>",
+   "loc": {
+    "heading": "renderToString()",
+    "lines": [
+     185,
+     193
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "The SSR context is an optional object passed to the render call that records extra data during render, such as Teleport content.",
+   "quote": "You can pass an optional context object, which can be used to record additional data during the render, for example accessing content of Teleports:",
+   "loc": {
+    "heading": "SSR Context",
+    "lines": [
+     213,
+     213
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "Most SSR APIs accept the context object, which components read via useSSRContext.",
+   "quote": "Most other SSR APIs on this page also optionally accept a context object. The context object can be accessed in component code via the useSSRContext helper.",
+   "loc": {
+    "heading": "SSR Context",
+    "lines": [
+     221,
+     221
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "renderToNodeStream renders to a Node.js Readable stream and is not supported in the ESM build of vue/server-renderer; pipeToNodeWritable is the alternative.",
+   "quote": "Renders input as a Node.js Readable stream. … This method is not supported in the ESM build of vue/server-renderer, which is decoupled from Node.js environments. Use pipeToNodeWritable instead.",
+   "loc": {
+    "heading": "renderToNodeStream()",
+    "lines": [
+     228,
+     247
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "pipeToNodeWritable renders and pipes into an existing Node.js Writable.",
+   "quote": "Render and pipe to an existing Node.js Writable stream instance.",
+   "loc": {
+    "heading": "pipeToNodeWritable()",
+    "lines": [
+     251,
+     251
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "renderToWebStream renders to a Web ReadableStream; where no global ReadableStream constructor exists, pipeToWebWritable should be used.",
+   "quote": "Renders input as a Web ReadableStream. … In environments that do not expose ReadableStream constructor in the global scope, pipeToWebWritable() should be used instead.",
+   "loc": {
+    "heading": "renderToWebStream()",
+    "lines": [
+     273,
+     292
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S2",
+   "summary": "pipeToWebWritable renders and pipes into an existing Web WritableStream.",
+   "quote": "Render and pipe to an existing Web WritableStream instance.",
+   "loc": {
+    "heading": "pipeToWebWritable()",
+    "lines": [
+     296,
+     296
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S2",
+   "summary": "renderToSimpleStream streams through a simple readable interface (push/destroy).",
+   "quote": "Renders input in streaming mode using a simple readable interface.",
+   "loc": {
+    "heading": "renderToSimpleStream()",
+    "lines": [
+     323,
+     323
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S2",
+   "summary": "useSSRContext is a runtime API that returns the context object passed to renderToString or another server render API.",
+   "quote": "A runtime API used to retrieve the context object passed to renderToString() or other server render APIs.",
+   "loc": {
+    "heading": "useSSRContext()",
+    "lines": [
+     366,
+     366
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S2",
+   "summary": "data-allow-mismatch is a special attribute that suppresses hydration mismatch warnings.",
+   "quote": "A special attribute that can be used to suppress hydration mismatch warnings.",
+   "loc": {
+    "heading": "data-allow-mismatch",
+    "lines": [
+     391,
+     391
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S2",
+   "summary": "Its value can limit the allowed mismatch to text, children, class, style or attribute; no value allows every type.",
+   "quote": "The value can limit the allowed mismatch to a specific type. Allowed values are: text children (only allows mismatch for direct children) class style attribute If no value is provided, all types of mismatches will be allowed.",
+   "loc": {
+    "heading": "data-allow-mismatch",
+    "lines": [
+     398,
+     410
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "Nuxt names its rendering modes universal rendering and client-side rendering, plus hybrid rendering and rendering on CDN edge servers.",
+   "quote": "Nuxt supports different rendering modes, universal rendering, client-side rendering but also offers hybrid-rendering and the possibility to render your application on CDN Edge Servers.",
+   "loc": {
+    "heading": "Rendering Modes",
+    "lines": [
+     150,
+     150
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "Universal rendering is Nuxt's default, switchable by configuration.",
+   "quote": "By default, Nuxt uses universal rendering to provide better user experience, performance and to optimize search engine indexing, but you can switch rendering modes in one line of configuration.",
+   "loc": {
+    "heading": "Rendering Modes",
+    "lines": [
+     154,
+     154
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "In universal rendering Nuxt runs the Vue code on the server and returns fully rendered HTML, possibly from a cache if generated in advance.",
+   "quote": "When the browser requests a URL with universal rendering enabled, Nuxt runs the JavaScript (Vue.js) code in a server environment and returns a fully rendered HTML page to the browser. Nuxt may also return a fully rendered HTML page from a cache if the page was generated in advance.",
+   "loc": {
+    "heading": "Universal Rendering",
+    "lines": [
+     158,
+     158
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "Nuxt explains the name: the same code runs again on the client and binds listeners to the HTML, which it calls Hydration.",
+   "quote": "The same JavaScript code that once ran on the server runs on the client (browser) again in the background now enabling interactivity (hence Universal rendering) by binding its listeners to the HTML. This is called Hydration.",
+   "loc": {
+    "heading": "Universal Rendering",
+    "lines": [
+     160,
+     160
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "Client-side rendering is the traditional Vue mode: HTML elements are generated in the browser after the JavaScript is downloaded and parsed.",
+   "quote": "Out of the box, a traditional Vue.js application is rendered in the browser (or client). Then, Vue.js generates HTML elements after the browser downloads and parses all the JavaScript code containing the instructions to create the current interface.",
+   "loc": {
+    "heading": "Client-Side Rendering",
+    "lines": [
+     211,
+     211
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "Client-side only rendering is enabled in Nuxt with ssr: false.",
+   "quote": "You can enable client-side only rendering with Nuxt in your nuxt.config.ts: … ssr: false,",
+   "loc": {
+    "heading": "Client-Side Rendering",
+    "lines": [
+     229,
+     235
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S3",
+   "summary": "A prerendered app (nuxt generate / nuxt build --prerender) has no server endpoints because no server is included in the output.",
+   "quote": "If you prerender your app with the nuxt generate or nuxt build --prerender commands, then you will not be able to use any server endpoints as no server will be included in your output folder.",
+   "loc": {
+    "heading": "Deploying a Static Client-Rendered App",
+    "lines": [
+     247,
+     247
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S3",
+   "summary": "Hybrid rendering applies different caching rules per route via Route Rules.",
+   "quote": "Hybrid rendering allows different caching rules per route using Route Rules and decides how the server should respond to a new request on a given URL.",
+   "loc": {
+    "heading": "Hybrid Rendering",
+    "lines": [
+     356,
+     356
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S3",
+   "summary": "Route rules set rendering mode or cache strategy per group of routes; Nuxt wraps the routes using Nitro's caching layer.",
+   "quote": "Using route rules you can define rules for a group of nuxt routes, change rendering mode or assign a cache strategy based on route! Nuxt server will automatically register corresponding middleware and wrap routes with cache handlers using Nitro caching layer.",
+   "loc": {
+    "heading": "Hybrid Rendering",
+    "lines": [
+     360,
+     362
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S3",
+   "summary": "The prerender route rule prerenders routes at build time as static assets.",
+   "quote": "prerender: boolean - Prerenders routes at build time and includes them in your build as static assets",
+   "loc": {
+    "heading": "Route Rules",
+    "lines": [
+     406,
+     406
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S3",
+   "summary": "Route rules are not a security boundary.",
+   "quote": "Route rules are not intended as a security measure, and applying middleware there is a convenience and not a security boundary.",
+   "loc": {
+    "heading": "Route Rules",
+    "lines": [
+     414,
+     414
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S3",
+   "summary": "Hybrid rendering is not available with nuxt generate.",
+   "quote": "Note that Hybrid Rendering is not available when using nuxt generate.",
+   "loc": {
+    "heading": "Route Rules",
+    "lines": [
+     432,
+     432
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S3",
+   "summary": "Edge-Side Rendering (ESR) is described as a deployment target rather than a rendering mode, made possible by Nitro, Nuxt's server engine.",
+   "quote": "Note that ESR is more a deployment target than an actual rendering mode. … Edge-side rendering is possible thanks to Nitro, the server engine that powers Nuxt.",
+   "loc": {
+    "heading": "Edge-Side Rendering",
+    "lines": [
+     444,
+     448
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "Nuxt has built-in SSR on by default.",
+   "quote": "Nuxt comes with built-in server-side rendering (SSR) capabilities by default, without having to configure a server yourself",
+   "loc": {
+    "heading": "Server-Side Rendering",
+    "lines": [
+     122,
+     122
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S4",
+   "summary": "Nuxt offers three alternatives: static rendering with nuxt generate, disabling SSR with ssr: false, or hybrid rendering via routeRules.",
+   "quote": "it gives you the possibility to statically render your whole application to a static hosting with nuxt generate, disable SSR globally with the ssr: false option or leverage hybrid rendering by setting up the routeRules option.",
+   "loc": {
+    "heading": "Server-Side Rendering",
+    "lines": [
+     136,
+     137
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S4",
+   "summary": "Nitro is Nuxt's server engine; in production it builds app and server into one universal .output directory.",
+   "quote": "The Nuxt server engine, Nitro, unlocks new full-stack capabilities. … In production, Nitro builds your app and server into one universal .output directory.",
+   "loc": {
+    "heading": "Server engine",
+    "lines": [
+     143,
+     147
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S5",
+   "summary": "Lazy hydration applies only with SSR: from Vue 3.5 async components can take a hydration strategy; built-in strategies are imported individually for tree-shaking.",
+   "quote": "This section only applies if you are using Server-Side Rendering. In Vue 3.5+, async components can control when they are hydrated by providing a hydration strategy. Vue provides a number of built-in hydration strategies. These built-in strategies need to be individually imported so they can be tree-shaken if not used.",
+   "loc": {
+    "heading": "Lazy Hydration",
+    "lines": [
+     327,
+     331
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S5",
+   "summary": "hydrateOnIdle hydrates via requestIdleCallback, with an optional max timeout.",
+   "quote": "Hydrates via requestIdleCallback: … hydrate: hydrateOnIdle(/* optionally pass a max timeout */)",
+   "loc": {
+    "heading": "Hydrate on Idle",
+    "lines": [
+     337,
+     344
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S5",
+   "summary": "hydrateOnVisible hydrates when elements become visible via IntersectionObserver.",
+   "quote": "Hydrate when element(s) become visible via IntersectionObserver.",
+   "loc": {
+    "heading": "Hydrate on Visible",
+    "lines": [
+     349,
+     349
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S5",
+   "summary": "hydrateOnMediaQuery hydrates when a given media query matches.",
+   "quote": "Hydrates when the specified media query matches. … hydrate: hydrateOnMediaQuery('(max-width:500px)')",
+   "loc": {
+    "heading": "Hydrate on Media Query",
+    "lines": [
+     366,
+     373
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S5",
+   "summary": "hydrateOnInteraction hydrates on given events and replays the triggering event after hydration.",
+   "quote": "Hydrates when specified event(s) are triggered on the component element(s). The event that triggered the hydration will also be replayed once hydration is complete.",
+   "loc": {
+    "heading": "Hydrate on Interaction",
+    "lines": [
+     378,
+     378
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S5",
+   "summary": "A custom strategy is typed HydrationStrategy and receives hydrate and forEachElement.",
+   "quote": "import { defineAsyncComponent, type HydrationStrategy } from 'vue' … const myStrategy: HydrationStrategy = (hydrate, forEachElement) => {",
+   "loc": {
+    "heading": "Custom Strategy",
+    "lines": [
+     396,
+     398
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S6",
+   "summary": "onServerPrefetch registers an async function resolved before the component is rendered on the server.",
+   "quote": "Registers an async function to be resolved before the component instance is to be rendered on the server.",
+   "loc": {
+    "heading": "onServerPrefetch()",
+    "lines": [
+     486,
+     486
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S6",
+   "summary": "If the callback returns a Promise the server renderer waits for it; the hook is only called during SSR, for server-only data fetching.",
+   "quote": "If the callback returns a Promise, the server renderer will wait until the Promise is resolved before rendering the component. This hook is only called during server-side rendering can be used to perform server-only data fetching.",
+   "loc": {
+    "heading": "onServerPrefetch()",
+    "lines": [
+     495,
+     497
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S6",
+   "summary": "onMounted is not called during SSR (the page repeats this for other DOM hooks).",
+   "quote": "This hook is not called during server-side rendering.",
+   "loc": {
+    "heading": "onMounted()",
+    "lines": [
+     214,
+     214
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S7",
+   "summary": "Vue 3.5 (announced 1 Sept 2024) added lazy hydration via the hydrate option of defineAsyncComponent().",
+   "quote": "3.5 brings a few long-requested improvements to server-side rendering (SSR). … Async components can now control when they should be hydrated by specifying a strategy via the hydrate option of the defineAsyncComponent() API.",
+   "loc": {
+    "heading": "SSR Improvements",
+    "lines": [
+     108,
+     112
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S7",
+   "summary": "The core lazy-hydration API is deliberately low level; Nuxt builds higher-level syntax on it.",
+   "quote": "The core API is intentionally lower level and the Nuxt team is already building higher-level syntax sugar on top of this feature.",
+   "loc": {
+    "heading": "Lazy Hydration",
+    "lines": [
+     122,
+     122
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S7",
+   "summary": "useId generates unique-per-application IDs stable across server and client renders, avoiding hydration mismatches.",
+   "quote": "useId() is an API that can be used to generate unique-per-application IDs that are guaranteed to be stable across the server and client renders. They can be used to generate IDs for form elements and accessibility attributes, and can be used in SSR applications without leading to hydration mismatches:",
+   "loc": {
+    "heading": "useId()",
+    "lines": [
+     128,
+     128
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S7",
+   "summary": "data-allow-mismatch suppresses mismatch warnings where a client value is inevitably different from the server one, e.g. dates.",
+   "quote": "In cases where a client value will be inevitably different from its server counterpart (e.g. dates), we can now suppress the resulting hydration mismatch warnings with data-allow-mismatch attributes:",
+   "loc": {
+    "heading": "data-allow-mismatch",
+    "lines": [
+     148,
+     148
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S8",
+   "summary": "Nuxt's data-fetching tools are two composables, useFetch and useAsyncData, plus the $fetch library; useFetch wraps $fetch and fetches once in universal rendering.",
+   "quote": "Nuxt comes with two composables and a built-in library to perform data-fetching in browser or server environments: useFetch, useAsyncData and $fetch. … useFetch is a wrapper around $fetch that fetches data only once in universal rendering. … useAsyncData is similar to useFetch but offers more fine-grained control.",
+   "loc": {
+    "heading": "Data Fetching",
+    "lines": [
+     92,
+     100
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S8",
+   "summary": "Using $fetch in setup in isomorphic/universal code may fetch twice (server and client during hydration).",
+   "quote": "Nuxt is a framework which can run isomorphic (or universal) code in both server and client environments. If the $fetch function is used to perform data fetching in the setup function of a Vue component, this may cause data to be fetched twice, once on the server (to render the HTML) and once again on the client (when the HTML is hydrated).",
+   "loc": {
+    "heading": "The Need for useFetch and useAsyncData",
+    "lines": [
+     106,
+     106
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S8",
+   "summary": "useFetch/useAsyncData forward server-fetched data to the client in the payload, a JS object at useNuxtApp().payload used to avoid refetching during hydration.",
+   "quote": "The useFetch and useAsyncData composables solve this problem by ensuring that if an API call is made on the server, the data is forwarded to the client in the payload. The payload is a JavaScript object accessible through useNuxtApp().payload. It is used on the client to avoid refetching the same data when the code is executed in the browser during hydration.",
+   "loc": {
+    "heading": "The Need for useFetch and useAsyncData",
+    "lines": [
+     108,
+     110
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S8",
+   "summary": "useAsyncData wraps async logic; useFetch(url) is nearly equivalent to useAsyncData(url, () => event.$fetch(url)).",
+   "quote": "The useAsyncData composable is responsible for wrapping async logic and returning the result once it is resolved. useFetch(url) is nearly equivalent to useAsyncData(url, () => event.$fetch(url)).",
+   "loc": {
+    "heading": "useAsyncData",
+    "lines": [
+     258,
+     260
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S8",
+   "summary": "useAsyncData is for fetching and caching data, not for side effects; callOnce is the tool for side effects.",
+   "quote": "useAsyncData is for fetching and caching data, not triggering side effects like calling Pinia actions, as this can cause unintended behavior such as repeated executions with nullish values. If you need to trigger side effects, use the callOnce utility to do so.",
+   "loc": {
+    "heading": "useAsyncData",
+    "lines": [
+     308,
+     308
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S3",
+   "summary": "Routes using isr or swr also emit _payload.json files that client-side navigation loads instead of refetching.",
+   "quote": "Routes using isr or swr also generate _payload.json files alongside HTML. Client-side navigation loads these cached payloads instead of re-fetching data.",
+   "loc": {
+    "heading": "Route Rules",
+    "lines": [
+     412,
+     412
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "is a hydration mismatch an error or a warning?",
+   "facts": [
+    "F9",
+    "F23",
+    "F54"
+   ],
+   "note": "the SSR guide calls it a 'hydration mismatch error'; the API reference and the 3.5 announcement speak of 'hydration mismatch warnings' that data-allow-mismatch suppresses"
+  }
+ ]
+}

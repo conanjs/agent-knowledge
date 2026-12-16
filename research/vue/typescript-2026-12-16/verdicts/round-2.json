@@ -1,0 +1,1303 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "### 2.1 The tooling family",
+      "role": 2
+    },
+    {
+      "heading": "### 2.2 Compiler macros and the two declaration styles",
+      "role": 2
+    },
+    {
+      "heading": "### 2.3 Types Vue exports for you",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "### 3.1 From a type argument to runtime props (`@vue/compiler-sfc` at `v3.5.47`)",
+      "role": 3
+    },
+    {
+      "heading": "### 3.2 How `vue-tsc` checks a project (`vue-tsc` 3.4.2)",
+      "role": 3
+    },
+    {
+      "heading": "### 3.3 How the editor extension talks to TypeScript (3.x)",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "### 4.1 Props, emits and models",
+      "role": 4
+    },
+    {
+      "heading": "### 4.2 A generic component",
+      "role": 4
+    },
+    {
+      "heading": "### 4.3 Provide and inject with a typed key",
+      "role": 4
+    },
+    {
+      "heading": "### 4.4 Template refs and event handlers",
+      "role": 4
+    },
+    {
+      "heading": "### 4.5 A type error in a template",
+      "role": 4
+    },
+    {
+      "heading": "### 4.6 The `create-vue` scaffold",
+      "role": 4
+    },
+    {
+      "heading": "### 4.7 Adding a global property",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "### 5.1 `tsconfig.json` options the guide names",
+      "role": 5
+    },
+    {
+      "heading": "### 5.2 `vueCompilerOptions` (in `tsconfig.json`, read by `vue-tsc` and the editor)",
+      "role": 5
+    },
+    {
+      "heading": "### 5.3 Rules for the macros",
+      "role": 5
+    },
+    {
+      "heading": "### 5.4 Typing the Composition API",
+      "role": 5
+    },
+    {
+      "heading": "### 5.5 Augmentation rules",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^ov]",
+      "url": "https://vuejs.org/guide/typescript/overview.html",
+      "cache": "cache/ba88d5b70e1d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (and Vue's own tooling and recommended setup)",
+      "rank_basis": "tier B, rule 2: vuejs.org is the Vue project's own docs site; claims are about using Vue with TypeScript"
+    },
+    {
+      "ref": "[^ca]",
+      "url": "https://vuejs.org/guide/typescript/composition-api.html",
+      "cache": "cache/6b49a3dd656b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (and Vue's own tooling)",
+      "rank_basis": "tier B, rule 2: Vue project's own docs"
+    },
+    {
+      "ref": "[^ss]",
+      "url": "https://vuejs.org/api/sfc-script-setup.html",
+      "cache": "cache/1a1a7c529b0f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: Vue project's own API docs"
+    },
+    {
+      "ref": "[^ut]",
+      "url": "https://vuejs.org/api/utility-types.html",
+      "cache": "cache/b945afba6c0b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: Vue project's own API docs"
+    },
+    {
+      "ref": "[^oa]",
+      "url": "https://vuejs.org/guide/typescript/options-api.html",
+      "cache": "cache/a522027a2149.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: Vue project's own docs"
+    },
+    {
+      "ref": "[^lt]",
+      "url": "https://github.com/vuejs/language-tools/tree/v3.4.2",
+      "cache": "cache/c0e053cb399f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue Language Tools (vue-tsc, the VS Code extension and its packages)",
+      "rank_basis": "tier B, rule 2: the project's own repository README at a tag"
+    },
+    {
+      "ref": "[^cl]",
+      "url": "https://github.com/vuejs/language-tools/blob/v3.4.2/CHANGELOG.md",
+      "cache": "cache/d9f5c6a9cb1b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue Language Tools",
+      "rank_basis": "tier B, rule 2: the project's own changelog at a tag"
+    },
+    {
+      "ref": "[^cl2]",
+      "url": "https://github.com/vuejs/language-tools/blob/v3.4.2/changelogs/CHANGELOG-v2.md",
+      "cache": "cache/4148ec7c5586.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue Language Tools",
+      "rank_basis": "tier B, rule 2: the project's own changelog at a tag"
+    },
+    {
+      "ref": "[^lct]",
+      "url": "https://github.com/vuejs/language-tools/blob/v3.4.2/packages/language-core/lib/types.ts",
+      "cache": "cache/7bb9b102bb5f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue Language Tools",
+      "rank_basis": "tier B, rule 2: the project's own source at a tag"
+    },
+    {
+      "ref": "[^tsc]",
+      "url": "https://github.com/vuejs/language-tools/blob/v3.4.2/packages/tsc/index.ts",
+      "cache": "cache/1e35fce9dba9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "vue-tsc",
+      "rank_basis": "tier B, rule 2: the project's own source at a tag"
+    },
+    {
+      "ref": "[^rt]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-sfc/src/script/resolveType.ts",
+      "cache": "cache/b5a2e3113dc2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue core (@vue/compiler-sfc)",
+      "rank_basis": "tier B, rule 2: the project's own source at a tag"
+    },
+    {
+      "ref": "[^dp]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-sfc/src/script/defineProps.ts",
+      "cache": "cache/f89652311c11.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue core (@vue/compiler-sfc)",
+      "rank_basis": "tier B, rule 2: the project's own source at a tag"
+    },
+    {
+      "ref": "[^comp]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/component.ts",
+      "cache": "cache/023f3eeb2609.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue core (@vue/runtime-core)",
+      "rank_basis": "tier B, rule 2: the project's own source at a tag"
+    },
+    {
+      "ref": "[^volar]",
+      "url": "https://volarjs.dev/blog/volar-a-new-beginning/",
+      "cache": "cache/e25f51754af4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Volar.js and the history of the Volar extension",
+      "rank_basis": "tier B, rule 1/2: Volar.js's own site; the author states he extracted Volar.js and moved the old Volar codebase ('We have now extracted these common parts')"
+    },
+    {
+      "ref": "[^cv]",
+      "url": "https://github.com/vuejs/create-vue",
+      "cache": "cache/f70ed3757181.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "create-vue",
+      "rank_basis": "tier B, rule 2: the project's own repository README"
+    },
+    {
+      "ref": "[^cvpkg]",
+      "url": "https://github.com/vuejs/create-vue/blob/v3.20261210.0/template/config/typescript/package.json",
+      "cache": "cache/3ce3c695dcb4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "create-vue",
+      "rank_basis": "tier B, rule 2: the project's own source at a tag"
+    },
+    {
+      "ref": "[^cvapp]",
+      "url": "https://github.com/vuejs/create-vue/blob/v3.20261210.0/template/tsconfig/base/tsconfig.app.json",
+      "cache": "cache/2658ae2776ae.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "create-vue",
+      "rank_basis": "tier B, rule 2: the project's own source at a tag"
+    },
+    {
+      "ref": "[^nuxt]",
+      "url": "https://nuxt.com/blog/v3-13",
+      "cache": "cache/8c83c269dc04.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, rule 4 (class): Nuxt's own release post would be Rank 1 only for Nuxt claims; the cited claim is about the Vue ecosystem's augmentation practice, so it rates as a project's engineering blog, Rank 4"
+    },
+    {
+      "ref": "[^i8612]",
+      "url": "https://github.com/vuejs/core/issues/8612",
+      "cache": "cache/9e1a61c04bb1.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^i5018]",
+      "url": "https://github.com/vuejs/language-tools/issues/5018",
+      "cache": "cache/1c4c7f89cddc.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^vite2164]",
+      "url": "https://github.com/vitejs/vite/discussions/2164",
+      "cache": "cache/b81ae3e1e6b4.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 56,
+    "checked_roles_1_5": 56,
+    "claims_role_6": 24,
+    "checked_role_6": 24,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "In a Vite project the dev server and the bundler only transpile TypeScript and do not type-check, so the guide relies on the IDE and on vue-tsc, a wrapper around tsc that also understands .vue files",
+      "source": "[^ov]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With a Vite-based setup, the dev server and the bundler are transpilation-only and do not perform any type-checking.",
+      "note": "Also: 'vue-tsc is a wrapper around tsc ... supports Vue SFCs in addition to TypeScript files'."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "the SFC compiler reads the type argument of defineProps<...>() and similar macros to generate runtime props by AST analysis, not real type analysis, so some types (a conditional type for the whole props object) are not supported",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "because the type to runtime conversion is still AST-based, some complex types that require actual type analysis, e.g. conditional types, are not supported.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "With Vite the dev server and bundler only transpile; the guide recommends the IDE for instant feedback and vue-tsc for command-line type checking and declaration generation",
+      "source": "[^ov]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If using SFCs, use the vue-tsc utility for command line type checking and type declaration generation.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The SFC compiler turns defineProps<Props>() into a runtime props declaration by static analysis; conditional types are not supported for the entire props object",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can use conditional types for the type of a single prop, but not the entire props object.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The language tools parse SFCs and generate virtual code from them (@vue/language-core)",
+      "source": "[^lt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@vue/language-core | SFC parsing and virtual code generation",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "defineProps<{ foo: string; bar?: number }>() compiles into the same runtime options as defineProps({ foo: { type: String, required: true }, bar: Number })",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In this case, our second example compiles into the exact same runtime options as the first example.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "### 2.1 The tooling family",
+      "role": 2,
+      "claim": "Vue Language Tools describes itself as a Vue language toolset based on Volar.js",
+      "source": "[^lt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vue language toolset with native TypeScript performance based-on Volar.js",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "### 2.1 The tooling family",
+      "role": 2,
+      "claim": "Volar.js is the framework-agnostic part extracted from Volar; targets any embedded-language format (Astro, Svelte, Angular); the original extension and vue-tsc moved to vuejs/language-tools, which depends on Volar.js",
+      "source": "[^volar]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the codebase for the original Volar extension and vue-tsc has been moved to the vuejs/language-tools repo. This repo now depends on Volar.js",
+      "note": "Also: 'not just Vue, but also Astro, Svelte, or even Angular'."
+    },
+    {
+      "id": "C9",
+      "section": "### 2.1 The tooling family",
+      "role": 2,
+      "claim": "The VS Code extension (spelled 'Vue - Official' in the guide) was previously called Volar and provides TypeScript support inside SFCs",
+      "source": "[^ov]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vue - Official (previously Volar) is the official VS Code extension that provides TypeScript support inside Vue SFCs",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "### 2.1 The tooling family",
+      "role": 2,
+      "claim": "language-tools 3.0.0 (2025-07-01) changed its display name to 'Vue (Official)'",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "## 3.0.0 (2025-07-01) ... **chore:** change the display name to \"Vue (Official)\"",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "### 2.1 The tooling family",
+      "role": 2,
+      "claim": "Package table of the v3.4.2 README: Vue (Official), vue-tsc, @vue/language-server, @vue/language-service, @vue/typescript-plugin, @vue/language-core, vue-component-meta, vue-component-type-helpers and their roles",
+      "source": "[^lt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vue-tsc | Type-check and dts build command line tool",
+      "note": "Every row matches the README's package tables, including 'Helper Tools' for the last two."
+    },
+    {
+      "id": "C12",
+      "section": "### 2.2 Compiler macros and the two declaration styles",
+      "role": 2,
+      "claim": "defineProps and defineEmits are compiler macros only usable inside <script setup>; no import needed; compiled away",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "defineProps and defineEmits are compiler macros only usable inside <script setup>. They do not need to be imported, and are compiled away",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "### 2.2 Compiler macros and the two declaration styles",
+      "role": 2,
+      "claim": "An argument to defineProps() is 'runtime declaration'; a generic type argument is 'type-based declaration'",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is called \"runtime declaration\", because the argument passed to defineProps() will be used as the runtime props option.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "### 2.2 Compiler macros and the two declaration styles",
+      "role": 2,
+      "claim": "withDefaults, defineModel (3.4+) and defineSlots (3.3+) are further macros",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "defineModel() Only available in 3.4+ ... defineSlots() Only supported in 3.3+",
+      "note": "withDefaults is called 'the withDefaults compiler macro'."
+    },
+    {
+      "id": "C15",
+      "section": "### 2.3 Types Vue exports for you",
+      "role": 2,
+      "claim": "Rows PropType, MaybeRef (3.3+), MaybeRefOrGetter (3.3+), ExtractPropTypes / ExtractPublicPropTypes, ComponentCustomProperties, ComponentCustomProps",
+      "source": "[^ut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The extracted types are internal facing ... boolean props and props with default values are always defined, even if they are not required.",
+      "note": "Each row matches the Utility Types page."
+    },
+    {
+      "id": "C16",
+      "section": "### 2.3 Types Vue exports for you",
+      "role": 2,
+      "claim": "InjectionKey<T> is a generic type extending Symbol that syncs the injected value's type between provider and consumer",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vue provides an InjectionKey interface, which is a generic type that extends Symbol. It can be used to sync the type of the injected value between the provider and the consumer",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "### 2.3 Types Vue exports for you",
+      "role": 2,
+      "claim": "ComponentInstance doc comment; GlobalComponents and GlobalDirectives in component.ts; GlobalComponents already lists Teleport, Suspense, KeepAlive, BaseTransition",
+      "source": "[^comp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Works with all valid component definition types. This is intended to replace the usage of `InstanceType<typeof Comp>` which only works for constructor-based component definition types.",
+      "note": "GlobalComponents body lists the four built-ins."
+    },
+    {
+      "id": "C18",
+      "section": "### 3.1 From a type argument to runtime props (`@vue/compiler-sfc` at `v3.5.47`)",
+      "role": 3,
+      "claim": "The resolver handles type literals, interfaces, aliases, unions and intersections (merged), mapped and indexed access types; utility types Partial, Required, Readonly, Pick, Omit, and ReturnType only limited, for reference types",
+      "source": "[^rt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "} else if (typeName === 'ReturnType' && node.typeParameters) { // limited support, only reference types",
+      "note": "SupportedBuiltinsSet lists 'Partial','Required','Readonly','Pick','Omit'; switch cases match."
+    },
+    {
+      "id": "C19",
+      "section": "### 3.1 From a type argument to runtime props (`@vue/compiler-sfc` at `v3.5.47`)",
+      "role": 3,
+      "claim": "Relative import takes a fast path; module or aliased import uses full TS resolution, only in Node, browser build raises the quoted error; finds nearest tsconfig.json, loads it, calls resolveModuleName",
+      "source": "[^rt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// module or aliased import - use full TS resolution, only supported in Node ... Type import from non-relative sources is not supported in the browser build.",
+      "note": "resolveWithTS: '1. resolve tsconfig.json', '2. load tsconfig.json', '3. resolve' via ts.resolveModuleName."
+    },
+    {
+      "id": "C20",
+      "section": "### 3.1 From a type argument to runtime props (`@vue/compiler-sfc` at `v3.5.47`)",
+      "role": 3,
+      "claim": "A type name not found falls back to global scopes, which come only from globalTypeFiles; without fs access that option throws the quoted error",
+      "source": "[^rt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// fallback to global const globalScopes = resolveGlobalScope(ctx) ... throw new Error('[vue/compiler-sfc] globalTypeFiles requires fs access.')",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "### 3.1 From a type argument to runtime props (`@vue/compiler-sfc` at `v3.5.47`)",
+      "role": 3,
+      "claim": "Runtime type inference for one prop always fails softly: on error it returns an unknown type, meaning no runtime check",
+      "source": "[^rt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// always soft fail on failed runtime type inference ... return [UNKNOWN_TYPE] // no runtime check",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "### 3.1 From a type argument to runtime props (`@vue/compiler-sfc` at `v3.5.47`)",
+      "role": 3,
+      "claim": "A prop whose inferred types contain unknown gets type: null unless Boolean or Function is among them (then unknown dropped, skipCheck set); each prop required unless optional",
+      "source": "[^dp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (type.includes('Boolean') || type.includes('Function')) { type = type.filter(t => t !== UNKNOWN_TYPE) skipCheck = true } else { type = ['null'] }",
+      "note": "required: !e.optional."
+    },
+    {
+      "id": "C23",
+      "section": "### 3.1 From a type argument to runtime props (`@vue/compiler-sfc` at `v3.5.47`)",
+      "role": 3,
+      "claim": "In production an entry is {} (or holds only its default), and keeps a type only for Boolean props, for Function props with a default or non-static defaults, and for custom elements",
+      "source": "[^dp]",
+      "verdict": "contradicted",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "el === 'Boolean' || ((!hasStaticDefaults || defaultString) && el === 'Function')",
+      "note": "hasStaticWithDefaults() is false when there is no withDefaults at all, so a Function prop with no defaults keeps its type in production; the doc's rule gives such a prop {}. The real condition is: no static withDefaults object, or the prop has a default."
+    },
+    {
+      "id": "C24",
+      "section": "### 3.2 How `vue-tsc` checks a project (`vue-tsc` 3.4.2)",
+      "role": 3,
+      "claim": "vue-tsc runs tsc through Volar's runTsc with .vue added; reads vueCompilerOptions from the given tsconfig (or defaults from cwd); registers the Vue language plugin; build info discarded when version or resolved vueCompilerOptions change",
+      "source": "[^tsc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Identifies vue-tsc and the resolved `vueCompilerOptions` of a project, for build info to be discarded when either changes.",
+      "note": "runTsc with extraSupportedExtensions ['.vue']; createParsedCommandLineByJson(..., currentDirectory, {}) when no configFilePath."
+    },
+    {
+      "id": "C25",
+      "section": "### 3.2 How `vue-tsc` checks a project (`vue-tsc` 3.4.2)",
+      "role": 3,
+      "claim": "The changelog lists this fix under 3.4.0",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "**fix:** discard incremental build info after a vue-tsc upgrade or vueCompilerOptions change (#6431)",
+      "note": "Under '## 3.4.0 (2026-12-05)', tsc section."
+    },
+    {
+      "id": "C26",
+      "section": "### 3.2 How `vue-tsc` checks a project (`vue-tsc` 3.4.2)",
+      "role": 3,
+      "claim": "Errors from vue-tsc and the IDE map back to source, unlike ts-loader which checks post-transform code; with lang=\"ts\" template expressions are type-checked more strictly",
+      "source": "[^ov]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ts-loader can only type check post-transform code. This doesn't align with the errors we see in IDEs or from vue-tsc, which map directly back to the source code.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "### 3.3 How the editor extension talks to TypeScript (3.x)",
+      "role": 3,
+      "claim": "In 3.0.0 the VS Code extension communicates with tsserver by forwarding requests; hybrid mode configuration removed",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "**feat:** communicate with tsserver based on request forwarding ... **refactor:** remove hybrid mode configuration, the doctor",
+      "note": "Both under 3.0.0, vscode section."
+    },
+    {
+      "id": "C28",
+      "section": "### 4.1 Props, emits and models",
+      "role": 4,
+      "claim": "defineEmits type argument is a type literal with call signatures or, since 3.3, a type literal of event names to tuple types",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A type literal where the keys are the event names, and values are array / tuple types representing the additional accepted parameters for the event.",
+      "note": "'// 3.3+: alternative, more succinct syntax'."
+    },
+    {
+      "id": "C29",
+      "section": "### 4.1 Props, emits and models",
+      "role": 4,
+      "claim": "defineModel<string>() is Ref<string | undefined>; with { required: true } Ref<string>; modifiers typed Record<'trim' | 'uppercase', true | undefined>",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const [modelValue, modifiers] = defineModel<string, 'trim' | 'uppercase'>() // ^? Record<'trim' | 'uppercase', true | undefined>",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "### 4.1 Props, emits and models",
+      "role": 4,
+      "claim": "defineSlots<{ default(props: { msg: string }): any }>() declares a default slot with props { msg: string }",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "takes a type literal where each key is a slot name and each value is a function receiving that slot's props",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "### 4.2 A generic component",
+      "role": 4,
+      "claim": "generic works exactly like the TS parameter list (multiple params, extends, defaults, imported types); @vue-generic comment passes an explicit type",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The value of generic works exactly the same as the parameter list between <...> in TypeScript.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "### 4.3 Provide and inject with a typed key",
+      "role": 4,
+      "claim": "Key in a separate file recommended; inject<string>('foo') is string | undefined; inject<string>('foo', 'bar') is string",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's recommended to place the injection key in a separate file so that it can be imported in multiple components.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "### 4.4 Template refs and event handlers",
+      "role": 4,
+      "claim": "With Vue 3.5 and language-tools 2.1, useTemplateRef() types are inferred for static refs in SFCs; otherwise (non-SFC, dynamic components) pass the generic",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In cases where auto-inference is not possible (e.g. non-SFC usage or dynamic components), you can still cast the template ref to an explicit type via the generic argument.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "### 4.4 Template refs and event handlers",
+      "role": 4,
+      "claim": "InstanceType<typeof Foo> for an imported component; for a generic component use ComponentExposed from vue-component-type-helpers",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It needs to be referenced using ComponentExposed from the vue-component-type-helpers library as InstanceType won't work.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "### 4.4 Template refs and event handlers",
+      "role": 4,
+      "claim": "An untyped handler parameter is implicitly any, an error under strict or noImplicitAny; annotate with Event and assert target",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This will also result in a TS error if \"strict\": true or \"noImplicitAny\": true are used in tsconfig.json.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "### 4.5 A type error in a template",
+      "role": 4,
+      "claim": "{{ x.toFixed(2) }} with x: string | number is an error; inline cast works around it",
+      "source": "[^ov]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "<!-- error because x could be a string --> ... This can be worked around with an inline type cast",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "### 4.6 The `create-vue` scaffold",
+      "role": 4,
+      "claim": "npm create vue@latest; @latest MUST NOT be omitted or npm may resolve a cached outdated version; feature flags like --typescript skip prompts",
+      "source": "[^cv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(@latest or @legacy) MUST NOT be omitted, otherwise npm may resolve to a cached and outdated version of the package.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "### 4.6 The `create-vue` scaffold",
+      "role": 4,
+      "claim": "type-check is vue-tsc --build; build runs type-check and vite build in parallel with run-p; its devDependencies are typescript ~6.0.0, vue-tsc ^3.4.1 and npm-run-all2 ^9.1.0",
+      "source": "[^cvpkg]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"@types/node\": \"^26.6.11\", \"npm-run-all2\": \"^9.1.0\", \"typescript\": \"~6.0.0\", \"vue-tsc\": \"^3.4.1\"",
+      "note": "Every value matches, but 'its devDependencies are' reads as the full list and the file has a fourth, @types/node. Scripts part entails."
+    },
+    {
+      "id": "C39",
+      "section": "### 4.6 The `create-vue` scaffold",
+      "role": 4,
+      "claim": "tsconfig.app.json extends @vue/tsconfig/tsconfig.dom.json, includes env.d.ts, src/**/*, src/**/*.vue, maps @/*, noUncheckedIndexedAccess ('may have false positives'), tsbuildinfo under node_modules/.tmp",
+      "source": "[^cvapp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"tsBuildInfoFile\": \"./node_modules/.tmp/tsconfig.app.tsbuildinfo\"",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "### 4.6 The `create-vue` scaffold",
+      "role": 4,
+      "claim": "README minimal setup installs vue-tsc and typescript as dev dependencies and runs vue-tsc --noEmit",
+      "source": "[^lt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "npm install vue-tsc typescript --save-dev ... \"type-check\": \"vue-tsc --noEmit\"",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "### 4.7 Adding a global property",
+      "role": 4,
+      "claim": "The export {} form works; without export {} it 'does not work, overwrites the original types'",
+      "source": "[^oa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Does not work, overwrites the original types.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "### 5.1 `tsconfig.json` options the guide names",
+      "role": 5,
+      "claim": "Table: isolatedModules, verbatimModuleSyntax, strict/noImplicitThis, paths, jsx/jsxImportSource, Project References with the guide's wording",
+      "source": "[^ov]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "compilerOptions.verbatimModuleSyntax is a superset of isolatedModules and is a good choice, too - it's what @vue/tsconfig uses.",
+      "note": "All six rows match the 'Configuring tsconfig.json' section."
+    },
+    {
+      "id": "C43",
+      "section": "### 5.2 `vueCompilerOptions` (in `tsconfig.json`, read by `vue-tsc` and the editor)",
+      "role": 5,
+      "claim": "Raw options accept strictTemplates (boolean), target ('auto', 3, 3.3, 3.5, 3.6, 99 or a number) and plugins",
+      "source": "[^lct]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "strictTemplates?: boolean; target?: 'auto' | 3 | 3.3 | 3.5 | 3.6 | 99 | number; plugins?: RawPlugin[];",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "### 5.2 `vueCompilerOptions` (in `tsconfig.json`, read by `vue-tsc` and the editor)",
+      "role": 5,
+      "claim": "Resolved options include strictVModel, strictCssModules, checkUnknownProps, checkUnknownEvents, checkUnknownDirectives, checkUnknownComponents",
+      "source": "[^lct]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "strictVModel: boolean; strictCssModules: boolean; checkUnknownProps: boolean; checkUnknownEvents: boolean; checkUnknownDirectives: boolean; checkUnknownComponents: boolean;",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### 5.3 Rules for the macros",
+      "role": 5,
+      "claim": "defineProps or defineEmits can only use either runtime or type declaration; both at once is a compile error",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "defineProps or defineEmits can only use either runtime declaration OR type declaration. Using both at the same time will result in a compile error.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "### 5.3 Rules for the macros",
+      "role": 5,
+      "claim": "Error text 'defineProps() cannot accept both type and non-type arguments at the same time. Use one or the other.'; a second call raises 'duplicate defineProps() call'",
+      "source": "[^dp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ctx.error(`duplicate ${DEFINE_PROPS}() call`, node)",
+      "note": "Both messages present."
+    },
+    {
+      "id": "C47",
+      "section": "### 5.3 Rules for the macros",
+      "role": 5,
+      "claim": "Options of defineProps/defineEmits are hoisted to module scope; cannot reference setup-scope locals (compile error) but may reference imports",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the options cannot reference local variables declared in setup scope. Doing so will result in a compile error. However, it can reference imported bindings",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "### 5.3 Rules for the macros",
+      "role": 5,
+      "claim": "Since 3.3 imported and limited complex types; conditional type for a single prop only; props type from relative import, path alias or node_modules; guide says TS must be a peer dependency of Vue",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This also works if Props is imported from another file such as a relative import, a path alias (e.g., @/types), or an external dependency (e.g., node_modules). This feature requires TypeScript to be a peer dependency of Vue.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "### 5.3 Rules for the macros",
+      "role": 5,
+      "claim": "withDefaults: first argument must be a defineProps call, only with type-based defineProps, second argument required",
+      "source": "[^dp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`${WITH_DEFAULTS} can only be used with type-based ` + `${DEFINE_PROPS} declaration.`",
+      "note": "Also 'first argument must be a defineProps call' and 'The 2nd argument of withDefaults is required.'"
+    },
+    {
+      "id": "C50",
+      "section": "### 5.3 Rules for the macros",
+      "role": 5,
+      "claim": "withDefaults type-checks defaults and removes optional flags; mutable defaults should be wrapped in functions; not needed with destructure defaults",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "default values for mutable reference types (like arrays or objects) should be wrapped in functions when using withDefaults ... This is not necessary when using default values with destructure.",
+      "note": "SHOULD kept as 'should'."
+    },
+    {
+      "id": "C51",
+      "section": "### 5.3 Rules for the macros",
+      "role": 5,
+      "claim": "In 3.4 and below withDefaults is needed for defaults with type-based props; in 3.5+ destructure defaults work instead",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In 3.5 and above, default values can be naturally declared when using Reactive Props Destructure. But in 3.4 and below, Reactive Props Destructure is not enabled by default.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "### 5.3 Rules for the macros",
+      "role": 5,
+      "claim": "defineSlots() accepts only a type parameter; first argument types slot props; return type currently ignored",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "defineSlots() only accepts a type parameter and no runtime arguments. ... The return type is currently ignored and can be any",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "### 5.3 Rules for the macros",
+      "role": 5,
+      "claim": "An interface whose extends base cannot be resolved raises 'Failed to resolve extends base type', suggesting /* @vue-ignore */ and noting fallthrough attrs",
+      "source": "[^rt]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "// when called from inferRuntimeType context, silently ignore extends resolution failure so that properties defined in the interface can still be correctly resolved",
+      "note": "The error text and suggestion match, but the source raises it only outside runtime-type inference; the claim drops that condition."
+    },
+    {
+      "id": "C54",
+      "section": "### 5.4 Typing the Composition API",
+      "role": 5,
+      "claim": "Table of ref/reactive/computed/inject/template-ref types",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you specify a generic type argument but omit the initial value, the resulting type will be a union type that includes undefined",
+      "note": "All seven rows match the guide's examples."
+    },
+    {
+      "id": "C55",
+      "section": "### 5.5 Augmentation rules",
+      "role": 5,
+      "claim": "Augmentation in a .ts or included *.d.ts; library authors should list it in package.json types; file must be a module, else it overwrites Vue's types",
+      "source": "[^oa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the augmentation is placed outside of a module, it will overwrite the original types rather than augmenting them!",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "### 5.5 Augmentation rules",
+      "role": 5,
+      "claim": "A global directive is typed by adding a v-prefixed key (vHighlight) to GlobalDirectives",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can extend GlobalDirectives ... // prefix with v (v-highlight) vHighlight: HighlightDirective",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "With Vite the dev server and bundler only transpile; the guide relies on the IDE and vue-tsc",
+      "source": "[^ov]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the dev server and the bundler are transpilation-only and do not perform any type-checking.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The create-vue template runs vue-tsc --build as type-check inside build",
+      "source": "[^cvpkg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"build\": \"run-p type-check \\\"build-only {@}\\\" --\", ... \"type-check\": \"vue-tsc --build\"",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Wrong since 3.3: imported and a limited set of complex types are supported",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This limitation was resolved in 3.3. The latest version of Vue supports referencing imported and a limited set of complex types",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Issue #8612: commenter quote; member answer on 3.3 imports and globalTypeFiles; Vue 3.3.4 vite build failure with the quoted error while the editor showed none; workaround import",
+      "source": "[^i8612]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "external imports type are already supported in 3.3. for global type vue({ script: { globalTypeFiles: [",
+      "note": "Rank 6, role 6 only. edison1105 is marked 'Member'; reporter's version 3.3.4 and 'no ide error' present."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Unhandled type nodes raise 'Unresolvable type: <node type>'; a whole-props conditional fails; per-prop it compiles without runtime check",
+      "source": "[^rt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "return ctx.error(`Unresolvable type: ${node.type}`, node, scope)",
+      "note": "inferRuntimeType has no TSConditionalType case and returns [UNKNOWN_TYPE] // no runtime check."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Without TypeScript a module import fails with 'Failed to resolve import source … peer dep …'; when loading TypeScript fails, the message asks for TypeScript 'installed as a project dependency'",
+      "source": "[^rt]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "err.message.includes('Cannot find module') ... 'Please make sure \"TypeScript\" is installed as a project dependency.' ... else ... 'Failed to load TypeScript for resolving imported types.'",
+      "note": "The 'project dependency' message appears only on a 'Cannot find module' failure; other load failures give a different message."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The <script setup> page says imported types are resolved provided TypeScript is installed as a peer dependency",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Imported types are also resolved, provided TypeScript is installed as a peer dependency.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A build-tool resolver alias must also be configured in compilerOptions.paths",
+      "source": "[^ov]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you need to also configure it for TypeScript via compilerOptions.paths.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The guide does not recommend reactive<T>() because the returned type (nested ref unwrapping) differs; annotate the variable instead",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's not recommended to use the generic argument of reactive() because the returned type, which handles nested ref unwrapping, is different from the generic argument type.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "inject(key) returns T | undefined since nothing guarantees a provider; pass a default or cast only when sure",
+      "source": "[^ca]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Notice the injected value can still be undefined, because there is no guarantee that a provider will provide this value at runtime.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Before 3.5 a watchEffect reading a destructured prop ran only once; in 3.5+ rewritten to props.foo and re-runs",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// runs only once before 3.5 // re-runs when the \"foo\" prop changes in 3.5+",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "withDefaults with destructuring makes the compiler warn withDefaults() is unnecessary and reactive destructure will be disabled",
+      "source": "[^dp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`${WITH_DEFAULTS}() is unnecessary when using destructure with ${DEFINE_PROPS}().\\n` + `Reactive destructure will be disabled when using withDefaults().",
+      "note": "Emitted via ctx.warn."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A defineModel default the parent never sets can desynchronize: parent's myRef undefined, child's model 1",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it can cause a de-synchronization between parent and child components. In the example below, the parent's myRef is undefined, but the child's model is 1",
+      "note": "'can' kept as 'can'."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The <script setup> page says in prod mode the compiler generates array format ['foo', 'bar']",
+      "source": "[^ss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In prod mode, the compiler will generate the array format declaration to reduce bundle size (the props here will be compiled into ['foo', 'bar'])",
+      "note": "Disagreement with [^dp] recorded in role 6."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Without a top-level import or export the file is not a module and overwrites the original types",
+      "source": "[^oa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the file needs to contain at least one top-level import or export, even if it is just export {}.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "2021 Vite discussion: declare module '@vue/runtime-core' in non-module vue-shims.d.ts broke the build with TS2305; moving it with export {} fixed it",
+      "source": "[^vite2164]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Fixed by moving to separate file and exporting an empty object.",
+      "note": "Rank 6, role 6 only. Error 2305 'has no exported member 'defineComponent'' present."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Nuxt 3.13 post: augmenting @vue/runtime-core breaks projects that augment vue, the officially recommended way; libraries had to switch; declarations.d.ts workaround",
+      "source": "[^nuxt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this inadvertently breaks the types for projects that augment vue - which is now the officially recommended and documented way to augment these interfaces",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict side A: the guide's augmentation examples use declare module 'vue'",
+      "source": "[^ut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "declare module 'vue' { interface ComponentCustomProperties {",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict side B: doc comments of GlobalComponents and GlobalDirectives at v3.5.47 show declare module '@vue/runtime-core'",
+      "source": "[^comp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "* declare module '@vue/runtime-core' { *   interface GlobalComponents {",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "2.0.0 (2024-03-02) deprecated Takeover Mode, moved TS support to the TS plugin, warns about disabled built-in TS extension or 'TypeScript Vue Plugin'; 2.0.7 disabled Hybrid Mode by default behind vue.server.hybridMode",
+      "source": "[^cl2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Hybrid Mode is now disabled by default, you need to enable `vue.server.hybridMode` in settings to enable it explicitly.",
+      "note": "2.0.0: 'Takeover Mode has been deprecated', 'Warn when internal TypeScript extension is disabled or \"TypeScript Vue Plugin\" extension is installed'."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "3.0.0 removed the hybrid mode configuration, forwarding requests to tsserver",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "**refactor:** remove hybrid mode configuration, the doctor, and the split editor and virtual files features",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "vue-tsc 2.1.10 with TypeScript 5.7.2 crashed 'Search string not found'; @volar/typescript patching tsc; users pinned 5.6.x; fix in vue-tsc 2.2.0",
+      "source": "[^i5018]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Fixed in #5020. Released in 2.2.0.",
+      "note": "Rank 6, role 6 only. 'where @volar/typescript patches the tsc code, because the tsc code changed with the typescript 5.7 release'."
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The extension replaces Vetur; disable Vetur in Vue 3 projects; the guide spells it 'Vue - Official'",
+      "source": "[^ov]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vue - Official extension replaces Vetur, our previous official VS Code extension for Vue 2. If you have Vetur currently installed, make sure to disable it in Vue 3 projects.",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The extension's changelog set the display name to 'Vue (Official)' in 3.0.0",
+      "source": "[^cl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "**chore:** change the display name to \"Vue (Official)\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Shape of type-based props in production builds",
+      "winner": "[^dp] rank 1 (source at tag v3.5.47)",
+      "loser": "[^ss] rank 1 (living guide: array format ['foo', 'bar'])",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Module name to augment: 'vue' (guide) vs '@vue/runtime-core' (doc comments in component.ts)",
+      "winner": "none: open conflict, both rank 1",
+      "loser": "[^ut] rank 1 / [^comp] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (marked ⚖️ open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "TypeScript as a 'peer dependency' (guide) vs 'project dependency' (resolver error text)",
+      "winner": "both recorded with their sources",
+      "loser": "n/a (wording difference, attributed in role 5 and role 6)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Only types from the current file can be used in defineProps (issue #8612 commenter)",
+      "winner": "[^ss] rank 1",
+      "loser": "[^i8612] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "### 3.1 From a type argument to runtime props (`@vue/compiler-sfc` at `v3.5.47`)",
+      "rule": "grounding",
+      "evidence": "Step 5 says production keeps a type only for Function props 'with a default or non-static defaults'; defineProps.ts keeps it when `(!hasStaticDefaults || defaultString)`, and hasStaticWithDefaults() is false with no withDefaults at all, so a Function prop with no defaults keeps `type` in production, not `{}`."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 4.6 The `create-vue` scaffold",
+      "rule": "grounding",
+      "evidence": "'its devDependencies are typescript ~6.0.0, vue-tsc ^3.4.1 and npm-run-all2 ^9.1.0' reads as the full list; package.json at v3.20261210.0 also has \"@types/node\": \"^26.6.11\"."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 5.3 Rules for the macros",
+      "rule": "grounding",
+      "evidence": "resolveType.ts raises 'Failed to resolve extends base type' only outside runtime-type inference: 'when called from inferRuntimeType context, silently ignore extends resolution failure'. The claim states it unconditionally."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "The 'installed as a project dependency' message is thrown only when the load error includes 'Cannot find module'; other failures give 'Failed to load TypeScript for resolving imported types.'"
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.6 restates scaffold file contents (script values, tsconfig keys) rather than showing a run with input and output; the other examples show inputs and resulting types."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "### 3.1 From a type argument to runtime props (`@vue/compiler-sfc` at `v3.5.47`)",
+      "action": "In step 5 replace 'for `Function` props with a default or non-static defaults' with 'for `Function` props unless `withDefaults` is given a static object that sets no default for that prop (that is, when there is no `withDefaults`, its defaults object is not static, or the prop has a default)' [^dp] (genRuntimePropFromType: `(!hasStaticDefaults || defaultString) && el === 'Function'`; hasStaticWithDefaults returns false when propsRuntimeDefaults is absent)."
+    },
+    {
+      "section": "### 4.6 The `create-vue` scaffold",
+      "action": "Change 'its devDependencies are typescript ~6.0.0, vue-tsc ^3.4.1 and npm-run-all2 ^9.1.0' to 'its devDependencies include typescript ~6.0.0, vue-tsc ^3.4.1, npm-run-all2 ^9.1.0 and @types/node ^26.6.11' [^cvpkg]."
+    },
+    {
+      "section": "### 5.3 Rules for the macros",
+      "action": "Qualify the extends rule: 'When the props type is resolved, an interface whose extends base cannot be resolved raises \"Failed to resolve extends base type\" …; during runtime type inference of a single prop the failure is silently ignored' [^rt]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 'Pitfall: TypeScript missing for imported types', change 'when loading TypeScript fails' to 'when TypeScript cannot be found (a \"Cannot find module\" error); other load failures read \"Failed to load TypeScript for resolving imported types.\"' [^rt]."
+    },
+    {
+      "section": "### 4.6 The `create-vue` scaffold",
+      "action": "Optional (structure): turn 4.6 into a run, for example the `npm create vue@latest -- --typescript` command and the resulting `type-check` / `build` scripts, or move the file-content details to section 5."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

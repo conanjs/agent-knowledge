@@ -1,0 +1,1226 @@
+{
+  "profile": "ground-truth",
+  "question": "For Vue 3.5 (vue 3.5.47) components with <script setup>: the exact mechanism and rules (with the page's modal verbs and conditions) for props (one-way data flow, validation, boolean casting, defaults, Reactive Props Destructure), defineEmits and emit, v-model with defineModel, provide / inject, and the parent/child lifecycle hook order settled from the vuejs/core source at tag v3.5.47.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/components/props.html",
+      "cache": "cache/95db25454742.txt",
+      "fetched": "2026-12-16T08:35:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/components/events.html",
+      "cache": "cache/283772514991.txt",
+      "fetched": "2026-12-16T08:35:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/guide/components/v-model.html",
+      "cache": "cache/a6b696134daa.txt",
+      "fetched": "2026-12-16T08:35:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vuejs.org/guide/components/provide-inject.html",
+      "cache": "cache/25236c11d658.txt",
+      "fetched": "2026-12-16T08:35:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/renderer.ts",
+      "cache": "cache/89af575ae6bd.txt",
+      "fetched": "2026-12-16T08:35:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/apiLifecycle.ts",
+      "cache": "cache/d75542ed3846.txt",
+      "fetched": "2026-12-16T08:35:55Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/scheduler.ts",
+      "cache": "cache/4c59480def5d.txt",
+      "fetched": "2026-12-16T08:39:42Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://vuejs.org/api/composition-api-dependency-injection.html",
+      "cache": "cache/ea022e7ad8d7.txt",
+      "fetched": "2026-12-16T08:39:43Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference on vuejs.org, facts about Vue)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Vue components need an explicit props declaration; it tells Vue which passed values are props and which are fallthrough attributes.",
+      "quote": "Vue components require explicit props declaration so that Vue knows what external props passed to the component should be treated as fallthrough attributes",
+      "loc": {
+        "heading": "Props Declaration",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "defineProps() takes the same argument as the props option: both declaration styles share one props options API.",
+      "quote": "Notice the argument passed to defineProps() is the same as the value provided to the props options: the same props options API is shared between the two declaration styles.",
+      "loc": {
+        "heading": "Props Declaration",
+        "lines": [
+          263,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "In the object declaration syntax the key is the prop name and the value should be the constructor of the expected type.",
+      "quote": "For each property in the object declaration syntax, the key is the name of the prop, while the value should be the constructor function of the expected type.",
+      "loc": {
+        "heading": "Props Declaration",
+        "lines": [
+          302,
+          302
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Up to 3.4 a variable destructured from defineProps is a constant; from 3.5 the compiler prepends `props.` to every access of it in the same <script setup> block.",
+      "quote": "In version 3.4 and below, foo is an actual constant and will never change. In version 3.5 and above, Vue's compiler automatically prepends props. when code in the same <script setup> block accesses variables destructured from defineProps.",
+      "loc": {
+        "heading": "Reactive Props Destructure",
+        "lines": [
+          335,
+          335
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "A destructured prop can take a default value with JavaScript's native default value syntax, e.g. `const { foo = 'hello' } = defineProps<{ foo?: string }>()`.",
+      "quote": "you can use JavaScript's native default value syntax to declare default values for the props. This is particularly useful when using the type-based props declaration",
+      "loc": {
+        "heading": "Reactive Props Destructure",
+        "lines": [
+          345,
+          348
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "watch(foo) with a destructured prop passes a plain value (it compiles to watch(props.foo)), so it does not work; the compiler detects this and warns.",
+      "quote": "This will not work as expected because it is equivalent to watch(props.foo, ...) - we are passing a value instead of a reactive data source to watch. In fact, Vue's compiler will catch such cases and throw a warning.",
+      "loc": {
+        "heading": "Passing Destructured Props into Functions",
+        "lines": [
+          361,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "To watch a destructured prop, or to pass it to an external function and keep reactivity, wrap it in a getter (`() => foo`); the function calls the getter or normalizes it with toValue.",
+      "quote": "we can watch a destructured prop also by wrapping it in a getter: … In addition, this is the recommended approach when we need to pass a destructured prop into an external function while retaining reactivity",
+      "loc": {
+        "heading": "Passing Destructured Props into Functions",
+        "lines": [
+          363,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Props are a one-way-down binding: parent updates flow to the child, never the reverse.",
+      "quote": "All props form a one-way-down binding between the child property and the parent one: when the parent property updates, it will flow down to the child, but not the other way around.",
+      "loc": {
+        "heading": "One-Way Data Flow",
+        "lines": [
+          527,
+          527
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Every parent update refreshes all child props, so a child should not mutate a prop; Vue warns in the console if it does (props are readonly).",
+      "quote": "every time the parent component is updated, all props in the child component will be refreshed with the latest value. This means you should not attempt to mutate a prop inside a child component. If you do, Vue will warn you in the console",
+      "loc": {
+        "heading": "One-Way Data Flow",
+        "lines": [
+          529,
+          529
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "For an initial value, the guide says to copy the prop into a local ref; for a transformed value, to use a computed property.",
+      "quote": "In this case, it's best to define a local data property that uses the prop as its initial value",
+      "loc": {
+        "heading": "One-Way Data Flow",
+        "lines": [
+          548,
+          548
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A child cannot rebind an object or array prop but can mutate its nested properties, because Vue does not prevent it (too expensive).",
+      "quote": "while the child component cannot mutate the prop binding, it will be able to mutate the object or array's nested properties. This is because in JavaScript objects and arrays are passed by reference, and it is unreasonably expensive for Vue to prevent such mutations.",
+      "loc": {
+        "heading": "Mutating Object / Array Props",
+        "lines": [
+          590,
+          590
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The guide says to avoid mutating nested prop fields unless parent and child are tightly coupled by design; the child should usually emit an event so the parent mutates.",
+      "quote": "As a best practice, you should avoid such mutations unless the parent and child are tightly coupled by design. In most cases, the child should emit an event to let the parent perform the mutation.",
+      "loc": {
+        "heading": "Mutating Object / Array Props",
+        "lines": [
+          592,
+          592
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Object or array prop defaults must come from a factory function, which receives the raw props.",
+      "quote": "Object or array defaults must be returned from a factory function. The function receives the raw props received by the component as the argument.",
+      "loc": {
+        "heading": "Prop Validation",
+        "lines": [
+          625,
+          627
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "A custom validator receives the value and, since 3.4, the full props as its second argument.",
+      "quote": "// full props passed as 2nd argument in 3.4+",
+      "loc": {
+        "heading": "Prop Validation",
+        "lines": [
+          633,
+          634
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "For a Function-typed prop, `default` is the default function itself, not a factory.",
+      "quote": "Unlike object or array default, this is not a factory function - this is a function to serve as a default value",
+      "loc": {
+        "heading": "Prop Validation",
+        "lines": [
+          643,
+          644
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Code inside the defineProps() argument cannot reference other <script setup> variables, because the compiler hoists the expression to an outer scope.",
+      "quote": "Code inside the defineProps() argument cannot access other variables declared in <script setup>, because the entire expression is moved to an outer function scope when compiled.",
+      "loc": {
+        "heading": "Prop Validation",
+        "lines": [
+          653,
+          653
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "Props are optional unless `required: true`; an absent non-Boolean optional prop is undefined.",
+      "quote": "All props are optional by default, unless required: true is specified. … An absent optional prop other than Boolean will have undefined value.",
+      "loc": {
+        "heading": "Prop Validation",
+        "lines": [
+          710,
+          712
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "An absent Boolean prop is cast to false; `default: undefined` makes it behave like a non-Boolean prop.",
+      "quote": "The Boolean absent props will be cast to false. You can change this by setting a default for it — i.e.: default: undefined to behave as a non-Boolean prop.",
+      "loc": {
+        "heading": "Prop Validation",
+        "lines": [
+          714,
+          714
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "A default applies whenever the resolved value is undefined, whether the prop is absent or explicitly undefined.",
+      "quote": "If a default value is specified, it will be used if the resolved prop value is undefined - this includes both when the prop is absent, or an explicit undefined value is passed.",
+      "loc": {
+        "heading": "Prop Validation",
+        "lines": [
+          716,
+          716
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "Failed prop validation only produces a console warning, and only in the development build; type-based declarations are compiled to runtime declarations.",
+      "quote": "When prop validation fails, Vue will produce a console warning (if using the development build). … defineProps<{ msg: string }> will be compiled into { msg: { type: String, required: true }}.",
+      "loc": {
+        "heading": "Prop Validation",
+        "lines": [
+          718,
+          720
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "Props are validated before the component instance exists, so default and validator functions cannot use instance properties.",
+      "quote": "props are validated before a component instance is created, so instance properties (e.g. data, computed, etc.) will not be available inside default or validator functions.",
+      "loc": {
+        "heading": "Prop Validation",
+        "lines": [
+          724,
+          724
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "`type` may be a native constructor (String, Number, Boolean, Array, Object, Date, Function, Symbol, Error) or a custom class checked with instanceof; a bare `null` type allows any type.",
+      "quote": "type can also be a custom class or constructor function and the assertion will be made with an instanceof check.",
+      "loc": {
+        "heading": "Runtime Type Checks",
+        "lines": [
+          748,
+          748
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "A type of plain null (not in an array) allows any type; `[String, null]` with required makes a required but nullable prop.",
+      "quote": "Note that if type is just null without using the array syntax, it will allow any type.",
+      "loc": {
+        "heading": "Nullable Type",
+        "lines": [
+          796,
+          796
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "Boolean casting also applies to multi-type props, except that with String and Boolean it applies only when Boolean comes before String; `[String, Boolean]` gives an empty string.",
+      "quote": "When a prop is declared to allow multiple types, the casting rules for Boolean will also be applied. However, there is an edge when both String and Boolean are allowed - the Boolean casting rule only applies if Boolean appears before String",
+      "loc": {
+        "heading": "Boolean Casting",
+        "lines": [
+          823,
+          823
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Component events do not bubble; a parent can only listen to events from a direct child.",
+      "quote": "Unlike native DOM events, component emitted events do not bubble. You can only listen to the events emitted by a direct child component.",
+      "loc": {
+        "heading": "Emitting and Listening to Events",
+        "lines": [
+          268,
+          268
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Event names are case-transformed: a camelCase emit can be listened to with a kebab-case listener, which the guide recommends in templates.",
+      "quote": "Like components and props, event names provide an automatic case transformation. Notice we emitted a camelCase event, but can listen for it using a kebab-cased listener in the parent.",
+      "loc": {
+        "heading": "Emitting and Listening to Events",
+        "lines": [
+          264,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "All arguments after the event name are forwarded to the listener.",
+      "quote": "All extra arguments passed to $emit() after the event name will be forwarded to the listener.",
+      "loc": {
+        "heading": "Event Arguments",
+        "lines": [
+          305,
+          305
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "$emit is not available inside <script setup>; defineEmits() returns an equivalent emit function.",
+      "quote": "The $emit method that we used in the <template> isn't accessible within the <script setup> section of a component, but defineEmits() returns an equivalent function that we can use instead",
+      "loc": {
+        "heading": "Declaring Emitted Events",
+        "lines": [
+          316,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "defineEmits() cannot be called inside a function; it must sit directly in <script setup>.",
+      "quote": "The defineEmits() macro cannot be used inside a function, it must be placed directly within <script setup>, as in the example above.",
+      "loc": {
+        "heading": "Declaring Emitted Events",
+        "lines": [
+          327,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "Declaring emits is optional but recommended; declared events are excluded from fallthrough attributes.",
+      "quote": "Although optional, it is recommended to define all emitted events in order to better document how a component should work. It also allows Vue to exclude known listeners from fallthrough attributes",
+      "loc": {
+        "heading": "Declaring Emitted Events",
+        "lines": [
+          390,
+          390
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "Declaring a native event name such as click in emits makes the listener respond only to the component's emitted click, not the native one.",
+      "quote": "If a native event (e.g., click) is defined in the emits option, the listener will now only listen to component-emitted click events and no longer respond to native click events.",
+      "loc": {
+        "heading": "Declaring Emitted Events",
+        "lines": [
+          394,
+          394
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "Emit validation needs the object syntax: each event maps to a function that receives the emit arguments and returns a boolean (null means no validation).",
+      "quote": "an emitted event can be validated if it is defined with the object syntax instead of the array syntax. … the event is assigned a function that receives the arguments passed to the this.$emitemit call and returns a boolean to indicate whether the event is valid or not.",
+      "loc": {
+        "heading": "Events Validation",
+        "lines": [
+          398,
+          400
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "From Vue 3.4 the recommended way to support v-model on a component is defineModel().",
+      "quote": "Starting in Vue 3.4, the recommended approach to achieve this is using the defineModel() macro",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          237,
+          237
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "defineModel() returns a ref whose value is synced with the parent's v-model value; mutating it in the child updates the parent's value.",
+      "quote": "The value returned by defineModel() is a ref. It can be accessed and mutated like any other ref, except that it acts as a two-way binding between a parent value and a local one",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          262,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "The compiler expands defineModel into a modelValue prop and an update:modelValue event emitted when the local ref is mutated.",
+      "quote": "defineModel is a convenience macro. The compiler expands it to the following: … A prop named modelValue, which the local ref's value is synced with; … An event named update:modelValue, which is emitted when the local ref's value is mutated.",
+      "loc": {
+        "heading": "Under the Hood",
+        "lines": [
+          283,
+          287
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "Before 3.4 the same child used defineProps(['modelValue']) and defineEmits(['update:modelValue']); a parent v-model compiles to a :modelValue binding plus an @update:modelValue listener.",
+      "quote": "v-model=\"foo\" in the parent component will be compiled to: … :modelValue=\"foo\" @update:modelValue=\"$event => (foo = $event)\"",
+      "loc": {
+        "heading": "Under the Hood",
+        "lines": [
+          306,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "Because defineModel declares a prop, it accepts prop options such as required and default.",
+      "quote": "Because defineModel declares a prop, you can therefore declare the underlying prop's options by passing it to defineModel",
+      "loc": {
+        "heading": "Under the Hood",
+        "lines": [
+          318,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "A defineModel default with no value from the parent can desynchronize parent and child (parent undefined, child 1).",
+      "quote": "If you have a default value for defineModel prop and you don't provide any value for this prop from the parent component, it can cause a de-synchronization between parent and child components.",
+      "loc": {
+        "heading": "Under the Hood",
+        "lines": [
+          329,
+          329
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "Mutable defaults (arrays, objects) should be wrapped in functions in defineModel.",
+      "quote": "default values for mutable reference types (like arrays or objects) should be wrapped in functions in defineModel to avoid accidental modification and external side effects.",
+      "loc": {
+        "heading": "Under the Hood",
+        "lines": [
+          349,
+          349
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "For v-model:title, the child passes the name as defineModel's first argument; prop options go after the name.",
+      "quote": "we can support the corresponding argument by passing a string to defineModel() as its first argument … If prop options are also needed, they should be passed after the model name",
+      "loc": {
+        "heading": "v-model Arguments",
+        "lines": [
+          437,
+          452
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "With an argument, the child expects a title prop and emits update:title instead of modelValue / update:modelValue.",
+      "quote": "instead of the default modelValue prop and update:modelValue event, the child component should expect a title prop and emit an update:title event to update the parent value",
+      "loc": {
+        "heading": "v-model Arguments",
+        "lines": [
+          481,
+          481
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "Several v-model bindings with different arguments can sit on one component, each syncing to its own prop.",
+      "quote": "Each v-model will sync to a different prop, without the need for extra options in the component",
+      "loc": {
+        "heading": "Multiple v-model Bindings",
+        "lines": [
+          507,
+          507
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "Modifiers are read by destructuring defineModel's return value; get/set options transform the value on read and write.",
+      "quote": "Modifiers added to a component v-model can be accessed in the child component by destructuring the defineModel() return value",
+      "loc": {
+        "heading": "Handling v-model Modifiers",
+        "lines": [
+          590,
+          590
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "defineModel's get and set options receive the value on read and write and return a transformed value.",
+      "quote": "we can pass get and set options to defineModel(). These two options receive the value on get / set of the model ref and should return a transformed value.",
+      "loc": {
+        "heading": "Handling v-model Modifiers",
+        "lines": [
+          603,
+          603
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "Under the hood, modifiers reach the component as the modelModifiers prop.",
+      "quote": "Modifiers added to a component v-model will be provided to the component via the modelModifiers prop.",
+      "loc": {
+        "heading": "Handling v-model Modifiers",
+        "lines": [
+          649,
+          649
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "With both an argument and modifiers, the modifiers prop is named arg + \"Modifiers\" (e.g. titleModifiers).",
+      "quote": "For v-model bindings with both argument and modifiers, the generated prop name will be arg + \"Modifiers\".",
+      "loc": {
+        "heading": "Modifiers for v-model with Arguments",
+        "lines": [
+          709,
+          709
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "Outside <script setup>, the guide says to make sure provide() is called synchronously inside setup().",
+      "quote": "If not using <script setup>, make sure provide() is called synchronously inside setup()",
+      "loc": {
+        "heading": "Provide",
+        "lines": [
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "provide()'s first argument is the injection key, a string or a Symbol; one component may call provide() several times with different keys.",
+      "quote": "The first argument is called the injection key, which can be a string or a Symbol. The injection key is used by descendant components to lookup the desired value to inject. A single component can call provide() multiple times with different injection keys to provide different values.",
+      "loc": {
+        "heading": "Provide",
+        "lines": [
+          267,
+          267
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "The provided value can be any type, including a ref; providing reactive values gives descendants a reactive connection to the provider.",
+      "quote": "The value can be of any type, including reactive state such as refs … Providing reactive values allows the descendant components using the provided value to establish a reactive connection to the provider component.",
+      "loc": {
+        "heading": "Provide",
+        "lines": [
+          269,
+          277
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "app.provide() makes a value available to every component in the app; useful for plugins.",
+      "quote": "App-level provides are available to all components rendered in the app. This is especially useful when writing plugins, as plugins typically wouldn't be able to provide values using components.",
+      "loc": {
+        "heading": "App-level Provide",
+        "lines": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "With several providers for one key, inject gets the closest ancestor's value; a provided ref is injected as-is, not unwrapped.",
+      "quote": "If multiple parents provide data with the same key, inject will resolve to the value from the closest parent in component's parent chain. … If the provided value is a ref, it will be injected as-is and will not be automatically unwrapped.",
+      "loc": {
+        "heading": "Inject",
+        "lines": [
+          333,
+          335
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "Outside <script setup>, the guide says inject() should only be called synchronously inside setup().",
+      "quote": "if not using <script setup>, inject() should only be called synchronously inside setup()",
+      "loc": {
+        "heading": "Inject",
+        "lines": [
+          339,
+          339
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "inject assumes the key is provided; if it is not, Vue gives a runtime warning, unless a default value is declared.",
+      "quote": "By default, inject assumes that the injected key is provided somewhere in the parent chain. In the case where the key is not provided, there will be a runtime warning.",
+      "loc": {
+        "heading": "Injection Default Values",
+        "lines": [
+          397,
+          397
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "A default can be produced lazily by a factory function when the third argument of inject() is true.",
+      "quote": "const value = inject('key', () => new ExpensiveClass(), true) … The third parameter indicates the default value should be treated as a factory function.",
+      "loc": {
+        "heading": "Injection Default Values",
+        "lines": [
+          409,
+          411
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "The guide recommends keeping mutations of provided reactive state inside the provider whenever possible.",
+      "quote": "When using reactive provide / inject values, it is recommended to keep any mutations to reactive state inside of the provider whenever possible.",
+      "loc": {
+        "heading": "Working with Reactivity",
+        "lines": [
+          432,
+          432
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "When an injector must update the data, the guide recommends providing a mutation function alongside the state.",
+      "quote": "There may be times when we need to update the data from an injector component. In such cases, we recommend providing a function that is responsible for mutating the state",
+      "loc": {
+        "heading": "Working with Reactivity",
+        "lines": [
+          434,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "Wrapping the provided value in readonly() stops injectors from mutating it.",
+      "quote": "you can wrap the provided value with readonly() if you want to ensure that the data passed through provide cannot be mutated by the injector component.",
+      "loc": {
+        "heading": "Working with Reactivity",
+        "lines": [
+          465,
+          465
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "In large apps or in components for other developers, Symbol injection keys are best to avoid collisions; the guide recommends exporting them from a dedicated file.",
+      "quote": "it is best to use Symbol injection keys to avoid potential collisions. … It's recommended to export the Symbols in a dedicated file",
+      "loc": {
+        "heading": "Working with Symbol Keys",
+        "lines": [
+          500,
+          502
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S8",
+      "summary": "The API reference says provide() must be called synchronously during a component's setup() phase, like lifecycle hook registration.",
+      "quote": "Similar to lifecycle hook registration APIs, provide() must be called synchronously during a component's setup() phase.",
+      "loc": {
+        "heading": "provide()",
+        "lines": [
+          189,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S8",
+      "summary": "inject() resolves values from ancestor components or from the application via app.provide().",
+      "quote": "Injects a value provided by an ancestor component or the application (via app.provide()).",
+      "loc": {
+        "heading": "inject()",
+        "lines": [
+          217,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S8",
+      "summary": "inject() walks up the parent chain; the closest provider shadows higher ones; with no match and no default it returns undefined.",
+      "quote": "Vue will walk up the parent chain to locate a provided value with a matching key. If multiple components in the parent chain provide the same key, the one closest to the injecting component will \"shadow\" those higher up the chain and its value will be used. If no value with matching key was found, inject() returns undefined unless a default value is provided.",
+      "loc": {
+        "heading": "inject()",
+        "lines": [
+          237,
+          237
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S8",
+      "summary": "For a factory default, true must be passed as inject()'s third argument; otherwise a function default is the value itself.",
+      "quote": "The second argument can also be a factory function that returns values that are expensive to create. In this case, true must be passed as the third argument to indicate that the function should be used as a factory instead of the value itself.",
+      "loc": {
+        "heading": "inject()",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S8",
+      "summary": "The API reference says inject() must be called synchronously during setup().",
+      "quote": "Similar to lifecycle hook registration APIs, inject() must be called synchronously during a component's setup() phase.",
+      "loc": {
+        "heading": "inject()",
+        "lines": [
+          243,
+          243
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S8",
+      "summary": "hasInjectionContext() (3.3+) returns true when inject() can be called without the wrong-place warning.",
+      "quote": "Returns true if inject() can be used without warning about being called in the wrong place (e.g. outside of setup()).",
+      "loc": {
+        "heading": "hasInjectionContext()",
+        "lines": [
+          285,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "On first run of componentUpdateFn, the component's beforeMount hooks are called synchronously (invokeArrayFns) before it renders.",
+      "quote": "if (!instance.isMounted) { … // beforeMount hook if (bm) { invokeArrayFns(bm) }",
+      "loc": {
+        "heading": "const setupRenderEffect: SetupRenderEffectFn = (",
+        "lines": [
+          1361,
+          1371
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "After beforeMount, the component renders its subtree and patches it, which mounts its child components inside this call.",
+      "quote": "const subTree = (instance.subTree = renderComponentRoot(instance))",
+      "loc": {
+        "heading": "const setupRenderEffect: SetupRenderEffectFn = (",
+        "lines": [
+          1436,
+          1436
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "The mounted hooks are not called directly: they are queued as a post-render effect after the subtree patch.",
+      "quote": "// mounted hook if (m) { queuePostRenderEffect(m, parentSuspense) }",
+      "loc": {
+        "heading": "const setupRenderEffect: SetupRenderEffectFn = (",
+        "lines": [
+          1457,
+          1460
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "An update runs either from the component's own state change (next null) or from the parent's processComponent (next set).",
+      "quote": "This is triggered by mutation of component's own state (next: null) OR parent calling processComponent (next: VNode)",
+      "loc": {
+        "heading": "const setupRenderEffect: SetupRenderEffectFn = (",
+        "lines": [
+          1547,
+          1548
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "On update, beforeUpdate hooks are called synchronously, before the component re-renders and patches its subtree.",
+      "quote": "// beforeUpdate hook if (bu) { invokeArrayFns(bu) }",
+      "loc": {
+        "heading": "const setupRenderEffect: SetupRenderEffectFn = (",
+        "lines": [
+          1564,
+          1567
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S5",
+      "summary": "After the patch, updated hooks are queued as a post-render effect, not called directly.",
+      "quote": "// updated hook if (u) { queuePostRenderEffect(u, parentSuspense) }",
+      "loc": {
+        "heading": "const setupRenderEffect: SetupRenderEffectFn = (",
+        "lines": [
+          1618,
+          1621
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "When a parent's patch reaches a child that needs updating, updateComponent sets instance.next and runs the child's update effect synchronously.",
+      "quote": "normal update instance.next = n2 instance.update is the reactive effect. instance.update()",
+      "loc": {
+        "heading": "const updateComponent = (n1: VNode, n2: VNode, optimized: boolean) => {",
+        "lines": [
+          1338,
+          1341
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "setupRenderEffect gives the component's scheduler job the instance uid as its id, then runs update() at once for the initial mount.",
+      "quote": "job.i = instance job.id = instance.uid effect.scheduler = () => queueJob(job)",
+      "loc": {
+        "heading": "const setupRenderEffect: SetupRenderEffectFn = (",
+        "lines": [
+          1656,
+          1658
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S5",
+      "summary": "unmountComponent calls beforeUnmount hooks synchronously, then stops the scope and unmounts the subtree (which unmounts the children), then queues unmounted hooks as a post-render effect.",
+      "quote": "// beforeUnmount hook if (bum) { invokeArrayFns(bum) }",
+      "loc": {
+        "heading": "const unmountComponent = (",
+        "lines": [
+          2405,
+          2408
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S5",
+      "summary": "The subtree is unmounted before the component's own unmounted hooks are queued.",
+      "quote": "unmount(subTree, instance, parentSuspense, doRemove) … // unmounted hook if (um) { queuePostRenderEffect(um, parentSuspense) }",
+      "loc": {
+        "heading": "const unmountComponent = (",
+        "lines": [
+          2425,
+          2436
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "A lifecycle hook is stored on the target instance in a per-type array; it is appended unless prepend is set.",
+      "quote": "const hooks = target[type] || (target[type] = [])",
+      "loc": {
+        "heading": "export function injectHook(",
+        "lines": [
+          31,
+          31
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S6",
+      "summary": "Hooks run with tracking paused and currentInstance set to the owning instance.",
+      "quote": "disable tracking inside all lifecycle hooks since they can potentially be called inside effects. pauseTracking()",
+      "loc": {
+        "heading": "export function injectHook(",
+        "lines": [
+          38,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S6",
+      "summary": "With no active instance, dev builds warn that lifecycle injection APIs only work during setup(), and with async setup must be registered before the first await.",
+      "quote": "`Lifecycle injection APIs can only be used during execution of setup().` + (__FEATURE_SUSPENSE__ ? ` If you are using async setup(), make sure to register lifecycle ` + `hooks before the first await statement.`",
+      "loc": {
+        "heading": "export function injectHook(",
+        "lines": [
+          61,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S6",
+      "summary": "Hook registrations other than serverPrefetch are no-ops during SSR.",
+      "quote": "// post-create lifecycle registrations are noops during SSR (except for serverPrefetch)",
+      "loc": {
+        "heading": "const createHook =",
+        "lines": [
+          76,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S6",
+      "summary": "onBeforeMount, onMounted, onBeforeUpdate, onUpdated, onBeforeUnmount and onUnmounted are each createHook for the matching LifecycleHooks value.",
+      "quote": "export const onMounted: CreateHook = createHook(LifecycleHooks.MOUNTED)",
+      "loc": {
+        "heading": "const createHook =",
+        "lines": [
+          90,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "The main job queue is kept sorted by job id so components update parent to child, since a parent is created first and has a smaller id.",
+      "quote": "The queue needs to be sorted in increasing order of the job ids. This ensures that: 1. Components are updated from parent to child. As the parent is always created before the child it will always have a smaller id.",
+      "loc": {
+        "heading": "export function nextTick(): Promise<void>",
+        "lines": [
+          84,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S7",
+      "summary": "A component lifecycle hook array passed to queuePostFlushCb is appended to the pending post-flush list in order.",
+      "quote": "if cb is an array, it is a component lifecycle hook which can only be triggered by a job, which is already deduped in the main queue",
+      "loc": {
+        "heading": "export function queuePostFlushCb(cb: SchedulerJobs): void {",
+        "lines": [
+          149,
+          150
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S7",
+      "summary": "Pending post-flush callbacks are deduplicated and sorted by getId before they run.",
+      "quote": "const deduped = [...new Set(cbs)].sort((a, b) => getId(a) - getId(b))",
+      "loc": {
+        "heading": "export function flushPostFlushCbs(",
+        "lines": [
+          222,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S7",
+      "summary": "getId gives a job without an id -1 if it is a PRE job, otherwise Infinity.",
+      "quote": "job.id == null ? (job.flags! & SchedulerJobFlags.PRE ? -1 : Infinity) : job.id",
+      "loc": {
+        "heading": "const getId = (job: SchedulerJob): number =>",
+        "lines": [
+          285,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S7",
+      "summary": "flushJobs runs the main queue first and then the post-flush callbacks.",
+      "quote": "queue.length = 0 flushPostFlushCbs(seen)",
+      "loc": {
+        "heading": "function flushJobs(seen?: CountMap) {",
+        "lines": [
+          331,
+          333
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "modal verb for calling inject() synchronously in setup()",
+      "facts": [
+        "F52",
+        "F63"
+      ],
+      "note": "The guide says inject() 'should only be called' synchronously inside setup() (only when not using <script setup>); the API reference says it 'must be called' synchronously during setup()."
+    },
+    {
+      "id": "X2",
+      "topic": "modal verb for calling provide() synchronously in setup()",
+      "facts": [
+        "F47",
+        "F59"
+      ],
+      "note": "The guide says 'make sure' provide() is called synchronously (when not using <script setup>); the API reference says it 'must be called' synchronously, with no condition."
+    },
+    {
+      "id": "X3",
+      "topic": "what inject() does when no provider has the key",
+      "facts": [
+        "F53",
+        "F61"
+      ],
+      "note": "The guide says a runtime warning is given; the API reference says it returns undefined unless a default is given and does not mention the warning."
+    }
+  ]
+}

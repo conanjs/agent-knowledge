@@ -1,0 +1,1085 @@
+{
+  "profile": "pitfall",
+  "question": "Misconceptions and failure modes when choosing or upgrading Vue versions on 2026-12-16 (stable vue 3.5.47; vue 3.6.0-rc.19 release candidate; vue-router 5.7.1; pinia 4.1.0; nuxt 4.7.1), each with the source's own refutation and the harm of acting on it: 3.6 RC is stable / Vapor Mode is production-ready / supports every Vue API; a destructured prop stays reactive when passed to watch or a composable; Vue 2 still gets security fixes from the core team after EOL; Router 5 / Pinia 4 are rewrites with breaking APIs (and what does break); Nuxt 4 directory move (app/) and data-fetching default surprises; using pre-releases without pinning exact versions; TypeScript definition changes in a minor; regressions or behaviour changes in 3.5 patch releases or the 3.5 reactivity refactor (issues with the version that fixed them); hydration mismatch handling changes.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/about/releases.html",
+      "cache": "cache/37b91981ac3c.txt",
+      "fetched": "2026-12-16T08:35:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue.js official docs, release policy)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://v2.vuejs.org/lts/",
+      "cache": "cache/a5480798df03.txt",
+      "fetched": "2026-12-16T08:35:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue 2 official docs, LTS/EOL page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/vuejs/core/blob/minor/CHANGELOG.md",
+      "cache": "cache/47513b1bf52d.txt",
+      "fetched": "2026-12-16T08:35:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core repository changelog, minor branch)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://blog.vuejs.org/posts/vue-3-5",
+      "cache": "cache/361722899f0e.txt",
+      "fetched": "2026-12-16T08:35:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue blog, 3.5 release notes)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://router.vuejs.org/guide/migration/v4-to-v5.html",
+      "cache": "cache/648ff2714349.txt",
+      "fetched": "2026-12-16T08:35:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue Router official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://nuxt.com/docs/4.x/getting-started/upgrade",
+      "cache": "cache/1efc20b203e1.txt",
+      "fetched": "2026-12-16T08:35:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Nuxt official docs, upgrade guide)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/blob/main/CHANGELOG.md",
+      "cache": "cache/8c920c761721.txt",
+      "fetched": "2026-12-16T08:35:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core repository changelog, main branch)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vuejs/pinia/releases/tag/v4.0.0",
+      "cache": "cache/b7d8d2ed3469.txt",
+      "fetched": "2026-12-16T08:35:16Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/pinia release notes)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://github.com/vuejs/core/releases",
+      "cache": "cache/5ff6c929ccb2.txt",
+      "fetched": "2026-12-16T08:35:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core GitHub releases)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://github.com/vuejs/core/issues/11901",
+      "cache": "cache/3b2424f39630.txt",
+      "fetched": "2026-12-16T08:52:11Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S11",
+      "url": "https://github.com/vuejs/core/issues/12337",
+      "cache": "cache/d9ab10c509cc.txt",
+      "fetched": "2026-12-16T08:52:17Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S12",
+      "url": "https://dev.to/godofweb/i-built-a-tool-that-tells-you-what-vue-vapor-mode-will-break-in-your-app-1o77",
+      "cache": "cache/1c094dd22212.txt",
+      "fetched": "2026-12-16T08:52:18Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "dev.to/",
+      "rank_basis": "tier A: dev.to/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S13",
+      "url": "https://dev.to/parsajiravand/nuxt-4-migration-the-breaking-changes-that-actually-bite-6k1",
+      "cache": "cache/7d5f21247121.txt",
+      "fetched": "2026-12-16T08:52:18Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "dev.to/",
+      "rank_basis": "tier A: dev.to/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Vue's release policy says pre-releases must not be used in production, are unstable, may ship breaking changes between each other, and must be pinned to exact versions.",
+      "quote": "Pre-releases are meant for integration / stability testing, and for early adopters to provide feedback for unstable features. Do not use pre-releases in production. All pre-releases are considered unstable and may ship breaking changes in between, so always pin to exact versions when using pre-releases.",
+      "loc": {
+        "heading": "Pre Releases ​",
+        "lines": [
+          148,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Minor and major releases typically pass through alpha, beta and release candidate (RC) phases; the number of phases depends on the scope of changes.",
+      "quote": "Minor and major releases typically go through a series of pre-release phases: alpha, beta, and release candidate (RC). The number and type of pre-releases depend on the scope of changes.",
+      "loc": {
+        "heading": "Pre Releases ​",
+        "lines": [
+          144,
+          144
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Vue may ship incompatible TypeScript definition changes between minor versions, an exception to Semantic Versioning.",
+      "quote": "We may ship incompatible changes to TypeScript definitions between minor versions.",
+      "loc": {
+        "heading": "TypeScript Definitions ​",
+        "lines": [
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Reasons given: TypeScript itself ships incompatible changes between minors, and Vue may raise the minimum TypeScript version; TypeScript users can lock the current minor with a semver range and upgrade manually.",
+      "quote": "Occasionally we may need to adopt features that are only available in a newer version of TypeScript, raising the minimum required version of TypeScript. … If you are using TypeScript, you can use a semver range that locks the current minor and manually upgrade when a new minor version of Vue is released.",
+      "loc": {
+        "heading": "TypeScript Definitions ​",
+        "lines": [
+          132,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Code compiled by a newer minor's compiler may not work with an older minor's runtime; this concerns library authors who ship pre-compiled components, who may need to declare a minimum Vue minor.",
+      "quote": "A newer minor version of Vue compiler may generate code that isn't compatible with the Vue runtime from an older minor version. … As a result, your package may need to explicitly declare a minimum required minor version of Vue.",
+      "loc": {
+        "heading": "Compiled Code Compatibility with Older Runtime ​",
+        "lines": [
+          138,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Experimental features shipped in stable Vue are themselves unstable and may change between any release types, including patches.",
+      "quote": "Experimental features themselves are considered unstable, and should only be used in a controlled manner, with the expectation that the feature may change between any release types.",
+      "loc": {
+        "heading": "Experimental Features ​",
+        "lines": [
+          164,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "Vue 2 reached End of Life on December 31st, 2023; it stays downloadable but gets no further updates, including security and browser compatibility fixes.",
+      "quote": "Vue 2 will reach End of Life (EOL) on December 31st, 2023. After that date, Vue 2 will continue to be available in all existing distribution channels (CDNs and package managers), but will no longer receive updates, including security and browser compatibility fixes.",
+      "loc": {
+        "heading": "How long will Vue 2 be supported?",
+        "lines": [
+          216,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "The page states plainly that EOL software gets no security fixes, and that teams may need a supported version for regulations or company policies.",
+      "quote": "You won’t receive security fixes from EOL software. For the record, Vue 2 hasn’t really had any real vulnerabilities in the past, but you may need a supported version to fullfil regulations or company policies.",
+      "loc": {
+        "heading": "Security & Compliance",
+        "lines": [
+          258,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "Continued security and browser fixes for Vue 2 come from a partner's Extended LTS offering (HeroDevs NES, Never-Ending Support) with SLAs, not from the core team.",
+      "quote": "To address these concerns, we have partnered with industry experts to provide Extended LTS for Vue 2. This service will provide a version of Vue 2 that will continue to receive security and browser compatibility fixes, with SLAs (Service Level Agreements).",
+      "loc": {
+        "heading": "Security & Compliance",
+        "lines": [
+          264,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "The Vue 2 site carries a banner saying Vue 2 is EOL and no longer actively maintained.",
+      "quote": "Vue 2 has reached EOL and is no longer actively maintained.",
+      "loc": {
+        "heading": "Vue.js",
+        "lines": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "The 3.6.0-rc.1 notes say Vapor Mode is opt-in and supports only a subset of Vue APIs; features that depend on VNodes or the component public instance proxy are unavailable in Vapor components.",
+      "quote": "It is 100% opt-in and supports a subset of existing Vue APIs with mostly identical behavior. Features that depend on VNodes or the component public instance proxy are not available in Vapor components.",
+      "loc": {
+        "heading": "## About Vapor Mode",
+        "lines": [
+          820,
+          820
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "Even at RC, the recommended uses of Vapor Mode are limited to partial use in existing apps (a performance-sensitive page) or small new apps built entirely in Vapor.",
+      "quote": "Vapor Mode is feature-complete in Vue 3.6 RC. For now, we recommend using it in the following cases: … Partial usage in existing apps, such as implementing a performance-sensitive page in Vapor Mode. … Building small new apps entirely in Vapor Mode.",
+      "loc": {
+        "heading": "### General Stability Notes",
+        "lines": [
+          826,
+          829
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "Features unsupported in Vapor Mode as of the RC notes: Options API, app.config.globalProperties, getCurrentInstance() (returns null), @vue:xxx per-element lifecycle events, v-memo, and $el/$props/$attrs/$slots/$refs on component template refs.",
+      "quote": "The following features are currently unsupported or do not apply to Vapor Mode: … Options API … `app.config.globalProperties` … `getCurrentInstance()` returns `null` in Vapor components … `@vue:xxx` per-element lifecycle events … `v-memo`",
+      "loc": {
+        "heading": "## Feature Compatibility",
+        "lines": [
+          893,
+          899
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "Vapor/VDOM interop covers standard props, events and slots but not every edge case; VDOM-based component libraries may have rough edges in Vapor Mode, and the team recommends separate regions per rendering mode.",
+      "quote": "This currently covers standard props, events, and slots usage, but does not yet account for all possible edge cases. For example, there may still be rough edges when using a VDOM-based component library in Vapor Mode. … In general, we recommend having distinct regions in an app where one rendering mode or the other is used, and avoiding mixed nesting as much as possible.",
+      "loc": {
+        "heading": "### Enabling VDOM Interop",
+        "lines": [
+          887,
+          889
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "Minor Vapor-vs-VDOM behaviour inconsistencies may remain and are not treated as breaking changes unless the behaviour was documented.",
+      "quote": "Vapor Mode attempts to match VDOM Mode behavior as much as possible, but minor inconsistencies may still exist in edge cases because the two rendering modes are fundamentally different. In general, a minor inconsistency is not considered a breaking change unless the behavior has previously been documented.",
+      "loc": {
+        "heading": "## Behavior Consistency",
+        "lines": [
+          972,
+          972
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "3.6.0-rc.2 shipped a BREAKING CHANGE between release candidates: Vapor event delegation became opt-in via .delegate and the compilerOptions.eventDelegation option was removed.",
+      "quote": "To align Vapor Mode with standard Vue and native DOM event behavior, DOM event listeners are now attached directly to elements by default. … The `compilerOptions.eventDelegation` option has been removed. Remove this option from existing configurations and add `.delegate` to individual listeners where delegation is desired.",
+      "loc": {
+        "heading": "#### Vapor event delegation is now opt-in",
+        "lines": [
+          778,
+          785
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The 3.6.0-rc.1 notes state Vapor delegates eligible events to document, so an ancestor's stopPropagation() stops the delegated handler from running.",
+      "quote": "Vapor delegates eligible events to `document`. Each element stores its own handler, and a single document listener walks the event path and invokes matching handlers. … If any ancestor calls `stopPropagation()`, the event never reaches `document`, and the delegated handler will not run.",
+      "loc": {
+        "heading": "### Event Delegation and `stopPropagation()`",
+        "lines": [
+          906,
+          908
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The 3.6.0-beta.1 notes claimed Vapor Mode had feature parity with all stable VDOM features, except Suspense in Vapor-only mode.",
+      "quote": "Vapor Mode now has feature parity with all stable features in Virtual DOM mode. Suspense is not supported in Vapor-only mode, but you can render Vapor components inside a VDOM Suspense.",
+      "loc": {
+        "heading": "# [3.6.0-beta.1](https://github.com/vuejs/core/compare/v3.6.0-alpha.7...v3.6.0-beta.1) (2025-12-23)",
+        "lines": [
+          1496,
+          1496
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The beta notes called Vapor Mode feature-complete but still unstable.",
+      "quote": "Vapor Mode is feature-complete in Vue 3.6 beta, but is still considered unstable.",
+      "loc": {
+        "heading": "#### General Stability Notes",
+        "lines": [
+          1532,
+          1532
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "3.6 also contains a major refactor of @vue/reactivity based on alien-signals, announced with the RC phase.",
+      "quote": "Vue 3.6 is now entering the RC phase as we have completed the intended feature set for Vapor Mode. … 3.6 also includes a major refactor of `@vue/reactivity` based on [alien-signals](https://github.com/stackblitz/alien-signals)",
+      "loc": {
+        "heading": "# Vue 3.6.0-rc.1",
+        "lines": [
+          791,
+          793
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "A destructured prop is compiled to props.x, so watching it or passing it to a composable while keeping reactivity needs a getter wrapper.",
+      "quote": "Access to a destructured variable, e.g. count, is automatically compiled into props.count by the compiler, so they are tracked on access. Similar to props.count, watching the destructured prop variable or passing it into a composable while retaining reactivity requires wrapping it in a getter:",
+      "loc": {
+        "heading": "Reactive Props Destructure ​",
+        "lines": [
+          86,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "Passing a destructured prop directly to watch() is a compile-time error; the fix is watch(() => count), and composables should normalize input with toValue().",
+      "quote": "// ^ results in compile-time error … // ^ wrap in a getter, works as expected … // composables should normalize the input with `toValue()`",
+      "loc": {
+        "heading": "Reactive Props Destructure ​",
+        "lines": [
+          89,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "Since 3.5, hydration mismatch warnings for values that inevitably differ (like dates) can be suppressed with data-allow-mismatch, optionally limited to text, children, class, style or attribute.",
+      "quote": "we can now suppress the resulting hydration mismatch warnings with data-allow-mismatch attributes: … You can also limit what types of mismatches are allowed by providing a value to the attribute, where the possible values are text, children, class, style, and attribute.",
+      "loc": {
+        "heading": "data-allow-mismatch ​",
+        "lines": [
+          148,
+          153
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "Deferred Teleport needs the explicit defer prop because the default Teleport behaviour stays backwards compatible.",
+      "quote": "This behavior requires the defer prop because the default behavior needs to be backwards compatible.",
+      "loc": {
+        "heading": "Deferred Teleport ​",
+        "lines": [
+          211,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S5",
+      "summary": "Vue Router 5 is a transition release that merges unplugin-vue-router; users without unplugin-vue-router face no breaking changes, except that the IIFE build no longer includes @vue/devtools-api (v8 has no IIFE build).",
+      "quote": "Vue Router 5 is a transition release that merges unplugin-vue-router (file-based routing) into the core package. If you're using Vue Router 4 without unplugin-vue-router, there are no breaking changes - you can upgrade without any code modifications. The only exception is that the iife build no longer includes @vue/devtools-api because it has been upgraded to v8 and does not expose an IIFE build itself.",
+      "loc": {
+        "heading": "Migrating to Vue Router 5 ​",
+        "lines": [
+          186,
+          186
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "The breaking step is planned for Vue Router 6, which will be ESM-only and remove deprecated APIs.",
+      "quote": "Vue Router 6 will be ESM-only and remove deprecated APIs. v5 gives you time to prepare for that transition.",
+      "loc": {
+        "heading": "Migrating to Vue Router 5 ​",
+        "lines": [
+          188,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "For unplugin-vue-router users, migrating to Router 5 is mostly import path changes.",
+      "quote": "If you were using unplugin-vue-router for file-based routing, migration is mostly import path changes.",
+      "loc": {
+        "heading": "From unplugin-vue-router ​",
+        "lines": [
+          199,
+          199
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S6",
+      "summary": "Nuxt 4's new directory structure is rated Significant impact, but Nuxt keeps backwards compatibility and does not apply it when it detects the old layout.",
+      "quote": "🚦 Impact Level: Significant … Nuxt now defaults to a new directory structure, with backwards compatibility (so if Nuxt detects you are using the old structure, such as with a top-level app/pages/ directory, this new structure will not apply).",
+      "loc": {
+        "heading": "New Directory Structure",
+        "lines": [
+          515,
+          517
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S6",
+      "summary": "Nuxt 4's default srcDir is app/, and serverDir now defaults to <rootDir>/server.",
+      "quote": "the new Nuxt default srcDir is app/ by default, and most things are resolved from there. … serverDir now defaults to <rootDir>/server rather than <srcDir>/server",
+      "loc": {
+        "heading": "What Changed",
+        "lines": [
+          523,
+          525
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S6",
+      "summary": "Moving to app/ is not required, except that a project with a custom srcDir gets modules/, public/, shared/ and server/ resolved from rootDir instead.",
+      "quote": "However, migration is not required. If you wish to keep your current folder structure, Nuxt should auto-detect it. (If it does not, please raise an issue.) The one exception is that if you already have a custom srcDir. In this case, you should be aware that your modules/, public/, shared/ and server/ folders will be resolved from your rootDir rather than from your custom srcDir.",
+      "loc": {
+        "heading": "Migration Steps",
+        "lines": [
+          591,
+          591
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S6",
+      "summary": "In Nuxt 4, useAsyncData/useFetch calls with the same key share data, error and status refs, so calls with an explicit key must not have conflicting deep, transform, pick, getCachedData or default options.",
+      "quote": "All calls to useAsyncData or useFetch with the same key now share the same data, error and status refs. This means that it is important that all calls with an explicit key must not have conflicting deep, transform, pick, getCachedData or default options.",
+      "loc": {
+        "heading": "What Changed",
+        "lines": [
+          614,
+          614
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S6",
+      "summary": "getCachedData is now called on every fetch, including watcher-triggered and refreshNuxtData refetches, and receives a context with the cause.",
+      "quote": "The getCachedData function is now called every time data is fetched, even if this is caused by a watcher or calling refreshNuxtData. (Previously, new data was always fetched and this function was not called in these cases.)",
+      "loc": {
+        "heading": "What Changed",
+        "lines": [
+          616,
+          616
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S6",
+      "summary": "data and error from useAsyncData now default to undefined instead of null; code checking for null must check undefined.",
+      "quote": "data and error objects returned from useAsyncData will now default to undefined. … If you were checking if data.value or error.value were null, you can update these checks to check for undefined instead.",
+      "loc": {
+        "heading": "What Changed",
+        "lines": [
+          1020,
+          1028
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S6",
+      "summary": "data from useAsyncData/useFetch is a shallowRef in Nuxt 4, so mutating a nested property no longer triggers reactivity; deep: true opts back in.",
+      "quote": "The data object returned from useAsyncData, useFetch, useLazyAsyncData and useLazyFetch is now a shallowRef rather than a ref. … But if your code changes a property within that data structure, this will not trigger any reactivity in your app.",
+      "loc": {
+        "heading": "Shallow Data Reactivity in useAsyncData and useFetch",
+        "lines": [
+          1216,
+          1220
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S7",
+      "summary": "Vue 3.5.0 refactored the reactivity system to use version counting and doubly-linked list tracking.",
+      "quote": "Refactor reactivity system to use version counting and doubly-linked list tracking ([#10397](https://github.com/vuejs/core/pull/10397))",
+      "loc": {
+        "heading": "### Reactivity",
+        "lines": [
+          906,
+          906
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S7",
+      "summary": "3.5.5 fixed a reactivity memory leak by cleaning up deps, closing issue #11901.",
+      "quote": "properly clean up deps, fix memory leak … closes [#11901]",
+      "loc": {
+        "heading": "## [3.5.5](https://github.com/vuejs/core/compare/v3.5.4...v3.5.5) (2024-09-13)",
+        "lines": [
+          826,
+          826
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S7",
+      "summary": "3.5.7 fixed further reactivity memory leaks: a dev-only leak and a leak from dep instances of garbage-collected objects.",
+      "quote": "fix dev-only memory leak by updating dep.subsHead on sub removal … fix memory leak from dep instances of garbage collected objects",
+      "loc": {
+        "heading": "## [3.5.7](https://github.com/vuejs/core/compare/v3.5.6...v3.5.7) (2024-09-20)",
+        "lines": [
+          785,
+          786
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S7",
+      "summary": "A computed fix shipped in 3.5.2 was reverted in 3.5.3 and then re-applied in 3.5.4 (revert of the revert).",
+      "quote": "Revert \"fix: Revert \"fix(reactivity): self-referencing computed should refresh\"\"",
+      "loc": {
+        "heading": "## [3.5.4](https://github.com/vuejs/core/compare/v3.5.3...v3.5.4) (2024-09-10)",
+        "lines": [
+          839,
+          839
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S7",
+      "summary": "3.5.3 reverted the self-referencing computed fix released the day before in 3.5.2.",
+      "quote": "Revert \"fix(reactivity): self-referencing computed should refresh\"",
+      "loc": {
+        "heading": "## [3.5.3](https://github.com/vuejs/core/compare/v3.5.2...v3.5.3) (2024-09-06)",
+        "lines": [
+          856,
+          856
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S7",
+      "summary": "3.5.9 fixed a property dep removal regression in reactivity.",
+      "quote": "fix property dep removal regression",
+      "loc": {
+        "heading": "## [3.5.9](https://github.com/vuejs/core/compare/v3.5.8...v3.5.9) (2024-09-26)",
+        "lines": [
+          758,
+          758
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S7",
+      "summary": "3.5.6 restored the old behaviour when withDefaults is combined with props destructure, and fixed exponential cost for deeply chained computeds.",
+      "quote": "preserve old behavior when using withDefaults with destructure … avoid exponential perf cost and reduce call stack depth for deeply chained computeds",
+      "loc": {
+        "heading": "## [3.5.6](https://github.com/vuejs/core/compare/v3.5.5...v3.5.6) (2024-09-16)",
+        "lines": [
+          806,
+          807
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S7",
+      "summary": "3.5.14 fixed a computed that recomputed even though it tracked no reactive data (PR #12341).",
+      "quote": "should not recompute if computed does not track reactive data ([#12341]",
+      "loc": {
+        "heading": "## [3.5.14](https://github.com/vuejs/core/compare/v3.5.13...v3.5.14) (2025-05-15)",
+        "lines": [
+          641,
+          641
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S7",
+      "summary": "A server-renderer change shipped in 3.5.31 (cleanup of component effect scopes after SSR render) was reverted in the next patch, 3.5.32.",
+      "quote": "Revert \"fix(server-renderer): cleanup component effect scopes after SSR render\" (#14674)",
+      "loc": {
+        "heading": "### Reverts",
+        "lines": [
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S7",
+      "summary": "Type definitions for shallowReactive changed in two consecutive patches: 3.5.31 stopped its marker leaking into value unions, and 3.5.32 switched to private branding.",
+      "quote": "use private branding for shallowReactive ([#14641]",
+      "loc": {
+        "heading": "## [3.5.32](https://github.com/vuejs/core/compare/v3.5.31...v3.5.32) (2026-04-03)",
+        "lines": [
+          295,
+          295
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S7",
+      "summary": "3.5.31 changed shallowReactive types to stop its marker leaking into value unions.",
+      "quote": "prevent shallowReactive marker from leaking into value unions",
+      "loc": {
+        "heading": "## [3.5.31](https://github.com/vuejs/core/compare/v3.5.30...v3.5.31) (2026-03-25)",
+        "lines": [
+          321,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S7",
+      "summary": "3.5.39 changed hydration so data-allow-mismatch is respected on conditional branches, and forces patching of dynamic props when hydrating.",
+      "quote": "force patch dynamic props when hydrating … respect data-allow-mismatch on conditional branches",
+      "loc": {
+        "heading": "## [3.5.39](https://github.com/vuejs/core/compare/v3.5.38...v3.5.39) (2026-06-25)",
+        "lines": [
+          209,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S7",
+      "summary": "3.5.47, the current stable, still carries hydration fixes, such as continuing after a static vnode mismatch.",
+      "quote": "continue from the node after a static vnode mismatch",
+      "loc": {
+        "heading": "## [3.5.47](https://github.com/vuejs/core/compare/v3.5.46...v3.5.47) (2026-12-03)",
+        "lines": [
+          21,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S8",
+      "summary": "Pinia 4 has only technically breaking changes: it is ESM only, and @vue/devtools-api (upgraded to v8) must now be installed alongside pinia.",
+      "quote": "Pinia 4 contains only technically breaking changes: ESM only and upgrading @vue/devtools-api which now must be installed alongside pinia.",
+      "loc": {
+        "heading": "Pinia 4",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S9",
+      "summary": "On GitHub, v3.6.0-rc.19 is labelled Pre-release while v3.5.47 carries the Latest label.",
+      "quote": "v3.6.0-rc.19 … Pre-release",
+      "loc": {
+        "heading": "Releases · vuejs/core",
+        "lines": [
+          217,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S9",
+      "summary": "v3.5.47 is the release GitHub labels Latest.",
+      "quote": "v3.5.47 Latest",
+      "loc": {
+        "heading": "Releases · vuejs/core",
+        "lines": [
+          403,
+          405
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S9",
+      "summary": "Release notes for pre-releases live in the CHANGELOG.md of the minor branch, not the main changelog.",
+      "quote": "For stable releases, please refer to CHANGELOG.md for details. … For pre-releases, please refer to CHANGELOG.md of the minor branch.",
+      "loc": {
+        "heading": "Releases · vuejs/core",
+        "lines": [
+          255,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S10",
+      "summary": "A user reported a memory leak that began in Vue 3.5.x (seen on 3.5.4) and did not occur in 3.4.38.",
+      "quote": "The problem started to appear in Vue 3.5.* (including version 3.5.4). There are no problems in version 3.4.38.",
+      "loc": {
+        "heading": "Memory leak #11901",
+        "lines": [
+          223,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S10",
+      "summary": "The reported harm: memory grew without bound with active socket connections, over 3 GB of heap in 5-10 minutes with 10 connections.",
+      "quote": "After establishing a socket connection from which data is coming, the memory grows infinitely. Moreover, the more socket connections, the more the memory grows without stopping. With 10 connections in 5-10 minutes, the heap size consumption is more than 3 GB.",
+      "loc": {
+        "heading": "Memory leak #11901",
+        "lines": [
+          233,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S10",
+      "summary": "The issue was closed by commit 8ea5d6d on Sep 13, 2024.",
+      "quote": "closed this as completedin 8ea5d6don Sep 13, 2024",
+      "loc": {
+        "heading": "Memory leak #11901",
+        "lines": [
+          441,
+          441
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S10",
+      "summary": "A later commenter reported that 3.5.5 solved the problem but 3.5.6 brought it back, in dev mode only, in a Quasar app.",
+      "quote": "Version 3.5.5 had solved the problem, the new version 3.5.6 brought back the problem, but now my application made with Vue lag after 15 min of use, and crashes totally after 1h to 2h, is this a new memory leak? … Important note: this happens in dev mode, in release mode everything's fine (for now)",
+      "loc": {
+        "heading": "Memory leak #11901",
+        "lines": [
+          465,
+          467
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S11",
+      "summary": "Issue #12337, labelled regression, reports that a computed with no reactive dependencies recomputes on 3.5.12 but not on 3.5.5.",
+      "quote": "Vue version … 3.5.12 … ❌ NOT WORK minimal reproduction - 3.5.12 … ✅ WORK minimal reproduction - 3.5.5",
+      "loc": {
+        "heading": "The computed will continuously recompute if it doesn’t track any reactive data.#12337",
+        "lines": [
+          217,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S11",
+      "summary": "The regression was closed as completed by PR #12341 on May 1, 2025.",
+      "quote": "closed this as completedin #12341on May 1, 2025",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          318,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S12",
+      "summary": "The author warns that some Vapor failures are silent: the build passes, the console is empty, and a feature stops working in production.",
+      "quote": "But not every feature and not every library works in a Vapor component yet. And the worst failures make no sound. The build passes. The console is empty. A button stops opening its dialog, and you find out in production.",
+      "loc": {
+        "heading": "Vue 3.6 brings Vapor mode. You add one word to a component:",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S12",
+      "summary": "Concrete case: with Vue 3.6.0-rc.14 and older, Reka UI's as-child inside a Vapor component passed no attributes or listeners, so a shadcn-vue dialog button had no click listener; fixed in 3.6.0-rc.15.",
+      "quote": "With Vue 3.6.0-rc.14 and older, as-child inside a Vapor component does not pass attributes or listeners to the child. The button renders fine. It just has no click listener. … It's fixed in Vue 3.6.0-rc.15 now.",
+      "loc": {
+        "heading": "A real example",
+        "lines": [
+          72,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S12",
+      "summary": "A component can work under interop (createApp with vaporInteropPlugin) but break under pure createVaporApp, where every component must be Vapor.",
+      "quote": "Pure: you use createVaporApp() and drop the virtual DOM runtime. Every component in the tree must be Vapor. … A component can be fine for one and broken for the other",
+      "loc": {
+        "heading": "Two answers for each component",
+        "lines": [
+          103,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S13",
+      "summary": "Example harm of the null-to-undefined default: an `=== null` check on useAsyncData data stops matching, so a guest banner no longer shows for logged-out users.",
+      "quote": "The guest banner stops appearing for logged-out users on first paint. Nobody touched useAsyncData. Nobody touched the banner component. The bug is two features away from the code that actually changed, because data now defaults to undefined, not null — and undefined === null is false.",
+      "loc": {
+        "heading": "The problem: the upgrade that isn't a patch bump",
+        "lines": [
+          156,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S13",
+      "summary": "The author says a shared-key option mismatch only gives a dev console warning, not an error, so wrong data can still ship.",
+      "quote": "Nuxt warns about the mismatch in dev (a console warning, not a thrown error), … but it doesn't stop the build and it doesn't fix the data",
+      "loc": {
+        "heading": "Stage 2: the Singleton Data Fetching Layer",
+        "lines": [
+          217,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S13",
+      "summary": "The author lists more options that must match across same-key calls than the official guide does: handler, serialize and middleware as well.",
+      "quote": "Only if two useAsyncData/useFetch calls share a key with mismatched options (transform, deep, pick, getCachedData, serialize, default, middleware, or the handler itself).",
+      "loc": {
+        "heading": "Will my app silently return wrong data after upgrading?",
+        "lines": [
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S13",
+      "summary": "The author holds that the app/ directory default rarely breaks apps; the data layer and default-value changes are the real risk.",
+      "quote": "The app/ directory default is backwards-compatible and rarely the thing that actually breaks; the data layer and default-value changes are.",
+      "loc": {
+        "heading": "Key takeaways",
+        "lines": [
+          371,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S13",
+      "summary": "Deep-mutating useAsyncData results is called the most common silent breakage from the shallowRef change.",
+      "quote": "Deep-mutating useAsyncData results in place is the most common silent breakage from the shallowRef change — the data changed, the UI just doesn't notice, which looks like an unrelated rendering bug.",
+      "loc": {
+        "heading": "Edge cases and gotchas",
+        "lines": [
+          278,
+          278
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S13",
+      "summary": "The author recommends setting future.compatibilityVersion: 4 on the Nuxt 3 package to surface Nuxt 4 breakage before bumping the package.",
+      "quote": "With that flag set, your Nuxt 3 app runs with Nuxt 4's new defaults — the data layer contract, the null/undefined change, the directory resolution — so you see every real breakage in your own code, in your own dev server, without touching your dependency tree yet.",
+      "loc": {
+        "heading": "Stage 5: the staged migration path",
+        "lines": [
+          266,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S13",
+      "summary": "The author states Nuxt 3 reached end-of-life on July 31, 2026.",
+      "quote": "Nuxt 3 reached end-of-life on July 31, 2026 — this migration is no longer optional maintenance, it's closing a real security gap.",
+      "loc": {
+        "heading": "Key takeaways",
+        "lines": [
+          369,
+          369
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does Vapor Mode support every stable Vue feature?",
+      "facts": [
+        "F18",
+        "F11",
+        "F13"
+      ],
+      "note": "3.6.0-beta.1 notes claim feature parity with all stable VDOM features; the later 3.6.0-rc.1 notes say Vapor supports a subset and list unsupported features"
+    },
+    {
+      "id": "X2",
+      "topic": "does Vapor delegate events to document by default?",
+      "facts": [
+        "F17",
+        "F16"
+      ],
+      "note": "the rc.1 notes say eligible events are delegated to document; rc.2 made delegation opt-in (.delegate) as a breaking change, so the rc.1 text is outdated"
+    },
+    {
+      "id": "X3",
+      "topic": "how risky is Nuxt 4's app/ directory change?",
+      "facts": [
+        "F28",
+        "F64"
+      ],
+      "note": "the official guide rates it Significant impact; the Rank 6 blog says it rarely breaks apps (both agree it is backwards compatible)"
+    },
+    {
+      "id": "X4",
+      "topic": "which useAsyncData options must match across same-key calls?",
+      "facts": [
+        "F31",
+        "F63"
+      ],
+      "note": "the official guide lists deep, transform, pick, getCachedData, default; the blog also lists serialize, middleware and the handler"
+    },
+    {
+      "id": "X5",
+      "topic": "was the 3.5 reactivity memory leak fixed in 3.5.5?",
+      "facts": [
+        "F36",
+        "F55",
+        "F37"
+      ],
+      "note": "the changelog closes #11901 in 3.5.5; a commenter reports a dev-mode leak again in 3.5.6; 3.5.7 lists further leak fixes including a dev-only one (not confirmed as the same bug)"
+    }
+  ]
+}
