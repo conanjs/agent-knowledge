@@ -216,6 +216,7 @@ One codebase's route from the second row to the third: it first measured boundar
 ## Related
 - `go/packages-modules/service-with-internal-modules.md` — the six rules in Go, with the lab runs.
 - `rust/project-structure/structuring-a-service-with-many-modules.md` — the six rules in Rust, with the lab runs.
+- `nodejs/express-service/service-with-business-areas.md` — the six rules in Node.js with TypeScript and Express, with the lab runs.
 - `go/packages-modules/service-structure-deep-dive.md` and `rust/project-structure/service-structure-deep-dive.md` — every option each lab tried, and one request followed through the folders.
 - `software-design/architecture-styles/hexagonal-architecture.md` — ports and adapters, the shape rule 2 applies between areas.
 - `software-design/architecture-styles/vertical-slice-architecture.md` — the slice rule and a tested boundaries lint.

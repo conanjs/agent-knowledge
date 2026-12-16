@@ -1,0 +1,13 @@
+# One workspace and one lockfile for the whole lab.
+packages:
+  - shop
+  - alt/*
+  - alt/packages/*
+  - '!alt/packages-cycle'
+  - '!alt/engines'
+  - '!alt/engines-strict'
+  - '!alt/lockfile-drift'
+# No dependency build script is approved. esbuild (pulled in by vitest, alt/vitest only)
+# has a postinstall script; it is listed as reviewed and disallowed.
+allowBuilds:
+  esbuild: false

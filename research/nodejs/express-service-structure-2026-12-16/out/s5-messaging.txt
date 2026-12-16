@@ -1,0 +1,81 @@
+# S5 Messaging: dual write, outbox and relay, duplicates, the idempotent consumer, Redis Pub/Sub and Streams
+# Written by scripts/s5-messaging.mjs; one run. Paths of the machine are shown as <lab>.
+
+== S5.1 dual write: the order in PostgreSQL and the event on the broker, as two separate writes
+$ node lab/tool.ts dual-write
+commit, then publish : process died between the commit and the publish
+  -> orders=1 | outbox rows=0 unsent=0 | stream entries=0 pending=0 | pen: in_stock=10 units_sold=0   (an order nobody was told about)
+publish, then commit : the transaction failed after the publish
+  -> orders=0 | outbox rows=0 unsent=0 | stream entries=1 pending=0 | pen: in_stock=10 units_sold=0   (an event about an order that does not exist)
+[exit 0]
+
+== S5.2 transactional outbox: the event row is written in the transaction of the order
+$ node lab/tool.ts outbox
+place(pen, 3), payment declined: payment declined
+  -> orders=0 | outbox rows=0 unsent=0 | stream entries=0 pending=0 | pen: in_stock=10 units_sold=0
+place(pen, 3), accepted
+  -> orders=1 | outbox rows=1 unsent=1 | stream entries=0 pending=0 | pen: in_stock=7 units_sold=0
+[exit 0]
+
+== S5.3 the relay dies after the publish and before the row is marked
+$ node lab/tool.ts reset
+reset: orders=0 | outbox rows=0 unsent=0 | stream entries=0 pending=0 | pen: in_stock=10 units_sold=0
+[exit 0]
+$ node lab/tool.ts place pen 3
+placed 3 x pen: orders=1 | outbox rows=1 unsent=1 | stream entries=0 pending=0 | pen: in_stock=7 units_sold=0
+[exit 0]
+$ WORKER_ROLES=relay LAB_CRASH=relay-after-publish node src/programs/worker/main.ts
+worker worker-1 started: roles=relay
+relay: published, dying before the row is marked
+[exit 137]
+$ node lab/tool.ts state
+orders=1 | outbox rows=1 unsent=1 | stream entries=1 pending=0 | pen: in_stock=7 units_sold=0
+[exit 0]
+$ WORKER_ROLES=relay node src/programs/worker/main.ts   # the next relay
+worker worker-1 started: roles=relay
+relay: sent 1
+worker stopping (message)
+worker stopped
+[exit 0]
+$ node lab/tool.ts state
+orders=1 | outbox rows=1 unsent=0 | stream entries=2 pending=0 | pen: in_stock=7 units_sold=0
+[exit 0]
+$ node lab/tool.ts stream
+1797381988715-0  event_id=0e71c461-adcd-496d-a422-6592d3987dbd  payload={"event_id":"0e71c461-adcd-496d-a422-6592d3987dbd","type":"orders.placed","version":1,"order_id":1,"sku":"pen","qty":3,"total_cents":300}
+1797381990515-0  event_id=0e71c461-adcd-496d-a422-6592d3987dbd  payload={"event_id":"0e71c461-adcd-496d-a422-6592d3987dbd","type":"orders.placed","version":1,"order_id":1,"sku":"pen","qty":3,"total_cents":300}
+[exit 0]
+
+== S5.4 two deliveries of one event: a consumer that just applies them, and the idempotent consumer
+$ node lab/tool.ts consume-naive
+naive consumer (no processed_events check) applied every stream entry: orders=1 | outbox rows=1 unsent=0 | stream entries=2 pending=0 | pen: in_stock=7 units_sold=6
+[exit 0]
+$ node lab/tool.ts clear-sales
+sales cleared: orders=1 | outbox rows=1 unsent=0 | stream entries=2 pending=0 | pen: in_stock=7 units_sold=0
+[exit 0]
+$ WORKER_ROLES=consumer LAB_CRASH=consumer-before-ack node src/programs/worker/main.ts   # dies after its commit, before XACK
+worker worker-1 started: roles=consumer
+consumer: 0e71c461 redelivered=false applied=true
+consumer: committed, dying before the acknowledgement
+[exit 137]
+$ node lab/tool.ts state
+orders=1 | outbox rows=1 unsent=0 | stream entries=2 pending=2 | pen: in_stock=7 units_sold=3
+[exit 0]
+$ docker exec xsvc-redis redis-cli XPENDING orders.placed inventory
+2 | 1797381988715-0 | 1797381990515-0 | worker-1 | 2
+[exit 0]
+$ WORKER_ROLES=consumer node src/programs/worker/main.ts   # the consumer starts again
+worker worker-1 started: roles=consumer
+consumer: 0e71c461 redelivered=true applied=false
+consumer: 0e71c461 redelivered=true applied=false
+worker stopping (message)
+worker stopped
+[exit 0]
+$ node lab/tool.ts state
+orders=1 | outbox rows=1 unsent=0 | stream entries=2 pending=0 | pen: in_stock=7 units_sold=3
+[exit 0]
+
+== S5.5 Redis Pub/Sub against a Stream with a consumer group: the reader is away for messages 6 to 10
+$ node lab/tool.ts pubsub
+Pub/Sub : PUBLISH replies [1,1,1,1,1,0,0,0,0,0]; subscriber received 5 of 10: m1 m2 m3 m4 m5
+Stream + consumer group: consumer received 10 of 10: m1 m2 m3 m4 m5 m6 m7 m8 m9 m10; entries kept in the stream: 10
+[exit 0]

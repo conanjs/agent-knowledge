@@ -1,0 +1,36 @@
+# Versions the lab ran on (2026-12-16, Windows 11 x64)
+# Written by scripts/versions.mjs; one run. Paths of the machine are shown as <lab>.
+
+node v24.22.1
+$ pnpm --version
+12.21.0
+[exit 0]
+
+== direct dependencies of every package of the lab, as resolved in pnpm-lock.yaml
+express-service-structure-lab: dependency-cruiser 18.9.1, eslint 10.17.0, typescript 6.0.3, typescript-eslint 8.76.0
+alt-aliases: typescript 7.0.2
+alt-config-libs: convict 6.2.5, dotenv 18.0.10, envalid 9.0.0, zod 4.6.7
+alt-convention: @types/node 24.19.5, typescript 7.0.2
+alt-layers: @types/node 24.19.5, typescript 7.0.2
+alt-lint-ts7: eslint 10.17.0, typescript 7.0.2, typescript-eslint 8.76.0
+@alt/app: @types/node 24.19.5, typescript 7.0.2
+@alt/inventory: typescript 7.0.2
+@alt/kernel: typescript 7.0.2
+@alt/orders: typescript 7.0.2
+alt-references: typescript 7.0.2
+alt-vitest: vitest 5.1.2
+shop: @types/express 5.0.6, @types/node 24.19.5, @types/pg 8.23.1, @types/ws 8.18.2, express 5.3.0, node-pg-migrate 9.0.1, pg 8.23.1, redis 6.4.0, typescript 7.0.2, ws 8.23.2, zod 4.6.7
+
+pnpm-lock.yaml: 331 packages in all (the "packages:" section of its second document; the first document pins pnpm itself)
+
+== servers (Docker containers xsvc-postgres and xsvc-redis)
+$ docker exec xsvc-postgres psql -U postgres -At -c "select version()"
+PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+[exit 0]
+$ docker exec xsvc-redis redis-cli INFO server
+redis_version:8.12.0
+[exit 0]
+$ docker image inspect --format "{{index .RepoTags 0}} {{index .RepoDigests 0}}" postgres:17 redis:8
+postgres:17 postgres@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
+redis:8 redis@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
+[exit 0]
