@@ -27,3 +27,28 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
+
+### T-216 Babylon.js: cover the physics, particle and loader areas the runs left out
+- status: open
+- next: Run research-orchestrator (full-verified) for knowledge/babylonjs/physics-and-particles/ and assets-and-animation/: physics constraints, raycast and shape cast, character controller, PhysicsMaterial combine modes, sub-emitters, ParticleHelper, the Node Particle Editor, the GLTF2Export API, Draco/meshopt decoder config, ContainerAssetTask; synthesize into the existing subtopics
+- from: 2026-12-16
+
+### T-217 Babylon.js: textures doc and the uncovered docs sections
+- status: open
+- next: rendering/ has no textures doc (formats and KTX2, sampling modes, render targets); docs sections with no subtopic yet: Audio, Post Processes, Sprites, Frame Graph, Flow Graph, Viewer, Crowd Navigation, Exporters (see knowledge/babylonjs/learning-path.md). Plan one run per area V wants
+- from: 2026-12-16
+
+### T-218 Babylon.js: settle the open conflicts left in the pitfalls sections
+- status: open
+- next: Six ⚖️ conflicts in knowledge/babylonjs/: Playground build version, localhost over HTTPS for WebXR, WebGL2 morph-target attribute limit, AssetsManager task count, maxSimultaneousLights ceiling, shadow filter default (docs vs 9.40.0 source). Settle each with one lab run or a source read, then edit the doc
+- from: 2026-12-16
+
+### T-219 Source ranks for Babylon.js hosts: V decides
+- status: open
+- next: research/babylonjs/research-plan.md section 10 lists 8 proposed source-rank rules (doc.babylonjs.com, github.com/BabylonJS, jsDelivr/unpkg/raw @babylonjs, registry.khronos.org/glTF -> 1; blogs.windows.com/windowsdeveloper -> 4). Ask V which to add to the source-ranks config
+- from: 2026-12-16
+
+### T-220 fetch-source: parallel workers overwrite sources.json
+- status: open
+- next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
+- from: 2026-12-16

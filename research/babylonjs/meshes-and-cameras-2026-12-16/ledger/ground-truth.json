@@ -1,0 +1,1205 @@
+{
+ "profile": "ground-truth",
+ "question": "What are the exact mechanism and contracts of the Babylon.js 9.40.0 scene graph, from the source at tag 9.40.0 and the official docs? (a) TransformNode.computeWorldMatrix composition and caching; (b) parent vs setParent, setPivotPoint/setPivotMatrix, Space.LOCAL vs Space.WORLD in rotate/translate/getAbsolutePosition/setAbsolutePosition; (c) MeshBuilder options and defaults, VertexData/applyToMesh, SubMesh ranges and multi-materials, refreshBoundingInfo/getHierarchyBoundingVectors; (d) clone vs createInstance; (e) scene.pick signature, predicate vs isPickable/isEnabled/isVisible, pickWithRay, multiPick; (f) camera key properties and defaults, v9 attachControl, camera.inputs, activeCameras with viewport, layerMask default and AND test.",
+ "terms": [
+  "TransformNode",
+  "computeWorldMatrix",
+  "rotationQuaternion",
+  "parent",
+  "setParent",
+  "setPivotPoint",
+  "setPivotMatrix",
+  "Space.LOCAL",
+  "Space.WORLD",
+  "MeshBuilder",
+  "VertexData",
+  "SubMesh",
+  "MultiMaterial",
+  "refreshBoundingInfo",
+  "getHierarchyBoundingVectors",
+  "clone",
+  "createInstance",
+  "InstancedMesh",
+  "PickingInfo",
+  "isPickable",
+  "pickWithRay",
+  "multiPick",
+  "ArcRotateCamera",
+  "CameraInputsManager",
+  "attachControl",
+  "activeCameras",
+  "viewport",
+  "layerMask"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/parent_pivot/parent",
+   "cache": "cache/2a253ffd4d4c.txt",
+   "fetched": "2026-12-16T08:43:31Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/center_origin/rotation_conventions",
+   "cache": "cache/84e7467bec08.txt",
+   "fetched": "2026-12-16T08:43:31Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Meshes/transformNode.ts",
+   "cache": "cache/9997f31a4e56.txt",
+   "fetched": "2026-12-16T08:43:32Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js repository at release tag 9.40.0)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Meshes/transformNode.pure.ts",
+   "cache": "cache/056fa159f942.txt",
+   "fetched": "2026-12-16T08:43:32Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js repository at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Culling/ray.core.ts",
+   "cache": "cache/b6e9aecaeea4.txt",
+   "fetched": "2026-12-16T08:43:32Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js repository at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.module.d.ts",
+   "cache": "cache/738023ade1a3.txt",
+   "fetched": "2026-12-16T08:27:20Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (the babylonjs 9.40.0 npm release, type declarations generated from the 9.40.0 source, served by jsDelivr)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://cdn.jsdelivr.net/npm/@babylonjs/core@9.40.0/Cameras/arcRotateCamera.pure.js",
+   "cache": "cache/ecb50cf5981c.txt",
+   "fetched": "2026-12-16T08:46:48Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (the @babylonjs/core 9.40.0 npm release, compiled module, served by jsDelivr)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The docs list three ways to parent C to P: the parent property, setParent, and addChild on the parent.",
+   "quote": "To parent mesh C to mesh P, you can use any of these three methods: … meshC.parent = meshP; // 1 … meshC.setParent(meshP); // 2 … meshP.addChild(meshC); // 3",
+   "loc": {
+    "heading": "Overview of a Parent",
+    "lines": [
+     82,
+     88
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The three parenting methods do not behave the same: with setParent or addChild, the order of positioning and rotating the parent changes the result; with the parent property it does not.",
+   "quote": "the resulting behavior will not always match perfectly. Specifically, the order in which you set position and apply rotation to the parent mesh will affect the result if method 2 or 3 was used, but not if method 1 was used.",
+   "loc": {
+    "heading": "Overview of a Parent",
+    "lines": [
+     90,
+     90
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "Setting parent = null drops the transforms the child got from the parent (it visibly moves); setParent(null) and removeChild keep them, so the child does not visibly change.",
+   "quote": "using method #1 does not just remove the parent from the child (mesh C, red in color), but also removes from the child any transformations applied via the parent and leaves only the transformations applied directly to the child mesh. … Position, rotation and scale of mesh C will never visibly change when its parent is removed using method #2 or #3.",
+   "loc": {
+    "heading": "Overview of a Parent",
+    "lines": [
+     107,
+     107
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Parenting makes the parent's local axes the child's frame of reference; transforming the parent transforms the child the same way.",
+   "quote": "Making mesh P a parent of mesh C changes the frame of reference for mesh C to the local axes of mesh P. Repositioning, rotating, or scaling mesh P will apply the same transformations to mesh C.",
+   "loc": {
+    "heading": "Overview of a Parent",
+    "lines": [
+     78,
+     78
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "Non-uniform scaling on parent nodes is not supported, since decomposing such a matrix would need shear support.",
+   "quote": "Please note that non-uniform scaling (scaling with different values on different axes) is not supported on parent nodes.",
+   "loc": {
+    "heading": "Overview of a Parent",
+    "lines": [
+     80,
+     80
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "By default, child local transforms assume positive axes; addChild and removeChild take an optional second boolean that preserves the scaling sign when true.",
+   "quote": "When computing the child's local transform, all axes are assumed to be positive. This is the default behavior for legacy reasons. … When calling addChild and removeChild, a second optional boolean parameter will preserve the sign when set to true.",
+   "loc": {
+    "heading": "Negative scaling and local transformation",
+    "lines": [
+     177,
+     177
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S2",
+   "summary": "mesh.rotation holds angles about X, Y and Z; Babylon.js applies them in local space in the order Y, X, Z (yaw, pitch, roll).",
+   "quote": "Mesh.rotation(alpha, beta, gamma) uses the three Euler angles alpha, beta and gamma which are rotations about the X, Y and Z axes respectively. The convention that Babylon.js uses is based on the yaw, pitch and roll convention and so is carried out around X, Y and Z in local space in the order Y, X, Z.",
+   "loc": {
+    "heading": "Euler Angles",
+    "lines": [
+     86,
+     86
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S2",
+   "summary": "Rotating a fresh mesh by yaw about Y, then pitch about X, then roll about Z (all Space.LOCAL) gives the same orientation as setting rotation = (pitch, yaw, roll).",
+   "quote": "mesh.rotate(Axis.Y, yaw, Space.LOCAL); … mesh.rotate(Axis.X, pitch, Space.LOCAL); … mesh.rotate(Axis.Z, roll, Space.LOCAL); … produces the same orientation as … mesh.rotation = new Vector3(pitch, yaw, roll);",
+   "loc": {
+    "heading": "YXZ Local Axes Yaw, Pitch, Roll",
+    "lines": [
+     102,
+     114
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S2",
+   "summary": "The same angles applied in the order Z, X, Y about world axes give exactly the same orientation as the local YXZ convention.",
+   "quote": "taking the same angles (alpha = pitch, beta = yaw and gamma = roll) and applying them in the order ZXY in world space will produce exactly the same orientation.",
+   "loc": {
+    "heading": "ZXY World Axes",
+    "lines": [
+     122,
+     122
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S2",
+   "summary": "The local YXZ rotate sequence equals the quaternion from Quaternion.RotationYawPitchRoll(yaw, pitch, roll).",
+   "quote": "which with quaternions is the same as using RotationYawPitchRoll … const yprQuaternion = Quaternion.RotationYawPitchRoll(yaw, pitch, roll);",
+   "loc": {
+    "heading": "YXZ, Local Space, Yaw, Pitch, Roll",
+    "lines": [
+     174,
+     180
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S3",
+   "summary": "At 9.40.0, transformNode.ts only re-exports transformNode.pure (where the class lives) and registers the class as a side effect.",
+   "quote": "Re-exports pure implementation and applies runtime side effects. … Import transformNode.pure for tree-shakeable, side-effect-free usage. … export * from \"./transformNode.pure\";",
+   "loc": {
+    "heading": "Re-exports pure implementation",
+    "lines": [
+     6,
+     9
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S4",
+   "summary": "computeWorldMatrix takes force (default false), which invalidates the cache so the world matrix is rebuilt from scratch, and an optional camera used for billboard or infinite-distance nodes.",
+   "quote": "@param force defines if the cache version should be invalidated forcing the world matrix to be created from scratch … @param camera defines the camera used if different from the scene active camera (This is used with modes like Billboard or infinite distance) … public override computeWorldMatrix(force: boolean = false, camera: Nullable<Camera> = null): Matrix {",
+   "loc": {
+    "heading": "export class TransformNode extends Node",
+    "lines": [
+     1090,
+     1094
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S4",
+   "summary": "A frozen world matrix is returned as is unless the node is marked dirty, even when force is true.",
+   "quote": "if (this._isWorldMatrixFrozen && !this._isDirty) { return this._worldMatrix; }",
+   "loc": {
+    "heading": "public override computeWorldMatrix",
+    "lines": [
+     1095,
+     1097
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S4",
+   "summary": "When the node is not dirty and force is false, the cached world matrix is returned if it was already computed this render or the node is synchronized (and the cached camera still matches).",
+   "quote": "if (!this._isDirty && !force) { … (this._currentRenderId === currentRenderId || this.isSynchronized()) … return this._worldMatrix;",
+   "loc": {
+    "heading": "public override computeWorldMatrix",
+    "lines": [
+     1096,
+     1106
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S4",
+   "summary": "A node is not synchronized when its position, scaling, rotation or rotationQuaternion is dirty, its pivot changed, it uses infinite distance, or it is a billboard.",
+   "quote": "if (this._position._isDirty) { return false; } if (this._scaling._isDirty) { return false; } if ((this._rotationQuaternion && this._rotationQuaternion._isDirty) || this._rotation._isDirty) { return false; }",
+   "loc": {
+    "heading": "public override _isSynchronized(): boolean",
+    "lines": [
+     346,
+     356
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S4",
+   "summary": "If rotationQuaternion is set it is the rotation used; otherwise the Euler rotation is converted with RotationYawPitchRoll(rotation.y, rotation.x, rotation.z).",
+   "quote": "if (this._rotationQuaternion) { … rotation = this._rotationQuaternion; … Quaternion.RotationYawPitchRollToRef(this._rotation.y, this._rotation.x, this._rotation.z, rotation);",
+   "loc": {
+    "heading": "public override computeWorldMatrix",
+    "lines": [
+     1150,
+     1162
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S4",
+   "summary": "With a pivot matrix, the local matrix is pivot x scaling x rotation, then the inverse pivot when post-multiplication is on, then the position is added as translation.",
+   "quote": "this._pivotMatrix.multiplyToRef(scaleMatrix, TmpVectors.Matrix[4]); TmpVectors.Matrix[4].multiplyToRef(rotationMatrix, this._localMatrix); … if (this._postMultiplyPivotMatrix && this._pivotMatrixInverse) { this._localMatrix.multiplyToRef(this._pivotMatrixInverse, this._localMatrix); } … this._localMatrix.addTranslationFromFloats(translation.x, translation.y, translation.z);",
+   "loc": {
+    "heading": "public override computeWorldMatrix",
+    "lines": [
+     1175,
+     1183
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S4",
+   "summary": "Without a pivot, the local matrix is composed from scaling, rotation and translation in one call.",
+   "quote": "Matrix.ComposeToRef(scaling, rotation, translation, this._localMatrix);",
+   "loc": {
+    "heading": "public override computeWorldMatrix",
+    "lines": [
+     1185,
+     1185
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S4",
+   "summary": "The scaling used is the node's scaling multiplied by scalingDeterminant on each axis.",
+   "quote": "scaling.copyFromFloats(this._scaling.x * this.scalingDeterminant, this._scaling.y * this.scalingDeterminant, this._scaling.z * this.scalingDeterminant);",
+   "loc": {
+    "heading": "public override computeWorldMatrix",
+    "lines": [
+     1146,
+     1146
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S4",
+   "summary": "When there is a parent and force is true, the parent's world matrix is recomputed with force first.",
+   "quote": "if (parent && parent.getWorldMatrix) { if (force) { parent.computeWorldMatrix(force); }",
+   "loc": {
+    "heading": "public override computeWorldMatrix",
+    "lines": [
+     1189,
+     1192
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S4",
+   "summary": "For a non-billboard node, world = local x parent world; with no parent, world = local.",
+   "quote": "this._localMatrix.multiplyToRef(parent.getWorldMatrix(), this._worldMatrix); … this._markSyncedWithParent(); } else { this._worldMatrix.copyFrom(this._localMatrix); }",
+   "loc": {
+    "heading": "public override computeWorldMatrix",
+    "lines": [
+     1224,
+     1230
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S4",
+   "summary": "When rotationQuaternion is set, only it is used for rotation and rotation is ignored; setting a non-null quaternion resets rotation to (0, 0, 0).",
+   "quote": "If set, only the rotationQuaternion is then used to compute the node rotation (ie. node.rotation will be ignored) … if (quaternion) { this._rotation.setAll(0.0); }",
+   "loc": {
+    "heading": "export class TransformNode extends Node",
+    "lines": [
+     250,
+     261
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S4",
+   "summary": "rotation is in radians about each local axis, default (0, 0, 0); assigning a new rotation vector sets rotationQuaternion to null.",
+   "quote": "a Vector3 defining the rotation value in radians around each local axis X, Y, Z (default is (0.0, 0.0, 0.0)). … public set rotation(newRotation: Vector3) { this._rotation = newRotation; this._rotationQuaternion = null;",
+   "loc": {
+    "heading": "export class TransformNode extends Node",
+    "lines": [
+     223,
+     232
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S4",
+   "summary": "reIntegrateRotationIntoRotationQuaternion (default false) lets rotation keep being updated while rotationQuaternion is set; Babylon.js then mixes both.",
+   "quote": "Gets or sets a boolean indicating that even if rotationQuaternion is defined, you can keep updating rotation property and Babylon.js will just mix both … public reIntegrateRotationIntoRotationQuaternion = false;",
+   "loc": {
+    "heading": "export class TransformNode extends Node",
+    "lines": [
+     141,
+     144
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S4",
+   "summary": "setPivotMatrix(matrix, postMultiplyPivotMatrix = true): with true, the inverse pivot is applied at the end to cancel the pivot's own transformation.",
+   "quote": "@param postMultiplyPivotMatrix defines if the pivot matrix must be cancelled in the world matrix. When this parameter is set to true (default), the inverse of the pivot matrix is also applied at the end to cancel the transformation effect … public setPivotMatrix(matrix: DeepImmutable<Matrix>, postMultiplyPivotMatrix = true): TransformNode {",
+   "loc": {
+    "heading": "export class TransformNode extends Node",
+    "lines": [
+     414,
+     417
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "setPivotPoint(point, space = Space.LOCAL): a WORLD point is first moved into local space with the inverse world matrix; the pivot is then set as a translation by -point with post-multiplication.",
+   "quote": "public setPivotPoint(point: Vector3, space: Space = Space.LOCAL): TransformNode { … if (space == Space.WORLD) { … wm.invertToRef(tmat); point = Vector3.TransformCoordinates(point, tmat); } … return this.setPivotMatrix(Matrix.Translation(-point.x, -point.y, -point.z), true);",
+   "loc": {
+    "heading": "public setPivotPoint",
+    "lines": [
+     704,
+     717
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "setParent keeps the node where it is and updates its position and rotation; to not preserve them, assign the parent property instead.",
+   "quote": "The node will remain exactly where it is and its position / rotation will be updated accordingly. If you don't want to preserve the current rotation / position, assign the parent through parent accessor.",
+   "loc": {
+    "heading": "export class TransformNode extends Node",
+    "lines": [
+     785,
+     786
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "With a pivot set, setParent does not keep the node in place, since the pivot is applied after; updatePivot = true resets the pivot to identity to avoid this.",
+   "quote": "Note that if the mesh has a pivot matrix / point defined it will be applied after the parent was updated. In that case the node will not remain in the same space as it is, as the pivot will be applied. To avoid this, you can set updatePivot to true and the pivot will be updated to identity … public setParent(node: Nullable<Node>, preserveScalingSign: boolean = false, updatePivot = false): TransformNode {",
+   "loc": {
+    "heading": "export class TransformNode extends Node",
+    "lines": [
+     787,
+     796
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "setParent composes the current local transform (without pivot) with the old parent's world matrix, multiplies by the inverse of the new parent's world matrix, and decomposes the result back into scaling, rotation and position.",
+   "quote": "Matrix.ComposeToRef(this.scaling, currentRotation, this.position, composedMatrix); if (this.parent) { composedMatrix.multiplyToRef(this.parent.computeWorldMatrix(true), composedMatrix); } … node.computeWorldMatrix(true).invertToRef(invParentMatrix); composedMatrix.multiplyToRef(invParentMatrix, composedMatrix); } composedMatrix.decompose(scale, quatRotation, position, preserveScalingSign ? this : undefined);",
+   "loc": {
+    "heading": "public setParent",
+    "lines": [
+     816,
+     826
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S4",
+   "summary": "addChild keeps the child in place and is equivalent to calling setParent on the child.",
+   "quote": "The node will remain exactly where it is and its position / rotation will be updated accordingly. This method is equivalent to calling setParent(). … public addChild(mesh: TransformNode, preserveScalingSign: boolean = false): this { mesh.setParent(this, preserveScalingSign);",
+   "loc": {
+    "heading": "export class TransformNode extends Node",
+    "lines": [
+     848,
+     855
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S4",
+   "summary": "rotate(axis, amount, space) rotates by radians in Space.LOCAL by default; it sets rotationQuaternion and zeroes rotation, which is then no longer used; the axis is normalized.",
+   "quote": "space (default LOCAL) can be either Space.LOCAL, either Space.WORLD. Note that the property `rotationQuaternion` is then automatically updated and the property `rotation` is set to (0,0,0) and no longer used. The passed axis is also normalized.",
+   "loc": {
+    "heading": "export class TransformNode extends Node",
+    "lines": [
+     940,
+     942
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S4",
+   "summary": "In LOCAL space the new rotation is post-multiplied onto the quaternion; in WORLD space the axis is first moved into the parent's space with the inverse parent world matrix and the rotation is pre-multiplied.",
+   "quote": "if (!space || (space as any) === Space.LOCAL) { … this.rotationQuaternion.multiplyToRef(rotationQuaternion, this.rotationQuaternion); } else { if (this.parent) { … axis = Vector3.TransformNormal(axis, invertParentWorldMatrix); … rotationQuaternion.multiplyToRef(this.rotationQuaternion, this.rotationQuaternion);",
+   "loc": {
+    "heading": "public rotate",
+    "lines": [
+     955,
+     970
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S4",
+   "summary": "translate(axis, distance, space) defaults to LOCAL, moving along the node's local axes; in WORLD it adds the displacement to the absolute position.",
+   "quote": "public translate(axis: Vector3, distance: number, space?: Space): TransformNode { const displacementVector = axis.scale(distance); if (!space || (space as any) === Space.LOCAL) { const tempV3 = this.getPositionExpressedInLocalSpace().add(displacementVector); this.setPositionWithLocalVector(tempV3); } else { this.setAbsolutePosition(this.getAbsolutePosition().add(displacementVector)); }",
+   "loc": {
+    "heading": "public translate",
+    "lines": [
+     1027,
+     1034
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S4",
+   "summary": "getAbsolutePosition calls computeWorldMatrix() (no force) and returns the cached world position.",
+   "quote": "public getAbsolutePosition(): Vector3 { this.computeWorldMatrix(); return this._absolutePosition; }",
+   "loc": {
+    "heading": "public getAbsolutePosition",
+    "lines": [
+     523,
+     526
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S4",
+   "summary": "setAbsolutePosition with a parent converts the world point with the inverse of the parent's world matrix into position; without a parent it copies the point into position.",
+   "quote": "if (this.parent) { const invertParentWorldMatrix = TmpVectors.Matrix[0]; this.parent.getWorldMatrix().invertToRef(invertParentWorldMatrix); Vector3.TransformCoordinatesFromFloatsToRef(absolutePositionX, absolutePositionY, absolutePositionZ, invertParentWorldMatrix, this.position); } else {",
+   "loc": {
+    "heading": "public setAbsolutePosition",
+    "lines": [
+     552,
+     556
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S5",
+   "summary": "When a predicate is given, only the predicate decides which meshes are tested; the enabled, visible and isPickable checks apply only when no predicate is given.",
+   "quote": "if (predicate) { if (!predicate(mesh, -1)) { continue; } } else if (!mesh.isEnabled() || !mesh.isVisible || !mesh.isPickable) { continue; }",
+   "loc": {
+    "heading": "function InternalPick(",
+    "lines": [
+     941,
+     947
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S5",
+   "summary": "The picking camera is the camera argument, else scene.cameraToUseForPointers, else scene.activeCamera.",
+   "quote": "const scenePickingCamera = scene.cameraToUseForPointers || scene.activeCamera; const currentCamera = camera || scenePickingCamera;",
+   "loc": {
+    "heading": "function InternalPick(",
+    "lines": [
+     931,
+     932
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S5",
+   "summary": "With fastCheck, the first mesh hit is returned at once; otherwise the loop keeps the closest hit, and an empty PickingInfo is returned when nothing is hit.",
+   "quote": "if (result) { pickingInfo = result; if (fastCheck) { return pickingInfo; } } } } return pickingInfo || new PickingInfo();",
+   "loc": {
+    "heading": "function InternalPick(",
+    "lines": [
+     1000,
+     1010
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S5",
+   "summary": "Pick takes scene, x, y, optional predicate, fastCheck, camera, trianglePredicate, and _enableDistantPicking (default false).",
+   "quote": "export function Pick( scene: Scene, x: number, y: number, predicate?: MeshPredicate, fastCheck?: boolean, camera?: Nullable<Camera>, trianglePredicate?: TrianglePickingPredicate, _enableDistantPicking = false ): PickingInfo {",
+   "loc": {
+    "heading": "export function Pick(",
+    "lines": [
+     1134,
+     1143
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "The PickWithRay doc comment says that with a null predicate a mesh must have isPickable set to true (it does not mention enabled or visible).",
+   "quote": "@param predicate Predicate function used to determine eligible meshes. Can be set to null. In this case, a mesh must have isPickable set to true.",
+   "loc": {
+    "heading": "export function PickWithBoundingInfo",
+    "lines": [
+     1171,
+     1171
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S5",
+   "summary": "PickWithRay runs through the same InternalPick as Pick, so the same enabled/visible/isPickable filter applies when no predicate is given.",
+   "quote": "export function PickWithRay(scene: Scene, ray: Ray, predicate?: MeshPredicate, fastCheck?: boolean, trianglePredicate?: TrianglePickingPredicate): Nullable<PickingInfo> { const result = InternalPick(",
+   "loc": {
+    "heading": "export function PickWithRay",
+    "lines": [
+     1176,
+     1177
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S5",
+   "summary": "MultiPick takes the camera as the 4th argument (no fastCheck) and returns every hit as an array of PickingInfo.",
+   "quote": "export function MultiPick(scene: Scene, x: number, y: number, predicate?: MeshPredicate, camera?: Camera, trianglePredicate?: TrianglePickingPredicate): Nullable<PickingInfo[]> {",
+   "loc": {
+    "heading": "export function MultiPick",
+    "lines": [
+     1214,
+     1214
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S5",
+   "summary": "MultiPick uses the same rule: a predicate replaces the enabled, visible and isPickable checks.",
+   "quote": "if (predicate) { if (!predicate(mesh, -1)) { continue; } } else if (!mesh.isEnabled() || !mesh.isVisible || !mesh.isPickable) { continue; }",
+   "loc": {
+    "heading": "function InternalMultiPick(",
+    "lines": [
+     1031,
+     1037
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S6",
+   "summary": "scene.pick(x, y, predicate?, fastCheck?, camera?, trianglePredicate?) returns a PickingInfo; with a null predicate a mesh must be enabled, visible and isPickable; fastCheck takes the first intersection instead of the closest.",
+   "quote": "@param predicate Predicate function used to determine eligible meshes. Can be set to null. In this case, a mesh must be enabled, visible and with isPickable set to true. … @param fastCheck defines if the first intersection will be used (and not the closest) … pick(x: number, y: number, predicate?: MeshPredicate, fastCheck?: boolean, camera?: Nullable<Camera>, trianglePredicate?: TrianglePickingPredicate): PickingInfo;",
+   "loc": {
+    "heading": "export class Scene implements",
+    "lines": [
+     3640,
+     3646
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S6",
+   "summary": "scene.pickWithRay(ray, predicate?, fastCheck?, trianglePredicate?) can pick a triangle from either side and returns a nullable PickingInfo.",
+   "quote": "Use the given ray to pick a mesh in the scene. A mesh triangle can be picked both from its front and back sides, irrespective of orientation. … pickWithRay(ray: Ray, predicate?: MeshPredicate, fastCheck?: boolean, trianglePredicate?: TrianglePickingPredicate): Nullable<PickingInfo>;",
+   "loc": {
+    "heading": "export class Scene implements",
+    "lines": [
+     3657,
+     3665
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S6",
+   "summary": "scene.multiPick(x, y, predicate?, camera?, trianglePredicate?) returns an array of PickingInfo; a null camera means scene.activeCamera.",
+   "quote": "@param camera camera to use for computing the picking ray. Can be set to null. In this case, the scene.activeCamera will be used … multiPick(x: number, y: number, predicate?: MeshPredicate, camera?: Camera, trianglePredicate?: TrianglePickingPredicate): Nullable<PickingInfo[]>;",
+   "loc": {
+    "heading": "export class Scene implements",
+    "lines": [
+     3672,
+     3676
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S6",
+   "summary": "isPickable defaults to AbstractMesh.DefaultIsPickable, which is true unless changed.",
+   "quote": "Gets or sets a boolean indicating if the mesh can be picked (by scene.pick for instance or through actions). Default value is determined by {@link AbstractMesh.DefaultIsPickable} (true unless changed).",
+   "loc": {
+    "heading": "export abstract class AbstractMesh extends TransformNode",
+    "lines": [
+     63666,
+     63667
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S6",
+   "summary": "A mesh's layerMask defaults to 0x0FFFFFFF.",
+   "quote": "Gets or sets the current layer mask (default is 0x0FFFFFFF) … get layerMask(): number;",
+   "loc": {
+    "heading": "export abstract class AbstractMesh extends TransformNode",
+    "lines": [
+     63792,
+     63795
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S6",
+   "summary": "Scene options defaultCameraLayerMask and defaultRenderableLayerMask set the layerMask given to new cameras and new renderable objects; both default to 0x0fffffff.",
+   "quote": "Defines the default layerMask used when creating cameras in the scene (default: 0x0fffffff) … defaultCameraLayerMask?: number; … Defines the default layerMask used when creating renderable objects in the scene (default: 0x0fffffff)",
+   "loc": {
+    "heading": "export interface SceneOptions",
+    "lines": [
+     1202,
+     1206
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S6",
+   "summary": "A camera renders a mesh only when mesh.layerMask AND camera.layerMask is not 0.",
+   "quote": "Restricts the camera to viewing objects with the same layerMask. A camera with a layerMask of 1 will render mesh.layerMask & camera.layerMask!== 0",
+   "loc": {
+    "heading": "export class Camera extends Node",
+    "lines": [
+     180013,
+     180014
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S6",
+   "summary": "Camera.viewport is the part of the screen the camera renders to, in normalized 0 to 1 units.",
+   "quote": "Define the viewport of the camera. This correspond to the portion of the screen the camera will render to in normalized 0 to 1 unit. … viewport: Viewport;",
+   "loc": {
+    "heading": "export class Camera extends Node",
+    "lines": [
+     180008,
+     180011
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S6",
+   "summary": "scene.activeCameras is a nullable array of cameras.",
+   "quote": "/** All of the active cameras added to this scene. */ get activeCameras(): Nullable<Camera[]>; set activeCameras(cameras: Nullable<Camera[]>);",
+   "loc": {
+    "heading": "export class Scene implements",
+    "lines": [
+     2103,
+     2105
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S6",
+   "summary": "Camera.fov is in radians, default 0.8.",
+   "quote": "Field Of View is set in Radians. (default is 0.8)",
+   "loc": {
+    "heading": "export class Camera extends Node",
+    "lines": [
+     179962,
+     179962
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S6",
+   "summary": "Camera.maxZ is the farthest distance the camera can see, default 10000.",
+   "quote": "Define the maximum distance the camera can see to. (default is 10000)",
+   "loc": {
+    "heading": "export class Camera extends Node",
+    "lines": [
+     179984,
+     179984
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S6",
+   "summary": "PERSPECTIVE_CAMERA is the default projection mode; ORTHOGRAPHIC_CAMERA is the other mode constant.",
+   "quote": "This is the default projection mode used by the cameras. … static readonly PERSPECTIVE_CAMERA: number;",
+   "loc": {
+    "heading": "export class Camera extends Node",
+    "lines": [
+     179850,
+     179854
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S6",
+   "summary": "Camera.attachControl takes only noPreventDefault?: boolean; the (ignored, noPreventDefault?) overload is kept for backward compatibility only.",
+   "quote": "attachControl(noPreventDefault?: boolean): void; … @param ignored defines an ignored parameter kept for backward compatibility. … BACK COMPAT SIGNATURE ONLY. … attachControl(ignored: any, noPreventDefault?: boolean): void;",
+   "loc": {
+    "heading": "export class Camera extends Node",
+    "lines": [
+     180212,
+     180219
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S6",
+   "summary": "ArcRotateCamera adds an overload attachControl(noPreventDefault, useCtrlForPanning).",
+   "quote": "@param useCtrlForPanning Defines whether ctrl is used for panning within the controls … attachControl(noPreventDefault: boolean, useCtrlForPanning: boolean): void;",
+   "loc": {
+    "heading": "export class ArcRotateCamera extends TargetCamera",
+    "lines": [
+     179613,
+     179615
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S6",
+   "summary": "camera.inputs (CameraInputsManager) has add(input), remove(input) (for example camera.inputs.attached.mouse) and removeByType(typeName).",
+   "quote": "add(input: ICameraInput<Tcamera>): void; … example: camera.inputs.remove(camera.inputs.attached.mouse); … remove(inputToRemove: ICameraInput<Tcamera>): void; … removeByType(inputType: string): void;",
+   "loc": {
+    "heading": "export class CameraInputsManager<Tcamera extends Camera>",
+    "lines": [
+     180551,
+     180563
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S6",
+   "summary": "camera.inputs.clear() removes all attached input methods.",
+   "quote": "Remove all attached input methods from a camera … clear(): void;",
+   "loc": {
+    "heading": "export class CameraInputsManager<Tcamera extends Camera>",
+    "lines": [
+     180586,
+     180588
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S6",
+   "summary": "The parent property sets the parent without keeping the node's current position in the scene.",
+   "quote": "Gets or sets the parent of the node (without keeping the current position in the scene)",
+   "loc": {
+    "heading": "export class Node implements IBehaviorAware<Node>",
+    "lines": [
+     714,
+     714
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S6",
+   "summary": "The Space enum values are LOCAL = 0, WORLD = 1, BONE = 2.",
+   "quote": "export enum Space { /** Local (object) space */ LOCAL = 0, /** World space */ WORLD = 1, /** Bone space */ BONE = 2 }",
+   "loc": {
+    "heading": "declare module \"babylonjs/Maths/math.axis\"",
+    "lines": [
+     85023,
+     85030
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S6",
+   "summary": "CreateBox: size defaults to 1, width/height/depth default to size, sideOrientation defaults to Mesh.FRONTSIDE, updatable defaults to false.",
+   "quote": "The parameter `size` sets the size (float) of each box side (default 1) … You can set some different box dimensions by using the parameters `width`, `height` and `depth` (all by default have the same value of `size`) … You can also set the mesh side orientation with the values : BABYLON.Mesh.FRONTSIDE (default), BABYLON.Mesh.BACKSIDE or BABYLON.Mesh.DOUBLESIDE … The mesh can be set to updatable with the boolean parameter `updatable` (default false) if its internal geometry is supposed to change once created",
+   "loc": {
+    "heading": "declare module \"babylonjs/Meshes/Builders/boxBuilder.pure\"",
+    "lines": [
+     82610,
+     82616
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S6",
+   "summary": "CreateBox(name, options?, scene?) accepts size, width, height, depth, faceUV, faceColors, sideOrientation, frontUVs, backUVs, wrap, topBaseAt, bottomBaseAt and updatable; BoxBuilder is deprecated in favour of CreateBox.",
+   "quote": "export function CreateBox(name: string, options?: { size?: number; width?: number; height?: number; depth?: number; faceUV?: Vector4[]; faceColors?: Color4[]; sideOrientation?: number; frontUVs?: Vector4; backUVs?: Vector4; wrap?: boolean; topBaseAt?: number; bottomBaseAt?: number; updatable?: boolean; }, scene?: Nullable<Scene>): Mesh; … @deprecated please use CreateBox directly",
+   "loc": {
+    "heading": "declare module \"babylonjs/Meshes/Builders/boxBuilder.pure\"",
+    "lines": [
+     82623,
+     82640
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S6",
+   "summary": "VertexData.applyToMesh(mesh, updatable?) associates the vertex data with the mesh; updatable defaults to false.",
+   "quote": "Associates the vertexData to the passed Mesh. Sets it as updatable or not (default `false`) … applyToMesh(mesh: Mesh, updatable?: boolean): VertexData;",
+   "loc": {
+    "heading": "export class VertexData implements IVertexDataLike",
+    "lines": [
+     68576,
+     68582
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S6",
+   "summary": "A SubMesh holds materialIndex, verticesStart, verticesCount, indexStart and indexCount.",
+   "quote": "/** the material index to use */ materialIndex: number; /** vertex index start */ verticesStart: number; /** vertices count */ verticesCount: number; /** index start */ indexStart: number; /** indices count */ indexCount: number;",
+   "loc": {
+    "heading": "export class SubMesh implements ICullable",
+    "lines": [
+     70018,
+     70027
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S6",
+   "summary": "SubMesh.AddToMesh(materialIndex, verticesStart, verticesCount, indexStart, indexCount, mesh, renderingMesh?, createBoundingBox?) adds a submesh to a mesh.",
+   "quote": "static AddToMesh(materialIndex: number, verticesStart: number, verticesCount: number, indexStart: number, indexCount: number, mesh: AbstractMesh, renderingMesh?: Mesh, createBoundingBox?: boolean): SubMesh;",
+   "loc": {
+    "heading": "export class SubMesh implements ICullable",
+    "lines": [
+     70145,
+     70145
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S6",
+   "summary": "MultiMaterial.subMaterials must be ordered to match the submeshes of the mesh it is applied to.",
+   "quote": "Gets or Sets the list of Materials used within the multi material. They need to be ordered according to the submeshes order in the associated mesh",
+   "loc": {
+    "heading": "export class MultiMaterial extends Material",
+    "lines": [
+     99830,
+     99831
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S6",
+   "summary": "Mesh.refreshBoundingInfo(applySkeletonOrOptions?, applyMorph?) recomputes the bounding box and sphere unless the bounding info is locked.",
+   "quote": "This method recomputes and sets a new BoundingInfo to the mesh unless it is locked. This means the mesh underlying bounding box and sphere are recomputed. … refreshBoundingInfo(applySkeletonOrOptions?: boolean | IMeshDataOptions, applyMorph?: boolean): Mesh;",
+   "loc": {
+    "heading": "export class Mesh extends AbstractMesh",
+    "lines": [
+     67266,
+     67272
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S6",
+   "summary": "getHierarchyBoundingVectors(includeDescendants = true, predicate?) returns the world min and max vectors of the whole hierarchy under the node.",
+   "quote": "Return the minimum and maximum world vectors of the entire hierarchy under current node … @param includeDescendants Include bounding info from descendants as well (true by default) … getHierarchyBoundingVectors(includeDescendants?: boolean, predicate?: Nullable<(abstractMesh: AbstractMesh) => boolean>): { min: Vector3; max: Vector3; };",
+   "loc": {
+    "heading": "export class Node implements IBehaviorAware<Node>",
+    "lines": [
+     1020,
+     1028
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S6",
+   "summary": "Mesh.clone returns a new Mesh and must not be confused with createInstance; newParent defaults to null, children are cloned unless doNotCloneChildren, and the physics body is cloned by default.",
+   "quote": "Returns a new Mesh object generated from the current mesh properties. This method must not get confused with createInstance() … @param newParent can be any Node object (default `null`) or an instance of MeshCloneOptions. … @param doNotCloneChildren allows/denies the recursive cloning of the original mesh children if any (default `false`) … @param clonePhysicsImpostor allows/denies the cloning in the same time of the original mesh `body` used by the physics engine, if any (default `true`)",
+   "loc": {
+    "heading": "export class Mesh extends AbstractMesh",
+    "lines": [
+     67672,
+     67677
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S6",
+   "summary": "Mesh.createInstance(name) returns a new InstancedMesh built from the mesh.",
+   "quote": "Creates a new InstancedMesh object from the mesh model. … createInstance(name: string): InstancedMesh;",
+   "loc": {
+    "heading": "export class Mesh extends AbstractMesh",
+    "lines": [
+     67768,
+     67773
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S6",
+   "summary": "An InstancedMesh's material is the source mesh's material, and its setter takes a value it ignores (_value).",
+   "quote": "The material of the source mesh … get material(): Nullable<Material>; set material(_value: Nullable<Material>);",
+   "loc": {
+    "heading": "export class InstancedMesh extends AbstractMesh",
+    "lines": [
+     65897,
+     65900
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S6",
+   "summary": "An InstancedMesh exposes its sourceMesh and the source's internal Geometry.",
+   "quote": "The source mesh of the instance … get sourceMesh(): Mesh; … Gets the mesh internal Geometry object … get geometry(): Nullable<Geometry>;",
+   "loc": {
+    "heading": "export class InstancedMesh extends AbstractMesh",
+    "lines": [
+     65931,
+     65937
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S7",
+   "summary": "new ArcRotateCamera(name, alpha, beta, radius, target, scene, setActiveOnSceneIfNoneActive = true): alpha is the longitudinal angle, beta the latitudinal angle, radius the distance from the target.",
+   "quote": "@param alpha Defines the camera rotation along the longitudinal axis … @param beta Defines the camera rotation along the latitudinal axis … @param radius Defines the camera distance from its target … constructor(name, alpha, beta, radius, target, scene, setActiveOnSceneIfNoneActive = true) {",
+   "loc": {
+    "heading": "class ArcRotateCamera extends _classSuper",
+    "lines": [
+     660,
+     667
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S7",
+   "summary": "lowerAlphaLimit and upperAlphaLimit default to null (no limit).",
+   "quote": "this.lowerAlphaLimit = __runInitializers(this, _lowerAlphaLimit_initializers, null); … this.upperAlphaLimit = (__runInitializers(this, _lowerAlphaLimit_extraInitializers), __runInitializers(this, _upperAlphaLimit_initializers, null));",
+   "loc": {
+    "heading": "class ArcRotateCamera extends _classSuper",
+    "lines": [
+     697,
+     702
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S7",
+   "summary": "lowerBetaLimit defaults to 0.01 and upperBetaLimit to Math.PI - 0.01.",
+   "quote": "this.lowerBetaLimit = (__runInitializers(this, _upperAlphaLimit_extraInitializers), __runInitializers(this, _lowerBetaLimit_initializers, 0.01)); … this.upperBetaLimit = (__runInitializers(this, _lowerBetaLimit_extraInitializers), __runInitializers(this, _upperBetaLimit_initializers, Math.PI - 0.01));",
+   "loc": {
+    "heading": "class ArcRotateCamera extends _classSuper",
+    "lines": [
+     707,
+     712
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S7",
+   "summary": "lowerRadiusLimit and upperRadiusLimit default to null; they are the closest and farthest distance to the target.",
+   "quote": "Minimum allowed distance of the camera to the target (The camera can not get closer). … this.lowerRadiusLimit = (__runInitializers(this, _upperBetaLimit_extraInitializers), __runInitializers(this, _lowerRadiusLimit_initializers, null)); … this.upperRadiusLimit = (__runInitializers(this, _lowerRadiusLimit_extraInitializers), __runInitializers(this, _upperRadiusLimit_initializers, null));",
+   "loc": {
+    "heading": "class ArcRotateCamera extends _classSuper",
+    "lines": [
+     714,
+     722
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S7",
+   "summary": "The constructor sets the target (if given), then alpha, beta, radius, and adds keyboard, mouse-wheel and pointer inputs by default.",
+   "quote": "this._target = Vector3.Zero(); if (target) { this.setTarget(target); } this.alpha = alpha; this.beta = beta; this.radius = radius; … this.inputs = new ArcRotateCameraInputsManager(this); this.inputs.addKeyboard().addMouseWheel().addPointers();",
+   "loc": {
+    "heading": "class ArcRotateCamera extends _classSuper",
+    "lines": [
+     849,
+     858
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S7",
+   "summary": "ArcRotateCamera.attachControl(ignored, noPreventDefault, useCtrlForPanning = true, panningMouseButton = 2) attaches its inputs via inputs.attachElement(noPreventDefault).",
+   "quote": "attachControl(ignored, noPreventDefault, useCtrlForPanning = true, panningMouseButton = 2) { … this.inputs.attachElement(noPreventDefault);",
+   "loc": {
+    "heading": "class ArcRotateCamera extends _classSuper",
+    "lines": [
+     1008,
+     1022
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S7",
+   "summary": "_checkLimits clamps beta to lowerBetaLimit when that limit is set; when it is null or undefined and allowUpsideDown is on, beta above PI wraps by -2*PI.",
+   "quote": "if (this.lowerBetaLimit === null || this.lowerBetaLimit === undefined) { if (this.allowUpsideDown && this.beta > Math.PI) { this.beta = this.beta - 2 * Math.PI; } } else { if (this.beta < this.lowerBetaLimit) { this.beta = this.lowerBetaLimit; } }",
+   "loc": {
+    "heading": "_checkLimits() {",
+    "lines": [
+     1240,
+     1249
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S7",
+   "summary": "_checkLimits clamps alpha and radius to their limits when those are non-null, and zeroes radius inertia when it clamps the radius.",
+   "quote": "if (this.lowerAlphaLimit !== null && this.alpha < this.lowerAlphaLimit) { this.alpha = this.lowerAlphaLimit; } … if (this.lowerRadiusLimit !== null && this.radius < this.lowerRadiusLimit) { this.radius = this.lowerRadiusLimit; this.inertialRadiusOffset = 0; } if (this.upperRadiusLimit !== null && this.radius > this.upperRadiusLimit) { this.radius = this.upperRadiusLimit; this.inertialRadiusOffset = 0; }",
+   "loc": {
+    "heading": "_checkLimits() {",
+    "lines": [
+     1260,
+     1273
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "which checks apply to pickWithRay when no predicate is given",
+   "facts": [
+    "F40",
+    "F41",
+    "F45"
+   ],
+   "note": "the PickWithRay doc comment (also in the .d.ts) names only isPickable, while the code runs the same InternalPick filter as pick: enabled, visible and isPickable"
+  },
+  {
+   "id": "X2",
+   "topic": "does the order of transforms matter with setParent/addChild vs parent",
+   "facts": [
+    "F2",
+    "F27"
+   ],
+   "note": "the docs say order affects the result for setParent/addChild but not for the parent property; the source says setParent keeps the node exactly in place (with the pivot caveat), a condition the docs page does not state"
+  },
+  {
+   "id": "X3",
+   "topic": "camera layerMask default",
+   "facts": [
+    "F49",
+    "F50"
+   ],
+   "note": "the camera's own default is not given in the .d.ts; the scene option says new cameras take defaultCameraLayerMask (default 0x0fffffff), so a scene created with another value changes the camera default"
+  }
+ ]
+}

@@ -1,0 +1,1235 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "### Materials",
+      "role": 2
+    },
+    {
+      "heading": "### Environment and textures",
+      "role": 2
+    },
+    {
+      "heading": "### Lights",
+      "role": 2
+    },
+    {
+      "heading": "### Shadows",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "### 3.1 PBR light falloff and units",
+      "role": 3
+    },
+    {
+      "heading": "### 3.2 Colour space",
+      "role": 3
+    },
+    {
+      "heading": "### 3.3 The shadow map",
+      "role": 3
+    },
+    {
+      "heading": "### 3.4 Which lights reach a material",
+      "role": 3
+    },
+    {
+      "heading": "### 3.5 Building a node material",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "### 4.1 From matte to gold with `PBRMetallicRoughnessMaterial`",
+      "role": 4
+    },
+    {
+      "heading": "### 4.2 An environment from a `.env` file",
+      "role": 4
+    },
+    {
+      "heading": "### 4.3 Loading a material from the Node Material Editor",
+      "role": 4
+    },
+    {
+      "heading": "### 4.4 Why gamma-encoded values break arithmetic",
+      "role": 4
+    },
+    {
+      "heading": "### 4.5 A basic shadow",
+      "role": 4
+    },
+    {
+      "heading": "### 4.6 CSM with the wrong camera range",
+      "role": 4
+    },
+    {
+      "heading": "### 4.7 Many small lanterns",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "### 5.1 Materials and colour space",
+      "role": 5
+    },
+    {
+      "heading": "### 5.2 Environment textures",
+      "role": 5
+    },
+    {
+      "heading": "### 5.3 Node materials and lights",
+      "role": 5
+    },
+    {
+      "heading": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5
+    },
+    {
+      "heading": "### 5.5 `CascadedShadowGenerator` (tag 9.40.0)",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "### Misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "### Trade-offs and edge cases",
+      "role": 6
+    },
+    {
+      "heading": "### Open conflicts",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^mat]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials",
+      "cache": "cache/84213e3b0b96.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site (doc.babylonjs.com), claims are about Babylon.js"
+    },
+    {
+      "ref": "[^nme]",
+      "url": "https://doc.babylonjs.com/toolsAndResources/nme",
+      "cache": "cache/d191739b12b3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^pbr]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/using/introToPBR",
+      "cache": "cache/d0e8f32441b3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^master]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/using/masterPBR",
+      "cache": "cache/b3a148c14939.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^openpbr]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Materials/PBR/openpbrMaterial.pure.ts",
+      "cache": "cache/e3e46660de8a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own repository, source at tag 9.40.0"
+    },
+    {
+      "ref": "[^nm]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/node_material/nodeMaterial",
+      "cache": "cache/2603f77227b5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^cs]",
+      "url": "https://doc.babylonjs.com/preparingArtForBabylon/controllingColorSpace",
+      "cache": "cache/23d5a0c59f92.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^hdr]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/using/HDREnvironment",
+      "cache": "cache/888300f9e8e7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^lights]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/lights/lights_introduction",
+      "cache": "cache/27c9b8e60a50.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^light-src]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Lights/light.ts",
+      "cache": "cache/7556b2aead61.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own repository, source at tag 9.40.0"
+    },
+    {
+      "ref": "[^shadows]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/lights/shadows",
+      "cache": "cache/69d4e9ebdcce.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^sg-src]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Lights/Shadows/shadowGenerator.ts",
+      "cache": "cache/81eb433525fa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own repository, source at tag 9.40.0"
+    },
+    {
+      "ref": "[^csm]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/lights/shadows_csm",
+      "cache": "cache/fb2281d5c589.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^csm-src]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Lights/Shadows/cascadedShadowGenerator.pure.ts",
+      "cache": "cache/4a319d954ff9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own repository, source at tag 9.40.0"
+    },
+    {
+      "ref": "[^lanterns]",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/guidedLearning/createAGame/lanterns.md",
+      "cache": "cache/0fbf0cba85ae.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own documentation repository (BabylonJS/Documentation) at a pinned commit; a guided-learning tutorial page"
+    },
+    {
+      "ref": "[^forum-pbr]",
+      "url": "https://forum.babylonjs.com/t/pbr-vs-standard-material/20474",
+      "cache": "cache/5ba2454b6f61.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 (class): community forum thread; the saved page shows no poster's project role, so rule 3 does not apply"
+    },
+    {
+      "ref": "[^forum-lights]",
+      "url": "https://forum.babylonjs.com/t/max-point-lights/7302",
+      "cache": "cache/dd506880995e.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 (class): community forum thread; the saved page shows no poster's project role, so rule 3 does not apply"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 58,
+    "checked_roles_1_5": 58,
+    "claims_role_6": 21,
+    "checked_role_6": 21,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Materials give meshes colour and texture, and one material can cover as many meshes as you wish",
+      "source": "[^mat]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Materials give your meshes color and texture. One material in Babylon.js can be used to cover as many meshes as you wish.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Babylon.js builds a shadow map, a map of the scene generated from the light's point of view",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This function uses a shadow map: a map of your scene generated from the light’s point of view.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "### Materials",
+      "role": 2,
+      "claim": "StandardMaterial uses a Blinn-Phong lighting model ingesting specular-glossiness textures",
+      "source": "[^cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The StandardMaterial class uses a blinn-phong lighting model ingesting specular-glossiness textures.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "### Materials",
+      "role": 2,
+      "claim": "PBRMaterial holds all the features required by modern physically based rendering",
+      "source": "[^pbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In Babylon.js, PBR is implemented through PBRMaterial. This material contains all the features required by modern physically based rendering.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "### Materials",
+      "role": 2,
+      "claim": "PBRMetallicRoughnessMaterial and PBRSpecularGlossinessMaterial are two pre-set simplified versions, each implementing a glTF-based convention; metallic roughness is the recommended convention",
+      "source": "[^pbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They both implement a specific convention based on GLTF specifications: Metallic roughness convention (This is the recommended convention)",
+      "note": "'two pre-set simplified versions' is also on the page."
+    },
+    {
+      "id": "C6",
+      "section": "### Materials",
+      "role": 2,
+      "claim": "OpenPBRMaterial is present at tag 9.40.0: 'A Physically based material that follows the specification of OpenPBR'",
+      "source": "[^openpbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "* A Physically based material that follows the specification of OpenPBR. ... export class OpenPBRMaterial extends OpenPBRMaterialBase {",
+      "note": "Source file is at tag 9.40.0."
+    },
+    {
+      "id": "C7",
+      "section": "### Materials",
+      "role": 2,
+      "claim": "NodeMaterial is built from connected blocks; the NME, introduced in Babylon.js 4.1, is a visual editor in which you connect blocks together to make shaders",
+      "source": "[^nme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting with Babylon.js 4.1, the Node Material Editor was introduced. This visual editor lets you connect blocks together to make shaders.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Metallic-roughness base colour is F0 for a metal and reflected diffuse colour for a non-metal; specularColor says how reflective (none to mirror), glossiness 'how sharp is the reflection'",
+      "source": "[^pbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the material is a metal, the base color is the specific measured reflectance value at normal incidence (F0). For a non-metal the base color represents the reflected diffuse color",
+      "note": "Also: 'This indicates how reflective the material is (none to mirror).' and 'This indicates \"how sharp is the reflection\".'"
+    },
+    {
+      "id": "C9",
+      "section": "### Environment and textures",
+      "role": 2,
+      "claim": "The environment texture provides a big part of PBR lighting: radiance (similar to reflection) and irradiance (diffuse part of IBL)",
+      "source": "[^master]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A big part of the lighting in PBR is provided by the environment texture. This provides two kinds of light contributions: radiance, which could be considered similar to reflection, and irradiance",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "### Lights",
+      "role": 2,
+      "claim": "Five light types: point, directional, spot, hemispheric, rectangular area, with the stated definitions",
+      "source": "[^lights]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There are five types of lights that can be used ... A rectangular area light is defined by its position, width, and height. It emits light from the resulting surface towards the -Z direction.",
+      "note": "Point, directional, spot and hemispheric definitions each match their paragraphs."
+    },
+    {
+      "id": "C11",
+      "section": "### Shadows",
+      "role": 2,
+      "claim": "A ShadowGenerator is the required tool to use shadows, each casting light needs its own, and its shadow map is an RTT usually storing depth from the light's point of view",
+      "source": "[^sg-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A ShadowGenerator is the required tool to use the shadows. Each light casting shadows needs to use its own ShadowGenerator.",
+      "note": "Also: 'Gets the main RTT containing the shadow map (usually storing depth from the light point of view).'"
+    },
+    {
+      "id": "C12",
+      "section": "### Shadows",
+      "role": 2,
+      "claim": "A CascadedShadowGenerator is only available for directional lights and generally used for large outdoor scenes to simulate the sun",
+      "source": "[^csm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "they are only available for directional lights. They are generally used for large outdoor scenes to simulate the sun.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "### 3.1 PBR light falloff and units",
+      "role": 3,
+      "claim": "Compared with the standard model's arbitrary range, a PBR light's impact decreases with inverse squared distance, so farther surfaces need higher intensity",
+      "source": "[^master]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "instead of playing with an arbitrary range for the lights, the light impact will decrease proportionally to the inverse of the light distance squared.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "### 3.1 PBR light falloff and units",
+      "role": 3,
+      "claim": "Setting pbr.usePhysicalLightFalloff = false makes this compatible with the standard material",
+      "source": "[^master]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To make it compatible with the standard material, you can easily disable this behavior and use the Physical Falloff like this: pbr.usePhysicalLightFalloff = false;",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "### 3.1 PBR light falloff and units",
+      "role": 3,
+      "claim": "intensityMode converts intensity between lumen, candela (lm/sr), lux (lm/m²) for illuminance and nit (cd/m²) for luminance",
+      "source": "[^master]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Lux (lm/m^2) light.intensityMode = Light.INTENSITYMODE_ILLUMINANCE; // Nit (cd/m^2) light.intensityMode = Light.INTENSITYMODE_LUMINANCE;",
+      "note": "Lumen and candela lines also present; illuminance/luminance pairing given by the constant names."
+    },
+    {
+      "id": "C16",
+      "section": "### 3.2 Colour space",
+      "role": 3,
+      "claim": "A shader should decode a gamma-encoded value to linear before arithmetic; the shader does not know whether a value is gamma encoded, so the author keeps track",
+      "source": "[^cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The shader does not know whether a value is gamma encoded or not so it is up to us to keep track of this.",
+      "note": "Also: 'want to decode them into linear values before doing any calculations'."
+    },
+    {
+      "id": "C17",
+      "section": "### 3.2 Colour space",
+      "role": 3,
+      "claim": "StandardMaterial assumes colour-data textures (incl. specular) gamma encoded unless engine sRGB support is enabled; non-colour linear; conversions baked, cannot be changed",
+      "source": "[^cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Babylon.js will assume gamma encoding for color data textures unless you enable the engine to support sRGB color space ... All non-color data textures are assumed to be in linear space.",
+      "note": "'the conversions are baked into the shader and cannot be changed' is on the page."
+    },
+    {
+      "id": "C18",
+      "section": "### 3.2 Colour space",
+      "role": 3,
+      "claim": "PBR materials read each texture's gammaSpace flag to decide whether a transfer function is needed, so textures can be exported gamma encoded or linear",
+      "source": "[^cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All of our PBR materials will refer to this flag to know if a color transfer function is needed for the texture.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "### 3.2 Colour space",
+      "role": 3,
+      "claim": "Node materials have no expectations about the colour space of any input; the author applies conversions",
+      "source": "[^cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The editor relies on us to apply color transfer functions when needed and has no expectations about the color space of any input.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "### 3.3 The shadow map",
+      "role": 3,
+      "claim": "A shadow generator compares the depth of every pixel with the depth of the shadow casters seen from the light",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Shadow generators compare the depth of every pixel with the depth of occluders (shadow casters) seen from the light point of view.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "### 3.3 The shadow map",
+      "role": 3,
+      "claim": "For a directional light (orthographic), the light frustum is a box, position set to -light.direction at creation, only things inside the box rendered",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The colored box is the light frustum ... Everything in this box, and only things in this box, will be rendered in the shadow map.",
+      "note": "Also: 'The light position is set to -light.direction at creation time' and 'Directional lights use orthogonal projection'."
+    },
+    {
+      "id": "C22",
+      "section": "### 3.3 The shadow map",
+      "role": 3,
+      "claim": "The bias is applied to the normalized depth (0 to 1), so changing shadowMinZ/shadowMaxZ affects how large the bias should be",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the bias is applied to the normalized coordinate depth (0-1), so changing the near and far values of the light affects how large the bias should be.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "### 3.3 The shadow map",
+      "role": 3,
+      "claim": "At 9.40.0, a cube-map light turns blurred ESM into ESM, blurred CESM into CESM, PCF/PCSS into Poisson; PCF/PCSS also become Poisson without shadow samplers",
+      "source": "[^sg-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (this._light.needCube()) { if (value === ShadowGenerator.FILTER_BLUREXPONENTIALSHADOWMAP) { this.useExponentialShadowMap = true;",
+      "note": "The same setter maps blurred CESM to CESM, PCF/PCSS to usePoissonSampling, and applies the !supportShadowSamplers fallback; source at tag 9.40.0."
+    },
+    {
+      "id": "C24",
+      "section": "### 3.3 The shadow map",
+      "role": 3,
+      "claim": "CSM split the camera frustum into cascades, linearly, logarithmically or a mix by lambda (0 linear, 1 logarithmic), with a shadow map for each",
+      "source": "[^csm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a lambda parameter used to combine both (a 0 value means the splitting is fully linear, 1 means it is fully logarithmic",
+      "note": "Also: 'For each subfrustum, a shadow map is generated'."
+    },
+    {
+      "id": "C25",
+      "section": "### 3.4 Which lights reach a material",
+      "role": 3,
+      "claim": "A single material handles a defined number of simultaneous lights, by default 4, the first four enabled lights in the scene's lights list",
+      "source": "[^lights]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a single material can only handle a defined number of simultaneous lights (by default, this value is 4, which means the first four enabled lights in the scene's lights list).",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "### 3.5 Building a node material",
+      "role": 3,
+      "claim": "Create with name, scene and options; shaderLanguage = ShaderLanguage.WGSL generates WebGPU shaders directly instead of GLSL",
+      "source": "[^nm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you set that parameter to BABYLON.ShaderLanguage.WGSL, it will generate shaders for WebGPU (without needing to cross-compile them from GLSL to WGSL)",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "### 3.5 Building a node material",
+      "role": 3,
+      "claim": "block.connectTo(otherBlock) picks an output of the first and an available input of the second; connect named points to choose; incompatible points throw",
+      "source": "[^nm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The system will throw an exception if you try to connect two incompatible connection points.",
+      "note": "Also: 'picking an output from the first block and connecting it to an available input in the second one' and the direct output-to-input example."
+    },
+    {
+      "id": "C28",
+      "section": "### 3.5 Building a node material",
+      "role": 3,
+      "claim": "nodeMaterial.build(true) builds vertex and fragment shaders and logs them; build throws if shaders cannot be compiled",
+      "source": "[^nm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "build its internal shaders (vertex and fragment) by calling nodeMaterial.build(true) ... The build function will throw an exception if the shaders cannot be compiled",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "### 4.1 From matte to gold with `PBRMetallicRoughnessMaterial`",
+      "role": 4,
+      "claim": "baseColor (1.0, 0.766, 0.336), metallic 0, roughness 1 shows no reflection and no specular; metallic 1, roughness 0 needs an environmentTexture from CreateFromPrefilteredData",
+      "source": "[^pbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there is no reflection at all (metallic set to 0) and no specular (roughness set to 1). ... But in this case, we need something to reflect.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "### 4.2 An environment from a `.env` file",
+      "role": 4,
+      "claim": "createDefaultEnvironment() loads environmentSpecular.env from assets.babylonjs.com; a custom file is set via CreateFromPrefilteredData",
+      "source": "[^hdr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This will load the file environmentSpecular.env from assets.babylonjs.com.",
+      "note": "Custom-file code is on the page via a hdrTexture variable."
+    },
+    {
+      "id": "C31",
+      "section": "### 4.3 Loading a material from the Node Material Editor",
+      "role": 4,
+      "claim": "ParseFromSnippetAsync(\"2F999G\"); snippet URLs immutable; \"_BLANK\" starts empty; ParseFromFileAsync loads a saved file",
+      "source": "[^nm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can then share these URLs (which are immutable).",
+      "note": "2F999G, _BLANK and the ParseFromFileAsync line are on the page verbatim."
+    },
+    {
+      "id": "C32",
+      "section": "### 4.4 Why gamma-encoded values break arithmetic",
+      "role": 4,
+      "claim": "0.25 saved becomes 0.5326; doubled gives 1.0652; decoding first and doubling gives 0.5",
+      "source": "[^cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pow(0.25, 1/2.2) = 0.5326 ... 0.5326 * 2.0 = 1.0652 ... pow(0.5326, 2.2) = 0.25 ... 0.25 * 2.0 = 0.5",
+      "note": "The page's prose later mistypes 1.0625; the doc follows the computed line."
+    },
+    {
+      "id": "C33",
+      "section": "### 4.5 A basic shadow",
+      "role": 4,
+      "claim": "new ShadowGenerator(1024, light), getShadowMap().renderList.push(torus), ground.receiveShadows = true",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const shadowGenerator = new ShadowGenerator(1024, light); ... shadowGenerator.getShadowMap().renderList.push(torus); ... ground.receiveShadows = true;",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "### 4.6 CSM with the wrong camera range",
+      "role": 4,
+      "claim": "A Playground sample switched to CSM gave very bad shadows with camera.maxZ at 10000; camera.maxZ 200 gave much better shadows",
+      "source": "[^csm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the shadows on the right are very bad because the camera.maxZ value is not set and so is equal to 10000. Now, if we set camera.maxZ to 200:",
+      "note": "Followed by 'Much better!'."
+    },
+    {
+      "id": "C35",
+      "section": "### 4.7 Many small lanterns",
+      "role": 4,
+      "claim": "Each lantern PointLight intensity 30, radius 2; intersecting meshes pushed into includedOnlyMeshes, sphere disposed; default cap for performance; pre-performance-phase version",
+      "source": "[^lanterns]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there is a default cap on the number of lights a material can have. This is for performance reasons. ... it's possible to get good performance if we use small lights",
+      "note": "intensity = 30, radius = 2, includedOnlyMeshes.push, _lightSphere.dispose() and the performance-phase note all on the page."
+    },
+    {
+      "id": "C36",
+      "section": "### 5.1 Materials and colour space",
+      "role": 5,
+      "claim": "PBRMaterial works in specular/glossiness mode by default; at least one of metallic, roughness or metallicTexture must be set for metallic/roughness",
+      "source": "[^master]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To set up PBRMaterial in Metallic/Roughness mode, at least one of the following properties has to be set (otherwise it works in Specular/Glossiness mode by default):",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "### 5.1 Materials and colour space",
+      "role": 5,
+      "claim": "Rename list PBRMetallicRoughnessMaterial → PBRMaterial (six pairs), not renamed for backward compatibility",
+      "source": "[^master]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a few properties need to be renamed (this rename was not done in the richer material in order to keep backward compatibility with prior versions)",
+      "note": "All six pairs appear in the page's table."
+    },
+    {
+      "id": "C38",
+      "section": "### 5.1 Materials and colour space",
+      "role": 5,
+      "claim": "OpenPBRMaterial defaults at 9.40.0: baseWeight 1, baseColor white, baseMetalness 0, specularRoughness 0.3, environmentIntensity 1.0, maxSimultaneousLights 4",
+      "source": "[^openpbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "new Property<number>(\"specular_roughness\", 0.3, ...); public accessor environmentIntensity: number = 1.0; public accessor maxSimultaneousLights = 4;",
+      "note": "Property's second constructor argument is documented as 'The default value'; base_weight 1, Color3.White(), base_metalness 0."
+    },
+    {
+      "id": "C39",
+      "section": "### 5.1 Materials and colour space",
+      "role": 5,
+      "claim": "Colour-data textures (base colour/albedo, specular colour, emissive) exported in sRGB; non-colour (roughness, metallic, normal, gloss, AO) in linear",
+      "source": "[^cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All color data textures should be exported using sRGB color space and all non-color data textures should be exported in linear color space.",
+      "note": "Both lists of examples are on the page."
+    },
+    {
+      "id": "C40",
+      "section": "### 5.2 Environment textures",
+      "role": 5,
+      "claim": "The highly recommended environment texture is an HDR-ready DDS or ENV file with a cube texture with prefiltered mipmaps",
+      "source": "[^hdr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The highly recommended way to set up an environment texture is through an HDR-ready file (either DDS or ENV) containing a cube texture with prefiltered MipMaps.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "### 5.2 Environment textures",
+      "role": 5,
+      "claim": "A 512px cube .env is around 3 MB against 32 MB unpacked, without significant quality loss",
+      "source": "[^hdr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we can now rely on a 512px cube-sized texture with around 3Mb of data versus 32 Mb for the unpacked version, without noticing any significant quality loss.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "### 5.3 Node materials and lights",
+      "role": 5,
+      "claim": "nodeMaterial.edit() must be called inside a user interaction, such as a click event",
+      "source": "[^nm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To invoke the editor you can call nodematerial.edit() but this code must be called inside a user interaction (like a click event).",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "### 5.3 Node materials and lights",
+      "role": 5,
+      "claim": "material.maxSimultaneousLights changes the per-material light limit (the docs set 6)",
+      "source": "[^lights]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can change this number with this code: ... material.maxSimultaneousLights = 6;",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "Casters go into getShadowMap().renderList; receivers need receiveShadows = true",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "shadowGenerator.getShadowMap().renderList.push(torus); ... ground.receiveShadows = true;",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "addShadowCaster(mesh, includeDescendants) adds a caster; includeDescendants defaults to true",
+      "source": "[^sg-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@param includeDescendants boolean indicating if the descendants should be added. Default to true ... public addShadowCaster(mesh: AbstractMesh, includeDescendants = true)",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "One generator serves one light; only point, directional and spot lights cast shadows",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this shadow generator can only be used with one light. ... Only point, directional and spot lights can cast shadows.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "Close ESM and PCSS need the smallest possible shadowMinZ/shadowMaxZ range",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You must provide the smallest range of depth values from your light by setting light.shadowMinZ and light.shadowMaxZ.",
+      "note": "Stated in both the CESM and the PCSS sections."
+    },
+    {
+      "id": "C48",
+      "section": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "autoCalcShadowZBounds computes the bounds each frame; needs autoUpdateExtends true; with PCF/PCSS may miss shadows unless every mesh is caster and receiver",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when using this parameter with PCF and PCSS, you may miss some shadows ... Note that light.autoUpdateExtends must be set to true for light.autoCalcShadowZBounds to work.",
+      "note": "'for each frame' and the caster-and-receiver exception are in the same paragraph."
+    },
+    {
+      "id": "C49",
+      "section": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "FILTER_NONE … FILTER_PCSS = 0 none, 1 ESM, 2 Poisson, 3 blurred ESM, 4 close ESM, 5 blurred close ESM, 6 PCF, 7 PCSS",
+      "source": "[^sg-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FILTER_NONE = 0; FILTER_EXPONENTIALSHADOWMAP = 1; FILTER_POISSONSAMPLING = 2; FILTER_BLUREXPONENTIALSHADOWMAP = 3; ... FILTER_PCF = 6; FILTER_PCSS = 7;",
+      "note": "4 and 5 are the close ESM variants."
+    },
+    {
+      "id": "C50",
+      "section": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "filteringQuality default QUALITY_HIGH, reserved for PCF/PCSS; HIGH runs PCF 5×5 and PCSS 32 blocker taps, 64 PCF taps",
+      "source": "[^sg-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reserved for PCF and PCSS ... Execute PCF on a 5*5 kernel ... Execute PCSS with 32 taps blocker search and 64 taps PCF.",
+      "note": "Also: 'protected _filteringQuality = ShadowGenerator.QUALITY_HIGH;'"
+    },
+    {
+      "id": "C51",
+      "section": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "bias default 0.00005: a depth offset in the light direction against acne",
+      "source": "[^sg-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "protected _bias = 0.00005; /** Gets the bias: offset applied on the depth preventing acnea (in light direction).",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "### 5.4 `ShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "normalBias default 0: offset along the normal, proportional to the light/normal angle",
+      "source": "[^sg-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "protected _normalBias = 0; ... offset applied on the depth preventing acnea (along side the normal direction and proportional to the light/normal angle).",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "### 5.5 `CascadedShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "CSM requires WebGL 2+",
+      "source": "[^csm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that CSM requires WebGL 2+.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "### 5.5 `CascadedShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "Only FILTER_NONE, PCF, PCSS accepted; others log an error and become FILTER_NONE; constructor turns PCF on when shadow samplers are supported",
+      "source": "[^csm-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Logger.Error('Unsupported filter \"' + filter + '\"!'); return ShadowGenerator.FILTER_NONE; ... if (this._scene.getEngine()._features.supportShadowSamplers) { this.usePercentageCloserFiltering = true;",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "### 5.5 `CascadedShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "After changing camera.minZ or camera.maxZ once the generator exists, you must call splitFrustum()",
+      "source": "[^csm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you do change the camera.minZ and/or camera.maxZ values after the generator is created, you must call CascadedShadowGenerator.splitFrustum() to trigger a recalculation.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "### 5.5 `CascadedShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "With autoCalcDepthBounds = true, you should raise lambda, even to 1, and set stabilizeCascades to false, since splits are recomputed every frame",
+      "source": "[^csm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When using autoCalcDepthBounds = true, you should increase the value of the lambda parameter, and even set it to 1 for best results",
+      "note": "Also: 'There's no point in using stabilizeCascades = true ... because the cascade splits are recomputed every frame. So, set this property to false'."
+    },
+    {
+      "id": "C57",
+      "section": "### 5.5 `CascadedShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "numCascades default 4, allowed 2 to 4",
+      "source": "[^csm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, the generator uses 4 cascades, but you can change this at any time through the numCascades property (allowed values are between 2 and 4)",
+      "note": "The 9.40.0 source (DEFAULT_CASCADES_COUNT = 4, MIN 2, MAX 4) agrees."
+    },
+    {
+      "id": "C58",
+      "section": "### 5.5 `CascadedShadowGenerator` (tag 9.40.0)",
+      "role": 5,
+      "claim": "lambda default 0.5, 0 to 1; right value depends on scene and camera use, found by experiment",
+      "source": "[^csm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The right value (between 0 and 1) depends on your scene and how the camera will be used ... You should experiment with different values",
+      "note": "Heading 'lambda (default: 0.5)'; the 9.40.0 source sets this._lambda ?? 0.5."
+    },
+    {
+      "id": "C59",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "PBRMaterial works in specular/glossiness mode unless metallic, roughness or metallicTexture is set, and uses other property names",
+      "source": "[^master]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "at least one of the following properties has to be set (otherwise it works in Specular/Glossiness mode by default)",
+      "note": "Rename table shows albedoColor/baseColor and reflectionTexture/environmentTexture."
+    },
+    {
+      "id": "C60",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "The PBR introduction says the simplest setup only changes the class",
+      "source": "[^pbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the simplest setup; your only change will be to instantiate a PBRMetallicRoughnessMaterial instead of a StandardMaterial.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "StandardMaterial bakes gamma assumptions into its shader while PBR materials follow each texture's gammaSpace",
+      "source": "[^cs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the conversions are baked into the shader and cannot be changed ... All of our PBR materials will refer to this flag",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "PBR uses inverse-square falloff instead of the light's range, so distant surfaces need higher intensities",
+      "source": "[^master]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "So, the farther you are, the higher your intensity will need to be to reach a surface.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "A forum answer notes the two families render differently because they are not based on the same model",
+      "source": "[^forum-pbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Nothing is wrong, standard and PBR materials will render differently as they are not based on the same model",
+      "note": "Rank 6, attributed as a forum answer in role 6."
+    },
+    {
+      "id": "C64",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "A forum user with more than four point lights in different places found only four worked",
+      "source": "[^forum-lights]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "how can I have more than 4 point lights? ... but the lights dont work on anything. Only 4 do work. Each light is on different place.",
+      "note": "Rank 6, attributed as a forum user."
+    },
+    {
+      "id": "C65",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "By default all meshes are considered lit by all lights; more lights give larger shaders possibly incompatible with phones/small tablets, where Babylon.js tries to recompile with fewer lights",
+      "source": "[^lights]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, all meshes are considered lit by all lights, even when they are not physically lit. ... Babylon.js will try to recompile shaders with fewer lights.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "Restrict each light to its meshes with excludedMeshes or includedOnlyMeshes",
+      "source": "[^lights]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A mesh can be added to the excludedMeshes array, or the meshes that should not be excluded can be added to the includedOnlyMeshes array.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "Raising the bias removes acne but introduces peter panning",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unfortunately doing this introduces another side effect called peter panning where the shadows are not attached to their objects anymore.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "Bring the bias back to the limit of peter panning, then add a little normal bias, which insets geometry along the normal where the surface is parallel to the light",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this will inset the geometry in the direction of the normal where the surface is parallel to the light",
+      "note": "Also: 'First move back the bias to be at the limit of seeing peter panning artifacts'."
+    },
+    {
+      "id": "C69",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "Bigger x/y frustum, less detail; more stretched z, less depth precision; shadowMinZ -100000 and shadowMaxZ 5 without filtering made the shadow disappear",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the shadow disappeared! We have set shadowMinZ=-100000.000 and shadowMaxZ=5 without filtering methods.",
+      "note": "Detail/precision sentence also on the page."
+    },
+    {
+      "id": "C70",
+      "section": "### Misconceptions",
+      "role": 6,
+      "claim": "CascadedShadowGenerator does not use light.shadowMinZ/shadowMaxZ; the docs say not to bother updating them",
+      "source": "[^csm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike the standard ShadowGenerator, light.shadowMinZ and light.shadowMaxZ are NOT used, so don't bother updating them!",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "### Trade-offs and edge cases",
+      "role": 6,
+      "claim": "Point-light shadows use cubemap rendering (possible performance issues); giving a direction makes Babylon.js use a simple texture when all casters are on one side",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "just specify a direction for your light, and Babylon.js will automatically use a simple texture for the shadow map instead of the cubemap.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "### Trade-offs and edge cases",
+      "role": 6,
+      "claim": "Strong environment irradiance can wash out shadows; reduce it separately by sphericalPolynomial.scale(0.1) once the scene is ready",
+      "source": "[^master]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the irradiance, or diffuse part of the IBL, could wash out your shadows if the environment lighting is strong.",
+      "note": "Code is inside scene.onReadyObservable.addOnce."
+    },
+    {
+      "id": "C73",
+      "section": "### Trade-offs and edge cases",
+      "role": 6,
+      "claim": "One forum user believes PBR shading is more expensive, mostly noticeable when fill-rate limited (mobile, lower-end GPUs)",
+      "source": "[^forum-pbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In general I think that PBR shading is per-se more expensive. If you are not fill-rate limited ... I think you wouldn’t notice",
+      "note": "Rank 6, labelled as opinion in role 6."
+    },
+    {
+      "id": "C74",
+      "section": "### Trade-offs and edge cases",
+      "role": 6,
+      "claim": "The PBR introduction gives directional and hemispheric illuminance as '(nit, cd/m2)'",
+      "source": "[^pbr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Directional and Hemispheric lights in illuminance (nit, cd/m2)",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "### Trade-offs and edge cases",
+      "role": 6,
+      "claim": "The 9.40.0 source ties illuminance to lux (lm/m²) and nit (cd/m²) to luminance",
+      "source": "[^light-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "* lux (lm/m^2) */ public static readonly INTENSITYMODE_ILLUMINANCE ... * nit (cd/m^2) */ public static readonly INTENSITYMODE_LUMINANCE",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "### Open conflicts",
+      "role": 6,
+      "claim": "The Shadows docs page says the exponential shadow map 'is true by default'",
+      "source": "[^shadows]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "shadowGenerator.useExponentialShadowMap = true; It is true by default because it is useful for reducing shadow aliasing.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "### Open conflicts",
+      "role": 6,
+      "claim": "The 9.40.0 source initialises the filter to FILTER_NONE",
+      "source": "[^sg-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "protected _filter = ShadowGenerator.FILTER_NONE;",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "### Open conflicts",
+      "role": 6,
+      "claim": "One user reports an error when going above 12",
+      "source": "[^forum-lights]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I tried the maxSimultaneousLights tho, but more than 12 throws me an error.",
+      "note": "Rank 6, 2019."
+    },
+    {
+      "id": "C79",
+      "section": "### Open conflicts",
+      "role": 6,
+      "claim": "A reply in the same thread thinks a maximum of 11 lights on a single material cannot currently be exceeded",
+      "source": "[^forum-lights]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I think max 11 lights on a single material… is not a surmountable limitation, currently.",
+      "note": "Rank 6, 2019."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Default ShadowGenerator filter: docs say ESM 'is true by default', the 9.40.0 source initialises FILTER_NONE",
+      "winner": "none: [^shadows] rank 1 vs [^sg-src] rank 1, left open",
+      "loser": "none (same rank)",
+      "where_loser_is": "### Open conflicts",
+      "ok": true
+    },
+    {
+      "topic": "Directional/hemispheric light unit in the PBR pages ('illuminance (nit, cd/m2)') vs intensityMode list and light.ts (illuminance = lux, nit = luminance)",
+      "winner": "[^light-src] rank 1 (with [^master] intensityMode list)",
+      "loser": "[^pbr] rank 1 (the '(nit, cd/m2)' line)",
+      "where_loser_is": "### Trade-offs and edge cases",
+      "ok": true
+    },
+    {
+      "topic": "Highest usable maxSimultaneousLights (above 12 errors vs max 11)",
+      "winner": "none: [^forum-lights] rank 6 vs [^forum-lights] rank 6, left open",
+      "loser": "none (same rank)",
+      "where_loser_is": "### Open conflicts",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.2, 4.3 and 4.5 are code snippets with no stated result of running them (no output or visible outcome), so they restate usage rather than show runs; 4.1, 4.4, 4.6 and 4.7 do give inputs and outcomes."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 4. Worked examples",
+      "action": "For 4.2, 4.3 and 4.5, add the outcome each run produces as the cited page shows it (for 4.5, what the receiver displays once the torus is a caster, per [^shadows]), or move the bare snippets into §5 as reference lines."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

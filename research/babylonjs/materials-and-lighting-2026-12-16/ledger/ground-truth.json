@@ -1,0 +1,1336 @@
+{
+  "profile": "ground-truth",
+  "question": "In Babylon.js 9 (9.0.0 published 2026-03-26; latest 9.40.0 published 2026-12-14), what are the exact behaviour, defaults and rules for shadows (ShadowGenerator, casters, receivers, light types, filters, bias/normalBias, shadowMinZ/MaxZ, CascadedShadowGenerator), lights (point, directional, spot, hemispheric parameters, maxSimultaneousLights, includedOnlyMeshes/excludedMeshes), PBR and IBL (defaults, environmentTexture, .env, createDefaultEnvironment, OpenPBRMaterial in 9.x), and textures (sampling modes, KTX2/Basis, gammaSpace)?",
+  "terms": [
+    "ShadowGenerator",
+    "CascadedShadowGenerator",
+    "FILTER_NONE",
+    "FILTER_EXPONENTIALSHADOWMAP",
+    "FILTER_POISSONSAMPLING",
+    "FILTER_BLUREXPONENTIALSHADOWMAP",
+    "FILTER_CLOSEEXPONENTIALSHADOWMAP",
+    "FILTER_BLURCLOSEEXPONENTIALSHADOWMAP",
+    "FILTER_PCF",
+    "FILTER_PCSS",
+    "filteringQuality",
+    "bias",
+    "normalBias",
+    "maxSimultaneousLights",
+    "environmentTexture",
+    "CubeTexture.CreateFromPrefilteredData",
+    "OpenPBRMaterial"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/using/introToPBR",
+      "cache": "cache/d0e8f32441b3.txt",
+      "fetched": "2026-12-16T08:24:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/lights/shadows",
+      "cache": "cache/69d4e9ebdcce.txt",
+      "fetched": "2026-12-16T08:31:40Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/lights/lights_introduction",
+      "cache": "cache/27c9b8e60a50.txt",
+      "fetched": "2026-12-16T08:31:40Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Lights/Shadows/shadowGenerator.ts",
+      "cache": "cache/81eb433525fa.txt",
+      "fetched": "2026-12-16T08:24:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/lights/shadows_csm",
+      "cache": "cache/fb2281d5c589.txt",
+      "fetched": "2026-12-16T08:31:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/using/HDREnvironment",
+      "cache": "cache/888300f9e8e7.txt",
+      "fetched": "2026-12-16T08:33:25Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Materials/PBR/openpbrMaterial.pure.ts",
+      "cache": "cache/e3e46660de8a.txt",
+      "fetched": "2026-12-16T08:38:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "PBR in Babylon.js is implemented by PBRMaterial; the page presents PBRMetallicRoughnessMaterial and PBRSpecularGlossinessMaterial as simplified presets.",
+      "quote": "In Babylon.js, PBR is implemented through PBRMaterial. This material contains all the features required by modern physically based rendering.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          80,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Of the two glTF-based conventions, the docs call metallic roughness the recommended one.",
+      "quote": "Metallic roughness convention (This is the recommended convention)",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          88,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "metallicRoughnessTexture stores metallic in the B channel and roughness in the G channel; R may hold ambient occlusion.",
+      "quote": "metallicRoughnessTexture: Texture containing both the metallic value in the B channel and the roughness value in the G channel to keep better precision. Ambient occlusion can also be saved in R channel.",
+      "loc": {
+        "heading": "PBRMetallicRoughnessMaterial",
+        "lines": [
+          102,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "With metallic 0 and roughness 1 the material shows no reflection and no specular.",
+      "quote": "With this specific configuration, you can see that there is no reflection at all (metallic set to 0) and no specular (roughness set to 1).",
+      "loc": {
+        "heading": "PBRMetallicRoughnessMaterial",
+        "lines": [
+          132,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "A reflective PBR material needs an environment; the page sets environmentTexture from CubeTexture.CreateFromPrefilteredData, which creates the data the material needs.",
+      "quote": "pbr.environmentTexture = CubeTexture.CreateFromPrefilteredData(\"/textures/environment.dds\", scene); … This call will create all required data used by the materials to produce final output.",
+      "loc": {
+        "heading": "PBRMetallicRoughnessMaterial",
+        "lines": [
+          152,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "By default PBR light intensity falls off with the inverse square of distance.",
+      "quote": "By default, light intensities are computed using the inverse squared distance from the source.",
+      "loc": {
+        "heading": "Light setup",
+        "lines": [
+          260,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "PBR light intensities use physical units: candela for point and spot lights, illuminance for directional and hemispheric lights.",
+      "quote": "Point and Spot lights are defined in luminous intensity (candela, m/sr) … Directional and Hemispheric lights in illuminance (nit, cd/m2)",
+      "loc": {
+        "heading": "Light setup",
+        "lines": [
+          262,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "The ShadowGenerator constructor takes the shadow map size and the light used to compute it.",
+      "quote": "The two parameters used by the shadow generator are: the size of the shadow map, and which light is used for the shadow map's computation: … const shadowGenerator = new ShadowGenerator(1024, light);",
+      "loc": {
+        "heading": "How can I do this?",
+        "lines": [
+          77,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "Shadow casters are added by pushing meshes into the shadow map's renderList.",
+      "quote": "Next, you have to define which shadows will be rendered. Here we want the shadow of our torus, but you can “push” any meshes you want: shadowGenerator.getShadowMap().renderList.push(torus);",
+      "loc": {
+        "heading": "How can I do this?",
+        "lines": [
+          85,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Since v3.1, addShadowCaster and removeShadowCaster add or remove a mesh and its descendants.",
+      "quote": "addShadowCaster(mesh, includeDescendants): Helper function to add a mesh and its descendants to the list of shadow casters",
+      "loc": {
+        "heading": "How can I do this?",
+        "lines": [
+          89,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Receiving meshes must have receiveShadows set to true.",
+      "quote": "And finally, you will have to define where the shadows will be displayed by setting a mesh property to true: ground.receiveShadows = true;",
+      "loc": {
+        "heading": "How can I do this?",
+        "lines": [
+          95,
+          97
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The docs page says the exponential shadow map filter is on by default.",
+      "quote": "It is true by default because it is useful for reducing shadow aliasing. But if you want to reduce computation time, feel free to turn it off.",
+      "loc": {
+        "heading": "Exponential shadow map",
+        "lines": [
+          113,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "depthScale for ESM defaults to 50.0.",
+      "quote": "By default, the value is 50.0 but you may want to change it if the depth scale of your world (the distance between MinZ and MaxZ) is small.",
+      "loc": {
+        "heading": "Exponential shadow map",
+        "lines": [
+          116,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "For blurred ESM, blurScale defaults to 2, blurBoxOffset to 1, and blurKernel (with useKernelBlur) to 1.",
+      "quote": "shadowGenerator.blurScale: Defines the scale used to downscale the shadow map before applying the blur postprocess. By default, the value is 2.",
+      "loc": {
+        "heading": "Blur exponential shadow map",
+        "lines": [
+          126,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "CESM requires the smallest possible shadowMinZ/shadowMaxZ range and the light close to the casters.",
+      "quote": "You must provide the smallest range of depth values from your light by setting light.shadowMinZ and light.shadowMaxZ. The smaller the range is, the better the shadow will be. You must ensure that the light is as close as possible to the shadow casters.",
+      "loc": {
+        "heading": "Close exponential shadow map",
+        "lines": [
+          139,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "PCF uses WebGL 2 hardware filtering and falls back to Poisson sampling without WebGL 2.",
+      "quote": "PCF shadows benefit from the new hardware filtering functions available in WebGL 2 and produce a smoother version of Poisson sampling. They fall back to standard Poisson sampling when WebGL 2 is not available on the target device.",
+      "loc": {
+        "heading": "Percentage Closer Filtering (WebGL 2 only)",
+        "lines": [
+          157,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "filteringQuality trades quality for performance for PCF (and PCSS); lower quality is faster.",
+      "quote": "you can use the filteringQuality property to choose the best tradeoff between quality and performance depending on your needs (the lower the quality, the better the performance).",
+      "loc": {
+        "heading": "Percentage Closer Filtering (WebGL 2 only)",
+        "lines": [
+          165,
+          171
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "PCSS (contact hardening) is costlier than PCF, should be kept for desktop, and falls back to Poisson on WebGL 1.",
+      "quote": "they are also more processor-intensive and should be reserved for desktop applications. Like PCF, they automatically fall back to Poisson sampling if the code is running on a WebGL 1 platform.",
+      "loc": {
+        "heading": "Contact hardening shadow (WebGL 2 only)",
+        "lines": [
+          177,
+          177
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "PCSS needs a tight shadowMinZ/shadowMaxZ range; contactHardeningLightSizeUVRatio (0 to 1) sets how fast the shadow softens.",
+      "quote": "You must provide the smallest range of depth values from your light by setting light.shadowMinZ and light.shadowMaxZ. … You can also play with the following parameter contactHardeningLightSizeUVRatio in order to change how fast the shadow softens (between 0 and 1).",
+      "loc": {
+        "heading": "Contact hardening shadow (WebGL 2 only)",
+        "lines": [
+          183,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Transparent objects cast shadows only when transparencyShadow is true on the generator.",
+      "quote": "For transparent objects to cast shadows, you must set the transparencyShadow property to true on the shadow generator:",
+      "loc": {
+        "heading": "Transparent objects / shadows",
+        "lines": [
+          205,
+          205
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "One shadow generator serves one light; only point, directional and spot lights cast shadows.",
+      "quote": "Keep in mind that this shadow generator can only be used with one light. If you want to generate shadows from another light, you will need to create another shadow generator. Only point, directional and spot lights can cast shadows.",
+      "loc": {
+        "heading": "Lights",
+        "lines": [
+          273,
+          275
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Point-light shadows use cubemap rendering, and the blurred ESM/CESM filters are not supported for point lights.",
+      "quote": "Point lights use cubemap rendering, so please be cautious when enabling them, as this could lead to some performance issues. … Furthermore, BlurExponentialShadowMap and CloseBlurExponentialShadowMap are not supported by point lights",
+      "loc": {
+        "heading": "Point lights",
+        "lines": [
+          279,
+          282
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S2",
+      "summary": "Spot-light shadow maps use perspective projection.",
+      "quote": "Spot lights use perspective projection to compute the shadow map.",
+      "loc": {
+        "heading": "Spot lights",
+        "lines": [
+          288,
+          288
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Directional lights use orthographic projection, with shadowOrthoScale 0.1 and shadowFrustumSize 0 (off) by default.",
+      "quote": "Directional lights use orthogonal projection. … light.shadowOrthoScale: 0.1 by default, which means that the projection window is increased by 10% from the optimal size. light.shadowFrustumSize: Off by default with a value of 0.",
+      "loc": {
+        "heading": "Directional lights",
+        "lines": [
+          292,
+          297
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "autoCalcShadowZBounds computes shadowMinZ/MaxZ per frame, may miss shadows with PCF/PCSS, and needs autoUpdateExtends true.",
+      "quote": "Be warned, however, that when using this parameter with PCF and PCSS, you may miss some shadows because of the way those filtering techniques are implemented … Note that light.autoUpdateExtends must be set to true for light.autoCalcShadowZBounds to work.",
+      "loc": {
+        "heading": "Directional lights",
+        "lines": [
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "autoCalcShadowZBounds is false by default and considers only shadow casters.",
+      "quote": "You can also let Babylon compute them automatically by setting light.autoCalcShadowZBounds = true (false by default). Note that when Babylon computes the bounds automatically, it does so by taking into account only the objects that are shadow casters!",
+      "loc": {
+        "heading": "In-depth analysis of directional light position",
+        "lines": [
+          329,
+          329
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Cascaded Shadow Maps exist for directional lights since 4.1.",
+      "quote": "Starting with Babylon.js 4.1, Cascaded Shadow Maps are now available for directional lights.",
+      "loc": {
+        "heading": "Directional lights",
+        "lines": [
+          303,
+          303
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "The bias, used to reduce shadow acne, defaults to 0.00005.",
+      "quote": "You may want to reduce shadow acne resulting from an imprecise shadow map. To do so, you can define the bias (which is 0.00005 by default):",
+      "loc": {
+        "heading": "Bias",
+        "lines": [
+          377,
+          377
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "forceBackFacesOnly renders back faces into the shadow map to help self-shadowing.",
+      "quote": "You can improve self-shadowing issues by setting shadowGenerator.forceBackFacesOnly to true. This will force the shadow generator to render back faces of your mesh to the shadow map.",
+      "loc": {
+        "heading": "Back face rendering",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "By default the light projection uses the main camera's minZ/maxZ; light.shadowMinZ/shadowMaxZ narrow it.",
+      "quote": "By default, the projection matrix of a light uses the minZ and maxZ of the main camera. But you may want to control it in order to get a more precise shadow map by reducing the distance between minZ and maxZ. To do so you can set light.shadowMinZ and light.shadowMaxZ.",
+      "loc": {
+        "heading": "Improving the projection matrix precision",
+        "lines": [
+          389,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "frustumEdgeFalloff applies only to directional and spot lights and defaults to 0 (no falloff).",
+      "quote": "This property controls the extent to which the shadows fade out at the edge of the frustum. It is used only by directional and spot lights. By default, the value is set to 0 (no falloff) and 1.0 (complete falloff).",
+      "loc": {
+        "heading": "Frustum edge falloff",
+        "lines": [
+          403,
+          403
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "Raising bias removes acne but causes peter panning; normal bias insets geometry along the normal where the surface is parallel to the light.",
+      "quote": "Basically, during the generation of the shadow map, this will inset the geometry in the direction of the normal where the surface is parallel to the light",
+      "loc": {
+        "heading": "Normal Bias (Since 3.2)",
+        "lines": [
+          461,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "Bias is applied to normalized depth (0-1), so changing the light's near/far changes how large the bias must be.",
+      "quote": "Unfortunately, the bias is applied to the normalized coordinate depth (0-1), so changing the near and far values of the light affects how large the bias should be.",
+      "loc": {
+        "heading": "Soft Shadows",
+        "lines": [
+          471,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "The default number of lights allowed is four and it can be raised.",
+      "quote": "The default number of allowed lights is four, but this can be increased.",
+      "loc": {
+        "heading": "Lights",
+        "lines": [
+          69,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "There are five light types.",
+      "quote": "There are five types of lights that can be used, each with a range of lighting properties.",
+      "loc": {
+        "heading": "Types of Lights",
+        "lines": [
+          78,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "A point light is a world-space point emitting in every direction; constructor takes name, position, scene.",
+      "quote": "A point light is a light defined by a unique point in world space. The light is emitted in every direction from this point. … const light = new PointLight(\"pointLight\", new Vector3(1, 10, 1), scene);",
+      "loc": {
+        "heading": "The Point Light",
+        "lines": [
+          82,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "A directional light is defined by a direction and has infinite range.",
+      "quote": "A directional light is defined by a direction (what a surprise!). The light is emitted from everywhere in the specified direction and has an infinite range.",
+      "loc": {
+        "heading": "The Directional Light",
+        "lines": [
+          94,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "A spot light is defined by position, direction, angle (radians, cone size) and exponent (decay with distance).",
+      "quote": "A spot light is defined by a position, a direction, an angle, and an exponent. … The angle, in radians, defines the size (field of illumination) of the spotlight's conical beam, and the exponent defines how quickly the light decays with distance (reach).",
+      "loc": {
+        "heading": "The Spot Light",
+        "lines": [
+          108,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "SpotLight constructor order is name, position, direction, angle, exponent, scene.",
+      "quote": "const light = new SpotLight(\"spotLight\", new Vector3(0, 30, -10), new Vector3(0, -1, 0), Math.PI / 3, 2, scene);",
+      "loc": {
+        "heading": "The Spot Light",
+        "lines": [
+          120,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "A hemispheric light simulates ambient light and is defined by a direction, usually up.",
+      "quote": "A hemispheric light is an easy way to simulate ambient environmental light. A hemispheric light is defined by a direction, usually 'up' toward the sky.",
+      "loc": {
+        "heading": "The Hemispheric Light",
+        "lines": [
+          124,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "RectAreaLight does not cast shadows in the current implementation.",
+      "quote": "Also, the current implementation for RectAreaLight does not cast shadows, but we plan to implement this in the future.",
+      "loc": {
+        "heading": "The Rectangular Area Light",
+        "lines": [
+          148,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "diffuse and specular apply to all lights; groundColor applies only to the hemispheric light, as light from the opposite direction.",
+      "quote": "Two of these, diffuse and specular, apply to all light types; the third, groundColor, applies only to a Hemispheric Light.",
+      "loc": {
+        "heading": "Color Properties",
+        "lines": [
+          190,
+          190
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "groundColor is the light from the direction opposite to the one given at creation.",
+      "quote": "For a hemispheric light, the groundColor is the light in the opposite direction from the one specified during creation.",
+      "loc": {
+        "heading": "Color Properties",
+        "lines": [
+          204,
+          204
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "A material handles 4 simultaneous lights by default (the first four enabled lights), raised via material.maxSimultaneousLights.",
+      "quote": "a single material can only handle a defined number of simultaneous lights (by default, this value is 4, which means the first four enabled lights in the scene's lights list). You can change this number with this code: … material.maxSimultaneousLights = 6;",
+      "loc": {
+        "heading": "Limitations",
+        "lines": [
+          217,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "All meshes are treated as lit by all lights; more lights mean larger shaders, and Babylon.js retries with fewer lights on devices that cannot compile them.",
+      "quote": "By default, all meshes are considered lit by all lights, even when they are not physically lit. … In this case, Babylon.js will try to recompile shaders with fewer lights.",
+      "loc": {
+        "heading": "Limitations",
+        "lines": [
+          228,
+          228
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "Light intensity defaults to 1.",
+      "quote": "Want to dim or brighten the light? Then set the intensity property (default value is 1).",
+      "loc": {
+        "heading": "On, Off or Dimmer",
+        "lines": [
+          242,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "range sets the reach of point and spot lights.",
+      "quote": "For point and spot lights, you can set how far the light reaches using the range property.",
+      "loc": {
+        "heading": "On, Off or Dimmer",
+        "lines": [
+          248,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "A new light lights all current meshes; excludedMeshes or includedOnlyMeshes restrict it.",
+      "quote": "When a light is created, all current meshes will be lit by it. There are two ways to exclude some meshes from being lit. A mesh can be added to the excludedMeshes array, or the meshes that should not be excluded can be added to the includedOnlyMeshes array.",
+      "loc": {
+        "heading": "Choosing Meshes to Light",
+        "lines": [
+          254,
+          255
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "projectionTexture is supported only by SpotLight.",
+      "quote": "In order to support this feature, you can rely on the projectionTexture property of the lights. This is only supported by the SpotLight so far.",
+      "loc": {
+        "heading": "Projection Texture",
+        "lines": [
+          319,
+          319
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "Filter constants: FILTER_NONE 0, FILTER_EXPONENTIALSHADOWMAP 1, FILTER_POISSONSAMPLING 2.",
+      "quote": "public static readonly FILTER_NONE = 0; … public static readonly FILTER_EXPONENTIALSHADOWMAP = 1; … public static readonly FILTER_POISSONSAMPLING = 2;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          184,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "Filter constants: FILTER_BLUREXPONENTIALSHADOWMAP 3, FILTER_CLOSEEXPONENTIALSHADOWMAP 4, FILTER_BLURCLOSEEXPONENTIALSHADOWMAP 5.",
+      "quote": "public static readonly FILTER_BLUREXPONENTIALSHADOWMAP = 3; … public static readonly FILTER_CLOSEEXPONENTIALSHADOWMAP = 4; … public static readonly FILTER_BLURCLOSEEXPONENTIALSHADOWMAP = 5;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          199,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "FILTER_PCF is 6 and FILTER_PCSS is 7; both use WebGL 2 shadow samplers and fall back to Poisson sampling on WebGL 1.",
+      "quote": "Shadow generator mode PCF: Percentage Closer Filtering … benefits from Webgl 2 shadow samplers. Fallback to Poisson Sampling in Webgl 1 … public static readonly FILTER_PCF = 6; … public static readonly FILTER_PCSS = 7;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          213,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "QUALITY_HIGH 0, QUALITY_MEDIUM 1, QUALITY_LOW 2, reserved for PCF/PCSS; HIGH is a 5x5 PCF kernel, MEDIUM 3x3, LOW 1x1.",
+      "quote": "public static readonly QUALITY_HIGH = 0; … Execute PCF on a 3*3 kernel. … public static readonly QUALITY_MEDIUM = 1; … Execute PCF on a 1*1 kernel. … public static readonly QUALITY_LOW = 2;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          233,
+          251
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "QUALITY_HIGH runs PCF on a 5x5 kernel and PCSS with 32 blocker-search taps and 64 PCF taps.",
+      "quote": "Execute PCF on a 5*5 kernel improving a lot the shadow aliasing artifacts. … Execute PCSS with 32 taps blocker search and 64 taps PCF.",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          229,
+          231
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "bias defaults to 0.00005 and is a depth offset in the light direction against acne.",
+      "quote": "protected _bias = 0.00005; … Gets the bias: offset applied on the depth preventing acnea (in light direction).",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          295,
+          297
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "normalBias defaults to 0 and offsets along the normal, proportional to the light/normal angle.",
+      "quote": "protected _normalBias = 0; … Gets the normalBias: offset applied on the depth preventing acnea (along side the normal direction and proportional to the light/normal angle).",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          309,
+          311
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "The default filter at tag 9.40.0 is FILTER_NONE.",
+      "quote": "protected _filter = ShadowGenerator.FILTER_NONE;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          447,
+          447
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "For cube-based (point) lights, blurred ESM falls back to ESM, blurred CESM to CESM, and PCF/PCSS to Poisson sampling.",
+      "quote": "// Blurring the cubemap is going to be too expensive. Reverting to unblurred version … // PCF on cubemap would also be expensive else if (value === ShadowGenerator.FILTER_PCF || value === ShadowGenerator.FILTER_PCSS) { this.usePoissonSampling = true;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          462,
+          476
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "PCF/PCSS fall back to Poisson sampling when the engine lacks shadow samplers.",
+      "quote": "// Weblg1 fallback for PCF. if (value === ShadowGenerator.FILTER_PCF || value === ShadowGenerator.FILTER_PCSS) { if (!this._scene.getEngine()._features.supportShadowSamplers) { this.usePoissonSampling = true;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          478,
+          481
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S4",
+      "summary": "filteringQuality defaults to QUALITY_HIGH.",
+      "quote": "protected _filteringQuality = ShadowGenerator.QUALITY_HIGH;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          609,
+          609
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S4",
+      "summary": "addShadowCaster's includeDescendants defaults to true.",
+      "quote": "@param includeDescendants boolean indicating if the descendants should be added. Default to true … public addShadowCaster(mesh: AbstractMesh, includeDescendants = true): ShadowGenerator {",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          785,
+          788
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S4",
+      "summary": "frustumEdgeFalloff defaults to 0.",
+      "quote": "Controls the extent to which the shadows fade out at the edge of the frustum … public frustumEdgeFalloff = 0;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          839,
+          841
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S4",
+      "summary": "forceBackFacesOnly defaults to false; rendering back faces helps self-shadowing but may introduce peter panning.",
+      "quote": "If true the shadow map is generated by rendering the back face of the mesh instead of the front face. … It might on the other hand introduce peter panning. … public forceBackFacesOnly = false;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          863,
+          867
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S4",
+      "summary": "Each shadow-casting light needs its own ShadowGenerator; the full signature adds usefullFloatFirst, camera, useRedTextureType and forceGLSL.",
+      "quote": "Each light casting shadows needs to use its own ShadowGenerator. … constructor(mapSize: number, light: IShadowLight, usefullFloatFirst?: boolean, camera?: Nullable<Camera>, useRedTextureType?: boolean, forceGLSL = false) {",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          1005,
+          1014
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S4",
+      "summary": "The generator tries half-float textures by default; usefullFloatFirst forces full float for precision.",
+      "quote": "@param usefullFloatFirst By default the generator will try to use half float textures but if you need precision (for self shadowing for instance), you can use this option to enforce full float texture.",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          1009,
+          1009
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "CSM is only available for directional lights and requires WebGL 2+.",
+      "quote": "Cascaded Shadow Maps (CSM) can greatly enhance the shadows in your scene, but they are only available for directional lights. … Note that CSM requires WebGL 2+.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          68,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "lambda blends linear (0) and logarithmic (1) frustum splitting.",
+      "quote": "with a lambda parameter used to combine both (a 0 value means the splitting is fully linear, 1 means it is fully logarithmic, and a value in between implies a mix of both).",
+      "loc": {
+        "heading": "Subdividing the frustum",
+        "lines": [
+          89,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "CSM supports only PCF, PCSS or no filtering.",
+      "quote": "For CSM, only the PCF (Percentage Closer Filtering) and PCSS (Contact hardening shadows) methods are currently supported (as well as no filtering at all!).",
+      "loc": {
+        "heading": "Filtering",
+        "lines": [
+          113,
+          113
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "CascadedShadowGenerator takes map size and a directional light, and is interface-compatible with ShadowGenerator.",
+      "quote": "const csmShadowGenerator = new CascadedShadowGenerator(1024, light); The first parameter is the shadow map size, and the second is the (directional) light to use the generator for.",
+      "loc": {
+        "heading": "Creation",
+        "lines": [
+          125,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "CSM ignores light.shadowMinZ and light.shadowMaxZ.",
+      "quote": "Important: Unlike the standard ShadowGenerator, light.shadowMinZ and light.shadowMaxZ are NOT used, so don't bother updating them!",
+      "loc": {
+        "heading": "Creation",
+        "lines": [
+          161,
+          161
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "numCascades defaults to 4; allowed values are 2 to 4.",
+      "quote": "By default, the generator uses 4 cascades, but you can change this at any time through the numCascades property (allowed values are between 2 and 4):",
+      "loc": {
+        "heading": "numCascades (default: 4)",
+        "lines": [
+          165,
+          167
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "lambda defaults to 0.5 and should be tuned per scene between 0 and 1.",
+      "quote": "lambda (default: 0.5) … The right value (between 0 and 1) depends on your scene and how the camera will be used: near the ground or high in the sky. You should experiment with different values",
+      "loc": {
+        "heading": "lambda (default: 0.5)",
+        "lines": [
+          174,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "cascadeBlendPercentage defaults to 0.1; small values are advised.",
+      "quote": "It's a percentage value between 0 and 1. Try to use small values; otherwise, you may get rendering artifacts.",
+      "loc": {
+        "heading": "cascadeBlendPercentage (default: 0.1)",
+        "lines": [
+          185,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S5",
+      "summary": "stabilizeCascades defaults to false; enabling it stops edge shimmer but loses precision.",
+      "quote": "You may fix the problem with the stabilizeCascades property: csmShadowGenerator.stabilizeCascades = true; Note however that you will lose some precision in the shadow rendering, so use it only if you need it.",
+      "loc": {
+        "heading": "stabilizeCascades (default: false)",
+        "lines": [
+          196,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S5",
+      "summary": "CSM shadowMaxZ is the distance beyond which no shadows show; defaults to camera.maxZ.",
+      "quote": "This is the limit beyond which shadows are not displayed. It defaults to camera.maxZ when constructing the generator.",
+      "loc": {
+        "heading": "shadowMaxZ",
+        "lines": [
+          209,
+          209
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S5",
+      "summary": "depthClamp defaults to true and is not used with PCSS.",
+      "quote": "depthClamp (default: true) … Note that this property is incompatible with PCSS filtering, so it won't be used in that case.",
+      "loc": {
+        "heading": "depthClamp (default: true)",
+        "lines": [
+          214,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S5",
+      "summary": "autoCalcDepthBounds defaults to false; enabling it can improve shadows at extra GPU cost.",
+      "quote": "You can greatly improve the shadow rendering (depending on your scene) by setting autoCalcDepthBounds to true, at the expense of more GPU work.",
+      "loc": {
+        "heading": "autoCalcDepthBounds (default: false)",
+        "lines": [
+          233,
+          237
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S5",
+      "summary": "With autoCalcDepthBounds, lambda should be raised (even to 1) and stabilizeCascades left false.",
+      "quote": "When using autoCalcDepthBounds = true, you should increase the value of the lambda parameter, and even set it to 1 for best results … There's no point in using stabilizeCascades = true when autoCalcDepthBounds = true because the cascade splits are recomputed every frame.",
+      "loc": {
+        "heading": "autoCalcDepthBounds (default: false)",
+        "lines": [
+          254,
+          256
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S6",
+      "summary": "The highly recommended environment texture is an HDR DDS or ENV cube texture with prefiltered mipmaps.",
+      "quote": "The highly recommended way to set up an environment texture is through an HDR-ready file (either DDS or ENV) containing a cube texture with prefiltered MipMaps.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S6",
+      "summary": "scene.createDefaultEnvironment() loads environmentSpecular.env from assets.babylonjs.com.",
+      "quote": "To load an HDR environment, you can use createDefaultEnvironment: scene.createDefaultEnvironment(); This will load the file environmentSpecular.env from assets.babylonjs.com.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          74,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S6",
+      "summary": "A custom environment is set via scene.environmentTexture with CubeTexture.CreateFromPrefilteredData, or via createDefaultEnvironment's environmentTexture option.",
+      "quote": "To load a custom env texture, simply set the scene.environmentTexture: … const hdrTexture = CubeTexture.CreateFromPrefilteredData(\"textures/environment.env\", scene); scene.environmentTexture = hdrTexture;",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          80,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S6",
+      "summary": "createDefaultEnvironment accepts an environmentTexture option.",
+      "quote": "You can also pass an option to createDefaultEnvironment(): scene.createDefaultEnvironment({ environmentTexture: \"texture-url.env\"",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          90,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S6",
+      "summary": ".hdr/.exr files can be prefiltered at load time with a delay; .env or .dds are preferred, and on-the-fly prefiltering requires WebGL2.",
+      "quote": "This method adds a small delay when loading the texture, because the prefiltering is done on the fly. Therefore, it is preferable to use .env or .dds files for optimal performance. Please note that WebGL2 is required for prefiltering on-the-fly.",
+      "loc": {
+        "heading": "Directly use .hdr files",
+        "lines": [
+          162,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S6",
+      "summary": "A plain (non-prefiltered) cube texture gives no HDR rendering and may show artifacts.",
+      "quote": "In this case you won't be able to get HDR rendering and some visual artifacts may appear (mostly when using glossiness or roughness).",
+      "loc": {
+        "heading": "Using a pure cube texture",
+        "lines": [
+          188,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S6",
+      "summary": "A .env file packs a JSON manifest, polynomial harmonics and the prefiltered mip faces as PNG, using RGBD encoding for HDR.",
+      "quote": "We then pack into one file (similar to DDS or KTX) a JSON manifest header, the polynomial information, and all the faces of the mipmap chain from the prefiltered cube texture in .png format",
+      "loc": {
+        "heading": "What is a .env (Tech Deep Dive)",
+        "lines": [
+          194,
+          196
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S6",
+      "summary": "A 512px .env cube is about 3 MB against 32 MB unpacked.",
+      "quote": "we can now rely on a 512px cube-sized texture with around 3Mb of data versus 32 Mb for the unpacked version, without noticing any significant quality loss.",
+      "loc": {
+        "heading": "What is a .env (Tech Deep Dive)",
+        "lines": [
+          206,
+          206
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S7",
+      "summary": "Tag 9.40.0 ships an OpenPBRMaterial class that follows the OpenPBR specification.",
+      "quote": "A Physically based material that follows the specification of OpenPBR. … export class OpenPBRMaterial extends OpenPBRMaterialBase {",
+      "loc": {
+        "heading": "export class OpenPBRMaterialDefines extends ImageProcessingDefinesMixin(OpenPBRMaterialDefinesWithEnvLighting) {",
+        "lines": [
+          526,
+          532
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S7",
+      "summary": "OpenPBRMaterial defaults: baseWeight 1, baseColor white.",
+      "quote": "private _baseWeight: Property<number> = new Property<number>(\"base_weight\", 1, \"vBaseWeight\", 1); … private _baseColor: Property<Color3> = new Property<Color3>(\"base_color\", Color3.White(), \"vBaseColor\", 4);",
+      "loc": {
+        "heading": "export class OpenPBRMaterial extends OpenPBRMaterialBase {",
+        "lines": [
+          540,
+          558
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S7",
+      "summary": "OpenPBRMaterial default baseMetalness is 0.",
+      "quote": "private _baseMetalness: Property<number> = new Property<number>(\"base_metalness\", 0, \"vReflectanceInfo\", 4, 0);",
+      "loc": {
+        "heading": "export class OpenPBRMaterial extends OpenPBRMaterialBase {",
+        "lines": [
+          594,
+          594
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S7",
+      "summary": "OpenPBRMaterial default specularRoughness is 0.3.",
+      "quote": "private _specularRoughness: Property<number> = new Property<number>(\"specular_roughness\", 0.3, \"vReflectanceInfo\", 4, 1);",
+      "loc": {
+        "heading": "export class OpenPBRMaterial extends OpenPBRMaterialBase {",
+        "lines": [
+          681,
+          681
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S7",
+      "summary": "OpenPBRMaterial environmentIntensity defaults to 1.0.",
+      "quote": "Intensity of the environment e.g. how much the environment will light the object … public accessor environmentIntensity: number = 1.0;",
+      "loc": {
+        "heading": "export class OpenPBRMaterial extends OpenPBRMaterialBase {",
+        "lines": [
+          1355,
+          1360
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S7",
+      "summary": "OpenPBRMaterial maxSimultaneousLights defaults to 4.",
+      "quote": "Number of Simultaneous lights allowed on the material. … public accessor maxSimultaneousLights = 4;",
+      "loc": {
+        "heading": "export class OpenPBRMaterial extends OpenPBRMaterialBase {",
+        "lines": [
+          1507,
+          1510
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "default shadow filter",
+      "facts": [
+        "F12",
+        "F56"
+      ],
+      "note": "the shadows docs page says useExponentialShadowMap is true by default; the 9.40.0 source initialises _filter to FILTER_NONE"
+    },
+    {
+      "id": "X2",
+      "topic": "filters supported for point-light (cube) shadows",
+      "facts": [
+        "F22",
+        "F57"
+      ],
+      "note": "the docs name only the two blurred ESM filters as unsupported; the source also turns PCF/PCSS into Poisson sampling for cube lights"
+    },
+    {
+      "id": "X3",
+      "topic": "PCF/PCSS fallback condition",
+      "facts": [
+        "F16",
+        "F58"
+      ],
+      "note": "the docs phrase the fallback as 'WebGL 2 not available'; the source tests the engine feature supportShadowSamplers"
+    }
+  ]
+}

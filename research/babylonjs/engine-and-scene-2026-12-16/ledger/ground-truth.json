@@ -1,0 +1,1514 @@
+{
+ "profile": "ground-truth",
+ "question": "Exactly what do the engine constructors, Scene.render, the observable API, scene.executeWhenReady / whenReadyAsync and the ES module packages do in Babylon.js 9.40.0?",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://doc.babylonjs.com/setup/frameworkPackages/es6Support",
+   "cache": "cache/5841ebc883da.txt",
+   "fetched": "2026-12-16T08:43:53Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://doc.babylonjs.com/setup/frameworkPackages/es6Support/treeShaking",
+   "cache": "cache/363cbde9a7c6.txt",
+   "fetched": "2026-12-16T08:43:53Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/events/observables",
+   "cache": "cache/8be6b9289e06.txt",
+   "fetched": "2026-12-16T08:43:53Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/scene.ts",
+   "cache": "cache/69ac68ea97fc.txt",
+   "fetched": "2026-12-16T08:43:53Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/scene.pure.ts",
+   "cache": "cache/7f97551d1fef.txt",
+   "fetched": "2026-12-16T08:43:54Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Misc/observable.pure.ts",
+   "cache": "cache/bff650e77d40.txt",
+   "fetched": "2026-12-16T08:25:51Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/abstractEngine.pure.ts",
+   "cache": "cache/3d8be9d1702d.txt",
+   "fetched": "2026-12-16T08:25:51Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/webgpuEngine.pure.ts",
+   "cache": "cache/2d041a200583.txt",
+   "fetched": "2026-12-16T08:43:54Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "All Babylon.js ES6 packages are published under the @babylonjs npm scope; @babylonjs/core is the core package.",
+   "quote": "All the Babylon.js ES6 packages are available within the npm scope @babylonjs.",
+   "loc": {
+    "heading": "Introduction",
+    "lines": [
+     70,
+     70
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "@babylonjs/core is listed as the core package among the available ES6 packages (materials, loaders, gui, inspector, etc.).",
+   "quote": "@babylonjs/core - Babylon's core.",
+   "loc": {
+    "heading": "Available packages",
+    "lines": [
+     76,
+     76
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "Importing @babylonjs/core/Legacy/legacy.js gives the whole library, working like the non-ES6 (UMD) version.",
+   "quote": "import * as BABYLON from \"@babylonjs/core/Legacy/legacy.js\"; … This will work exactly like the non-ES6 version and the entire library will be included as a dependency.",
+   "loc": {
+    "heading": "Installing Babylon.js",
+    "lines": [
+     148,
+     150
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Named imports from the package root are allowed, but some modules work through side effects and must be imported for side effects only, e.g. meshBuilder.js for MeshBuilder.CreateBox.",
+   "quote": "Some of the modules work through side effects, so you might need to `import \"@babylonjs/core/Meshes/meshBuilder.js\"` for side effects only in order to rely on any of the Mesh creation static methods like `MeshBuilder.CreateBox` for instance.",
+   "loc": {
+    "heading": "Installing Babylon.js",
+    "lines": [
+     154,
+     156
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "Because of side effects, bundlers cannot tell which imports are safe to drop, so importing from the index pulls in every import.",
+   "quote": "it is impossible for Webpack and the other bundlers to determine if imports are safe to be removed when not used so if you import directly from index, all the imports will be followed and included in your packages.",
+   "loc": {
+    "heading": "Side Effects",
+    "lines": [
+     482,
+     482
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "To fully benefit from tree shaking, the page says to import from the dedicated modules (files) rather than index modules.",
+   "quote": "you need to import manually only from the modules you need. This will force you to target your imports on the dedicated modules (vs index ones) if you want to fully benefit from tree shaking.",
+   "loc": {
+    "heading": "Side Effects",
+    "lines": [
+     484,
+     484
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "The page states its tree-shaken example needs about 700 KB versus 2.3 MB for the bundled version.",
+   "quote": "This means the previous example now requires about 700Kb versus 2.3Mb before.",
+   "loc": {
+    "heading": "Tree Shaking",
+    "lines": [
+     468,
+     468
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "The scene default material is not a forced dependency under tree shaking; importing standardMaterial.js makes it work.",
+   "quote": "With tree shaking you might not need this material so we do not force it as a dependency in the code. That said, would you need to use it, you can simply `import \"@babylonjs/core/Materials/standardMaterial.js\";` to ensure that the default material would be operational.",
+   "loc": {
+    "heading": "FAQ",
+    "lines": [
+     493,
+     493
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "Deserialization can only load entity types whose modules were imported (side effect registration).",
+   "quote": "the deserialization will only be able to load the kind of entity you have imported in your app.",
+   "loc": {
+    "heading": "FAQ",
+    "lines": [
+     497,
+     497
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "Scene component methods come from module augmentation and exist only once the module is imported, e.g. physicsEngineComponent.js populates scene.enablePhysics.",
+   "quote": "Your IDE may not be able to discover methods defined by module augmentation. This means that as long as you are not importing the parent modules, the methods will not even be discoverable.",
+   "loc": {
+    "heading": "FAQ",
+    "lines": [
+     509,
+     509
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "A \"not a function\" TypeError can occur when an augmenting module is not imported, even if the IDE shows the method.",
+   "quote": "Some methods are added via module augmentation. While some IDEs cannot detect these methods at all, others – like VSCode – seem to be able to find them even when they are not actually available. You will need to import the correct module to add that method.",
+   "loc": {
+    "heading": "FAQ",
+    "lines": [
+     563,
+     563
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "For some side-effect-heavy modules Babylon.js detects the missing dependency and logs an error inviting the import.",
+   "quote": "This might happen on some modules where we are heavily relying on side effects and where we can automatically detect the absence of the dependency.",
+   "loc": {
+    "heading": "FAQ",
+    "lines": [
+     567,
+     567
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "@babylonjs/core has over 2,200 source files.",
+   "quote": "@babylonjs/core contains over 2,200 source files covering rendering, physics, animation, XR, particles, materials, loaders, and many other systems.",
+   "loc": {
+    "heading": "Why Tree-Shaking Matters",
+    "lines": [
+     68,
+     68
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "Babylon.js side effects include class registration, prototype augmentation, shader registration and feature registration.",
+   "quote": "Class registration, such as RegisterClass(\"BABYLON.Camera\", Camera), which lets the engine recreate objects by name when loading saved scenes. … Prototype augmentation, such as Scene.prototype.enablePhysics = function() {...}, which attaches optional methods to existing classes.",
+   "loc": {
+    "heading": "The Challenge: Side Effects",
+    "lines": [
+     76,
+     78
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "@babylonjs/core historically declared every file as having side effects in package.json sideEffects.",
+   "quote": "This is why @babylonjs/core historically shipped with sideEffects: [\"**/*\"], telling bundlers that every file might have side effects.",
+   "loc": {
+    "heading": "The Challenge: Side Effects",
+    "lines": [
+     84,
+     84
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "The pure barrel @babylonjs/core/pure re-exports pure modules without running side effects; features that depend on side effects are activated by explicit registration functions.",
+   "quote": "The pure barrel re-exports the pure implementation modules without running their side effects.",
+   "loc": {
+    "heading": "The Pure Barrel",
+    "lines": [
+     116,
+     116
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "The import-style table rates the standard top-level barrel @babylonjs/core as \"Limited\" for tree shaking, deep imports and the pure barrel as tree-shakeable.",
+   "quote": "Standard top-level barrel | @babylonjs/core | Limited | Automatic |",
+   "loc": {
+    "heading": "The Pure Barrel",
+    "lines": [
+     92,
+     98
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "Modules with side effects are split into .pure.ts (implementation plus a RegisterXxx function), .types.ts (type augmentations) and .ts (wrapper that registers side effects).",
+   "quote": "camera.pure.ts -> Pure implementation and registration function … camera.ts -> Backward-compatible wrapper that registers side effects",
+   "loc": {
+    "heading": "How It Works",
+    "lines": [
+     124,
+     128
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "A .pure.ts file runs nothing on import and exports a RegisterXxx() to call when the side effects are needed; the .ts file re-exports it and calls the registration.",
+   "quote": ".pure.ts contains the implementation. Nothing runs automatically when you import it. It exports a RegisterXxx() function that you call when you need the side effects.",
+   "loc": {
+    "heading": "How It Works",
+    "lines": [
+     130,
+     130
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "Modules without side effects use a normal .ts file only.",
+   "quote": "If a module has no side effects, it just uses a normal .ts file. No .pure.ts or .types.ts file is needed.",
+   "loc": {
+    "heading": "How It Works",
+    "lines": [
+     136,
+     136
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S2",
+   "summary": "The quick start imports from @babylonjs/core/pure, calls RegisterCoreEngineExtensions(), then creates Engine(canvas, true), a Scene and runRenderLoop(() => scene.render()).",
+   "quote": "RegisterCoreEngineExtensions(); … const engine = new Engine(canvas, true);",
+   "loc": {
+    "heading": "Quick Start",
+    "lines": [
+     146,
+     150
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S2",
+   "summary": "With pure imports, engine extensions must be registered; three tiered helpers exist (Core, Standard, Full).",
+   "quote": "Engine extensions such as texture loading, alpha blending, render targets, and uniform buffers are side effects that must be registered when using pure imports. Three tiered helpers are available:",
+   "loc": {
+    "heading": "Engine Registration Tiers",
+    "lines": [
+     174,
+     174
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S2",
+   "summary": "RegisterCoreEngineExtensions registers DOM binding, render passes, GPU states and stencil; Standard adds textures, file loading, alpha, render targets, uniform buffers.",
+   "quote": "RegisterCoreEngineExtensions() | DOM binding, render passes, GPU states, and stencil support | RegisterStandardEngineExtensions() | Core plus textures, file loading, alpha, render targets, and uniform buffers |",
+   "loc": {
+    "heading": "Engine Registration Tiers",
+    "lines": [
+     178,
+     184
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S2",
+   "summary": "The page recommends RegisterStandardEngineExtensions() for most applications, Full for compute, cube textures or multiview.",
+   "quote": "For most applications, RegisterStandardEngineExtensions() is the right choice.",
+   "loc": {
+    "heading": "Engine Registration Tiers",
+    "lines": [
+     190,
+     190
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "The docs list the Observable methods add, addOnce (run once then removed), remove, removeCallback (by callback) and notifyObservers.",
+   "quote": "add(): to add an Observer … addOnce(): to add an Observer which will be executed once and then removed … remove(): to remove a previously registered Observer … removeCallback(): same as above, but by giving the callback instead of the Observer instance",
+   "loc": {
+    "heading": "Observable Methods and Properties",
+    "lines": [
+     89,
+     95
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "hasSpecificMask(mask) returns true if at least one Observer is registered with the mask.",
+   "quote": "hasSpecificMask(mask): a function that returns true if at least one Observer is registered with this mask",
+   "loc": {
+    "heading": "Observable Methods and Properties",
+    "lines": [
+     103,
+     103
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "To remove an Observer with remove(), the Observer returned by add() must be stored.",
+   "quote": "To remove an Observer, you need to store it during its creation so you can refer to it with remove.",
+   "loc": {
+    "heading": "Add An Observer",
+    "lines": [
+     175,
+     175
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "The docs give the Scene observables checked each render loop in order: before/after animations, before/after physics, before render, before/after render targets, before camera render, active-mesh evaluation, particles, draw phase, after camera render, after render.",
+   "quote": "Below is a list of Scene observables checked during each render loop, in the order they are checked: onBeforeAnimationsObservable onAfterAnimationsObservable onBeforePhysicsObservable onAfterPhysicsObservable onBeforeRenderObservable onBeforeRenderTargetsRenderObservable onAfterRenderTargetsRenderObservable onBeforeCameraRenderObservable onBeforeActiveMeshesEvaluationObservable",
+   "loc": {
+    "heading": "Scene Observables",
+    "lines": [
+     211,
+     229
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "The docs list ends with the particles, draw-phase, after-camera-render and after-render observables.",
+   "quote": "onBeforeDrawPhaseObservable onAfterDrawPhaseObservable onAfterCameraRenderObservable onAfterRenderObservable",
+   "loc": {
+    "heading": "Scene Observables",
+    "lines": [
+     237,
+     243
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "onReady, onDataLoaded and onDispose are not triggered during rendering.",
+   "quote": "The Scene object also has observables: onReady, onDataLoaded, and onDispose, but they are not triggered during rendering.",
+   "loc": {
+    "heading": "Scene Observables",
+    "lines": [
+     245,
+     245
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "onBeforeStepObservable and onAfterStepObservable exist for deterministic lock step.",
+   "quote": "Also, onBeforeStepObservable and onAfterStepObservable are available when using deterministic lock step.",
+   "loc": {
+    "heading": "Scene Observables",
+    "lines": [
+     247,
+     247
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S4",
+   "summary": "At 9.40.0, scene.ts only re-exports scene.pure and calls RegisterScene(); scene.pure is the tree-shakeable, side-effect-free import.",
+   "quote": "Re-exports pure implementation and applies runtime side effects. Import scene.pure for tree-shakeable, side-effect-free usage. … export * from \"./scene.pure\"; … RegisterScene();",
+   "loc": {
+    "heading": "/**",
+    "lines": [
+     6,
+     12
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S5",
+   "summary": "Scene.render(updateCameras = true, ignoreAnimations = false) renders the scene; it returns immediately when the scene is disposed.",
+   "quote": "public render(updateCameras = true, ignoreAnimations = false): void { if (this.isDisposed) { return; }",
+   "loc": {
+    "heading": "Render the scene",
+    "lines": [
+     6151,
+     6154
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S5",
+   "summary": "Each frame first runs a readiness check when onReadyObservable has observers and no readiness timer is pending.",
+   "quote": "if (this.onReadyObservable.hasObservers() && this._executeWhenReadyTimeoutId === null) { this._checkIsReady(); }",
+   "loc": {
+    "heading": "private _renderFrame(updateCameras: boolean, ignoreAnimations: boolean): void {",
+    "lines": [
+     6165,
+     6167
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S5",
+   "summary": "In a frame, onBeforeAnimationsObservable fires, then the action manager OnEveryFrameTrigger, then animate() unless ignoreAnimations.",
+   "quote": "this.onBeforeAnimationsObservable.notifyObservers(this); … if (this.actionManager) { this.actionManager.processTrigger(Constants.ACTION_OnEveryFrameTrigger); } … if (!ignoreAnimations) { this.animate(); }",
+   "loc": {
+    "heading": "private _renderFrame(updateCameras: boolean, ignoreAnimations: boolean): void {",
+    "lines": [
+     6192,
+     6202
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S5",
+   "summary": "After animations, active cameras (and rig cameras) are updated when updateCameras is true.",
+   "quote": "// Update Cameras if (updateCameras) { if (this.activeCameras && this.activeCameras.length > 0) {",
+   "loc": {
+    "heading": "private _renderFrame(updateCameras: boolean, ignoreAnimations: boolean): void {",
+    "lines": [
+     6209,
+     6211
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S5",
+   "summary": "If scene.customRenderFunction is set it replaces the built-in rendering path for the frame.",
+   "quote": "if (this.customRenderFunction) { … this.customRenderFunction(updateCameras, ignoreAnimations); } else {",
+   "loc": {
+    "heading": "private _renderFrame(updateCameras: boolean, ignoreAnimations: boolean): void {",
+    "lines": [
+     6234,
+     6240
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S5",
+   "summary": "Otherwise onBeforeRenderObservable fires, then onBeforeRenderTargetsRenderObservable, then the scene customRenderTargets are rendered when renderTargetsEnabled.",
+   "quote": "// Before render this.onBeforeRenderObservable.notifyObservers(this); … // Customs render targets this.onBeforeRenderTargetsRenderObservable.notifyObservers(this);",
+   "loc": {
+    "heading": "private _renderFrame(updateCameras: boolean, ignoreAnimations: boolean): void {",
+    "lines": [
+     6241,
+     6246
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S5",
+   "summary": "Scene-level customRenderTargets render in a loop, each with its own activeCamera or the default camera.",
+   "quote": "if (this.renderTargetsEnabled) { … for (let customIndex = 0; customIndex < this.customRenderTargets.length; customIndex++) { const renderTarget = this.customRenderTargets[customIndex]; const activeCamera = renderTarget.activeCamera || defaultCamera;",
+   "loc": {
+    "heading": "private _renderFrame(updateCameras: boolean, ignoreAnimations: boolean): void {",
+    "lines": [
+     6253,
+     6257
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "After the scene render targets, onAfterRenderTargetsRenderObservable fires, then the frame buffer is cleared.",
+   "quote": "this.onAfterRenderTargetsRenderObservable.notifyObservers(this);",
+   "loc": {
+    "heading": "private _renderFrame(updateCameras: boolean, ignoreAnimations: boolean): void {",
+    "lines": [
+     6330,
+     6330
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S5",
+   "summary": "Each active camera is processed in turn; with no activeCameras and no activeCamera the frame throws \"No camera defined\".",
+   "quote": "if (this.activeCameras && this.activeCameras.length > 0) { for (let cameraIndex = 0; cameraIndex < this.activeCameras.length; cameraIndex++) { this._processSubCameras(this.activeCameras[cameraIndex], cameraIndex > 0); } } else { if (!this.activeCamera) { throw new Error(\"No camera defined\"); }",
+   "loc": {
+    "heading": "private _renderFrame(updateCameras: boolean, ignoreAnimations: boolean): void {",
+    "lines": [
+     6358,
+     6364
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S5",
+   "summary": "After cameras: pointer update, intersection checks, after-render stage, the afterRender callback, then onAfterRenderObservable, then deferred disposals.",
+   "quote": "this._checkIntersections(); … if (this.afterRender) { this.afterRender(); } this.onAfterRenderObservable.notifyObservers(this);",
+   "loc": {
+    "heading": "private _renderFrame(updateCameras: boolean, ignoreAnimations: boolean): void {",
+    "lines": [
+     6381,
+     6396
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S5",
+   "summary": "Per camera, onBeforeCameraRenderObservable fires, then _evaluateActiveMeshes() runs.",
+   "quote": "this.onBeforeCameraRenderObservable.notifyObservers(this.activeCamera); … // Meshes this._evaluateActiveMeshes();",
+   "loc": {
+    "heading": "public _renderForCamera(camera: Camera, rigParent?: Camera, bindFrameBuffer = true): void {",
+    "lines": [
+     5540,
+     5546
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S5",
+   "summary": "Per camera, after active-mesh evaluation and software skinning, onBeforeRenderTargetsRenderObservable fires again and the camera customRenderTargets and material render targets are collected and rendered.",
+   "quote": "// Render targets this.onBeforeRenderTargetsRenderObservable.notifyObservers(this); this._renderTargets.concatWithNoDuplicate(this._materialsRenderTargets); if (camera.customRenderTargets && camera.customRenderTargets.length > 0) {",
+   "loc": {
+    "heading": "public _renderForCamera(camera: Camera, rigParent?: Camera, bindFrameBuffer = true): void {",
+    "lines": [
+     5555,
+     5560
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S5",
+   "summary": "Per camera, onAfterRenderTargetsRenderObservable, then onBeforeDrawPhaseObservable, the rendering manager draw, then onAfterDrawPhaseObservable.",
+   "quote": "// Render this.onBeforeDrawPhaseObservable.notifyObservers(this); … this._renderingManager.render(null, null, true, !fastSnapshotMode); … this.onAfterDrawPhaseObservable.notifyObservers(this);",
+   "loc": {
+    "heading": "public _renderForCamera(camera: Camera, rigParent?: Camera, bindFrameBuffer = true): void {",
+    "lines": [
+     5656,
+     5673
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S5",
+   "summary": "Per camera, post-processes are finalized and onAfterCameraRenderObservable fires last.",
+   "quote": "if (this.postProcessManager && !camera._multiviewTexture) { … this.onAfterCameraRenderObservable.notifyObservers(this.activeCamera);",
+   "loc": {
+    "heading": "public _renderForCamera(camera: Camera, rigParent?: Camera, bindFrameBuffer = true): void {",
+    "lines": [
+     5681,
+     5700
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S5",
+   "summary": "onAfterRenderCameraObservable fires after each camera (each sub camera of a rig), while onAfterCameraRenderObservable fires for the full rig camera only.",
+   "quote": "An event triggered after rendering the scene for an active camera (When scene.render is called this will be called after each camera) This is triggered for each \"sub\" camera in a Camera Rig unlike onAfterCameraRenderObservable",
+   "loc": {
+    "heading": "public onAfterRenderObservable = new Observable<Scene>();",
+    "lines": [
+     777,
+     779
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S5",
+   "summary": "_evaluateActiveMeshes returns early with no active camera; otherwise onBeforeActiveMeshesEvaluationObservable fires before evaluation and onAfterActiveMeshesEvaluationObservable after.",
+   "quote": "if (!this.activeCamera) { return; } this.onBeforeActiveMeshesEvaluationObservable.notifyObservers(this);",
+   "loc": {
+    "heading": "private _evaluateActiveMeshes(): void {",
+    "lines": [
+     5061,
+     5065
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S5",
+   "summary": "When active meshes are frozen, evaluation skips the observers and only recomputes world matrices (unless skipped) and animates particle systems.",
+   "quote": "if (this._activeMeshesFrozen && this._activeMeshes.length) {",
+   "loc": {
+    "heading": "private _evaluateActiveMeshes(): void {",
+    "lines": [
+     5031,
+     5031
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S5",
+   "summary": "animate() (non-lockstep) clamps delta time, runs animations, fires onAfterAnimationsObservable, then steps physics if enabled.",
+   "quote": "this._animate(); this.onAfterAnimationsObservable.notifyObservers(this); … if (this.physicsEnabled) { this._advancePhysicsEngineStep(deltaTime); }",
+   "loc": {
+    "heading": "public animate() {",
+    "lines": [
+     5917,
+     5923
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S5",
+   "summary": "In deterministic lockstep, each sub step fires onBeforeStepObservable, animations, onAfterAnimationsObservable, physics, then onAfterStepObservable.",
+   "quote": "this.onBeforeStepObservable.notifyObservers(this); … this._animate(defaultFrameTime); this.onAfterAnimationsObservable.notifyObservers(this); … this.onAfterStepObservable.notifyObservers(this);",
+   "loc": {
+    "heading": "public animate() {",
+    "lines": [
+     5893,
+     5905
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S5",
+   "summary": "onBeforeRenderObservable is documented as firing right after animations and physics.",
+   "quote": "An event triggered before rendering the scene (right after animations and physics)",
+   "loc": {
+    "heading": "this.onDisposeObservable.remove(this._onDisposeObserver);",
+    "lines": [
+     757,
+     757
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S5",
+   "summary": "The beforeRender setter removes the observer it set before and adds the new callback to onBeforeRenderObservable.",
+   "quote": "public set beforeRender(callback: Nullable<() => void>) { if (this._onBeforeRenderObserver) { this.onBeforeRenderObservable.remove(this._onBeforeRenderObserver); }",
+   "loc": {
+    "heading": "public onBeforeRenderObservable = new Observable<Scene>();",
+    "lines": [
+     763,
+     766
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S5",
+   "summary": "isReady(checkRenderTargets = true) checks that textures are loaded and shaders compiled; delay-loaded resources are not counted; a disposed scene is never ready.",
+   "quote": "This function will check if the scene can be rendered (textures are loaded, shaders are compiled) Delay loaded resources are not taking in account",
+   "loc": {
+    "heading": "public detachControl() {",
+    "lines": [
+     2581,
+     2582
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S5",
+   "summary": "isReady default for checkRenderTargets is true.",
+   "quote": "public isReady(checkRenderTargets = true): boolean { if (this._isDisposed) { return false; }",
+   "loc": {
+    "heading": "public detachControl() {",
+    "lines": [
+     2586,
+     2589
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S5",
+   "summary": "isReady is false while pending data exist (addPendingData).",
+   "quote": "// Pending data if (this._pendingData.length > 0) { isReady = false; }",
+   "loc": {
+    "heading": "public isReady(checkRenderTargets = true): boolean {",
+    "lines": [
+     2601,
+     2604
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S5",
+   "summary": "isReady checks every mesh with submeshes (mesh.isReady(true)) without stopping at the first unready one, so all material compilations start in parallel.",
+   "quote": "Do not stop at the first encountered \"unready\" object as we want to ensure all materials are starting off their compilation in parallel. if (!mesh.isReady(true)) {",
+   "loc": {
+    "heading": "public isReady(checkRenderTargets = true): boolean {",
+    "lines": [
+     2627,
+     2629
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S5",
+   "summary": "With checkRenderTargets, isReady also requires material render targets and scene customRenderTargets to be ready for rendering.",
+   "quote": "for (index = 0; index < this.customRenderTargets.length; ++index) { const rtt = this.customRenderTargets[index]; if (!rtt.isReadyForRendering()) { isReady = false; }",
+   "loc": {
+    "heading": "public isReady(checkRenderTargets = true): boolean {",
+    "lines": [
+     2684,
+     2688
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S5",
+   "summary": "isReady also checks loading geometries, active cameras (post-processes), particle systems, procedural textures, layers, effect layers, custom checks added with addIsReadyCheck, and that all engine effects are ready.",
+   "quote": "isReady() checks for externally specified objects. for (const check of this._isReadyChecks) { if (!check.isReady()) { isReady = false; } } … if (!engine.areAllEffectsReady()) {",
+   "loc": {
+    "heading": "public isReady(checkRenderTargets = true): boolean {",
+    "lines": [
+     2748,
+     2756
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S5",
+   "summary": "executeWhenReady(func, checkRenderTargets = false) adds func with onReadyObservable.addOnce and starts a readiness check unless one is already pending.",
+   "quote": "public executeWhenReady(func: () => void, checkRenderTargets = false): void { this.onReadyObservable.addOnce(func); if (this._executeWhenReadyTimeoutId !== null) { return; } this._checkIsReady(checkRenderTargets);",
+   "loc": {
+    "heading": "Registers a function to be executed when the scene is ready",
+    "lines": [
+     2898,
+     2905
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S5",
+   "summary": "whenReadyAsync(checkRenderTargets = false) returns a promise resolved through executeWhenReady.",
+   "quote": "public async whenReadyAsync(checkRenderTargets = false): Promise<void> { return await new Promise((resolve) => { this.executeWhenReady(() => { resolve(); }, checkRenderTargets);",
+   "loc": {
+    "heading": "Returns a promise that resolves when the scene is ready",
+    "lines": [
+     2913,
+     2917
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S5",
+   "summary": "onReadyTimeoutDuration defaults to 2 minutes; past it, onReadyTimeoutObservable fires and the readiness observers are cleared without onReadyObservable firing.",
+   "quote": "public onReadyTimeoutDuration = 2 * 60 * 1000; // 2 minutes by default",
+   "loc": {
+    "heading": "Duration in milliseconds to wait before triggering the onReadyTimeoutObservable event.",
+    "lines": [
+     2929,
+     2929
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S5",
+   "summary": "On timeout, _checkIsReady notifies onReadyTimeoutObservable and clears the readiness data (which also clears onReadyObservable).",
+   "quote": "this.onReadyTimeoutObservable.notifyObservers(this); this._clearReadynessChecksData(); return;",
+   "loc": {
+    "heading": "public _checkIsReady(checkRenderTargets = false) {",
+    "lines": [
+     2953,
+     2955
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S5",
+   "summary": "When isReady passes, onReadyObservable is notified and then cleared.",
+   "quote": "if (this.isReady(checkRenderTargets)) { this.onReadyObservable.notifyObservers(this); this._clearReadynessChecksData(); return; }",
+   "loc": {
+    "heading": "public _checkIsReady(checkRenderTargets = false) {",
+    "lines": [
+     2959,
+     2963
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S5",
+   "summary": "If not ready, the check reschedules itself every 100 ms with setTimeout (outside the render loop); a disposed scene stops the checks.",
+   "quote": "this._executeWhenReadyTimeoutId = setTimeout(() => { … this.incrementRenderId(); this._checkIsReady(checkRenderTargets); }, 100);",
+   "loc": {
+    "heading": "public _checkIsReady(checkRenderTargets = false) {",
+    "lines": [
+     2971,
+     2975
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S5",
+   "summary": "registerBeforeRender adds to onBeforeRenderObservable and unregisterBeforeRender removes with removeCallback.",
+   "quote": "public registerBeforeRender(func: () => void): void { this.onBeforeRenderObservable.add(func); } … public unregisterBeforeRender(func: () => void): void { this.onBeforeRenderObservable.removeCallback(func); }",
+   "loc": {
+    "heading": "Registers a function to be called before every frame render",
+    "lines": [
+     2776,
+     2786
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S5",
+   "summary": "RegisterScene() registers the class name BABYLON.Scene and is safe to call several times; only the first call has an effect.",
+   "quote": "Register side effects for scene. Safe to call multiple times; only the first call has an effect. … export function RegisterScene(): void {",
+   "loc": {
+    "heading": "// Register Class Name",
+    "lines": [
+     7545,
+     7548
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S5",
+   "summary": "Scene methods provided by side-effect modules (e.g. beginAnimation, createDefaultCamera) are stubbed with _MissingSideEffect until their module is imported.",
+   "quote": "Scene.prototype.beginAnimation ??= _MissingSideEffect(\"Scene\", \"beginAnimation\") as any;",
+   "loc": {
+    "heading": "GENERATED_SIDE_EFFECT_STUBS",
+    "lines": [
+     7561,
+     7561
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S6",
+   "summary": "An Observable can notify with a mask; only observers registered with a matching mask are notified (example: observer mask 0x03 gets Move 0x01 and Stop 0x02 only).",
+   "quote": "a given Observable can notify its observer using a particular mask value, only the Observers registered with this mask value will be notified.",
+   "loc": {
+    "heading": "The Observable class is a simple implementation of the Observable pattern.",
+    "lines": [
+     164,
+     164
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S6",
+   "summary": "add(callback, mask = -1, insertFirst = false, scope = null, unregisterOnFirstCall = false) returns the new Observer, or null when no callback is given.",
+   "quote": "mask: number = -1, insertFirst = false, scope: any = null, unregisterOnFirstCall = false ): Nullable<Observer<T>> { if (!callback) { return null; }",
+   "loc": {
+    "heading": "Create a new Observer with the specified callback",
+    "lines": [
+     256,
+     263
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S6",
+   "summary": "insertFirst puts the observer at the front so it runs before the others; by default it is appended and runs last.",
+   "quote": "if true the callback will be inserted at the first position, hence executed before the others ones. If false (default behavior) the callback will be inserted at the last position, executed after all the others already present.",
+   "loc": {
+    "heading": "Create a new Observer with the specified callback",
+    "lines": [
+     240,
+     240
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S6",
+   "summary": "With notifyIfTriggered = true (default false), an observer added after the observable already fired is notified at once with the last value; meant for single-state observables such as scene onReady or dispose.",
+   "quote": "[false] If set to true the observable will notify when an observer was added if the observable was already triggered. This is helpful to single-state observables like the scene onReady or the dispose observable.",
+   "loc": {
+    "heading": "Creates a new observable",
+    "lines": [
+     224,
+     225
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S6",
+   "summary": "addOnce(callback) is add() with unregisterOnFirstCall = true: the observer is unregistered after the next notification.",
+   "quote": "public addOnce(callback?: ((eventData: T, eventState: EventState) => void) | null): Nullable<Observer<T>> { return this.add(callback, undefined, undefined, undefined, true); }",
+   "loc": {
+    "heading": "Create a new Observer with the specified callback and unregisters after the next notification",
+    "lines": [
+     303,
+     305
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S6",
+   "summary": "remove(observer) returns false when the observer does not belong to the observable; otherwise it defers the unregistration.",
+   "quote": "public remove(observer: Nullable<Observer<T>>): boolean { if (!observer) { return false; }",
+   "loc": {
+    "heading": "Remove an Observer from the Observable object",
+    "lines": [
+     312,
+     315
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S6",
+   "summary": "removeCallback(callback, scope?) removes the first observer with that callback (and scope, if given) and returns false if none matches.",
+   "quote": "if (observer.callback === callback && (!scope || scope === observer.scope)) { this._deferUnregister(observer); return true; }",
+   "loc": {
+    "heading": "Remove a callback from the Observable object",
+    "lines": [
+     340,
+     343
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S6",
+   "summary": "Removal is deferred: the observer is marked and spliced from the array in a setTimeout(0), so removed observers may still be in the observers list until the next tick but are skipped.",
+   "quote": "observer._willBeUnregistered = true; setTimeout(() => { this._remove(observer); }, 0);",
+   "loc": {
+    "heading": "public _deferUnregister(observer: Observer<T>): void {",
+    "lines": [
+     358,
+     361
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S6",
+   "summary": "The observers getter may still contain recently deleted observers until the next JavaScript tick.",
+   "quote": "Note that observers that were recently deleted may still be present in the list because they are only really deleted on the next javascript tick!",
+   "loc": {
+    "heading": "Gets the list of observers",
+    "lines": [
+     210,
+     210
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S6",
+   "summary": "notifyObservers(eventData, mask = -1, ...) returns true if all observers ran, false if one set skipNextObservers.",
+   "quote": "Will return true if all observers were executed, false if an observer set skipNextObservers to true, then prevent the subsequent ones to execute",
+   "loc": {
+    "heading": "Notify all Observers by calling their respective callback with the given data",
+    "lines": [
+     404,
+     404
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S6",
+   "summary": "An observer is called only when (observer.mask & mask) is non-zero; an addOnce observer is marked for removal before its callback runs.",
+   "quote": "if (obs.mask & mask) { if (obs.unregisterOnNextCall) { this._deferUnregister(obs); }",
+   "loc": {
+    "heading": "public notifyObservers(eventData: T, mask: number = -1, target?: any, currentTarget?: any, userInfo?: any): boolean {",
+    "lines": [
+     435,
+     438
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S6",
+   "summary": "After each observer, if eventState.skipNextObservers is true, notifyObservers stops and returns false.",
+   "quote": "if (state.skipNextObservers) { return false; }",
+   "loc": {
+    "heading": "public notifyObservers(eventData: T, mask: number = -1, target?: any, currentTarget?: any, userInfo?: any): boolean {",
+    "lines": [
+     446,
+     448
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S6",
+   "summary": "EventState.skipNextObservers can be set by an observer to stop later observers being notified; EventState.mask is the notification mask.",
+   "quote": "An Observer can set this property to true to prevent subsequent observers of being notified",
+   "loc": {
+    "heading": "export class EventState {",
+    "lines": [
+     45,
+     45
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S6",
+   "summary": "EventState.lastReturnValue holds the previous callback return value (the event data for the first callback).",
+   "quote": "This will be populated with the return value of the last function that was executed. If it is the first function in the callback chain it will be the event data.",
+   "loc": {
+    "heading": "export class EventState {",
+    "lines": [
+     65,
+     66
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S6",
+   "summary": "Observer.remove(defer = false) removes the observer from its observable; defer = true defers the removal to avoid callback skipping.",
+   "quote": "Remove the observer from its observable This can be used instead of using the observable's remove function. @param defer if true, the removal will be deferred to avoid callback skipping (default: false)",
+   "loc": {
+    "heading": "export class Observer<T> implements IObserver {",
+    "lines": [
+     127,
+     129
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S7",
+   "summary": "AbstractEngine is the parent class of the specialized WebGL and WebGPU engines.",
+   "quote": "The parent class for specialized engines (WebGL, WebGPU) … export abstract class AbstractEngine {",
+   "loc": {
+    "heading": "export interface HostInformation {",
+    "lines": [
+     246,
+     248
+    ]
+   }
+  },
+  {
+   "id": "F85",
+   "source": "S7",
+   "summary": "AbstractEngineOptions.adaptToDeviceRatio defaults to false.",
+   "quote": "Defines whether to adapt to the device's viewport characteristics (default: false)",
+   "loc": {
+    "heading": "export interface AbstractEngineOptions {",
+    "lines": [
+     164,
+     166
+    ]
+   }
+  },
+  {
+   "id": "F86",
+   "source": "S7",
+   "summary": "AbstractEngineOptions.antialias enables MSAA on the canvas; stencil enables the stencil buffer.",
+   "quote": "Defines whether MSAA is enabled on the canvas. … antialias?: boolean; … Defines whether the stencil buffer should be enabled. … stencil?: boolean;",
+   "loc": {
+    "heading": "export interface AbstractEngineOptions {",
+    "lines": [
+     169,
+     176
+    ]
+   }
+  },
+  {
+   "id": "F87",
+   "source": "S7",
+   "summary": "premultipliedAlpha defaults to true (opaque mode when false).",
+   "quote": "Defines whether the canvas should be created in \"premultiplied\" mode (if false, the canvas is created in the \"opaque\" mode) (true by default)",
+   "loc": {
+    "heading": "export interface AbstractEngineOptions {",
+    "lines": [
+     179,
+     179
+    ]
+   }
+  },
+  {
+   "id": "F88",
+   "source": "S7",
+   "summary": "Other AbstractEngineOptions include limitDeviceRatio, audioEngine, deterministicLockstep, lockstepMaxSteps, timeStep and doNotHandleContextLost.",
+   "quote": "deterministicLockstep?: boolean; /** Defines the maximum steps to use with deterministic lock step mode */ lockstepMaxSteps?: number; /** Defines the seconds between each deterministic lock step */ timeStep?: number;",
+   "loc": {
+    "heading": "export interface AbstractEngineOptions {",
+    "lines": [
+     131,
+     135
+    ]
+   }
+  },
+  {
+   "id": "F89",
+   "source": "S7",
+   "summary": "The AbstractEngine constructor takes (antialias, options, adaptToDeviceRatio); antialias undefined lets the underlying engine decide.",
+   "quote": "@param antialias defines whether anti-aliasing should be enabled. If undefined, it means that the underlying engine is free to enable it or not",
+   "loc": {
+    "heading": "Creates a new engine",
+    "lines": [
+     2378,
+     2382
+    ]
+   }
+  },
+  {
+   "id": "F90",
+   "source": "S7",
+   "summary": "Constructor defaults: antialias falls back to options.antialias; deterministicLockstep false; lockstepMaxSteps 4; timeStep 1/60; stencil true.",
+   "quote": "options.antialias = antialias ?? options.antialias; options.deterministicLockstep = options.deterministicLockstep ?? false; options.lockstepMaxSteps = options.lockstepMaxSteps ?? 4; options.timeStep = options.timeStep ?? 1 / 60; options.stencil = options.stencil ?? true;",
+   "loc": {
+    "heading": "constructor(antialias: boolean | undefined, options: AbstractEngineOptions, adaptToDeviceRatio?: boolean) {",
+    "lines": [
+     2400,
+     2404
+    ]
+   }
+  },
+  {
+   "id": "F91",
+   "source": "S7",
+   "summary": "adaptToDeviceRatio (argument or option) sets the hardware scaling level to 1 / min(limitDeviceRatio, devicePixelRatio); otherwise 1.",
+   "quote": "adaptToDeviceRatio = adaptToDeviceRatio || options.adaptToDeviceRatio || false; … this._hardwareScalingLevel = adaptToDeviceRatio ? 1.0 / Math.min(limitDeviceRatio, devicePixelRatio) : 1.0;",
+   "loc": {
+    "heading": "constructor(antialias: boolean | undefined, options: AbstractEngineOptions, adaptToDeviceRatio?: boolean) {",
+    "lines": [
+     2419,
+     2422
+    ]
+   }
+  },
+  {
+   "id": "F92",
+   "source": "S7",
+   "summary": "runRenderLoop(fn) ignores a function already registered, and starts queuing frames when the first function is added.",
+   "quote": "if (this._activeRenderLoops.indexOf(renderFunction) !== -1) { return; } this._activeRenderLoops.push(renderFunction); … On the first added function, start the render loop.",
+   "loc": {
+    "heading": "Register and execute a render loop. The engine can have more than one render function",
+    "lines": [
+     1208,
+     1214
+    ]
+   }
+  },
+  {
+   "id": "F93",
+   "source": "S7",
+   "summary": "stopRenderLoop() with no argument removes all render functions and cancels the frame; with a function removes only it, cancelling the frame when none remain.",
+   "quote": "stop executing a render loop function and remove it from the execution array @param renderFunction defines the function to be removed. If not provided all functions will be removed.",
+   "loc": {
+    "heading": "public get activeRenderLoops",
+    "lines": [
+     998,
+     999
+    ]
+   }
+  },
+  {
+   "id": "F94",
+   "source": "S7",
+   "summary": "Each frame: skipped if the context was lost, over maxFPS, the engine disposed, or the window in background (unless renderEvenInBackground); otherwise beginFrame, the render functions (unless skipFrameRender), endFrame.",
+   "quote": "if (this.isDisposed || (!this.renderEvenInBackground && this._windowIsBackground)) { shouldRender = false; } if (shouldRender) { … this.beginFrame(); … if (!this.skipFrameRender && !this._renderViews()) { … this._renderFrame(); } … this.endFrame();",
+   "loc": {
+    "heading": "protected _processFrame(timestamp?: number) {",
+    "lines": [
+     1137,
+     1152
+    ]
+   }
+  },
+  {
+   "id": "F95",
+   "source": "S7",
+   "summary": "_renderFrame calls every registered render function in order.",
+   "quote": "for (let index = 0; index < this._activeRenderLoops.length; index++) { const renderFunction = this._activeRenderLoops[index]; renderFunction(); }",
+   "loc": {
+    "heading": "public _renderFrame() {",
+    "lines": [
+     1171,
+     1175
+    ]
+   }
+  },
+  {
+   "id": "F96",
+   "source": "S7",
+   "summary": "After a frame, the next one is queued only while render loops remain and none is queued already.",
+   "quote": "if (this._activeRenderLoops.length > 0 && this._frameHandler === 0) { this._queueNewFrameForRenderLoop(); }",
+   "loc": {
+    "heading": "public _renderLoop(timestamp?: number): void {",
+    "lines": [
+     1164,
+     1166
+    ]
+   }
+  },
+  {
+   "id": "F97",
+   "source": "S7",
+   "summary": "beginFrame notifies onBeginFrameObservable; endFrame increments the frame id and notifies onEndFrameObservable.",
+   "quote": "public beginFrame(): void { this.onBeginFrameObservable.notifyObservers(this); } … public endFrame(): void { this._frameId++; this.onEndFrameObservable.notifyObservers(this); }",
+   "loc": {
+    "heading": "Begin a new frame",
+    "lines": [
+     1055,
+     1065
+    ]
+   }
+  },
+  {
+   "id": "F98",
+   "source": "S7",
+   "summary": "onEndFrameObservable requires a render loop (engine.runRenderLoop).",
+   "quote": "Observable raised when the engine ends the current frame (requires a render loop, e.g. 'engine.runRenderLoop(...)')",
+   "loc": {
+    "heading": "public onBeginFrameObservable = new Observable<AbstractEngine>();",
+    "lines": [
+     1318,
+     1318
+    ]
+   }
+  },
+  {
+   "id": "F99",
+   "source": "S7",
+   "summary": "skipFrameRender skips rendering but keeps begin/end frame; maxFPS caps the frame rate (undefined = not capped).",
+   "quote": "Skip frame rendering but keep the frame heartbeat (begin/end frame).",
+   "loc": {
+    "heading": "protected _renderAccumulator",
+    "lines": [
+     1083,
+     1083
+    ]
+   }
+  },
+  {
+   "id": "F100",
+   "source": "S8",
+   "summary": "WebGPUEngine.CreateAsync(canvas, options) constructs the engine, awaits initAsync, and disposes the engine and rethrows on failure.",
+   "quote": "public static async CreateAsync(canvas: HTMLCanvasElement, options: WebGPUEngineOptions = {}): Promise<WebGPUEngine> { const engine = new WebGPUEngine(canvas, options); try { await engine.initAsync(options.glslangOptions, options.twgslOptions); return engine; } catch (error) { engine.dispose(); throw error; }",
+   "loc": {
+    "heading": "Create a new instance of the gpu engine asynchronously",
+    "lines": [
+     857,
+     865
+    ]
+   }
+  },
+  {
+   "id": "F101",
+   "source": "S8",
+   "summary": "The WebGPUEngine constructor defaults antialias to true.",
+   "quote": "public constructor(canvas: HTMLCanvasElement | OffscreenCanvas, options: WebGPUEngineOptions = {}) { RegisterAbstractEngineDom(); RegisterAbstractEngineRenderPass(); super(options.antialias ?? true, options);",
+   "loc": {
+    "heading": "Create a new instance of the gpu engine.",
+    "lines": [
+     884,
+     887
+    ]
+   }
+  },
+  {
+   "id": "F102",
+   "source": "S8",
+   "summary": "Without navigator.gpu the constructor logs \"WebGPU is not supported by your browser.\" and returns.",
+   "quote": "if (!navigator.gpu) { Logger.Error(\"WebGPU is not supported by your browser.\"); return; }",
+   "loc": {
+    "heading": "Create a new instance of the gpu engine.",
+    "lines": [
+     898,
+     901
+    ]
+   }
+  },
+  {
+   "id": "F103",
+   "source": "S8",
+   "summary": "initAsync initializes the WebGPU context and dependencies and returns a promise for the engine readiness; it requests an adapter and throws if none is returned.",
+   "quote": "Initializes the WebGPU context and dependencies, including the effect used for scissored clears.",
+   "loc": {
+    "heading": "Initialization",
+    "lines": [
+     953,
+     953
+    ]
+   }
+  },
+  {
+   "id": "F104",
+   "source": "S8",
+   "summary": "initAsync throws \"Could not retrieve a WebGPU adapter\" when requestAdapter gives null.",
+   "quote": "throw \"Could not retrieve a WebGPU adapter (adapter is null or undefined).\";",
+   "loc": {
+    "heading": "Initialization",
+    "lines": [
+     970,
+     970
+    ]
+   }
+  },
+  {
+   "id": "F105",
+   "source": "S8",
+   "summary": "IsSupportedAsync resolves to whether an adapter can be requested; IsSupported warns and always returns false for WebGPU.",
+   "quote": "public static get IsSupported(): boolean { Logger.Warn(\"You must call IsSupportedAsync for WebGPU!\"); return false; }",
+   "loc": {
+    "heading": "Not supported by WebGPU, you should call IsSupportedAsync instead!",
+    "lines": [
+     770,
+     773
+    ]
+   }
+  },
+  {
+   "id": "F106",
+   "source": "S8",
+   "summary": "WebGPUEngineOptions extends AbstractEngineOptions and GPURequestAdapterOptions; enableAllFeatures and setMaximumLimits default to false.",
+   "quote": "When requesting the device, enable all the features supported by the adapter. Default: false",
+   "loc": {
+    "heading": "export interface WebGPUEngineOptions extends AbstractEngineOptions, GPURequestAdapterOptions {",
+    "lines": [
+     193,
+     193
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "order of scene observables in a frame",
+   "facts": [
+    "F28",
+    "F44"
+   ],
+   "note": "the docs list fires the render-target observables once, before onBeforeCameraRenderObservable; scene.pure.ts at 9.40.0 also fires them per camera after active-mesh evaluation"
+  },
+  {
+   "id": "X2",
+   "topic": "tree shaking from a single import path",
+   "facts": [
+    "F5",
+    "F6",
+    "F16",
+    "F17"
+   ],
+   "note": "es6Support says index imports include everything and only deep imports tree-shake; treeShaking rates the top-level barrel Limited and offers the pure barrel as tree-shakeable"
+  },
+  {
+   "id": "X3",
+   "topic": "antialias default",
+   "facts": [
+    "F89",
+    "F101"
+   ],
+   "note": "AbstractEngine leaves undefined to the underlying engine; WebGPUEngine defaults it to true"
+  }
+ ]
+}

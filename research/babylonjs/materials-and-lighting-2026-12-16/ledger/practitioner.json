@@ -1,0 +1,855 @@
+{
+  "profile": "practitioner",
+  "question": "In Babylon.js 9 (9.0.0 to 9.40.0), how do the official docs and Babylon.js team members recommend using materials, textures, lights and shadows in a real scene, with concrete code and the reasons they give: building a NodeMaterial in code and loading one made in NME (snippet or file, then build); setting up CascadedShadowGenerator for a large outdoor scene and choosing its settings; controlling color space (gammaSpace, linear vs sRGB, which textures are sRGB, render targets); choosing PBR over StandardMaterial; preparing and using .env files for IBL; assigning lights to specific meshes (includedOnlyMeshes/excludedMeshes, maxSimultaneousLights)?",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/node_material",
+      "cache": "cache/856499d704ea.txt",
+      "fetched": "2026-12-16T08:31:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation site, landing page for Node Material)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/lights/shadows_csm",
+      "cache": "cache/fb2281d5c589.txt",
+      "fetched": "2026-12-16T08:31:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation site)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/preparingArtForBabylon/controllingColorSpace",
+      "cache": "cache/23d5a0c59f92.txt",
+      "fetched": "2026-12-16T08:31:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation site)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/node_material/nodeMaterial",
+      "cache": "cache/2603f77227b5.txt",
+      "fetched": "2026-12-16T08:24:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation site)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/using/HDREnvironment",
+      "cache": "cache/888300f9e8e7.txt",
+      "fetched": "2026-12-16T08:33:25Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation site)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/guidedLearning/createAGame/lanterns.md",
+      "cache": "cache/0fbf0cba85ae.txt",
+      "fetched": "2026-12-16T08:33:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (BabylonJS/Documentation repo at a commit, Guided Learning 'Create a Game' chapter)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/materials/using/introToPBR.md",
+      "cache": "cache/b24b58eafa38.txt",
+      "fetched": "2026-12-16T08:35:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (BabylonJS/Documentation repo at a commit)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The Node Material builds a material from blocks (nodes) that define how the vertex and pixel shaders behave; it exists since Babylon.js v4.1.",
+      "quote": "The Node Material is a new kind of material available from Babylon.js v4.1. It lets you create a new material by assembling building blocks, or nodes, quickly and easily. These nodes define how vertex and pixel shaders behave when assembled in the required order.",
+      "loc": {
+        "heading": "Node Material",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The docs give the reason to use it: control over mesh rendering without learning GLSL, and reuse of engine parts (lighting, fog, bones) as predefined nodes.",
+      "quote": "you will be in control of everything related to the rendering of your meshes without having to learn GLSL. Furthermore, thanks to our library of predefined nodes, you will be able to reuse entire portions of the Babylon.js engine by simply adding a new node for lighting, fog, bones, etc.",
+      "loc": {
+        "heading": "Node Material",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S2",
+      "summary": "CSM works only with directional lights and is meant for large outdoor scenes that simulate the sun.",
+      "quote": "Cascaded Shadow Maps (CSM) can greatly enhance the shadows in your scene, but they are only available for directional lights. They are generally used for large outdoor scenes to simulate the sun.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "CSM requires WebGL 2 or later.",
+      "quote": "Note that CSM requires WebGL 2+.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          74,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "Construction example: the first argument is the shadow map size (1024 in the example), the second the directional light.",
+      "quote": "const csmShadowGenerator = new CascadedShadowGenerator(1024, light); … The first parameter is the shadow map size, and the second is the (directional) light to use the generator for.",
+      "loc": {
+        "heading": "Creation",
+        "lines": [
+          125,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "CascadedShadowGenerator is interface-compatible with ShadowGenerator, so swapping the class name is enough, except that only PCF and PCSS filtering (or none) are supported.",
+      "quote": "the class has been designed to be interface-compatible with ShadowGenerator, except of course for the parameters specific to CSM and for the fact that only PCF and PCSS are supported as filtering methods",
+      "loc": {
+        "heading": "Creation",
+        "lines": [
+          143,
+          143
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "Unlike ShadowGenerator, CSM ignores the light's shadowMinZ and shadowMaxZ.",
+      "quote": "Important: Unlike the standard ShadowGenerator, light.shadowMinZ and light.shadowMaxZ are NOT used, so don't bother updating them!",
+      "loc": {
+        "heading": "Creation",
+        "lines": [
+          161,
+          161
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "numCascades defaults to 4 and accepts values from 2 to 4; lambda defaults to 0.5 and its right value (0 to 1) depends on the scene and camera use, found by experiment.",
+      "quote": "By default, the generator uses 4 cascades, but you can change this at any time through the numCascades property (allowed values are between 2 and 4) … The right value (between 0 and 1) depends on your scene and how the camera will be used: near the ground or high in the sky. You should experiment with different values and see what works best for you.",
+      "loc": {
+        "heading": "numCascades (default: 4)",
+        "lines": [
+          167,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "cascadeBlendPercentage (default 0.1) is between 0 and 1 and should be kept small to avoid artifacts.",
+      "quote": "It's a percentage value between 0 and 1. Try to use small values; otherwise, you may get rendering artifacts.",
+      "loc": {
+        "heading": "cascadeBlendPercentage (default: 0.1)",
+        "lines": [
+          194,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "stabilizeCascades (default false) stops shadow edges shimmering when the camera rotates, at the cost of shadow precision, so it should be enabled only when needed.",
+      "quote": "When rotating the camera, you may see the edges of the shadows \"swim\" / \"shimmer\". You may fix the problem with the stabilizeCascades property: … Note however that you will lose some precision in the shadow rendering, so use it only if you need it.",
+      "loc": {
+        "heading": "stabilizeCascades (default: false)",
+        "lines": [
+          198,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "autoCalcDepthBounds = true can greatly improve shadows at the cost of more GPU work; with it, lambda should be raised (even to 1) and stabilizeCascades is pointless.",
+      "quote": "When using autoCalcDepthBounds = true, you should increase the value of the lambda parameter, and even set it to 1 for best results (experimenting is still the best option, though). … There's no point in using stabilizeCascades = true when autoCalcDepthBounds = true because the cascade splits are recomputed every frame.",
+      "loc": {
+        "heading": "autoCalcDepthBounds (default: false)",
+        "lines": [
+          254,
+          256
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "camera.maxZ is called the most important setting, because CSM splits the camera range into cascades; Playground samples leave it at 10000, which is too large, and setting it to 200 fixes the example.",
+      "quote": "Perhaps the most important parameter to set is the camera maxZ property! Indeed, the CSM technique works by splitting the camera range (camera.maxZ - camera.minZ) into cascades, so if the value is not set properly you will get bad shadows. … ends up with a value of 10000, which is too large for most of the cases. … Now, if we set camera.maxZ to 200:",
+      "loc": {
+        "heading": "Camera far plane",
+        "lines": [
+          309,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "If camera.minZ or camera.maxZ is changed after the generator is created, splitFrustum() must be called.",
+      "quote": "If you do change the camera.minZ and/or camera.maxZ values after the generator is created, you must call CascadedShadowGenerator.splitFrustum() to trigger a recalculation.",
+      "loc": {
+        "heading": "Changing the camera near / far planes",
+        "lines": [
+          331,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "For static casters and receivers, freezeShadowCastersBoundingInfo = true is recommended, even when some move as long as the overall bounding box does not change.",
+      "quote": "If your shadow casters and receivers don't move, set freezeShadowCastersBoundingInfo = true. Even if some of them do move, as long as the whole bounding box does not change, it is safe to set freezeShadowCastersBoundingInfo to true.",
+      "loc": {
+        "heading": "Optimizing for speed",
+        "lines": [
+          353,
+          353
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The docs' quality recipe: tight camera range, high minZ, 4 cascades, largest map size, autoCalcDepthBounds with lambda 1, depthClamp on, and high filteringQuality.",
+      "quote": "Best shadow quality is generally achieved by: … tightening as much as possible the camera.maxZ - camera.minZ range … setting the camera.minZ value as high as possible … using the maximum number of cascades (4) … using the highest possible map size … setting autoCalcDepthBounds = true with lambda = 1 … setting depthClamp = true",
+      "loc": {
+        "heading": "Optimizing for quality",
+        "lines": [
+          359,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "depthClamp (default true) is incompatible with PCSS filtering and is not used then.",
+      "quote": "Note that this property is incompatible with PCSS filtering, so it won't be used in that case.",
+      "loc": {
+        "heading": "depthClamp (default: true)",
+        "lines": [
+          218,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "Color-data textures should be exported in sRGB and non-color-data textures in linear space.",
+      "quote": "All color data textures should be exported using sRGB color space and all non-color data textures should be exported in linear color space.",
+      "loc": {
+        "heading": "Color space and textures",
+        "lines": [
+          144,
+          144
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "Color data means base color/albedo, specular color and emissive; non-color data means roughness, metallic, normal, gloss and ambient occlusion, which belong in linear space.",
+      "quote": "This includes inputs like base color/albedo, specular color, or emissive. … This includes inputs like roughness, metallic, normal, gloss, or ambient occlusion. … Any texture meant to contribute to how a surface is described that does not directly affect color should be exported in linear color space.",
+      "loc": {
+        "heading": "Color Data",
+        "lines": [
+          148,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "Worked example: a 0.25 value gamma-encoded to 0.5326 and doubled gives a wrong result above 1; decoding to linear (0.25) first gives the expected 0.5.",
+      "quote": "we end up with a vastly different result of 1.0625. The correct way to handle this is the following: … pow(0.5326, 2.2) = 0.25 … 0.25 * 2.0 = 0.5",
+      "loc": {
+        "heading": "Linear values versus gamma values",
+        "lines": [
+          112,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Babylon.js shaders use standard gamma 2.2 rather than the exact sRGB curve to keep shaders light, with an option to support sRGB textures when color is critical.",
+      "quote": "To optimize the Babylon.js shaders, standard gamma 2.2 is used to encode and decode as the color transfer function has fewer operations making the shaders lighter. There is an option, however, to support sRGB textures if the project has critical color needs.",
+      "loc": {
+        "heading": "Color space and textures",
+        "lines": [
+          140,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "StandardMaterial (Blinn-Phong) assumes color-data textures, including specular, are gamma encoded and non-color textures are linear; these conversions are baked into the shader.",
+      "quote": "This material makes assumptions that any color data texture, including the specular color texture, will be gamma encoded. Again, Babylon.js will assume gamma encoding for color data textures unless you enable the engine to support sRGB color space to optimize our shaders. All non-color data textures are assumed to be in linear space. … the conversions are baked into the shader and cannot be changed.",
+      "loc": {
+        "heading": "Standard Material",
+        "lines": [
+          162,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "In the specular-glossiness PBR model, glossiness sits in the alpha channel of the specular texture, which is never gamma encoded, so one sRGB-exported texture holds both kinds of data correctly.",
+      "quote": "we don’t use a separate texture for glossiness and instead put the glossiness texture in the alpha channel of the specular color texture. Gamma encoding is never added to an alpha channel, so we can keep both types of data in the right color space all in one texture, even if the texture was exported with sRGB encoding.",
+      "loc": {
+        "heading": "PBR Materials",
+        "lines": [
+          168,
+          168
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "All PBR materials read each texture's gammaSpace flag to decide whether to apply a color transfer function, so textures may be exported either gamma encoded or linear.",
+      "quote": "The Texture class has a gammaSpace accessor which defines if the texture is gamma encoded or linear. All of our PBR materials will refer to this flag to know if a color transfer function is needed for the texture.",
+      "loc": {
+        "heading": "PBR Materials",
+        "lines": [
+          172,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Node materials do no automatic color-space conversion; the user applies 'Convert to linear space' (pow(x,2.2)) or 'Convert to gamma space' (pow(x,1/2.2)) on nodes.",
+      "quote": "The editor relies on us to apply color transfer functions when needed and has no expectations about the color space of any input.",
+      "loc": {
+        "heading": "Node Material",
+        "lines": [
+          180,
+          180
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "In NME, the PBRMetallicRoughness block expects linear inputs; its lighting output is already gamma converted, the component outputs stay linear.",
+      "quote": "To do the lighting calculation correctly we must set all inputs to be in linear color space, so a conversion needs to be done on any gamma encoded color data. For the outputs, there is one that has already been converted to gamma space which is the lighting output.",
+      "loc": {
+        "heading": "PBRMetallicRoughness",
+        "lines": [
+          208,
+          208
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Recommended NME pattern: keep every input linear and convert back to gamma at the end with the FragmentOutput block's 'Convert to gamma space' parameter.",
+      "quote": "the simplest way is to utilize the Convert to gamma space parameter on the FragmentOutput block. This becomes a powerful way to control our color space so we can simply ensure every input is in linear space and then convert it all back to gamma space right at the end.",
+      "loc": {
+        "heading": "FragmentOutput",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "A NodeMaterial is created in code with a name, the scene and options; shaderLanguage set to ShaderLanguage.WGSL makes it generate WebGPU shaders directly instead of GLSL.",
+      "quote": "const nodeMaterial = new NodeMaterial(\"node material\", scene, { emitComments: true }); … shaderLanguage: By default, the node material will generate GLSL shaders but if you set that parameter to BABYLON.ShaderLanguage.WGSL, it will generate shaders for WebGPU (without needing to cross-compile them from GLSL to WGSL)",
+      "loc": {
+        "heading": "Initial steps",
+        "lines": [
+          90,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "block.connectTo(otherBlock) picks an output of the first block and a free input of the second automatically.",
+      "quote": "By default, calling block.connectTo(otherBlock) will try to establish a connection by picking an output from the first block and connecting it to an available input in the second one:",
+      "loc": {
+        "heading": "Connecting blocks",
+        "lines": [
+          198,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "To choose the exact link, connect a named output to a named input; canConnectTo checks compatibility, and connecting incompatible connection points throws.",
+      "quote": "If you do not want to use the automatic connection you can then pick the output and the input you want to connect directly: … worldInput.output.connectTo(boneBlock.world); … The system will throw an exception if you try to connect two incompatible connection points.",
+      "loc": {
+        "heading": "Connecting blocks",
+        "lines": [
+          222,
+          234
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "An input block's value can be changed at runtime after looking it up, e.g. getInputBlockByPredicate then block.value = 10; texture blocks use block.texture instead.",
+      "quote": "let block = nodeMaterial.getInputBlockByPredicate((b) => b.name === \"foo\"); … block.value = 10; … For example, texture blocks would have block.texture instead of block.value.",
+      "loc": {
+        "heading": "Getting blocks",
+        "lines": [
+          252,
+          256
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "build(true) compiles the vertex and fragment shaders and logs them; build throws if the shaders cannot compile, so the docs wrap it in try/catch, then assign the material to a mesh.",
+      "quote": "Once set up, you can ask the Node Material to build its internal shaders (vertex and fragment) by calling nodeMaterial.build(true). You can set the boolean parameter to true to get a log of the final shaders in the console. … The build function will throw an exception if the shaders cannot be compiled:",
+      "loc": {
+        "heading": "Building the Node Material",
+        "lines": [
+          270,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The minimal code example ends by adding the vertex and fragment output blocks; the docs say this whole graph equals calling setToDefault().",
+      "quote": "nodeMaterial.addOutputNode(vertexOutput); … nodeMaterial.addOutputNode(fragmentOutput); … Please note that this code is equivalent to: … nodeMaterial.setToDefault();",
+      "loc": {
+        "heading": "Example",
+        "lines": [
+          350,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "nodeMaterial.edit() opens the editor but must be called inside a user interaction such as a click; the Inspector offers an edit button too.",
+      "quote": "To invoke the editor you can call nodematerial.edit() but this code must be called inside a user interaction (like a click event).",
+      "loc": {
+        "heading": "Using the Node Material Editor",
+        "lines": [
+          376,
+          376
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "A material saved from NME as a file loads with NodeMaterial.ParseFromFileAsync(name, url, scene).",
+      "quote": "let nodeMaterial = await NodeMaterial.ParseFromFileAsync(\"Name For Your Shader\", \"URL To Your Saved Shader\", scene);",
+      "loc": {
+        "heading": "Loading from a file saved from the Node Material Editor",
+        "lines": [
+          539,
+          539
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "NME can save a material under an immutable unique URL; it loads with ParseFromSnippetAsync(id, scene), and '_BLANK' starts an empty material.",
+      "quote": "You can then share these URLs (which are immutable). … NodeMaterial.ParseFromSnippetAsync(\"2F999G\", scene).then((nodeMaterial) => { … sphere.material = nodeMaterial;",
+      "loc": {
+        "heading": "Sharing unique URLs",
+        "lines": [
+          547,
+          561
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Setting NodeMaterial.IgnoreTexturesAtLoadTime = true before loading skips the textures stored in the JSON, for when new textures are supplied in code.",
+      "quote": "There is a use case where you may want to load a node material but ignore any embedded or linked textures stored in the JSON. … NodeMaterial.IgnoreTexturesAtLoadTime = true;",
+      "loc": {
+        "heading": "Loading from a snippet (unique URL)",
+        "lines": [
+          581,
+          587
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "The docs highly recommend an HDR-ready DDS or ENV file holding a cube texture with prefiltered mipmaps as the environment texture.",
+      "quote": "The highly recommended way to set up an environment texture is through an HDR-ready file (either DDS or ENV) containing a cube texture with prefiltered MipMaps.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "scene.createDefaultEnvironment() loads environmentSpecular.env from assets.babylonjs.com; a custom .env is set with CubeTexture.CreateFromPrefilteredData on scene.environmentTexture.",
+      "quote": "This will load the file environmentSpecular.env from assets.babylonjs.com. … const hdrTexture = CubeTexture.CreateFromPrefilteredData(\"textures/environment.env\", scene); … scene.environmentTexture = hdrTexture;",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          78,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Sandbox steps to make a .env: open the sandbox, drop a PBR scene and the .dds environment, then Inspector > Tools > Generate .env texture; the format exists because DDS files are large.",
+      "quote": "As the generated DDS files can be relatively large (32Mb for a 512px-wide file), we introduced a special way to pack your texture in Babylon.js. … open the Inspector, go to the Tools, and click on Generate .env texture",
+      "loc": {
+        "heading": "Creating a compressed environment texture using the Sandbox",
+        "lines": [
+          106,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "Since 7.48.0 a diffuse checkbox stores diffuse lighting in the .env as a texture, improving quality for about 10 KB more.",
+      "quote": "As of 7.48.0, you can even check the diffuse box to ensure your env texture contains the diffuse information in a texture. This can help a lot with rendering quality at the expense of a slightly bigger file (about 10 more kb).",
+      "loc": {
+        "heading": "Creating a compressed environment texture using the Sandbox",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "An environment can be rotated with setReflectionTextureMatrix(Matrix.RotationY(...)).",
+      "quote": "scene.environmentTexture.setReflectionTextureMatrix(Matrix.RotationY(Tools.ToRadians(hdrRotation)));",
+      "loc": {
+        "heading": "Creating a compressed environment texture using the Sandbox",
+        "lines": [
+          136,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "A .hdr file converts to .env by dropping it into the IBL Texture Tool.",
+      "quote": "If you have a .hdr texture, you can use the IBL Texture Tool to convert it easily to .env. … Just drag & drop your .hdr file, wait a bit, and save the .env wherever you want.",
+      "loc": {
+        "heading": "IBL Texture tool",
+        "lines": [
+          144,
+          146
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Loading .hdr or .exr directly prefilters at load time, adding a delay and needing WebGL2, so .env or .dds is preferred.",
+      "quote": "This method adds a small delay when loading the texture, because the prefiltering is done on the fly. Therefore, it is preferable to use .env or .dds files for optimal performance. Please note that WebGL2 is required for prefiltering on-the-fly.",
+      "loc": {
+        "heading": "Directly use .hdr files",
+        "lines": [
+          162,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "A plain (non-prefiltered) CubeTexture as environment gives no HDR rendering and may show artifacts with gloss or roughness.",
+      "quote": "In this case you won't be able to get HDR rendering and some visual artifacts may appear (mostly when using glossiness or roughness).",
+      "loc": {
+        "heading": "Using a pure cube texture",
+        "lines": [
+          188,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "A 512px .env cube is about 3 MB versus 32 MB unpacked, without significant quality loss, and also speeds time to first frame.",
+      "quote": "we can now rely on a 512px cube-sized texture with around 3Mb of data versus 32 Mb for the unpacked version, without noticing any significant quality loss. This also speeds up our time to first frame by removing the need to compute the polynomials.",
+      "loc": {
+        "heading": "What is a .env (Tech Deep Dive)",
+        "lines": [
+          206,
+          206
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "The game tutorial makes a 'lit' lantern material as a PBRMetallicRoughnessMaterial with a baked emissive PNG texture and an emissive color.",
+      "quote": "const lightmtl = new PBRMetallicRoughnessMaterial(\"lantern mesh light\", this._scene); lightmtl.emissiveTexture = new Texture(\"/textures/litLantern.png\", this._scene, true, false);",
+      "loc": {
+        "heading": "#### Texture Swapping",
+        "lines": [
+          207,
+          208
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "Each lantern gets a PointLight with intensity 30, radius 2 and a bluish diffuse color.",
+      "quote": "const light = new PointLight(\"lantern light\", this.mesh.getAbsolutePosition(), this._scene); light.intensity = 30; light.radius = 2;",
+      "loc": {
+        "heading": "#### Texture Swapping",
+        "lines": [
+          220,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "Materials have a default cap on lights for performance; many lights stay fast if the lights are small and each affects few meshes.",
+      "quote": "there is a default cap on the number of lights a material can have. This is for performance reasons. If you have a ton of lights, it'll slow everything down. However, it's possible to get good performance if we use small lights and limit the amount of meshes the light affects.",
+      "loc": {
+        "heading": "#### Multiple Lights",
+        "lines": [
+          229,
+          229
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "The tutorial restricts each lantern light to meshes that intersect an invisible helper sphere by pushing them into light.includedOnlyMeshes, then disposes the sphere.",
+      "quote": "if (this._lightSphere.intersectsMesh(m)) { light.includedOnlyMeshes.push(m); }",
+      "loc": {
+        "heading": "#### Multiple Lights",
+        "lines": [
+          236,
+          238
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "The page warns this light code is the pre-optimization version; the final one is in the tutorial's performance section.",
+      "quote": "the implementation for the lights here is what I had before making adjustments during the performance phase.",
+      "loc": {
+        "heading": "#### Multiple Lights",
+        "lines": [
+          248,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "PBR aims to simulate real-life lighting; in Babylon.js the full feature set is PBRMaterial, with two simplified presets to start quickly.",
+      "quote": "In Babylon.js, PBR is implemented through `PBRMaterial`. This material contains all the features required by modern physically based rendering. On this page, we look at two pre-set simplified versions that allow you to quickly get started with PBR.",
+      "loc": {
+        "heading": "## Introduction",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "The metallic-roughness convention (glTF) is the recommended one of the two.",
+      "quote": "(This is the recommended convention)",
+      "loc": {
+        "heading": "## Introduction",
+        "lines": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "For a StandardMaterial user, the simplest switch is instantiating PBRMetallicRoughnessMaterial instead.",
+      "quote": "If you are already familiar with the Babylon Standard Material, we'll focus here on the main differences and the simplest setup; your only change will be to instantiate a **PBRMetallicRoughnessMaterial** instead of a **StandardMaterial**.",
+      "loc": {
+        "heading": "## PBRMetallicRoughnessMaterial",
+        "lines": [
+          45,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "Worked input/output: metallic 0 and roughness 1 give no reflection and no specular; metallic 1 and roughness 0 need an environment texture to reflect.",
+      "quote": "With this specific configuration, you can see that there is no reflection at all (metallic set to 0) and no specular (roughness set to 1).",
+      "loc": {
+        "heading": "## PBRMetallicRoughnessMaterial",
+        "lines": [
+          67,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "A reflective metal needs something to reflect, given by environmentTexture from CreateFromPrefilteredData.",
+      "quote": "But in this case, we need something to reflect. To define this environment, just add this line: … pbr.environmentTexture = BABYLON.CubeTexture.CreateFromPrefilteredData(\"/textures/environment.dds\", scene);",
+      "loc": {
+        "heading": "## PBRMetallicRoughnessMaterial",
+        "lines": [
+          77,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "With a metallicRoughnessTexture, metallic and roughness are set to 1 so the texture alone drives them; the texture holds metallic in B, roughness in G, optional AO in R.",
+      "quote": "pbr.metallic = 1.0; // set to 1 to only use it from the metallicRoughnessTexture pbr.roughness = 1.0; // set to 1 to only use it from the metallicRoughnessTexture",
+      "loc": {
+        "heading": "## PBRMetallicRoughnessMaterial",
+        "lines": [
+          102,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "A PBR scene may use no lights and only the environment texture; by default light intensity falls off with inverse squared distance and uses physical units (candela for point/spot, illuminance for directional/hemispheric).",
+      "quote": "You can decide to have no light and only use the environment texture to light your scene or you can decide to add additional light sources to enhance your rendering. … By default, light intensities are computed using the inverse squared distance from the source.",
+      "loc": {
+        "heading": "## Light setup",
+        "lines": [
+          146,
+          148
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Is switching from StandardMaterial to PBR only a class swap?",
+      "facts": [
+        "F53",
+        "F21",
+        "F23"
+      ],
+      "note": "The PBR intro says the only change is the class; the color-space page adds that StandardMaterial bakes gamma assumptions into its shader while PBR materials read each texture's gammaSpace, a condition the intro leaves out."
+    },
+    {
+      "id": "X2",
+      "topic": "Environment file format in the PBR examples",
+      "facts": [
+        "F55",
+        "F37"
+      ],
+      "note": "The PBR intro's examples load a .dds through CreateFromPrefilteredData; the HDR environment page recommends .env (or .dds) and packs .env to cut size from 32 MB to about 3 MB."
+    }
+  ]
+}

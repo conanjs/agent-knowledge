@@ -1,0 +1,1295 @@
+{
+  "profile": "taxonomy",
+  "question": "Name the parts of Babylon.js 9.x (latest 9.40.0) scene performance work and their official terms: the optimization families on the 'Optimize Your Scene' page; SceneOptimizer, SceneOptimizerOptions, its presets (LowDegradationAllowed, ModerateDegradationAllowed, HighDegradationAllowed), the built-in SceneOptimization subclasses and their priorities; the kinds of mesh copies (clones, InstancedMesh instances, thin instances, merged meshes); culling strategy values (AbstractMesh.CULLINGSTRATEGY_*), octree, occlusion query types, LOD; ScenePerformancePriority values; the instrumentation classes (SceneInstrumentation, EngineInstrumentation) and their counters. Find the exact class, enum, constant and property names at tag 9.40.0.",
+  "terms": [
+    "SceneOptimizer",
+    "SceneOptimizerOptions",
+    "SceneOptimization",
+    "LowDegradationAllowed",
+    "ModerateDegradationAllowed",
+    "HighDegradationAllowed",
+    "MergeMeshesOptimization",
+    "ShadowsOptimization",
+    "LensFlaresOptimization",
+    "PostProcessesOptimization",
+    "ParticlesOptimization",
+    "TextureOptimization",
+    "RenderTargetsOptimization",
+    "HardwareScalingOptimization",
+    "CustomOptimization",
+    "improvement mode",
+    "OptimizeAsync",
+    "clones",
+    "instances",
+    "thin instances",
+    "solid particle system",
+    "InstancedMesh",
+    "cullingStrategy",
+    "CULLINGSTRATEGY_STANDARD",
+    "CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY",
+    "CULLINGSTRATEGY_OPTIMISTIC_INCLUSION",
+    "CULLINGSTRATEGY_OPTIMISTIC_INCLUSION_THEN_BSPHERE_ONLY",
+    "OCCLUSION_TYPE_NONE",
+    "OCCLUSION_TYPE_OPTIMISTIC",
+    "OCCLUSION_TYPE_STRICT",
+    "OCCLUSION_ALGORITHM_TYPE_ACCURATE",
+    "OCCLUSION_ALGORITHM_TYPE_CONSERVATIVE",
+    "Octree",
+    "createOrUpdateSelectionOctree",
+    "createOrUpdateSubmeshesOctree",
+    "ScenePerformancePriority",
+    "BackwardCompatible",
+    "Intermediate",
+    "Aggressive",
+    "SceneInstrumentation",
+    "EngineInstrumentation",
+    "PerfCounter",
+    "freezeActiveMeshes",
+    "freezeWorldMatrix",
+    "alwaysSelectAsActiveMesh",
+    "doNotSyncBoundingInfo",
+    "skipPointerMovePicking",
+    "depth pre-pass"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/scene/sceneOptimizer",
+      "cache": "cache/5b05812587d6.txt",
+      "fetched": "2026-12-16T08:26:32Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/copies",
+      "cache": "cache/41418983f390.txt",
+      "fetched": "2026-12-16T08:26:34Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/scene/optimize_your_scene",
+      "cache": "cache/d2926afa2395.txt",
+      "fetched": "2026-12-16T08:27:21Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Babylon.js/9.40.0/packages/dev/core/src/Misc/sceneOptimizer.ts",
+      "cache": "cache/683e1809a252.txt",
+      "fetched": "2026-12-16T08:27:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Babylon.js/9.40.0/packages/dev/core/src/Meshes/abstractMesh.pure.ts",
+      "cache": "cache/dd08cf55611e.txt",
+      "fetched": "2026-12-16T08:28:45Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/scene/optimizeOctrees",
+      "cache": "cache/c014c08aa55f.txt",
+      "fetched": "2026-12-16T08:30:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "SceneOptimizer is the tool that tries to reach a target frame rate by lowering rendering quality step by step at runtime.",
+      "quote": "The SceneOptimizer tool is designed to help you reach a specific framerate by gracefully degrading rendering quality at runtime.",
+      "loc": {
+        "heading": "How To Use SceneOptimizer",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The SceneOptimizer constructor takes the scene and a SceneOptimizerOptions object.",
+      "quote": "The SceneOptimizer constructor requires the current scene and a BABYLON.SceneOptimizerOptions object",
+      "loc": {
+        "heading": "Basic usage",
+        "lines": [
+          75,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The constructor's third and fourth arguments are booleans: auto-generate priorities (default true) and improvement mode (default false).",
+      "quote": "A boolean which will define if priorities must be generated and not read from SceneOptimization property (true by default) A boolean which will define if the optimizer will run in improvement mode (see below) (false by default)",
+      "loc": {
+        "heading": "Basic usage",
+        "lines": [
+          95,
+          97
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "SceneOptimizer properties targetFrameRate (default 60) and trackerDuration (default 2000 ms between checks).",
+      "quote": "targetFrameRate: This property defines the target frame rate to reach (60 by default) … trackerDuration: This property defines the interval between two checks (2000ms by default)",
+      "loc": {
+        "heading": "Basic usage",
+        "lines": [
+          103,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "SceneOptimizer exposes onSuccessObservable, onNewOptimizationAppliedObservable and onFailureObservable.",
+      "quote": "onSuccessObservable: This property defines an observable called when the optimizer reaches the target frame rate … onNewOptimizationAppliedObservable: This property defines an observable called when the optimizer enables an optimization … onFailureObservable: This property defines an observable called when the optimizer is not able to reach the target frame rate",
+      "loc": {
+        "heading": "Basic usage",
+        "lines": [
+          111,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "SceneOptimizer methods are start(), stop(), reset() (priority level back to 0) and dispose().",
+      "quote": "start(): used to start the overall optimization process … stop(): used to stop the current process … reset(): used to restore the current priority level to 0 … dispose(): used to release all resources",
+      "loc": {
+        "heading": "Basic usage",
+        "lines": [
+          119,
+          125
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "SceneOptimizer.OptimizeAsync() is a static one-line helper; called with only a scene it is equivalent to using ModerateDegradationAllowed().",
+      "quote": "You can also use a static helper that will create everything you need in one line: BABYLON.SceneOptimizer.OptimizeAsync(). … SceneOptimizer.OptimizeAsync(scene, SceneOptimizerOptions.ModerateDegradationAllowed(), function () {",
+      "loc": {
+        "heading": "Helper",
+        "lines": [
+          129,
+          143
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The optimizer that OptimizeAsync() returns has autoGeneratePriorities set to false.",
+      "quote": "the BABYLON.SceneOptimizer.OptimizeAsync() function returns a SceneOptimizer object which is created with autoGeneratePriorities set to false.",
+      "loc": {
+        "heading": "Helper",
+        "lines": [
+          154,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Options hold an ordered list of optimizations applied in layers (passes); the optimizer stops once the target FPS is reached and pauses between layers to measure FPS.",
+      "quote": "As soon as the target FPS is reached, the SceneOptimizer stops. There are different layers (or passes) that are applied one after another. The SceneOptimizer pauses between each layer to ensure a stable FPS and to measure it.",
+      "loc": {
+        "heading": "Options",
+        "lines": [
+          158,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Three preset option sets exist: LowDegradationAllowed, ModerateDegradationAllowed, HighDegradationAllowed.",
+      "quote": "By default, there are 3 sets available: … SceneOptimizerOptions.LowDegradationAllowed(); … SceneOptimizerOptions.ModerateDegradationAllowed(); … SceneOptimizerOptions.HighDegradationAllowed();",
+      "loc": {
+        "heading": "Options",
+        "lines": [
+          176,
+          186
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "LowDegradationAllowed has three levels: level 0 merge meshes, shadows, lens flares; level 1 post-processes and particles; level 2 TextureOptimization(2, 1024).",
+      "quote": "BABYLON.SceneOptimizerOptions.LowDegradationAllowed(): Level 0: MergeMeshesOptimization, ShadowsOptimization and LensFlaresOptimization Level 1: PostProcessesOptimization and ParticlesOptimization Level 2: TextureOptimization(2, 1024)",
+      "loc": {
+        "heading": "Options",
+        "lines": [
+          192,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "ModerateDegradationAllowed adds levels 3 (RenderTargetsOptimization) and 4 (HardwareScalingOptimization(4, 2)) and uses TextureOptimization(2, 512).",
+      "quote": "BABYLON.SceneOptimizerOptions.ModerateDegradationAllowed(): Level 0: MergeMeshesOptimization, ShadowsOptimization and LensFlaresOptimization Level 1: PostProcessesOptimization and ParticlesOptimization Level 2: TextureOptimization(2, 512) Level 3: RenderTargetsOptimization Level 4: HardwareScalingOptimization(4, 2)",
+      "loc": {
+        "heading": "Options",
+        "lines": [
+          200,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "HighDegradationAllowed uses TextureOptimization(2, 256) and HardwareScalingOptimization(4, 4) with the same level layout as Moderate.",
+      "quote": "BABYLON.SceneOptimizerOptions.HighDegradationAllowed(): Level 0: MergeMeshesOptimization, ShadowsOptimization and LensFlaresOptimization Level 1: PostProcessesOptimization and ParticlesOptimization Level 2: TextureOptimization(2, 256) Level 3: RenderTargetsOptimization Level 4: HardwareScalingOptimization(4, 4)",
+      "loc": {
+        "heading": "Options",
+        "lines": [
+          212,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Priority orders the optimization queue: lower priority values are applied first.",
+      "quote": "The priority of an optimization is used by the SceneOptimizer to form a queue of optimizations. When performing optimizations, the SceneOptimizer starts with optimizations with lower priority, then continues to optimizations with higher priorities",
+      "loc": {
+        "heading": "The Built-in Optimizations.",
+        "lines": [
+          226,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "MergeMeshesOptimization merges meshes that share a material; TextureOptimization reduces render texture size; HardwareScalingOptimization changes hardware scaling and suits GPU-bound scenes.",
+      "quote": "BABYLON.MergeMeshesOptimization(priority): This optimization will merge meshes with the same material. … BABYLON.TextureOptimization(priority, maximumSize): This optimization tries to reduce the size of render textures. … BABYLON.HardwareScalingOptimization(priority, maximumScale): This optimization increments or decrements the value of hardware scaling. This is a really aggressive optimization that could really help if you are GPU-bound.",
+      "loc": {
+        "heading": "The Built-in Optimizations.",
+        "lines": [
+          228,
+          232
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "ShadowsOptimization, PostProcessesOptimization, LensFlaresOptimization, ParticlesOptimization and RenderTargetsOptimization disable their feature, and turn it on in improvement mode.",
+      "quote": "BABYLON.ShadowsOptimization(priority): This optimization disables shadows (It will turn them on if the optimizer is in improvement mode (see below)). … BABYLON.PostProcessesOptimization(priority): This optimization disables post-processes … BABYLON.LensFlaresOptimization(priority): This optimization disables lens flares … BABYLON.ParticlesOptimization(priority): This optimization disables particles … BABYLON.RenderTargetsOptimization(priority): This optimization disables render targets",
+      "loc": {
+        "heading": "The Built-in Optimizations.",
+        "lines": [
+          234,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "CustomOptimization calls user callbacks onApply (must return true when all is applied) and onGetDescription.",
+      "quote": "BABYLON.CustomOptimization(priority): This optimization will call two callbacks when required: … onApply(scene, optimizer): A custom callback used to apply custom optimizations. It must return true if all optimizations were applied … onGetDescription(): This callback must return a string describing the action of the optimization",
+      "loc": {
+        "heading": "The Built-in Optimizations.",
+        "lines": [
+          244,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "SceneOptimizerOptions has an addCustomOptimization shorthand.",
+      "quote": "A much simpler shorthand is available, using the addCustomOptimization method, on a BABYLON.SceneOptimizerOptions() instance",
+      "loc": {
+        "heading": "Custom Optimizations.",
+        "lines": [
+          286,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "Improvement mode (4th constructor argument) runs optimizations while FPS stays above target, and optimizations reverse their effect (e.g. shadows turned on).",
+      "quote": "When created in improvement mode (4th parameter of the constructor), the SceneOptimizer object will run all optimizations while the current FPS is above the target frame rate. … Please note that when in improvement mode, the optimizations will adapt their behavior automatically (for instance, the ShadowsOptimization will turn shadows on instead of off).",
+      "loc": {
+        "heading": "Improvement Mode",
+        "lines": [
+          346,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "The copies page names clones, instances, thin instances and the solid particle system as ways to save memory or reduce draw calls.",
+      "quote": "Often, you want to save memory or reduce draw calls when rendering a scene. There are several methods for doing this, using clones, instances, thin instances, and the solid particle system.",
+      "loc": {
+        "heading": "Copies, Clones and Instances",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "The copies section has child pages for clones, cloning with the solid particle system, instances and thin instances.",
+      "quote": "Learn about clones and cloning in Babylon.js. … Learn how to clone using the solid particle system in Babylon.js. … Learn all about the instancing system in Babylon.js. … Learn how to leverage thin instances in your Babylon.js scenes.",
+      "loc": {
+        "heading": "Coming next",
+        "lines": [
+          74,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Use TransformNode, not meshes, for containers, since every mesh goes through the frustum check.",
+      "quote": "If you need node containers or transform nodes, do not use meshes but TransformNode instead. Use meshes only when associated with content to render.",
+      "loc": {
+        "heading": "Use TransformNode instead of AbstractMesh or empty meshes",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "material.freeze() marks a static material so its shader is not kept up to date; unfreeze() reverses it.",
+      "quote": "If you are using a static material (ie. an immutable material), you can let Babylon.js know by using the following code: material.freeze();",
+      "loc": {
+        "heading": "Reducing Shaders Overhead",
+        "lines": [
+          78,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "mesh.freezeWorldMatrix() stops per-frame world matrix evaluation; later transform changes are ignored.",
+      "quote": "You can improve performance by freezing this matrix. Any subsequent changes to position / rotation / scaling will then be ignored: mesh.freezeWorldMatrix();",
+      "loc": {
+        "heading": "Reducing World Matrices Computation",
+        "lines": [
+          88,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "scene.freezeActiveMeshes() keeps the active mesh list unchanged for CPU-bound scenes; mesh.alwaysSelectAsActiveMesh forces a mesh into it.",
+      "quote": "If you are CPU-bound, you can decide to keep the list of active meshes unchanged and free the CPU time spent determining active meshes: scene.freezeActiveMeshes(); … Note that you can force a mesh to be in the active meshes before freezing the list with mesh.alwaysSelectAsActiveMesh = true.",
+      "loc": {
+        "heading": "Freezing the active meshes",
+        "lines": [
+          98,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "mesh.doNotSyncBoundingInfo turns off bounding info updates, which can break picking and collisions.",
+      "quote": "This way the world matrix computation will be faster as the bounding info will not be updated (this could be a problem if you want to use picking or collisions): mesh.doNotSyncBoundingInfo = true;",
+      "loc": {
+        "heading": "Not updating the bounding info",
+        "lines": [
+          114,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "scene.skipPointerMovePicking skips the per-pointer-move mesh scan.",
+      "quote": "To avoid this process, you can set scene.skipPointerMovePicking = true.",
+      "loc": {
+        "heading": "Not picking the scene on pointer move",
+        "lines": [
+          121,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Instances are drawn with a single draw call; clones share geometry and can have their own material.",
+      "quote": "Whenever possible, please use instances as they are drawn with a single draw call. … If sharing the same material is a problem, you can use clones, which share the same geometry, with mesh.clone(\"newName\").",
+      "loc": {
+        "heading": "Reducing draw calls",
+        "lines": [
+          127,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "scene.autoClear and scene.autoClearDepthAndStencil turn off the default buffer clears.",
+      "quote": "scene.autoClear = false; // Color buffer … scene.autoClearDepthAndStencil = false; // Depth and stencil, obviously",
+      "loc": {
+        "heading": "Reducing calls to gl.clear()",
+        "lines": [
+          139,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "A depth pre-pass renders chosen meshes to the depth buffer only; enabled by material.needDepthPrePass.",
+      "quote": "This technique will render designated meshes only in the depth buffer to leverage early depth test rejection. … To enable a depth pre-pass for a mesh, just call mesh.material.needDepthPrePass = true.",
+      "loc": {
+        "heading": "Using depth pre-pass",
+        "lines": [
+          157,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "mesh.convertToUnIndexedMesh() drops indices when vertex reuse is low.",
+      "quote": "When vertex reuse is low and when vertex structure is fairly simple (like just a position and a normal) then you may want to unfold your vertices and stop using indices: mesh.convertToUnIndexedMesh();",
+      "loc": {
+        "heading": "Using unindexed meshes",
+        "lines": [
+          162,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "scene.blockMaterialDirtyMechanism stops automatic material dirty-flagging during batch changes.",
+      "quote": "To prevent this automatic update, you can execute: scene.blockMaterialDirtyMechanism = true;",
+      "loc": {
+        "heading": "Blocking the dirty mechanism",
+        "lines": [
+          184,
+          186
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Scene constructor options useGeometryUniqueIdsMap, useMaterialMeshMap and useClonedMeshMap speed up add/remove/dispose at a memory cost.",
+      "quote": "Setting the option useGeometryUniqueIdsMap to true will speed-up the addition and removal of Geometry in the scene. … Setting the option useMaterialMeshMap to true will speed up disposing of Material … Setting the option useClonedMeshMap to true will speed up disposing of Mesh",
+      "loc": {
+        "heading": "Scene with large number of meshes",
+        "lines": [
+          212,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "scene.blockfreeActiveMeshesAndRenderingGroups can be set around a batch dispose of many meshes.",
+      "quote": "if you are disposing of a large number of meshes in a row, you can save unnecessary computation by setting the scene property blockfreeActiveMeshesAndRenderingGroups to true just before disposing the meshes, and setting it back to false just after",
+      "loc": {
+        "heading": "Scene with large number of meshes",
+        "lines": [
+          220,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Culling is the CPU-side selection of meshes to send to the GPU based on the camera frustum.",
+      "quote": "Culling is the process of selecting whether a mesh must be passed to the GPU to be rendered or not. It's done on the CPU side.",
+      "loc": {
+        "heading": "Changing Mesh Culling Strategy",
+        "lines": [
+          234,
+          234
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "The default culling test is Bounding Sphere Only; it can be changed per mesh through mesh.cullingStrategy.",
+      "quote": "By default, Babylon.js applies the \"Bounding Sphere Only\" exclusion test to check if a mesh is in the camera frustum. You can change this behavior for any mesh in your scene at any time (and change it back later, if needed) through the mesh.cullingStrategy property.",
+      "loc": {
+        "heading": "Changing Mesh Culling Strategy",
+        "lines": [
+          238,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "The four culling strategy constants on AbstractMesh.",
+      "quote": "BABYLON.AbstractMesh.CULLINGSTRATEGY_STANDARD … BABYLON.AbstractMesh.CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY … BABYLON.AbstractMesh.CULLINGSTRATEGY_OPTIMISTIC_INCLUSION_THEN_BSPHERE_ONLY",
+      "loc": {
+        "heading": "Changing Mesh Culling Strategy",
+        "lines": [
+          245,
+          251
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "BoundingSphereOnly modes give a good gain but should not be used on high-poly meshes; Optimistic Inclusion modes give a small gain with unchanged accuracy.",
+      "quote": "Optimistic Inclusion modes provide a small gain. They keep the same accuracy as the base mode to which they are applied (standard or bSphereOnly). BoundingSphereOnly modes, because they reduce accuracy significantly, provide a good performance gain. These should not be used with high-poly meshes",
+      "loc": {
+        "heading": "Changing Mesh Culling Strategy",
+        "lines": [
+          283,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "Performance priority modes exist since Babylon.js 5.22; the default is ScenePerformancePriority.BackwardCompatible.",
+      "quote": "Starting with Babylon.js 5.22, you can now change how the scene prioritizes performance, backward compatibility, and ease of use. … By default, scene.performancePriority is set to BABYLON.ScenePerformancePriority.BackwardCompatible.",
+      "loc": {
+        "heading": "Performance Priority Modes",
+        "lines": [
+          288,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "ScenePerformancePriority.Intermediate freezes materials when ready, sets alwaysSelectAsActiveMesh true and isPickable false on new meshes, turns on skipPointerMovePicking and turns off autoClear.",
+      "quote": "If you switch the performancePriority to BABYLON.ScenePerformancePriority.Intermediate, the scene will automatically: Freeze materials when they are ready. … New meshes will have their alwaysSelectAsActiveMesh property set to true. … New meshes will have their isPickable property set to false. … scene.skipPointerMovePicking will be turned on … scene.autoClear will be turned off",
+      "loc": {
+        "heading": "Intermediate mode",
+        "lines": [
+          296,
+          306
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "ScenePerformancePriority.Aggressive adds skipFrustumClipping, doNotSyncBoundingInfo on new meshes, and renderingManager.maintainStateBetweenFrames.",
+      "quote": "If you switch the performancePriority to BABYLON.ScenePerformancePriority.Aggressive, the scene will automatically: Enable all features of the Intermediate mode The scene will skip all the frustum clipping phase entirely (scene.skipFrustumClipping will be set to true) New meshes will have their doNotSyncBoundingInfo set to true The manager will not reset between frames (scene.renderingManager.maintainStateBetweenFrames is set to true).",
+      "loc": {
+        "heading": "Aggressive mode",
+        "lines": [
+          310,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "Intermediate and Aggressive modes are declared not backward compatible and may gain features later.",
+      "quote": "Please note that the Intermediate and Aggressive modes are not backward compatible, which means that we will probably add more performance-first features to these modes in the future.",
+      "loc": {
+        "heading": "Aggressive mode",
+        "lines": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "EngineInstrumentation counters: gpuFrameTimeCounter (ns, via captureGPUFrameTime) and shaderCompilationTimeCounter (ms, via captureShaderCompilationTime).",
+      "quote": "gpuFrameTimeCounter: Time (in nanoseconds) spent by the GPU to render a single frame. Must be turned on with instrumentation.captureGPUFrameTime = true. … shaderCompilationTimeCounter: Time (in milliseconds) spent by the CPU to compile all shaders. Must be turned on with instrumentation.captureShaderCompilationTime = true.",
+      "loc": {
+        "heading": "EngineInstrumentation",
+        "lines": [
+          332,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "Each counter is a PerfCounter with average, total, min, max, count.",
+      "quote": "Please note that each counter is a PerfCounter object, which can provide multiple properties like average, total, min, max, count, etc.",
+      "loc": {
+        "heading": "EngineInstrumentation",
+        "lines": [
+          340,
+          340
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "The GPU timer needs the EXT_DISJOINT_TIMER_QUERY extension, which not all browsers expose.",
+      "quote": "The GPU timer requires a special extension (EXT_DISJOINT_TIMER_QUERY - also sometimes reported with the _webgl2 prefix in WebGL2 context) in order to work.",
+      "loc": {
+        "heading": "EngineInstrumentation",
+        "lines": [
+          342,
+          342
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "SceneInstrumentation per-scene counters include activeMeshesEvaluationTimeCounter, renderTargetsRenderTimeCounter, drawCallsCounter and frameTimeCounter, each with a capture* switch except drawCallsCounter.",
+      "quote": "The SceneInstrumentation class allows you to get the following counters (per scene): activeMeshesEvaluationTimeCounter: Time (in milliseconds) spent to evaluate active meshes (based on active camera frustum). Must be turned on with instrumentation.captureActiveMeshesEvaluationTime = true. … drawCallsCounter: Number of draw calls (actual calls to engine.draw) per frame. … frameTimeCounter: Time (in milliseconds) spent to process an entire frame",
+      "loc": {
+        "heading": "SceneInstrumentation",
+        "lines": [
+          348,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "More SceneInstrumentation counters: renderTimeCounter, interFrameTimeCounter, particlesRenderTimeCounter, spritesRenderTimeCounter, physicsTimeCounter, cameraRenderTimeCounter.",
+      "quote": "renderTimeCounter: Time (in milliseconds) spent to render a frame. … interFrameTimeCounter: Time (in milliseconds) spent between two frames. … particlesRenderTimeCounter: Time (in milliseconds) spent rendering particles … spritesRenderTimeCounter: Time (in milliseconds) spent rendering sprites. … physicsTimeCounter: Time (in milliseconds) spent simulating physics. … cameraRenderTimeCounter: Time (in milliseconds) spent to render a camera.",
+      "loc": {
+        "heading": "SceneInstrumentation",
+        "lines": [
+          358,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "SceneInstrumentation counters reset to 0 at the start of each frame, so read them in onAfterRender.",
+      "quote": "Those counters are all reset to 0 at the beginning of each frame. Therefore, it is easier to access them in the onAfterRender callback or observable.",
+      "loc": {
+        "heading": "SceneInstrumentation",
+        "lines": [
+          370,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "At tag 9.40.0 the file exports SceneOptimization, the class the built-in optimizations extend.",
+      "quote": "export class SceneOptimization {",
+      "loc": {
+        "heading": "export class SceneOptimization {",
+        "lines": [
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S4",
+      "summary": "A SceneOptimization's priority defaults to 0, meaning first in the list.",
+      "quote": "@param priority defines the priority of this optimization (0 by default which means first in the list)",
+      "loc": {
+        "heading": "export class SceneOptimization {",
+        "lines": [
+          39,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "TextureOptimization(priority = 0, maximumSize = 1024, step = 0.5) scales down render target textures above maximumSize.",
+      "quote": "@param maximumSize defines the maximum sized allowed for textures (1024 is the default value). If a texture is bigger, it will be scaled down using a factor defined by the step parameter … @param step defines the factor (0.5 by default) used to scale down textures bigger than maximum sized allowed.",
+      "loc": {
+        "heading": "export class TextureOptimization extends SceneOptimization {",
+        "lines": [
+          65,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "HardwareScalingOptimization's doc comment says maximumScale defaults to 2 and step to 0.5.",
+      "quote": "@param maximumScale defines the maximum scale to use (2 by default) … @param step defines the step to use between two passes (0.5 by default)",
+      "loc": {
+        "heading": "export class HardwareScalingOptimization extends SceneOptimization {",
+        "lines": [
+          132,
+          133
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "In code at 9.40.0, HardwareScalingOptimization's step parameter defaults to 0.25.",
+      "quote": "public step: number = 0.25",
+      "loc": {
+        "heading": "export class HardwareScalingOptimization extends SceneOptimization {",
+        "lines": [
+          147,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "ShadowsOptimization is the optimization that removes shadows.",
+      "quote": "Defines an optimization used to remove shadows … export class ShadowsOptimization extends SceneOptimization {",
+      "loc": {
+        "heading": "export class HardwareScalingOptimization extends SceneOptimization {",
+        "lines": [
+          176,
+          179
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "PostProcessesOptimization turns post-processes off.",
+      "quote": "Defines an optimization used to turn post-processes off … export class PostProcessesOptimization extends SceneOptimization {",
+      "loc": {
+        "heading": "export class ShadowsOptimization extends SceneOptimization {",
+        "lines": [
+          201,
+          204
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S4",
+      "summary": "LensFlaresOptimization turns lens flares off.",
+      "quote": "Defines an optimization used to turn lens flares off … export class LensFlaresOptimization extends SceneOptimization {",
+      "loc": {
+        "heading": "export class PostProcessesOptimization extends SceneOptimization {",
+        "lines": [
+          226,
+          229
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "CustomOptimization is based on user-defined callbacks.",
+      "quote": "Defines an optimization based on user defined callback. … export class CustomOptimization extends SceneOptimization {",
+      "loc": {
+        "heading": "export class LensFlaresOptimization extends SceneOptimization {",
+        "lines": [
+          251,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "ParticlesOptimization turns particles off.",
+      "quote": "Defines an optimization used to turn particles off … export class ParticlesOptimization extends SceneOptimization {",
+      "loc": {
+        "heading": "export class CustomOptimization extends SceneOptimization {",
+        "lines": [
+          292,
+          295
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S4",
+      "summary": "RenderTargetsOptimization turns render targets off.",
+      "quote": "Defines an optimization used to turn render targets off … export class RenderTargetsOptimization extends SceneOptimization {",
+      "loc": {
+        "heading": "export class ParticlesOptimization extends SceneOptimization {",
+        "lines": [
+          317,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "MergeMeshesOptimization merges meshes with compatible materials and has a static UpdateSelectionTree flag for the octree.",
+      "quote": "Defines an optimization used to merge meshes with compatible materials … export class MergeMeshesOptimization extends SceneOptimization { … Gets or sets a boolean which defines if optimization octree has to be updated … public static get UpdateSelectionTree(): boolean {",
+      "loc": {
+        "heading": "export class RenderTargetsOptimization extends SceneOptimization {",
+        "lines": [
+          342,
+          351
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "SceneOptimizerOptions constructor defaults are targetFrameRate 60 and trackerDuration 2000; addOptimization appends a SceneOptimization.",
+      "quote": "public targetFrameRate: number = 60, … public trackerDuration: number = 2000 … public addOptimization(optimization: SceneOptimization): SceneOptimizerOptions {",
+      "loc": {
+        "heading": "export class SceneOptimizerOptions {",
+        "lines": [
+          489,
+          501
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S4",
+      "summary": "addCustomOptimization takes onApply, onGetDescription and a priority that defaults to 0.",
+      "quote": "public addCustomOptimization(onApply: (scene: Scene, optimizer: SceneOptimizer) => boolean, onGetDescription: () => string, priority: number = 0): SceneOptimizerOptions {",
+      "loc": {
+        "heading": "export class SceneOptimizerOptions {",
+        "lines": [
+          513,
+          513
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S4",
+      "summary": "LowDegradationAllowed(targetFrameRate?) builds priority 0 merge/shadows/lens flares, priority 1 post-processes/particles, priority 2 TextureOptimization 1024.",
+      "quote": "public static LowDegradationAllowed(targetFrameRate?: number): SceneOptimizerOptions { … result.addOptimization(new MergeMeshesOptimization(priority)); result.addOptimization(new ShadowsOptimization(priority)); result.addOptimization(new LensFlaresOptimization(priority)); … result.addOptimization(new TextureOptimization(priority, 1024));",
+      "loc": {
+        "heading": "export class SceneOptimizerOptions {",
+        "lines": [
+          527,
+          542
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S4",
+      "summary": "ModerateDegradationAllowed ends with TextureOptimization 512, RenderTargetsOptimization, HardwareScalingOptimization max scale 2.",
+      "quote": "result.addOptimization(new TextureOptimization(priority, 512)); … result.addOptimization(new RenderTargetsOptimization(priority)); … result.addOptimization(new HardwareScalingOptimization(priority, 2));",
+      "loc": {
+        "heading": "export class SceneOptimizerOptions {",
+        "lines": [
+          567,
+          575
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S4",
+      "summary": "HighDegradationAllowed(targetFrameRate?) uses TextureOptimization 256 and RenderTargetsOptimization at later priorities.",
+      "quote": "public static HighDegradationAllowed(targetFrameRate?: number): SceneOptimizerOptions { … result.addOptimization(new TextureOptimization(priority, 256)); … result.addOptimization(new RenderTargetsOptimization(priority));",
+      "loc": {
+        "heading": "export class SceneOptimizerOptions {",
+        "lines": [
+          585,
+          604
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S4",
+      "summary": "HighDegradationAllowed ends with HardwareScalingOptimization with maximum scale 4.",
+      "quote": "result.addOptimization(new HardwareScalingOptimization(priority, 4));",
+      "loc": {
+        "heading": "export class SceneOptimizerOptions {",
+        "lines": [
+          608,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S4",
+      "summary": "LowDegradationAllowed is described as aimed to reduce the visual impact on the scene.",
+      "quote": "Creates a list of pre-defined optimizations aimed to reduce the visual impact on the scene",
+      "loc": {
+        "heading": "export class SceneOptimizerOptions {",
+        "lines": [
+          523,
+          523
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S4",
+      "summary": "ModerateDegradationAllowed is described as having a moderate visual impact.",
+      "quote": "Creates a list of pre-defined optimizations aimed to have a moderate impact on the scene visual",
+      "loc": {
+        "heading": "export class SceneOptimizerOptions {",
+        "lines": [
+          548,
+          548
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S4",
+      "summary": "HighDegradationAllowed is described as having a big visual impact.",
+      "quote": "Creates a list of pre-defined optimizations aimed to have a big impact on the scene visual",
+      "loc": {
+        "heading": "export class SceneOptimizerOptions {",
+        "lines": [
+          581,
+          581
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S4",
+      "summary": "SceneOptimizer has an isInImprovementMode accessor and a read-only currentPriorityLevel (0 at start).",
+      "quote": "Gets or sets a boolean indicating if the optimizer is in improvement mode … public get isInImprovementMode(): boolean { … Gets the current priority level (0 at start) … public get currentPriorityLevel(): number {",
+      "loc": {
+        "heading": "export class SceneOptimizer implements IDisposable {",
+        "lines": [
+          643,
+          656
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S4",
+      "summary": "SceneOptimizer is a class that implements IDisposable.",
+      "quote": "export class SceneOptimizer implements IDisposable {",
+      "loc": {
+        "heading": "export class SceneOptimizer implements IDisposable {",
+        "lines": [
+          618,
+          618
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S4",
+      "summary": "Constructor signature at 9.40.0: (scene, options?, autoGeneratePriorities = true, improvementMode = false); auto-generated priorities number the optimizations 0, 1, 2 in list order.",
+      "quote": "public constructor(scene: Scene, options?: SceneOptimizerOptions, autoGeneratePriorities = true, improvementMode = false) { … if (autoGeneratePriorities) { let priority = 0; for (const optim of this._options.optimizations) { optim.priority = priority++;",
+      "loc": {
+        "heading": "export class SceneOptimizer implements IDisposable {",
+        "lines": [
+          709,
+          727
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S4",
+      "summary": "OptimizeAsync builds a SceneOptimizer with the given options or ModerateDegradationAllowed(), with autoGeneratePriorities false, and starts it.",
+      "quote": "public static OptimizeAsync(scene: Scene, options?: SceneOptimizerOptions, onSuccess?: () => void, onFailure?: () => void): SceneOptimizer { const optimizer = new SceneOptimizer(scene, options || SceneOptimizerOptions.ModerateDegradationAllowed(), false);",
+      "loc": {
+        "heading": "export class SceneOptimizer implements IDisposable {",
+        "lines": [
+          845,
+          846
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "Occlusion query types on AbstractMesh at 9.40.0: OCCLUSION_TYPE_NONE = 0, OPTIMISTIC = 1, STRICT = 2.",
+      "quote": "public static OCCLUSION_TYPE_NONE = 0; /** Occlusion set to optimistic */ public static OCCLUSION_TYPE_OPTIMISTIC = 1; /** Occlusion set to strict */ public static OCCLUSION_TYPE_STRICT = 2;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          377,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "Occlusion algorithm types: OCCLUSION_ALGORITHM_TYPE_ACCURATE = 0 and OCCLUSION_ALGORITHM_TYPE_CONSERVATIVE = 1.",
+      "quote": "public static OCCLUSION_ALGORITHM_TYPE_ACCURATE = 0; /** Use a conservative occlusion algorithm */ public static OCCLUSION_ALGORITHM_TYPE_CONSERVATIVE = 1;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          383,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "The source comment on CULLINGSTRATEGY_STANDARD calls it the default and most accurate strategy; the constants map to Constants.MESHES_CULLINGSTRATEGY_*.",
+      "quote": "/** Default culling strategy : this is an exclusion test and it's the more accurate. … public static readonly CULLINGSTRATEGY_STANDARD = Constants.MESHES_CULLINGSTRATEGY_STANDARD;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          387,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY skips the bounding box test, so it is faster but less accurate.",
+      "quote": "This is an exclusion test. It's faster than the standard strategy because the bounding box is not tested. … public static readonly CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY = Constants.MESHES_CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          395,
+          400
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "The two optimistic inclusion constants: CULLINGSTRATEGY_OPTIMISTIC_INCLUSION and CULLINGSTRATEGY_OPTIMISTIC_INCLUSION_THEN_BSPHERE_ONLY.",
+      "quote": "public static readonly CULLINGSTRATEGY_OPTIMISTIC_INCLUSION = Constants.MESHES_CULLINGSTRATEGY_OPTIMISTIC_INCLUSION; … public static readonly CULLINGSTRATEGY_OPTIMISTIC_INCLUSION_THEN_BSPHERE_ONLY = Constants.MESHES_CULLINGSTRATEGY_OPTIMISTIC_INCLUSION_THEN_BSPHERE_ONLY;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          410,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "At 9.40.0 the cullingStrategy property's initial value is CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY, and changes apply at the next render mesh selection.",
+      "quote": "This value can be changed at any time and will be used on the next render mesh selection. … public cullingStrategy = AbstractMesh.CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          485,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S5",
+      "summary": "alwaysSelectAsActiveMesh (default false) bypasses frustum clipping; doNotSyncBoundingInfo (default false) skips bounding info sync.",
+      "quote": "True if the mesh must be rendered in any case (this will shortcut the frustum clipping phase) … public alwaysSelectAsActiveMesh = false; … Gets or sets a boolean indicating that the bounding info does not need to be kept in sync (for performance reason) … public doNotSyncBoundingInfo = false;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          1014,
+          1021
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S5",
+      "summary": "The mesh constructor reads scene.performancePriority: Aggressive sets doNotSyncBoundingInfo, and both Aggressive and Intermediate set alwaysSelectAsActiveMesh true and isPickable false.",
+      "quote": "switch (scene.performancePriority) { case ScenePerformancePriority.Aggressive: this.doNotSyncBoundingInfo = true; … case ScenePerformancePriority.Intermediate: this.alwaysSelectAsActiveMesh = true; this.isPickable = false;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          1216,
+          1222
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S5",
+      "summary": "AbstractMesh has hasInstances and hasThinInstances getters (false on the base class).",
+      "quote": "Gets a boolean indicating if this mesh has instances … public get hasInstances(): boolean { … Gets a boolean indicating if this mesh has thin instances … public get hasThinInstances(): boolean {",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          1783,
+          1792
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S5",
+      "summary": "The instance class name is InstancedMesh, as used by AbstractMesh's toString.",
+      "quote": "isInstance: \" + (this.getClassName() === \"InstancedMesh\" ? \"YES\" : \"NO\");",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          1286,
+          1286
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S5",
+      "summary": "Occlusion query members (occlusionRetryCount, occlusionType, occlusionQueryAlgorithmType, isOccluded, isOcclusionQueryInProgress, forceRenderingWhenOccluded) and createOrUpdateSubmeshesOctree are side-effect stubs on AbstractMesh, installed by other modules.",
+      "quote": "AbstractMesh.prototype.createOrUpdateSubmeshesOctree ??= _MissingSideEffect(\"AbstractMesh\", \"createOrUpdateSubmeshesOctree\") as any; … if (!Object.getOwnPropertyDescriptor(AbstractMesh.prototype, \"occlusionRetryCount\")) { … if (!Object.getOwnPropertyDescriptor(AbstractMesh.prototype, \"occlusionType\")) { … if (!Object.getOwnPropertyDescriptor(AbstractMesh.prototype, \"occlusionQueryAlgorithmType\")) { … if (!Object.getOwnPropertyDescriptor(AbstractMesh.prototype, \"isOccluded\")) { … if (!Object.getOwnPropertyDescriptor(AbstractMesh.prototype, \"isOcclusionQueryInProgress\")) { … if (!Object.getOwnPropertyDescriptor(AbstractMesh.prototype, \"forceRenderingWhenOccluded\")) {",
+      "loc": {
+        "heading": "// #region GENERATED_SIDE_EFFECT_STUBS",
+        "lines": [
+          3125,
+          3143
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S6",
+      "summary": "Babylon.js supports octrees through the Octree class.",
+      "quote": "Babylon.js supports octrees through a class named BABYLON.Octree. Dedicated functions are available to help you create these octrees when required",
+      "loc": {
+        "heading": "How To Optimize Your Scene with Octrees",
+        "lines": [
+          71,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S6",
+      "summary": "scene.createOrUpdateSelectionOctree(capacity, maxDepth) creates an octree for visible-mesh selection; capacity defaults to 64, maxDepth to 2 and takes precedence.",
+      "quote": "var octree = scene.createOrUpdateSelectionOctree(capacity, maxDepth) … capacity: defines the maximum number of meshes you want on your octree's leaves. The default value is 64. … maxDepth: defines the maximum depth (sub-levels) for your octree. Default value is 2, which means 8 * 8 * 8 = 512 blocks :) (This parameter takes precedence over capacity.)",
+      "loc": {
+        "heading": "Optimizing Meshes Selection for Rendering",
+        "lines": [
+          77,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S6",
+      "summary": "Octrees can hurt with few meshes and are static; moving meshes must be pushed to octree.dynamicContent.",
+      "quote": "Warning: Octrees can be counterproductive if there are not enough meshes in your scene. … The main problem with octrees is that your meshes must be static. … octree.dynamicContent.push(mesh)",
+      "loc": {
+        "heading": "Optimizing Meshes Selection for Rendering",
+        "lines": [
+          85,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S6",
+      "summary": "A per-mesh submesh octree is built with mesh.createOrUpdateSubmeshesOctree and used via useOctreeForCollisions, useOctreeForPicking, useOctreeForRenderingSelection.",
+      "quote": "mesh.createOrUpdateSubmeshesOctree(capacity, maxDepth) … mesh.useOctreeForCollisions … mesh.useOctreeForPicking … mesh.useOctreeForRenderingSelection : An octree for submeshes can even be used during mesh selection based on the camera field of view.",
+      "loc": {
+        "heading": "Optimizing Collisions and Picking",
+        "lines": [
+          100,
+          108
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "HardwareScalingOptimization step default",
+      "facts": [
+        "F51",
+        "F52"
+      ],
+      "note": "the 9.40.0 doc comment says 0.5 by default while the parameter default in code is 0.25"
+    },
+    {
+      "id": "X2",
+      "topic": "which culling strategy is the default",
+      "facts": [
+        "F68",
+        "F71",
+        "F36"
+      ],
+      "note": "the source comment calls CULLINGSTRATEGY_STANDARD the default, while the property initializer and the docs page use BOUNDINGSPHERE_ONLY"
+    }
+  ]
+}
