@@ -1,0 +1,17 @@
+# Review rerun (2026-12-16) of E2: the two end-to-end files on one shared schema, with the failure reasons. Vitest 5.1.2, node v24.22.1, PostgreSQL 17.12 (postgres:17); Git Bash on Windows 11 x64; one run
+schema t_shared: 4 migrations applied, 2 products inserted
+$ TEST_SHARED_SCHEMA=t_shared vitest run --config vitest.config.e2e.mts
+ ❯ test/order-summaries.e2e-spec.ts (1 test | 1 failed) 810ms
+ ❯ test/orders.e2e-spec.ts (2 tests | 2 failed) 854ms
+ FAIL  test/order-summaries.e2e-spec.ts > GET /order-summaries (the whole API program, a schema of its own) > shows the one order of this file with the stock left
+AssertionError: expected [ …(2) ] to have a length of 1 but got 2
+ ❯ test/order-summaries.e2e-spec.ts:14:23
+ FAIL  test/orders.e2e-spec.ts > POST /orders (the whole API program, a schema of its own) > places two orders and lists exactly those two
+AssertionError: expected [ { id: 1, sku: 'pen', …(2) }, …(2) ] to have a length of 2 but got 3
+ ❯ test/orders.e2e-spec.ts:15:20
+ FAIL  test/orders.e2e-spec.ts > POST /orders (the whole API program, a schema of its own) > refuses unknown fields with 400 and a declined payment with 402, and keeps the stock
+AssertionError: expected [ { on_hand: 3 } ] to deeply equal [ { on_hand: 4 } ]
+ ❯ test/orders.e2e-spec.ts:22:87
+ Test Files  2 failed (2)
+      Tests  3 failed (3)
+[exit 1]

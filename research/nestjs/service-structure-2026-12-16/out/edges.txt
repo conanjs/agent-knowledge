@@ -1,0 +1,51 @@
+# node v24.22.1 win32/x64; @nestjs/core 12.6.3; @nestjs/typeorm 12.0.3; typeorm 1.1.4; pg 8.23.1; ioredis 6.2.0; ws 8.23.2; class-validator 0.15.1; zod 4.6.7; typescript 6.0.3
+
+## E1: one client that stops reading, one that reads; 300 broadcasts of a 64 KiB text
+unbounded send to every client:
+  fast client received 300 of 300; slowest broadcast call 0.8 ms
+  bytes the server still holds for a client (largest first): 19410200, 0; open server-side sockets: 2
+boundedBroadcast, limit 1 MiB per client:
+  fast client received 300 of 300; slowest broadcast call 1.3 ms
+  bytes the server still holds for a client (largest first): 1049212, 0; open server-side sockets: 1
+  the slow client was closed with code 1013 at broadcast 21
+
+## E2: open WebSocket connections when app.close() is called
+new WsAdapter(app) (gracefulShutdown defaults to false):
+  each client received 1 message before the close; app.close() resolved after 3 ms; close codes seen by the clients: [1006,1006]
+new WsAdapter(app, { gracefulShutdown: true, gracePeriod: 2000 }):
+  each client received 1 message before the close; app.close() resolved after 7 ms; close codes seen by the clients: [1001,1001]
+
+## E3: an area module with a gateway, started by a program that sets no WebSocket adapter
+NestFactory.create(ApiModule) then app.init():
+  [Nest] ERROR [PackageLoader] No driver (WebSockets) has been selected. In order to use the default driver, please, install the "@nestjs/platform-socket.io" package ($ npm install @nestjs/platform-socket.io).
+  [exit 1]
+NestFactory.createApplicationContext(ApiModule):
+  context created; OrdersGateway instance exists: true; listeners on the orders feed: 0 (afterInit was not called)
+  OrdersFeed.publish() returned to the use case
+  [Nest] ERROR [OrdersFeed] a listener failed for order 1: Error: a listener that fails
+  [exit 0]
+
+## E4: the external API client behind PaymentsService (fake provider on 127.0.0.1)
+approved          -> {"token":"ch_1"} | provider calls 1, charges 1, key order-1
+                     Authorization header the provider saw equals "Bearer " + PAYMENTS_API_KEY: true
+declined          -> DomainError: the payment was declined | provider calls 1 (a refusal is not retried)
+provider answers after 300 ms, limit 100 ms -> DomainError: the payment provider did not answer (no answer within 100 ms) | returned after 109 ms
+first answer lost, retried with the same key -> {"token":"ch_1"} | provider calls 2, charges 1
+first answer lost, retried without a key      -> unavailable then approved | provider calls 2, charges 2
+first answer lost, no retry                   -> DomainError: the payment provider did not answer (connection failed) | provider calls 1, charges 1
+
+## E6: one migration history against one history per area
+Migration "Orders1765756800002" failed, error: relation "stock" does not exist
+orders' own history run first (its table has a foreign key to stock) -> QueryFailedError: relation "stock" does not exist
+inventory's own history, then orders' again                          -> InventoryStock1765756800001; Orders1765756800002
+the one history (src/migrations/index.ts), empty schema               -> InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+the one history again                                                 -> nothing to apply
+
+## E5: what each program loads, and what close() leaves running
+  api: 110 packages loaded; express=yes body-parser=yes @nestjs/websockets=yes ws=yes class-validator=yes ioredis=no pg=yes typeorm=yes
+  api: close() resolved after 4 ms; the process then exits by itself (no process.exit() call)
+  [exit 0]
+  worker: providers of HTTP in the container: HttpAdapterHost.httpAdapter = null
+  worker: 39 packages loaded; express=no body-parser=no @nestjs/websockets=no ws=no class-validator=no ioredis=yes pg=yes typeorm=yes
+  worker: close() resolved after 213 ms; the process then exits by itself (no process.exit() call)
+  [exit 0]

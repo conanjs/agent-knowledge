@@ -1,0 +1,23 @@
+# Review rerun (2026-12-16): a file of an area imports its own area's index.ts. TypeScript 6.0.3, ESLint 10.17.0, eslint-plugin-boundaries 7.4.5, dependency-cruiser 18.9.1
+# node v24.22.1; Git Bash on Windows 11 x64; one run
+
+## X1: orders.controller.ts imports OrdersService from './index' instead of './orders.service' (index.ts reaches the controller through orders.module.ts)
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+$ depcruise src --config .dependency-cruiser.cjs
+  error no-circular: src/areas/orders/index.ts → 
+      src/areas/orders/orders.module.ts →
+      src/areas/orders/orders.controller.ts →
+      src/areas/orders/index.ts
+x 1 dependency violations (1 errors, 0 warnings). 92 modules, 230 dependencies cruised.
+[exit 1]
+
+## X2: a new file src/areas/orders/r1-own-index.ts that imports './index' and that no other file imports
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (93 modules, 231 dependencies cruised)
+
+## after both variants were removed
+dependency-cruiser        : exit 0 ✔ no dependency violations found (92 modules, 230 dependencies cruised)

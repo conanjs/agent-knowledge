@@ -1,0 +1,77 @@
+# node v24.22.1 win32/x64; @nestjs/core 12.6.3; @nestjs/typeorm 12.0.3; typeorm 1.1.4; pg 8.23.1; ioredis 6.2.0; ws 8.23.2; class-validator 0.15.1; zod 4.6.7; typescript 6.0.3
+
+## R4.1: request DTO with ValidationPipe { whitelist, forbidNonWhitelisted, transform }, body limit 256 bytes
+valid body                -> 201 {"id":1,"sku":"pen","qty":2,"total_cents":300}
+unknown fields            -> 400 {"message":["property id should not exist","property totalCents should not exist","property paymentToken should not exist"],"error":"Bad Request","statusCode":400}
+wrong type (qty "2")      -> 400 {"message":["qty must not be greater than 10000","qty must not be less than 1","qty must be an integer number"],"error":"Bad Request","statusCode":400}
+three problems            -> 400 {"message":["property note should not exist","sku must match /^[a-z0-9-]{1,32}$/ regular expression","qty must not be less than 1"],"error":"Bad Request","statusCode":400}
+not JSON                  -> 400 {"message":"Unexpected end of JSON input","error":"Bad Request","statusCode":400}
+text/plain body           -> 400 {"message":["sku must match /^[a-z0-9-]{1,32}$/ regular expression","sku must be a string","qty must not be greater than 10000","qty must not be less than 1","qty must be an integer number"],"error":"Bad Request","statusCode":400}
+1,000-byte body           -> 413 {"statusCode":413,"message":"request entity too large"}
+
+## R4.2: status codes of business refusals (DomainErrorFilter)
+qty over ORDERS_MAX_QTY=8 -> 422 {"statusCode":422,"code":"qty_over_limit","message":"at most 8 units per order"}
+unknown SKU               -> 404 {"statusCode":404,"code":"unknown_sku","message":"no product cup"}
+more than in stock        -> 409 {"statusCode":409,"code":"out_of_stock","message":"only 4 of ink in stock"}
+payment declined (1,050)  -> 402 {"statusCode":402,"code":"payment_declined","message":"the payment was declined"}
+provider not reachable    -> 503 {"statusCode":503,"code":"payment_unavailable","message":"the payment provider did not answer (connection failed)"}
+database error (500)      -> 500 {"statusCode":500,"message":"Internal server error"}
+state                     -> orders=1 pen_in_stock=8 outbox=1
+
+## R6: a screen over two areas: the facades in a loop against the read model
+through the facades: 5 rows, 6 statements
+through the read model: 5 rows, 1 statement
+same rows: true
+first row: {"orderId":1,"sku":"pen","name":"Pen","qty":2,"inStock":4}
+the statement: SELECT o.id AS "orderId", o.sku, s.name, o.qty, s.on_hand AS "inStock" FROM orders o JOIN stock s ON s.sku = o.sku ORDER BY o.id LIMIT $1
+
+## R4.3: the body bound straight to the entity, no pipe, entity returned
+forged fields -> 201 {"sku":"pen","qty":1,"id":1,"totalCents":1,"paymentToken":"forged"}
+row in the database: [{"id":1,"sku":"pen","qty":1,"total_cents":1,"payment_token":"forged"}]
+wrong type    -> 500 {"statusCode":500,"message":"Internal server error"}
+entity as JSON      : {"id":1,"sku":"pen","qty":1,"totalCents":1,"paymentToken":"forged"}
+response DTO as JSON: {"id":1,"sku":"pen","qty":1,"total_cents":1}
+
+## R5.1: explicit transaction (the final code): OrdersService.place passes its Tx to inventory
+start                                   orders=0 pen_in_stock=10 outbox=0
+after an accepted order of 2            orders=1 pen_in_stock=8 outbox=1
+place(pen, 7) -> DomainError: the payment was declined
+after the declined order                orders=1 pen_in_stock=8 outbox=1
+
+## R5.2: explicit, parameter typed EntityManager (no brand), the pool manager passed by mistake
+correct call: place(pen, 7) -> Error: payment declined
+after the declined order (correct)      orders=0 pen_in_stock=10 outbox=0
+slip:         place(pen, 7) -> Error: payment declined
+after the declined order (slip)         orders=0 pen_in_stock=3 outbox=0
+
+## R5.3: implicit transaction in AsyncLocalStorage (@nestjs-cls/transactional @Transactional)
+correct: place(pen, 7) -> Error: payment declined
+after the declined order (correct)      orders=0 pen_in_stock=10 outbox=0
+slip:    place(pen, 7) -> Error: payment declined
+after the declined order (slip)         orders=0 pen_in_stock=3 outbox=0
+
+## R4.4: a test application built from the root module: where the global ValidationPipe is registered
+app.useGlobalPipes(...) in main.ts (the test does not run main.ts):
+  POST {"sku":"pen","qty":"many","isAdmin":true} -> 201 {"sku":"pen","qty":"many","isAdmin":true}
+{ provide: APP_PIPE, ... } in a module:
+  POST {"sku":"pen","qty":"many","isAdmin":true} -> 400 {"message":["property isAdmin should not exist","qty must be an integer number"],"error":"Bad Request","statusCode":400}
+
+## T1: the branded Tx type (rule 5 at compile time)
+// Placed in lab/: the pool's manager passed where a Tx (a manager inside a transaction) is required.
+$ tsc -p tsconfig.json
+lab/t1-tx-brand.ts(7,24): error TS2345: Argument of type 'EntityManager' is not assignable to parameter of type 'Tx'.
+[exit 2]
+
+## T2: bindPort() checks the adapter against the port (rule 2 at compile time)
+// Placed in lab/: bindPort() given an adapter class that lacks the port's method.
+$ tsc -p tsconfig.json
+lab/t2-bind-port.ts(11,49): error TS2345: Argument of type 'typeof NotAStockReserver' is not assignable to parameter of type 'Type<StockReserver>'.
+[exit 2]
+
+## T3: reaching what an area keeps private
+// Placed in lab/: three ways to reach what an area keeps private.
+$ tsc -p tsconfig.json
+lab/t3-private.ts(3,10): error TS2305: Module '"../src/areas/inventory"' has no exported member 'canTake'.
+lab/t3-private.ts(7,28): error TS2341: Property 'store' is private and only accessible within class 'InventoryService'.
+lab/t3-private.ts(9,34): error TS2339: Property 'value' does not exist on type 'Secret'.
+[exit 2]

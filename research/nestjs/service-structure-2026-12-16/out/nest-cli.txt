@@ -1,0 +1,402 @@
+# Nest CLI 12.0.15: nest new, nest generate app, nest generate library
+# 2026-12-16T00:33:06Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+
+## N1: nest new (default: ESM, Vitest)
+$ nest new std-esm --skip-install --skip-git -p pnpm --no-observe --skip-skills --no-interactive
+Not prompting, so using the defaults: --type esm. Pass the flags to choose otherwise.
+CREATE std-esm/.gitattributes 
+CREATE std-esm/.oxlintrc.json 
+CREATE std-esm/.prettierrc 
+CREATE std-esm/AGENTS.md 
+CREATE std-esm/nest-cli.json 
+CREATE std-esm/README.md 
+CREATE std-esm/tsconfig.build.json 
+CREATE std-esm/tsconfig.json 
+CREATE std-esm/vitest.config.e2e.ts 
+CREATE std-esm/vitest.config.ts 
+CREATE std-esm/package.json 
+CREATE std-esm/src/app.controller.ts 
+CREATE std-esm/src/app.module.ts 
+CREATE std-esm/src/app.service.ts 
+CREATE std-esm/src/main.ts 
+CREATE std-esm/src/app.controller.spec.ts 
+CREATE std-esm/test/app.e2e-spec.ts 
+
+## N2: nest new --type cjs (CommonJS, Jest)
+$ nest new std-cjs --type cjs --skip-install --skip-git -p pnpm --no-observe --skip-skills --no-interactive
+CREATE std-cjs/.gitattributes 
+CREATE std-cjs/.oxlintrc.json 
+CREATE std-cjs/.prettierrc 
+CREATE std-cjs/AGENTS.md 
+CREATE std-cjs/jest.config.ts 
+CREATE std-cjs/nest-cli.json 
+CREATE std-cjs/README.md 
+CREATE std-cjs/tsconfig.build.json 
+CREATE std-cjs/tsconfig.json 
+CREATE std-cjs/package.json 
+CREATE std-cjs/src/app.controller.ts 
+CREATE std-cjs/src/app.module.ts 
+CREATE std-cjs/src/app.service.ts 
+CREATE std-cjs/src/main.ts 
+CREATE std-cjs/src/app.controller.spec.ts 
+CREATE std-cjs/test/jest-e2e.json 
+CREATE std-cjs/test/app.e2e-spec.ts 
+--- std-cjs/package.json
+{
+  "name": "std-cjs",
+  "version": "0.0.1",
+  "description": "",
+  "author": "",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "nest build",
+    "deploy": "nest deploy",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "nest start",
+    "start:dev": "nest start --watch",
+    "start:debug": "nest start --debug --watch",
+    "start:prod": "node dist/main",
+    "lint": "oxlint --type-aware src/ test/",
+    "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
+    "test:cov": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --coverage",
+    "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.json"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/core": "^12.0.1",
+    "@nestjs/platform-express": "^12.0.1",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^12.0.0",
+    "@nestjs/mau": "^0.2.6",
+    "@nestjs/schematics": "^12.0.0",
+    "@nestjs/testing": "^12.0.1",
+    "@types/express": "^5.0.0",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^7.0.0",
+    "jest": "^30.0.0",
+    "oxlint": "^1.58.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "prettier": "^3.4.2",
+    "source-map-support": "^0.5.21",
+    "supertest": "^7.0.0",
+    "ts-jest": "^29.4.0",
+    "ts-loader": "^9.5.2",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typescript": "^6.0.2"
+  }
+}
+
+--- std-cjs/tsconfig.json
+{
+  "compilerOptions": {
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "resolvePackageJsonExports": true,
+    "esModuleInterop": true,
+    "isolatedModules": true,
+    "declaration": true,
+    "removeComments": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "allowSyntheticDefaultImports": true,
+    "target": "ES2023",
+    "types": ["node", "jest"],
+    "sourceMap": true,
+    "outDir": "./dist",
+    "rootDir": ".",
+    "incremental": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "strictPropertyInitialization": false
+  }
+}
+
+--- std-cjs/tsconfig.build.json
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "./src"
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "test", "dist", "**/*spec.ts"]
+}
+
+--- std-cjs/nest-cli.json
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "src",
+  "compilerOptions": {
+    "deleteOutDir": true
+  }
+}
+
+--- std-cjs/test/jest-e2e.json
+{
+  "moduleFileExtensions": ["js", "json", "ts"],
+  "rootDir": ".",
+  "testEnvironment": "node",
+  "testRegex": ".e2e-spec.ts$",
+  "transform": {
+    "^.+\\.(t|j)s$": "ts-jest"
+  }
+}
+
+--- std-cjs/src/main.ts
+import { NestFactory } from '@nestjs/core';
+import { AppModule } from './app.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(AppModule);
+  await app.listen(process.env.PORT ?? 3000);
+}
+void bootstrap();
+
+--- diff std-cjs/package.json std-esm/package.json
+2c2
+<   "name": "std-cjs",
+---
+>   "name": "std-esm",
+7a8
+>   "type": "module",
+17,21c18,22
+<     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
+<     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",
+<     "test:cov": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --coverage",
+<     "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+<     "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.json"
+---
+>     "test": "vitest run",
+>     "test:watch": "vitest",
+>     "test:cov": "vitest run --coverage",
+>     "test:debug": "vitest --inspect-brk --no-file-parallelism",
+>     "test:e2e": "vitest run --config ./vitest.config.e2e.ts"
+36d36
+<     "@types/jest": "^30.0.0",
+39c39
+<     "jest": "^30.0.0",
+---
+>     "@vitest/coverage-v8": "^4.1.2",
+45,49c45,47
+<     "ts-jest": "^29.4.0",
+<     "ts-loader": "^9.5.2",
+<     "ts-node": "^10.9.2",
+<     "tsconfig-paths": "^4.2.0",
+<     "typescript": "^6.0.2"
+---
+>     "typescript": "^6.0.2",
+>     "vite": "^8.0.0",
+>     "vitest": "^4.1.2"
+--- std-esm/vitest.config.ts
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  // Resolves the path aliases declared in tsconfig.json, including the ones
+  // added by `nest g library`. Requires Vite 8, which ships this option.
+  resolve: { tsconfigPaths: true },
+  test: {
+    globals: true,
+    root: './',
+    include: ['**/*.spec.ts'],
+  },
+});
+--- std-esm/vitest.config.e2e.ts
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  resolve: { tsconfigPaths: true },
+  test: {
+    globals: true,
+    root: './',
+    include: ['**/*.e2e-spec.ts'],
+  },
+});
+--- "types" in std-esm/tsconfig.json
+21:    "types": ["vitest/globals", "node"]
+
+## N3: nest generate app worker (the project becomes a monorepo)
+$ nest generate app worker --no-interactive
+    Added @rspack/core, fork-ts-checker-webpack-plugin, tsconfig-paths-webpack-plugin and webpack-node-externals for the rspack builder; running "npm install"
+DELETE src
+DELETE test
+CREATE apps/std-cjs/tsconfig.app.json 
+CREATE apps/std-cjs/src/app.controller.spec.ts 
+CREATE apps/std-cjs/src/app.controller.ts 
+CREATE apps/std-cjs/src/app.module.ts 
+CREATE apps/std-cjs/src/app.service.ts 
+CREATE apps/std-cjs/src/main.ts 
+CREATE apps/std-cjs/test/app.e2e-spec.ts 
+CREATE apps/std-cjs/test/jest-e2e.json 
+CREATE tsconfig.spec.json 
+CREATE apps/worker/tsconfig.app.json 
+CREATE apps/worker/src/main.ts 
+CREATE apps/worker/src/worker.controller.ts 
+CREATE apps/worker/src/worker.controller.spec.ts 
+CREATE apps/worker/src/worker.module.ts 
+CREATE apps/worker/src/worker.service.ts 
+CREATE apps/worker/test/jest-e2e.json 
+CREATE apps/worker/test/app.e2e-spec.ts 
+UPDATE tsconfig.json 
+UPDATE package.json 
+UPDATE nest-cli.json 
+✔ Packages installed successfully.
+
+## N4: nest generate library inventory
+$ nest generate library inventory --no-interactive
+Not prompting, so using the defaults: --prefix (the schematic's own default). Pass the flags to choose otherwise.
+CREATE libs/inventory/tsconfig.lib.json 
+CREATE libs/inventory/src/index.ts 
+CREATE libs/inventory/src/inventory.module.ts 
+CREATE libs/inventory/src/inventory.service.ts 
+CREATE libs/inventory/src/inventory.service.spec.ts 
+UPDATE nest-cli.json 
+UPDATE package.json 
+UPDATE tsconfig.json 
+--- files
+  .oxlintrc.json
+  apps/std-cjs/src/app.controller.spec.ts
+  apps/std-cjs/src/app.controller.ts
+  apps/std-cjs/src/app.module.ts
+  apps/std-cjs/src/app.service.ts
+  apps/std-cjs/src/main.ts
+  apps/std-cjs/test/app.e2e-spec.ts
+  apps/std-cjs/test/jest-e2e.json
+  apps/std-cjs/tsconfig.app.json
+  apps/worker/src/main.ts
+  apps/worker/src/worker.controller.spec.ts
+  apps/worker/src/worker.controller.ts
+  apps/worker/src/worker.module.ts
+  apps/worker/src/worker.service.ts
+  apps/worker/test/app.e2e-spec.ts
+  apps/worker/test/jest-e2e.json
+  apps/worker/tsconfig.app.json
+  jest.config.ts
+  libs/inventory/src/index.ts
+  libs/inventory/src/inventory.module.ts
+  libs/inventory/src/inventory.service.spec.ts
+  libs/inventory/src/inventory.service.ts
+  libs/inventory/tsconfig.lib.json
+  nest-cli.json
+  package.json
+  tsconfig.build.json
+  tsconfig.json
+  tsconfig.spec.json
+--- nest-cli.json
+{
+  "$schema": "https://json.schemastore.org/nest-cli",
+  "collection": "@nestjs/schematics",
+  "sourceRoot": "apps/std-cjs/src",
+  "compilerOptions": {
+    "deleteOutDir": true,
+    "builder": "rspack",
+    "tsConfigPath": "apps/std-cjs/tsconfig.app.json"
+  },
+  "monorepo": true,
+  "root": "apps/std-cjs",
+  "projects": {
+    "inventory": {
+      "type": "library",
+      "root": "libs/inventory",
+      "entryFile": "index",
+      "sourceRoot": "libs/inventory/src",
+      "compilerOptions": {
+        "tsConfigPath": "libs/inventory/tsconfig.lib.json"
+      }
+    },
+    "std-cjs": {
+      "type": "application",
+      "root": "apps/std-cjs",
+      "entryFile": "main",
+      "sourceRoot": "apps/std-cjs/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/std-cjs/tsconfig.app.json"
+      }
+    },
+    "worker": {
+      "type": "application",
+      "root": "apps/worker",
+      "entryFile": "main",
+      "sourceRoot": "apps/worker/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/worker/tsconfig.app.json"
+      }
+    }
+  }
+}
+--- tsconfig.json: paths, files, references
+{
+ "paths": {
+  "@app/inventory": [
+   "./libs/inventory/src"
+  ],
+  "@app/inventory/*": [
+   "./libs/inventory/src/*"
+  ]
+ },
+ "files": [],
+ "references": [
+  {
+   "path": "./apps/std-cjs/tsconfig.app.json"
+  },
+  {
+   "path": "./apps/worker/tsconfig.app.json"
+  },
+  {
+   "path": "./tsconfig.spec.json"
+  }
+ ]
+}
+--- libs/inventory/src/index.ts
+export * from './inventory.module';
+export * from './inventory.service';
+--- libs/inventory/tsconfig.lib.json
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "declaration": true,
+    "rootDir": "../..",
+    "outDir": "../../dist/libs/inventory"
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "test", "**/*spec.ts"]
+}
+--- apps/worker/src/main.ts
+import { NestFactory } from '@nestjs/core';
+import { WorkerModule } from './worker.module';
+
+async function bootstrap() {
+  const app = await NestFactory.create(WorkerModule);
+  await app.listen(process.env.PORT ?? 3000);
+}
+void bootstrap();
+--- package.json: scripts.start:prod and the dependencies the generator added
+15:    "start:prod": "node dist/apps/std-cjs/main",
+35:    "@rspack/core": "^2.1.10",
+40:    "fork-ts-checker-webpack-plugin": "^9.1.0",
+51:    "tsconfig-paths-webpack-plugin": "^4.2.0",
+53:    "webpack-node-externals": "^3.0.0"
+--- packages the install put under node_modules/.pnpm: 585 (listed in out/nest-cli-mono-packages.txt)
+--- build scripts pnpm did not run (node_modules/.modules.yaml, ignoredBuilds):
+  (none listed)
+
+## N5: a file the library does not export, imported from an application by its path alias
+$ nest build std-cjs
+Rspack 2.3.7 compiled successfully in 8.20 s
+[exit 0]
+$ nest build worker
+Rspack 2.3.7 compiled successfully in 7.89 s
+[exit 0]
+  dist/apps/std-cjs/main.js
+  dist/apps/std-cjs/main.js.map
+  dist/apps/worker/main.js
+  dist/apps/worker/main.js.map
+--- lines of dist/apps/std-cjs/main.js that contain the library's private constant:
+1

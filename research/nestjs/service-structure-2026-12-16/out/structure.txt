@@ -1,0 +1,333 @@
+# Layout and boundaries: TypeScript 6.0.3, ESLint v10.17.0, eslint-plugin-boundaries 7.4.5, typescript-eslint 8.76.0, dependency-cruiser 18.9.1
+# 2026-12-16T01:03:58Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+
+## S1: the final layout (c): what imports what, and the three checks on it
+--- files (shop/src, shop/test)
+  src/api.module.ts
+  src/api.setup.ts
+  src/areas/inventory/dto/order-placed.message.ts
+  src/areas/inventory/index.ts
+  src/areas/inventory/inventory.module.ts
+  src/areas/inventory/inventory.service.ts
+  src/areas/inventory/inventory.store.ts
+  src/areas/inventory/sales.entity.ts
+  src/areas/inventory/sales.handler.ts
+  src/areas/inventory/stock-rules.spec.ts
+  src/areas/inventory/stock-rules.ts
+  src/areas/inventory/stock.entity.ts
+  src/areas/orders/dto/create-order.request.ts
+  src/areas/orders/dto/order-placed.event.ts
+  src/areas/orders/dto/order.response.ts
+  src/areas/orders/index.ts
+  src/areas/orders/order.entity.ts
+  src/areas/orders/orders.config.ts
+  src/areas/orders/orders.controller.ts
+  src/areas/orders/orders.feed.ts
+  src/areas/orders/orders.gateway.ts
+  src/areas/orders/orders.module.ts
+  src/areas/orders/orders.ports.ts
+  src/areas/orders/orders.service.spec.ts
+  src/areas/orders/orders.service.ts
+  src/areas/orders/orders.store.ts
+  src/areas/payments/index.ts
+  src/areas/payments/payments.config.ts
+  src/areas/payments/payments.module.ts
+  src/areas/payments/payments.service.spec.ts
+  src/areas/payments/payments.service.ts
+  src/areas/payments/provider/provider.client.ts
+  src/areas/payments/provider/provider.dto.ts
+  src/kernel/domain-error.ts
+  src/kernel/index.ts
+  src/kernel/money.ts
+  src/kernel/sku.ts
+  src/main.ts
+  src/migrate.ts
+  src/migrations/1765756800001-inventory-stock.ts
+  src/migrations/1765756800002-orders.ts
+  src/migrations/1765756800003-outbox.ts
+  src/migrations/1765756800004-inventory-sales.ts
+  src/migrations/index.ts
+  src/platform/config/index.ts
+  src/platform/config/secret.ts
+  src/platform/config/section.ts
+  src/platform/config/settings.module.ts
+  src/platform/database/database.config.ts
+  src/platform/database/database.module.ts
+  src/platform/database/index.ts
+  src/platform/database/statement-counter.ts
+  src/platform/database/tx.ts
+  src/platform/di/bind-port.ts
+  src/platform/di/index.ts
+  src/platform/http/domain-error.filter.ts
+  src/platform/http/http-edge.module.ts
+  src/platform/http/http.config.ts
+  src/platform/http/index.ts
+  src/platform/outbox/index.ts
+  src/platform/outbox/outbox.entity.ts
+  src/platform/outbox/outbox.module.ts
+  src/platform/outbox/outbox.relay.ts
+  src/platform/outbox/outbox.ts
+  src/platform/redis/index.ts
+  src/platform/redis/redis.config.ts
+  src/platform/redis/redis.module.ts
+  src/platform/redis/redis.streams.ts
+  src/platform/ws/bounded-broadcast.ts
+  src/platform/ws/index.ts
+  src/queries/order-summaries/index.ts
+  src/queries/order-summaries/order-summaries.controller.ts
+  src/queries/order-summaries/order-summaries.module.ts
+  src/queries/order-summaries/order-summaries.query.ts
+  src/worker.module.ts
+  src/worker.ts
+  test/fakes/fake-provider.ts
+  test/fixtures/products.ts
+  test/order-summaries.e2e-spec.ts
+  test/orders.e2e-spec.ts
+  test/support/test-app.ts
+--- imports between the folders of src/ (from dependency-cruiser, type-only imports included, spec files left out)
+areas/inventory            -> kernel, platform
+areas/orders               -> kernel, platform
+areas/payments             -> kernel, platform
+platform                   -> kernel
+src/api.module.ts          -> areas/inventory, areas/orders, areas/payments, platform, queries
+src/api.setup.ts           -> platform
+src/main.ts                -> platform, src/api.module.ts, src/api.setup.ts
+src/migrate.ts             -> migrations, platform
+src/worker.module.ts       -> areas/inventory, platform
+src/worker.ts              -> platform, src/worker.module.ts
+files outside kernel/ that import it: 6
+files outside platform/ that import it: 16
+$ tsc -p tsconfig.json
+[exit 0]
+$ eslint src test
+[exit 0]
+$ eslint -c eslint.core.config.mjs src
+[exit 0]
+$ depcruise src --config .dependency-cruiser.cjs
+
+✔ no dependency violations found (92 modules, 230 dependencies cruised)
+
+[exit 0]
+
+## S2: layout (a), folders by technical layer (alt/layers)
+  src/app.module.ts
+  src/controllers/inventory.controller.ts
+  src/controllers/orders.controller.ts
+  src/dto/create-order.dto.ts
+  src/entities/order.entity.ts
+  src/entities/stock.entity.ts
+  src/main.ts
+  src/repositories/orders.repository.ts
+  src/repositories/stock.repository.ts
+  src/services/inventory.service.ts
+  src/services/orders.service.ts
+--- folders that hold a file with "order" in its name:
+  src/controllers
+  src/dto
+  src/entities
+  src/repositories
+  src/services
+$ node dist/main.js
+POST /orders {"sku":"pen","qty":15} -> 201 {"id":1,"sku":"pen","qty":15,"totalCents":2250}
+GET /stock/pen -> {"sku":"pen","name":"Pen","onHand":-5,"unitPriceCents":150}
+[exit 0]
+
+## S3: one broken rule per variant file, and what each tool says (shop/, scripts/variants/)
+
+### v1-deep-import.ts -> shop/src/areas/orders/
+// Placed in src/areas/orders/: a value import of another area's private file.
+import { InventoryStore } from '../inventory/inventory.store';
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  2:32 error There is no policy allowing dependencies from elements of type "area" and captured values: area="orders" to elements of type "area" and captured values: area="inventory" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  2:1 error '../inventory/inventory.store' import is restricted from being used by a pattern. An area does not import another area no-restricted-imports
+dependency-cruiser        : exit 1  error area-not-to-other-area: src/areas/orders/v1-deep-import.ts → src/areas/inventory/inventory.store.ts
+
+### v2-area-index.ts -> shop/src/areas/orders/
+// Placed in src/areas/orders/: another area imported through its index.ts.
+import { InventoryService } from '../inventory';
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  2:34 error There is no policy allowing dependencies from elements of type "area" and captured values: area="orders" to elements of type "area" and captured values: area="inventory" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  2:1 error '../inventory' import is restricted from being used by a pattern. An area does not import another area no-restricted-imports
+dependency-cruiser        : exit 1  error area-not-to-other-area: src/areas/orders/v2-area-index.ts → src/areas/inventory/index.ts
+
+### v3-type-only.ts -> shop/src/areas/orders/
+// Placed in src/areas/orders/: a type-only import of another area's private entity.
+import type { StockEntity } from '../inventory/stock.entity';
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  2:34 error There is no policy allowing dependencies from elements of type "area" and captured values: area="orders" to elements of type "area" and captured values: area="inventory" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  2:1 error '../inventory/stock.entity' import is restricted from being used by a pattern. An area does not import another area no-restricted-imports
+dependency-cruiser        : exit 1  error area-not-to-other-area: src/areas/orders/v3-type-only.ts → src/areas/inventory/stock.entity.ts
+
+### v4-kernel-up.ts -> shop/src/kernel/
+// Placed in src/kernel/: the shared kernel imports a business area.
+import { OrdersConfig } from '../areas/orders';
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  2:30 error There is no policy allowing dependencies from elements of type "kernel" to elements of type "area" and captured values: area="orders" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  2:1 error '../areas/orders' import is restricted from being used by a pattern. This folder does not import a business area no-restricted-imports
+dependency-cruiser        : exit 1  error kernel-imports-nothing: src/kernel/v4-kernel-up.ts → src/areas/orders/index.ts
+
+### v5-platform-up.ts -> shop/src/platform/http/
+// Placed in src/platform/http/: a technical folder imports a business area.
+import { PaymentsService } from '../../areas/payments';
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  2:33 error There is no policy allowing dependencies from elements of type "platform" to elements of type "area" and captured values: area="payments" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  2:1 error '../../areas/payments' import is restricted from being used by a pattern. This folder does not import a business area no-restricted-imports
+dependency-cruiser        : exit 1  error platform-not-up: src/platform/http/v5-platform-up.ts → src/areas/payments/index.ts
+
+### v6-root-deep.ts -> shop/src/
+// Placed in src/: a program root reaches past an area's index.ts.
+import { InventoryStore } from './areas/inventory/inventory.store';
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  2:32 error Import the inventory area through its index.ts, not inventory.store.ts boundaries/dependencies
+eslint no-restricted-imp. : exit 1  2:1 error './areas/inventory/inventory.store' import is restricted from being used by a pattern. Import an area through its index.ts no-restricted-imports
+dependency-cruiser        : exit 1  error area-only-through-index: src/v6-root-deep.ts → src/areas/inventory/inventory.store.ts
+
+### v7-query-area.ts -> shop/src/queries/order-summaries/
+// Placed in src/queries/order-summaries/: the read model imports a business area.
+import { InventoryService } from '../../areas/inventory';
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  2:34 error There is no policy allowing dependencies from elements of type "queries" to elements of type "area" and captured values: area="inventory" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  2:1 error '../../areas/inventory' import is restricted from being used by a pattern. This folder does not import a business area no-restricted-imports
+dependency-cruiser        : exit 1  error queries-import-no-area: src/queries/order-summaries/v7-query-area.ts → src/areas/inventory/index.ts
+
+### v8-cycle-a.ts -> shop/src/areas/orders/
+// Placed in src/areas/orders/ with v8-cycle-b.ts: two files of one area that import each other.
+import { b } from './v8-cycle-b';
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 1  error no-circular: src/areas/orders/v8-cycle-a.ts → 
+
+--- v3 again with dependency-cruiser told to look at the compiled output only (tsPreCompilationDeps: false)
+$ depcruise src --config .dependency-cruiser.post.cjs
+
+✔ no dependency violations found (90 modules, 197 dependencies cruised)
+
+[exit 0]
+--- after the variants were removed
+$ tsc -p tsconfig.json
+[exit 0]
+
+## S4: what a Nest module's exports protects, and how a port is bound (shop/lab/wiring.ts)
+# node v24.22.1 win32/x64; @nestjs/core 12.6.3; @nestjs/typeorm 12.0.3; typeorm 1.1.4; pg 8.23.1; ioredis 6.2.0; ws 8.23.2; class-validator 0.15.1; zod 4.6.7; typescript 6.0.3
+
+## W1: another module injects a provider the area does not export
+UnknownDependenciesException: Nest can't resolve dependencies of the Orders (?). Please make sure that the argument Store at index [0] is available in the OrdersArea module.
+
+## W2: the same class, imported as a file and listed in the other module's own providers
+started; Store instances built: 2
+orders.store === inventory.store: false
+orders' own Store after taking 15 of 10: -5 | inventory's Store: 10
+
+## W3: the private class constructed with new, and the facade's private field read through a cast
+new Store() outside the container: 10
+inventory's stock after orders wrote through the facade's field: -5
+
+## W4: a port declared as an interface
+design:paramtypes of Orders: [ 'Object' ]
+UnknownDependenciesException: Nest can't resolve dependencies of the Orders (?). Please make sure that the argument at index [0] is available in the current module.
+
+## W5: the port bound in the providers of the root module
+UnknownDependenciesException: Nest can't resolve dependencies of the Orders (?). Please make sure that the argument StockPort at index [0] is available in the OrdersArea module.
+
+## W6: the port bound in an adapters module that the root hands to the area (useExisting)
+started; orders.stock === the exported Inventory: true | Store instances built: 1
+
+## W7: the same binding with useClass
+UnknownDependenciesException: Nest can't resolve dependencies of the Inventory (?). Please make sure that the argument Store at index [0] is available in the OrdersAdapters module.
+with Store listed again: started; orders.stock === the exported Inventory: false | Store instances built: 2
+
+## W8: a Symbol token with @Inject, and a global wiring module
+started; the symbol resolves to the exported Inventory: true
+
+## W9: a provider object binds a class that does not have the port's method
+started; first call -> TypeError: ctx.get(...).stock.take is not a function
+
+## W10: two areas whose services call each other, each through its own port
+CircularDependencyException: A circular dependency has been detected inside "OrdersB". Please, make sure that each side of a bidirectional relationships are decorated with "forwardRef()". Note that circular relationships between custom providers (e.g., factories) are not supported since functions cannot be called more than once.
+
+## S5: import cycles
+--- CommonJS, two files that require each other (alt/cycles/cjs)
+$ node <lab>/alt/cycles/cjs/main.js
+A.peer = B | B.peer = undefined
+(node:<pid>) Warning: Accessing non-existent property 'A' of module exports inside circular dependency
+(Use `node --trace-warnings ...` to show where the warning was created)
+[exit 0]
+--- ES modules, the same two classes (alt/cycles/esm)
+$ node alt/cycles/esm/main.mjs
+<lab>/alt/cycles/esm/b.mjs:3
+  static peer = A;
+                ^
+ReferenceError: Cannot access 'A' before initialization
+--- two Nest modules in two files that import each other, compiled to CommonJS (shop/lab/cycle/a-*, b-*)
+$ node dist-lab/lab/cycle/run-plain.js
+design:paramtypes of InventoryCycleService: [ undefined ]
+UndefinedModuleException: Nest cannot create the InventoryCycleModule instance.
+The module at index [0] of the InventoryCycleModule "imports" array is undefined.
+
+Potential causes:
+- A circular dependency between modules. Use forwardRef() to avoid it. Read more: https://docs.nestjs.com/fundamentals/circular-dependency
+- The module at index [0] is of type "undefined". Check your import statements and the type of the module.
+
+Scope [OrdersCycleModule]
+[exit 0]
+--- the same with forwardRef() on both imports arrays and on both constructor parameters (c-*, d-*)
+$ node dist-lab/lab/cycle/run-forwardref.js
+started; orders.inventory.orders === orders: true
+[exit 0]
+--- the tools on shop/lab/cycle
+$ depcruise lab/cycle --config .dependency-cruiser.cjs
+
+  error no-circular: lab/cycle/c-orders.module.ts → 
+      lab/cycle/d-inventory.module.ts →
+      lab/cycle/c-orders.module.ts
+  error no-circular: lab/cycle/a-orders.module.ts → 
+      lab/cycle/b-inventory.module.ts →
+      lab/cycle/a-orders.module.ts
+
+x 2 dependency violations (2 errors, 0 warnings). 9 modules, 15 dependencies cruised.
+
+[exit 2]
+tsc -p tsconfig.lab.json (run at the start of S4): exit 0
+
+## S6: TypeScript project references (alt/references)
+--- orders imports inventory, and its tsconfig references only kernel
+$ tsc -b orders/tsconfig.noref.json
+inventory/src/index.ts(2,23): error TS6059: File '<lab>/alt/references/inventory/src/store.ts' is not under 'rootDir' '<lab>/alt/references/orders/src'. 'rootDir' is expected to contain all source files.
+inventory/src/index.ts(2,23): error TS6307: File '<lab>/alt/references/inventory/src/store.ts' is not listed within the file list of project '<lab>/alt/references/orders/tsconfig.noref.json'. Projects must list all files or use an 'include' pattern.
+orders/src/uses-index.ts(1,22): error TS6059: File '<lab>/alt/references/inventory/src/index.ts' is not under 'rootDir' '<lab>/alt/references/orders/src'. 'rootDir' is expected to contain all source files.
+orders/src/uses-index.ts(1,22): error TS6307: File '<lab>/alt/references/inventory/src/index.ts' is not listed within the file list of project '<lab>/alt/references/orders/tsconfig.noref.json'. Projects must list all files or use an 'include' pattern.
+[exit 2]
+--- the reference is added; a second file imports inventory/src/store.ts, which inventory means to keep private
+$ tsc -b orders/tsconfig.ref.json
+[exit 0]
+--- inventory references orders and orders references inventory
+$ tsc -b orders/tsconfig.cycle.json
+error TS6202: Project references may not form a circular graph. Cycle detected: <lab>/alt/references/orders/tsconfig.cycle.json
+<lab>/alt/references/inventory/tsconfig.cycle.json
+[exit 4]
+
+## S7: workspace packages with an exports map (alt/wspkg, pnpm workspace, node_modules linked per package)
+--- the four packages build in dependency order, and the app wires them
+$ node app/dist/main.js
+ordered 2 pen | left: 8
+[exit 0]
+--- orders imports @wspkg/inventory, which its package.json does not list
+$ tsc -p tsconfig.undeclared.json
+variants/undeclared.ts(2,22): error TS2307: Cannot find module '@wspkg/inventory' or its corresponding type declarations.
+[exit 2]
+$ node variants/undeclared.cjs
+MODULE_NOT_FOUND: Cannot find module '@wspkg/inventory'
+[exit 0]
+--- the app imports a file of @wspkg/inventory that its exports map does not name
+$ tsc -p tsconfig.deep.json
+variants/deep.ts(2,23): error TS2307: Cannot find module '@wspkg/inventory/dist/store.js' or its corresponding type declarations.
+[exit 2]
+$ node variants/deep.cjs
+ERR_PACKAGE_PATH_NOT_EXPORTED: Package subpath './dist/store.js' is not defined by "exports" in <lab>/alt/wspkg/packages/app/node_modules/@wspkg/inventory/package.json
+[exit 0]
+
+## S8: boundaries by convention: another area registers inventory's entity and writes its table
+the application started
+through the facade, take(pen, 15) of 10 -> DomainError: only 10 of pen in stock
+through the repository registered by the other module -> [{"sku":"pen","on_hand":-5}]

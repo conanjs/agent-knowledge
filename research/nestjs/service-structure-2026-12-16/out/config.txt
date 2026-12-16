@@ -1,0 +1,76 @@
+# node v24.22.1 win32/x64; @nestjs/core 12.6.3; @nestjs/typeorm 12.0.3; typeorm 1.1.4; pg 8.23.1; ioredis 6.2.0; ws 8.23.2; class-validator 0.15.1; zod 4.6.7; typescript 6.0.3
+
+## C1: one loader, a plain object in, every problem of every section in one error
+four variables are wrong: HTTP_PORT=eighty, DB_PASSWORD unset, PAYMENTS_API_KEY=short, ORDERS_MAX_QTY=0
+  invalid configuration (4 problems):
+    - HTTP_PORT: Invalid input: expected number, received NaN
+    - DB_PASSWORD: Invalid input: expected string, received undefined
+    - ORDERS_MAX_QTY: Too small: expected number to be >=1
+    - PAYMENTS_API_KEY: Too small: expected string to have >=8 characters
+valid variables -> PaymentsConfig.timeoutMs is a number (2000), DatabaseConfig.port is a number
+the sections are frozen: true
+
+## C2: each program validates its own sections and exits before it listens
+api    reads 16 variables, prefixes: HTTP_ DB_ ORDERS_ PAYMENTS_
+worker reads 10 variables, prefixes: WORKER_ DB_ REDIS_
+worker sections from only DB_ and REDIS_ variables -> ok
+api sections from the same variables               -> invalid configuration (3 problems):
+$ node dist/main.js   (DB_PASSWORD unset, REDIS_URL="not a url")
+  invalid configuration (1 problem):
+    - DB_PASSWORD: Invalid input: expected string, received undefined
+  [exit 1]; lines from Nest in the output: 0; port 56562 open afterwards: false
+$ node dist/worker.js   (DB_PASSWORD unset, REDIS_URL="not a url")
+  invalid configuration (2 problems):
+    - DB_PASSWORD: Invalid input: expected string, received undefined
+    - REDIS_URL: Invalid URL
+  [exit 1]; lines from Nest in the output: 0; port 56562 open afterwards: false
+
+## C3: a secret in a typed section: what each way of printing shows
+apiKey as a plain string:
+  console.log / util.inspect : { providerUrl: 'http://provider.test', apiKey: 'sk_test_lab_only_key' }
+  JSON.stringify             : {"providerUrl":"http://provider.test","apiKey":"sk_test_lab_only_key"}
+  Nest Logger.log(object)    : LOG [Config] Object(2) { providerUrl: 'http://provider.test', apiKey: 'sk_test_lab_only_key' }
+apiKey as a Secret:
+  console.log / util.inspect : { providerUrl: 'http://127.0.0.1:56561', apiKey: [REDACTED], timeoutMs: 2000, maxAttempts: 2 }
+  JSON.stringify             : {"providerUrl":"http://127.0.0.1:56561","apiKey":"[REDACTED]","timeoutMs":2000,"maxAttempts":2}
+  Nest Logger.log(object)    : LOG [Config] Object(4) { providerUrl: 'http://127.0.0.1:56561', apiKey: [REDACTED], timeoutMs: 2000, maxAttempts: 2 }
+  template string            : key=[REDACTED]
+  Object.keys / spread copy  : [] / {}
+  reveal() (the one way out) : the value (compared, not printed)
+a class with a TypeScript "private" field and only toString():
+  template string [REDACTED] | JSON.stringify {"value":"sk_test_lab_only_key"} | util.inspect LeakySecret { value: 'sk_test_lab_only_key' }
+
+## C4: process.env read where the value is used
+ORDERS_MAX_QTY unset: the program starts; Number(undefined) = NaN; is 5000 over the limit? false
+ORDERS_MAX_QTY=1O0 (a letter O): the program starts; is 5000 over the limit? false
+the same two inputs through the section -> invalid configuration (1 problem): - ORDERS_MAX_QTY: Invalid input: expected number, received NaN
+
+## C5: @nestjs/config: string keys through ConfigService
+get<number>('ORDERS_MAX_QTY') -> "8" (typeof string); that value + 1 = "81"
+get('ORDRES_MAX_QTY') (a typo) -> undefined; the application started
+getOrThrow('ORDRES_MAX_QTY')   -> TypeError: Configuration key "ORDRES_MAX_QTY" does not exist (at the first call, not at start)
+
+## C6: @nestjs/config: one namespaced section per owner (registerAs, forFeature, ConfigType)
+valid variables                           -> started; OrdersLimits.config.maxQty is a number (8)
+three wrong variables in two sections     -> start failed with 1 problem(s): ORDERS_MAX_QTY: Too small: expected number to be >=1
+
+## C7: @nestjs/config: validationSchema on the environment, and when it runs
+ConfigModule.forRoot({ validationSchema }) is called (as a module file does when it is imported)...
+  it returned a Promise; nothing has been thrown yet
+NestFactory.createApplicationContext(...) rejects with:
+  Config validation error: ORDERS_MAX_QTY: Too small: expected number to be >=1
+  PAYMENTS_API_KEY: Too small: expected string to have >=8 characters
+  PAYMENTS_TIMEOUT_MS: Invalid input: expected number, received NaN
+
+## C8: a configuration object built at import time
+first import with ORDERS_MAX_QTY=8 -> maxQty 8; the variable is changed to 50 and the file imported again -> maxQty 8
+loadSettings(vars) with two objects in the same process -> 8 and 50
+
+## C9: the same three wrong variables given to five libraries (alt/configlibs/compare.cjs)
+input: HTTP_PORT=eighty, DB_PASSWORD unset, PAYMENTS_TIMEOUT_MS=soon
+zod 4.6.7 safeParse                            -> 3 of 3: HTTP_PORT: Invalid input: expected number, received NaN | DB_PASSWORD: Invalid input: expected string, received undefined | PAYMENTS_TIMEOUT_MS: Invalid input: expected number, received NaN
+joi 18.3.2 validate (default)                  -> 1 of 3: "HTTP_PORT" must be a number
+joi 18.3.2 validate({ abortEarly: false })     -> 3 of 3: "HTTP_PORT" must be a number | "DB_PASSWORD" is required | "PAYMENTS_TIMEOUT_MS" must be a number
+envalid 9.0.0 cleanEnv (own reporter)          -> 3 of 3: HTTP_PORT: Invalid port input: "eighty" | DB_PASSWORD: undefined | PAYMENTS_TIMEOUT_MS: Invalid number input: "soon"
+env-var 8.0.0 get().required().asX()           -> 1 of 3: env-var: "HTTP_PORT" should be a valid integer
+convict 6.2.5 validate()                       -> 3 of 3: port: ports must be within range 0 - 65535 | dbPassword: must be set | timeoutMs: must be a positive integer
