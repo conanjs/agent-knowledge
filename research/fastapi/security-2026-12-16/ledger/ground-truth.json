@@ -1,0 +1,1044 @@
+{
+  "profile": "ground-truth",
+  "question": "Exact behaviour at FastAPI 0.168.1 and Starlette 1.10.0: (a) each fastapi.security class (what it reads, returns, puts in OpenAPI, and the error with auto_error True/False); (b) the official OAuth2 + JWT tutorial (JWT and hashing libraries, SECRET_KEY, ALGORITHM, expiry, exp/sub, decoding, exception, 401, response shape, timing-attack handling); (c) Starlette CORSMiddleware options, defaults, preflight and simple-request behaviour, credentials with wildcard origins, and Vary.",
+  "terms": [
+    "OAuth2PasswordBearer",
+    "OAuth2AuthorizationCodeBearer",
+    "OpenIdConnect",
+    "HTTPBearer",
+    "HTTPBasic",
+    "HTTPDigest",
+    "APIKeyHeader",
+    "APIKeyQuery",
+    "APIKeyCookie",
+    "auto_error",
+    "HTTPAuthorizationCredentials",
+    "HTTPBasicCredentials",
+    "OAuth2PasswordRequestForm",
+    "OAuth2PasswordRequestFormStrict",
+    "WWW-Authenticate challenge",
+    "JWT",
+    "sub",
+    "CORSMiddleware",
+    "preflight"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/",
+      "cache": "cache/657ba8327e78.txt",
+      "fetched": "2026-12-16T08:51:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs, tutorial)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://fastapi.tiangolo.com/tutorial/cors/",
+      "cache": "cache/4f1cea92e7bc.txt",
+      "fetched": "2026-12-16T08:55:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs, tutorial)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/security/oauth2.py",
+      "cache": "cache/53643cf0e741.txt",
+      "fetched": "2026-12-16T08:49:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI source at release tag 0.168.1)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/security/http.py",
+      "cache": "cache/71e4c7ad626f.txt",
+      "fetched": "2026-12-16T08:49:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI source at release tag 0.168.1)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://fastapi.tiangolo.com/reference/security/",
+      "cache": "cache/077aff608a5c.txt",
+      "fetched": "2026-12-16T08:49:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official API reference, embeds source of api_key.py and open_id_connect_url.py)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/Kludex/starlette/blob/1.10.0/starlette/middleware/cors.py",
+      "cache": "cache/94e32976bd03.txt",
+      "fetched": "2026-12-16T08:55:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Starlette source at release tag 1.10.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S3",
+      "summary": "The OAuth2 base class (and so OAuth2PasswordBearer and OAuth2AuthorizationCodeBearer) raises a 401 with detail \"Not authenticated\" and the header WWW-Authenticate: Bearer.",
+      "quote": "return HTTPException( status_code=HTTP_401_UNAUTHORIZED, detail=\"Not authenticated\", headers={\"WWW-Authenticate\": \"Bearer\"}, )",
+      "loc": {
+        "heading": "class OAuth2(SecurityBase):",
+        "lines": [
+          421,
+          425
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S3",
+      "summary": "The source says OAuth2 defines no challenge; FastAPI uses Bearer for practical reasons and suggests overriding it for non-bearer OAuth2 schemes.",
+      "quote": "For practical reasons, this method uses the `Bearer` challenge by default, as it's probably the most common one. If you are implementing an OAuth2 authentication scheme other than the provided ones in FastAPI (based on bearer tokens), you might want to override this.",
+      "loc": {
+        "heading": "class OAuth2(SecurityBase):",
+        "lines": [
+          413,
+          417
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S3",
+      "summary": "OAuth2PasswordBearer puts an OAuth2 security scheme with a password flow (tokenUrl, refreshUrl, scopes) into OpenAPI.",
+      "quote": "flows = OAuthFlowsModel( password=cast( Any, { \"tokenUrl\": tokenUrl, \"refreshUrl\": refreshUrl, \"scopes\": scopes, },",
+      "loc": {
+        "heading": "class OAuth2PasswordBearer(OAuth2):",
+        "lines": [
+          523,
+          530
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S3",
+      "summary": "OAuth2PasswordBearer reads the Authorization header; if it is missing or its scheme is not bearer (case-insensitive) it raises the 401 when auto_error is True, else returns None; otherwise it returns the token string after the scheme.",
+      "quote": "authorization = request.headers.get(\"Authorization\") scheme, param = get_authorization_scheme_param(authorization) if not authorization or scheme.lower() != \"bearer\": if self.auto_error: raise self.make_not_authenticated_error() else: return None return param",
+      "loc": {
+        "heading": "class OAuth2PasswordBearer(OAuth2):",
+        "lines": [
+          541,
+          548
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S3",
+      "summary": "OAuth2AuthorizationCodeBearer puts an authorizationCode flow (authorizationUrl, tokenUrl, refreshUrl, scopes) into OpenAPI.",
+      "quote": "flows = OAuthFlowsModel( authorizationCode=cast( Any, { \"authorizationUrl\": authorizationUrl, \"tokenUrl\": tokenUrl, \"refreshUrl\": refreshUrl, \"scopes\": scopes, },",
+      "loc": {
+        "heading": "class OAuth2AuthorizationCodeBearer(OAuth2):",
+        "lines": [
+          628,
+          635
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S3",
+      "summary": "OAuth2AuthorizationCodeBearer reads the request the same way as OAuth2PasswordBearer: Bearer scheme required, token string returned, 401 or None otherwise.",
+      "quote": "if not authorization or scheme.lower() != \"bearer\": if self.auto_error: raise self.make_not_authenticated_error() else: return None # pragma: nocover return param",
+      "loc": {
+        "heading": "class OAuth2AuthorizationCodeBearer(OAuth2):",
+        "lines": [
+          649,
+          654
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S3",
+      "summary": "OAuth2PasswordRequestForm lets grant_type be omitted (when given it must match ^password$); OAuth2PasswordRequestFormStrict requires it.",
+      "quote": "The OAuth2 spec says it is required and MUST be the fixed string \"password\". Nevertheless, this dependency class is permissive and allows not passing it. If you want to enforce it, use instead the `OAuth2PasswordRequestFormStrict` dependency.",
+      "loc": {
+        "heading": "class OAuth2PasswordRequestForm:",
+        "lines": [
+          71,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S3",
+      "summary": "The grant_type form field of OAuth2PasswordRequestForm is optional with the regex pattern ^password$.",
+      "quote": "grant_type: Annotated[ str | None, Form(pattern=\"^password$\"),",
+      "loc": {
+        "heading": "class OAuth2PasswordRequestForm:",
+        "lines": [
+          66,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "The form's scope string is split on whitespace into the list form_data.scopes.",
+      "quote": "self.scopes = scope.split()",
+      "loc": {
+        "heading": "class OAuth2PasswordRequestForm:",
+        "lines": [
+          161,
+          161
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S4",
+      "summary": "HTTP schemes raise 401 \"Not authenticated\" with WWW-Authenticate set to the scheme name title-cased (e.g. Bearer, Digest).",
+      "quote": "def make_authenticate_headers(self) -> dict[str, str]: return {\"WWW-Authenticate\": f\"{self.model.scheme.title()}\"} def make_not_authenticated_error(self) -> HTTPException: return HTTPException( status_code=HTTP_401_UNAUTHORIZED, detail=\"Not authenticated\", headers=self.make_authenticate_headers(),",
+      "loc": {
+        "heading": "class HTTPBase(SecurityBase):",
+        "lines": [
+          88,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S4",
+      "summary": "HTTPBasic's challenge is Basic realm=\"<realm>\" when a realm is set, else plain Basic; its OpenAPI scheme is http/basic.",
+      "quote": "self.model = HTTPBaseModel(scheme=\"basic\", description=description) … if self.realm: return {\"WWW-Authenticate\": f'Basic realm=\"{self.realm}\"'} return {\"WWW-Authenticate\": \"Basic\"}",
+      "loc": {
+        "heading": "class HTTPBasic(HTTPBase):",
+        "lines": [
+          198,
+          206
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S4",
+      "summary": "HTTPBasic reads the Authorization header; when it is missing or not the basic scheme it raises 401 if auto_error is True, else returns None.",
+      "quote": "authorization = request.headers.get(\"Authorization\") scheme, param = get_authorization_scheme_param(authorization) if not authorization or scheme.lower() != \"basic\": if self.auto_error: raise self.make_not_authenticated_error() else: return None",
+      "loc": {
+        "heading": "class HTTPBasic(HTTPBase):",
+        "lines": [
+          211,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S4",
+      "summary": "HTTPBasic base64-decodes the credentials as ASCII and splits on the first colon; bad base64/non-ASCII or no colon raises the 401 without checking auto_error; success returns HTTPBasicCredentials(username, password).",
+      "quote": "try: data = b64decode(param).decode(\"ascii\") except (ValueError, UnicodeDecodeError, binascii.Error) as e: raise self.make_not_authenticated_error() from e username, separator, password = data.partition(\":\") if not separator: raise self.make_not_authenticated_error() return HTTPBasicCredentials(username=username, password=password)",
+      "loc": {
+        "heading": "class HTTPBasic(HTTPBase):",
+        "lines": [
+          218,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S4",
+      "summary": "HTTPBearer's OpenAPI scheme is the bearer model with an optional bearerFormat.",
+      "quote": "self.model = HTTPBearerModel(bearerFormat=bearerFormat, description=description)",
+      "loc": {
+        "heading": "class HTTPBearer(HTTPBase):",
+        "lines": [
+          305,
+          305
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S4",
+      "summary": "HTTPBearer needs a header with both scheme and credentials and the scheme bearer (case-insensitive); otherwise 401 (auto_error True) or None; success returns HTTPAuthorizationCredentials(scheme, credentials).",
+      "quote": "if not (authorization and scheme and credentials): if self.auto_error: raise self.make_not_authenticated_error() else: return None if scheme.lower() != \"bearer\": if self.auto_error: raise self.make_not_authenticated_error() else: return None return HTTPAuthorizationCredentials(scheme=scheme, credentials=credentials)",
+      "loc": {
+        "heading": "class HTTPBearer(HTTPBase):",
+        "lines": [
+          314,
+          324
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S4",
+      "summary": "HTTPDigest is only a stub that wires the scheme into OpenAPI and does not implement Digest.",
+      "quote": "**Warning**: this is only a stub to connect the components with OpenAPI in FastAPI, but it doesn't implement the full Digest scheme, you would need to subclass it and implement it in your code.",
+      "loc": {
+        "heading": "class HTTPDigest(HTTPBase):",
+        "lines": [
+          331,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S4",
+      "summary": "HTTPDigest declares http/digest in OpenAPI and, like HTTPBearer, returns HTTPAuthorizationCredentials only for the digest scheme, else 401 or None.",
+      "quote": "self.model = HTTPBaseModel(scheme=\"digest\", description=description) … if scheme.lower() != \"digest\": if self.auto_error: raise self.make_not_authenticated_error() else: return None return HTTPAuthorizationCredentials(scheme=scheme, credentials=credentials)",
+      "loc": {
+        "heading": "class HTTPDigest(HTTPBase):",
+        "lines": [
+          408,
+          427
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S4",
+      "summary": "HTTPAuthorizationCredentials holds the Authorization header split at the first space into scheme and credentials.",
+      "quote": "The HTTP authorization header value is split by the first space. The first part is the `scheme`, the second part is the `credentials`.",
+      "loc": {
+        "heading": "class HTTPAuthorizationCredentials(BaseModel):",
+        "lines": [
+          38,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S4",
+      "summary": "HTTPBasicCredentials has the fields username and password.",
+      "quote": "username: Annotated[str, Doc(\"The HTTP Basic username.\")] password: Annotated[str, Doc(\"The HTTP Basic password.\")]",
+      "loc": {
+        "heading": "class HTTPBasicCredentials(BaseModel):",
+        "lines": [
+          29,
+          30
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S5",
+      "summary": "APIKeyCookie reads the named cookie and returns its value as the dependency result; it does not set the cookie.",
+      "quote": "This defines the name of the cookie that should be provided in the request with the API key and integrates that into the OpenAPI documentation. It extracts the key value sent in the cookie automatically and provides it as the dependency result. But it doesn't define how to set that cookie.",
+      "loc": {
+        "heading": "fastapi.security.APIKeyCookie",
+        "lines": [
+          861,
+          864
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S5",
+      "summary": "The API key dependency result is a string holding the key value.",
+      "quote": "The dependency result will be a string containing the key value.",
+      "loc": {
+        "heading": "fastapi.security.APIKeyCookie",
+        "lines": [
+          870,
+          870
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S5",
+      "summary": "APIKeyHeader reads the named header and returns its value.",
+      "quote": "This defines the name of the header that should be provided in the request with the API key and integrates that into the OpenAPI documentation. It extracts the key value sent in the header automatically and provides it as the dependency result.",
+      "loc": {
+        "heading": "fastapi.security.APIKeyHeader",
+        "lines": [
+          1093,
+          1096
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S5",
+      "summary": "APIKeyQuery reads the named query parameter and returns its value.",
+      "quote": "This defines the name of the query parameter that should be provided in the request with the API key and integrates that into the OpenAPI documentation. It extracts the key value sent in the query parameter automatically and provides it as the dependency result.",
+      "loc": {
+        "heading": "fastapi.security.APIKeyQuery",
+        "lines": [
+          1325,
+          1328
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S5",
+      "summary": "The API key classes put an apiKey scheme with in (query, header or cookie), name and description into OpenAPI.",
+      "quote": "model = APIKey( … \"in\": location}, name=name, description=description )",
+      "loc": {
+        "heading": "fastapi.security.APIKeyCookie",
+        "lines": [
+          1010,
+          1012
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S5",
+      "summary": "API key classes raise 401 \"Not authenticated\" with a custom WWW-Authenticate: APIKey challenge, since HTTP requires the header on 401 but no API key challenge is standardized.",
+      "quote": "The WWW-Authenticate header is not standardized for API Key authentication but the HTTP specification requires that an error of 401 \"Unauthorized\" must include a WWW-Authenticate header. … return HTTPException( status_code=HTTP_401_UNAUTHORIZED, detail=\"Not authenticated\", headers={\"WWW-Authenticate\": \"APIKey\"},",
+      "loc": {
+        "heading": "fastapi.security.APIKeyQuery",
+        "lines": [
+          1517,
+          1528
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "A missing or empty API key raises the 401 when auto_error is True and returns None when it is False.",
+      "quote": "def check_api_key(self, api_key: str | None) -> str | None: if not api_key: if self.auto_error: raise self.make_not_authenticated_error() return None return api_key",
+      "loc": {
+        "heading": "fastapi.security.APIKeyQuery",
+        "lines": [
+          1539,
+          1544
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "With auto_error=False, a missing API key query parameter gives None instead of an error.",
+      "quote": "By default, if the query parameter is not provided, APIKeyQuery will automatically cancel the request and send the client an error. If auto_error is set to False, when the query parameter is not available, instead of erroring out, the dependency result will be None.",
+      "loc": {
+        "heading": "fastapi.security.APIKeyQuery",
+        "lines": [
+          1395,
+          1400
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "OpenIdConnect is only a stub: it does not implement OpenID Connect and does not use the OpenID Connect URL.",
+      "quote": "Warning: this is only a stub to connect the components with OpenAPI in FastAPI, but it doesn't implement the full OpenIdConnect scheme, for example, it doesn't use the OpenIDConnect URL. You would need to subclass it and implement it in your code.",
+      "loc": {
+        "heading": "fastapi.security.OpenIdConnect",
+        "lines": [
+          3830,
+          3833
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "OpenIdConnect checks for the Authorization header: missing means an error with auto_error True and None with auto_error False.",
+      "quote": "By default, if no HTTP Authorization header is provided, required for OpenID Connect authentication, it will automatically cancel the request and send the client an error. If auto_error is set to False, when the HTTP Authorization header is not available, instead of erroring out, the dependency result will be None.",
+      "loc": {
+        "heading": "fastapi.security.OpenIdConnect",
+        "lines": [
+          3881,
+          3887
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "OpenIdConnect puts an openIdConnect scheme with openIdConnectUrl into OpenAPI.",
+      "quote": "model = OpenIdConnect( openIdConnectUrl=openIdConnectUrl, description=description, )",
+      "loc": {
+        "heading": "fastapi.security.OpenIdConnect",
+        "lines": [
+          3969,
+          3972
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "OpenIdConnect's error is 401 \"Not authenticated\" with WWW-Authenticate: Bearer.",
+      "quote": "def make_not_authenticated_error(self) -> HTTPException: return HTTPException( status_code=HTTP_401_UNAUTHORIZED, detail=\"Not authenticated\", headers={\"WWW-Authenticate\": \"Bearer\"},",
+      "loc": {
+        "heading": "fastapi.security.OpenIdConnect",
+        "lines": [
+          3998,
+          4002
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S1",
+      "summary": "The JWT tutorial uses PyJWT, installed with uv add pyjwt.",
+      "quote": "We need to install PyJWT to generate and verify the JWT tokens in Python. Add pyjwt to your project: $ uv add pyjwt",
+      "loc": {
+        "heading": "Install PyJWT",
+        "lines": [
+          493,
+          497
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S1",
+      "summary": "RSA or ECDSA signing needs the pyjwt[crypto] extra.",
+      "quote": "If you are planning to use digital signature algorithms like RSA or ECDSA, you should install the cryptography library dependency pyjwt[crypto].",
+      "loc": {
+        "heading": "Install PyJWT",
+        "lines": [
+          503,
+          503
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S1",
+      "summary": "Password hashing uses pwdlib with Argon2 (recommended), installed with uv add \"pwdlib[argon2]\".",
+      "quote": "The recommended algorithm is \"Argon2\". Add pwdlib with Argon2 to your project: $ uv add \"pwdlib[argon2]\"",
+      "loc": {
+        "heading": "Install pwdlib",
+        "lines": [
+          527,
+          531
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S1",
+      "summary": "pwdlib also supports bcrypt but no legacy algorithms; the page points to passlib for outdated hashes.",
+      "quote": "pwdlib also supports the bcrypt hashing algorithm but does not include legacy algorithms - for working with outdated hashes, it is recommended to use the passlib library.",
+      "loc": {
+        "heading": "Hash and verify the passwords",
+        "lines": [
+          551,
+          551
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S1",
+      "summary": "SECRET_KEY is generated with openssl rand -hex 32 and the example value must not be reused; ALGORITHM is HS256.",
+      "quote": "To generate a secure random secret key use the command: $ openssl rand -hex 32 … And copy the output to the variable SECRET_KEY (don't use the one in the example). Create a variable ALGORITHM with the algorithm used to sign the JWT token and set it to \"HS256\".",
+      "loc": {
+        "heading": "Handle JWT tokens",
+        "lines": [
+          848,
+          856
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "The example sets ALGORITHM = \"HS256\" and ACCESS_TOKEN_EXPIRE_MINUTES = 30.",
+      "quote": "ALGORITHM = \"HS256\" ACCESS_TOKEN_EXPIRE_MINUTES = 30",
+      "loc": {
+        "heading": "Update the dependencies",
+        "lines": [
+          1156,
+          1157
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S1",
+      "summary": "The hasher is PasswordHash.recommended(), and a DUMMY_HASH of a fixed password is computed at startup.",
+      "quote": "password_hash = PasswordHash.recommended() DUMMY_HASH = password_hash.hash(\"dummypassword\")",
+      "loc": {
+        "heading": "Update the dependencies",
+        "lines": [
+          1185,
+          1187
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S1",
+      "summary": "For an unknown username, authenticate_user still verifies the password against DUMMY_HASH before returning False.",
+      "quote": "user = get_user(fake_db, username) if not user: verify_password(password, DUMMY_HASH) return False",
+      "loc": {
+        "heading": "Update the dependencies",
+        "lines": [
+          1205,
+          1208
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S1",
+      "summary": "The page says the dummy-hash check keeps response time similar for valid and invalid usernames, to prevent username enumeration by timing.",
+      "quote": "When authenticate_user is called with a username that doesn't exist in the database, we still run verify_password against a dummy hash. This ensures the endpoint takes roughly the same amount of time to respond whether the username is valid or not, preventing timing attacks that could be used to enumerate existing usernames.",
+      "loc": {
+        "heading": "Hash and verify the passwords",
+        "lines": [
+          834,
+          836
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S1",
+      "summary": "create_access_token sets exp to now (UTC) plus expires_delta, or 15 minutes when none is given, and signs with jwt.encode.",
+      "quote": "if expires_delta: expire = datetime.now(UTC) + expires_delta else: expire = datetime.now(UTC) + timedelta(minutes=15) to_encode.update({\"exp\": expire}) encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)",
+      "loc": {
+        "heading": "Update the dependencies",
+        "lines": [
+          1215,
+          1220
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S1",
+      "summary": "get_current_user raises 401 \"Could not validate credentials\" with WWW-Authenticate: Bearer.",
+      "quote": "credentials_exception = HTTPException( status_code=status.HTTP_401_UNAUTHORIZED, detail=\"Could not validate credentials\", headers={\"WWW-Authenticate\": \"Bearer\"}, )",
+      "loc": {
+        "heading": "Update the dependencies",
+        "lines": [
+          1224,
+          1228
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S1",
+      "summary": "The token is decoded with jwt.decode and algorithms=[ALGORITHM]; a missing sub or a jwt.exceptions.InvalidTokenError raises the 401.",
+      "quote": "try: payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM]) username = payload.get(\"sub\") if username is None: raise credentials_exception token_data = TokenData(username=username) except InvalidTokenError: raise credentials_exception",
+      "loc": {
+        "heading": "Update the dependencies",
+        "lines": [
+          1229,
+          1236
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S1",
+      "summary": "The /token endpoint answers a failed login with 401 \"Incorrect username or password\" and WWW-Authenticate: Bearer.",
+      "quote": "if not user: raise HTTPException( status_code=status.HTTP_401_UNAUTHORIZED, detail=\"Incorrect username or password\", headers={\"WWW-Authenticate\": \"Bearer\"}, )",
+      "loc": {
+        "heading": "Update the /token path operation",
+        "lines": [
+          1531,
+          1536
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S1",
+      "summary": "On success the token gets sub = username and an ACCESS_TOKEN_EXPIRE_MINUTES expiry, and the response is Token(access_token, token_type=\"bearer\").",
+      "quote": "access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES) access_token = create_access_token( data={\"sub\": user.username}, expires_delta=access_token_expires ) return Token(access_token=access_token, token_type=\"bearer\")",
+      "loc": {
+        "heading": "Update the /token path operation",
+        "lines": [
+          1537,
+          1541
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S1",
+      "summary": "The response model Token has access_token and token_type, both strings.",
+      "quote": "class Token(BaseModel): access_token: str token_type: str",
+      "loc": {
+        "heading": "Update the dependencies",
+        "lines": [
+          1169,
+          1171
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S1",
+      "summary": "The page says sub should be a string identifier unique across the whole application, and suggests a prefix like username: to avoid ID collisions.",
+      "quote": "So, to avoid ID collisions, when creating the JWT token for the user, you could prefix the value of the sub key, e.g. with username:. … The important thing to keep in mind is that the sub key should have a unique identifier across the entire application, and it should be a string.",
+      "loc": {
+        "heading": "Technical details about the JWT \"subject\" sub",
+        "lines": [
+          1709,
+          1711
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S1",
+      "summary": "A disabled user gets 400 \"Inactive user\" from get_current_active_user.",
+      "quote": "if current_user.disabled: raise HTTPException(status_code=400, detail=\"Inactive user\")",
+      "loc": {
+        "heading": "Hash and verify the passwords",
+        "lines": [
+          665,
+          666
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S2",
+      "summary": "The FastAPI CORS tutorial says a wildcard origin list excludes credentialed communication (cookies, Authorization headers).",
+      "quote": "It's also possible to declare the list as \"*\" (a \"wildcard\") to say that all are allowed. But that will only allow certain types of communication, excluding everything that involves credentials: Cookies, Authorization headers like those used with Bearer Tokens, etc.",
+      "loc": {
+        "heading": "Wildcards",
+        "lines": [
+          469,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S2",
+      "summary": "The tutorial's example uses explicit origins with allow_credentials=True and wildcard methods and headers.",
+      "quote": "app.add_middleware( CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=[\"*\"], allow_headers=[\"*\"], )",
+      "loc": {
+        "heading": "Use CORSMiddleware",
+        "lines": [
+          505,
+          511
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S2",
+      "summary": "Tutorial option list: allow_origins (['*'] for any), allow_origin_regex, allow_methods default ['GET'], allow_headers default [] with four safelisted headers always allowed for simple requests.",
+      "quote": "allow_origin_regex - A regex string to match against origins that should be permitted to make cross-origin requests. e.g. 'https://.*\\.example\\.org'. allow_methods - A list of HTTP methods that should be allowed for cross-origin requests. Defaults to ['GET']. You can use ['*'] to allow all standard methods. allow_headers - A list of HTTP request headers that should be supported for cross-origin requests. Defaults to []. You can use ['*'] to allow all headers. The Accept, Accept-Language, Content-Language and Content-Type headers are always allowed for simple CORS requests.",
+      "loc": {
+        "heading": "Use CORSMiddleware",
+        "lines": [
+          523,
+          527
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S2",
+      "summary": "The tutorial says allow_credentials defaults to False and that none of allow_origins, allow_methods, allow_headers can be ['*'] when it is True.",
+      "quote": "allow_credentials - Indicate that cookies should be supported for cross-origin requests. Defaults to False. None of allow_origins, allow_methods and allow_headers can be set to ['*'] if allow_credentials is set to True. All of them must be explicitly specified.",
+      "loc": {
+        "heading": "Use CORSMiddleware",
+        "lines": [
+          529,
+          531
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S2",
+      "summary": "expose_headers defaults to [] and max_age (browser cache time in seconds) to 600.",
+      "quote": "expose_headers - Indicate any response headers that should be made accessible to the browser. Defaults to []. max_age - Sets a maximum time in seconds for browsers to cache CORS responses. Defaults to 600.",
+      "loc": {
+        "heading": "Use CORSMiddleware",
+        "lines": [
+          533,
+          535
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S2",
+      "summary": "A preflight is any OPTIONS request with Origin and Access-Control-Request-Method; the middleware answers it itself with 200 or 400. A simple request (any request with Origin) passes through with CORS headers added.",
+      "quote": "These are any OPTIONS request with Origin and Access-Control-Request-Method headers. In this case the middleware will intercept the incoming request and respond with appropriate CORS headers, and either a 200 or 400 response for informational purposes. … Any request with an Origin header. In this case the middleware will pass the request through as normal, but will include appropriate CORS headers on the response.",
+      "loc": {
+        "heading": "CORS preflight requests",
+        "lines": [
+          541,
+          547
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S2",
+      "summary": "fastapi.middleware.cors.CORSMiddleware is Starlette's middleware re-exported for convenience.",
+      "quote": "You could also use from starlette.middleware.cors import CORSMiddleware. FastAPI provides several middlewares in fastapi.middleware just as a convenience for you, the developer. But most of the available middlewares come directly from Starlette.",
+      "loc": {
+        "heading": "More info",
+        "lines": [
+          555,
+          557
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "Starlette 1.10.0 CORSMiddleware options and defaults: allow_origins (), allow_methods (\"GET\",), allow_headers (), allow_credentials False, allow_origin_regex None, allow_private_network False, expose_headers (), max_age 600.",
+      "quote": "allow_origins: Collection[str] = (), allow_methods: Collection[str] = (\"GET\",), allow_headers: Collection[str] = (), allow_credentials: bool = False, allow_origin_regex: str | None = None, allow_private_network: bool = False, expose_headers: Collection[str] = (), max_age: int = 600,",
+      "loc": {
+        "heading": "class CORSMiddleware:",
+        "lines": [
+          23,
+          30
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "\"*\" in allow_methods expands to the fixed list DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY.",
+      "quote": "ALL_METHODS = (\"DELETE\", \"GET\", \"HEAD\", \"OPTIONS\", \"PATCH\", \"POST\", \"PUT\", \"QUERY\") … if \"*\" in allow_methods: allow_methods = ALL_METHODS",
+      "loc": {
+        "heading": "import functools",
+        "lines": [
+          15,
+          33
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "The safelisted headers Accept, Accept-Language, Content-Language, Content-Type are always merged into allow_headers and listed in the preflight Access-Control-Allow-Headers unless allow_headers has \"*\".",
+      "quote": "allow_headers = sorted(SAFELISTED_HEADERS | set(allow_headers)) if allow_headers and not allow_all_headers: preflight_headers[\"Access-Control-Allow-Headers\"] = \", \".join(allow_headers)",
+      "loc": {
+        "heading": "class CORSMiddleware:",
+        "lines": [
+          62,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "Every preflight response carries Vary: Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network.",
+      "quote": "preflight_headers: dict[str, str] = { \"Vary\": \"Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network\" # noqa: E501 # fmt: skip }",
+      "loc": {
+        "heading": "class CORSMiddleware:",
+        "lines": [
+          51,
+          53
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S6",
+      "summary": "The preflight echoes the requested origin (not *) whenever origins are not \"*\" or allow_credentials is True.",
+      "quote": "preflight_explicit_allow_origin = not allow_all_origins or allow_credentials",
+      "loc": {
+        "heading": "class CORSMiddleware:",
+        "lines": [
+          41,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "The preflight headers include Access-Control-Allow-Origin: * only when the explicit-origin flag is off, and always Access-Control-Allow-Methods and Access-Control-Max-Age (max_age).",
+      "quote": "if not preflight_explicit_allow_origin: preflight_headers[\"Access-Control-Allow-Origin\"] = \"*\" preflight_headers.update( { \"Access-Control-Allow-Methods\": \", \".join(allow_methods), \"Access-Control-Max-Age\": str(max_age), } )",
+      "loc": {
+        "heading": "class CORSMiddleware:",
+        "lines": [
+          54,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "A request is treated as a preflight when it has an Origin, method OPTIONS and an Access-Control-Request-Method header; the middleware answers it without calling the app.",
+      "quote": "if origin is not None and method == \"OPTIONS\" and \"access-control-request-method\" in headers: response = self.preflight_response(request_headers=headers) await response(scope, receive, send) return",
+      "loc": {
+        "heading": "async def __call__",
+        "lines": [
+          90,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "An origin is allowed when origins include \"*\", when allow_origin_regex fully matches, or when it is in allow_origins.",
+      "quote": "if self.allow_all_origins: return True if self.allow_origin_regex is not None and self.allow_origin_regex.fullmatch(origin): return True return origin in self.allow_origins",
+      "loc": {
+        "heading": "def is_allowed_origin",
+        "lines": [
+          98,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "Preflight checks: a disallowed origin or method is a failure; with allow_headers \"*\" the requested headers are mirrored back, otherwise any requested header not allowed is a failure.",
+      "quote": "if requested_method not in self.allow_methods: failures.append(\"method\") … if self.allow_all_headers and requested_headers is not None: headers[\"Access-Control-Allow-Headers\"] = requested_headers elif requested_headers is not None: for header in [h.lower() for h in requested_headers.split(\",\")]: if header.strip() not in self.allow_headers: failures.append(\"headers\")",
+      "loc": {
+        "heading": "def preflight_response",
+        "lines": [
+          123,
+          133
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "A preflight with Access-Control-Request-Private-Network gets Access-Control-Allow-Private-Network: true when allow_private_network is on, else counts as a failure.",
+      "quote": "if requested_private_network is not None: if self.allow_private_network: headers[\"Access-Control-Allow-Private-Network\"] = \"true\" else: failures.append(\"private-network\")",
+      "loc": {
+        "heading": "def preflight_response",
+        "lines": [
+          136,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "A failed preflight returns 400 with plain text \"Disallowed CORS <failures>\"; a passing one returns 200 \"OK\"; both carry the computed headers.",
+      "quote": "if failures: failure_text = \"Disallowed CORS \" + \", \".join(failures) return PlainTextResponse(failure_text, status_code=400, headers=headers) return PlainTextResponse(\"OK\", status_code=200, headers=headers)",
+      "loc": {
+        "heading": "def preflight_response",
+        "lines": [
+          145,
+          149
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "The simple-response headers are Access-Control-Allow-Origin: * (when origins include \"*\"), Access-Control-Allow-Credentials: true (when enabled) and Access-Control-Expose-Headers (when set).",
+      "quote": "if allow_all_origins: simple_headers[\"Access-Control-Allow-Origin\"] = \"*\" if allow_credentials: simple_headers[\"Access-Control-Allow-Credentials\"] = \"true\" if expose_headers: simple_headers[\"Access-Control-Expose-Headers\"] = \", \".join(expose_headers)",
+      "loc": {
+        "heading": "class CORSMiddleware:",
+        "lines": [
+          44,
+          49
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "Those simple-response headers are added only when the request carries an Origin header.",
+      "quote": "origin = request_headers.get(\"Origin\") if origin is not None: headers.update(self.simple_headers)",
+      "loc": {
+        "heading": "async def send",
+        "lines": [
+          162,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "With allow_origins \"*\" and allow_credentials=True, the simple response echoes the request's Origin instead of *; with specific origins an allowed Origin is echoed; Vary: Origin is appended in every case.",
+      "quote": "if origin is not None and self.allow_all_origins and self.allow_credentials: self.allow_explicit_origin(headers, origin) … elif origin is not None and not self.allow_all_origins and self.is_allowed_origin(origin=origin): self.allow_explicit_origin(headers, origin) else: headers[\"Vary\"] = \", \".join([*headers.getlist(\"Vary\"), \"Origin\"])",
+      "loc": {
+        "heading": "async def send",
+        "lines": [
+          167,
+          174
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "Echoing an origin sets Access-Control-Allow-Origin to it and appends Origin to any existing Vary values.",
+      "quote": "headers[\"Access-Control-Allow-Origin\"] = origin headers[\"Vary\"] = \", \".join([*headers.getlist(\"Vary\"), \"Origin\"])",
+      "loc": {
+        "heading": "def allow_explicit_origin",
+        "lines": [
+          180,
+          181
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "allow_credentials=True together with wildcard settings",
+      "facts": [
+        "F52",
+        "F50",
+        "F70",
+        "F63",
+        "F67"
+      ],
+      "note": "The tutorial says no option may be ['*'] with credentials, yet its own example uses wildcard methods/headers with credentials; Starlette 1.10.0 code accepts these and echoes the Origin (and requested headers) instead of '*'."
+    },
+    {
+      "id": "X2",
+      "topic": "CORSMiddleware option list",
+      "facts": [
+        "F51",
+        "F56",
+        "F64"
+      ],
+      "note": "The FastAPI tutorial's argument list omits allow_private_network, which Starlette 1.10.0 has (default False)."
+    },
+    {
+      "id": "X3",
+      "topic": "wildcard origins and credentials",
+      "facts": [
+        "F49",
+        "F67"
+      ],
+      "note": "The tutorial says '*' excludes credentialed requests; the code, with allow_credentials=True, mirrors the origin so credentialed requests from any origin pass."
+    }
+  ]
+}

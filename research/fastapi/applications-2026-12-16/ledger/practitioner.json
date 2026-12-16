@@ -1,0 +1,749 @@
+{
+  "profile": "practitioner",
+  "question": "For FastAPI 0.168.1 (current on 2026-12-16; Starlette 1.10.0, SQLAlchemy 2.1.10, HTTPX 0.29.0), how is it applied in practice, as the official docs show it: (a) async tests with httpx.AsyncClient(transport=ASGITransport(app=app), base_url=...), the pytest.mark.anyio marker, and the note that AsyncClient does not trigger lifespan events; (b) overriding dependencies in tests with app.dependency_overrides and resetting it; (c) SQLAlchemy 2.1 asyncio in an app: create_async_engine, async_sessionmaker(engine, expire_on_commit=False), async with session.begin(), commit and rollback, selectinload, AsyncAttrs.awaitable_attrs, AsyncSession.run_sync, await engine.dispose(), one AsyncSession per concurrent task; (d) FastAPI's pages on testing lifespan events and testing WebSockets: the exact pattern each shows.",
+  "terms": [
+    "AsyncClient",
+    "ASGITransport",
+    "pytest.mark.anyio",
+    "LifespanManager",
+    "app.dependency_overrides",
+    "TestClient",
+    "websocket_connect",
+    "create_async_engine",
+    "async_sessionmaker",
+    "expire_on_commit",
+    "AsyncAttrs",
+    "AsyncAttrs.awaitable_attrs",
+    "selectinload",
+    "AsyncSession.run_sync",
+    "AsyncEngine.dispose"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://fastapi.tiangolo.com/advanced/async-tests/",
+      "cache": "cache/d815ed9d062c.txt",
+      "fetched": "2026-12-16T08:54:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-dependencies/",
+      "cache": "cache/2e8c824b856d.txt",
+      "fetched": "2026-12-16T08:54:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.sqlalchemy.org/en/21/orm/extensions/asyncio.html",
+      "cache": "cache/dedbb7505bb1.txt",
+      "fetched": "2026-12-16T08:49:16Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (SQLAlchemy 2.1 official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-websockets/",
+      "cache": "cache/c6053d8730ba.txt",
+      "fetched": "2026-12-16T08:54:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-lifespan/",
+      "cache": "cache/c3e67a7c7122.txt",
+      "fetched": "2026-12-16T08:54:29Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs; advanced/testing-events now redirects here)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.sqlalchemy.org/en/21/orm/session_basics.html",
+      "cache": "cache/316c69ab22c7.txt",
+      "fetched": "2026-12-16T08:55:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (SQLAlchemy 2.1 official docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/florimondmanca/asgi-lifespan",
+      "cache": "cache/de3c1c944378.txt",
+      "fetched": "2026-12-16T08:55:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (asgi-lifespan repository README, for facts about asgi-lifespan)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Async tests need async test functions; the page uses the AnyIO pytest plugin to have them called asynchronously.",
+      "quote": "If we want to call asynchronous functions in our tests, our test functions have to be asynchronous. AnyIO provides a neat plugin for this, that allows us to specify that some test functions are to be called asynchronously.",
+      "loc": {
+        "heading": "pytest.mark.anyio",
+        "lines": [
+          445,
+          445
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "TestClient cannot be used inside async test functions; HTTPX (which TestClient is based on) is used directly instead.",
+      "quote": "By running our tests asynchronously, we can no longer use the TestClient inside our test functions. The TestClient is based on HTTPX, and luckily, we can use it directly to test the API.",
+      "loc": {
+        "heading": "HTTPX",
+        "lines": [
+          451,
+          453
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The example test marks the function with @pytest.mark.anyio and opens AsyncClient(transport=ASGITransport(app=app), base_url=\"http://test\") in an async with block, then awaits ac.get(\"/\").",
+      "quote": "@pytest.mark.anyio async def test_root(): async with AsyncClient( transport=ASGITransport(app=app), base_url=\"http://test\" ) as ac: response = await ac.get(\"/\")",
+      "loc": {
+        "heading": "Example",
+        "lines": [
+          482,
+          487
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The imports used are pytest and ASGITransport, AsyncClient from httpx; the test runs with uv run pytest.",
+      "quote": "import pytest from httpx import ASGITransport, AsyncClient",
+      "loc": {
+        "heading": "Example",
+        "lines": [
+          477,
+          478
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The @pytest.mark.anyio marker tells pytest to call the test function asynchronously.",
+      "quote": "The marker @pytest.mark.anyio tells pytest that this test function should be called asynchronously",
+      "loc": {
+        "heading": "In Detail",
+        "lines": [
+          501,
+          501
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Current page wording: when the app needs startup and shutdown, wrap the AsyncClient block in async with LifespanManager(app) as manager and pass ASGITransport(app=manager.app). The page does not use the older sentence 'AsyncClient does not trigger lifespan events'.",
+      "quote": "If your app needs startup and shutdown to run, use async with LifespanManager(app) as manager around the AsyncClient block. Pass ASGITransport(app=manager.app) to the client so requests can use the resources created at startup.",
+      "loc": {
+        "heading": "In Detail",
+        "lines": [
+          547,
+          549
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "RuntimeError 'Task attached to a different loop' tip: create loop-bound objects inside an async function; shared resources belong in an async lifespan dependency.",
+      "quote": "If you encounter a RuntimeError: Task attached to a different loop when integrating asynchronous function calls in your tests (e.g. when using MongoDB's MotorClient), remember to instantiate objects that need an event loop inside an async function.",
+      "loc": {
+        "heading": "Other Asynchronous Function Calls",
+        "lines": [
+          557,
+          557
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "app.dependency_overrides is a plain dict: key is the original dependency, value is the override; FastAPI then calls the override instead.",
+      "quote": "your FastAPI application has an attribute app.dependency_overrides, it is a simple dict. To override a dependency for testing, you put as a key the original dependency (a function), and as the value, your dependency override (another function).",
+      "loc": {
+        "heading": "Use the app.dependency_overrides attribute",
+        "lines": [
+          447,
+          451
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "The example assigns an override function at module level and the TestClient requests then see the override's fixed values.",
+      "quote": "app.dependency_overrides[common_parameters] = override_dependency",
+      "loc": {
+        "heading": "Use the app.dependency_overrides attribute",
+        "lines": [
+          476,
+          476
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Overrides work wherever the dependency is used: path operation function, path operation decorator, include_router() call.",
+      "quote": "The original dependency could be used in a path operation function, a path operation decorator (when you don't use the return value), a .include_router() call, etc. FastAPI will still be able to override it.",
+      "loc": {
+        "heading": "Use the app.dependency_overrides attribute",
+        "lines": [
+          561,
+          563
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Reset all overrides by assigning an empty dict to app.dependency_overrides.",
+      "quote": "Then you can reset your overrides (remove them) by setting app.dependency_overrides to be an empty dict: app.dependency_overrides = {}",
+      "loc": {
+        "heading": "Use the app.dependency_overrides attribute",
+        "lines": [
+          565,
+          567
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "For per-test overrides, set the override at the start of the test function and reset it at the end.",
+      "quote": "If you want to override a dependency only during some tests, you can set the override at the beginning of the test (inside the test function) and reset it at the end (at the end of the test function).",
+      "loc": {
+        "heading": "Use the app.dependency_overrides attribute",
+        "lines": [
+          571,
+          571
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "In SQLAlchemy 2.1 greenlet is not installed by default; the sqlalchemy[asyncio] extra is required for the asyncio extension.",
+      "quote": "Changed in version 2.1: greenlet is no longer installed by default; to use the asyncio extension, the sqlalchemy[asyncio] target must be used.",
+      "loc": {
+        "heading": "Asyncio Platform Installation Notes",
+        "lines": [
+          1189,
+          1190
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "The ORM synopsis builds the engine with create_async_engine and the session factory with async_sessionmaker(engine, expire_on_commit=False).",
+      "quote": "engine = create_async_engine(\"sqlite+aiosqlite://\", echo=True) ... # async_sessionmaker: a factory for new AsyncSession objects. ... # expire_on_commit - don't expire objects after transaction commit ... async_session = async_sessionmaker(engine, expire_on_commit=False)",
+      "loc": {
+        "heading": "Synopsis - ORM",
+        "lines": [
+          1387,
+          1391
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "Writes are framed as async with async_session() as session: then async with session.begin(): around session.add_all(...).",
+      "quote": "async with async_session() as session: ... async with session.begin(): ... session.add_all(",
+      "loc": {
+        "heading": "Synopsis - ORM",
+        "lines": [
+          1345,
+          1347
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "Eager loading in the synopsis uses select(A).order_by(A.id).options(selectinload(A.bs)) followed by await session.execute(stmt).",
+      "quote": "stmt = select(A).order_by(A.id).options(selectinload(A.bs)) ... ... result = await session.execute(stmt)",
+      "loc": {
+        "heading": "Synopsis - ORM",
+        "lines": [
+          1359,
+          1361
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The engine created in function scope is disposed with await engine.dispose() at the end of async_main.",
+      "quote": "# for AsyncEngine created in function scope, close and ... # clean-up pooled connections ... await engine.dispose()",
+      "loc": {
+        "heading": "Synopsis - ORM",
+        "lines": [
+          1399,
+          1401
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "Awaiting AsyncEngine.dispose() is advised when the engine goes out of scope; skipping it may print 'RuntimeError: Event loop is closed' during garbage collection.",
+      "quote": "It’s advisable to invoke the AsyncEngine.dispose() method using await when using the AsyncEngine object in a scope that will go out of context and be garbage collected ... Failing to explicitly dispose of the engine when it falls out of scope may result in warnings emitted to standard out resembling the form RuntimeError: Event loop is closed within garbage collection.",
+      "loc": {
+        "heading": "Synopsis - Core",
+        "lines": [
+          1265,
+          1275
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "One AsyncSession instance must not be shared by concurrent tasks; with asyncio.gather() and similar, use a separate AsyncSession per task.",
+      "quote": "Using concurrent tasks with asyncio, with APIs such as asyncio.gather() for example, should use a separate AsyncSession per individual task.",
+      "loc": {
+        "heading": "Using AsyncSession with Concurrent Tasks",
+        "lines": [
+          1473,
+          1476
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Adding the AsyncAttrs mixin (to a class or the Declarative Base) gives AsyncAttrs.awaitable_attrs, which returns any attribute as an awaitable.",
+      "quote": "This mixin, when added to a specific class or more generally to the Declarative Base superclass, provides an accessor AsyncAttrs.awaitable_attrs which delivers any attribute as an awaitable",
+      "loc": {
+        "heading": "Preventing Implicit IO when Using AsyncSession",
+        "lines": [
+          1490,
+          1493
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Lazy loading A.bs without eager loading fails under asyncio because implicit IO is not allowed; await a1.awaitable_attrs.bs loads it instead. Added in 2.0.13.",
+      "quote": "will normally use lazy loading, which in order to succeed will usually emit IO to the database, which will fail under asyncio as no implicit IO is allowed.",
+      "loc": {
+        "heading": "Preventing Implicit IO when Using AsyncSession",
+        "lines": [
+          1520,
+          1522
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Example access pattern for awaitable_attrs.",
+      "quote": "a1 = (await session.scalars(select(A))).one() for b1 in await a1.awaitable_attrs.bs:",
+      "loc": {
+        "heading": "Preventing Implicit IO when Using AsyncSession",
+        "lines": [
+          1527,
+          1528
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "selectinload() is named the most useful eager loading strategy for asyncio; relationships may also be declared lazy=\"raise\" when AsyncAttrs is not used.",
+      "quote": "The most useful eager loading strategy is the selectinload() eager loader",
+      "loc": {
+        "heading": "Preventing Implicit IO when Using AsyncSession",
+        "lines": [
+          1559,
+          1560
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "expire_on_commit should normally be False under asyncio, so attributes stay readable after commit; expire() should be avoided in favour of refresh().",
+      "quote": "Expiration should generally not be needed as Session.expire_on_commit should normally be set to False when using asyncio.",
+      "loc": {
+        "heading": "Preventing Implicit IO when Using AsyncSession",
+        "lines": [
+          1604,
+          1606
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "AsyncSession.run_sync() runs a plain synchronous function (receiving a sync Session) inside a greenlet, so sync-style ORM code including lazy loads can run from asyncio.",
+      "quote": "an optional method known as AsyncSession.run_sync() is provided which will run any Python function inside of a greenlet, where traditional synchronous programming concepts will be translated to use await when they reach the database driver.",
+      "loc": {
+        "heading": "Running Synchronous Methods and Functions under asyncio",
+        "lines": [
+          1692,
+          1696
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "The run_sync callable runs inline in the event loop and blocks on traditional IO; IO in it should only go through SQLAlchemy's asyncio database APIs.",
+      "quote": "The provided callable is invoked inline within the asyncio event loop, and will block on traditional IO calls. IO within this callable should only call into SQLAlchemy’s asyncio database APIs",
+      "loc": {
+        "heading": "method sqlalchemy.ext.asyncio.AsyncSession.async run_sync",
+        "lines": [
+          6937,
+          6940
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "The run_sync API-reference example opens the session with a plain 'with AsyncSession(async_engine)', unlike the 'async with' used elsewhere on the page.",
+      "quote": "with AsyncSession(async_engine) as async_session: … return_code = await async_session.run_sync( some_business_method, param=\"param1\" )",
+      "loc": {
+        "heading": "method sqlalchemy.ext.asyncio.AsyncSession.async run_sync",
+        "lines": [
+          6923,
+          6928
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "AsyncSession.begin() returns an AsyncSessionTransaction; database IO normally does not happen at begin because transactions start on demand.",
+      "quote": "Note that database IO will not normally occur when the session-level transaction is begun, as database transactions begin on an on-demand basis.",
+      "loc": {
+        "heading": "method sqlalchemy.ext.asyncio.AsyncSession.begin",
+        "lines": [
+          6197,
+          6199
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "Using async_sessionmaker's session in an async with block closes it at the end, equivalent to AsyncSession.close().",
+      "quote": "it may be used in a Python asynchronous context manager (i.e. async with: statement) so that it is automatically closed at the end of the block; this is equivalent to calling the AsyncSession.close() method.",
+      "loc": {
+        "heading": "Synopsis - ORM",
+        "lines": [
+          1465,
+          1468
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S6",
+      "summary": "The begin block commits when all operations succeed and calls rollback() immediately when an exception is raised, then re-raises it.",
+      "quote": "if all operations succeed, the Session.commit() method will be called, but if any exceptions are raised, the Session.rollback() method will be called so that the transaction is rolled back immediately, before propagating the exception outward.",
+      "loc": {
+        "heading": "Framing out a begin / commit / rollback block",
+        "lines": [
+          328,
+          332
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S6",
+      "summary": "Nested 'with session.begin():' inside 'with Session(engine) as session:': inner context commits if no exception, outer context closes the session.",
+      "quote": "inner context calls session.commit(), if there were no exceptions … outer context calls session.close()",
+      "loc": {
+        "heading": "Framing out a begin / commit / rollback block",
+        "lines": [
+          358,
+          359
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S6",
+      "summary": "The concurrency model is one Session per thread and one AsyncSession per task; a single AsyncSession must not be used in several asyncio tasks at once.",
+      "quote": "it is an unsynchronized, mutable, stateful object, so it is not safe to use a single instance of AsyncSession in multiple asyncio tasks at once.",
+      "loc": {
+        "heading": "Is the Session thread-safe? Is AsyncSession safe to share in concurrent tasks?",
+        "lines": [
+          1169,
+          1170
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S6",
+      "summary": "Exact wording of the concurrency rule.",
+      "quote": "The concurrency model for SQLAlchemy’s Session and AsyncSession is therefore Session per thread, AsyncSession per task.",
+      "loc": {
+        "heading": "Is the Session thread-safe? Is AsyncSession safe to share in concurrent tasks?",
+        "lines": [
+          1199,
+          1201
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "WebSockets are tested with the same TestClient, used in a with statement that connects to the WebSocket.",
+      "quote": "You can use the same TestClient to test WebSockets. For this, you use the TestClient in a with statement, connecting to the WebSocket:",
+      "loc": {
+        "heading": "Testing WebSockets",
+        "lines": [
+          407,
+          409
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Exact test pattern: client.websocket_connect(\"/ws\") as a context manager, then websocket.receive_json() and an assert.",
+      "quote": "def test_websocket(): client = TestClient(app) with client.websocket_connect(\"/ws\") as websocket: data = websocket.receive_json() assert data == {\"msg\": \"Hello WebSocket\"}",
+      "loc": {
+        "heading": "Testing WebSockets",
+        "lines": [
+          433,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "To test a route that uses a lifespan dependency, request inside 'with TestClient(app) as client'; entering runs startup, leaving runs cleanup.",
+      "quote": "To test a path operation that uses a lifespan dependency, make the request inside with TestClient(app) as client. Entering the block runs startup. Leaving it runs cleanup.",
+      "loc": {
+        "heading": "Testing Lifespan Dependencies",
+        "lines": [
+          417,
+          417
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "Pattern: set app.dependency_overrides[github_client] before the with TestClient(app) block, inside try; delete the override in finally.",
+      "quote": "def test_release(): app.dependency_overrides[github_client] = override_github_client try: with TestClient(app) as client: response = client.get(\"/version\")",
+      "loc": {
+        "heading": "Test with a fixed GitHub response",
+        "lines": [
+          442,
+          446
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "The override is removed with del in a finally block.",
+      "quote": "finally: del app.dependency_overrides[github_client]",
+      "loc": {
+        "heading": "Test with a fixed GitHub response",
+        "lines": [
+          453,
+          454
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Overrides of lifespan dependencies must be set before entering the TestClient block because FastAPI looks them up at startup; finally restores the original for later tests.",
+      "quote": "FastAPI looks up lifespan dependencies at startup, so the test sets app.dependency_overrides[github_client] before entering with TestClient(app). ... Removing the dependency override in finally restores the original dependency for later tests.",
+      "loc": {
+        "heading": "Test with a fixed GitHub response",
+        "lines": [
+          456,
+          456
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "Apps using FastAPI(lifespan=...) are tested with the same with TestClient(app) pattern.",
+      "quote": "Apps that pass a lifespan handler to FastAPI(lifespan=...) use the same with TestClient(app) pattern.",
+      "loc": {
+        "heading": "Test with a fixed GitHub response",
+        "lines": [
+          458,
+          458
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "The override uses an HTTPX AsyncClient with MockTransport, imported from a module named httpx2 (not httpx) on this page.",
+      "quote": "from httpx2 import AsyncClient, MockTransport, Request, Response",
+      "loc": {
+        "heading": "Test with a fixed GitHub response",
+        "lines": [
+          428,
+          428
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S7",
+      "summary": "asgi-lifespan sends startup/shutdown lifespan events to an ASGI app so it can be tested with HTTPX without an ASGI server.",
+      "quote": "Programmatically send startup/shutdown lifespan events into ASGI applications. When used in combination with an ASGI-capable HTTP client such as HTTPX, this allows mocking or testing ASGI applications without having to spin up an ASGI server.",
+      "loc": {
+        "heading": "asgi-lifespan",
+        "lines": [
+          417,
+          417
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S7",
+      "summary": "When the app uses lifespan state, pass manager.app (not app) to ASGITransport inside the LifespanManager block.",
+      "quote": "For your app to be aware of it, be sure to use manager.app instead of the app itself when inside the context manager.",
+      "loc": {
+        "heading": "Accessing state",
+        "lines": [
+          546,
+          546
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S7",
+      "summary": "LifespanManager startup_timeout and shutdown_timeout default to 5 seconds; None disables the timeout.",
+      "quote": "startup_timeout (Optional[float], defaults to 5): maximum number of seconds to wait for the application to startup. Use None for no timeout.",
+      "loc": {
+        "heading": "Parameters",
+        "lines": [
+          587,
+          587
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S7",
+      "summary": "If an exception occurs during startup, shutdown or in the block body, it propagates and no shutdown is performed.",
+      "quote": "If an exception occurs during startup, shutdown, or in the body of the async with block, it bubbles up and no shutdown is performed.",
+      "loc": {
+        "heading": "LifespanManager",
+        "lines": [
+          573,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S7",
+      "summary": "The README's testing example uses pytest-asyncio fixtures and @pytest.mark.asyncio, yielding manager.app from an app fixture and an AsyncClient from a client fixture.",
+      "quote": "async with LifespanManager(app) as manager: print(\"We're in!\") yield manager.app",
+      "loc": {
+        "heading": "Sending lifespan events for testing",
+        "lines": [
+          510,
+          512
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S7",
+      "summary": "The README test is marked with pytest.mark.asyncio (pytest-asyncio plugin).",
+      "quote": "@pytest.mark.asyncio async def test_home(client):",
+      "loc": {
+        "heading": "Sending lifespan events for testing",
+        "lines": [
+          520,
+          521
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how to reset dependency overrides",
+      "facts": [
+        "F11",
+        "F38"
+      ],
+      "note": "testing-dependencies resets all overrides with app.dependency_overrides = {}; testing-lifespan deletes one key with del in a finally block"
+    },
+    {
+      "id": "X2",
+      "topic": "async test marker plugin",
+      "facts": [
+        "F5",
+        "F47"
+      ],
+      "note": "FastAPI docs use @pytest.mark.anyio (AnyIO plugin); the asgi-lifespan README uses @pytest.mark.asyncio with pytest-asyncio fixtures"
+    },
+    {
+      "id": "X3",
+      "topic": "opening an AsyncSession: with or async with",
+      "facts": [
+        "F27",
+        "F29"
+      ],
+      "note": "run_sync API example uses plain 'with AsyncSession(...)'; the narrative sections use 'async with'"
+    }
+  ]
+}

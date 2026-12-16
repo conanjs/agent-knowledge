@@ -1,0 +1,723 @@
+{
+ "profile": "pitfall",
+ "question": "What goes wrong with FastAPI's dependency-injection system, and which misconceptions do users hold, up to FastAPI 0.168.1 (released 2026-12-14)?",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://fastapi.tiangolo.com/release-notes/",
+   "cache": "cache/ec26c750570f.txt",
+   "fetched": "2026-12-16T08:32:31Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (FastAPI's official release notes, facts about FastAPI)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://github.com/fastapi/fastapi/issues/11143",
+   "cache": "cache/1a07663b3423.txt",
+   "fetched": "2026-12-16T08:39:42Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "github.com/*/*/issues/",
+   "rank_basis": "tier A: github.com/*/*/issues/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://github.com/fastapi/fastapi/discussions/6834",
+   "cache": "cache/0d40fa5ce86b.txt",
+   "fetched": "2026-12-16T08:39:44Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "github.com/*/*/discussions/",
+   "rank_basis": "tier A: github.com/*/*/discussions/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://dev.to/r9v/one-blocking-call-freezes-every-request-fastapis-def-vs-async-def-52lh",
+   "cache": "cache/b4bd182eda41.txt",
+   "fetched": "2026-12-16T08:39:44Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "dev.to/",
+   "rank_basis": "tier A: dev.to/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://dev.to/anas_issath/my-fastapi-dependency-ran-once-when-i-needed-it-twice-1dgd",
+   "cache": "cache/e3f3a90cb0ff.txt",
+   "fetched": "2026-12-16T08:42:08Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "dev.to/",
+   "rank_basis": "tier A: dev.to/",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "0.28.0 introduced the per-request dependency cache: a dependency is not called more than once within the same request.",
+   "quote": "Implement dependency cache per request. … This avoids calling each dependency multiple times for the same request.",
+   "loc": {
+    "heading": "0.28.0 (2019-06-05)",
+    "lines": [
+     15296,
+     15298
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "0.28.0: a dependency declared in a decorator or router (include_router) and again in the path operation is called only once.",
+   "quote": "if a dependency was declared as a path operation decorator dependency, possibly at the router level (with .include_router()) and then it is declared again in a specific path operation, the dependency will be called only once.",
+   "loc": {
+    "heading": "0.28.0 (2019-06-05)",
+    "lines": [
+     15302,
+     15302
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "0.28.0: the cache is turned off per declaration with use_cache=False.",
+   "quote": "The cache can be disabled per dependency declaration, using use_cache=False as in Depends(your_dependency, use_cache=False).",
+   "loc": {
+    "heading": "0.28.0 (2019-06-05)",
+    "lines": [
+     15304,
+     15304
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "0.74.0 (breaking): yield dependencies started to receive HTTPException and custom exceptions, and the exception is raised again after the dependency handles it so exception handlers can catch it.",
+   "quote": "After the dependency with yield handles the exception (or not) the exception is raised again. So that any exception handlers can catch it, or ultimately the default internal ServerErrorMiddleware.",
+   "loc": {
+    "heading": "0.74.0 (2022-02-17)",
+    "lines": [
+     13211,
+     13211
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "0.74.0: code after yield that broke on receiving an exception should use try/finally so cleanup runs regardless.",
+   "quote": "If you depended on exceptions not being received by dependencies with yield, and receiving an exception breaks the code after yield, you can use a block with try and finally:",
+   "loc": {
+    "heading": "0.74.0 (2022-02-17)",
+    "lines": [
+     13213,
+     13213
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "0.82.0 removed the capacity limiter for yield-dependency exit code so it always runs, to avoid deadlocks when closing DB connections.",
+   "quote": "Allow exit code for dependencies with yield to always execute, by removing capacity limiter for them, to e.g. allow closing DB connections without deadlocks. PR #5122",
+   "loc": {
+    "heading": "0.82.0 (2022-09-04)",
+    "lines": [
+     12583,
+     12583
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "0.80.0 fixed the dependency cache when the same dependency is used in Security() and Depends() with different OAuth2 scopes.",
+   "quote": "Fix cached dependencies when using a dependency in Security() and other places (e.g. Depends()) with different OAuth2 scopes. PR #2945",
+   "loc": {
+    "heading": "0.80.0 (2022-08-23)",
+    "lines": [
+     12785,
+     12785
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "0.106.0 breaking change: resources from yield dependencies can no longer be used in background tasks.",
+   "quote": "Using resources from dependencies with yield in background tasks is no longer supported.",
+   "loc": {
+    "heading": "0.106.0 (2023-12-25)",
+    "lines": [
+     10973,
+     10973
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "0.106.0 made it possible to raise HTTPException and other exceptions in the code after yield.",
+   "quote": "Dependencies with yield now can raise HTTPException and other exceptions after yield.",
+   "loc": {
+    "heading": "0.106.0 (2023-12-25)",
+    "lines": [
+     10979,
+     10979
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "Before 0.106.0 the exit code ran after the response was sent (after exception handlers), by design so background tasks could reuse yielded objects.",
+   "quote": "Before FastAPI 0.106.0, raising exceptions after yield was not possible, the exit code in dependencies with yield was executed after the response was sent, so Exception Handlers would have already run. … This was designed this way mainly to allow using the same objects \"yielded\" by dependencies inside of background tasks, because the exit code would be executed after the background tasks were finished.",
+   "loc": {
+    "heading": "0.106.0 (2023-12-25)",
+    "lines": [
+     11011,
+     11013
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "0.106.0 changed this because the old order held a resource such as a DB connection while the response travelled over the network.",
+   "quote": "as this would mean waiting for the response to travel through the network while unnecessarily holding a resource in a dependency with yield (for example a database connection), this was changed in FastAPI 0.106.0.",
+   "loc": {
+    "heading": "0.106.0 (2023-12-25)",
+    "lines": [
+     11015,
+     11015
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "Migration advice in 0.106.0: create a new DB session inside the background task and pass the object ID, not the DB object.",
+   "quote": "now you should create the resources for background tasks inside the background task itself, and use internally only data that doesn't depend on the resources of dependencies with yield. … you would create a new database session inside of the background task",
+   "loc": {
+    "heading": "0.106.0 (2023-12-25)",
+    "lines": [
+     11019,
+     11021
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "0.110.0 breaking change: a yield dependency that catches an exception with except must raise again; the old swallowing behaviour caused growing memory on internal server errors.",
+   "quote": "Fix unhandled growing memory for internal server errors, refactor dependencies with yield and except to require raising again as in regular Python. … This is a breaking change (and only slightly) if you used dependencies with yield, used except in those dependencies, and didn't raise again.",
+   "loc": {
+    "heading": "0.110.0 (2024-02-24)",
+    "lines": [
+     10439,
+     10441
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "0.110.0: the reported harm was memory allocated before an unhandled exception not being released.",
+   "quote": "reported internally by @rushilsrivastava as a memory leak when the server had unhandled exceptions that would produce internal server errors, the memory allocated before that point would not be released.",
+   "loc": {
+    "heading": "0.110.0 (2024-02-24)",
+    "lines": [
+     10443,
+     10443
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "0.110.0: the fix in user code is to put raise after except.",
+   "quote": "Now you need to make sure you raise again after except, just as you would in regular Python:",
+   "loc": {
+    "heading": "0.110.0 (2024-02-24)",
+    "lines": [
+     10455,
+     10455
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "Before 0.118.0 the exit code ran before the response was sent, so a StreamingResponse could not use a DB session from a yield dependency because it was already closed.",
+   "quote": "Before FastAPI 0.118.0, if you used a dependency with yield, it would run the exit code after the path operation function returned but right before sending the response. … if you had a database session in a dependency with yield, the StreamingResponse would not be able to use that session while streaming data because the session would have already been closed in the exit code after yield.",
+   "loc": {
+    "heading": "0.118.0 (2025-09-29)",
+    "lines": [
+     7665,
+     7669
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S1",
+   "summary": "0.118.0 reverted that: the exit code after yield runs after the response is sent (PR #14099, also for UploadFiles).",
+   "quote": "This behavior was reverted in 0.118.0, to make the exit code after yield be executed after the response is sent.",
+   "loc": {
+    "heading": "0.118.0 (2025-09-29)",
+    "lines": [
+     7671,
+     7671
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S1",
+   "summary": "0.121.0 added dependency scopes, with scope=\"request\" for yield dependencies that exit before the response is sent.",
+   "quote": "Add support for dependencies with scopes, support scope=\"request\" for dependencies with yield that exit before the response is sent. PR #14262",
+   "loc": {
+    "heading": "0.121.0 (2025-11-03)",
+    "lines": [
+     7457,
+     7457
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S1",
+   "summary": "0.121.1 fixed Depends(func, scope=\"function\") for top-level dependencies without parameters.",
+   "quote": "Fix Depends(func, scope='function') for top level (parameterless) dependencies. PR #14301",
+   "loc": {
+    "heading": "0.121.1 (2025-11-08)",
+    "lines": [
+     7441,
+     7441
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S1",
+   "summary": "0.162.7 fixed the cleanup of async yield dependencies when the request is cancelled.",
+   "quote": "Fix async yield dependency cleanup on cancellation. PR #16739",
+   "loc": {
+    "heading": "0.162.7 (2026-11-13)",
+    "lines": [
+     4849,
+     4849
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S1",
+   "summary": "0.163.0 added concurrency limits per dependency via Depends(max_concurrency=...).",
+   "quote": "Add dependency concurrency limits with Depends(max_concurrency=...). PR #16746",
+   "loc": {
+    "heading": "0.163.0 (2026-11-14)",
+    "lines": [
+     4843,
+     4843
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S1",
+   "summary": "0.166.0 added lifespan dependencies.",
+   "quote": "Add lifespan dependencies. PR #16891",
+   "loc": {
+    "heading": "0.166.0 (2026-12-09)",
+    "lines": [
+     4687,
+     4687
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S1",
+   "summary": "0.167.0 allowed Annotated dependencies in dependencies= lists.",
+   "quote": "Support Annotated dependencies in dependencies= lists. PR #16900",
+   "loc": {
+    "heading": "0.167.0 (2026-12-10)",
+    "lines": [
+     4677,
+     4677
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S1",
+   "summary": "0.168.0 added support for @contextmanager and @asynccontextmanager dependencies.",
+   "quote": "Support @contextmanager and @asynccontextmanager dependencies. PR #16904",
+   "loc": {
+    "heading": "0.168.0 (2026-12-11)",
+    "lines": [
+     4671,
+     4671
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S2",
+   "summary": "The reporter shows that after 0.106 a yield-dependency session is closed before an HTTP middleware can commit it, so it is never committed.",
+   "quote": "# The session is not committed, because it's closed before the middleware is called.",
+   "loc": {
+    "heading": "Context managers in Depends are broken after 0.106 #11143",
+    "lines": [
+     300,
+     306
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S2",
+   "summary": "The reporter says that before 0.106 the exit code ran after middlewares, and that the docs only mention background tasks, not middlewares.",
+   "quote": "Before 0.106, Depends execution after yield was after middlewares, which allowed to access resources created for a route (e.g. sessions) and do something with them depending on the response (which cannot be done with Depends), but after 0.106, the behavior has changed and this feature is no longer available. The documentation only talks about background tasks, but not a word about middlewares.",
+   "loc": {
+    "heading": "Context managers in Depends are broken after 0.106 #11143",
+    "lines": [
+     310,
+     310
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S2",
+   "summary": "A contributor reports that StreamingResponses stopped working with Depends resources after 0.106 and that this was not in the release notes.",
+   "quote": "StreamingResponse's no longer work with Depends resources. Since this is a pretty large change in behavior, and wasn't called out in the release notes, I wonder if this is intended.",
+   "loc": {
+    "heading": "Context managers in Depends are broken after 0.106 #11143",
+    "lines": [
+     357,
+     357
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S2",
+   "summary": "A user reports that a psycopg connection from a yield dependency used inside a StreamingResponse generator fails with \"the connection is closed\".",
+   "quote": "But, I get the following error: … psycopg.OperationalError: the connection is closed",
+   "loc": {
+    "heading": "Context managers in Depends are broken after 0.106 #11143",
+    "lines": [
+     800,
+     811
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S2",
+   "summary": "A user reports a workaround (closing the pooled connection in a background task) was not guaranteed to run and took down the connection pool on errors.",
+   "quote": "It seems the background task is not guaranteed to run, and thus our connection pool is failing when ever there is any error, essentially taking down the entire program, and we must restart.",
+   "loc": {
+    "heading": "Context managers in Depends are broken after 0.106 #11143",
+    "lines": [
+     531,
+     531
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S2",
+   "summary": "Users pinned FastAPI below 0.106 (one team on 0.105 for 18 months) to keep the old behaviour.",
+   "quote": "we've been stuck on version 0.105 for 18 months at this point...",
+   "loc": {
+    "heading": "Context managers in Depends are broken after 0.106 #11143",
+    "lines": [
+     853,
+     853
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S2",
+   "summary": "A user quotes the middleware docs saying yield exit code runs after the middleware, which contradicted what they observed on 0.115.4.",
+   "quote": "I noticed the same problem (version 0.115.4), and I was confused for a moment because the documentation says the contrary: … If you have dependencies with yield, the exit code will run after the middleware.",
+   "loc": {
+    "heading": "Context managers in Depends are broken after 0.106 #11143",
+    "lines": [
+     652,
+     654
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S2",
+   "summary": "The maintainer closed the issue stating FastAPI 0.118.0 shipped the fix (#14099).",
+   "quote": "FastAPI 0.118.0 was just released with the fix in #14099.",
+   "loc": {
+    "heading": "Context managers in Depends are broken after 0.106 #11143",
+    "lines": [
+     968,
+     968
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S3",
+   "summary": "A user overriding a parametrized class dependency (callable instance) found the test still ran the original dependency; plain functions worked.",
+   "quote": "when I'm trying to add the dependency to the dependency_overrides dict and run my tests, the tests runs with the original dependency instead of the mock dependency I created. … The problem occurs only with class dependencies.",
+   "loc": {
+    "heading": "Using app.dependency_overrides with parametrized depenencies",
+    "lines": [
+     234,
+     236
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S3",
+   "summary": "The keys tried were the class itself and a new instance NameDependency('foo'), neither matched the instance used in Depends().",
+   "quote": "app.dependency_overrides[NameDependency] = Mock(return_value='bar')",
+   "loc": {
+    "heading": "Using app.dependency_overrides with parametrized depenencies",
+    "lines": [
+     253,
+     264
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S3",
+   "summary": "The accepted answer attributes the failure to the class not being hashable, so the dict lookup in dependency_overrides fails.",
+   "quote": "It's because your NameDependency class isn't hashable (so the lookups in the dependency_overrides dict is failing).",
+   "loc": {
+    "heading": "Using app.dependency_overrides with parametrized depenencies",
+    "lines": [
+     294,
+     294
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S3",
+   "summary": "The fix shown: make the class a frozen dataclass with eq=True and use an equal instance NameDependency(\"foo\") as the override key.",
+   "quote": "@dataclass(frozen=True, eq=True) … app.dependency_overrides[NameDependency(\"foo\")] = lambda: \"bar\"",
+   "loc": {
+    "heading": "Using app.dependency_overrides with parametrized depenencies",
+    "lines": [
+     302,
+     316
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S4",
+   "summary": "The article (about endpoints) says async def runs on the event loop while plain def goes to a threadpool capped at 40 threads by default.",
+   "quote": "An async def endpoint runs on the event loop, in the single thread where the entire async world lives. A plain def endpoint gets sent to a worker threadpool, capped at 40 threads by default",
+   "loc": {
+    "heading": "Two dispatch paths",
+    "lines": [
+     67,
+     67
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S4",
+   "summary": "A blocking call inside a coroutine holds the only loop thread, so no other request advances during the call.",
+   "quote": "A coroutine that calls requests.get, or time.sleep, or a synchronous database driver, or a heavyweight ORM query doesn't yield, it holds the one thread hostage until the call returns.",
+   "loc": {
+    "heading": "Two dispatch paths",
+    "lines": [
+     69,
+     69
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "The author ranks async def wrapping a blocking call as the worst option, worse than plain def, because it stalls the whole process.",
+   "quote": "the whole process stalls for the duration of every call",
+   "loc": {
+    "heading": "The perverse gradient",
+    "lines": [
+     88,
+     90
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S4",
+   "summary": "The reported incident: converting def endpoints to async def made p99 latency spike on every endpoint, including /health, at low CPU.",
+   "quote": "p99 spikes on every endpoint at once. Not the heavy ones, all of them, including /health, which returns a constant and has no business being slow. CPU is low.",
+   "loc": {
+    "heading": "One blocking call freezes every request: FastAPI's def vs async def",
+    "lines": [
+     63,
+     63
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S4",
+   "summary": "Fixes named: use async libraries, declare the function as plain def, or offload one call with run_in_threadpool; the 40-thread pool is shared.",
+   "quote": "from starlette.concurrency import run_in_threadpool",
+   "loc": {
+    "heading": "The fixes",
+    "lines": [
+     114,
+     118
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S4",
+   "summary": "The author's rule: async def only when everything inside is async, plain def when unsure.",
+   "quote": "async def only when everything inside is genuinely async, plain def whenever you're not sure, because the framework protects sync code and trusts async code",
+   "loc": {
+    "heading": "async is a contract, not a speedup",
+    "lines": [
+     124,
+     124
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S5",
+   "summary": "The author expected a dependency declared twice in one endpoint to run twice; it ran once and both parameters got the same object.",
+   "quote": "I expected rate_limit_check to run twice, once for check_a and once for check_b. … It ran once. check_a and check_b were handed the exact same object: the result of a single call.",
+   "loc": {
+    "heading": "The setup that looked obviously correct",
+    "lines": [
+     89,
+     91
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S5",
+   "summary": "Harm stated: one of two rate-limit checks silently did not happen in production, letting users through.",
+   "quote": "in production, one of the two checks just… wasn't happening. Users who should have been blocked by the IP limit were sailing through.",
+   "loc": {
+    "heading": "My FastAPI Dependency Ran Once When I Needed It Twice",
+    "lines": [
+     64,
+     64
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S5",
+   "summary": "The cache is per request and bites dependencies with side effects or that must give a fresh value (counters, tokens, re-reads of mutable state).",
+   "quote": "It only becomes a bug when your dependency has a side effect or is supposed to produce a fresh result each time",
+   "loc": {
+    "heading": "Why it was invisible until it wasn't",
+    "lines": [
+     111,
+     119
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S5",
+   "summary": "Shared sub-dependencies are cached the same way, not only a dependency declared twice.",
+   "quote": "Remember shared sub-dependencies trigger this too, not just declaring a dependency twice. If dependency A and dependency B both depend on C, then C is cached and runs once per request.",
+   "loc": {
+    "heading": "How to catch it before it catches you",
+    "lines": [
+     161,
+     161
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S5",
+   "summary": "Fix: Depends(dep, use_cache=False) makes the dependency run at each declaration.",
+   "quote": "With use_cache=False, rate_limit_check runs twice, once per declaration, exactly as I'd originally assumed it would.",
+   "loc": {
+    "heading": "The one-keyword fix",
+    "lines": [
+     139,
+     139
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S5",
+   "summary": "The bug is invisible to tests that reach the dependency only once.",
+   "quote": "The bug is invisible to single-invocation tests by its nature.",
+   "loc": {
+    "heading": "How to catch it before it catches you",
+    "lines": [
+     165,
+     165
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "what the 0.106.0 change broke",
+   "facts": [
+    "F8",
+    "F26",
+    "F27"
+   ],
+   "note": "release notes name only background tasks; the issue reports middlewares and StreamingResponse also broke and says this was not in the notes"
+  },
+  {
+   "id": "X2",
+   "topic": "do background tasks regain yield resources after 0.118.0?",
+   "facts": [
+    "F8",
+    "F17"
+   ],
+   "note": "0.106.0 drops background-task support; the 0.118.0 entry says exit code runs after the response is sent but does not mention background tasks"
+  },
+  {
+   "id": "X3",
+   "topic": "does yield exit code run after middleware?",
+   "facts": [
+    "F25",
+    "F31"
+   ],
+   "note": "docs quoted in the issue say after the middleware; the issue shows it closed before the middleware on 0.106-0.115"
+  }
+ ]
+}

@@ -1,0 +1,1056 @@
+{
+ "profile": "ground-truth",
+ "question": "What are the exact rules and mechanism of the request flow in FastAPI 0.168.1 (Starlette 1.10.0, Pydantic 2.14.4): parameter sources, request validation and 422 body, response_model/return annotation serialization and filters, route matching order, OpenAPI generation and caching, default exception handlers and exception middleware order?",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://fastapi.tiangolo.com/tutorial/response-model/",
+   "cache": "cache/188ea97b3772.txt",
+   "fetched": "2026-12-16T08:39:51Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (FastAPI official docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://fastapi.tiangolo.com/tutorial/handling-errors/",
+   "cache": "cache/9e3b6bbf2b53.txt",
+   "fetched": "2026-12-16T08:25:52Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (FastAPI official docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://raw.githubusercontent.com/fastapi/fastapi/0.168.1/fastapi/routing.py",
+   "cache": "cache/dd69cb99503f.txt",
+   "fetched": "2026-12-16T08:27:42Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (fastapi/fastapi source at tag 0.168.1)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://raw.githubusercontent.com/fastapi/fastapi/0.168.1/fastapi/dependencies/utils.py",
+   "cache": "cache/f6a7d15e8d4b.txt",
+   "fetched": "2026-12-16T08:39:52Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (fastapi/fastapi source at tag 0.168.1)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/applications.py",
+   "cache": "cache/3a23e47051f3.txt",
+   "fetched": "2026-12-16T08:39:52Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (fastapi/fastapi source at tag 0.168.1)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/exception_handlers.py",
+   "cache": "cache/b7caad495052.txt",
+   "fetched": "2026-12-16T08:42:44Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (fastapi/fastapi source at tag 0.168.1)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "With a return type annotation, FastAPI validates the returned data and returns a server error instead of incorrect data when it is invalid.",
+   "quote": "If the data is invalid (e.g. you are missing a field), it means that your app code is broken, not returning what it should, and it will return a server error instead of returning incorrect data.",
+   "loc": {
+    "heading": "Validate the returned data.",
+    "lines": [
+     526,
+     528
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The return type is also used to add a JSON Schema for the response in the OpenAPI path operation and to serialize the data to JSON using Pydantic.",
+   "quote": "Add a JSON Schema for the response, in the OpenAPI path operation.",
+   "loc": {
+    "heading": "Validate the returned data.",
+    "lines": [
+     530,
+     530
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "The return type limits and filters the output data to what the type defines.",
+   "quote": "It will limit and filter the output data to what is defined in the return type.",
+   "loc": {
+    "heading": "Validate the returned data.",
+    "lines": [
+     540,
+     540
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "response_model is a parameter of the path operation decorator (get, post, ...), not of the path operation function.",
+   "quote": "Notice that response_model is a parameter of the \"decorator\" method (get, post, etc). Not of your path operation function, like all the parameters and body.",
+   "loc": {
+    "heading": "response_model Parameter&para;",
+    "lines": [
+     593,
+     593
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "When both a return type and response_model are declared, response_model takes priority.",
+   "quote": "If you declare both a return type and a response_model, the response_model will take priority and be used by FastAPI.",
+   "loc": {
+    "heading": "response_model Priority&para;",
+    "lines": [
+     607,
+     607
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "response_model=None disables creating a response model for that path operation, e.g. when annotations are not valid Pydantic fields.",
+   "quote": "You can also use response_model=None to disable creating a response model for that path operation, you might need to do it if you are adding type annotations for things that are not valid Pydantic fields",
+   "loc": {
+    "heading": "response_model Priority&para;",
+    "lines": [
+     611,
+     611
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "A return annotation that is Response or a subclass of it is handled automatically (no response model is built from it).",
+   "quote": "This simple case is handled automatically by FastAPI because the return type annotation is the class (or a subclass of) Response.",
+   "loc": {
+    "heading": "Return a Response Directly&para;",
+    "lines": [
+     833,
+     833
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "An annotation that is not a valid Pydantic type (e.g. a database object, or a union of Response and dict) makes FastAPI fail when it tries to build the response model.",
+   "quote": "FastAPI will try to create a Pydantic response model from that type annotation, and will fail.",
+   "loc": {
+    "heading": "Invalid Return Type Annotations&para;",
+    "lines": [
+     854,
+     854
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "With response_model_exclude_unset=True, fields left at their defaults are not included; only values actually set are returned.",
+   "quote": "and those default values won't be included in the response, only the values actually set.",
+   "loc": {
+    "heading": "Use the response_model_exclude_unset parameter&para;",
+    "lines": [
+     954,
+     954
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "response_model_exclude_defaults=True and response_model_exclude_none=True are also available, following Pydantic's exclude_defaults and exclude_none.",
+   "quote": "response_model_exclude_defaults=True … response_model_exclude_none=True … as described in the Pydantic docs for exclude_defaults and exclude_none.",
+   "loc": {
+    "heading": "Use the response_model_exclude_unset parameter&para;",
+    "lines": [
+     967,
+     971
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "Values explicitly set to the same value as the default are still included under exclude_unset.",
+   "quote": "even though description, tax, and tags have the same values as the defaults, they were set explicitly (instead of taken from the defaults).",
+   "loc": {
+    "heading": "Data with the same values as the defaults&para;",
+    "lines": [
+     998,
+     1000
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "response_model_include and response_model_exclude take a set of attribute names to include (omitting the rest) or exclude.",
+   "quote": "They take a set of str with the name of the attributes to include (omitting the rest) or to exclude (including the rest).",
+   "loc": {
+    "heading": "response_model_include and response_model_exclude&para;",
+    "lines": [
+     1012,
+     1012
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "The OpenAPI JSON Schema still shows the complete model when response_model_include/exclude are used; the page recommends separate classes instead.",
+   "quote": "the JSON Schema generated in your app's OpenAPI (and the docs) will still be the one for the complete model, even if you use response_model_include or response_model_exclude to omit some attributes.",
+   "loc": {
+    "heading": "response_model_include and response_model_exclude&para;",
+    "lines": [
+     1018,
+     1020
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "Raising HTTPException(status_code=404, detail=\"Item not found\") gives status 404 and the JSON body {\"detail\": \"Item not found\"}.",
+   "quote": "that client will receive an HTTP status code of 404 (the \"not found\" error), and a JSON response of: { \"detail\": \"Item not found\" }",
+   "loc": {
+    "heading": "The resulting response&para;",
+    "lines": [
+     533,
+     537
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "HTTPException's detail may be any JSON-convertible value, not only str.",
+   "quote": "When raising an HTTPException, you can pass any value that can be converted to JSON as the parameter detail, not only str.",
+   "loc": {
+    "heading": "The resulting response&para;",
+    "lines": [
+     541,
+     541
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "FastAPI's default exception handlers return the default JSON responses for a raised HTTPException and for invalid request data, and can be overridden.",
+   "quote": "These handlers are in charge of returning the default JSON responses when you raise an HTTPException and when the request has invalid data.",
+   "loc": {
+    "heading": "Override the default exception handlers&para;",
+    "lines": [
+     619,
+     623
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "Invalid request data makes FastAPI raise RequestValidationError internally, which has a default handler; override it with @app.exception_handler(RequestValidationError).",
+   "quote": "When a request contains invalid data, FastAPI internally raises a RequestValidationError. And it also includes a default exception handler for it.",
+   "loc": {
+    "heading": "Override request validation exceptions&para;",
+    "lines": [
+     627,
+     629
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "The page's example of the default JSON error for /items/foo shows a detail list with loc, msg and type keys, using the old message \"value is not a valid integer\" and type \"type_error.integer\".",
+   "quote": "\"detail\": [ { \"loc\": [ \"path\", \"item_id\" ], \"msg\": \"value is not a valid integer\", \"type\": \"type_error.integer\" } ]",
+   "loc": {
+    "heading": "Override request validation exceptions&para;",
+    "lines": [
+     662,
+     671
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "The same example's text output shows the current error message \"Input should be a valid integer, unable to parse string as an integer\" with loc ('path', 'item_id').",
+   "quote": "Field: ('path', 'item_id'), Error: Input should be a valid integer, unable to parse string as an integer",
+   "loc": {
+    "heading": "Override request validation exceptions&para;",
+    "lines": [
+     677,
+     677
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "RequestValidationError carries the body it received with invalid data; the example handler returns 422 with detail and body.",
+   "quote": "The RequestValidationError contains the body it received with invalid data.",
+   "loc": {
+    "heading": "Use the RequestValidationError body&para;",
+    "lines": [
+     723,
+     723
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S2",
+   "summary": "FastAPI's HTTPException inherits from Starlette's; the only difference is that FastAPI's accepts any JSON-able detail while Starlette's accepts only strings.",
+   "quote": "FastAPI's HTTPException error class inherits from Starlette's HTTPException error class. The only difference is that FastAPI's HTTPException accepts any JSON-able data for the detail field, while Starlette's HTTPException only accepts strings for it.",
+   "loc": {
+    "heading": "FastAPI's HTTPException vs Starlette's HTTPException&para;",
+    "lines": [
+     780,
+     782
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S2",
+   "summary": "Exception handlers should be registered for Starlette's HTTPException so they also catch ones raised by Starlette internals or extensions.",
+   "quote": "But when you register an exception handler, you should register it for Starlette's HTTPException. This way, if any part of Starlette's internal code, or a Starlette extension or plug-in, raises a Starlette HTTPException, your handler will be able to catch and handle it.",
+   "loc": {
+    "heading": "FastAPI's HTTPException vs Starlette's HTTPException&para;",
+    "lines": [
+     786,
+     788
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S2",
+   "summary": "The default handlers can be imported and reused from fastapi.exception_handlers.",
+   "quote": "you can import and reuse the default exception handlers from fastapi.exception_handlers",
+   "loc": {
+    "heading": "Reuse FastAPI's exception handlers&para;",
+    "lines": [
+     796,
+     796
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "serialize_response validates the return value against the response field with loc (\"response\",) and raises ResponseValidationError when there are errors.",
+   "quote": "value, errors = field.validate(response_content, {}, loc=(\"response\",)) … if errors: … raise ResponseValidationError(",
+   "loc": {
+    "heading": "async def serialize_response(",
+    "lines": [
+     356,
+     363
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "After validation, the response field serializes with include, exclude, by_alias, exclude_unset, exclude_defaults and exclude_none; with no response field the content goes through jsonable_encoder.",
+   "quote": "serializer = field.serialize_json if dump_json else field.serialize … exclude_unset=exclude_unset, exclude_defaults=exclude_defaults, exclude_none=exclude_none, ) else: return jsonable_encoder(response_content)",
+   "loc": {
+    "heading": "async def serialize_response(",
+    "lines": [
+     368,
+     380
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "A body that fails JSON decoding produces a RequestValidationError with type json_invalid, loc (\"body\", position) and msg \"JSON decode error\".",
+   "quote": "\"type\": \"json_invalid\", \"loc\": (\"body\", e.pos), \"msg\": \"JSON decode error\",",
+   "loc": {
+    "heading": "def get_request_handler(",
+    "lines": [
+     504,
+     506
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "Other body parsing failures become HTTPException with status 400 and detail \"There was an error parsing the body\".",
+   "quote": "http_error = HTTPException( status_code=400, detail=\"There was an error parsing the body\" )",
+   "loc": {
+    "heading": "def get_request_handler(",
+    "lines": [
+     524,
+     526
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "The body is parsed as JSON only when the content-type main type is application and the subtype is json or ends with +json; with no content-type it is parsed as JSON only when strict content type is off.",
+   "quote": "if not actual_strict_content_type: json_body = await request.json() … if message.get_content_maintype() == \"application\": subtype = message.get_content_subtype() if subtype == \"json\" or subtype.endswith(\"+json\"):",
+   "loc": {
+    "heading": "def get_request_handler(",
+    "lines": [
+     487,
+     494
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "The handler calls solve_dependencies and runs the endpoint only when there are no errors.",
+   "quote": "errors = solved_result.errors assert dependant.call  # For types if not errors:",
+   "loc": {
+    "heading": "def get_request_handler(",
+    "lines": [
+     550,
+     552
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "If the endpoint returns a Response instance, it is used as the response directly, with no serialize_response step.",
+   "quote": "if isinstance(raw_response, Response): if raw_response.background is None: raw_response.background = solved_result.background_tasks response = raw_response",
+   "loc": {
+    "heading": "def get_request_handler(",
+    "lines": [
+     778,
+     781
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "When a response field exists and no custom response_class was set, FastAPI serializes straight to JSON bytes (dump_json) via Pydantic's Rust core and builds a plain Response with media type application/json; otherwise it uses the response class.",
+   "quote": "use_dump_json = response_field is not None and isinstance( response_class, DefaultPlaceholder )",
+   "loc": {
+    "heading": "def get_request_handler(",
+    "lines": [
+     791,
+     793
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S3",
+   "summary": "If the status code does not allow a body, the response body is emptied.",
+   "quote": "if not is_body_allowed_for_status_code(response.status_code): response.body = b\"\"",
+   "loc": {
+    "heading": "def get_request_handler(",
+    "lines": [
+     816,
+     817
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S3",
+   "summary": "Collected errors are raised as one RequestValidationError carrying the errors and the received body.",
+   "quote": "if errors: validation_error = RequestValidationError( errors, body=None if body is Undefined else body,",
+   "loc": {
+    "heading": "def get_request_handler(",
+    "lines": [
+     819,
+     822
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S3",
+   "summary": "When response_model is left at its default, the return annotation is read; a Response subclass gives response_model None, a streaming generator item type gives None, otherwise the annotation becomes the response model.",
+   "quote": "if isinstance(response_model, DefaultPlaceholder): return_annotation = get_typed_return_annotation(endpoint) if lenient_issubclass(return_annotation, Response): response_model = None",
+   "loc": {
+    "heading": "def _populate_api_route_state(",
+    "lines": [
+     1181,
+     1184
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S3",
+   "summary": "Otherwise the return annotation is used as response_model.",
+   "quote": "else: response_model = return_annotation",
+   "loc": {
+    "heading": "def _populate_api_route_state(",
+    "lines": [
+     1200,
+     1201
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S3",
+   "summary": "A response model with a status code that allows no body is an assertion error at route creation.",
+   "quote": "assert is_body_allowed_for_status_code(status_code), ( f\"Status code {status_code} must not have a response body\"",
+   "loc": {
+    "heading": "def _populate_api_route_state(",
+    "lines": [
+     1204,
+     1205
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S3",
+   "summary": "The response field is created in serialization mode.",
+   "quote": "mode=\"serialization\",",
+   "loc": {
+    "heading": "def _populate_api_route_state(",
+    "lines": [
+     1211,
+     1211
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S4",
+   "summary": "A parameter is a path parameter when its name is among the path's parameter names.",
+   "quote": "is_path_param = param_name in path_param_names",
+   "loc": {
+    "heading": "def analyze_param(",
+    "lines": [
+     469,
+     469
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "Path parameters cannot have default values (assertion when Annotated is used with a default).",
+   "quote": "assert not is_path_param, \"Path parameters cannot have default values\"",
+   "loc": {
+    "heading": "def analyze_param(",
+    "lines": [
+     491,
+     491
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S4",
+   "summary": "Request, WebSocket, HTTPConnection, Response, BackgroundTasks and SecurityScopes annotations are injected specially when no Depends is given.",
+   "quote": "if depends is None and lenient_issubclass( type_annotation, ( Request, WebSocket, HTTPConnection, Response, StarletteBackgroundTasks, SecurityScopes, ),",
+   "loc": {
+    "heading": "def analyze_param(",
+    "lines": [
+     525,
+     534
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S4",
+   "summary": "With no explicit FieldInfo or Depends: path name -> Path; UploadFile annotation -> File; non-scalar annotation -> Body; otherwise -> Query.",
+   "quote": "if is_path_param: … field_info = params.Path(annotation=use_annotation) elif is_uploadfile_or_nonable_uploadfile_annotation( … field_info = params.File(annotation=use_annotation, default=default_value) elif not field_annotation_is_scalar(annotation=type_annotation): field_info = params.Body(annotation=use_annotation, default=default_value) else: field_info = params.Query(annotation=use_annotation, default=default_value)",
+   "loc": {
+    "heading": "def analyze_param(",
+    "lines": [
+     542,
+     554
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S4",
+   "summary": "A path parameter may only use Path; using another FastAPI param class for it is an assertion error.",
+   "quote": "assert isinstance(field_info, params.Path), ( f\"Cannot use `{field_info.__class__.__name__}` for path param\"",
+   "loc": {
+    "heading": "def analyze_param(",
+    "lines": [
+     572,
+     574
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S4",
+   "summary": "A Param with no location set defaults to query.",
+   "quote": "field_info.in_ = params.ParamTypes.query",
+   "loc": {
+    "heading": "def analyze_param(",
+    "lines": [
+     580,
+     580
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S4",
+   "summary": "Form parameters require python-multipart to be installed (checked at analysis).",
+   "quote": "if isinstance(field_info, params.Form): ensure_multipart_is_installed()",
+   "loc": {
+    "heading": "def analyze_param(",
+    "lines": [
+     582,
+     583
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S4",
+   "summary": "When no alias is set and the param has convert_underscores (Header), the alias replaces underscores with hyphens.",
+   "quote": "if not field_info.alias and getattr(field_info, \"convert_underscores\", None): alias = param_name.replace(\"_\", \"-\")",
+   "loc": {
+    "heading": "def analyze_param(",
+    "lines": [
+     601,
+     602
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S4",
+   "summary": "Path params must be of a supported scalar type; Query params must be scalar, a scalar sequence, or a model.",
+   "quote": "\"Path params must be of one of the supported types\"",
+   "loc": {
+    "heading": "def analyze_param(",
+    "lines": [
+     615,
+     615
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S4",
+   "summary": "Non-body fields are sorted by location into path, query, header and cookie lists; anything else must be cookie.",
+   "quote": "f\"non-body parameters must be in path, query, header or cookie: {field.name}\"",
+   "loc": {
+    "heading": "def add_param_to_fields(",
+    "lines": [
+     638,
+     638
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S4",
+   "summary": "Path, query, header and cookie values are each validated and all their errors are collected together, then body errors are added.",
+   "quote": "errors += path_errors + query_errors + header_errors + cookie_errors",
+   "loc": {
+    "heading": "async def solve_dependencies(",
+    "lines": [
+     840,
+     840
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S4",
+   "summary": "Body errors are extended onto the same errors list after request_body_to_args.",
+   "quote": "values.update(body_values) errors.extend(body_errors)",
+   "loc": {
+    "heading": "async def solve_dependencies(",
+    "lines": [
+     850,
+     851
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S4",
+   "summary": "Each non-body param error carries loc (location, alias), e.g. (\"query\", name).",
+   "quote": "loc = (field_info.in_.value, alias)",
+   "loc": {
+    "heading": "def request_params_to_args(",
+    "lines": [
+     1045,
+     1045
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S4",
+   "summary": "Body fields are embedded under their names when there is more than one body param name, or when embed is set explicitly, or for a non-model Form field.",
+   "quote": "if len(body_param_names_set) > 1: return True … # If it explicitly specifies it is embedded, it has to be embedded if getattr(first_field.field_info, \"embed\", None): return True",
+   "loc": {
+    "heading": "def _should_embed_body_fields(",
+    "lines": [
+     1141,
+     1153
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S4",
+   "summary": "A single non-embedded body field is validated against the whole body with loc (\"body\",); embedded fields use loc (\"body\", alias).",
+   "quote": "if single_not_embedded_field: loc: tuple[str, ...] = (\"body\",)",
+   "loc": {
+    "heading": "async def request_body_to_args(",
+    "lines": [
+     1282,
+     1283
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S4",
+   "summary": "Header aliases: when convert_underscores applies and the alias equals the field name, the request key replaces underscores with hyphens.",
+   "quote": "if convert_underscores and alias == field.name: request_alias = alias.replace(\"_\", \"-\")",
+   "loc": {
+    "heading": "def _get_param_aliases(",
+    "lines": [
+     1532,
+     1533
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S5",
+   "summary": "FastAPI subclasses Starlette.",
+   "quote": "class FastAPI(Starlette):",
+   "loc": {
+    "heading": "class FastAPI(Starlette):",
+    "lines": [
+     58,
+     58
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S5",
+   "summary": "openapi_url defaults to \"/openapi.json\"; setting it to None serves no OpenAPI schema and also disables /docs and /redoc.",
+   "quote": "If you set it to `None`, no OpenAPI schema will be served publicly, and the default automatic endpoints `/docs` and `/redoc` will also be disabled.",
+   "loc": {
+    "heading": "class FastAPI(Starlette):",
+    "lines": [
+     234,
+     236
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S5",
+   "summary": "The default value of openapi_url.",
+   "quote": "] = \"/openapi.json\",",
+   "loc": {
+    "heading": "class FastAPI(Starlette):",
+    "lines": [
+     250,
+     250
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S5",
+   "summary": "redirect_slashes defaults to True: a request to /items for a route /items/ is redirected with 307.",
+   "quote": "they will be automatically redirected with an HTTP status code of 307 to `/items/`.",
+   "loc": {
+    "heading": "class FastAPI(Starlette):",
+    "lines": [
+     422,
+     424
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S5",
+   "summary": "docs_url defaults to /docs (Swagger UI) and redoc_url to /redoc; each can be set to None, and each is disabled when openapi_url is None.",
+   "quote": "The default URL is `/docs`. You can disable it by setting it to `None`. If `openapi_url` is set to `None`, this will be automatically disabled.",
+   "loc": {
+    "heading": "class FastAPI(Starlette):",
+    "lines": [
+     435,
+     437
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S5",
+   "summary": "FastAPI generates OpenAPI 3.1.0 (the openapi_version attribute's default).",
+   "quote": "FastAPI will generate OpenAPI version 3.1.0, and will output that as the OpenAPI version.",
+   "loc": {
+    "heading": "class FastAPI(Starlette):",
+    "lines": [
+     922,
+     923
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S5",
+   "summary": "When openapi_url is set, title and version must be non-empty (assertions).",
+   "quote": "assert self.title, \"A title must be provided for OpenAPI, e.g.: 'My API'\"",
+   "loc": {
+    "heading": "class FastAPI(Starlette):",
+    "lines": [
+     950,
+     950
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S5",
+   "summary": "Default handlers are registered with setdefault (so user handlers win) for HTTPException (Starlette's, imported from starlette.exceptions), RequestValidationError and WebSocketRequestValidationError.",
+   "quote": "self.exception_handlers.setdefault(HTTPException, http_exception_handler) self.exception_handlers.setdefault( RequestValidationError, request_validation_exception_handler )",
+   "loc": {
+    "heading": "class FastAPI(Starlette):",
+    "lines": [
+     1031,
+     1034
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S5",
+   "summary": "The HTTPException used in applications.py is Starlette's.",
+   "quote": "from starlette.exceptions import HTTPException",
+   "loc": {
+    "heading": "import os",
+    "lines": [
+     44,
+     44
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S5",
+   "summary": "In build_middleware_stack, a handler keyed 500 or Exception goes to ServerErrorMiddleware; all other handlers go to ExceptionMiddleware.",
+   "quote": "if key in (500, Exception): error_handler = value else: exception_handlers[key] = value",
+   "loc": {
+    "heading": "def build_middleware_stack(self) -> ASGIApp:",
+    "lines": [
+     1071,
+     1074
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S5",
+   "summary": "Middleware order, outermost first: ServerErrorMiddleware, ExceptionTelemetryMiddleware, AppBodyLimitMiddleware, user middleware, ExceptionMiddleware, AsyncExitStackMiddleware, then the router.",
+   "quote": "Middleware(ServerErrorMiddleware, handler=error_handler, debug=debug), Middleware(ExceptionTelemetryMiddleware), Middleware(AppBodyLimitMiddleware, max_body_size=self.max_body_size), … + self.user_middleware … ExceptionMiddleware,",
+   "loc": {
+    "heading": "def build_middleware_stack(self) -> ASGIApp:",
+    "lines": [
+     1078,
+     1085
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S5",
+   "summary": "The stack is built by wrapping the router with the middleware list in reverse, so the first listed is outermost.",
+   "quote": "app = self.router for cls, args, kwargs in reversed(middleware): app = cls(app, *args, **kwargs)",
+   "loc": {
+    "heading": "def build_middleware_stack(self) -> ASGIApp:",
+    "lines": [
+     1112,
+     1114
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S5",
+   "summary": "The openapi() docstring says the schema is stored in app.openapi_schema on first call and returned on later calls to avoid regenerating it.",
+   "quote": "The first time it is called it stores the result in the attribute `app.openapi_schema`, and next times it is called, it just returns that same result.",
+   "loc": {
+    "heading": "def openapi(self) -> dict[str, Any]:",
+    "lines": [
+     1122,
+     1124
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S5",
+   "summary": "The code regenerates the schema when it is empty or when the router's routes version has changed since it was generated.",
+   "quote": "if not self.openapi_schema or self._openapi_routes_version != routes_version: self.openapi_schema = get_openapi(",
+   "loc": {
+    "heading": "def openapi(self) -> dict[str, Any]:",
+    "lines": [
+     1132,
+     1133
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S5",
+   "summary": "setup() adds the openapi_url route returning JSONResponse(self.openapi()), and the docs and ReDoc routes, all with include_in_schema=False, only when the URLs are set.",
+   "quote": "self.add_route(self.openapi_url, openapi, include_in_schema=False) if self.openapi_url and self.docs_url:",
+   "loc": {
+    "heading": "def setup(self) -> None:",
+    "lines": [
+     1167,
+     1168
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S6",
+   "summary": "The default HTTPException handler returns a body-less Response when the status code allows no body, otherwise JSONResponse {\"detail\": exc.detail} with the exception's status code and headers.",
+   "quote": "if not is_body_allowed_for_status_code(exc.status_code): return Response(status_code=exc.status_code, headers=headers) return JSONResponse( {\"detail\": exc.detail}, status_code=exc.status_code, headers=headers )",
+   "loc": {
+    "heading": "async def http_exception_handler(request: Request, exc: HTTPException) -> Response:",
+    "lines": [
+     17,
+     21
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S6",
+   "summary": "The default RequestValidationError handler returns status 422 with {\"detail\": jsonable_encoder(exc.errors())}.",
+   "quote": "return JSONResponse( status_code=422, content={\"detail\": jsonable_encoder(exc.errors())}, )",
+   "loc": {
+    "heading": "async def request_validation_exception_handler(",
+    "lines": [
+     27,
+     30
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S6",
+   "summary": "The default WebSocket validation handler closes the socket with code WS_1008_POLICY_VIOLATION and the errors as reason.",
+   "quote": "await websocket.close( code=WS_1008_POLICY_VIOLATION, reason=jsonable_encoder(exc.errors()) )",
+   "loc": {
+    "heading": "async def websocket_request_validation_exception_handler(",
+    "lines": [
+     36,
+     38
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S6",
+   "summary": "The default HTTP exception handler is typed for Starlette's HTTPException.",
+   "quote": "from starlette.exceptions import HTTPException",
+   "loc": {
+    "heading": "from fastapi.encoders import jsonable_encoder",
+    "lines": [
+     9,
+     9
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "shape of the default 422 validation error items",
+   "facts": [
+    "F18",
+    "F19",
+    "F70"
+   ],
+   "note": "the docs' JSON example uses Pydantic v1 msg/type (type_error.integer) while the same page's text output and the code (exc.errors() from Pydantic 2) give v2 messages; the code sets 422"
+  },
+  {
+   "id": "X2",
+   "topic": "is the OpenAPI schema generated once and cached forever?",
+   "facts": [
+    "F66",
+    "F67"
+   ],
+   "note": "the docstring says later calls return the stored result; the code also regenerates when the routes version changed"
+  },
+  {
+   "id": "X3",
+   "topic": "when the return annotation becomes the response model",
+   "facts": [
+    "F5",
+    "F34"
+   ],
+   "note": "docs name response_model priority and the Response-subclass case; the code also drops the model for streaming generator endpoints (item type used instead)"
+  },
+  {
+   "id": "X4",
+   "topic": "what an invalid return value produces",
+   "facts": [
+    "F1",
+    "F24"
+   ],
+   "note": "docs say 'a server error'; code raises ResponseValidationError (no default handler registered for it in applications.py)"
+  }
+ ]
+}

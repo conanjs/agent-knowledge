@@ -1,0 +1,15 @@
+installed: {'fastapi': '0.168.1', 'fastapi-cli': '0.0.34', 'uvicorn': '0.57.0', 'uvloop': '0.24.0', 'httptools': '0.9.0'}
+uvicorn defaults (client is 127.0.0.1) -> {'scheme': 'https', 'host': '127.0.0.1', 'port': 8020, 'client': ['1.2.3.4', 5678], 'root_path': '', 'url_for': 'https://127.0.0.1:8020/info', 'pid': 10}
+uvicorn --forwarded-allow-ips 10.9.9.9 -> {'scheme': 'http', 'host': '127.0.0.1', 'port': 8020, 'client': ['127.0.0.1', 44076], 'root_path': '', 'url_for': 'http://127.0.0.1:8020/info', 'pid': 16}
+uvicorn, FORWARDED_ALLOW_IPS=10.9.9.9 env -> {'scheme': 'http', 'host': '127.0.0.1', 'port': 8020, 'client': ['127.0.0.1', 48702], 'root_path': '', 'url_for': 'http://127.0.0.1:8020/info', 'pid': 22}
+uvicorn --no-proxy-headers -> {'scheme': 'http', 'host': '127.0.0.1', 'port': 8020, 'client': ['127.0.0.1', 48812], 'root_path': '', 'url_for': 'http://127.0.0.1:8020/info', 'pid': 28}
+fastapi run (defaults) -> {'scheme': 'https', 'host': '127.0.0.1', 'port': 8020, 'client': ['1.2.3.4', 5678], 'root_path': '', 'url_for': 'https://127.0.0.1:8020/info', 'pid': 34}
+uvicorn --root-path /api -> {'scheme': 'https', 'host': '127.0.0.1', 'port': 8020, 'client': ['1.2.3.4', 5678], 'root_path': '/api', 'url_for': 'https://127.0.0.1:8020/api/info', 'pid': 40}
+SIGTERM during a 3 s request: client got (200, {'done': True}) after 3.0 s; server exited after 2.6 s
+  server log: ['INFO:     Waiting for application startup.', 'INFO:     Waiting for connections to close. (CTRL+C to force quit)', 'INFO:     Waiting for application shutdown.', 'INFO:     Application shutdown complete.']
+@app.on_event('startup'): ['startup ran'] | warnings: ['\n        on_event is deprecated, use lifespan dependencies instead.\n\n        Read more about it in the\n        [FastAPI ', '\n        on_event is deprecated, use lifespan dependencies instead.\n\n        Read more about it in the\n        [FastAPI ']
+ORJSONResponse/UJSONResponse import ok | warnings: []
+FastAPI(root_path='/api') warnings: ["The `root_path` parameter is deprecated. Configure the server's root path instead, for example with `fastapi run --root-path /api/v1`."]
+FastAPI(root_path='/api') + --root-path /api -> /api http://127.0.0.1:8020/api/info
+--workers 2: pids seen [62, 63] | killed 62 | pids after [68]
+  server log: ['INFO:     Waiting for child process [62]', 'INFO:     Child process [62] died', 'INFO:     Terminated child process [68]', 'INFO:     Terminated child process [63]']

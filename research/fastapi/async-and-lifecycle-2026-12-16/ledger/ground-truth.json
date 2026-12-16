@@ -1,0 +1,782 @@
+{
+  "profile": "ground-truth",
+  "question": "The mechanism and exact values, from official docs and source code at tags fastapi/fastapi 0.168.1 and Starlette 1.10.0 (AnyIO 4.x): how FastAPI decides to call a function directly in the event loop or run it in the external thread pool (path operation functions, dependencies, yield dependencies, background tasks, iterators fed to StreamingResponse or EventSourceResponse); the default worker thread limiter and how to change it; when BackgroundTasks run relative to sending the response, in what order, and what happens on an exception; lifespan order, how lifespan state reaches requests, lifespan dependencies, and lifespan plus on_event; middleware ordering; WebSocket accept/receive/send/close, dependencies in WebSocket routes, WebSocketDisconnect and close codes; StreamingResponse with sync and async iterators, FileResponse headers, and FastAPI's EventSourceResponse behaviour.",
+  "terms": [
+    "path operation function",
+    "dependency",
+    "run_in_threadpool",
+    "iterate_in_threadpool",
+    "contextmanager_in_threadpool",
+    "BackgroundTasks",
+    "lifespan dependency",
+    "lifespan handler",
+    "on_event",
+    "EventSourceResponse",
+    "ServerSentEvent",
+    "StreamingResponse",
+    "FileResponse"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://fastapi.tiangolo.com/advanced/lifespan/",
+      "cache": "cache/5f101a5dfc31.txt",
+      "fetched": "2026-12-16T08:27:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs; seed /advanced/events/ redirects here)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+      "cache": "cache/3e17b7a106e7.txt",
+      "fetched": "2026-12-16T08:33:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://fastapi.tiangolo.com/tutorial/middleware/",
+      "cache": "cache/6bcf3c711186.txt",
+      "fetched": "2026-12-16T08:33:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/routing.py",
+      "cache": "cache/8be8c148083d.txt",
+      "fetched": "2026-12-16T08:37:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI source at release tag 0.168.1)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/dependencies/utils.py",
+      "cache": "cache/2f78d8b36391.txt",
+      "fetched": "2026-12-16T08:37:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI source at release tag 0.168.1)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/Kludex/starlette/blob/1.10.0/starlette/responses.py",
+      "cache": "cache/b53446598cb2.txt",
+      "fetched": "2026-12-16T08:40:29Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Starlette source at release tag 1.10.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/Kludex/starlette/blob/1.10.0/starlette/background.py",
+      "cache": "cache/88cbebe25335.txt",
+      "fetched": "2026-12-16T08:40:30Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Starlette source at release tag 1.10.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S4",
+      "summary": "In FastAPI 0.168.1 a coroutine path operation function is awaited directly; otherwise it is called via run_in_threadpool (the external thread pool).",
+      "quote": "if is_coroutine: with _operation(name=\"endpoint\", function=dependant.call): return await dependant.call(**values) else: return await run_in_threadpool( _run_sync_endpoint, function=dependant.call, arguments=values )",
+      "loc": {
+        "heading": "async def run_endpoint_function(",
+        "lines": [
+          390,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S4",
+      "summary": "The direct-versus-thread-pool decision for the endpoint is made once per route from _is_coroutine_callable(dependant.call).",
+      "quote": "is_coroutine = _is_coroutine_callable(dependant.call)",
+      "loc": {
+        "heading": "def get_request_handler(",
+        "lines": [
+          437,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S4",
+      "summary": "For a non-coroutine endpoint, response-model validation (field.validate) also runs in the thread pool; for a coroutine endpoint it runs inline.",
+      "quote": "if is_coroutine: value, errors = field.validate(response_content, {}, loc=(\"response\",)) else: value, errors = await run_in_threadpool( field.validate, response_content, {}, loc=(\"response\",) )",
+      "loc": {
+        "heading": "async def serialize_response(",
+        "lines": [
+          355,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S4",
+      "summary": "FastAPI's request_response wrapper opens a request exit stack and a function exit stack; the function stack closes before the response is sent, the request stack after it is sent.",
+      "quote": "async with AsyncExitStack() as request_stack: scope[\"fastapi_inner_astack\"] = request_stack async with AsyncExitStack() as function_stack: scope[\"fastapi_function_astack\"] = function_stack response = await f(request) await response(scope, receive, send)",
+      "loc": {
+        "heading": "def request_response(",
+        "lines": [
+          165,
+          170
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S4",
+      "summary": "For an EventSourceResponse endpoint, an async generator is iterated directly, while a sync generator is wrapped with iterate_in_threadpool.",
+      "quote": "if _is_async_gen_callable(dependant.call): sse_aiter: AsyncIterator[Any] = gen.__aiter__() else: sse_aiter = iterate_in_threadpool(gen)",
+      "loc": {
+        "heading": "if is_sse_stream:",
+        "lines": [
+          620,
+          623
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S4",
+      "summary": "SSE items are pulled by a producer task into a memory object stream with max_buffer_size=1, decoupling generator iteration from the keep-alive timer.",
+      "quote": "send_stream, receive_stream = anyio.create_memory_object_stream[ bytes ](max_buffer_size=1)",
+      "loc": {
+        "heading": "async def _sse_producer_cm() -> AsyncGenerator[",
+        "lines": [
+          643,
+          645
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S4",
+      "summary": "When no SSE item arrives within _PING_INTERVAL, FastAPI sends KEEPALIVE_COMMENT instead (keep-alive pings).",
+      "quote": "with anyio.fail_after(_PING_INTERVAL): data = await receive_stream.receive() await send_keepalive.send(data) except TimeoutError: await send_keepalive.send(KEEPALIVE_COMMENT)",
+      "loc": {
+        "heading": "async def _keepalive_inserter() -> None:",
+        "lines": [
+          663,
+          667
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S4",
+      "summary": "FastAPI's SSE path builds a StreamingResponse with media type text/event-stream and sets Cache-Control: no-cache and X-Accel-Buffering: no (for Nginx).",
+      "quote": "response = StreamingResponse( sse_stream_content, media_type=\"text/event-stream\", … response.headers[\"Cache-Control\"] = \"no-cache\" … response.headers[\"X-Accel-Buffering\"] = \"no\"",
+      "loc": {
+        "heading": "if is_sse_stream:",
+        "lines": [
+          705,
+          712
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S4",
+      "summary": "The SSE producer context manager is entered on the request-scoped AsyncExitStack, so its teardown runs after the streaming response completes, not through GeneratorExit.",
+      "quote": "Enter the SSE context manager on the request-scoped exit stack. The stack outlives the streaming response, so __aexit__ runs via proper structured teardown, not via GeneratorExit thrown into an async generator.",
+      "loc": {
+        "heading": "if is_sse_stream:",
+        "lines": [
+          677,
+          680
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S4",
+      "summary": "A generator endpoint without a custom response class is streamed as JSON Lines with media type application/jsonl.",
+      "quote": "response = StreamingResponse( jsonl_stream_content, media_type=\"application/jsonl\",",
+      "loc": {
+        "heading": "elif is_json_stream:",
+        "lines": [
+          744,
+          748
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S4",
+      "summary": "A generator endpoint with an explicit response_class (for example StreamingResponse) gets the generator as content; FastAPI wraps async generators to add an anyio.sleep(0) cancellation checkpoint per chunk.",
+      "quote": "# Raw streaming with explicit response_class (e.g. StreamingResponse) gen = dependant.call(**solved_result.values) if _is_async_gen_callable(dependant.call):",
+      "loc": {
+        "heading": "elif _is_async_gen_callable(dependant.call) or _is_gen_callable(",
+        "lines": [
+          753,
+          755
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S4",
+      "summary": "If the endpoint returns a Response whose background is None, FastAPI attaches the injected BackgroundTasks to it; a Response that already has a background keeps its own.",
+      "quote": "if isinstance(raw_response, Response): if raw_response.background is None: raw_response.background = solved_result.background_tasks response = raw_response",
+      "loc": {
+        "heading": "async def app(request: Request) -> Response:",
+        "lines": [
+          778,
+          781
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S4",
+      "summary": "When FastAPI() gets no lifespan, it uses _DefaultLifespan, which runs the on_startup/on_shutdown handlers; when a lifespan is given, that context is used instead.",
+      "quote": "if lifespan is None: Use the default lifespan that runs on_startup/on_shutdown handlers lifespan_context: Lifespan[Any] = _DefaultLifespan(self) elif inspect.isasyncgenfunction(lifespan): lifespan_context = asynccontextmanager(lifespan)",
+      "loc": {
+        "heading": "# Determine the lifespan context to use",
+        "lines": [
+          2707,
+          2711
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S4",
+      "summary": "Starlette removed on_startup/on_shutdown support (Starlette PR 3117); FastAPI keeps a copy of _DefaultLifespan for backward compatibility.",
+      "quote": "This is a copy of the Starlette _DefaultLifespan class that was removed in Starlette. FastAPI keeps it to maintain backward compatibility with on_startup and on_shutdown event handlers.",
+      "loc": {
+        "heading": "class _DefaultLifespan:",
+        "lines": [
+          282,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S4",
+      "summary": "Startup handlers run one after another in registration order; async handlers are awaited, sync handlers are called directly (not in the thread pool).",
+      "quote": "for handler in self.on_startup: if is_async_callable(handler): await handler() else: handler()",
+      "loc": {
+        "heading": "async def _startup(self) -> None:",
+        "lines": [
+          6929,
+          6933
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S4",
+      "summary": "on_event is marked @deprecated in 0.168.1, pointing to lifespan dependencies.",
+      "quote": "on_event is deprecated, use lifespan dependencies instead.",
+      "loc": {
+        "heading": "@deprecated(",
+        "lines": [
+          6972,
+          6972
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S4",
+      "summary": "include_router copies the router's startup/shutdown handlers into the app and nests the router's lifespan inside the app's.",
+      "quote": "for handler in router.on_startup: self.add_event_handler(\"startup\", handler) for handler in router.on_shutdown: self.add_event_handler(\"shutdown\", handler) self.lifespan_context = _merge_lifespan_context( self.lifespan_context, router.lifespan_context, )",
+      "loc": {
+        "heading": "def include_router(",
+        "lines": [
+          3661,
+          3668
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S4",
+      "summary": "When lifespans are merged, the nested (router) lifespan is entered inside the original one, and the yielded state dicts are merged with the original's keys winning.",
+      "quote": "async with original_context(app) as maybe_original_state: async with nested_context(app) as maybe_nested_state: if maybe_nested_state is None and maybe_original_state is None: yield None # old ASGI compatibility else: yield {**(maybe_nested_state or {}), **(maybe_original_state or {})}",
+      "loc": {
+        "heading": "def _merge_lifespan_context(",
+        "lines": [
+          268,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S4",
+      "summary": "Lifespan dependencies are solved at startup with no request; their cache is yielded as lifespan state under a FastAPI key, together with the owning app.",
+      "quote": "await solve_dependencies( request=None, dependant=Dependant(dependencies=list(self._iter_dependency_roots())), … # Mounted apps receive the same ASGI state, so keep its owner with the cache. fastapi_state = {_LIFESPAN_DEPENDENCIES_KEY: (app, cache)} yield {_FASTAPI_SCOPE_KEY: fastapi_state} if cache else None",
+      "loc": {
+        "heading": "async def _lifespan_dependencies(",
+        "lines": [
+          2787,
+          2797
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "A WebSocket route's dependencies are solved with the WebSocket as the request, and the endpoint is awaited directly (no thread-pool branch).",
+      "quote": "solved_result = await solve_dependencies( request=websocket, dependant=dependant, dependency_overrides_provider=dependency_overrides_provider, async_exit_stack=async_exit_stack, embed_body_fields=embed_body_fields, )",
+      "loc": {
+        "heading": "def get_websocket_app(",
+        "lines": [
+          858,
+          864
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "If WebSocket dependency or parameter validation fails, FastAPI raises WebSocketRequestValidationError; otherwise it awaits the endpoint.",
+      "quote": "if solved_result.errors: validation_error = WebSocketRequestValidationError( solved_result.errors, endpoint_ctx=endpoint_ctx, ) _validation_failed(validation_error) raise validation_error assert dependant.call is not None, \"dependant.call must be a function\" with _operation(name=\"endpoint\", function=dependant.call): await dependant.call(**solved_result.values)",
+      "loc": {
+        "heading": "def get_websocket_app(",
+        "lines": [
+          868,
+          877
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S5",
+      "summary": "A plain (non-generator) dependency that is a coroutine function is awaited; any other callable runs via run_in_threadpool, optionally under a concurrency semaphore.",
+      "quote": "elif _is_coroutine_callable(use_sub_dependant.call): if use_sub_dependant.concurrency is None: solved = await call(**solved_result.values) … else: if use_sub_dependant.concurrency is None: solved = await run_in_threadpool(call, **solved_result.values)",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          801,
+          809
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S5",
+      "summary": "A yield dependency written as an async generator becomes an async context manager; a sync generator becomes a context manager whose enter/exit run via contextmanager_in_threadpool.",
+      "quote": "elif _is_async_gen_callable(dependant.call): manager = asynccontextmanager(lambda: result)() else: manager = contextmanager(lambda: result)()",
+      "loc": {
+        "heading": "async def _solve_generator(",
+        "lines": [
+          655,
+          658
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S5",
+      "summary": "Sync context managers from yield dependencies are wrapped with contextmanager_in_threadpool before being entered on the exit stack.",
+      "quote": "else: cm = contextmanager_in_threadpool(manager)",
+      "loc": {
+        "heading": "async def _solve_generator(",
+        "lines": [
+          676,
+          677
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S5",
+      "summary": "Yield dependencies with scope \"function\" use the function exit stack; other scopes use the request exit stack.",
+      "quote": "use_astack = request_astack if sub_dependant.scope == \"function\": use_astack = function_astack",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          792,
+          794
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "At request time a lifespan dependency is read from the startup cache; if it was not initialized (for example the lifespan did not run), FastAPI raises DependencyScopeError.",
+      "quote": "f\"Lifespan dependency {sub_dependant.call!r} was not initialized. \" \"Register it before startup and run the application's lifespan. \" \"In tests, use TestClient as a context manager.\"",
+      "loc": {
+        "heading": "async def solve_dependencies(",
+        "lines": [
+          740,
+          742
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "A lifespan-scoped dependency may only depend on other dependencies with scope=\"lifespan\"; otherwise DependencyScopeError is raised.",
+      "quote": "f'Lifespan dependency \"{call_name}\" requires \"{param_name}\" to be ' 'a dependency with scope=\"lifespan\".'",
+      "loc": {
+        "heading": "if scope == \"lifespan\" and (",
+        "lines": [
+          379,
+          380
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S6",
+      "summary": "Starlette's StreamingResponse uses an async iterable as-is and wraps any sync iterable with iterate_in_threadpool.",
+      "quote": "if isinstance(content, AsyncIterable): self.body_iterator = content else: self.body_iterator = iterate_in_threadpool(content)",
+      "loc": {
+        "heading": "class StreamingResponse(Response):",
+        "lines": [
+          242,
+          245
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S6",
+      "summary": "A plain Response sends http.response.start and the body, and only then awaits its background task.",
+      "quote": "await send({\"type\": \"http.response.start\", \"status\": self.status_code, \"headers\": self.raw_headers}) await send({\"type\": \"http.response.body\", \"body\": self.body}) if self.background is not None: await self.background()",
+      "loc": {
+        "heading": "class Response:",
+        "lines": [
+          175,
+          179
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S6",
+      "summary": "StreamingResponse: with ASGI spec_version 2.4 or later an OSError while streaming becomes ClientDisconnect; with older servers it also listens for http.disconnect and cancels streaming; the background task runs after streaming.",
+      "quote": "if spec_version >= (2, 4): try: await self.stream_response(send) except OSError: raise ClientDisconnect() else: async with create_collapsing_task_group() as task_group:",
+      "loc": {
+        "heading": "class StreamingResponse(Response):",
+        "lines": [
+          276,
+          282
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S6",
+      "summary": "StreamingResponse awaits its background task after the streaming finishes.",
+      "quote": "await wrap(partial(self.listen_for_disconnect, receive)) if self.background is not None: await self.background()",
+      "loc": {
+        "heading": "class StreamingResponse(Response):",
+        "lines": [
+          289,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S6",
+      "summary": "FileResponse reads files in 64 KiB chunks and allows at most 100 ranges.",
+      "quote": "class FileResponse(Response): chunk_size = 64 * 1024 max_ranges = 100",
+      "loc": {
+        "heading": "class FileResponse(Response):",
+        "lines": [
+          305,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S6",
+      "summary": "FileResponse guesses the media type from the filename or path (fallback application/octet-stream), sets accept-ranges: bytes, and sets content-disposition (default type attachment) when filename is given.",
+      "quote": "media_type = guess_type(filename or path)[0] or \"application/octet-stream\" self.media_type = media_type self.background = background self.init_headers(headers) self.headers.setdefault(\"accept-ranges\", \"bytes\")",
+      "loc": {
+        "heading": "class FileResponse(Response):",
+        "lines": [
+          324,
+          328
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S6",
+      "summary": "From the file's stat result, FileResponse sets content-length, last-modified and an etag computed as an MD5 of mtime-size (each only if not already set).",
+      "quote": "etag_base = str(stat_result.st_mtime) + \"-\" + str(stat_result.st_size) etag = f'\"{hashlib.md5(etag_base.encode(), usedforsecurity=False).hexdigest()}\"' self.headers.setdefault(\"content-length\", content_length) self.headers.setdefault(\"last-modified\", last_modified) self.headers.setdefault(\"etag\", etag)",
+      "loc": {
+        "heading": "def set_stat_headers(self, stat_result: os.stat_result) -> None:",
+        "lines": [
+          343,
+          348
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S7",
+      "summary": "A BackgroundTask awaits an async callable directly and runs a sync callable via run_in_threadpool.",
+      "quote": "if self.is_async: await self.func(*self.args, **self.kwargs) else: await run_in_threadpool(self.func, *self.args, **self.kwargs)",
+      "loc": {
+        "heading": "class BackgroundTask:",
+        "lines": [
+          24,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S7",
+      "summary": "BackgroundTasks runs its tasks one at a time, in the order they were added, awaiting each before the next.",
+      "quote": "async def __call__(self) -> None: for task in self.tasks: await task()",
+      "loc": {
+        "heading": "class BackgroundTasks(BackgroundTask):",
+        "lines": [
+          38,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "A lifespan dependency (Depends(..., scope=\"lifespan\")) is created once at startup and stays available from startup to shutdown.",
+      "quote": "Use Depends(your_dependency, scope=\"lifespan\") to create a resource once at startup and share it across requests. This is a lifespan dependency. Its value stays available throughout the application's lifespan, from startup to shutdown.",
+      "loc": {
+        "heading": "Lifespan Dependencies&para;",
+        "lines": [
+          441,
+          441
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S1",
+      "summary": "A lifespan dependency may be def or async def; cleanup placed after yield runs at shutdown.",
+      "quote": "You can write the dependency with def or async def. If the resource needs no cleanup, return it. Otherwise, yield it and put the cleanup after yield. FastAPI runs that cleanup at shutdown.",
+      "loc": {
+        "heading": "Lifespan Dependencies&para;",
+        "lines": [
+          443,
+          443
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S1",
+      "summary": "An application-level lifespan dependency runs before FastAPI serves requests.",
+      "quote": "FastAPI creates the tables before serving requests.",
+      "loc": {
+        "heading": "Run a dependency for the whole application&para;",
+        "lines": [
+          547,
+          547
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S1",
+      "summary": "Lifespan dependencies used by included routers are initialized at app start; a mounted sub-application's lifespan is not run by the main app.",
+      "quote": "Even if only one of those routes uses a lifespan dependency, FastAPI initializes it when the application starts. … A mounted sub-application has its own lifespan. Starting the main application runs only the main application's lifespan.",
+      "loc": {
+        "heading": "Included routers and mounted applications&para;",
+        "lines": [
+          553,
+          555
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S1",
+      "summary": "FastAPI recommends lifespan dependencies; it also accepts Starlette's lower-level lifespan handler through FastAPI(lifespan=...).",
+      "quote": "If you already have a lifespan handler, or a library provides one, you can pass that function directly to FastAPI(lifespan=...).",
+      "loc": {
+        "heading": "Use a lifespan context manager&para;",
+        "lines": [
+          561,
+          561
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S1",
+      "summary": "on_event startup/shutdown decorators are deprecated, and when a lifespan handler is passed to FastAPI() the event handlers are skipped.",
+      "quote": "The @app.on_event(\"startup\") and @app.on_event(\"shutdown\") decorators are deprecated. … If you pass a lifespan handler to FastAPI(), FastAPI skips the deprecated event handlers.",
+      "loc": {
+        "heading": "Alternative Events (deprecated)&para;",
+        "lines": [
+          593,
+          593
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S2",
+      "summary": "Background tasks are run after the response is returned.",
+      "quote": "You can define background tasks to be run after returning a response.",
+      "loc": {
+        "heading": "Background Tasks&para;",
+        "lines": [
+          441,
+          441
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S2",
+      "summary": "A background task function may be async def or plain def.",
+      "quote": "It can be an async def or normal def function, FastAPI will know how to handle it correctly.",
+      "loc": {
+        "heading": "Create a task function&para;",
+        "lines": [
+          481,
+          481
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S2",
+      "summary": "BackgroundTasks declared at several levels (path operation, dependencies, sub-dependencies) share one object, and all tasks are merged and run afterwards.",
+      "quote": "FastAPI knows what to do in each case and how to reuse the same object, so that all the background tasks are merged together and are run in the background afterwards:",
+      "loc": {
+        "heading": "Dependency Injection&para;",
+        "lines": [
+          531,
+          531
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S2",
+      "summary": "FastAPI's BackgroundTasks class is Starlette's starlette.background.BackgroundTasks.",
+      "quote": "The class BackgroundTasks comes directly from starlette.background.",
+      "loc": {
+        "heading": "Technical Details&para;",
+        "lines": [
+          595,
+          595
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S2",
+      "summary": "For heavy computation that need not run in the same process, the docs point to bigger tools such as Celery.",
+      "quote": "If you need to perform heavy background computation and you don't necessarily need it to be run by the same process (for example, you don't need to share memory, variables, etc), you might benefit from using other bigger tools like Celery.",
+      "loc": {
+        "heading": "Caveat&para;",
+        "lines": [
+          607,
+          607
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "The exit code of yield dependencies runs after the middleware, and background tasks run after all the middleware.",
+      "quote": "If you have dependencies with yield, the exit code will run after the middleware. … If there were any background tasks (covered in the Background Tasks section, you will see it later), they will run after all the middleware.",
+      "loc": {
+        "heading": "Technical Details",
+        "lines": [
+          446,
+          448
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "An HTTP middleware is created with @app.middleware(\"http\"); it receives the request and a call_next function.",
+      "quote": "To create a middleware you use the decorator @app.middleware(\"http\") on top of a function.",
+      "loc": {
+        "heading": "Create a middleware&para;",
+        "lines": [
+          453,
+          453
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S3",
+      "summary": "Each added middleware (decorator or add_middleware) wraps the app; the last added is outermost and runs first on the request and last on the response.",
+      "quote": "each new middleware wraps the application, forming a stack. The last middleware added is the outermost, and the first is the innermost. On the request path, the outermost middleware runs first. On the response path, it runs last.",
+      "loc": {
+        "heading": "Multiple middleware execution order&para;",
+        "lines": [
+          521,
+          525
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S3",
+      "summary": "Worked order: add_middleware(MiddlewareA) then add_middleware(MiddlewareB) gives request B then A then route, and response route then A then B.",
+      "quote": "Request: MiddlewareB → MiddlewareA → route Response: route → MiddlewareA → MiddlewareB",
+      "loc": {
+        "heading": "Multiple middleware execution order&para;",
+        "lines": [
+          534,
+          536
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "when does yield-dependency exit code run relative to the middleware and the response?",
+      "facts": [
+        "F48",
+        "F4",
+        "F25"
+      ],
+      "note": "the middleware page says exit code runs after the middleware, without a condition; the 0.168.1 source closes the function-scope exit stack before the response is sent and the request-scope stack after it"
+    }
+  ]
+}
