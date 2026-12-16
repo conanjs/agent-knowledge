@@ -1,0 +1,1020 @@
+{
+ "profile": "ground-truth",
+ "question": "Exact values, defaults and mechanisms of the Vite 8 (8.4.4) production build: build.* options (target and its default browser list, minify, cssMinify, rolldownOptions/rollupOptions, cssCodeSplit, assetsInlineLimit, modulePreload and polyfill, lib, sourcemap, manifest, emptyOutDir, chunkSizeWarningLimit); chunking at dynamic import(), preload of dynamic chunk deps, output.codeSplitting groups; CSS splitting, modules, preprocessors, PostCSS, Lightning CSS (css.transformer, cssMinify); static assets (public/, URL imports, ?url ?raw ?inline ?no-inline, inline limit, new URL(..., import.meta.url)).",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://vite.dev/config/build-options",
+   "cache": "cache/7c70a12e43ed.txt",
+   "fetched": "2026-12-16T08:28:01Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official config docs, Build Options)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://vite.dev/guide/assets",
+   "cache": "cache/a21fc7435e54.txt",
+   "fetched": "2026-12-16T08:36:48Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official guide, Static Asset Handling)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://vite.dev/guide/features",
+   "cache": "cache/917215d85816.txt",
+   "fetched": "2026-12-16T08:36:48Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official guide, Features)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://vite.dev/config/shared-options",
+   "cache": "cache/76e2d731f324.txt",
+   "fetched": "2026-12-16T08:36:48Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official config docs, Shared Options)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/packages/vite/src/node/constants.ts",
+   "cache": "cache/8867e898b445.txt",
+   "fetched": "2026-12-16T08:36:49Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (vitejs/vite source at release tag v8.4.4)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://vite.dev/guide/build",
+   "cache": "cache/9882a34de7fc.txt",
+   "fetched": "2026-12-16T08:26:44Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official guide, Building for Production)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://rolldown.rs/reference/OutputOptions.codeSplitting",
+   "cache": "cache/b2cde6a15e3f.txt",
+   "fetched": "2026-12-16T08:28:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Rolldown official reference, for facts about Rolldown's output.codeSplitting)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "build.target defaults to the special value 'baseline-widely-available', which the page expands to chrome111, edge111, firefox114, safari16.4 and ios16.4, a list fixed per major release (the page says 2026-01-01 for this major).",
+   "quote": "Default: 'baseline-widely-available' … The default value is a Vite special value, 'baseline-widely-available', which targets the minimum browser versions compatible with Baseline Widely Available as of a date fixed for each major release (2026-01-01 for this major). Specifically, it is ['chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4'].",
+   "loc": {
+    "heading": "build.target ​",
+    "lines": [
+     127,
+     131
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "'esnext' is another special target value that assumes native dynamic import support and transpiles minimally.",
+   "quote": "Another special value is 'esnext' - which assumes native dynamic imports support and will only perform minimal transpiling.",
+   "loc": {
+    "heading": "build.target ​",
+    "lines": [
+     133,
+     133
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "The target transform is done by Oxc Transformer; custom targets are an ES version, a browser with version, or an array; the build warns on features Oxc cannot safely transpile.",
+   "quote": "The transform is performed with Oxc Transformer and the value should be a valid Oxc Transformer target option. Custom targets can either be an ES version (e.g. es2015), a browser with version (e.g. chrome58), or an array of multiple target strings. Note the build will output a warning if the code contains features that cannot be safely transpiled by Oxc.",
+   "loc": {
+    "heading": "build.target ​",
+    "lines": [
+     135,
+     137
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "build.modulePreload defaults to { polyfill: true }; the polyfill is injected into the proxy module of each index.html entry, and a non-HTML custom entry must import 'vite/modulepreload-polyfill' manually.",
+   "quote": "Default: { polyfill: true } … By default, a module preload polyfill is automatically injected. The polyfill is auto injected into the proxy module of each index.html entry. If the build is configured to use a non-HTML custom entry via build.rolldownOptions.input, then it is necessary to manually import the polyfill in your custom entry: … import 'vite/modulepreload-polyfill'",
+   "loc": {
+    "heading": "build.modulePreload ​",
+    "lines": [
+     143,
+     148
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "The module preload polyfill does not apply to Library Mode, and it can be turned off with { polyfill: false }.",
+   "quote": "Note: the polyfill does not apply to Library Mode. If you need to support browsers without native dynamic import, you should probably avoid using it in your library. The polyfill can be disabled using { polyfill: false }.",
+   "loc": {
+    "heading": "build.modulePreload ​",
+    "lines": [
+     150,
+     152
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "Vite computes the list of chunks to preload for each dynamic import; paths are absolute including base, except that a relative base ('' or './') uses import.meta.url at runtime.",
+   "quote": "The list of chunks to preload for each dynamic import is computed by Vite. By default, an absolute path including the base will be used when loading these dependencies. If the base is relative ('' or './'), import.meta.url is used at runtime to avoid absolute paths that depend on the final deployed base.",
+   "loc": {
+    "heading": "build.modulePreload ​",
+    "lines": [
+     154,
+     154
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "The experimental resolveDependencies function is called per dynamic import and per chunk imported in entry HTML files, and can filter, add or rewrite the dependency paths (relative to build.outDir).",
+   "quote": "The resolveDependencies function will be called for each dynamic import with a list of the chunks it depends on, and it will also be called for each chunk imported in entry HTML files. A new dependencies array can be returned with these filtered or more dependencies injected, and their paths modified.",
+   "loc": {
+    "heading": "build.modulePreload ​",
+    "lines": [
+     168,
+     168
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "build.outDir defaults to dist (relative to project root); build.assetsDir defaults to assets (relative to outDir) and is not used in Library Mode.",
+   "quote": "Default: dist … Specify the output directory (relative to project root). … Default: assets … Specify the directory to nest generated assets under (relative to build.outDir). This is not used in Library Mode.",
+   "loc": {
+    "heading": "build.outDir ​",
+    "lines": [
+     217,
+     227
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "build.assetsInlineLimit is a number or a callback, defaulting to 4096 (4 KiB); smaller assets are inlined as base64 URLs and 0 disables inlining.",
+   "quote": "Type: number | ((filePath: string, content: Buffer) => boolean | undefined) … Default: 4096 (4 KiB) … Imported or referenced assets that are smaller than this threshold will be inlined as base64 URLs to avoid extra http requests. Set to 0 to disable inlining altogether.",
+   "loc": {
+    "heading": "build.assetsInlineLimit ​",
+    "lines": [
+     231,
+     235
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "A callback may return a boolean to opt in or out, or nothing to fall back to the default rule; Git LFS placeholders are never inlined.",
+   "quote": "If a callback is passed, a boolean can be returned to opt-in or opt-out. If nothing is returned the default logic applies. Git LFS placeholders are automatically excluded from inlining because they do not contain the content of the file they represent.",
+   "loc": {
+    "heading": "build.assetsInlineLimit ​",
+    "lines": [
+     237,
+     239
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "With build.lib set, assetsInlineLimit is ignored and all assets are inlined, regardless of size or Git LFS placeholder status.",
+   "quote": "If you specify build.lib, build.assetsInlineLimit will be ignored and assets will always be inlined, regardless of file size or being a Git LFS placeholder.",
+   "loc": {
+    "heading": "build.assetsInlineLimit ​",
+    "lines": [
+     243,
+     243
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "build.cssCodeSplit defaults to true: CSS imported in async chunks stays as chunks fetched with them; false extracts all CSS into one file.",
+   "quote": "Default: true … Enable/disable CSS code splitting. When enabled, CSS imported in async JS chunks will be preserved as chunks and fetched together when the chunk is fetched. If disabled, all CSS in the entire project will be extracted into a single CSS file.",
+   "loc": {
+    "heading": "build.cssCodeSplit ​",
+    "lines": [
+     249,
+     253
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "In library mode (build.lib), cssCodeSplit defaults to false.",
+   "quote": "If you specify build.lib, build.cssCodeSplit will be false as default.",
+   "loc": {
+    "heading": "build.cssCodeSplit ​",
+    "lines": [
+     257,
+     257
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "build.cssTarget defaults to build.target; when cssMinify is 'lightningcss' (the default) it overrides css.lightningcss.targets for the minify step.",
+   "quote": "Default: the same as build.target … When build.cssMinify is 'lightningcss' (the default), this option takes precedence over css.lightningcss.targets for the minification step.",
+   "loc": {
+    "heading": "build.cssTarget ​",
+    "lines": [
+     263,
+     267
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "build.cssMinify accepts boolean, 'lightningcss' or 'esbuild'; it defaults to 'lightningcss' (false if build.minify is disabled for client build), is configured via css.lightningcss, and 'esbuild' requires installing esbuild.",
+   "quote": "Type: boolean | 'lightningcss' | 'esbuild' … Default: 'lightningcss', but false if build.minify is disabled for client build … Vite uses Lightning CSS by default to minify CSS. It can be configured using css.lightningcss. Set the option to 'esbuild' to use esbuild instead. esbuild must be installed when it is set to 'esbuild'.",
+   "loc": {
+    "heading": "build.cssMinify ​",
+    "lines": [
+     273,
+     279
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "build.sourcemap is boolean, 'inline' or 'hidden', default false; true writes a separate file, 'inline' appends a data URI, 'hidden' is like true without the sourcemap comments.",
+   "quote": "Type: boolean | 'inline' | 'hidden' … Default: false … If true, a separate sourcemap file will be created. If 'inline', the sourcemap will be appended to the resulting output file as a data URI. 'hidden' works like true except that the corresponding sourcemap comments in the bundled files are suppressed.",
+   "loc": {
+    "heading": "build.sourcemap ​",
+    "lines": [
+     286,
+     290
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S1",
+   "summary": "build.rolldownOptions (type RolldownOptions) is merged with Vite's internal Rolldown options; Vite overrides preserveEntrySignatures to false for client, 'strict' for library and 'allow-extension' for SSR builds.",
+   "quote": "Directly customize the underlying Rolldown bundle. This is the same as options that can be exported from a Rolldown config file and will be merged with Vite's internal Rolldown options. … When this option is not set, Vite uses false for regular client builds, 'strict' for library builds, and 'allow-extension' for SSR builds.",
+   "loc": {
+    "heading": "build.rolldownOptions ​",
+    "lines": [
+     310,
+     312
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S1",
+   "summary": "build.rollupOptions is deprecated and is an alias of build.rolldownOptions.",
+   "quote": "Deprecated … This option is an alias of build.rolldownOptions option. Use build.rolldownOptions option instead.",
+   "loc": {
+    "heading": "build.rollupOptions ​",
+    "lines": [
+     320,
+     322
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S1",
+   "summary": "build.lib takes entry, name, formats ('es' | 'cjs' | 'umd' | 'iife'), fileName and cssFileName; name is required for umd or iife; default formats are ['es', 'umd'], or ['es', 'cjs'] with multiple entries.",
+   "quote": "name is the exposed global variable and is required when formats includes 'umd' or 'iife'. Default formats are ['es', 'umd'], or ['es', 'cjs'], if multiple entries are used.",
+   "loc": {
+    "heading": "build.lib ​",
+    "lines": [
+     334,
+     338
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S1",
+   "summary": "lib.fileName defaults to the package.json name and may be a function of format and entryName; cssFileName defaults to fileName when it is a string, else the package.json name.",
+   "quote": "fileName is the name of the package file output, which defaults to the \"name\" in package.json. It can also be defined as a function taking the format and entryName as arguments, and returning the file name.",
+   "loc": {
+    "heading": "build.lib ​",
+    "lines": [
+     340,
+     342
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S1",
+   "summary": "build.manifest (boolean | string, default false) writes a map of non-hashed to hashed asset names; true writes .vite/manifest.json, a string sets the path relative to outDir.",
+   "quote": "Whether to generate a manifest file that contains a mapping of non-hashed asset filenames to their hashed versions … When the value is a string, it will be used as the manifest file path relative to build.outDir. When set to true, the path would be .vite/manifest.json.",
+   "loc": {
+    "heading": "build.manifest ​",
+    "lines": [
+     470,
+     472
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S1",
+   "summary": "build.minify accepts boolean, 'oxc', 'terser' or 'esbuild'; default is 'oxc' (Oxc Minifier) for client build and false for SSR build.",
+   "quote": "Type: boolean | 'oxc' | 'terser' | 'esbuild' … Default: 'oxc' for client build, false for SSR build … The default is Oxc Minifier which is 30 ~ 90x faster than terser and only 0.5 ~ 2% worse compression.",
+   "loc": {
+    "heading": "build.minify ​",
+    "lines": [
+     516,
+     520
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S1",
+   "summary": "build.minify: 'esbuild' is deprecated; minify does not strip whitespace for 'es' format in lib mode; esbuild or Terser must be installed to use them.",
+   "quote": "build.minify: 'esbuild' is deprecated and will be removed in the future. Note the build.minify option does not minify whitespaces when using the 'es' format in lib mode, as it removes pure annotations and breaks tree-shaking. esbuild or Terser must be installed when it is set to 'esbuild' or 'terser' respectively.",
+   "loc": {
+    "heading": "build.minify ​",
+    "lines": [
+     522,
+     526
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S1",
+   "summary": "build.emptyOutDir defaults to true if outDir is inside root; Vite warns instead when outDir is outside root, and setting the option silences the warning (CLI --emptyOutDir).",
+   "quote": "Default: true if outDir is inside root … By default, Vite will empty the outDir on build if it is inside project root. It will emit a warning if outDir is outside of root to avoid accidentally removing important files. You can explicitly set this option to suppress the warning.",
+   "loc": {
+    "heading": "build.emptyOutDir ​",
+    "lines": [
+     552,
+     554
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S1",
+   "summary": "build.copyPublicDir defaults to true and copies publicDir into outDir on build.",
+   "quote": "Default: true … By default, Vite will copy files from the publicDir into the outDir on build. Set to false to disable this.",
+   "loc": {
+    "heading": "build.copyPublicDir ​",
+    "lines": [
+     560,
+     562
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S1",
+   "summary": "build.chunkSizeWarningLimit is a number in kB, default 500, compared against the uncompressed chunk size.",
+   "quote": "Default: 500 … Limit for chunk size warnings (in kB). It is compared against the uncompressed chunk size as the JavaScript size itself is related to the execution time.",
+   "loc": {
+    "heading": "build.chunkSizeWarningLimit ​",
+    "lines": [
+     576,
+     578
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S2",
+   "summary": "An imported asset resolves to /src/img.png in dev and a hashed path like /assets/img.2d8efhg.png in production.",
+   "quote": "For example, imgUrl will be /src/img.png during development, and become /assets/img.2d8efhg.png in the production build.",
+   "loc": {
+    "heading": "Importing Asset as URL ​",
+    "lines": [
+     185,
+     185
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S2",
+   "summary": "CSS url() references are handled like imports; referenced assets join the build graph and get hashed names; assets below assetsInlineLimit are inlined as base64 data URLs.",
+   "quote": "url() references in CSS are handled the same way. … Referenced assets are included as part of the build assets graph, will get hashed file names, and can be processed by plugins for optimization. Assets smaller in bytes than the assetsInlineLimit option will be inlined as base64 data URLs.",
+   "loc": {
+    "heading": "Importing Asset as URL ​",
+    "lines": [
+     189,
+     197
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S2",
+   "summary": "Git LFS placeholders are excluded from inlining; the file contents must be downloaded via Git LFS before building to get inlining.",
+   "quote": "Git LFS placeholders are automatically excluded from inlining because they do not contain the content of the file they represent. To get inlining, make sure to download the file contents via Git LFS before building.",
+   "loc": {
+    "heading": "Importing Asset as URL ​",
+    "lines": [
+     199,
+     199
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S2",
+   "summary": "The ?url suffix imports as a URL an asset not in the internal list or assetsInclude.",
+   "quote": "Assets that are not included in the internal list or in assetsInclude can be explicitly imported as a URL using the ?url suffix.",
+   "loc": {
+    "heading": "Explicit URL Imports ​",
+    "lines": [
+     231,
+     231
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S2",
+   "summary": "?inline forces inlining and ?no-inline prevents it.",
+   "quote": "Assets can be explicitly imported with inlining or no inlining using the ?inline or ?no-inline suffix respectively.",
+   "loc": {
+    "heading": "Explicit Inline Handling ​",
+    "lines": [
+     245,
+     245
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S2",
+   "summary": "?raw imports an asset as a string.",
+   "quote": "Assets can be imported as strings using the ?raw suffix.",
+   "loc": {
+    "heading": "Importing Asset as String ​",
+    "lines": [
+     260,
+     260
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S2",
+   "summary": "Assets in the public directory (default <root>/public, set by publicDir) are served at / in dev and copied as-is to the root of dist; they must be referenced by root absolute path.",
+   "quote": "Then you can place the asset in a special public directory under your project root. Assets in this directory will be served at root path / during dev, and copied to the root of the dist directory as-is. The directory defaults to <root>/public, but can be configured via the publicDir option. Note that you should always reference public assets using root absolute path",
+   "loc": {
+    "heading": "The public Directory ​",
+    "lines": [
+     319,
+     323
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S2",
+   "summary": "The public directory is meant for assets never referenced in source (e.g. robots.txt) or that must keep their exact name without hashing.",
+   "quote": "Never referenced in source code (e.g. robots.txt) … Must retain the exact same file name (without hashing)",
+   "loc": {
+    "heading": "The public Directory ​",
+    "lines": [
+     313,
+     315
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S2",
+   "summary": "new URL('./img.png', import.meta.url) works natively and Vite does not process it in dev; template-literal dynamic URLs are supported but not files in subdirectories.",
+   "quote": "const imgUrl = new URL('./img.png', import.meta.url).href … This works natively in modern browsers - in fact, Vite doesn't need to process this code at all during development! This pattern also supports dynamic URLs via template literals: … // note that this does not include files in subdirectories",
+   "loc": {
+    "heading": "new URL(url, import.meta.url) ​",
+    "lines": [
+     334,
+     345
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S2",
+   "summary": "In build Vite transforms these URLs only when the URL string is static; a non-static one such as new URL(imagePath, import.meta.url) is left as is and can fail at runtime if build.target lacks import.meta.url.",
+   "quote": "However, the URL string must be static so it can be analyzed, otherwise the code will be left as is, which can cause runtime errors if build.target does not support import.meta.url. … // Vite will not transform this const imgUrl = new URL(imagePath, import.meta.url).href",
+   "loc": {
+    "heading": "new URL(url, import.meta.url) ​",
+    "lines": [
+     348,
+     352
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S2",
+   "summary": "Vite rewrites a template-literal new URL pattern into static imports of each matching file plus a lookup map.",
+   "quote": "Vite will transform the getImageUrl function to: … return new URL(modules[`./dir/${name}.png`], import.meta.url).href",
+   "loc": {
+    "heading": "How it works",
+    "lines": [
+     356,
+     367
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S2",
+   "summary": "The new URL(…, import.meta.url) pattern does not work with SSR.",
+   "quote": "This pattern does not work if you are using Vite for Server-Side Rendering, because import.meta.url has different semantics in browsers vs. Node.js.",
+   "loc": {
+    "heading": "Does not work with SSR",
+    "lines": [
+     372,
+     372
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S3",
+   "summary": "A valid PostCSS config (any postcss-load-config format) is applied automatically to all imported CSS; CSS minification runs after PostCSS using build.cssTarget.",
+   "quote": "If the project contains valid PostCSS config (any format supported by postcss-load-config, e.g. postcss.config.js), it will be automatically applied to all imported CSS. Note that CSS minification will run after PostCSS and will use the build.cssTarget option.",
+   "loc": {
+    "heading": "PostCSS ​",
+    "lines": [
+     497,
+     499
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S3",
+   "summary": "Any file ending in .module.css is a CSS modules file whose import returns the module object.",
+   "quote": "Any CSS file ending with .module.css is considered a CSS modules file. Importing such a file will return the corresponding module object:",
+   "loc": {
+    "heading": "CSS Modules ​",
+    "lines": [
+     503,
+     503
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S3",
+   "summary": "CSS modules behaviour is configured with css.modules.",
+   "quote": "CSS modules behavior can be configured via the css.modules option.",
+   "loc": {
+    "heading": "CSS Modules ​",
+    "lines": [
+     532,
+     532
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S3",
+   "summary": "Vite supports .scss, .sass, .less, .styl and .stylus without plugins, but the preprocessor itself must be installed (sass-embedded or sass, less, stylus).",
+   "quote": "There is no need to install Vite-specific plugins for them, but the corresponding pre-processor itself must be installed: … npm add -D sass-embedded # recommended for performance npm add -D sass # if the platform is not supported … npm add -D less … npm add -D stylus",
+   "loc": {
+    "heading": "CSS Pre-processors ​",
+    "lines": [
+     558,
+     569
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S3",
+   "summary": "CSS modules combine with preprocessors by adding .module before the extension, e.g. style.module.scss.",
+   "quote": "You can also use CSS modules combined with pre-processors by prepending .module to the file extension, for example style.module.scss.",
+   "loc": {
+    "heading": "CSS Pre-processors ​",
+    "lines": [
+     577,
+     577
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S3",
+   "summary": "The ?inline query on a CSS import returns the processed CSS string without injecting it into the page.",
+   "quote": "The automatic injection of CSS contents can be turned off via the ?inline query parameter. In this case, the processed CSS string is returned as the module's default export as usual, but the styles aren't injected to the page.",
+   "loc": {
+    "heading": "Disabling CSS injection into the page ​",
+    "lines": [
+     581,
+     581
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S3",
+   "summary": "Lightning CSS minifies CSS in production builds by default while PostCSS still does other processing; css.transformer: 'lightningcss' (experimental) uses Lightning CSS for all processing, with css.lightningcss.cssModules replacing css.modules.",
+   "quote": "Vite uses Lightning CSS to minify CSS in production builds by default. However, PostCSS is still used for other CSS processing. There is experimental support for using Lightning CSS for CSS processing entirely. You can opt into it by adding css.transformer: 'lightningcss'.",
+   "loc": {
+    "heading": "Lightning CSS ​",
+    "lines": [
+     596,
+     600
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S3",
+   "summary": "Dynamic import with variables is bundled only if the path starts with ./, ../ or #, ends with a file extension, and in the own directory has a file-name pattern.",
+   "quote": "Imports must start with ./ or ../ or #: … Imports must end with a file extension: … Imports to the own directory must specify a file name pattern:",
+   "loc": {
+    "heading": "Dynamic Import ​",
+    "lines": [
+     982,
+     990
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S3",
+   "summary": "Vite extracts CSS used by modules in an async chunk into a separate file loaded via <link> when the chunk loads, and evaluates the chunk only after the CSS loads to avoid FOUC.",
+   "quote": "Vite automatically extracts the CSS used by modules in an async chunk and generates a separate file for it. The CSS file is automatically loaded via a <link> tag when the associated async chunk is loaded, and the async chunk is guaranteed to only be evaluated after the CSS is loaded to avoid FOUC.",
+   "loc": {
+    "heading": "CSS Code Splitting ​",
+    "lines": [
+     1290,
+     1292
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S3",
+   "summary": "Vite generates <link rel=\"modulepreload\"> for entry chunks and their direct imports in the built HTML.",
+   "quote": "Vite automatically generates <link rel=\"modulepreload\"> directives for entry chunks and their direct imports in the built HTML.",
+   "loc": {
+    "heading": "Preload Directives Generation ​",
+    "lines": [
+     1296,
+     1296
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S3",
+   "summary": "For dynamic imports, Vite rewrites code-split import() calls with a preload step so a common chunk C is fetched in parallel with async chunk A, tracing all direct imports regardless of depth. The page still says Rollup generates the common chunks.",
+   "quote": "In real world applications, Rollup often generates \"common\" chunks - code that is shared between two or more other chunks. … Vite automatically rewrites code-split dynamic import calls with a preload step so that when A is requested, C is fetched in parallel: … Vite's optimization will trace all the direct imports to completely eliminate the roundtrips regardless of import depth.",
+   "loc": {
+    "heading": "Async Chunk Loading Optimization ​",
+    "lines": [
+     1300,
+     1310
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S4",
+   "summary": "base is a string defaulting to /; valid values are an absolute pathname, a full URL, or an empty string or ./ for embedded deployment.",
+   "quote": "Default: / … Base public path when served in development or production. Valid values include: … Absolute URL pathname, e.g. /foo/ … Empty string or ./ (for embedded deployment)",
+   "loc": {
+    "heading": "base ​",
+    "lines": [
+     135,
+     147
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S4",
+   "summary": "publicDir (string | false, default \"public\") is served at / in dev and copied to outDir root at build without transform; false disables it.",
+   "quote": "Default: \"public\" … Files in this directory are served at / during dev and copied to the root of outDir during build, and are always served or copied as-is without transform. … Defining publicDir as false disables this feature.",
+   "loc": {
+    "heading": "publicDir ​",
+    "lines": [
+     223,
+     229
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S4",
+   "summary": "css.modules options are passed to postcss-modules and have no effect with Lightning CSS, where css.lightningcss.cssModules applies.",
+   "quote": "Configure CSS modules behavior. The options are passed on to postcss-modules. This option doesn't have any effect when using Lightning CSS. If enabled, css.lightningcss.cssModules should be used instead.",
+   "loc": {
+    "heading": "css.modules ​",
+    "lines": [
+     451,
+     453
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S4",
+   "summary": "css.preprocessorOptions is keyed by file extension; for sass/scss Vite uses sass-embedded if installed, else sass.",
+   "quote": "Specify options to pass to CSS pre-processors. The file extensions are used as keys for the options. … Uses sass-embedded if installed, otherwise uses sass.",
+   "loc": {
+    "heading": "css.preprocessorOptions ​",
+    "lines": [
+     471,
+     475
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S4",
+   "summary": "css.transformer is experimental, 'postcss' | 'lightningcss', default 'postcss', and selects the CSS processing engine.",
+   "quote": "Experimental: Give Feedback … Type: 'postcss' | 'lightningcss' … Default: 'postcss' … Selects the engine used for CSS processing.",
+   "loc": {
+    "heading": "css.transformer ​",
+    "lines": [
+     553,
+     559
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S5",
+   "summary": "In the v8.4.4 source, the default target constant's comment dates it to Baseline Widely Available on 2025-05-01 and says it is bumped each major release.",
+   "quote": "The browser versions that are included in the Baseline Widely Available on 2025-05-01. … This value would be bumped on each major release of Vite.",
+   "loc": {
+    "heading": "/**",
+    "lines": [
+     84,
+     86
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S5",
+   "summary": "At tag v8.4.4, ESBUILD_BASELINE_WIDELY_AVAILABLE_TARGET is chrome111, edge111, firefox114, safari16.4 and ios16.4, so ios16.4 is in the default list.",
+   "quote": "export const ESBUILD_BASELINE_WIDELY_AVAILABLE_TARGET: string[] = [ 'chrome111', 'edge111', 'firefox114', 'safari16.4', 'ios16.4', ]",
+   "loc": {
+    "heading": "/**",
+    "lines": [
+     90,
+     96
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S6",
+   "summary": "The Building for Production guide lists the default browser range as Chrome >=111, Edge >=111, Firefox >=114 and Safari >=16.4, with no iOS entry.",
+   "quote": "The default browser support range for this major is: … Chrome >=111 … Edge >=111 … Firefox >=114 … Safari >=16.4",
+   "loc": {
+    "heading": "Browser Compatibility ​",
+    "lines": [
+     169,
+     177
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S6",
+   "summary": "The lowest build.target is es2015; below it Vite still needs native ESM dynamic import and import.meta (Chrome 64, Firefox 67, Safari 11.1, Edge 79), and handles syntax only, not polyfills.",
+   "quote": "You can specify custom targets via the build.target config option, where the lowest target is es2015. If a lower target is set, Vite will still require these minimum browser support ranges as it relies on native ESM dynamic import, and import.meta: … Note that by default, Vite only handles syntax transforms and does not cover polyfills.",
+   "loc": {
+    "heading": "Browser Compatibility ​",
+    "lines": [
+     179,
+     189
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S6",
+   "summary": "@vitejs/plugin-legacy generates legacy chunks and polyfills loaded only in browsers without native ESM support.",
+   "quote": "Legacy browsers can be supported via @vitejs/plugin-legacy, which will automatically generate legacy chunks and corresponding ES language feature polyfills.",
+   "loc": {
+    "heading": "Browser Compatibility ​",
+    "lines": [
+     191,
+     191
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S6",
+   "summary": "Chunk splitting is configured with build.rolldownOptions.output.codeSplitting.",
+   "quote": "You can configure how chunks are split using build.rolldownOptions.output.codeSplitting (see Rolldown docs).",
+   "loc": {
+    "heading": "Chunking Strategy ​",
+    "lines": [
+     234,
+     234
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S6",
+   "summary": "Vite emits vite:preloadError when loading a dynamic import fails; event.payload holds the error and event.preventDefault() stops it being thrown.",
+   "quote": "Vite emits vite:preloadError event when it fails to load dynamic imports. event.payload contains the original import error. If you call event.preventDefault(), the error will not be thrown.",
+   "loc": {
+    "heading": "Load Error Handling ​",
+    "lines": [
+     238,
+     238
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S6",
+   "summary": "The Library Mode guide still says vite build uses a \"Rollup preset\" for libraries, producing es and umd (single entry) or es and cjs (multiple entries), configurable by build.lib.formats.",
+   "quote": "Running vite build with this config uses a Rollup preset that is oriented towards shipping libraries and produces two bundle formats: … es and umd (for single entry) … es and cjs (for multiple entries)",
+   "loc": {
+    "heading": "Library Mode ​",
+    "lines": [
+     515,
+     521
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S6",
+   "summary": "Example library output file names are dist/my-lib.js and dist/my-lib.umd.cjs.",
+   "quote": "dist/my-lib.js 0.08 kB / gzip: 0.07 kB dist/my-lib.umd.cjs 0.30 kB / gzip: 0.16 kB",
+   "loc": {
+    "heading": "Library Mode ​",
+    "lines": [
+     525,
+     526
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S6",
+   "summary": "A library's CSS is bundled as one CSS file (e.g. dist/my-lib.css) named after build.lib.fileName unless build.lib.cssFileName is set.",
+   "quote": "If your library imports any CSS, it will be bundled as a single CSS file besides the built JS files, e.g. dist/my-lib.css. The name defaults to build.lib.fileName, but can also be changed with build.lib.cssFileName.",
+   "loc": {
+    "heading": "CSS support ​",
+    "lines": [
+     568,
+     568
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S6",
+   "summary": "Without \"type\": \"module\" in package.json, library output .js becomes .mjs and .cjs becomes .js.",
+   "quote": "If the package.json does not contain \"type\": \"module\", Vite will generate different file extensions for Node.js compatibility. .js will become .mjs and .cjs will become .js.",
+   "loc": {
+    "heading": "File Extensions",
+    "lines": [
+     590,
+     590
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S7",
+   "summary": "Rolldown's output.codeSplitting is boolean or object: true (default) is automatic code splitting, false inlines all dynamic imports (like deprecated inlineDynamicImports: true), an object configures manual code splitting.",
+   "quote": "Path: output.codeSplitting … true: Default behavior, automatic code splitting. (default) … false: Inline all dynamic imports into a single bundle (equivalent to deprecated inlineDynamicImports: true). … object: Advanced manual code splitting configuration.",
+   "loc": {
+    "heading": "codeSplitting ​",
+    "lines": [
+     528,
+     542
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S7",
+   "summary": "Rolldown warns manual code splitting can change behaviour when side effects run before modules are used; output.strictExecutionOrder preserves source order at a size cost.",
+   "quote": "Be aware that manual code splitting can change the behavior of the application if side effects are triggered before the corresponding modules are actually used.",
+   "loc": {
+    "heading": "WARNING",
+    "lines": [
+     548,
+     548
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S7",
+   "summary": "A basic vendor chunk is configured with codeSplitting.groups entries having name and test (e.g. name 'vendor', test /node_modules/), plus an optional minSize.",
+   "quote": "codeSplitting: { minSize: 20000, groups: [ { name: 'vendor', test: /node_modules/, }, ], },",
+   "loc": {
+    "heading": "Example ​",
+    "lines": [
+     557,
+     565
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S7",
+   "summary": "output.codeSplitting.groups is an optional CodeSplittingGroup[] listing the groups used for code splitting.",
+   "quote": "Path: output.codeSplitting.groups … Type: CodeSplittingGroup[] … Groups to be used for code splitting.",
+   "loc": {
+    "heading": "groups? ​",
+    "lines": [
+     641,
+     649
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "Is ios16.4 in the default build.target browser list?",
+   "facts": [
+    "F1",
+    "F56",
+    "F57"
+   ],
+   "note": "Build Options page and the v8.4.4 source include ios16.4; the Building for Production guide lists only Chrome, Edge, Firefox and Safari."
+  },
+  {
+   "id": "X2",
+   "topic": "Which Baseline Widely Available date fixes the Vite 8 default target?",
+   "facts": [
+    "F1",
+    "F55"
+   ],
+   "note": "Build Options says 2026-01-01 for this major; the v8.4.4 source comment says 2025-05-01 (the browser list is the same in both)."
+  },
+  {
+   "id": "X3",
+   "topic": "Does library mode use a Rollup or Rolldown preset in Vite 8?",
+   "facts": [
+    "F62",
+    "F17"
+   ],
+   "note": "Library Mode guide still says \"Rollup preset\" while Build Options says the underlying bundler is Rolldown (Features also still says \"Rollup often generates common chunks\")."
+  }
+ ]
+}

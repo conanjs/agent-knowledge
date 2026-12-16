@@ -1,0 +1,587 @@
+{
+  "profile": "practitioner",
+  "question": "How plugin authors actually write and ship plugins on Vite 8 (8.x, latest 8.4.4, rolldown ~1.5.0): the shape of a real plugin (factory function, options, typed Plugin return), where a plugin gets this.environment and per-environment state, applyToEnvironment, perEnvironmentPlugin, sharing state across environments, testing and debugging plugins (vite-plugin-inspect, DEBUG=vite:* / --debug), and worked examples from official or maintainer-written plugins showing a virtual module, a hook filter and a transformIndexHtml with real input and output.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vite.dev/guide/api-environment-plugins",
+      "cache": "cache/3b79fb279312.txt",
+      "fetched": "2026-12-16T08:34:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, facts about Vite)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/vitejs/vite-plugin-react/blob/plugin-react@6.3.0/packages/plugin-react/src/index.ts",
+      "cache": "cache/174526ab86e2.txt",
+      "fetched": "2026-12-16T08:37:56Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (@vitejs/plugin-react source at release tag plugin-react@6.3.0, facts about that plugin)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/vitejs/vite-plugin-vue/blob/plugin-vue@6.1.1/packages/plugin-vue/src/index.ts",
+      "cache": "cache/b2624cc10322.txt",
+      "fetched": "2026-12-16T08:37:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (@vitejs/plugin-vue source at release tag plugin-vue@6.1.1, facts about that plugin)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://unpkg.com/vite-plugin-inspect@11.3.3/README.md",
+      "cache": "cache/89391a62c9c7.txt",
+      "fetched": "2026-12-16T08:38:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vite-plugin-inspect README as published in the 11.3.3 npm package, facts about that tool)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vite.dev/guide/cli",
+      "cache": "cache/16927b810cff.txt",
+      "fetched": "2026-12-16T08:38:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official CLI docs, facts about Vite)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Global hooks (config resolution and server hooks) run once and have no relevant this.environment; per-environment hooks run once per environment and expose this.environment.",
+      "quote": "Global hooks are called a single time, independent of the configured environments. They handle app-wide concerns such as resolving the config or setting up the dev and preview servers, so this.environment is not relevant to them.",
+      "loc": {
+        "heading": "Per-environment Hooks and Global Hooks",
+        "lines": [
+          181,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "All Rolldown hooks and module-handling Vite hooks are per-environment; buildStart and buildEnd run only for the client environment in dev unless perEnvironmentStartEndDuringDev: true is set.",
+      "quote": "All Rolldown hooks are per-environment, as are other Vite-specific hooks that handle modules. However, note that buildStart and buildEnd are only called for the client environment without the perEnvironmentStartEndDuringDev: true flag.",
+      "loc": {
+        "heading": "Per-environment Hooks and Global Hooks",
+        "lines": [
+          183,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Plugin hooks get the current environment as this.environment; APIs that took an ssr boolean are now scoped to the environment.",
+      "quote": "Plugin hooks now expose this.environment in their context, and APIs that previously expected a ssr boolean are now scoped to the proper environment (for example environment.moduleGraph.getModuleByUrl(url)).",
+      "loc": {
+        "heading": "Accessing the Current Environment in Hooks",
+        "lines": [
+          189,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The page shows a factory function returning a typed Plugin whose transform hook is an object hook with a code filter and a handler using this.environment.",
+      "quote": "function runtimePlugin(runtimeId: string, runtimeUrl: string): Plugin { return { name: 'plugin-runtime', transform: { filter: { code: '__RUNTIME_URL__' }, handler(code) { if (this.environment.mode === 'dev') { this.environment.addSafeModule(runtimeId) }",
+      "loc": {
+        "heading": "Registering Safe Modules",
+        "lines": [
+          213,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Because one plugin instance serves several environments, plugin state must be keyed by this.environment, for example a Map<Environment, State>.",
+      "quote": "Given that the same plugin instance is used for different environments, the plugin state needs to be keyed with this.environment. … A Map<Environment, State> can be used to keep the state for each environment separately.",
+      "loc": {
+        "heading": "Per-environment State in Plugins",
+        "lines": [
+          348,
+          348
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "watchChange runs per environment in dev only with the perEnvironmentWatchChangeDuringDev: true flag, matching the buildStart/buildEnd rule.",
+      "quote": "Same for watchChange and the perEnvironmentWatchChangeDuringDev: true flag.",
+      "loc": {
+        "heading": "Per-environment State in Plugins",
+        "lines": [
+          348,
+          348
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Worked example: a factory keeps a Map keyed by environment, sets perEnvironmentStartEndDuringDev: true, initializes state in buildStart, counts in transform and logs in buildEnd.",
+      "quote": "const state = new Map<Environment, { count: number }>() return { name: 'count-transformed-modules', perEnvironmentStartEndDuringDev: true, buildStart() { state.set(this.environment, { count: 0 }) },",
+      "loc": {
+        "heading": "Per-environment State in Plugins",
+        "lines": [
+          352,
+          358
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "applyToEnvironment has type (environment: PartialEnvironment) => boolean | PluginOption | Promise<boolean>, is async sequential and per-environment; it may return true to keep the plugin or a new plugin to replace it, and without it the plugin applies to all environments.",
+      "quote": "Type: (environment: PartialEnvironment) => boolean | PluginOption | Promise<boolean>",
+      "loc": {
+        "heading": "Per-environment Plugins Using the applyToEnvironment Hook",
+        "lines": [
+          370,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "In applyToEnvironment, return true to activate the plugin for that environment or return a new plugin to replace it; with no hook the plugin is active everywhere.",
+      "quote": "return true if this plugin should be active in this environment, … or return a new plugin to replace it. … if the hook is not used, the plugin is active in all environments",
+      "loc": {
+        "heading": "Per-environment Plugins Using the applyToEnvironment Hook",
+        "lines": [
+          390,
+          392
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "A plugin that is not environment-aware can be made per-environment by returning a fresh instance from applyToEnvironment; Vite exports perEnvironmentPlugin for the case where no other hooks are needed.",
+      "quote": "Vite exports a perEnvironmentPlugin helper to simplify these cases where no other hooks are required:",
+      "loc": {
+        "heading": "Per-environment Plugins Using the applyToEnvironment Hook",
+        "lines": [
+          416,
+          416
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "perEnvironmentPlugin takes a name and a function of the environment that returns the plugin instance.",
+      "quote": "perEnvironmentPlugin('per-environment-plugin', (environment) => nonShareablePlugin({ outputName: environment.name }), ),",
+      "loc": {
+        "heading": "Per-environment Plugins Using the applyToEnvironment Hook",
+        "lines": [
+          423,
+          425
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "A plugin returned from applyToEnvironment or perEnvironmentPlugin should not use Vite-specific hooks; applyToEnvironment currently runs at config time, after configResolved.",
+      "quote": "Note that the plugin returned from applyToEnvironment or perEnvironmentPlugin should not use Vite-specific hooks. The applyToEnvironment hook is called at config time, currently after configResolved due to projects in the ecosystem modifying the plugins in it.",
+      "loc": {
+        "heading": "Per-environment Plugins Using the applyToEnvironment Hook",
+        "lines": [
+          429,
+          431
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "During build, Vite creates a separate ResolvedConfig per environment by default; a project opts into a shared config and plugin pipeline with builder.sharedConfigBuild: true.",
+      "quote": "so we need to create a new ResolvedConfig per-environment by default. A project can opt-in into sharing the full config and plugins pipeline setting builder.sharedConfigBuild to true.",
+      "loc": {
+        "heading": "Shared Plugins During Build",
+        "lines": [
+          487,
+          487
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "A plugin author can opt a single plugin into one instance shared across all environments during build with sharedDuringBuild: true, keeping state in the factory closure.",
+      "quote": "plugin authors can opt-in for a particular plugin to be shared by setting the sharedDuringBuild flag to true.",
+      "loc": {
+        "heading": "Shared Plugins During Build",
+        "lines": [
+          489,
+          489
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "The hotUpdate example returns early for non-client environments and sends a custom event through this.environment.hot.send, returning an empty array.",
+      "quote": "if (this.environment.name !== 'client') return this.environment.hot.send({ type: 'custom', event: 'special-update', data: {} }) return []",
+      "loc": {
+        "heading": "The hotUpdate Hook",
+        "lines": [
+          326,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "plugin-react's default export is a factory taking an Options object (default {}) and returning an array of plugins, typed Plugin[].",
+      "quote": "function viteReact(opts: Options = {}): Plugin[] {",
+      "loc": {
+        "heading": "function viteReact(opts: Options = {}): Plugin[] {",
+        "lines": [
+          92,
+          92
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The options interface documents include with default /\\.[tj]sx?$/ and exclude with default /\\/node_modules\\//, and the factory applies those defaults.",
+      "quote": "const defaultIncludeRE = /\\.[tj]sx?$/ const defaultExcludeRE = /\\/node_modules\\//",
+      "loc": {
+        "heading": "export interface Options {",
+        "lines": [
+          89,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The factory keeps closure state shared by its sub-plugins (runningInVite, skipFastRefresh, base, isBundledDev) and sets it from config hooks.",
+      "quote": "let runningInVite = false let skipFastRefresh = true let base: string let isBundledDev = false",
+      "loc": {
+        "heading": "function viteReact(opts: Options = {}): Plugin[] {",
+        "lines": [
+          106,
+          109
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The refresh-wrapper sub-plugin combines apply: 'serve' with an async applyToEnvironment that returns false for non-client environments and otherwise returns a replacement plugin.",
+      "quote": "apply: 'serve', async applyToEnvironment(env) { if (env.config.consumer !== 'client' || skipFastRefresh) { return false }",
+      "loc": {
+        "heading": "function viteReact(opts: Options = {}): Plugin[] {",
+        "lines": [
+          185,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "plugin-react serves its refresh runtime as a module: resolveId and load are object hooks whose filter is an exact-regex id match, and load returns the runtime file contents.",
+      "quote": "resolveId: { filter: { id: exactRegex(runtimePublicPath) }, handler(id) { if (id === runtimePublicPath) { return id } }, }, load: { filter: { id: exactRegex(runtimePublicPath) }, handler(id) { if (id === runtimePublicPath) { return readFileSync(refreshRuntimePath, 'utf-8')",
+      "loc": {
+        "heading": "function viteReact(opts: Options = {}): Plugin[] {",
+        "lines": [
+          262,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Its transformIndexHtml hook returns a tag descriptor array: one <script type=\"module\"> whose children are the preamble code built from base, only when fast refresh is on and not in bundled dev.",
+      "quote": "transformIndexHtml() { if (!skipFastRefresh && !isBundledDev) return [ { tag: 'script', attrs: { type: 'module' }, children: getPreambleCode(base), }, ]",
+      "loc": {
+        "heading": "function viteReact(opts: Options = {}): Plugin[] {",
+        "lines": [
+          281,
+          289
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "For full bundle mode a separate sub-plugin uses the object form of transformIndexHtml with order: 'pre', because in that mode Vite only transforms scripts injected in order 'pre'.",
+      "quote": "// But in full bundled mode, Vite only transforms / bundles the scripts injected in `order: 'pre'`. order: 'pre',",
+      "loc": {
+        "heading": "function viteReact(opts: Options = {}): Plugin[] {",
+        "lines": [
+          241,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "The compiler sub-plugin uses a transform hook filter on id with include and exclude built by makeIdFiltersToMatchWithQuery from @rolldown/pluginutils.",
+      "quote": "transform: { filter: { id: { include: makeIdFiltersToMatchWithQuery(include), exclude: makeIdFiltersToMatchWithQuery(exclude), }, },",
+      "loc": {
+        "heading": "function createReactCompilerPlugin(",
+        "lines": [
+          374,
+          380
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Inside transform the plugin reads this.environment with optional chaining, treating a missing environment as the direct-Rolldown case, and notes the config hook is not called when used with Rolldown directly.",
+      "quote": "const isClient = this.environment?.config.consumer !== 'server'",
+      "loc": {
+        "heading": "function createReactCompilerPlugin(",
+        "lines": [
+          384,
+          384
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "The source comments that the config hook is not called when the plugin runs under Rolldown directly, so the handler loads the compiler lazily itself.",
+      "quote": "// The config hook is not called when the plugin is used with Rolldown directly.",
+      "loc": {
+        "heading": "function createReactCompilerPlugin(",
+        "lines": [
+          399,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "plugin-vue's default export is a factory taking options (default {}) and returning a single Plugin typed with an Api generic for its public api object.",
+      "quote": "export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {",
+      "loc": {
+        "heading": "export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {",
+        "lines": [
+          206,
+          206
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "plugin-vue exposes an api object on the plugin; setting include or exclude throws once the options hook has run.",
+      "quote": "throw new Error( 'include cannot be updated after `options` hook is called', )",
+      "loc": {
+        "heading": "export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {",
+        "lines": [
+          252,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "plugin-vue sets its transform hook filter at runtime inside the options hook, from the current include (plus a ?vue query regex) and exclude.",
+      "quote": ";(plugin.transform as TransformObjectHook).filter = { id: { include: [ ...makeIdFiltersToMatchWithQuery(ensureArray(include.value)), /[?&]vue\\b/, ], exclude: exclude.value, }, }",
+      "loc": {
+        "heading": "export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {",
+        "lines": [
+          387,
+          395
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "resolveId uses an id filter matching the export-helper id or a ?vue query and serves SFC sub-part requests as virtual modules.",
+      "quote": "resolveId: { filter: { id: [exactRegex(EXPORT_HELPER_ID), /[?&]vue\\b/], }, handler(id) { … serve sub-part requests (*?vue) as virtual modules",
+      "loc": {
+        "heading": "export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {",
+        "lines": [
+          419,
+          428
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "load uses the same id filter and returns the helper code for the export-helper id.",
+      "quote": "load: { filter: { id: [exactRegex(EXPORT_HELPER_ID), /[?&]vue\\b/], }, handler(id, opt) { if (id === EXPORT_HELPER_ID) { return helperCode }",
+      "loc": {
+        "heading": "export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {",
+        "lines": [
+          435,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "In load, plugin-vue passes this.environment.config when checking whether a src file may be loaded.",
+      "quote": "assertFileLoadingAllowed( options.value, this.environment.config, filename, )",
+      "loc": {
+        "heading": "export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {",
+        "lines": [
+          451,
+          455
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "plugin-vue 6.1.1 still implements handleHotUpdate and sends a custom 'file-changed' event through ctx.server.ws.send.",
+      "quote": "handleHotUpdate(ctx) { ctx.server.ws.send({ type: 'custom', event: 'file-changed', data: { file: normalizePath(ctx.file) }, })",
+      "loc": {
+        "heading": "export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {",
+        "lines": [
+          272,
+          277
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "The compiler is initialized in configResolved under Vite, while standalone Rollup/Rolldown skip that hook, so it is initialized in buildStart there.",
+      "quote": "Initialized in configResolved for Vite integrations during warmup (#474). … Standalone Rollup/Rolldown skip that hook and initialize it in buildStart.",
+      "loc": {
+        "heading": "export default function vuePlugin(rawOptions: Options = {}): Plugin<Api> {",
+        "lines": [
+          211,
+          212
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "vite-plugin-inspect shows the intermediate state of Vite plugins and is meant for debugging and authoring plugins.",
+      "quote": "Inspect the intermediate state of Vite plugins. Useful for debugging and authoring plugins.",
+      "loc": {
+        "heading": "# vite-plugin-inspect",
+        "lines": [
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "v10.x needs Vite 6.0.1 or later; Vite 2 to 5 use v0.8.x.",
+      "quote": "v10.x requires **Vite v6.0.1** or above. … For Vite v2 to v5, use v0.8.x of `vite-plugin-inspect`.",
+      "loc": {
+        "heading": "## Install",
+        "lines": [
+          21,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Add Inspect() to plugins, run the dev server, then open localhost:5173/__inspect/ to inspect modules.",
+      "quote": "Then run `npm run dev` and visit [localhost:5173/__inspect/](http://localhost:5173/__inspect/) to inspect the modules.",
+      "loc": {
+        "heading": "## Install",
+        "lines": [
+          38,
+          38
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "For build mode, pass build: true (with outputDir); after vite build the inspector client is written to .vite-inspect and can be served with npx serve.",
+      "quote": "After running `vite build`, the inspector client will be generated under `.vite-inspect`, where you can use `npx serve .vite-inspect` to check the result.",
+      "loc": {
+        "heading": "## Build Mode",
+        "lines": [
+          58,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "The vite dev command takes -d, --debug [feat] to show debug logs and -f, --filter <filter> to filter them.",
+      "quote": "-d, --debug [feat] | Show debug logs (string | boolean) | -f, --filter <filter> | Filter debug logs (string) |",
+      "loc": {
+        "heading": "Dev server",
+        "lines": [
+          210,
+          212
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "--profile [name] starts the Node.js inspector and writes a .cpuprofile.",
+      "quote": "--profile [name] | Start built-in Node.js inspector and write the profile to <name>.cpuprofile (check Performance bottlenecks) (boolean | string) |",
+      "loc": {
+        "heading": "Dev server",
+        "lines": [
+          208,
+          208
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "which HMR hook and channel a plugin uses on Vite 8",
+      "facts": [
+        "F15",
+        "F32"
+      ],
+      "note": "the Environment API guide shows per-environment hotUpdate with this.environment.hot.send; the official Vue plugin at 6.1.1 still uses handleHotUpdate with ctx.server.ws.send"
+    }
+  ]
+}

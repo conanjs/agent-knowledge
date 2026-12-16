@@ -1,0 +1,998 @@
+{
+ "profile": "taxonomy",
+ "question": "What are the Vite 8 dev server's parts and what does Vite itself call them? Official names and one-line definitions for native ESM served on demand, the transform pipeline, source code versus dependencies, dependency pre-bundling (optimizer, scanner, discovered versus included deps), the deps cache and its browser cache, the module graph, HMR and an HMR boundary, the HMR client, self-accepting versus dependency-accepting modules, full reload, the server.* option groups (fs, proxy, warmup, watch, host, cors), and which tool Vite 8 uses for pre-bundling and transforms (Rolldown, Oxc, esbuild).",
+ "terms": [
+  "native ES modules (ESM)",
+  "ESM-based dev server",
+  "source code",
+  "dependencies",
+  "bare module imports",
+  "dependency pre-bundling",
+  "Automatic Dependency Discovery",
+  "optimizeDeps.include",
+  "optimizeDeps.exclude",
+  "optimizeDeps.rolldownOptions",
+  "DepsOptimizer",
+  "File System Cache (node_modules/.vite)",
+  "node_modules/.vite/deps",
+  "Browser Cache",
+  "transform pipeline",
+  "on-demand compile model",
+  "transformRequest",
+  "warmupRequest",
+  "plugin pipeline (pluginContainer)",
+  "module graph (EnvironmentModuleGraph)",
+  "EnvironmentModuleNode",
+  "importers",
+  "importedModules",
+  "Hot Module Replacement (HMR)",
+  "HMR API (import.meta.hot)",
+  "HMR boundary",
+  "self-accepting module",
+  "hot.accept(deps, cb)",
+  "hot.invalidate",
+  "HMR client",
+  "full reload",
+  "server.host",
+  "server.proxy",
+  "server.cors",
+  "server.hmr",
+  "server.ws",
+  "server.warmup",
+  "server.watch",
+  "server.fs.strict",
+  "server.fs.allow",
+  "server.fs.deny",
+  "Rolldown",
+  "Oxc Transformer",
+  "esbuild",
+  "Full bundle mode",
+  "Environment API"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://vite.dev/guide/why",
+   "cache": "cache/1ec8df4302c7.txt",
+   "fetched": "2026-12-16T08:26:46Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://vite.dev/guide/features",
+   "cache": "cache/917215d85816.txt",
+   "fetched": "2026-12-16T08:26:47Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official docs)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://vite.dev/guide/dep-pre-bundling",
+   "cache": "cache/291d42e854d0.txt",
+   "fetched": "2026-12-16T08:26:47Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official docs)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://vite.dev/guide/api-hmr",
+   "cache": "cache/8b9ed702bce5.txt",
+   "fetched": "2026-12-16T08:26:47Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite official docs)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://github.com/vitejs/vite/blob/v8.4.4/docs/config/server-options.md",
+   "cache": "cache/6b423fa8596b.txt",
+   "fetched": "2026-12-16T08:28:34Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite repo docs source at tag v8.4.4)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://github.com/vitejs/vite/blob/v8.4.4/docs/guide/api-environment-instances.md",
+   "cache": "cache/21a0659e2dd9.txt",
+   "fetched": "2026-12-16T08:28:34Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Vite repo docs source at tag v8.4.4)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "Defines ES modules (ESM) as a way for browsers to load JavaScript files directly without a bundler first.",
+   "quote": "browsers had just gained wide support for ES modules (ESM), a way to load JavaScript files directly, without needing a tool to bundle them into a single file first",
+   "loc": {
+    "heading": "The Origins",
+    "lines": [
+     171,
+     171
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "Vite splits dev-server work into dependencies (rarely changing libraries, pre-bundled once with native tooling) and source code.",
+   "quote": "Dependencies (libraries that rarely change) are pre-bundled once using fast native tooling, so they're ready instantly.",
+   "loc": {
+    "heading": "The Origins",
+    "lines": [
+     175,
+     175
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "Source code is the frequently changing application code, served on demand over native ESM and transformed per file as requested.",
+   "quote": "Source code (your application code that changes frequently) is served on-demand over native ESM. The browser loads only what it needs for the current page, and Vite transforms each file as it's requested.",
+   "loc": {
+    "heading": "The Origins",
+    "lines": [
+     177,
+     177
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "HMR over native ESM updates just the edited module in the browser without a full page reload or rebuild.",
+   "quote": "When you edited a file, Vite used Hot Module Replacement (HMR) over native ESM to update just that module in the browser, without a full page reload or waiting for a rebuild.",
+   "loc": {
+    "heading": "The Origins",
+    "lines": [
+     179,
+     179
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "Contrasts a bundle-based dev server (bundles the whole app first) with an ESM-based dev server (serves modules on demand).",
+   "quote": "In a bundle-based dev server, the entire application is bundled before it can be served. … In an ESM-based dev server, modules are served on-demand as the browser requests them.",
+   "loc": {
+    "heading": "The Origins",
+    "lines": [
+     181,
+     183
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "Boundary: unbundled ESM is a development approach; production still needs bundling because of nested-import round trips.",
+   "quote": "Even though unbundled ESM works well during development, shipping it in production is still inefficient due to additional network round trips from nested imports. That's why bundling is still necessary for optimized production builds.",
+   "loc": {
+    "heading": "The Origins",
+    "lines": [
+     187,
+     187
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "Historically Vite used esbuild for dev compilation and Rollup for production builds.",
+   "quote": "Vite originally relied on two separate tools under the hood: esbuild for fast compilation during development, and Rollup for thorough optimization in production builds.",
+   "loc": {
+    "heading": "A Unified Toolchain",
+    "lines": [
+     197,
+     197
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "Rolldown is the single Rust bundler that replaces both; it uses Oxc for parsing, transforming and minifying.",
+   "quote": "Rolldown was built to unify both into a single bundler: written in Rust for native speed, and compatible with the same plugin API the ecosystem already relied on. It uses Oxc for parsing, transforming, and minifying.",
+   "loc": {
+    "heading": "A Unified Toolchain",
+    "lines": [
+     199,
+     199
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "Full bundle mode is a future direction being explored, where the dev server bundles code like production; it is not the current default.",
+   "quote": "the team is exploring a mode where the dev server bundles code similarly to production, reducing network overhead.",
+   "loc": {
+    "heading": "Where Vite is Heading",
+    "lines": [
+     207,
+     207
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "The Environment API lets frameworks define custom environments beyond client and SSR, each with its own resolution and execution rules.",
+   "quote": "Environment API: Instead of treating \"client\" and \"SSR\" as the only two build targets, the Environment API lets frameworks define custom environments",
+   "loc": {
+    "heading": "Where Vite is Heading",
+    "lines": [
+     209,
+     209
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "Native ES imports cannot resolve bare module imports; Vite detects them in all served source files and handles them.",
+   "quote": "Native ES imports do not support bare module imports like the following: … Vite will detect such bare module imports in all served source files and perform the following:",
+   "loc": {
+    "heading": "npm Dependency Resolving and Pre-Bundling",
+    "lines": [
+     167,
+     172
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "The pre-bundling step is performed with Rolldown.",
+   "quote": "The pre-bundling step is performed with Rolldown and makes Vite's cold start time significantly faster than any JavaScript-based bundler.",
+   "loc": {
+    "heading": "npm Dependency Resolving and Pre-Bundling",
+    "lines": [
+     174,
+     174
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "Bare imports are rewritten to URLs under /node_modules/.vite/deps/ with a ?v= version query.",
+   "quote": "Rewrite the imports to valid URLs like /node_modules/.vite/deps/my-dep.js?v=f3sf2ebd so that the browser can import them properly.",
+   "loc": {
+    "heading": "npm Dependency Resolving and Pre-Bundling",
+    "lines": [
+     176,
+     176
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "Dependency requests are strongly cached by the browser through HTTP headers.",
+   "quote": "Dependencies are Strongly Cached … Vite caches dependency requests via HTTP headers",
+   "loc": {
+    "heading": "npm Dependency Resolving and Pre-Bundling",
+    "lines": [
+     178,
+     180
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "Vite provides an HMR API over native ESM that frameworks use for updates without page reload or state loss.",
+   "quote": "Vite provides an HMR API over native ESM. Frameworks with HMR capabilities can leverage the API to provide instant, precise updates without reloading the page or blowing away application state.",
+   "loc": {
+    "heading": "Hot Module Replacement",
+    "lines": [
+     184,
+     184
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "Names Vite's 'transform pipeline' and 'on-demand compile model' (per-file), and the 'module graph' as whole-program knowledge.",
+   "quote": "The reason Vite does not perform type checking as part of the transform process is because the two jobs work fundamentally differently. Transpilation can work on a per-file basis and aligns perfectly with Vite's on-demand compile model. In comparison, type checking requires knowledge of the entire module graph. Shoe-horning type checking into Vite's transform pipeline will inevitably compromise Vite's speed benefits.",
+   "loc": {
+    "heading": "Transpile Only",
+    "lines": [
+     196,
+     196
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "Vite transpiles TypeScript with Oxc Transformer, transpile only, with no type checking.",
+   "quote": "Vite uses Oxc Transformer to transpile TypeScript into JavaScript which is faster than vanilla tsc, and HMR updates can reflect in the browser in under 50ms.",
+   "loc": {
+    "heading": "Transpile Only",
+    "lines": [
+     204,
+     204
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "Vite does not type check; it only transpiles .ts files.",
+   "quote": "Note that Vite only performs transpilation on .ts files and does NOT perform type checking.",
+   "loc": {
+    "heading": "Transpile Only",
+    "lines": [
+     194,
+     194
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "JSX transpilation also goes through Oxc Transformer.",
+   "quote": "JSX transpilation is also handled via Oxc Transformer.",
+   "loc": {
+    "heading": "JSX",
+    "lines": [
+     424,
+     424
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "esbuild is named only as the reference behaviour for ignoring tsconfig target; the dev transform target is set with oxc.target (default esnext).",
+   "quote": "Vite ignores the target value in the tsconfig.json, following the same behavior as esbuild. … To specify the target in dev, the oxc.target option can be used, which defaults to esnext for minimal transpilation.",
+   "loc": {
+    "heading": "target",
+    "lines": [
+     246,
+     248
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "Vite calls the process 'dependency pre-bundling'; it runs on first start, automatically.",
+   "quote": "When you run vite for the first time, Vite prebundles your project dependencies before loading your site locally. It is done automatically and transparently by default.",
+   "loc": {
+    "heading": "Dependency Pre-Bundling",
+    "lines": [
+     163,
+     163
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "Pre-bundling's first purpose: convert CommonJS/UMD dependencies to ESM because the dev server serves all code as native ESM.",
+   "quote": "This is Vite performing what we call \"dependency pre-bundling\". This process serves two purposes: … CommonJS and UMD compatibility: During development, Vite serves all code as native ESM. Therefore, Vite must convert dependencies that are shipped as CommonJS or UMD into ESM first.",
+   "loc": {
+    "heading": "The Why",
+    "lines": [
+     167,
+     169
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "Pre-bundling's second purpose: merge ESM dependencies with many internal modules into one module.",
+   "quote": "Performance: Vite converts ESM dependencies with many internal modules into a single module to improve subsequent page load performance.",
+   "loc": {
+    "heading": "The Why",
+    "lines": [
+     177,
+     177
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "Boundary: dependency pre-bundling only applies in development mode.",
+   "quote": "Dependency pre-bundling only applies in development mode.",
+   "loc": {
+    "heading": "The Why",
+    "lines": [
+     185,
+     185
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "Automatic Dependency Discovery: with no cache, Vite crawls source code for bare imports and uses them as pre-bundle entry points; pre-bundling uses Rolldown.",
+   "quote": "If an existing cache is not found, Vite will crawl your source code and automatically discover dependency imports (i.e. \"bare imports\" that expect to be resolved from node_modules) and use these found imports as entry points for the pre-bundle. The pre-bundling is performed with Rolldown, so it's typically very fast.",
+   "loc": {
+    "heading": "Automatic Dependency Discovery",
+    "lines": [
+     189,
+     189
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "A dependency newly discovered after server start triggers a re-run of the dep bundling and a page reload if needed.",
+   "quote": "After the server has already started, if a new dependency import is encountered that isn't already in the cache, Vite will re-run the dep bundling process and reload the page if needed.",
+   "loc": {
+    "heading": "Automatic Dependency Discovery",
+    "lines": [
+     191,
+     191
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "Linked monorepo packages not resolved from node_modules are treated as source code, not pre-bundled.",
+   "quote": "Vite automatically detects dependencies that are not resolved from node_modules and treats the linked dep as source code. It will not attempt to bundle the linked dep, and will analyze the linked dep's dependency list instead.",
+   "loc": {
+    "heading": "Monorepos and Linked Dependencies",
+    "lines": [
+     195,
+     195
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "optimizeDeps.include/exclude explicitly add or remove deps; imports not visible on the initial scan are only discovered after request and transform, causing an immediate re-bundle.",
+   "quote": "A typical use case for optimizeDeps.include or optimizeDeps.exclude is when you have an import that is not directly discoverable in the source code. … This means Vite won't be able to discover the import on the initial scan - it can only discover it after the file is requested by the browser and transformed. This will cause the server to immediately re-bundle after server start.",
+   "loc": {
+    "heading": "Customizing the Behavior",
+    "lines": [
+     223,
+     223
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "Guidance on which to use: include large or CommonJS deps, exclude small valid-ESM deps.",
+   "quote": "If the dependency is large (with many internal modules) or is CommonJS, then you should include it; If the dependency is small and is already valid ESM, you can exclude it and let the browser load it directly.",
+   "loc": {
+    "heading": "Customizing the Behavior",
+    "lines": [
+     225,
+     225
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "Rolldown used for pre-bundling is customizable via optimizeDeps.rolldownOptions.",
+   "quote": "You can further customize Rolldown too with the optimizeDeps.rolldownOptions option.",
+   "loc": {
+    "heading": "Customizing the Behavior",
+    "lines": [
+     227,
+     227
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "File System Cache: pre-bundled deps are cached in node_modules/.vite, re-run only when lockfile, patches, relevant config or NODE_ENV change.",
+   "quote": "Vite caches the pre-bundled dependencies in node_modules/.vite. It determines whether it needs to re-run the pre-bundling step based on a few sources:",
+   "loc": {
+    "heading": "File System Cache",
+    "lines": [
+     233,
+     233
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S3",
+   "summary": "Force a re-bundle with --force or by deleting node_modules/.vite.",
+   "quote": "If for some reason you want to force Vite to re-bundle deps, you can either start the dev server with the --force command line option, or manually delete the node_modules/.vite cache directory.",
+   "loc": {
+    "heading": "File System Cache",
+    "lines": [
+     245,
+     245
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S3",
+   "summary": "Browser Cache: resolved dependency requests get max-age=31536000,immutable and are invalidated by the appended version query.",
+   "quote": "Resolved dependency requests are strongly cached with HTTP headers max-age=31536000,immutable to improve page reload performance during dev. Once cached, these requests will never hit the dev server again. They are auto invalidated by the appended version query if a different version is installed",
+   "loc": {
+    "heading": "Browser Cache",
+    "lines": [
+     249,
+     249
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S4",
+   "summary": "The client HMR API is exposed on import.meta.hot and is mainly for framework and tooling authors; plugins use handleHotUpdate.",
+   "quote": "This is the client HMR API. For handling HMR update in plugins, see handleHotUpdate. … Vite exposes its manual HMR API via the special import.meta.hot object:",
+   "loc": {
+    "heading": "HMR API",
+    "lines": [
+     165,
+     169
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S4",
+   "summary": "Self-accepting module: calls import.meta.hot.accept with a callback receiving the updated module.",
+   "quote": "For a module to self-accept, use import.meta.hot.accept with a callback which receives the updated module:",
+   "loc": {
+    "heading": "hot.accept(cb)",
+    "lines": [
+     382,
+     382
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S4",
+   "summary": "Definition of HMR boundary: a module that accepts hot updates.",
+   "quote": "A module that \"accepts\" hot updates is considered an HMR boundary.",
+   "loc": {
+    "heading": "hot.accept(cb)",
+    "lines": [
+     423,
+     423
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S4",
+   "summary": "Vite does not swap the imported module; importers above the boundary are not notified.",
+   "quote": "Vite's HMR does not actually swap the originally imported module: if an HMR boundary module re-exports imports from a dep, then it is responsible for updating those re-exports (and these exports must be using let). In addition, importers up the chain from the boundary module will not be notified of the change.",
+   "loc": {
+    "heading": "hot.accept(cb)",
+    "lines": [
+     425,
+     425
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S4",
+   "summary": "The accept call must appear literally as import.meta.hot.accept( because Vite detects it by static analysis.",
+   "quote": "Vite requires that the call to this function appears as import.meta.hot.accept( (whitespace-sensitive) in the source code in order for the module to accept update.",
+   "loc": {
+    "heading": "hot.accept(cb)",
+    "lines": [
+     427,
+     427
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "Dependency-accepting: a module can accept updates of its direct dependencies via hot.accept(deps, cb) without reloading itself.",
+   "quote": "A module can also accept updates from direct dependencies without reloading itself:",
+   "loc": {
+    "heading": "hot.accept(deps, cb)",
+    "lines": [
+     431,
+     431
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S4",
+   "summary": "hot.invalidate makes a self-accepting module propagate the update to its importers as if not self-accepting.",
+   "quote": "By calling import.meta.hot.invalidate(), the HMR server will invalidate the importers of the caller, as if the caller wasn't self-accepting.",
+   "loc": {
+    "heading": "hot.invalidate(message?: string)",
+    "lines": [
+     587,
+     587
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S4",
+   "summary": "Names the 'HMR client', which listens for changes only to modules that called accept.",
+   "quote": "Note that you should always call import.meta.hot.accept even if you plan to call invalidate immediately afterwards, or else the HMR client won't listen for future changes to the self-accepting module.",
+   "loc": {
+    "heading": "hot.invalidate(message?: string)",
+    "lines": [
+     589,
+     589
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S4",
+   "summary": "Full reload is a named event: vite:beforeFullReload fires when one is about to occur.",
+   "quote": "'vite:beforeFullReload' when a full reload is about to occur",
+   "loc": {
+    "heading": "hot.on(event, cb)",
+    "lines": [
+     627,
+     627
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S4",
+   "summary": "hot.decline() is a no-op; hot.invalidate() marks a module as not hot-updatable.",
+   "quote": "This is currently a noop and is there for backward compatibility. … To indicate that the module is not hot-updatable, use hot.invalidate().",
+   "loc": {
+    "heading": "hot.decline()",
+    "lines": [
+     583,
+     583
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S5",
+   "summary": "server.host sets the listen addresses, default 'localhost'; 0.0.0.0 or true listens on all addresses.",
+   "quote": "- **Default:** `'localhost'` … Specify which IP addresses the server should listen on. Set this to `0.0.0.0` or `true` to listen on all addresses, including LAN and public addresses.",
+   "loc": {
+    "heading": "## server.host",
+    "lines": [
+     12,
+     15
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S5",
+   "summary": "server.proxy defines dev-server proxy rules by path prefix (or ^ RegExp); proxied requests are not transformed by Vite.",
+   "quote": "Configure custom proxy rules for the dev server. Expects an object of `{ key: options }` pairs. Any requests whose request path starts with that key will be proxied to the specified target. If the key starts with `^`, it will be interpreted as a `RegExp`. The `configure` option can be used to access the proxy instance. If a request matches any of the configured proxy rules, the request won't be transformed by Vite.",
+   "loc": {
+    "heading": "## server.proxy",
+    "lines": [
+     110,
+     110
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S5",
+   "summary": "server.cors configures CORS; default allows only localhost, 127.0.0.1 and ::1; true allows any origin and is warned against.",
+   "quote": "(allows localhost, `127.0.0.1` and `::1`) … Configure CORS for the dev server. Pass an [options object](https://github.com/expressjs/cors#configuration-options) to fine tune the behavior or `true` to allow any origin. … Setting `server.cors` to `true` allows any website to send requests to your dev server and download your source code and content.",
+   "loc": {
+    "heading": "## server.cors",
+    "lines": [
+     176,
+     182
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S5",
+   "summary": "server.hmr disables or configures HMR; server.hmr.overlay false turns off the error overlay.",
+   "quote": "Disable or configure HMR behavior. … Set `server.hmr.overlay` to `false` to disable the server error overlay.",
+   "loc": {
+    "heading": "## server.hmr",
+    "lines": [
+     196,
+     198
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S5",
+   "summary": "Names the 'Vite HMR client' and 'Vite HMR server', which talk over WebSocket; the client falls back to a direct connection if a reverse proxy fails.",
+   "quote": "If the Vite HMR client fails to connect WebSocket, the client will fall back to connecting the WebSocket directly to the Vite HMR server bypassing the reverse proxies:",
+   "loc": {
+    "heading": "## server.ws",
+    "lines": [
+     238,
+     238
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S5",
+   "summary": "server.warmup (clientFiles, ssrFiles) transforms and caches files ahead of time to avoid transform waterfalls.",
+   "quote": "Warm up files to transform and cache the results in advance. This improves the initial page load during server starts and prevents transform waterfalls.",
+   "loc": {
+    "heading": "## server.warmup",
+    "lines": [
+     295,
+     295
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S5",
+   "summary": "server.watch passes file watcher options to chokidar.",
+   "quote": "File system watcher options to pass on to [chokidar](https://github.com/paulmillr/chokidar/tree/3.6.0#api).",
+   "loc": {
+    "heading": "## server.watch",
+    "lines": [
+     316,
+     316
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S5",
+   "summary": "In bundled-dev mode, server.watch also accepts Rolldown watch options; chokidar still watches files outside the module graph.",
+   "quote": "When bundled-dev mode is enabled, [Rolldown watch options](https://rolldown.rs/reference/InputOptions.watch) (for example, `watcher.usePolling`, `watcher.pollInterval`, `watcher.useDebounce`, `watcher.debounceDuration`, `include`, `exclude`) are also accepted. The chokidar-only options are still used by the chokidar watcher, which keeps watching files outside the module graph, such as config file dependencies and env files.",
+   "loc": {
+    "heading": "## server.watch",
+    "lines": [
+     318,
+     318
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S5",
+   "summary": "The watcher watches root, skipping .git, node_modules, test-results, cacheDir and outDir; on change Vite applies HMR and updates the page only if needed.",
+   "quote": "The Vite server watcher watches the `root` and skips the `.git/`, `node_modules/`, `test-results/`, and Vite's `cacheDir` and `build.outDir` directories by default. When updating a watched file, Vite will apply HMR and update the page only if needed.",
+   "loc": {
+    "heading": "## server.watch",
+    "lines": [
+     320,
+     320
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S5",
+   "summary": "server.fs.strict (default true since Vite 2.7) restricts serving files outside server.fs.allow; 'extended' also checks plugin loads.",
+   "quote": "- **Default:** `true` (enabled by default since Vite 2.7) … Restrict serving files outside of [`server.fs.allow`](#server-fs-allow), which defaults to the workspace root.",
+   "loc": {
+    "heading": "## server.fs.strict",
+    "lines": [
+     386,
+     388
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S5",
+   "summary": "server.fs.allow lists what the dev server may serve, including via /@fs/; outside it a 403 is returned when strict.",
+   "quote": "Restrict which files the dev server can serve, both under the project root and through `/@fs/`. When `server.fs.strict` is set to `true` or `'extended'`, accessing files outside this directory list that aren't imported from an allowed file will result in a 403.",
+   "loc": {
+    "heading": "## server.fs.allow",
+    "lines": [
+     396,
+     396
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S5",
+   "summary": "server.fs.deny is a blocklist of sensitive files with priority over fs.allow; default list given.",
+   "quote": "- **Default:** `['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**']` … Blocklist for sensitive files being restricted to be served by Vite dev server. This will have higher priority than [`server.fs.allow`](#server-fs-allow).",
+   "loc": {
+    "heading": "## server.fs.deny",
+    "lines": [
+     443,
+     445
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S6",
+   "summary": "Each DevEnvironment has a moduleGraph: a graph of module nodes with import relationships and cached processed code.",
+   "quote": "Graph of module nodes, with the imported relationship between … processed modules and the cached result of the processed code. … moduleGraph: EnvironmentModuleGraph",
+   "loc": {
+    "heading": "## `DevEnvironment` class",
+    "lines": [
+     52,
+     55
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S6",
+   "summary": "The pluginContainer resolves, loads and transforms code through the environment's plugin pipeline.",
+   "quote": "Allows to resolve, load, and transform code through the … environment plugins pipeline … pluginContainer: EnvironmentPluginContainer",
+   "loc": {
+    "heading": "## `DevEnvironment` class",
+    "lines": [
+     62,
+     65
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S6",
+   "summary": "transformRequest(url) is the per-request pipeline: resolve url to id, load, transform, record imports in the module graph, store the result.",
+   "quote": "This function will use the plugin pipeline to resolve the `url` to a module `id`, load it (reading the file from the file system or through a plugin that implements a virtual module), and then transform the code. While transforming the module, imports and other metadata will be recorded in the environment module graph by creating or updating the corresponding module node. When processing is done, the transform result is also stored in the module.",
+   "loc": {
+    "heading": "## `DevEnvironment` class",
+    "lines": [
+     140,
+     140
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S6",
+   "summary": "warmupRequest(url) queues low-priority processing to avoid waterfalls by warming the module graph.",
+   "quote": "Register a request to be processed with low priority. This is useful … to avoid waterfalls. The Vite server has information about the … imported modules by other requests, so it can warmup the module graph … so the modules are already processed when they are requested.",
+   "loc": {
+    "heading": "## `DevEnvironment` class",
+    "lines": [
+     86,
+     89
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S6",
+   "summary": "The dependency optimizer appears in the API as the DepsOptimizer type on DevEnvironmentContext.",
+   "quote": "depsOptimizer?: DepsOptimizer",
+   "loc": {
+    "heading": "## `DevEnvironment` class",
+    "lines": [
+     124,
+     124
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S6",
+   "summary": "Each environment has an isolated module graph, used on file change to find affected modules and run HMR per environment.",
+   "quote": "Each environment has an isolated module graph. … When a file is modified, the module graph of each environment will be used to discover the affected modules and perform HMR for each environment independently.",
+   "loc": {
+    "heading": "## Separate Module Graphs",
+    "lines": [
+     148,
+     148
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S6",
+   "summary": "Each module is an EnvironmentModuleNode; it may exist unprocessed (transformResult null); importers and importedModules update after processing.",
+   "quote": "Each module is represented by a `EnvironmentModuleNode` instance. Modules may be registered in the graph without yet being processed (`transformResult` would be `null` in that case). `importers` and `importedModules` are also updated after the module is processed.",
+   "loc": {
+    "heading": "## Separate Module Graphs",
+    "lines": [
+     154,
+     154
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S6",
+   "summary": "EnvironmentModuleNode holds importers and importedModules as Sets of nodes, plus HMR fields acceptedHmrDeps and isSelfAccepting.",
+   "quote": "importers = new Set<EnvironmentModuleNode>() importedModules = new Set<EnvironmentModuleNode>()",
+   "loc": {
+    "heading": "## Separate Module Graphs",
+    "lines": [
+     166,
+     167
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S6",
+   "summary": "Node fields for HMR acceptance: acceptedHmrDeps (dependency-accepting) and isSelfAccepting.",
+   "quote": "acceptedHmrDeps = new Set<EnvironmentModuleNode>() acceptedHmrExports: Set<string> | null = null isSelfAccepting?: boolean",
+   "loc": {
+    "heading": "## Separate Module Graphs",
+    "lines": [
+     174,
+     176
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S6",
+   "summary": "Vite v5 had one mixed client/SSR module graph; the old server.moduleGraph is deprecated with a compatibility layer.",
+   "quote": "Vite v5 had a mixed Client and SSR module graph. … A backward compatibility layer allows the ecosystem to migrate from the deprecated `server.moduleGraph`.",
+   "loc": {
+    "heading": "## Separate Module Graphs",
+    "lines": [
+     151,
+     151
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S6",
+   "summary": "The Environment API is in release-candidate phase; some specific APIs remain experimental.",
+   "quote": "The Environment API is generally in the release candidate phase.",
+   "loc": {
+    "heading": "# Using `Environment` Instances",
+    "lines": [
+     8,
+     8
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "are dependencies pre-bundled only once?",
+   "facts": [
+    "F2",
+    "F26",
+    "F28"
+   ],
+   "note": "the Why page says deps are pre-bundled once; the pre-bundling page adds the condition that newly discovered deps trigger a re-bundle and possible page reload"
+  }
+ ]
+}

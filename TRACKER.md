@@ -27,3 +27,28 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
+
+### T-216 Vite KB: add source-rank rules for Vite and Vitest sites
+- status: open
+- next: V decides: vite.dev/, github.com/vitejs/ and raw.githubusercontent.com/vitejs/ (issues and pulls stay 6), rolldown.rs/, v6/v7.vite.dev/guide/, vitest.dev/, github.com/vitest-dev/vitest/ -> Rank 1; voidzero.dev/posts/, offsec.com/blog/, mercedes-benz.io/blog/ -> Rank 4; the judges ranked these by hand in research/vite/*/verdicts/
+- from: 2026-12-16
+
+### T-217 Vite KB: settle the open conflicts the research left
+- status: open
+- next: Each is marked in its doc: default build.target Baseline date (2026-01-01 vs 2025-05-01), optimizeDeps.entries default, handleHotUpdate per environment, whether the Environment API is recommended, runner.import return type, runInlinedModule, Node require(esm) on <=22, the Vitest browser provider; re-read the pages after the next Vite/Vitest minor or run a small lab probe
+- from: 2026-12-16
+
+### T-218 Vite lab: find why the dev-mode SSR script printed nothing
+- status: open
+- next: research/vite/lab-2026-12-16/ssr/dev.mjs (createServer middleware mode, ssrLoadModule and createServerModuleRunner) printed nothing in 90 s on vite 8.4.4; rerun with DEBUG=vite:* and a timeout, then add a dev-mode SSR claim to knowledge/vite/environments-and-ssr/server-side-rendering.md
+- from: 2026-12-16
+
+### T-219 research tools: fetch-source overwrites sources.json when workers run in parallel
+- status: open
+- next: Seen in the Vite runs of 2026-12-16 (parallel research workers in one run folder); make fetch-source merge into sources.json under a lock or per-worker files, and add a scenario under frameworks/knowledge/tools/*/tests/
+- from: 2026-12-16
+
+### T-220 Vite/Vitest KB: cover what the research left out
+- status: open
+- next: Not covered: CVE-2026-39364, Preview and Worker options pages, Getting Started scaffolding; Vitest 5.0 -> 5.1.2 changes, mockReset/restoreMocks defaults, browser provider pages, the CLI flag list; lab probes suggested: vitest.config without mergeConfig drops define, nested vi.mock error, DEBUG=vitest:projects shared vs own server
+- from: 2026-12-16

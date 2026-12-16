@@ -1,0 +1,737 @@
+{
+  "profile": "practitioner",
+  "question": "For Vite 8 (latest 8.4.4), how these APIs are used in practice: backend integration (build.manifest, manifest.json entries and their fields, the dev-mode script tags, @vite/client, the React refresh preamble, rendering the production tags from the manifest), and how frameworks use environments (dev SSR with a runnable environment, a custom environment for another runtime, the build app with createBuilder). Collect real inputs and outputs usable as worked examples (sample manifest.json, the HTML tags produced, a dev SSR server setup).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vite.dev/guide/backend-integration",
+      "cache": "cache/816090bd4caa.txt",
+      "fetched": "2026-12-16T09:11:56Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official guide, facts about Vite)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vite.dev/guide/api-environment-frameworks",
+      "cache": "cache/7c8e5c238942.txt",
+      "fetched": "2026-12-16T09:07:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official guide, facts about Vite)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vite.dev/guide/ssr",
+      "cache": "cache/ba6dbfdd7590.txt",
+      "fetched": "2026-12-16T09:14:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official SSR guide, facts about Vite)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/docs/guide/api-environment-runtimes.md",
+      "cache": "cache/c5888f21bee1.txt",
+      "fetched": "2026-12-16T09:07:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite repository docs at tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vitejs/vite-plugin-react/blob/plugin-react@6.3.0/packages/plugin-react/README.md",
+      "cache": "cache/82c598e311d8.txt",
+      "fetched": "2026-12-16T09:13:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (@vitejs/plugin-react README at tag plugin-react@6.3.0, facts about that plugin)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://developers.cloudflare.com/workers/vite-plugin/reference/vite-environments/",
+      "cache": "cache/aad9d550773b.txt",
+      "fetched": "2026-12-16T09:13:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Cloudflare Vite plugin docs, facts about that plugin)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Backend integration starts by setting build.manifest to true, which makes Vite write .vite/manifest.json in outDir; the dev server's CORS origin is set to the backend's origin.",
+      "quote": "the origin you will be accessing via browser origin : 'http://my-backend.example.com', }, }, build : { generate .vite/manifest.json in outDir manifest : true,",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          191,
+          206
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Unless the module preload polyfill is disabled, the app entry must import vite/modulepreload-polyfill.",
+      "quote": "If you haven't disabled the module preload polyfill, you also need to import the polyfill in your entry … import 'vite/modulepreload-polyfill'",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          210,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "In development the backend HTML template loads two module scripts from the Vite dev server: /@vite/client and the app entry (example URL http://localhost:5173).",
+      "quote": "For development, inject the following in your server's HTML template (substitute http://localhost:5173 with the local URL Vite is running at): html <!-- if development --> <script type=\"module\" src=\"http://localhost:5173/@vite/client\"></script> <script type=\"module\" src=\"http://localhost:5173/main.js\"></script>",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          216,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "For assets such as images to load in dev, either proxy static asset requests to the Vite server or set server.origin so asset URLs resolve against the backend URL.",
+      "quote": "In order to properly serve assets, you have two options: Make sure the server is configured to proxy static assets requests to the Vite server Set server.origin so that generated asset URLs will be resolved using the back-end server URL instead of a relative path",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          223,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "With @vitejs/plugin-react, the backend must add an inline React refresh preamble script before the dev scripts, because the plugin cannot modify HTML the backend serves; the script imports /@react-refresh and sets window.__vite_plugin_react_preamble_installed__.",
+      "quote": "Note if you are using React with @vitejs/plugin-react, you'll also need to add this before the above scripts, since the plugin is not able to modify the HTML you are serving … import RefreshRuntime from 'http://localhost:5173/@react-refresh' RefreshRuntime.injectIntoGlobalHook(window) window.$RefreshReg$ = () => {} window.$RefreshSig$ = () => (type) => type window.__vite_plugin_react_preamble_installed__ = true",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          231,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Sample manifest: the entry views/foo.js maps to a hashed file, is marked isEntry, statically imports the shared chunk and lists its own CSS file.",
+      "quote": "\"views/foo.js\": { \"file\": \"assets/foo-BRBmoGS9.js\", \"name\": \"foo\", \"src\": \"views/foo.js\", \"isEntry\": true, \"imports\": [\"_shared-B7PI925R.js\"], \"css\": [\"assets/foo-5UjPuW-k.css\"]",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          275,
+          281
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Sample manifest: a non-entry shared JS chunk keyed with a leading underscore carries its own CSS, and views/bar.js lists baz.js under dynamicImports, with baz.js marked isDynamicEntry.",
+      "quote": "\"_shared-B7PI925R.js\": { \"file\": \"assets/shared-B7PI925R.js\", \"name\": \"shared\", \"css\": [\"assets/shared-ChJ_j-JJ.css\"] }, … \"baz.js\": { \"file\": \"assets/baz-B2H3sXNv.js\", \"name\": \"baz\", \"src\": \"baz.js\", \"isDynamicEntry\": true",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          248,
+          265
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The manifest is a record from key to ManifestChunk, whose fields are src, file, css, assets, isEntry, name, isDynamicEntry, isWorker, isWorkerEntry, imports and dynamicImports; only file is required.",
+      "quote": "The manifest has a Record<name, chunk> structure where each chunk follows the ManifestChunk interface:",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          287,
+          287
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S1",
+      "summary": "imports and dynamicImports hold manifest keys and appear only in JS chunks.",
+      "quote": "The list of statically imported chunks by this chunk The values are the keys of the manifest. This field is only present in JS chunks.",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          331,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Key rules: entry and dynamic entry chunks are keyed by their src path relative to the project root, non-entry chunks by the generated file's base name prefixed with _, worker chunks with _worker_.",
+      "quote": "Entry chunks: Generated from files specified in build.rolldownOptions.input. These chunks have isEntry: true and their key is the relative src path from project root. … Non-entry chunks: Their key is the base name of the generated file prefixed with _. Worker chunks: Generated from imported web workers. These chunks have isWorker: true. Worker entries also have isWorkerEntry: true. Their keys use the generated file name prefixed with _worker_.",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          345,
+          351
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "When build.cssCodeSplit is false, a single CSS file is produced under the manifest key style.css.",
+      "quote": "When build.cssCodeSplit is false, a single CSS file is generated with the key style.css.",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          355,
+          355
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The recommended production tag order: entry CSS, then CSS of recursively imported chunks, then the entry script, then optional modulepreload links for imported JS chunks. The importedChunks helper is illustrative and not shipped by Vite.",
+      "quote": "Note that following this order is recommended for optimal performance: A <link rel=\"stylesheet\"> tag for each file in the entry point chunk's css list (if it exists) Recursively follow all chunks in the entry point's imports list and include a <link rel=\"stylesheet\"> tag for each CSS file of each imported chunk's css list (if it exists). A tag for the file key of the entry point chunk. This can be <script type=\"module\"> for JavaScript, <link rel=\"stylesheet\"> for CSS. Optionally, <link rel=\"modulepreload\"> tag for the file of each imported JavaScript chunk",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          378,
+          386
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Worked output: for entry views/foo.js the sample manifest yields two stylesheet links, one module script and an optional modulepreload for the shared chunk.",
+      "quote": "for the entry point views/foo.js the following tags should be included in production: html <link rel=\"stylesheet\" href=\"assets/foo-5UjPuW-k.css\" /> <link rel=\"stylesheet\" href=\"assets/shared-ChJ_j-JJ.css\" /> <script type=\"module\" src=\"assets/foo-BRBmoGS9.js\"></script> <!-- optional --> <link rel=\"modulepreload\" href=\"assets/shared-B7PI925R.js\" />",
+      "loc": {
+        "heading": "Backend Integration",
+        "lines": [
+          388,
+          395
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "With the experimental build.chunkImportMap option, Vite writes importmap.json and the backend must inject a script type=importmap before any module script or modulepreload link.",
+      "quote": "The import map is output to importmap.json in the output directory. Make sure to inject the <script type=\"importmap\"> tag before any <script type=\"module\"> tags or <link rel=\"modulepreload\"> tags.",
+      "loc": {
+        "heading": "Chunk Import Maps Support (Experimental)",
+        "lines": [
+          441,
+          441
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The implicit ssr environment and other non-client environments are RunnableDevEnvironment by default in dev; isRunnableDevEnvironment guards access to the runner.",
+      "quote": "The implicit ssr environment and other non-client environments use a RunnableDevEnvironment by default during dev. You can guard access to the runner with the isRunnableDevEnvironment function.",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          183,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "runner.import(url) fetches, transforms and evaluates a module from the module graph with HMR support and is described as the modern replacement for server.ssrLoadModule.",
+      "quote": "You import modules through it with runner.import(url), which fetches, transforms, and evaluates a module from the Vite module graph (the url accepts a file path, server path, or id relative to the root) and returns the instantiated module with full HMR support. It is the modern replacement for server.ssrLoadModule, so frameworks can migrate to it to enable HMR for their SSR dev story.",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          185,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "A RunnableDevEnvironment needs the runner to run in the same runtime as the Vite server, since values cross in-process rather than serialized.",
+      "quote": "As a result, using a RunnableDevEnvironment requires the runner's runtime to be the same as the one the Vite server is running in.",
+      "loc": {
+        "heading": "Why it can communicate arbitrary values",
+        "lines": [
+          189,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The runner is created lazily on first access, and creating it enables source map support via process.setSourceMapsEnabled or by overriding Error.prepareStackTrace.",
+      "quote": "The runner is evaluated lazily only when it's accessed for the first time. Beware that Vite enables source map support when the runner is created by calling process.setSourceMapsEnabled or by overriding Error.prepareStackTrace if it's not available.",
+      "loc": {
+        "heading": "WARNING",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Dev SSR example: createServer in middleware mode with appType 'custom' and an environment named server, then per request transformIndexHtml and serverEnvironment.runner.import('/src/entry-server.js').",
+      "quote": "const viteServer = await createServer({ server: { middlewareMode: true }, appType: 'custom', environments: { server: { by default, modules are run in the same process as the vite server }, }, })",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          223,
+          231
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "In the dev SSR example, transformIndexHtml injects the Vite HMR client and plugin HTML transforms such as the @vitejs/plugin-react preamble, then the server entry is loaded with runner.import.",
+      "quote": "2. Apply Vite HTML transforms. This injects the Vite HMR client, and also applies HTML transforms from Vite plugins, e.g. global preambles from @vitejs/plugin-react template = await viteServer.transformIndexHtml(url, template) 3. Load the server entry. import(url) automatically transforms ESM source code to be usable in Node.js! There is no bundling required, and provides full HMR support. const { render } = await serverEnvironment.runner.import( '/src/entry-server.js', )",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          244,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "With HMR-capable environments the server entry should call import.meta.hot.accept(); otherwise a server file change invalidates the whole server module graph.",
+      "quote": "When using environments that support HMR (such as RunnableDevEnvironment), you should add import.meta.hot.accept() in your server entry file for optimal behavior. Without this, server file changes will invalidate the entire server module graph:",
+      "loc": {
+        "heading": "RunnableDevEnvironment",
+        "lines": [
+          268,
+          268
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "The guide recommends FetchableDevEnvironment over RunnableDevEnvironment, citing runtimes that cannot run Vite directly such as Cloudflare Workers; the environment is built with createFetchableDevEnvironment and a handleRequest function.",
+      "quote": "Since the RunnableDevEnvironment is only possible to implement in a limited set of runtimes, we recommend to use the FetchableDevEnvironment instead of the RunnableDevEnvironment. A common reason to reach for it is a framework that wants to support a runtime that can't run Vite directly (e.g. Cloudflare Workers).",
+      "loc": {
+        "heading": "FetchableDevEnvironment",
+        "lines": [
+          284,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "dispatchFetch requires a global Request and must get back a global Response, otherwise Vite throws a TypeError; the FetchableDevEnvironment class itself is an implementation detail.",
+      "quote": "Vite validates the input and output of the dispatchFetch method: the request must be an instance of the global Request class and the response must be the instance of the global Response class. Vite will throw a TypeError if this is not the case.",
+      "loc": {
+        "heading": "WARNING",
+        "lines": [
+          324,
+          324
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "vite build and vite build --ssr still build only the client or only the ssr environment; setting the builder option (even {}, as vite build --app does) builds all environments, in series by default.",
+      "quote": "In the CLI, calling vite build and vite build --ssr will still build the client only and ssr only environments for backward compatibility. When the builder option is set (even to an empty object {}, which is what vite build --app does), vite build opts in to building the entire app instead. This will become the default in a future major.",
+      "loc": {
+        "heading": "Environments During Build",
+        "lines": [
+          464,
+          466
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "builder.buildApp receives the ViteBuilder and decides how environments are built; the example builds them all in parallel with Promise.all.",
+      "quote": "buildApp: async (builder) => { const environments = Object.values(builder.environments) await Promise.all( environments.map((environment) => builder.build(environment)), ) },",
+      "loc": {
+        "heading": "Configuring the app build with builder.buildApp",
+        "lines": [
+          479,
+          484
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "buildApp plugin hooks run in order: 'pre' or null hooks, then the configured builder.buildApp, then 'post' hooks; environment.isBuilt avoids building twice.",
+      "quote": "hooks with order 'pre' or null run first, then the configured builder.buildApp, then hooks with order 'post'. Within a hook, environment.isBuilt tells you whether an environment has already been built",
+      "loc": {
+        "heading": "The buildApp plugin hook",
+        "lines": [
+          496,
+          496
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "After an environment is built its manifest is on environment.manifest, whether or not build.manifest is set; each environment has its own manifest.",
+      "quote": "The manifest is populated regardless of the build.manifest option, which only controls whether the manifest file is written to disk. Each environment has its own manifest.",
+      "loc": {
+        "heading": "Accessing the build manifest with environment.manifest",
+        "lines": [
+          502,
+          502
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "Programmatic app build: createBuilder() returns a ViteBuilder and builder.buildApp() is the equivalent of vite build --app; the standalone build function cannot build arbitrary environments.",
+      "quote": "import { createBuilder } from 'vite' const builder = await createBuilder() await builder.buildApp() createBuilder supersedes the standalone build function for environment-aware builds. build still works as the simple entry point for the legacy client-only and ssr-only builds described above, but it cannot build arbitrary environments. Running builder.buildApp() is the programmatic equivalent of vite build --app.",
+      "loc": {
+        "heading": "Building programmatically with createBuilder",
+        "lines": [
+          531,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "The SSR guide recommends running Vite in middleware mode for SSR apps, with appType 'custom' to turn off Vite's own HTML serving.",
+      "quote": "It is therefore recommended to use Vite in middleware mode. Here is an example with express:",
+      "loc": {
+        "heading": "Setting Up the Dev Server",
+        "lines": [
+          233,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "In the SSR guide's dev example, the server entry is loaded with vite.ssrLoadModule, described as giving efficient invalidation similar to HMR.",
+      "quote": "3. Load the server entry. ssrLoadModule automatically transforms ESM source code to be usable in Node.js! There is no bundling required, and provides efficient invalidation similar to HMR.",
+      "loc": {
+        "heading": "Setting Up the Dev Server",
+        "lines": [
+          591,
+          593
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "index.html for SSR references entry-client.js and holds a placeholder comment that the server replaces with the rendered app HTML.",
+      "quote": "<div id=\"app\"><!--ssr-outlet--></div> <script type=\"module\" src=\"/src/entry-client.js\"></script> You can use any placeholder you prefer instead of <!--ssr-outlet-->, as long as it can be precisely replaced.",
+      "loc": {
+        "heading": "Source Structure",
+        "lines": [
+          209,
+          212
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Production SSR uses two builds: a client build to dist/client and an SSR build with --ssr and the server entry to dist/server.",
+      "quote": "\"build:client\": \"vite build --outDir dist/client\", \"build:server\": \"vite build --outDir dist/server --ssr src/entry-server.js\" } } Note the --ssr flag which indicates this is an SSR build. It should also specify the SSR entry.",
+      "loc": {
+        "heading": "Building for Production",
+        "lines": [
+          703,
+          708
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "In production the server uses dist/client/index.html as template and imports dist/server/entry-server.js instead of calling ssrLoadModule, with the Vite dev server kept behind dev-only branches.",
+      "quote": "Instead of reading the root index.html, use the dist/client/index.html as the template, since it contains the correct asset links to the client build. Instead of await vite.ssrLoadModule('/src/entry-server.js'), use import('./dist/server/entry-server.js') (this file is the result of the SSR build).",
+      "loc": {
+        "heading": "Building for Production",
+        "lines": [
+          712,
+          714
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "--ssrManifest on the client build writes dist/client/.vite/ssr-manifest.json, mapping module IDs to chunks and assets for preload directives.",
+      "quote": "The above script will now generate dist/client/.vite/ssr-manifest.json for the client build (Yes, the SSR manifest is generated from the client build because we want to map module IDs to client files). The manifest contains mappings of module IDs to their associated chunks and asset files.",
+      "loc": {
+        "heading": "Generating Preload Directives",
+        "lines": [
+          728,
+          728
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "A runtime provider's environment factory returns EnvironmentOptions with dev.createEnvironment and build.createEnvironment; the user config assigns it to named environments such as ssr and rsc.",
+      "quote": "export default { environments: { ssr: createWorkerdEnvironment({ build: { outDir: '/dist/ssr', }, }), rsc: createWorkerdEnvironment({",
+      "loc": {
+        "heading": "Environment Factories",
+        "lines": [
+          59,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "By default the dev server has a client environment (its module runner is the /@vite/client virtual module in the browser) and an ssr environment running in the Vite server's Node runtime.",
+      "quote": "A Vite dev server exposes two environments by default: a `client` environment and an `ssr` environment. The client environment is a browser environment by default, and the module runner is implemented by importing the virtual module `/@vite/client` to client apps.",
+      "loc": {
+        "heading": "Creating a New Environment Factory",
+        "lines": [
+          83,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "A custom dev environment for another runtime wraps its connection in a HotChannel (on/send) and passes it as transport to new DevEnvironment.",
+      "quote": "const transport: HotChannel = { on: (listener) => { connection.on('message', listener) }, send: (data) => connection.send(data), } const workerdDevEnvironment = new DevEnvironment(name, config, {",
+      "loc": {
+        "heading": "Creating a New Environment Factory",
+        "lines": [
+          146,
+          151
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "HotChannel transports get server.fs restrictions by default; a transport not exposed over the network may set skipFsCheck: true.",
+      "quote": "If your transport is not exposed over the network (e.g., it communicates via worker threads or in-process calls), you can set `skipFsCheck: true` on the `HotChannel` to bypass these restrictions.",
+      "loc": {
+        "heading": "Creating a New Environment Factory",
+        "lines": [
+          163,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "Worker-thread example: the runner side builds a ModuleRunner from a transport plus createNodeImportMeta and ESModulesEvaluator; the server side registers environments.worker.dev.createEnvironment.",
+      "quote": "const runner = new ModuleRunner( { transport, createImportMeta: createNodeImportMeta, }, new ESModulesEvaluator(), )",
+      "loc": {
+        "heading": "`ModuleRunnerTransport`",
+        "lines": [
+          355,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "An HTTP invoke-only transport sets hmr: false in the ModuleRunner options, since HMR needs transport.connect.",
+      "quote": "hmr: false, // disable HMR as HMR requires transport.connect",
+      "loc": {
+        "heading": "`ModuleRunnerTransport`",
+        "lines": [
+          456,
+          456
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "HMR support in a custom runner transport requires both send and connect methods.",
+      "quote": "But note that for HMR support, `send` and `connect` methods are required.",
+      "loc": {
+        "heading": "`ModuleRunnerTransport`",
+        "lines": [
+          480,
+          480
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "For an SSR environment in the Vite server's own Node process, createServerHotChannel() is a ready-made HotChannel.",
+      "quote": "For an SSR environment running in the same Node.js process as the Vite server, Vite exports `createServerHotChannel` as a ready-made `HotChannel`:",
+      "loc": {
+        "heading": "`ModuleRunnerTransport`",
+        "lines": [
+          482,
+          482
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "plugin-react ships @vitejs/plugin-react/preamble for SSR apps that do not use transformIndexHtml; it is imported from the client entry.",
+      "quote": "The package provides `@vitejs/plugin-react/preamble` to initialize HMR runtime from client entrypoint for SSR applications which don't use [`transformIndexHtml` API](https://vite.dev/guide/api-javascript.html#vitedevserver). For example: ```js [entry.client.js] import '@vitejs/plugin-react/preamble'",
+      "loc": {
+        "heading": "## `@vitejs/plugin-react/preamble`",
+        "lines": [
+          172,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Calling transformIndexHtml during SSR sets up initialization equivalent to the preamble import.",
+      "quote": "Alternatively, you can manually call `transformIndexHtml` during SSR, which sets up equivalent initialization code.",
+      "loc": {
+        "heading": "## `@vitejs/plugin-react/preamble`",
+        "lines": [
+          179,
+          179
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "Without the preamble import or transformIndexHtml, the browser throws an error saying the plugin cannot detect the preamble.",
+      "quote": "Otherwise, you'll get the following error: ``` Uncaught Error: @vitejs/plugin-react can't detect preamble. Something is wrong.",
+      "loc": {
+        "heading": "## `@vitejs/plugin-react/preamble`",
+        "lines": [
+          196,
+          199
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "The Cloudflare Vite plugin is built on the Environment API to run Worker code in the Workers runtime; adding a Worker creates an extra environment named after the Worker with dashes replaced by underscores.",
+      "quote": "By default, when you add a Worker using the Cloudflare Vite plugin, an additional environment is created. Its name is derived from the Worker name, with any dashes replaced with underscores.",
+      "loc": {
+        "heading": "Default behavior",
+        "lines": [
+          43,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "Worked example: Worker my-worker gets environment my_worker, configured under environments.my_worker in vite.config.ts with a define replacement.",
+      "quote": "export default defineConfig({ environments: { my_worker: { define: { __APP_VERSION__: JSON.stringify(\"v1.0.0\"), }, }, }, plugins: [cloudflare()], });",
+      "loc": {
+        "heading": "Environment configuration",
+        "lines": [
+          78,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "With TanStack Start or React Router, the Worker should be assigned to the ssr environment through viteEnvironment.name so it merges with the framework's SSR config and build output.",
+      "quote": "To support this, you should assign it to the ssr environment by setting viteEnvironment.name in the plugin config. … plugins: [cloudflare({ viteEnvironment: { name: \"ssr\" } }), reactRouter()], … This merges the Worker's environment configuration with the framework's SSR configuration and ensures that the Worker is included as part of the framework's build output.",
+      "loc": {
+        "heading": "Full-stack frameworks",
+        "lines": [
+          96,
+          108
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how a dev SSR server loads the server entry",
+      "facts": [
+        "F29",
+        "F15",
+        "F19"
+      ],
+      "note": "the SSR guide still uses vite.ssrLoadModule; the frameworks guide calls runner.import its modern replacement with full HMR"
+    },
+    {
+      "id": "X2",
+      "topic": "how to install the React refresh preamble when the backend serves HTML",
+      "facts": [
+        "F5",
+        "F41",
+        "F42"
+      ],
+      "note": "the backend-integration guide gives only an inline script; the plugin-react README adds an import of @vitejs/plugin-react/preamble or transformIndexHtml"
+    },
+    {
+      "id": "X3",
+      "topic": "how to build client and server for production",
+      "facts": [
+        "F31",
+        "F23",
+        "F27"
+      ],
+      "note": "the SSR guide uses two separate vite build runs (one with --ssr); the frameworks guide says that path builds one environment only and offers vite build --app / createBuilder for all environments"
+    }
+  ]
+}
