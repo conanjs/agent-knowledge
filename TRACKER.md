@@ -27,3 +27,23 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
+
+### T-216 TensorFlow KB: decide source-rank rules for tensorflow.org, keras.io, ai.google.dev/edge/litert, openxla.org, github.com/tensorflow and github.com/keras-team/keras
+- status: open
+- next: V reads the proposed rules in research/tensorflow/*/report.md and approves or rejects each; none was added
+- from: 2026-12-16
+
+### T-217 TensorFlow KB: run the GPU, TensorFlow Serving and tensorflowjs_converter behaviours in a lab
+- status: open
+- next: On a Linux or WSL2 machine with an NVIDIA GPU and Docker, run one probe per documentation-only statement (memory growth, memory_limit, mixed precision speed, XLA, Serving REST call, tfjs conversion) and record it in knowledge/tensorflow/lab-setup.md
+- from: 2026-12-16
+
+### T-218 TensorFlow KB: patch the judge's remaining warnings in the six promoted deep dives
+- status: open
+- next: Apply the warnings listed in research/tensorflow/*/verdicts/ to knowledge/tensorflow/*/*-deep-dive.md; the typed docs already carry the corrected wording
+- from: 2026-12-16
+
+### T-219 TensorFlow KB: settle the open conflicts and unsourced points
+- status: open
+- next: Work through the open conflicts in each doc's pitfalls section (map parallelism default, tf.lite.Interpreter removal version, ai-edge-litert minimum Python, reset_states vs reset_state, REST regress result key) and the gaps in research/tensorflow/*/report.md
+- from: 2026-12-16

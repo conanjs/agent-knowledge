@@ -1,0 +1,1029 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^function]",
+      "url": "https://www.tensorflow.org/guide/function",
+      "cache": "cache/3f69e8b085b4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own documentation site (tensorflow.org guide), claims are about TensorFlow"
+    },
+    {
+      "ref": "[^graphs]",
+      "url": "https://www.tensorflow.org/guide/intro_to_graphs?hl=en",
+      "cache": "cache/aa5fcaed2750.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^autodiff]",
+      "url": "https://www.tensorflow.org/guide/autodiff?hl=en",
+      "cache": "cache/7a64323cff09.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^tensor]",
+      "url": "https://www.tensorflow.org/guide/tensor",
+      "cache": "cache/7679abaf806c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^api-function]",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/function?hl=en",
+      "cache": "cache/5375d6271f18.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own API reference; page header reads 'tf.function | TensorFlow v2.22.0'"
+    },
+    {
+      "ref": "[^autograph-limits]",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/tensorflow/python/autograph/g3doc/reference/limitations.md",
+      "cache": "cache/1d7205db90a8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own repository docs at tag v2.22.0"
+    },
+    {
+      "ref": "[^advanced-autodiff]",
+      "url": "https://www.tensorflow.org/guide/advanced_autodiff?hl=en",
+      "cache": "cache/0b47a63b1ab1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^basic-loops]",
+      "url": "https://www.tensorflow.org/guide/basic_training_loops?hl=en",
+      "cache": "cache/977924c10f30.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^keras-loop]",
+      "url": "https://www.tensorflow.org/guide/keras/writing_a_training_loop_from_scratch?hl=en",
+      "cache": "cache/ffb6bd6c5a5d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (tf.keras, tf.function, GradientTape as documented on tensorflow.org)",
+      "rank_basis": "step 2 rule 2: hosted in the tensorflow.org guide tree; cited only in role 4, which allows ranks 1-5 even if it were rated lower"
+    },
+    {
+      "ref": "[^core-py]",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/tensorflow/python/types/core.py",
+      "cache": "cache/cc0699659a34.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own source code at tag v2.22.0"
+    },
+    {
+      "ref": "[^variables-py]",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/tensorflow/python/ops/variables.py",
+      "cache": "cache/1eb461963d65.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own source code at tag v2.22.0"
+    },
+    {
+      "ref": "[^polyfn-py]",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/tensorflow/python/eager/polymorphic_function/polymorphic_function.py",
+      "cache": "cache/2808d5a1953d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own source code at tag v2.22.0"
+    },
+    {
+      "ref": "[^backprop-py]",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/tensorflow/python/eager/backprop.py",
+      "cache": "cache/db072a404c8e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "step 2 rule 2: the project's own source code at tag v2.22.0"
+    },
+    {
+      "ref": "[^issue-42441]",
+      "url": "https://github.com/tensorflow/tensorflow/issues/42441",
+      "cache": "cache/892e6ecfaf06.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 51,
+    "checked_roles_1_5": 51,
+    "claims_role_6": 28,
+    "checked_role_6": 17,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "In TensorFlow 2, eager execution is turned on by default ... 'can come at the expense of performance and deployability'",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In TensorFlow 2, eager execution is turned on by default. The user interface is intuitive and flexible ... but this can come at the expense of performance and deployability.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Eager execution means TensorFlow operations are executed by Python, operation by operation, and return results back to Python",
+      "source": "[^graphs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This means TensorFlow operations are executed by Python, operation by operation, and return results back to Python.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "tf.function is a transformation tool that creates Python-independent dataflow graphs out of Python code, and it is required to use SavedModel",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is a transformation tool that creates Python-independent dataflow graphs out of your Python code. ... it is required to use SavedModel.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A graph is a data structure of tf.Operation and tf.Tensor objects, defined in a tf.Graph context, so it can be saved, run and restored without the original Python code",
+      "source": "[^graphs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Graphs are data structures that contain a set of tf.Operation objects ... They are defined in a tf.Graph context. ... can be saved, run, and restored all without the original Python code.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The guide's main recommendations: debug in eager mode then decorate; do not rely on Python side effects; tf.function works best with TF ops because NumPy and Python calls are converted to constants",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Debug in eager mode, then decorate with @tf.function. Don't rely on Python side effects like object mutation or list appends. tf.function works best with TensorFlow ops; NumPy and Python calls are converted to constants.",
+      "note": "The page joins the last two clauses with a semicolon; reading it as a reason is fair."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "tf.Tensor: multi-dimensional array with a uniform dtype; all tensors immutable; example tf.constant([1, 2, 3]) is int32 of shape (3,)",
+      "source": "[^tensor]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tensors are multi-dimensional arrays with a uniform type (called a dtype). ... All tensors are immutable like Python numbers and strings: you can never update the contents of a tensor",
+      "note": "Example matches the broadcasting run: x = tf.constant([1, 2, 3]) gives shape=(3,), dtype=int32 outputs."
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Shape, rank, axis definitions; base tf.Tensor must be rectangular; ragged and sparse tensors handle other shapes",
+      "source": "[^tensor]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Rank: Number of tensor axes. A scalar has rank 0, a vector has rank 1, a matrix is rank 2. ... The base tf.Tensor class requires tensors to be \"rectangular\"",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "In the v2.22.0 source, a Symbol is a symbolic graph tensor that represents the output of an op definition and carries no value; a Value can be associated with a value (an eager tensor)",
+      "source": "[^core-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Symbolic \"graph\" Tensor. These objects represent the output of an op definition and do not carry a value. ... Tensor that can be associated with a value (aka \"eager tensor\").",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "tf.Variable maintains shared, persistent state; initial value defines type and shape, fixed after construction; value changes through assign methods; usable as input to operations like any tensor",
+      "source": "[^variables-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A variable maintains shared, persistent state manipulated by a program. ... After construction, the type and shape of the variable are fixed. The value can be changed using one of the assign methods.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "trainable: if True, gradient tapes automatically watch uses of the variable; defaults to True unless synchronization is ON_READ, where it defaults to False",
+      "source": "[^variables-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "trainable: If `True`, GradientTapes automatically watch uses of this variable. Defaults to `True`, unless `synchronization` is set to `ON_READ`, in which case it defaults to `False`.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "PolymorphicFunction: what tf.function returns; a Python callable that builds graphs and encapsulates several tf.Graphs behind one API",
+      "source": "[^graphs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "returns a tf.types.experimental.PolymorphicFunction. A PolymorphicFunction is a Python callable that builds TensorFlow graphs ... encapsulates several tf.Graphs behind one API",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ConcreteFunction: one per traced tf.Graph; a tf.function manages a cache of them and picks the right one for the inputs",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each traced tf.Graph has a corresponding ConcreteFunction. A tf.function manages a cache of ConcreteFunctions and picks the right one for your inputs.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "AtomicFunction encapsulates a single graph function definition and does not support gradients; the parent ConcreteFunction adds differentiability under tf.GradientTape",
+      "source": "[^core-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An `AtomicFunction` encapsulates a single graph function definition. ... does not support gradients. Please use the parent `ConcreteFunction` if you need gradient support.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "FunctionType: the type specification of a graph's inputs, also referred to as the signature",
+      "source": "[^graphs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The type specification of a tf.Graph's inputs is represented by tf.types.experimental.FunctionType, also referred to as the signature.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "tf.Graphs are not directly callable: an AtomicFunction performs the computation the traced graph describes",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In reality, tf.Graphs are not directly callable. We actually use an tf.types.experimental.AtomicFunction to perform the computations described by the tf.Graph.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "tf.GradientTape records relevant operations inside its context onto a tape, then computes gradients by reverse mode differentiation",
+      "source": "[^autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "TensorFlow \"records\" relevant operations executed inside the context of a tf.GradientTape onto a \"tape\". ... using reverse mode differentiation.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Two stages (trace defers TF ops into a new tf.Graph; run is much faster); tf.function does not always trace; when it traces, stage 2 follows immediately; same argument type reuses the graph",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When tf.function does decide to trace, the tracing stage is immediately followed by the second stage, so calling the tf.function both creates and runs the tf.Graph.",
+      "note": "Stage descriptions and reuse sentence also found verbatim (lines 530-567)."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Dispatch by TraceType to FunctionType; matching ConcreteFunction gets the call, else a new trace; most specific signature wins by subtyping, TensorShape example",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If multiple matches are found, the most specific signature is chosen. Matching is done by subtyping ... if a ConcreteFunction with TensorShape([1, None]) also exists then it will be prioritized",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "TraceType rules table: Tensor, Variable, Python primitive, list/tuple, dict, __tf_tracing_type__, other objects (id/is then ==, weakref), globals/free variables not part of the type",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For Python primitive values, the type corresponds to the value itself. For example, the TraceType of the value 3 is LiteralTraceType<3>, not int.",
+      "note": "Every row checked against lines 614-634, including the weakref and global/free-variable notes."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Controls: fixed input_signature constrains to one FunctionType and undispatchable calls throw; reduce_retracing traces generalized graphs, less efficient than input_signature; separate tf.function objects never share traces",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Calls that cannot be dispatched to this FunctionType will throw an error. ... It is less efficient than setting the input_signature directly ... Separate tf.function objects are guaranteed not to share traces.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "AutoGraph, on by default, converts if/for/while; conversion depends on the condition being a Tensor; Python loop unrolls per iteration, TF loop traces body once; table of if/for/while conversions",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A TensorFlow loop traces the body of the loop, and dynamically selects how many iterations to run at execution time. The loop body only appears once in the generated tf.Graph.",
+      "note": "Table rows match lines 1093-1160."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Python side effects happen only the first time a tf.function is called with a set of inputs; afterwards the graph is re-executed without the Python code",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They only happen the first time you call a tf.function with a set of inputs. Afterwards, the traced tf.Graph is reexecuted, without executing the Python code.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Graph execution is non-strict: only operations needed for observable effects run (return value, tf.print, tf.debugging asserts, tf.Variable mutations)",
+      "source": "[^graphs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Graph execution only executes the operations necessary to produce the observable effects, which include: The return value of the function ... Mutations of tf.Variable",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "tf.function traces a second time if it sees variables on the first call; creating variables on a later call raises ValueError('Creating variables on a non-first call ...')",
+      "source": "[^polyfn-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tf.function traces a second time if it sees variables on the first call. ... raise ValueError(\"Creating variables on a non-first call to a function\" \" decorated with tf.function.\")",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Tape records operations after a trainable tf.Variable is accessed; tensors and trainable=False variables are not watched; watch(x) and watch_accessed_variables=False; Python control flow handled naturally",
+      "source": "[^autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default behavior is to record all operations after accessing a trainable tf.Variable.",
+      "note": "Other parts at lines 528, 560, 573 and 700."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Gradient is an operation on a scalar; several targets give the gradient of their sum, non-scalar targets summed; resources released on gradient call; persistent=True allows several calls, released on garbage collection",
+      "source": "[^autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, the resources held by a GradientTape are released as soon as the GradientTape.gradient method is called. ... resources are released when the tape object is garbage collected.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "double(a) prints a Tracing with line for int32, float32, string; a fourth call with tf.constant(\"b\") prints only tf.Tensor(b'bb', ...)",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# This doesn't print 'Tracing with ...' print(double(tf.constant(\"b\"))) tf.Tensor(b'bb', shape=(), dtype=string)",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "At v2.22.0 the experimental_get_tracing_count docstring shows count 1 after two int calls and 2 after a string call",
+      "source": "[^polyfn-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ">>> double(tf.constant(2)) >>> double.experimental_get_tracing_count() 1 >>> double(tf.constant(\"a\")) >>> double.experimental_get_tracing_count() 2",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "print vs tf.print run: Traced with 1, Executed with 1, Executed with 1, Traced with 2, Executed with 2",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Traced with 1 Executed with 1 Executed with 1 Traced with 2 Executed with 2",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "train(num_steps=10) and 20 trace twice; tf.constant(10) and 20 trace once (int32, shape ()) and print Executing with for both",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tracing with num_steps = Tensor(\"num_steps:0\", shape=(), dtype=int32) Executing with num_steps = 10 Executing with num_steps = 20",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "next_collatz with input_signature traces once with (None,), prints [4 1]; 2-D or float32 raise TypeError: Binding inputs ...; reduce_retracing with lengths 3,5,7,9 traces twice ((3,) then (None,))",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tracing with Tensor(\"x:0\", shape=(3,), dtype=int32) ... Tracing with Tensor(\"x:0\", shape=(None,), dtype=int32) ... # No more tracing!",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Count module workaround (start None, create once) prints tf.Tensor(1, ...) then tf.Tensor(2, ...)",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A common pattern used to work around this limitation is to start with a Python None value ... tf.Tensor(1, shape=(), dtype=int32) tf.Tensor(2, shape=(), dtype=int32)",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "x = tf.Variable(2.0): y0 gradient 4.0, y1 -0.25; dict target 3.75; y = x * [3., 4.] gives 7.0",
+      "source": "[^autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "4.0 -0.25 ... print(tape.gradient({'y0': y0, 'y1': y1}, x).numpy()) 3.75 ... 7.0",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "stop_gradient example prints dz/dx 4.0 and dz/dy None; guide calls stop_gradient much more precise, no tape access needed",
+      "source": "[^advanced-autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the tf.stop_gradient function is much more precise. It can be used to stop gradients from flowing along a particular path, without needing access to the tape itself",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Nested tapes print dy_dx 3.0 and d2y_dx2 6.0, no Hessian since gradient computes only a scalar's gradient; jacobian shape [7, 6, 7, 5], batch_jacobian [7, 6, 5]",
+      "source": "[^advanced-autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this pattern does not generalize to produce a Hessian matrix, since tf.GradientTape.gradient only computes the gradient of a scalar.",
+      "note": "Shapes printed as TensorShape([7, 6, 7, 5]) and TensorShape([7, 6, 5])."
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Basic loop: TRUE_W 3.0, TRUE_B 2.0, 201 examples; assign_sub(learning_rate * grad); lr 0.1 prints W = 5.00, b = 0.00, loss=10.68497 at start and W = 3.06, b = 1.83, loss=0.99408 after epoch 9",
+      "source": "[^basic-loops]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting: W = 5.00, b = 0.00, loss=10.68497 ... Epoch 9: W = 3.06, b = 1.83, loss=0.99408",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Keras loop guide (2023-07-24): GradientTape per batch, gradients outside; eager epochs 10.95s and 10.59s; with @tf.function 1.85s and 1.34s",
+      "source": "[^keras-loop]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Time taken: 10.95s ... Time taken: 10.59s ... Time taken: 1.85s ... Time taken: 1.34s",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "API defaults table: input_signature=None, autograph=True, jit_compile=None, reduce_retracing=False, returns PolymorphicFunction; deprecated arguments experimental_relax_shapes and experimental_compile; input_signature and autograph rules",
+      "source": "[^api-function]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "experimental_follow_type_hints | Deprecated. Please use input_signature or reduce_retracing instead.",
+      "note": "Defaults, return type, input_signature and autograph rows are entailed. The 'Deprecated arguments' row reads as the full catalog but the v2.22.0 page deprecates three arguments: it omits experimental_follow_type_hints."
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Retracing warning constants 10, 5, 2; calls through get_concrete_function or a directly loaded concrete function are not counted as tracing calls",
+      "source": "[^polyfn-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FREQUENT_TRACING_WARNING_MAX_CALL_HISTORY = 10 ... We don't count tracing when users load a concrete function directly or call get_concrete_function",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Only TF operations are guaranteed to run and create fresh results on each call; Python operations run once at trace time; results TF ops depend on are frozen into the graph",
+      "source": "[^api-function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when the function is executed, only the TensorFlow operations will run. The Python operations run only once, at trace time. If TensorFlow operations depend on results from Python operations, those results will be frozen",
+      "note": "An earlier passage hedges with 'In general'; the later passage states it without the hedge."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Avoid relying on Python side effects and mutating outside Python objects; use arguments and TF objects; tf.data, tf.print, tf.summary, tf.Variable.assign, tf.TensorArray run every call",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you should avoid mutating python objects such as integers or containers like lists that live outside the tf.function. Instead, use arguments and TF objects.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Pass numeric arguments as Tensors whenever possible; Python numerical arguments only for few distinct values such as number of layers",
+      "source": "[^api-function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pass numeric arguments as Tensors whenever possible ... Python numerical arguments should only be used when they take few distinct values, such as hyperparameters like the number of layers",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Create tf.Variables only on the first call; the API page recommends creating them outside tf.function in general",
+      "source": "[^api-function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tf.function only allows creating new tf.Variable objects when it is called for the first time ... In general, it is recommended to create tf.Variables outside of tf.function.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "At v2.22.0 the error reads: 'tf.function only supports singleton tf.Variables created on the first call. ... including tf.Variables passed to ops such as tf.nn.embedding_lookup.'",
+      "source": "[^polyfn-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"first call. Make sure the tf.Variable is only created once or \" \"created outside tf.function. This also applies when creating \" \"tf.Variables in a layer or model call(), including tf.Variables \"",
+      "note": "Quoted text is a correct prefix; the source continues with a 'See https://...' link."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Closures, globals and nonlocals keep their trace-time values; the guide says to use arguments instead of closing over outer names",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the tf.function will still use the values they had when it was traced. ... you should follow a functional programming style that uses arguments instead of closing over outer names.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "AutoGraph control flow: define before use; dtypes consistent in conditionals and loops; shapes consistent in loops with shape_invariants; Python collections only as fixed structures",
+      "source": "[^autograph-limits]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The shapes across all code paths must be consistent in loops only. When tensors do need to change shape across iterations, use `shape_invariants`.",
+      "note": "Other parts at lines 38, 404-405 and 628."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Python ints to tf.int32 and floats to tf.float32, otherwise NumPy rules; tf.cast; broadcasting stretches scalars and length-1 axes, both args at once, usually never materializes, unlike tf.broadcast_to",
+      "source": "[^tensor]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "TensorFlow converts Python integers to tf.int32 and Python floating point numbers to tf.float32. Otherwise TensorFlow uses the same rules NumPy uses",
+      "note": "'Most of the time ... never materializes' matches 'usually'."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "TensorFlow does not cast between types automatically",
+      "source": "[^autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "TensorFlow doesn't automatically cast between types",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GradientTape defaults persistent=False, watch_accessed_variables=True, at most one gradient() call; RuntimeError text; only real or complex dtypes differentiable",
+      "source": "[^backprop-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "def __init__(self, persistent=False, watch_accessed_variables=True): ... False by default, which means at most one call can be made to the gradient() method",
+      "note": "RuntimeError text at line 1009; dtype note at line 802."
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Unconnected target gives None; unconnected_gradients=ZERO gives zeros, printed tf.Tensor([0. 0.], ...)",
+      "source": "[^autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When a target is not connected to a source, gradient will return None. ... tf.Tensor([0. 0.], shape=(2,), dtype=float32)",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "For tape.jacobian the sources may be a tensor or a container of tensors, but the target must be a single tensor",
+      "source": "[^advanced-autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Like gradient: The sources argument can be a tensor or a container of tensors. Unlike gradient: The target tensor must be a single tensor.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "tf.function builds a graph of TF ops: Python operations run only once, at trace time, and results of Python operations are frozen into the graph",
+      "source": "[^api-function]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "If TensorFlow operations depend on results from Python operations, those results will be frozen into the graph.",
+      "note": "Drops the condition: only results that TensorFlow ops depend on are frozen. Section 5.2 states it correctly."
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tracing is expensive; a tf.function that retraces for every call executes more slowly than the same code without tf.function",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, tracing is an expensive operation! If your tf.function retraces a new graph for every call, you'll find that your code executes more slowly than if you didn't use tf.function.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Side effects such as printing can behave unexpectedly, sometimes executing twice or not at all",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Side effects, like printing, appending to lists, and mutating globals, can behave unexpectedly inside a tf.function, sometimes executing twice or not all.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In the guide's Model, a Python counter is captured at first trace so assign_add is recorded unconditionally (prints 1, 2, 3); common among users migrating graph-mode code, noticed after suspicious results or lower performance",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the assign_add will be recorded unconditionally in the underlying graph. ... This issue is common among users that try to migrate their Graph-mode Tensorflow code to Tensorflow 2",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The same ValueError appears with more than one Keras optimizer (optimizers create variables when first applying gradients) and with different Keras model instances without a defined input shape",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This error occurs because optimizers internally create tf.Variables when they apply gradients for the first time. ... Keras models (which do not have their input shape defined) and Keras layers create tf.Variables",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "tf.function treats pure Python values as compile-time constants and builds a separate graph for each set of Python arguments it encounters",
+      "source": "[^api-function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tf.function treats any pure Python values as opaque objects (best thought of as compile-time constants), and builds a separate tf.Graph for each set of Python arguments that it encounters.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Default tape records only after a trainable variable is accessed: gradients for a trainable=False variable, a variable-plus-number tensor and a constant all print None",
+      "source": "[^autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tf.Tensor(6.0, shape=(), dtype=float32) None None None",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "With watch_accessed_variables=False, watching a Keras layer's variables before it is built watches nothing; the first iteration gets a list of Nones",
+      "source": "[^backprop-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`a.variables` will return an empty list and the tape will not be watching anything. ... The result of this computation will be a list of `None`s",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "x = x + 1 turns x into an EagerTensor so the next gradient is None (fix assign_add); NumPy breaks the path; reading stateful objects (variable, Dataset iterators, queues) stops gradients",
+      "source": "[^autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ResourceVariable : tf.Tensor(1.0, shape=(), dtype=float32) EagerTensor : None ... tf.data.Dataset iterators and tf.queues are stateful, and will stop all gradients",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "evaluate(simple_model, x) still prints 20.0 after simple_model.bias += 5.0; tf.Variable attributes with assign_add give 25.0 without a retrace",
+      "source": "[^function]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "simple_model.bias += 5.0 print(evaluate(simple_model, x)) # Didn't change :( Adding bias! tf.Tensor(20.0 ... better_model.bias.assign_add(5.0) ... tf.Tensor(25.0",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Runtime error checking is not an observable effect; skipped ops cannot raise; do not rely on errors in graphs; run_functions_eagerly(True) runs code normally",
+      "source": "[^graphs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In particular, runtime error checking does not count as an observable effect. If an operation is skipped because it is unnecessary, it cannot raise any runtime errors.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TF 2.3 issue: user reported the retracing warning firing for many independent models with predict and guessed a global counter; a TF team member answered predict manages its own tf.function so each new model falls under cause (1), suggested predict_step(), which the reporter confirmed removed the warning",
+      "source": "[^issue-42441]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "predict is a high-level end point that manages its own tf.function, so I think you're seeing the warning because you're falling into case (1).",
+      "note": "The member hedged ('I think'); the doc states the cause as settled. The reporter wrote that predict_step() 'did indeed work', not explicitly that the warning stopped. Rank 6, role 6 only: no quarantine breach."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "v2.22.0: detectors kept per key, key is the function's __code__ ('a best-effort to preserve global consistency'); warning recommends reduce_retracing=True where the 2.3 text named experimental_relax_shapes=True",
+      "source": "[^polyfn-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The key instance a best-effort to preserve global consistency. ... if hasattr(target_function, \"__code__\"): return target_function.__code__",
+      "note": "The 2.3 text with experimental_relax_shapes=True is in cache/892e6ecfaf06.txt line 237."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "One autodiff guide passage says the tape 'will automatically watch a tf.Variable but not a tf.Tensor', without the trainable condition",
+      "source": "[^autodiff]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you saw that the tape will automatically watch a tf.Variable but not a tf.Tensor.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The trainable condition governs: the v2.22.0 tf.Variable docstring states it",
+      "source": "[^variables-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`tf.GradientTape` watches trainable variables by default",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "AutoGraph limitations page says a tensor set conditionally 'must have the same shape and dtype in both branches'",
+      "source": "[^autograph-limits]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "then that tensor must have the same shape and dtype in both branches of the conditional.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Same page: 'Shapes are allowed to be inconsistent in conditionals. The result will be a partially dynamic shape.'",
+      "source": "[^autograph-limits]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: Shapes are allowed to be inconsistent in conditionals. The result will be a partially dynamic shape.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Which variables the tape watches by default",
+      "winner": "[^variables-py] rank 1 and the autodiff guide's own 'record all operations after accessing a trainable tf.Variable' passage, rank 1",
+      "loser": "[^autodiff] rank 1, the shorter passage without the trainable condition",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.10)",
+      "ok": true
+    },
+    {
+      "topic": "Shapes in conditionals (same page says both 'same shape and dtype in both branches' and 'shapes are allowed to be inconsistent in conditionals')",
+      "winner": "none: marked open conflict",
+      "loser": "[^autograph-limits] rank 1 vs [^autograph-limits] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.10, marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Retracing warning advice for cause (2): experimental_relax_shapes=True (2.3 text) vs reduce_retracing=True (v2.22.0)",
+      "winner": "[^polyfn-py] rank 1",
+      "loser": "[^issue-42441] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.9)",
+      "ok": true
+    },
+    {
+      "topic": "GradientTape.gradient inside the tape context: the v2.22.0 docstring lists 'RuntimeError: If called inside the context of the tape', the code only logs a warning for persistent tapes",
+      "winner": "[^backprop-py] rank 1 (code)",
+      "loser": "[^backprop-py] rank 1 (stale docstring line), not stated in the doc",
+      "where_loser_is": "not in the doc; section 6.8 follows the code",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "5.1 table row 'Deprecated arguments' lists experimental_relax_shapes and experimental_compile only; the v2.22.0 API page also deprecates experimental_follow_type_hints ('Deprecated. Please use input_signature or reduce_retracing instead.')."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "6.1 says 'results of Python operations are frozen into the graph'; the API page limits this to results that TensorFlow operations depend on."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "6.9 states the team member's cause (1) diagnosis as settled; the issue comment hedges it with 'I think', and the reporter only says predict_step() 'did indeed work'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "Role 6 has concrete failure modes but no trade-off or decision table (for example input_signature vs reduce_retracing vs passing tensors vs Python arguments)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the 5.1 table, change the 'Deprecated arguments' value to: `experimental_relax_shapes` (use `reduce_retracing`), `experimental_compile` (use `jit_compile`) and `experimental_follow_type_hints` (use `input_signature` or `reduce_retracing`) [^api-function]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.1, replace 'and results of Python operations are frozen into the graph' with 'and if TensorFlow operations depend on results from Python operations, those results are frozen into the graph' [^api-function]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.9, write 'A TensorFlow team member answered that `predict` manages its own `tf.function` and that they thought each new model fell under cause (1) ... and suggested `model.predict_step()`, which the reporter said \"did indeed work\"' [^issue-42441]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Optional: add a short decision table for controlling retracing (fixed input_signature: one trace, errors on other types; reduce_retracing: generalized traces, less efficient than input_signature; tensor arguments: one trace per dtype/shape; Python arguments: one trace per value, only for few distinct values) citing [^function] and [^api-function]."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 68,
+    "claims": 68,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

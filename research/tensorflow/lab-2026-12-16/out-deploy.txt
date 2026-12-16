@@ -1,0 +1,24 @@
+[p40] files after 4 saves with max_to_keep=2: ['checkpoint', 'ckpt-3.data-00000-of-00001', 'ckpt-3.index', 'ckpt-4.data-00000-of-00001', 'ckpt-4.index']
+[p40] latest_checkpoint: ckpt-4
+[p40] restored into a fresh object: w = [5.0, 6.0] step = 4
+[p40-assert-consumed] AssertionError: Unresolved object in checkpoint (root).model.step: attributes {
+[p40] expect_partial() silences the unused-value warning
+[p40] variables in the checkpoint: ['_CHECKPOINTABLE_OBJECT_GRAPH', 'model/step/.ATTRIBUTES/VARIABLE_VALUE', 'model/w/.ATTRIBUTES/VARIABLE_VALUE', 'save_counter/.ATTRIBUTES/VARIABLE_VALUE']
+[p41] SavedModel files: ['fingerprint.pb', 'saved_model.pb', 'variables/variables.data-00000-of-00001', 'variables/variables.index']
+[p41] loaded type: _UserObject | signatures: ['serving_default']
+[p41] call restored function: [11.0]
+[p41-untraced-signature] TypeError: Binding inputs to tf.function failed due to `Can not cast TensorSpec(shape=(1, 2), dtype=tf.int32, name=None) to TensorSpec(shape=(None, 2), dtype=tf.float32, name=None)`. Received args: (<tf.Tensor: shape=(1, 2), dtype=int32, numpy=array([[1, 1]], dtype=int32)>,) and kwargs: {} for signature: (x: TensorSpec(shape=(None, 2), dtype=tf.float32, name=None)).
+[p41] signature inputs: {'x': TensorSpec(shape=(None, 2), dtype=tf.float32, name='x')} | outputs: {'output_0': 'float32'}
+[p41] tf.function never called, no input_signature: signatures = []
+[p41-nosig-call] ValueError: Found zero restored functions for caller function.
+[p42-load-keras-as-savedmodel] OSError: SavedModel file does not exist at: C:\Users\<user>\AppData\Local\Temp\tflab-ymtnbft4\m.keras\{saved_model.pbtxt|saved_model.pb}
+[p42] export dir: ['assets', 'fingerprint.pb', 'saved_model.pb', 'variables'] | contains_saved_model: True
+[p42] serving_default input names: ['keras_tensor'] | output names: ['output_0']
+[p43] converted bytes: 1004 | file identifier: b'TFL3'
+[p43] tf.lite.Interpreter warnings: ['Warning: tf.lite.Interpreter is deprecated and is scheduled for deletion in TF 2.20. Please use the LiteRT interpreter from the ai_edge_litert package. See the [migration guide](https://ai.google.dev/edge/litert/migration) for details.']
+[p43] tf.lite result equals Keras: True | input shape: [1, 2] float32
+[p43] ai_edge_litert Interpreter result equals Keras: True
+[p44] event files: ['events.out.tfevents.…']
+[p44-no-step] no error -> tf.Tensor(False, shape=(), dtype=bool)
+[p44-no-step-in-writer] ValueError: No step set. Please specify one either through the `step` argument or through tf.summary.experimental.set_step()
+[p44] Keras TensorBoard callback subfolders: ['train', 'validation']

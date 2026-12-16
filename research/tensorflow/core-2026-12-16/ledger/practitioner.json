@@ -1,0 +1,807 @@
+{
+ "profile": "practitioner",
+ "question": "Worked examples with real inputs and outputs from the official TensorFlow guides, tutorials or TensorFlow blog (TensorFlow 2.22.0): a custom training loop with GradientTape and tf.function; counting traces (Python print versus tf.print, experimental_get_tracing_count or equivalent); fixing a retracing storm with tensors or input_signature; Jacobians, higher-order gradients, stop_gradient, gradients of non-scalar targets; creating variables outside the function or on the first call only. Record the exact code inputs and the printed outputs as the page shows them.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://www.tensorflow.org/guide/advanced_autodiff?hl=en",
+   "cache": "cache/0b47a63b1ab1.txt",
+   "fetched": "2026-12-16T08:33:45Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (TensorFlow official guide on tensorflow.org)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://www.tensorflow.org/guide/basic_training_loops?hl=en",
+   "cache": "cache/977924c10f30.txt",
+   "fetched": "2026-12-16T08:33:46Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (TensorFlow official guide on tensorflow.org)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://www.tensorflow.org/guide/function",
+   "cache": "cache/3f69e8b085b4.txt",
+   "fetched": "2026-12-16T08:25:49Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (TensorFlow official guide on tensorflow.org)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://www.tensorflow.org/guide/autodiff?hl=en",
+   "cache": "cache/7a64323cff09.txt",
+   "fetched": "2026-12-16T08:27:28Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (TensorFlow official guide on tensorflow.org)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://www.tensorflow.org/guide/keras/writing_a_training_loop_from_scratch?hl=en",
+   "cache": "cache/ffb6bd6c5a5d.txt",
+   "fetched": "2026-12-16T08:35:10Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (TensorFlow official guide on tensorflow.org)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/tensorflow/python/eager/polymorphic_function/polymorphic_function.py",
+   "cache": "cache/2808d5a1953d.txt",
+   "fetched": "2026-12-16T08:41:28Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (tensorflow/tensorflow repository, source at release tag v2.22.0)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "Example: inside a tape, y*y computed under t.stop_recording() is not recorded; the printed gradients are dz/dx = 4.0 and dz/dy = None.",
+   "quote": "with t.stop_recording(): y_sq = y * y … dz/dx&colon; tf.Tensor(4.0, shape=(), dtype=float32) dz/dy&colon; None",
+   "loc": {
+    "heading": "Stop recording",
+    "lines": [
+     449,
+     459
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The guide describes tf.stop_gradient as more precise than the tape-wide controls: it stops gradient flow along one path and does not need the tape.",
+   "quote": "the tf.stop_gradient function is much more precise. It can be used to stop gradients from flowing along a particular path, without needing access to the tape itself",
+   "loc": {
+    "heading": "Stop gradient flow with precision",
+    "lines": [
+     491,
+     491
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "Example: z = x**2 + tf.stop_gradient(y**2) with x=2.0, y=3.0 prints dz/dx = 4.0 and dz/dy = None.",
+   "quote": "z = x**2 + tf.stop_gradient(y_sq) … dz/dx&colon; tf.Tensor(4.0, shape=(), dtype=float32) dz/dy&colon; None",
+   "loc": {
+    "heading": "Stop gradient flow with precision",
+    "lines": [
+     498,
+     506
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Higher-order gradient example: nested tapes t2 and t1 over y = x*x*x at x = 1.0; the inner gradient is taken inside t2, printing dy_dx 3.0 and d2y_dx2 6.0.",
+   "quote": "with tf.GradientTape() as t2: with tf.GradientTape() as t1: y = x * x * x … dy_dx = t1.gradient(y, x) d2y_dx2 = t2.gradient(dy_dx, x) … dy_dx&colon; 3.0 d2y_dx2&colon; 6.0",
+   "loc": {
+    "heading": "Higher-order gradients",
+    "lines": [
+     612,
+     625
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "The page states nested gradient calls give a scalar second derivative but do not produce a Hessian matrix, because GradientTape.gradient only computes the gradient of a scalar.",
+   "quote": "this pattern does not generalize to produce a Hessian matrix, since tf.GradientTape.gradient only computes the gradient of a scalar",
+   "loc": {
+    "heading": "Higher-order gradients",
+    "lines": [
+     627,
+     627
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "Input gradient regularization example: the inner tape uses watch_accessed_variables=False and watches x; the outer tape's gradient of the input-gradient norm w.r.t. the layer's variables has shapes [5, 10] and [10].",
+   "quote": "with tf.GradientTape(watch_accessed_variables=False) as t1: t1.watch(x) … dg1_mag = t2.gradient(g1_mag, layer.trainable_variables) [var.shape for var in dg1_mag] [TensorShape([5, 10]), TensorShape([10])]",
+   "loc": {
+    "heading": "Example: Input gradient regularization",
+    "lines": [
+     652,
+     666
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "For tape.jacobian the sources may be a tensor or a container, but the target must be a single tensor.",
+   "quote": "Like gradient: The sources argument can be a tensor or a container of tensors. Unlike gradient: The target tensor must be a single tensor.",
+   "loc": {
+    "heading": "Jacobians",
+    "lines": [
+     678,
+     680
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "Jacobian of a 201-element sigmoid output with respect to a scalar variable delta has the target's shape: both print (201,).",
+   "quote": "dy_dx = tape.jacobian(y, delta) … print(y.shape) print(dy_dx.shape) (201,) (201,)",
+   "loc": {
+    "heading": "Scalar source",
+    "lines": [
+     692,
+     700
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "Tensor-source example: a Dense(10) output of shape [7, 10] and a kernel of shape [5, 10] give a Jacobian of shape [7, 10, 5, 10] (the two shapes concatenated).",
+   "quote": "The shape of the Jacobian of the output with respect to the kernel is those two shapes concatenated together: j = tape.jacobian(y, layer.kernel) j.shape TensorShape([7, 10, 5, 10])",
+   "loc": {
+    "heading": "Tensor source",
+    "lines": [
+     729,
+     734
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "Hessian example: the outer tape's jacobian of the inner gradient w.r.t. layer1.kernel (shape (5, 8)) has shape (5, 8, 5, 8).",
+   "quote": "h = t2.jacobian(g, layer1.kernel) … layer.kernel.shape&colon; (5, 8) h.shape&colon; (5, 8, 5, 8)",
+   "loc": {
+    "heading": "Example: Hessian",
+    "lines": [
+     767,
+     773
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "Batch Jacobian example: the full jacobian of y [7, 6] with respect to x [7, 5] has shape [7, 6, 7, 5], i.e. (batch, ins, batch, outs) with a duplicate batch axis.",
+   "quote": "j = tape.jacobian(y, x) j.shape TensorShape([7, 6, 7, 5])",
+   "loc": {
+    "heading": "Batch Jacobian",
+    "lines": [
+     832,
+     835
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "tape.batch_jacobian(y, x) returns shape [7, 6, 5]; the printed output of that cell also includes the tf.function retracing warning (5 out of the last 5 calls to an internal pfor function).",
+   "quote": "jb = tape.batch_jacobian(y, x) jb.shape WARNING&colon;tensorflow&colon;5 out of the last 5 calls to <function pfor.<locals>.f at 0x7fadf825b670> triggered tf.function retracing. … TensorShape([7, 6, 5])",
+   "loc": {
+    "heading": "Batch Jacobian",
+    "lines": [
+     869,
+     874
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "Synthetic data for the linear model: true weight 3.0 and true bias 2.0, 201 examples.",
+   "quote": "TRUE_W = 3.0 TRUE_B = 2.0 NUM_EXAMPLES = 201",
+   "loc": {
+    "heading": "Data",
+    "lines": [
+     462,
+     465
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "The hand-written train step computes the loss inside a GradientTape, takes gradients for model.w and model.b, and updates each with assign_sub(learning_rate * grad); a code comment says trainable variables are tracked automatically.",
+   "quote": "with tf.GradientTape() as t: … Trainable variables are automatically tracked by GradientTape current_loss = loss(y, model(x)) … dw, db = t.gradient(current_loss, [model.w, model.b]) … model.w.assign_sub(learning_rate * dw) model.b.assign_sub(learning_rate * db)",
+   "loc": {
+    "heading": "Define a training loop",
+    "lines": [
+     558,
+     567
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "Printed training output (learning_rate=0.1): starting W=5.00, b=0.00, loss 10.68497; after epoch 0, W=4.45, b=0.41, loss 6.58469.",
+   "quote": "Starting&colon; W = 5.00, b = 0.00, loss=10.68497 Epoch 0&colon; W = 4.45, b = 0.41, loss=6.58469",
+   "loc": {
+    "heading": "Do the training",
+    "lines": [
+     605,
+     608
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "After 10 epochs the printed values are W=3.06, b=1.83, loss 0.99408 (true values 3.0 and 2.0).",
+   "quote": "Epoch 9&colon; W = 3.06, b = 1.83, loss=0.99408",
+   "loc": {
+    "heading": "Do the training",
+    "lines": [
+     625,
+     626
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "In the Keras comparison, a code comment says fit() uses tf.function by default and run_eagerly=False is passed to compile.",
+   "quote": "By default, fit() uses tf.function(). You can turn that off for debugging, but it is on now. run_eagerly=False,",
+   "loc": {
+    "heading": "The same solution, but with Keras",
+    "lines": [
+     707,
+     709
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "The text says to pass x as a single batch of size 1000; the cell prints x.shape[0] as 201 and calls fit with batch_size=1000.",
+   "quote": "you should pass x in as a single batch of size 1000. … print(x.shape[0]) keras_model.fit(x, y, epochs=10, batch_size=1000) 201",
+   "loc": {
+    "heading": "The same solution, but with Keras",
+    "lines": [
+     722,
+     727
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "Keras fit prints the loss after each epoch's training step rather than before, so its first printed loss (10.6850) lines up with the hand-written loop's starting loss.",
+   "quote": "Note that Keras prints out the loss after training, not before, so the first loss appears lower, but otherwise this shows essentially the same training performance.",
+   "loc": {
+    "heading": "The same solution, but with Keras",
+    "lines": [
+     750,
+     750
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "Tracing example: a tf.function with a Python print is called with int32, float32 and string constants; each new dtype prints a 'Tracing with' line before the result.",
+   "quote": "print(double(tf.constant(1))) … Tracing with Tensor(\"a&colon;0\", shape=(), dtype=int32) tf.Tensor(2, shape=(), dtype=int32) Tracing with Tensor(\"a&colon;0\", shape=(), dtype=float32) tf.Tensor(2.2, shape=(), dtype=float32)",
+   "loc": {
+    "heading": "What is \"tracing\"?",
+    "lines": [
+     544,
+     555
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "Calling the same tf.function again with an argument of an already-seen type skips tracing: no 'Tracing with' line is printed, only the result.",
+   "quote": "# This doesn't print 'Tracing with ...' print(double(tf.constant(\"b\"))) tf.Tensor(b'bb', shape=(), dtype=string)",
+   "loc": {
+    "heading": "What is \"tracing\"?",
+    "lines": [
+     562,
+     565
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "pretty_printed_concrete_signatures() lists the available traces, each with its input TensorSpec, output type and captures.",
+   "quote": "print(double.pretty_printed_concrete_signatures()) Input Parameters&colon; a (POSITIONAL_OR_KEYWORD)&colon; TensorSpec(shape=(), dtype=tf.int32, name=None) Output Type&colon; TensorSpec(shape=(), dtype=tf.int32, name=None)",
+   "loc": {
+    "heading": "What is \"tracing\"?",
+    "lines": [
+     569,
+     574
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "Python side effects such as print run only the first time a tf.function is called with a given set of inputs; later calls re-execute the traced graph without the Python code.",
+   "quote": "They only happen the first time you call a tf.function with a set of inputs. Afterwards, the traced tf.Graph is reexecuted, without executing the Python code.",
+   "loc": {
+    "heading": "Executing Python side effects",
+    "lines": [
+     1248,
+     1248
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "print versus tf.print example: calling f(1), f(1), f(2) prints 'Traced with' twice (once per new Python value) and 'Executed with' three times.",
+   "quote": "print(\"Traced with\", x) tf.print(\"Executed with\", x) f(1) f(1) f(2) Traced with 1 Executed with 1 Executed with 1 Traced with 2 Executed with 2",
+   "loc": {
+    "heading": "Executing Python side effects",
+    "lines": [
+     1254,
+     1265
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "A fixed input_signature constrains the tf.function to a single FunctionType; calls that cannot be dispatched to it raise an error.",
+   "quote": "This forces tf.function to constrain itself to only one tf.types.experimental.FunctionType composed of the types enumerated by the input_signature. Calls that cannot be dispatched to this FunctionType will throw an error.",
+   "loc": {
+    "heading": "Pass a fixed input_signature to tf.function",
+    "lines": [
+     644,
+     644
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "input_signature example with TensorSpec(shape=[None], dtype=tf.int32): one trace with shape (None,), and next_collatz([1, 2]) prints [4 1].",
+   "quote": "@tf.function(input_signature=(tf.TensorSpec(shape=[None], dtype=tf.int32),)) … Tracing with Tensor(\"x&colon;0\", shape=(None,), dtype=int32) tf.Tensor([4 1], shape=(2,), dtype=int32)",
+   "loc": {
+    "heading": "Pass a fixed input_signature to tf.function",
+    "lines": [
+     646,
+     661
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S3",
+   "summary": "Calling that function with a 2-D int32 tensor raises TypeError: binding inputs fails because TensorSpec(shape=(2, 2)) cannot be cast to TensorSpec(shape=(None,)).",
+   "quote": "TypeError&colon; Binding inputs to tf.function failed due to `Can not cast TensorSpec(shape=(2, 2), dtype=tf.int32, name=None) to TensorSpec(shape=(None,), dtype=tf.int32, name=None)`.",
+   "loc": {
+    "heading": "Pass a fixed input_signature to tf.function",
+    "lines": [
+     671,
+     671
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "With a None dimension in input_signature, calls with length-3 and length-5 vectors reuse one trace: only one 'Tracing with' line, shape (None,).",
+   "quote": "# No retrace! print(g(tf.constant([1, 2, 3]))) print(g(tf.constant([1, 2, 3, 4, 5]))) Tracing with Tensor(\"x&colon;0\", shape=(None,), dtype=int32) tf.Tensor([1 2 3], shape=(3,), dtype=int32) tf.Tensor([1 2 3 4 5], shape=(5,), dtype=int32)",
+   "loc": {
+    "heading": "Use unknown dimensions for flexibility",
+    "lines": [
+     690,
+     696
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "reduce_retracing=True example: the first call traces shape (3,), the second traces a generalized shape (None,), and later lengths 7 and 9 do not trace; the guide calls it less efficient than input_signature.",
+   "quote": "It is less efficient than setting the input_signature directly but useful when many types need to be supported. … Tracing with Tensor(\"x&colon;0\", shape=(3,), dtype=int32) tf.Tensor([1 2 3], shape=(3,), dtype=int32) Tracing with Tensor(\"x&colon;0\", shape=(None,), dtype=int32)",
+   "loc": {
+    "heading": "Use reduce_retracing for automatic flexibility",
+    "lines": [
+     700,
+     719
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "Passing num_steps as Python ints 10 and 20 traces twice; passing tf.constant(10) and tf.constant(20) traces once and reuses the trace (tf.print still runs each call).",
+   "quote": "Retracing occurs for different Python arguments. Tracing with num_steps = 10 Executing with num_steps = 10 Tracing with num_steps = 20 Executing with num_steps = 20 Traces are reused for Tensor arguments. Tracing with num_steps = Tensor(\"num_steps&colon;0\", shape=(), dtype=int32) Executing with num_steps = 10 Executing with num_steps = 20",
+   "loc": {
+    "heading": "Pass tensors instead of python literals",
+    "lines": [
+     749,
+     757
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "Creating a new tf.function object forces retracing: separate tf.function objects never share traces, so wrapping f twice prints 'Tracing!' twice.",
+   "quote": "If you need to force retracing, create a new tf.function. Separate tf.function objects are guaranteed not to share traces. … tf.function(f)() tf.function(f)() Tracing! Executing Tracing! Executing",
+   "loc": {
+    "heading": "Pass tensors instead of python literals",
+    "lines": [
+     759,
+     771
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "A tf.function that calls tf.Variable(1.0) in its body raises ValueError: only singleton variables created on the first call are supported.",
+   "quote": "v = tf.Variable(1.0) … ValueError&colon; tf.function only supports singleton tf.Variables created on the first call. Make sure the tf.Variable is only created once or created outside tf.function. See https&colon;//www.tensorflow.org/guide/function#creating_tfvariables for more information.",
+   "loc": {
+    "heading": "Creating tf.Variables",
+    "lines": [
+     1953,
+     1971
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S3",
+   "summary": "Workaround pattern: start the attribute as None and create the tf.Variable only if it is None; two calls of the Count module print 1 then 2.",
+   "quote": "if self.count is None: self.count = tf.Variable(0) return self.count.assign_add(1) c = Count() print(c()) print(c()) tf.Tensor(1, shape=(), dtype=int32) tf.Tensor(2, shape=(), dtype=int32)",
+   "loc": {
+    "heading": "Creating tf.Variables",
+    "lines": [
+     1981,
+     1990
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S3",
+   "summary": "Passing a second Keras optimizer to the same tf.function raises the same singleton-variable ValueError, because optimizers create variables when they first apply gradients; the guide's fix is a tf.Module holding the optimizer or one tf.function per optimizer.",
+   "quote": "This error occurs because optimizers internally create tf.Variables when they apply gradients for the first time.",
+   "loc": {
+    "heading": "Using with multiple Keras optimizers",
+    "lines": [
+     1994,
+     1994
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S4",
+   "summary": "With a persistent tape, separate gradients of y0 = x**2 and y1 = 1/x at x = 2.0 print 4.0 and -0.25.",
+   "quote": "A gradient is fundamentally an operation on a scalar. x = tf.Variable(2.0) with tf.GradientTape(persistent=True) as tape: … 4.0 -0.25",
+   "loc": {
+    "heading": "Gradients of non-scalar targets",
+    "lines": [
+     640,
+     651
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S4",
+   "summary": "Asking for the gradient of several targets at once returns the gradient of their sum: for the dict {y0, y1} at x = 2.0 the printed value is 3.75.",
+   "quote": "if you ask for the gradient of multiple targets, the result for each source is: The gradient of the sum of the targets, or equivalently The sum of the gradients of each target. … print(tape.gradient({'y0': y0, 'y1': y1}, x).numpy()) 3.75",
+   "loc": {
+    "heading": "Gradients of non-scalar targets",
+    "lines": [
+     653,
+     666
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S4",
+   "summary": "A non-scalar target is summed before differentiation: y = x * [3., 4.] at x = 2.0 gives 7.0; for a separate gradient per item the page points to Jacobians.",
+   "quote": "Similarly, if the target(s) are not scalar the gradient of the sum is calculated: … y = x * [3., 4.] print(tape.gradient(y, x).numpy()) 7.0 … If you need a separate gradient for each item, refer to Jacobians.",
+   "loc": {
+    "heading": "Gradients of non-scalar targets",
+    "lines": [
+     668,
+     681
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S4",
+   "summary": "For an element-wise computation the gradient of the sum already gives each element's derivative, so the Jacobian can be skipped.",
+   "quote": "For an element-wise calculation, the gradient of the sum gives the derivative of each element with respect to its input-element, since each element is independent",
+   "loc": {
+    "heading": "Gradients of non-scalar targets",
+    "lines": [
+     683,
+     683
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S4",
+   "summary": "unconnected_gradients=tf.UnconnectedGradients.ZERO returns zeros instead of None for an unconnected source: printed tf.Tensor([0. 0.]).",
+   "quote": "print(tape.gradient(z, x, unconnected_gradients=tf.UnconnectedGradients.ZERO)) tf.Tensor([0. 0.], shape=(2,), dtype=float32)",
+   "loc": {
+    "heading": "Zeros instead of None",
+    "lines": [
+     867,
+     869
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "With persistent=True nothing recorded is discarded, so peak memory use is higher.",
+   "quote": "if you use persistent=True on your tape, nothing is discarded and your peak memory usage will be higher.",
+   "loc": {
+    "heading": "Notes on performance",
+    "lines": [
+     636,
+     636
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "The custom loop's steps: per batch open a GradientTape, run the forward pass and loss inside it, take gradients outside it, then apply them with the optimizer.",
+   "quote": "For each batch, we open a GradientTape() scope Inside this scope, we call the model (forward pass) and compute the loss Outside the scope, we retrieve the gradients of the weights of the model with regard to the loss Finally, we use the optimizer to update the weights of the model based on the gradients",
+   "loc": {
+    "heading": "Using the GradientTape: a first end-to-end example",
+    "lines": [
+     496,
+     504
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S5",
+   "summary": "Eager loop code: forward pass with training=True inside the tape, tape.gradient over model.trainable_weights, then optimizer.apply_gradients(zip(grads, model.trainable_weights)).",
+   "quote": "with tf.GradientTape() as tape: … logits = model(x_batch_train, training=True) # Logits for this minibatch … loss_value = loss_fn(y_batch_train, logits) … grads = tape.gradient(loss_value, model.trainable_weights) … optimizer.apply_gradients(zip(grads, model.trainable_weights))",
+   "loc": {
+    "heading": "Using the GradientTape: a first end-to-end example",
+    "lines": [
+     514,
+     530
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S5",
+   "summary": "The output of the first (eager) loop shows the tf.function retracing warning for the optimizer's internal _update_step_xla function.",
+   "quote": "WARNING&colon;tensorflow&colon;5 out of the last 5 calls to <function _BaseOptimizer._update_step_xla at 0x7f51fe36a4c0> triggered tf.function retracing.",
+   "loc": {
+    "heading": "Using the GradientTape: a first end-to-end example",
+    "lines": [
+     541,
+     541
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S5",
+   "summary": "Eager training loop with metrics, epoch 0 output: training accuracy 0.7332, validation accuracy 0.8325, time 10.95s.",
+   "quote": "Training acc over epoch&colon; 0.7332 Validation acc&colon; 0.8325 Time taken&colon; 10.95s",
+   "loc": {
+    "heading": "Low-level handling of metrics",
+    "lines": [
+     650,
+     652
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S5",
+   "summary": "The default runtime in TF2 is eager, so the loop above runs eagerly; any function taking tensors can be compiled to a static graph by adding @tf.function to the train step.",
+   "quote": "The default runtime in TensorFlow 2 is eager execution. As such, our training loop above executes eagerly. … You can compile into a static graph any function that takes tensors as input. Just add a @tf.function decorator on it, like this: @tf.function def train_step(x, y):",
+   "loc": {
+    "heading": "Speeding-up your training step with tf.function",
+    "lines": [
+     669,
+     683
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S5",
+   "summary": "With @tf.function train_step and test_step, epoch times print 1.85s and 1.34s, against 10.95s and 10.59s for the eager loop.",
+   "quote": "Training acc over epoch&colon; 0.8747 Validation acc&colon; 0.8545 Time taken&colon; 1.85s … Training acc over epoch&colon; 0.8919 Validation acc&colon; 0.8996 Time taken&colon; 1.34s",
+   "loc": {
+    "heading": "Speeding-up your training step with tf.function",
+    "lines": [
+     745,
+     760
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S6",
+   "summary": "Docstring example at v2.22.0: after two calls with int32 tensors experimental_get_tracing_count() returns 1; after a call with a string tensor it returns 2.",
+   "quote": "double(tf.constant(1)) … double(tf.constant(2)) … double.experimental_get_tracing_count() 1 … double(tf.constant(\"a\")) … double.experimental_get_tracing_count() 2 … The first time experimental_get_tracing_count is called it returns 1, as the function is traced the first time it is called, and the second time the same graph is used since we're calling it with a parameter of the same type.",
+   "loc": {
+    "heading": "def experimental_get_tracing_count(self):",
+    "lines": [
+     787,
+     799
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S6",
+   "summary": "experimental_get_tracing_count returns the size of the function's trace cache, len(self._function_cache).",
+   "quote": "return len(self._function_cache)",
+   "loc": {
+    "heading": "def experimental_get_tracing_count(self):",
+    "lines": [
+     806,
+     806
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S6",
+   "summary": "Retracing-warning constants at v2.22.0: history of 10 calls, threshold of 5 tracing calls, at most 2 warnings per detector.",
+   "quote": "FREQUENT_TRACING_WARNING_MAX_CALL_HISTORY = 10 FREQUENT_TRACING_WARNING_THRESHOLD = 5 FREQUENT_TRACING_WARNING_MAX_WARNING_PER_DETECTOR = 2",
+   "loc": {
+    "heading": "from tensorflow.python.util.tf_export import tf_export",
+    "lines": [
+     114,
+     116
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S6",
+   "summary": "The warning text names three causes of excessive tracing: creating @tf.function in a loop, tensors with different shapes, and Python objects instead of tensors, with fixes for each.",
+   "quote": "\"tracings could be due to (1) creating @tf.function repeatedly in \" \"a loop, (2) passing tensors with different shapes, (3) passing \" \"Python objects instead of tensors. For (1), please define your \" \"@tf.function outside of the loop. For (2), @tf.function has \" \"reduce_retracing=True option that can avoid unnecessary \"",
+   "loc": {
+    "heading": "class _FrequentTracingDetector(object):",
+    "lines": [
+     163,
+     168
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S6",
+   "summary": "Calls made via get_concrete_function or a directly loaded concrete function are not counted as tracing calls by the frequent-tracing detector.",
+   "quote": "We don't count tracing when users load a concrete function directly or call get_concrete_function, so the first call can be not a tracing call.",
+   "loc": {
+    "heading": "def called_without_tracing(self):",
+    "lines": [
+     176,
+     177
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S6",
+   "summary": "At v2.22.0 the singleton-variable error message also says it applies to variables created in a layer or model call(), including ones passed to ops such as tf.nn.embedding_lookup.",
+   "quote": "\"tf.function only supports singleton tf.Variables created on the \" \"first call. Make sure the tf.Variable is only created once or \" \"created outside tf.function. This also applies when creating \" \"tf.Variables in a layer or model call(), including tf.Variables \" \"passed to ops such as tf.nn.embedding_lookup. See \"",
+   "loc": {
+    "heading": "def invalid_creator_scope(*unused_args, **unused_kwds):",
+    "lines": [
+     707,
+     711
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S6",
+   "summary": "Module docstring: to support variable creation on the first call, tf.function traces a second time if it sees variables on the first call.",
+   "quote": "To exclude initializers from the function body (the `tf.ones` ops above and associated assignment operations), tf.function traces a second time if it sees variables on the first call.",
+   "loc": {
+    "heading": "\"\"\"API for defining graph functions with some additional eager semantics.",
+    "lines": [
+     62,
+     64
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S6",
+   "summary": "If variables were not created on the first call, a later call that creates them raises ValueError.",
+   "quote": "raise ValueError(\"Creating variables on a non-first call to a function\" \" decorated with tf.function.\")",
+   "loc": {
+    "heading": "def _call(self, *args, **kwds):",
+    "lines": [
+     889,
+     890
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S6",
+   "summary": "Module docstring example: inside a tf.Module __call__, variables are created only when the attribute is still None, which the comment calls a common pattern in layer libraries.",
+   "quote": "Variables are only created on the first call to the function. This is a common pattern in layer libraries. if self.v_opinit is None:",
+   "loc": {
+    "heading": "\"\"\"API for defining graph functions with some additional eager semantics.",
+    "lines": [
+     33,
+     35
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "text of the singleton tf.Variable ValueError",
+   "facts": [
+    "F31",
+    "F51"
+   ],
+   "note": "the guide's printed error stops after 'created outside tf.function'; the v2.22.0 source adds that it also applies to variables created in a layer or model call(), e.g. via tf.nn.embedding_lookup"
+  }
+ ]
+}

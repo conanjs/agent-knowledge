@@ -1,0 +1,15 @@
+# Report: Keras run (2026-12-16)
+
+The orchestrator's reply, saved by the caller (a subagent may not write a report file).
+
+- **Result:** PASS in round 2; `status: verified`, 2026-12-16. 80 checked claims, 22 sources: 18 official (Rank 1) and 4 community pages (Rank 6), cited only in section 6. All claims checkable in both rounds.
+- **Round 1: FAIL, overall 4.00** (citation 5, rank compliance 3, grounding 4, structure 4). Of 79 claims: 73 matched, 5 overstated, 1 contradicted. The fail: section 5 said a save path "must end in .keras" with no qualifier, though that is an open conflict between official pages. Patched only what the judge named: that line, 3 overstated claims, 4 minor wording points, a wrong section pointer.
+- **Round 2: PASS, overall 4.75** (citation 5, rank compliance 5, grounding 4, structure 5). Of 80 claims: 79 matched, 1 minor warning left: "A subclassed model does not have a state until it is called at least once" generalises a code comment from one guide example.
+- **Tokens:** taxonomy 85,065; ground-truth 90,482; practitioner 91,130; pitfall 100,321; judge round 1 177,211; judge round 2 175,899; six agents total 719,108 (about 2,200 tokens per claim per judge round).
+- **Tier B sources as the judge rated them:** keras.io pages, tensorflow.org API pages, the TensorFlow 2.22.0 and Keras 3.16.0 GitHub release pages: Rank 1. The Google AI Developers Forum thread: Rank 6. Proposed rules for V (none added): `keras.io/` at Rank 1; `www.tensorflow.org/api_docs/` at Rank 1; `github.com/keras-team/keras/` at Rank 1 (issues, pull requests and discussions stay Rank 6); no rule for `discuss.ai.google.dev`.
+- **Terms:** none dropped or renamed (26, all Keras's own names).
+- **Open conflicts (section 6):** whether `model.save()` can still write `.h5` (the saving guide and the `Model.save` reference say `.keras` only; the migration guide's error message and the `ModelCheckpoint` reference also accept `.h5`); the metric reset method's name (`reset_states()` in the `train_step` guide, `reset_state()` in the custom-loop guide). Four other recorded conflicts were the same facts read two ways and were reconciled; three community claims that disagree with official pages are kept in section 6 as the losing side.
+- **Quote check:** round 1 all found; round 2 one not found (the judge joined two adjacent code-comment lines of the Functional API guide; the text is on the page).
+- **Left out for want of a source:** that `TFSMLayer` works only on the TensorFlow backend; the built-in `Dropout` layer's own `training` behaviour; that a `TFSMLayer` cannot be trained or re-saved.
+- **Cut to stay within 80 claims:** `validation_split` with datasets, class and sample weights, `ModelCheckpoint` monitor names, save frequency and file-name templates, `ExportArchive` tracking rules, `SeedGenerator`, the GPU `jit_compile` default, the `KerasTensor` error, the removed-features list, the Keras 3.16.0 release date.
+- **For the installation docs:** keras.io says Keras 3 requires Python 3.11 or newer, while TensorFlow 2.22 supports Python 3.10 to 3.14; keras.io's compatibility matrix stops at keras 3.15.1 with tensorflow 2.20.0.

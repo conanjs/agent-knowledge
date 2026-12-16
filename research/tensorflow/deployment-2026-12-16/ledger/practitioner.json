@@ -1,0 +1,1153 @@
+{
+  "profile": "practitioner",
+  "question": "How practitioners run TensorFlow 2.22 / Keras 3.16 deployment end to end: the Docker tensorflow/serving quick start, calling REST with curl; TensorBoard get-started (keras.callbacks.TensorBoard with log_dir, histogram_freq, tensorboard --logdir, custom loops with tf.summary.create_file_writer and as_default); tensorflowjs_converter command lines (--input_format, --output_format), loading with tf.loadGraphModel / tf.loadLayersModel; Keras model.export() and ExportArchive examples; recommended practices (which format to save in, versioned export folders, testing signatures with saved_model_cli).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.tensorflow.org/tfx/serving/docker?hl=en",
+      "cache": "cache/4705758f271e.txt",
+      "fetched": "2026-12-16T08:32:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow Serving official guide on tensorflow.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.tensorflow.org/tensorboard/get_started?hl=en",
+      "cache": "cache/7575d01d861b.txt",
+      "fetched": "2026-12-16T08:32:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorBoard official guide on tensorflow.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://www.tensorflow.org/js/guide/conversion?hl=en",
+      "cache": "cache/5eeb3a02c545.txt",
+      "fetched": "2026-12-16T08:27:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow.js official guide on tensorflow.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://keras.io/api/models/model_saving_apis/export/",
+      "cache": "cache/067273f6eaff.txt",
+      "fetched": "2026-12-16T08:28:21Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Keras official API docs on keras.io)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://www.tensorflow.org/tfx/serving/api_rest?hl=en",
+      "cache": "cache/70c668fa3ca9.txt",
+      "fetched": "2026-12-16T08:32:43Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow Serving official REST API guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://www.tensorflow.org/guide/saved_model?hl=en",
+      "cache": "cache/08805208cc8e.txt",
+      "fetched": "2026-12-16T08:26:31Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official SavedModel guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/tensorflow/tfjs/blob/tfjs-v4.22.0/tfjs-converter/README.md",
+      "cache": "cache/b53eb0659170.txt",
+      "fetched": "2026-12-16T08:37:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (tensorflow/tfjs repository README at release tag tfjs-v4.22.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://keras.io/guides/serialization_and_saving/",
+      "cache": "cache/0ad72d20701c.txt",
+      "fetched": "2026-12-16T08:27:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Keras official guide on keras.io)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The quick start runs the tensorflow/serving container with -p 8501:8501, a -v bind of the half_plus_two demo SavedModel to /models/half_plus_two, and -e MODEL_NAME=half_plus_two.",
+      "quote": "docker run -t --rm -p 8501:8501 \\ -v \"$TESTDATA/saved_model_half_plus_two_cpu:/models/half_plus_two\" \\ -e MODEL_NAME=half_plus_two \\ tensorflow/serving &",
+      "loc": {
+        "heading": "TensorFlow Serving with Docker",
+        "lines": [
+          430,
+          433
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The quick start queries the predict endpoint with curl, posting three instances, and shows the returned predictions [2.5, 3.0, 4.5].",
+      "quote": "curl -d '{\"instances\": [1.0, 2.0, 5.0]}' \\ -X POST http://localhost:8501/v1/models/half_plus_two:predict … # Returns => { \"predictions\": [2.5, 3.0, 4.5] }",
+      "loc": {
+        "heading": "TensorFlow Serving with Docker",
+        "lines": [
+          436,
+          439
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The serving images (CPU and GPU) expose port 8500 for gRPC and 8501 for REST.",
+      "quote": "Port 8500 exposed for gRPC … Port 8501 exposed for the REST API",
+      "loc": {
+        "heading": "Running a serving image",
+        "lines": [
+          476,
+          478
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "MODEL_NAME defaults to 'model' and MODEL_BASE_PATH defaults to /models; both are optional environment variables.",
+      "quote": "Optional environment variable MODEL_NAME (defaults to model) … Optional environment variable MODEL_BASE_PATH (defaults to /models)",
+      "loc": {
+        "heading": "Running a serving image",
+        "lines": [
+          480,
+          482
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The image runs tensorflow_model_server with --port=8500, --rest_api_port=8501 and --model_base_path built from MODEL_BASE_PATH/MODEL_NAME.",
+      "quote": "tensorflow_model_server --port=8500 --rest_api_port=8501 \\ --model_name=${MODEL_NAME} --model_base_path=${MODEL_BASE_PATH}/${MODEL_NAME}",
+      "loc": {
+        "heading": "Running a serving image",
+        "lines": [
+          486,
+          487
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "To serve with Docker the page lists three needs: an open host port, a SavedModel, and a model name the client will use.",
+      "quote": "To serve with Docker, you'll need: … A SavedModel to serve … A name for your model that your client will refer to",
+      "loc": {
+        "heading": "Running a serving image",
+        "lines": [
+          489,
+          495
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "An alternative to -v is a --mount type=bind of the host model folder to /models/my_model with MODEL_NAME=my_model.",
+      "quote": "docker run -p 8501:8501 \\ --mount type=bind,source=/path/to/my_model/,target=/models/my_model \\ -e MODEL_NAME=my_model -t tensorflow/serving",
+      "loc": {
+        "heading": "Running a serving image",
+        "lines": [
+          505,
+          507
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Extra tensorflow_model_server flags, such as --model_config_file, are passed after the image name.",
+      "quote": "docker run -p 8500:8500 -p 8501:8501 \\ --mount type=bind,source=/path/to/my_model/,target=/models/my_model \\ --mount type=bind,source=/path/to/my/models.config,target=/models/models.config \\ -t tensorflow/serving --model_config_file=/models/models.config",
+      "loc": {
+        "heading": "Passing additional arguments",
+        "lines": [
+          530,
+          533
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "A model can be baked into a custom image: run a base container, docker cp the SavedModel into /models, then docker commit with ENV MODEL_NAME set.",
+      "quote": "docker run -d --name serving_base tensorflow/serving … docker cp models/<my model> serving_base:/models/<my model> … docker commit --change \"ENV MODEL_NAME <my model>\" serving_base <my container>",
+      "loc": {
+        "heading": "Creating your own serving image",
+        "lines": [
+          545,
+          554
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The demo model Half Plus Two computes 0.5 * x + 2, which explains the outputs 2.5, 3.0, 4.5 for inputs 1, 2, 5.",
+      "quote": "a toy model called Half Plus Two, which generates 0.5 * x + 2 for the values of x we provide for prediction",
+      "loc": {
+        "heading": "Serving example",
+        "lines": [
+          572,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "With Model.fit(), adding the TensorBoard callback writes the logs; histogram_freq=1 turns on per-epoch histograms, which are off by default.",
+      "quote": "When training with Keras's Model.fit(), adding the tf.keras.callbacks.TensorBoard callback ensures that logs are created and stored. Additionally, enable histogram computation every epoch with histogram_freq=1 (this is off by default)",
+      "loc": {
+        "heading": "Using TensorBoard with Keras Model.fit()",
+        "lines": [
+          321,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The guide puts logs in a timestamped subdirectory under logs/fit/ so different runs can be selected, and builds the callback with log_dir and histogram_freq=1.",
+      "quote": "Place the logs in a timestamped subdirectory to allow easy selection of different training runs. … log_dir = \"logs/fit/\" + datetime.datetime.now().strftime(\"%Y%m%d-%H%M%S\") tensorboard_callback = tf.keras.callbacks.TensorBoard(log_dir=log_dir, histogram_freq=1)",
+      "loc": {
+        "heading": "Using TensorBoard with Keras Model.fit()",
+        "lines": [
+          323,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "The callback is passed to model.fit through callbacks=[...].",
+      "quote": "model.fit(x=x_train, y=y_train, epochs=5, validation_data=(x_test, y_test), callbacks=[tensorboard_callback])",
+      "loc": {
+        "heading": "Using TensorBoard with Keras Model.fit()",
+        "lines": [
+          333,
+          337
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "TensorBoard starts with the %tensorboard magic in notebooks, or the same command without % on the command line, pointing --logdir at logs/fit.",
+      "quote": "In notebooks, use the %tensorboard line magic. On the command line, run the same command without \"%\". … %tensorboard --logdir logs/fit",
+      "loc": {
+        "heading": "Using TensorBoard with Keras Model.fit()",
+        "lines": [
+          352,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Scalars appear in the Time Series or Scalars dashboards; histograms in the Time Series or Histograms dashboards.",
+      "quote": "Scalars can be found in the Time Series or Scalars dashboards. … Histograms can be found in the Time Series or Histograms dashboards.",
+      "loc": {
+        "heading": "Using TensorBoard with Keras Model.fit()",
+        "lines": [
+          358,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "For custom training with tf.GradientTape(), the guide logs with tf.summary instead of the callback.",
+      "quote": "When training with methods such as tf.GradientTape(), use tf.summary to log the required information.",
+      "loc": {
+        "heading": "Using TensorBoard with other methods",
+        "lines": [
+          368,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Separate train and test summary writers are created with tf.summary.create_file_writer under timestamped logs/gradient_tape/ directories.",
+      "quote": "train_log_dir = 'logs/gradient_tape/' + current_time + '/train' test_log_dir = 'logs/gradient_tape/' + current_time + '/test' train_summary_writer = tf.summary.create_file_writer(train_log_dir) test_summary_writer = tf.summary.create_file_writer(test_log_dir)",
+      "loc": {
+        "heading": "Using TensorBoard with other methods",
+        "lines": [
+          413,
+          416
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "tf.summary.scalar() is called inside the writer's scope (writer.as_default()) with a step argument to write metrics to disk.",
+      "quote": "Use tf.summary.scalar() to log metrics (loss and accuracy) during training/testing within the scope of the summary writers to write the summaries to disk. … with train_summary_writer.as_default(): tf.summary.scalar('loss', train_loss.result(), step=epoch)",
+      "loc": {
+        "heading": "Using TensorBoard with other methods",
+        "lines": [
+          418,
+          428
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "TensorBoard is then pointed at the new log directory; it could also be started while training runs to monitor it.",
+      "quote": "Open TensorBoard again, this time pointing it at the new log directory. We could have also started TensorBoard to monitor training while it progresses. … %tensorboard --logdir logs/gradient_tape",
+      "loc": {
+        "heading": "Using TensorBoard with other methods",
+        "lines": [
+          456,
+          458
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "A Keras HDF5 file is converted with --input_format=keras; the output folder gets model.json plus binary weight files.",
+      "quote": "$ tensorflowjs_converter --input_format=keras /tmp/model.h5 /tmp/tfjs_model … This will convert the model at /tmp/model.h5 and output a model.json file along with binary weight files to your tmp/tfjs_model/ directory.",
+      "loc": {
+        "heading": "Convert your model",
+        "lines": [
+          315,
+          317
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The TF.js guide states Keras models are generally saved as HDF5 files.",
+      "quote": "Keras model: Keras models are generally saved as an HDF5 file.",
+      "loc": {
+        "heading": "Convert your model",
+        "lines": [
+          309,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The converter shards weights into 4MB files for browser caching and simplifies the graph with Grappler; quantization is optional and users must check accuracy after it.",
+      "quote": "We try to optimize the model for being served on the web by sharding the weights into 4MB files - that way they can be cached by browsers. … Users must be careful to ensure that their model maintains an acceptable degree of accuracy after quantization.",
+      "loc": {
+        "heading": "Convert your model",
+        "lines": [
+          321,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Conversion fails on an unsupported operation and prints the operation's name.",
+      "quote": "If we encounter an unsupported operation during conversion, the process fails and we print out the name of the operation for the user.",
+      "loc": {
+        "heading": "Convert your model",
+        "lines": [
+          323,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "A converted SavedModel or TF Hub module loads with tf.loadGraphModel; a converted Keras model loads with tf.loadLayersModel, both from model.json.",
+      "quote": "Here’s what the API looks like for a converted TensorFlow SavedModel or TensorFlow Hub module: … const model = await tf.loadGraphModel(‘path/to/model.json’); … And here’s what it looks like for a converted Keras model: … const model = await tf.loadLayersModel(‘path/to/model.json’);",
+      "loc": {
+        "heading": "Run your model",
+        "lines": [
+          333,
+          339
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "tf.loadGraphModel returns a frozen model that cannot be fine-tuned; tf.loadLayersModel returns a trainable tf.Model.",
+      "quote": "The tf.loadGraphModel API returns a tf.FrozenModel, which means that the parameters are fixed and you will not be able to fine tune your model with new data. The tf.loadLayersModel API returns a tf.Model, which can be trained.",
+      "loc": {
+        "heading": "Run your model",
+        "lines": [
+          341,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "The guide advises benchmarking after conversion and notes the first inference is several times slower (texture creation, shader compilation), so the warmup run is discarded.",
+      "quote": "After conversion, it’s a good idea to run inference a few times and benchmark the speed of your model. … your model’s first inference will be several times slower than subsequent inferences due to the overhead of creating textures and compiling shaders.",
+      "loc": {
+        "heading": "Run your model",
+        "lines": [
+          343,
+          343
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Model.export takes filepath, format (default \"tf_saved_model\"), verbose and input_signature; supported formats are tf_saved_model, xla_saved_model, onnx, openvino, litert and torch.",
+      "quote": "Model.export( filepath, format=\"tf_saved_model\", verbose=None, input_signature=None, **kwargs ) … format: str. The export format. Supported values: \"tf_saved_model\", \"xla_saved_model\", \"onnx\", \"openvino\", \"litert\", and \"torch\". Defaults to \"tf_saved_model\".",
+      "loc": {
+        "heading": "export method",
+        "lines": [
+          149,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "input_signature is computed automatically when not given.",
+      "quote": "input_signature: Optional. Specifies the shape and dtype of the model inputs. Can be a structure of keras.InputSpec, tf.TensorSpec, KerasTensor, or backend tensor. If not provided, it will be automatically computed. Defaults to None.",
+      "loc": {
+        "heading": "export method",
+        "lines": [
+          169,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Export is supported only on the TensorFlow, JAX and Torch backends.",
+      "quote": "Note: This feature is currently supported only with TensorFlow, JAX and Torch backends.",
+      "loc": {
+        "heading": "export method",
+        "lines": [
+          233,
+          234
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The SavedModel example exports with format=\"tf_saved_model\", reloads with tf.saved_model.load in another process and calls .serve(input_data).",
+      "quote": "model.export(\"path/to/location\", format=\"tf_saved_model\") … reloaded_artifact = tf.saved_model.load(\"path/to/location\") predictions = reloaded_artifact.serve(input_data)",
+      "loc": {
+        "heading": "Examples",
+        "lines": [
+          245,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The LiteRT example exports with format=\"litert\" and runs it with tf.lite.Interpreter: allocate_tensors, set_tensor, invoke, get_tensor.",
+      "quote": "model.export(\"path/to/location\", format=\"litert\") … interpreter = tf.lite.Interpreter(model_path=\"path/to/location\") interpreter.allocate_tensors()",
+      "loc": {
+        "heading": "Examples",
+        "lines": [
+          281,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "With the PyTorch backend, LiteRT export replaces dynamic (None) dimensions with 1 unless a fixed static input_signature is passed.",
+      "quote": "With the PyTorch backend, LiteRT export (format=\"litert\") does not support dynamic input shapes. If no static signature is provided, any dynamic dimensions (represented as None) are automatically replaced with 1 during export.",
+      "loc": {
+        "heading": "export method",
+        "lines": [
+          225,
+          228
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "ExportArchive writes SavedModels with custom serving endpoints: track() the model, add_endpoint() per endpoint, then write_out().",
+      "quote": "If you have a Keras model or layer that you want to export as SavedModel for serving (e.g. via TensorFlow-Serving), you can use ExportArchive to configure the different serving endpoints you need to make available, as well as their signatures. Simply instantiate an ExportArchive, use track() to register the layer(s) or model(s) to be used, then use the add_endpoint() method to register a new serving endpoint. When done, use the write_out() method to save the artifact.",
+      "loc": {
+        "heading": "ExportArchive class",
+        "lines": [
+          312,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "The ExportArchive example adds a \"serve\" endpoint for model.call with an InputSpec of shape (None, 3), writes it out and calls serving_model.serve(inputs) after tf.saved_model.load.",
+      "quote": "export_archive = ExportArchive() export_archive.track(model) export_archive.add_endpoint( name=\"serve\", fn=model.call, input_signature=[keras.InputSpec(shape=(None, 3), dtype=\"float32\")], ) export_archive.write_out(\"path/to/location\")",
+      "loc": {
+        "heading": "Examples",
+        "lines": [
+          327,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "One archive can carry two endpoints, one for inference (training=False) and one for a training-mode forward pass (training=True).",
+      "quote": "Here's how to export a model with one endpoint for inference and one endpoint for a training-mode forward pass (e.g. with dropout on). … name=\"call_inference\", fn=lambda x: model.call(x, training=False),",
+      "loc": {
+        "heading": "Examples",
+        "lines": [
+          341,
+          348
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Calling .track(model) is usually optional, but required when the model uses lookup layers (IntegerLookup, StringLookup, TextVectorization).",
+      "quote": "most of the time calling .track(model) is not strictly required. However, if your model uses lookup layers such as IntegerLookup, StringLookup, or TextVectorization, it will need to be tracked explicitly via .track(model).",
+      "loc": {
+        "heading": "Note on resource tracking:",
+        "lines": [
+          361,
+          364
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "The predict URL is /v1/models/<name>[/versions/<v>|/labels/<label>]:predict; without a version or label the latest version is used.",
+      "quote": "POST http://host:port/v1/models/${MODEL_NAME}[/versions/${VERSION}|/labels/${LABEL}]:predict … Including /versions/${VERSION} or /labels/${LABEL} is optional. If omitted the latest version is used.",
+      "loc": {
+        "heading": "Predict API",
+        "lines": [
+          2168,
+          2171
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "signature_name is optional (default serving signature); inputs go either in row form (\"instances\") or columnar form (\"inputs\"), never both.",
+      "quote": "If unspecifed default serving signature is used. … Input Tensors in row (\"instances\") or columnar (\"inputs\") format. … A request can have either of them but NOT both.",
+      "loc": {
+        "heading": "Predict API",
+        "lines": [
+          2179,
+          2183
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Row format applies when all named inputs share the same 0-th dimension; otherwise use the columnar format.",
+      "quote": "Use this format if all named input tensors have the same 0-th dimension. If they don't, use the columnar format described later below.",
+      "loc": {
+        "heading": "Specifying input tensors in row format.",
+        "lines": [
+          2192,
+          2193
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "A row-format request is answered under \"predictions\"; a columnar request under \"outputs\".",
+      "quote": "A request in row format has response formatted as follows: … \"predictions\": <value>|<(nested)list>|<list-of-objects> … A request in columnar format has response formatted as follows: … \"outputs\": <value>|<(nested)list>|<object>",
+      "loc": {
+        "heading": "Response format",
+        "lines": [
+          2272,
+          2288
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "Model status is a GET on /v1/models/<name>; without a version it returns the status of all versions.",
+      "quote": "GET http://host:port/v1/models/${MODEL_NAME}[/versions/${VERSION}|/labels/${LABEL}] … Including /versions/${VERSION} or /labels/${LABEL} is optional. If omitted status for all versions is returned in the response.",
+      "loc": {
+        "heading": "Model status API",
+        "lines": [
+          2041,
+          2044
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Model metadata is a GET on .../metadata; without a version it returns the latest version's metadata.",
+      "quote": "GET http://host:port/v1/models/${MODEL_NAME}[/versions/${VERSION}|/labels/${LABEL}]/metadata … If omitted the model metadata for the latest version is returned in the response.",
+      "loc": {
+        "heading": "Model Metadata API",
+        "lines": [
+          2060,
+          2063
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The REST tutorial sets MODEL_BASE_PATH to the testdata folder and MODEL_NAME=saved_model_half_plus_three; the server logs that it exports the HTTP/REST API at localhost:8501.",
+      "quote": "$ docker run --rm -p 8501:8501 \\ --mount type=bind,source=$(pwd),target=$(pwd) \\ -e MODEL_BASE_PATH=$(pwd)/serving/tensorflow_serving/servables/tensorflow/testdata \\ -e MODEL_NAME=saved_model_half_plus_three -t tensorflow/serving:latest … .... Exporting HTTP/REST API at:localhost:8501 ...",
+      "loc": {
+        "heading": "Start ModelServer with the REST API endpoint",
+        "lines": [
+          2432,
+          2437
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "curl on the model URL returns model_version_status with version \"123\" in state AVAILABLE and error_code OK.",
+      "quote": "$ curl http://localhost:8501/v1/models/saved_model_half_plus_three { \"model_version_status\": [ { \"version\": \"123\", \"state\": \"AVAILABLE\", \"status\": { \"error_code\": \"OK\",",
+      "loc": {
+        "heading": "Make REST API calls to ModelServer",
+        "lines": [
+          2445,
+          2452
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "A predict call on half_plus_three with inputs 1, 2, 5 returns predictions 3.5, 4.0, 5.5.",
+      "quote": "$ curl -d '{\"instances\": [1.0,2.0,5.0]}' -X POST http://localhost:8501/v1/models/saved_model_half_plus_three:predict { \"predictions\": [3.5, 4.0, 5.5] }",
+      "loc": {
+        "heading": "Make REST API calls to ModelServer",
+        "lines": [
+          2461,
+          2464
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "regress lives on a non-default signature, so signature_name must be given explicitly; the call returns \"results\".",
+      "quote": "$ curl -d '{\"signature_name\": \"tensorflow/serving/regress\", \"examples\": [{\"x\": 1.0}, {\"x\": 2.0}]}' \\ -X POST http://localhost:8501/v1/models/saved_model_half_plus_three:regress { \"results\": [3.5, 4.0] } … Note, regress is available on a non-default signature name and must be specified explicitly.",
+      "loc": {
+        "heading": "Make REST API calls to ModelServer",
+        "lines": [
+          2468,
+          2475
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "A wrong model name returns HTTP 404 with the error \"Servable not found for request: Latest(half)\".",
+      "quote": "HTTP/1.1 404 Not Found … { \"error\": \"Servable not found for request: Latest(half)\" }",
+      "loc": {
+        "heading": "Make REST API calls to ModelServer",
+        "lines": [
+          2479,
+          2484
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "The guide saves to a path ending in a version folder (mobilenet/1/), the TensorFlow Serving convention that lets the server judge relative freshness.",
+      "quote": "mobilenet_save_path = os.path.join(tmpdir, \"mobilenet/1/\") tf.saved_model.save(pretrained_model, mobilenet_save_path) … The save-path follows a convention used by TensorFlow Serving where the last path component (1/ here) is a version number for your model - it allows tools like Tensorflow Serving to reason about the relative freshness.",
+      "loc": {
+        "heading": "Creating a SavedModel from Keras",
+        "lines": [
+          493,
+          499
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "After tf.saved_model.load, the loaded object's signatures contain the key serving_default.",
+      "quote": "loaded = tf.saved_model.load(mobilenet_save_path) print(list(loaded.signatures.keys())) # [\"serving_default\"]",
+      "loc": {
+        "heading": "Creating a SavedModel from Keras",
+        "lines": [
+          503,
+          504
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "Listing the SavedModel folder shows assets, fingerprint.pb, saved_model.pb and variables.",
+      "quote": "ls {mobilenet_save_path} … assets fingerprint.pb saved_model.pb variables",
+      "loc": {
+        "heading": "The SavedModel format on disk",
+        "lines": [
+          536,
+          538
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "The guide inspects the exported model with saved_model_cli show --dir <path> --tag_set serve.",
+      "quote": "saved_model_cli show --dir {mobilenet_save_path} --tag_set serve",
+      "loc": {
+        "heading": "The SavedModel format on disk",
+        "lines": [
+          544,
+          544
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S6",
+      "summary": "Its output lists the SignatureDef keys __saved_model_init_op and serving_default.",
+      "quote": "The given SavedModel MetaGraphDef contains SignatureDefs with the following keys&colon; SignatureDef key&colon; \"__saved_model_init_op\" SignatureDef key&colon; \"serving_default\"",
+      "loc": {
+        "heading": "The SavedModel format on disk",
+        "lines": [
+          566,
+          568
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "Serving and saved_model_cli need serving signatures; Keras models declare them automatically, custom modules must declare them.",
+      "quote": "Tools like TensorFlow Serving and saved_model_cli can interact with SavedModels. To help these tools determine which ConcreteFunctions to use, you need to specify serving signatures. tf.keras.Models automatically specify serving signatures, but you'll have to explicitly declare a serving signature for our custom modules.",
+      "loc": {
+        "heading": "Specifying signatures during export",
+        "lines": [
+          698,
+          698
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "The CLI checks that input dtype and shape match the model and can sanity-check the model with sample inputs.",
+      "quote": "The CLI enables you to quickly confirm that the input Tensor dtype and shape match the model. Moreover, if you want to test your model, you can use the CLI to do a sanity check by passing in sample inputs in various formats (for example, Python expressions) and then fetching the output.",
+      "loc": {
+        "heading": "Details of the SavedModel command line interface",
+        "lines": [
+          803,
+          807
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "A pip-installed TensorFlow already ships saved_model_cli at bin/saved_model_cli.",
+      "quote": "If you installed TensorFlow through a pre-built TensorFlow binary, then the SavedModel CLI is already installed on your system at pathname bin/saved_model_cli.",
+      "loc": {
+        "heading": "Install the SavedModel CLI",
+        "lines": [
+          818,
+          820
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "When a tag-set has several tags, all of them must be given, separated by commas.",
+      "quote": "If there are multiple tags in the tag-set, you must specify all tags, each tag separated by a comma. For example: … $ saved_model_cli show --dir /tmp/saved_model_dir --tag_set serve,gpu",
+      "loc": {
+        "heading": "show command",
+        "lines": [
+          861,
+          864
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "show with --signature_def serving_default prints each input and output's key, dtype, shape and tensor name, plus the method name tensorflow/serving/predict.",
+      "quote": "$ saved_model_cli show --dir \\ /tmp/saved_model_dir --tag_set serve --signature_def serving_default The given SavedModel SignatureDef contains the following input(s): inputs['x'] tensor_info: dtype: DT_FLOAT shape: (-1, 1) name: x:0",
+      "loc": {
+        "heading": "show command",
+        "lines": [
+          871,
+          877
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "The run command needs --dir, --tag_set and --signature_def and takes inputs through --inputs, --input_exprs or --input_examples.",
+      "quote": "usage: saved_model_cli run [-h] --dir DIR --tag_set TAG_SET --signature_def SIGNATURE_DEF_KEY [--inputs INPUTS] [--input_exprs INPUT_EXPRS] [--input_examples INPUT_EXAMPLES] [--outdir OUTDIR]",
+      "loc": {
+        "heading": "run command",
+        "lines": [
+          925,
+          928
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "--input_exprs passes Python expressions such as <input_key>=[[1],[2],[3]] to sanity-check a model without data files.",
+      "quote": "This can be useful for when you don't have data files lying around, but still want to sanity check the model with some simple inputs that match the dtype and shape of the model's SignatureDefs. … `<input_key>=[[1],[2],[3]]`",
+      "loc": {
+        "heading": "--input_exprs",
+        "lines": [
+          984,
+          989
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "The converter README says to run it in a Docker container or virtual environment because the script pulls its own TensorFlow subset, and installs it with pip install tensorflowjs[wizard].",
+      "quote": "__0. Please make sure that you run in a Docker container or a virtual environment.__ … The script pulls its own subset of TensorFlow, which might conflict with the existing TensorFlow/Keras installation.",
+      "loc": {
+        "heading": "## Step 1: Converting a [TensorFlow SavedModel](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/saved_model/README.md), [TensorFlow Hub module](https://www.tensorflow.org/hub/), [Keras HDF5](https://keras.io/getting_started/faq/#what-are-my-options-for-saving-models), [tf.keras SavedModel](https://www.tensorflow.org/api_docs/python/tf/keras/models/save_model), or [Flax/JAX model](http://github.com/google/flax) to a web-friendly format",
+        "lines": [
+          26,
+          29
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "The pip package is installed with the wizard extra.",
+      "quote": "pip install tensorflowjs[wizard]",
+      "loc": {
+        "heading": "## Step 1: Converting a [TensorFlow SavedModel](https://github.com/tensorflow/tensorflow/blob/master/tensorflow/python/saved_model/README.md), [TensorFlow Hub module](https://www.tensorflow.org/hub/), [Keras HDF5](https://keras.io/getting_started/faq/#what-are-my-options-for-saving-models), [tf.keras SavedModel](https://www.tensorflow.org/api_docs/python/tf/keras/models/save_model), or [Flax/JAX model](http://github.com/google/flax) to a web-friendly format",
+        "lines": [
+          56,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "tensorflowjs_wizard is the recommended way to convert a single model; tensorflowjs_converter is for batches or scripts.",
+      "quote": "This is the recommended way to convert a single model. … To convert a batch of models or integrate the conversion process into your own script, you should use the tensorflowjs_converter script.",
+      "loc": {
+        "heading": "## Conversion wizard: `tensorflowjs_wizard`",
+        "lines": [
+          76,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "The SavedModel example converts with --input_format=tf_saved_model, --output_format=tfjs_graph_model, --signature_name=serving_default and --saved_model_tags=serve.",
+      "quote": "tensorflowjs_converter \\ --input_format=tf_saved_model \\ --output_format=tfjs_graph_model \\ --signature_name=serving_default \\ --saved_model_tags=serve \\ /mobilenet/saved_model \\ /mobilenet/web_model",
+      "loc": {
+        "heading": "## Regular conversion script: `tensorflowjs_converter`",
+        "lines": [
+          100,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "--output_format must be tfjs_layers_model, tfjs_graph_model or keras, and not every input-output pair is supported.",
+      "quote": "The desired output format.  Must be `tfjs_layers_model`, `tfjs_graph_model` or `keras`. Not all pairs of input-output formats are supported.",
+      "loc": {
+        "heading": "### Conversion Flags",
+        "lines": [
+          162,
+          162
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "--saved_model_tags defaults to serve and --signature_name defaults to serving_default for SavedModels.",
+      "quote": "Tags of the MetaGraphDef to load, in comma separated format. If there are no tags defined in the saved model, set it to empty string `saved_model_tags=''`. Defaults to `serve`.|",
+      "loc": {
+        "heading": "### Conversion Flags",
+        "lines": [
+          163,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "--signature_name defaults to serving_default for a SavedModel and default for a Hub module.",
+      "quote": "signature to load. Defaults to `serving_default` for SavedModel and `default` for Hub module.",
+      "loc": {
+        "heading": "### Conversion Flags",
+        "lines": [
+          164,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "--weight_shard_size_bytes defaults to 4 MB (4194304 bytes) and applies only to the tfjs_layers_model and tfjs_graph_model outputs.",
+      "quote": "Only supported when `output_format` is `tfjs_layers_model` or `tfjs_graph_model`. Default size is 4 MB (4194304 bytes).",
+      "loc": {
+        "heading": "### Conversion Flags",
+        "lines": [
+          170,
+          170
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "--output_format can usually be left out because it is inferred from --input_format.",
+      "quote": "Unless stated otherwise, we can infer the value of `--output_format` from the value of `--input_format`. So the `--output_format` flag can be omitted in most cases.",
+      "loc": {
+        "heading": "### Format Conversion Support Tables",
+        "lines": [
+          180,
+          182
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "keras to tfjs_layers_model loads with tf.loadLayersModel and keeps training; keras to tfjs_graph_model loads with tf.loadGraphModel, is inference only but faster, and lacks some layers such as LSTM.",
+      "quote": "The loaded model supports only inference, but the speed of inference is generally faster than that of a tfjs_layers_model (see above row) thanks to the graph optimization performed by TensorFlow. Another limitation of this conversion route is that it does not support some layer types (e.g., recurrent layers such as LSTM) yet.",
+      "loc": {
+        "heading": "#### Python-to-JavaScript",
+        "lines": [
+          189,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S7",
+      "summary": "tf_saved_model converts to tfjs_graph_model, which is loaded with tf.loadGraphModel().",
+      "quote": "| `tf_saved_model` | `tfjs_graph_model` | Convert a [TensorFlow SavedModel](https://www.tensorflow.org/guide/saved_model#build_and_load_a_savedmodel) to TensorFlow.js graph model format.",
+      "loc": {
+        "heading": "#### Python-to-JavaScript",
+        "lines": [
+          192,
+          192
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "Conversion produces model.json (graph and weight manifest) and group1-shard*of* binary weight files.",
+      "quote": "`model.json` (the dataflow graph and weight manifest file) … (collection of binary weight files)",
+      "loc": {
+        "heading": "### Web-friendly format",
+        "lines": [
+          270,
+          271
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "In the browser, a SavedModel-origin model uses tf.loadGraphModel(MODEL_URL) then model.predict; a Keras-origin model uses tf.loadLayersModel().",
+      "quote": "const MODEL_URL = 'https://.../mobilenet/model.json'; … // For Keras use tf.loadLayersModel(). const model = await tf.loadGraphModel(MODEL_URL); const cat = document.getElementById('cat'); model.predict(tf.browser.fromPixels(cat));",
+      "loc": {
+        "heading": "## Step 2: Loading and running in the browser",
+        "lines": [
+          354,
+          359
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "The README points to the tf.LayersModel and tf.GraphModel classes for the methods of loaded models.",
+      "quote": "To see what other methods exist on a `Model`, see [`tf.LayersModel`](https://js.tensorflow.org/api/latest/#class:LayersModel) and [`tf.GraphModel`](https://js.tensorflow.org/api/latest/#class:GraphModel).",
+      "loc": {
+        "heading": "## Step 2: Loading and running in the browser",
+        "lines": [
+          364,
+          366
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "In Node.js with @tensorflow/tfjs-node, loadGraphModel accepts a file:// path.",
+      "quote": "import * as tf from '@tensorflow/tfjs-node'; … const MODEL_PATH = 'file:///tmp/mobilenet/model.json'; const model = await tf.loadGraphModel(MODEL_PATH);",
+      "loc": {
+        "heading": "### Native File System",
+        "lines": [
+          392,
+          395
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "The listed input formats are SavedModel, TF Hub module, TF.js JSON, Keras HDF5 and tf.keras SavedModel; the .keras format is not listed.",
+      "quote": "The converter expects a __TensorFlow SavedModel__, __TensorFlow Hub module__, __TensorFlow.js JSON__ format, __Keras HDF5 model__, or __tf.keras SavedModel__ for input.",
+      "loc": {
+        "heading": "## Regular conversion script: `tensorflowjs_converter`",
+        "lines": [
+          93,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S8",
+      "summary": "Keras 3 supports only the Keras v3 format with the .keras extension for whole-model saving.",
+      "quote": "The only supported format in Keras 3 is the \"Keras v3\" format, which uses the .keras extension.",
+      "loc": {
+        "heading": "APIs",
+        "lines": [
+          243,
+          244
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S8",
+      "summary": "A whole model is saved with model.save to a path ending in .keras and loaded with keras.models.load_model.",
+      "quote": "model.save('path/to/location.keras') # The file needs to end with the .keras extension … model = keras.models.load_model('path/to/location.keras')",
+      "loc": {
+        "heading": "How to save and load a model",
+        "lines": [
+          211,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S8",
+      "summary": "A .keras file is a zip archive holding config.json, an H5 state file such as model.weights.h5, and a JSON metadata file.",
+      "quote": "This is a zip archive consisting of the following: … A JSON-based configuration file (config.json): Records of model, layer, and other trackables' configuration. … A H5-based state file, such as model.weights.h5 (for the whole model), with directory keys for layers and their weights.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          191,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S8",
+      "summary": "Weights-only files must end in .weights.h5.",
+      "quote": "The filename should end in .weights.h5.",
+      "loc": {
+        "heading": "APIs for saving weights to disk & loading them back",
+        "lines": [
+          661,
+          661
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how Keras models are saved before TF.js conversion",
+      "facts": [
+        "F21",
+        "F74",
+        "F75"
+      ],
+      "note": "the TF.js guide says Keras models are generally HDF5 and the converter README lists only HDF5 and tf.keras SavedModel inputs, while the Keras 3 guide says .keras is the only supported format"
+    },
+    {
+      "id": "X2",
+      "topic": "what tf.loadGraphModel returns",
+      "facts": [
+        "F25",
+        "F72"
+      ],
+      "note": "the TF.js guide names the return type tf.FrozenModel; the converter README at tfjs-v4.22.0 points to tf.GraphModel"
+    }
+  ]
+}
