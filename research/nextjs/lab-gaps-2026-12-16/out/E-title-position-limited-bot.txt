@@ -1,0 +1,14 @@
+$ curl -s -A 'facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)' -w 'HTTP %{http_code}, total %{time_total}s' -o page.html http://127.0.0.1:34130/e-slow
+HTTP 200, total 0.521524s
+$ node scripts/title-position.mjs < page.html
+bytes=4869 </head> at 613, <body at 620
+title #1 at 517: <title>Lab slow</title> -> inside <head>
+  context: ></script><script src="/_next/static/chunks/12zzghlqdi8c5.js" async=""></script><title>Lab slow</title><script src="/_next/static/chunks/0cz1d0
+
+$ grep -o 'htmlLimitedBots[^,]*' node_modules/next/dist/server/config-shared.js | head -3
+htmlLimitedBots: undefined
+htmlLimitedBots: config.htmlLimitedBots
+$ grep -rho 'HTML_LIMITED_BOT_UA_RE_STRING = [^;]*' node_modules/next/dist/shared/lib/router/utils/ | head -1
+HTML_LIMITED_BOT_UA_RE = /[\w-]-Google|Google-[\w-]|Chrome-Lighthouse|Slurp|DuckDuckBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|Bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|SkypeUriPreview|Yeti|googleweblight/i
+HTML_LIMITED_BOT_UA_RE_STRING = _htmlbots.HTML_LIMITED_BOT_UA_RE.source
+HTML_LIMITED_BOT_UA_RE_STRING = HTML_LIMITED_BOT_UA_RE.source\n\nexport { HTML_LIMITED_BOT_UA_RE }\n\n// No known real UA string exceeds ~500 bytes

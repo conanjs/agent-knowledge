@@ -119,3 +119,34 @@ Tokens of the agents started by the session (the session's own use not included)
 Lab: `research/nextjs/lab-2026-12-16/` (Next.js 16.5.2, React 19.3.1, @tanstack/react-query 5.108.7, @mantine/core 9.9.1, Node.js 24.22.1 on Windows 11 and 24.13.0 in `node:24.13.0-slim`, Docker 29.9.2) ran the three how-tos once and one caching observation. It changed two how-tos: the TanStack Query prefetch page has to render per request (as written it was prerendered at build time and `.catch(noop)` hid the failed prefetch), and Mantine's `PopoverTarget` needs an element child (a bare-text child returned HTTP 500).
 
 Open at the end, carried to the tracker: the source-rank rules the runs proposed (V decides); five open conflicts between official pages (`⚖️` in the docs); the gaps each `learning-path.md` lists; the claims the synthesis added from saved pages beyond the judged deep dives (sampled in the pre-commit review, not judged); the `sources.json` write race in `fetch-source.mjs`.
+
+## 9. Follow-up runs for the gaps (T-218, 2026-12-16)
+
+V asked on 2026-12-16, in chat, for the gaps named in tracker item T-218 to be covered and checked with a quick lab. That request is the approval of each run's `plan.md` below, as long as it stays inside this section. Versions as in section 2.
+
+| Run | Doc topic | Question | Profiles, CAP |
+|---|---|---|---|
+| R8 `research/react/refs-hooks-and-hydration-2026-12-16` | `react/core` | Refs and DOM access (`useRef`, `ref` as a prop in 19, ref callbacks with cleanup, `useImperativeHandle`); custom Hooks; hydration and streaming server rendering (`hydrateRoot`, `renderToReadableStream`, mismatches, `suppressHydrationWarning`, the 19.2 resume APIs) | all four, 4 |
+| R9 `research/nextjs/metadata-and-assets-2026-12-16` | `nextjs/metadata-and-assets` (new subtopic) | The Metadata API (`metadata`, `generateMetadata`, streaming metadata) and the metadata files (`sitemap`, `robots`, `opengraph-image`, `icon`); `next/image` and its 16 defaults; `next/font` | all four, 4 |
+| R10 `research/nextjs/client-cache-connection-and-i18n-2026-12-16` | `nextjs/rendering-and-routing` | The `staleTimes` defaults and the Client Cache settings; `connection()`; whether an uncached read outside `<Suspense>` fails `next build`; the Internationalization guide (locale segment, detection in `proxy`, dictionaries) | ground-truth and pitfall, 4 |
+| R11 `research/react/rtk-query-with-app-router-2026-12-16` | `react/data-fetching` | RTK Query and Redux Toolkit with the Next.js App Router: a store per request, where RTK Query fits next to Server Components | ground-truth and pitfall, 4 |
+| R12 `research/react/primitives-in-server-components-2026-12-16` | `react/ui-libraries` | Radix Primitives, Base UI, React Aria Components and Headless UI in Server Components: which parts need `'use client'`, what can render on the server | ground-truth and pitfall, 4 |
+
+Phases as in section 5: plan, check plan, approved run, synthesis into typed docs, one quick lab for the claims no page settles (one run per claim, leftovers removed), learning paths and best practices updated, review, `verify-before-commit`, local commit. Token estimate: about 0.9M for each of R8 and R9 and about 0.5M for each of R10 to R12, so about 3.3M with synthesis and lab.
+
+### 9.1 Outcome of the follow-up runs (2026-12-16)
+
+| Run | Judge | Score | Workers + judges (tokens) | Typed docs |
+|---|---|---|---|---|
+| R8 refs, custom Hooks, hydration | PASS, round 1 | 4.5 | 421,168 | `react/core/`: refs-and-dom-access, custom-hooks, hydration-and-streaming-ssr, server-rendering-apis-reference |
+| R9 metadata and assets | PASS, round 2 | 4.5 | 691,827 | `nextjs/metadata-and-assets/` (new subtopic): metadata-api-and-files, images-and-fonts, metadata-images-and-fonts-reference |
+| R10 Client Cache, `connection()`, i18n | PASS, round 2 | 4.75 | 519,424 | `nextjs/rendering-and-routing/`: client-cache-and-request-time-data, internationalize-routes (how-to) |
+| R11 RTK Query with the App Router | PASS, round 1 | 4.5 | 267,954 | `react/data-fetching/`: rtk-query-with-nextjs-app-router |
+| R12 primitives in Server Components | FAIL, round 3 | — | 656,480 | `react/ui-libraries/`: primitives-in-server-components (only the claims the judge accepted; the deep dive stays `draft` with three ⚠️ claims) |
+
+- **Deviation:** R9's ground-truth cap raised from 4 to 6 (its four seeds filled the cap and left no room for the metadata-file pages).
+- **Lab** (`research/nextjs/lab-gaps-2026-12-16/`, one run per claim, leftovers removed): with Cache Components, `await cookies()` outside `<Suspense>` fails `next build` (exit 1) while `next dev` serves 200; React 19.3.1 reports a text hydration mismatch as an uncaught error (or through `onRecoverableError` when given); a ref callback without cleanup is called with `null` on unmount; `react-aria-components` 1.23.0 imported from a Server Component file fails `next build`, Radix, Base UI and Headless UI build and render; static `metadata` lands in `<head>`, a slow `generateMetadata` in `<body>` for browsers and Googlebot; `sharp` 0.35.6 is installed with `next` as an optional dependency.
+- **Best practices added:** `RB-41` to `RB-52`, `XB-41` to `XB-52`. Both learning paths point their former gaps to the new docs.
+- **Review:** about 380 claims sampled against the saved pages and lab output; 13 React and about 15 Next.js findings fixed (overstated practices, a lab run stated as a rule, `io()` advice reversed from the page, abbreviations, reference titles).
+- **Agent tokens:** plan steps 289,523; run orchestrators 809,209; workers and judges 2,556,853; syntheses 1,065,531; lab 113,901; recording the lab 199,747; learning paths and practices 310,274; review 542,685; total about 5.89M against the estimate of 3.3M (the estimate left out the orchestrators, recording and review).
+- **Proposed rank rules, not added:** `nextjs.org/blog/` Rank 1 (R10; the data-and-caching run advised against), `raw.githubusercontent.com/vercel/next.js/` Rank 1 (R9), `headlessui.com/` Rank 1 and the npm-scope rules `unpkg.com/@radix-ui/`, `unpkg.com/@base-ui/`, `unpkg.com/@headlessui/` Rank 1 (R12).

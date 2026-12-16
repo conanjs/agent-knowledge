@@ -71,7 +71,8 @@ Radix Primitives, Base UI, React Aria Components, Headless UI, shadcn/ui, Materi
 | Material UI with styled-components | As of late 2021 styled-components is not compatible with server-rendered Material UI projects; MUI strongly recommends Emotion for SSR (server-side rendering) projects ✅[^mui-sc] |
 | Mantine | Components cannot be used as Server Components; package entry points carry `'use client'` ✅[^mantine-next]. Tree shaking with the App Router needs the experimental `optimizePackageImports: ['@mantine/core', '@mantine/hooks']` setting in `next.config.mjs` ✅[^mantine-next] |
 | Chakra UI | `chakra-ui` is on the same Next.js list of libraries supported in Client Components ✅[^next-cssinjs] |
-| Radix Primitives, Base UI, React Aria Components, Headless UI, shadcn/ui, Tailwind CSS | No saved page states their Server Component behaviour |
+| Radix Primitives, Base UI, React Aria Components, Headless UI | Not in this catalog: their Server Component behaviour, read from their published files, is in `react/ui-libraries/primitives-in-server-components.md` |
+| shadcn/ui, Tailwind CSS | No saved page states their Server Component behaviour |
 
 ### Rules each project states
 

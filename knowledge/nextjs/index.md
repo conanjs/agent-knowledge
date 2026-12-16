@@ -22,6 +22,7 @@ Next.js 16 with the App Router, written from the official documentation as read 
 | [rendering-and-routing/](rendering-and-routing/index.md) | Server and Client Components and the `'use client'` boundary; prerendering, the static shell and streaming with and without Cache Components; `<Link>`, prefetching and the Client Cache; special files, dynamic segments, parallel and intercepting routes, Route Handlers |
 | [data-and-caching/](data-and-caching/index.md) | Fetching in Server Components; the five caching layers and the defaults in 14, 15 and 16; revalidation by time (`cacheLife`) and on demand (`revalidateTag`, `updateTag`, `revalidatePath`, `refresh`); Server Functions and the checks inside them; the migration to `use cache` |
 | [build-and-deployment/](build-and-deployment/index.md) | `proxy.ts` and why authorization must not rest on it; Turbopack and the React Compiler option; the Node.js server, standalone output and static export; build-time and run-time variables; what several instances share; a container build as a how-to |
+| [metadata-and-assets/](metadata-and-assets/index.md) | The Metadata API (`metadata`, `generateMetadata`, merging, streaming metadata and bots) and the metadata files (icons, OG images with `ImageResponse`, sitemaps); `next/image` (`sizes`, allowed sources, qualities, caching, self-hosting) and `next/font` (build-time download, variable and local fonts, preloading) |
 
 ## References
 - [Next.js App Router documentation](https://nextjs.org/docs/app) — Vercel, living (v16.5.2 on 2026-12-16). Backs: topic scope.

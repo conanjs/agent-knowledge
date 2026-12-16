@@ -7,7 +7,7 @@ last-updated: 2026-12-16
 
 # React data-fetching libraries
 
-Client-side fetching and caching of server data in React: what a client server-state cache does (keys, staleness, refetch triggers, invalidation, optimistic updates), how TanStack Query 5, SWR 2, RTK Query and Apollo Client 4 differ, and how such a cache works next to Server Components in the Next.js App Router, including prefetching and hydration. Not covered: Next.js's own Data Cache, Full Route Cache and Router Cache (see `nextjs/data-and-caching/`), client state and Redux outside RTK Query (see `react/state-management/`), infinite queries, the Pages Router, React Native, RTK Query with the App Router, and GraphQL servers.
+Client-side fetching and caching of server data in React: what a client server-state cache does (keys, staleness, refetch triggers, invalidation, optimistic updates), how TanStack Query 5, SWR 2, RTK Query and Apollo Client 4 differ, and how such a cache works next to Server Components in the Next.js App Router, including prefetching and hydration, and where Redux Toolkit and RTK Query sit in an App Router app. Not covered: Next.js's own Data Cache, Full Route Cache and Router Cache (see `nextjs/data-and-caching/`), client state and Redux outside RTK Query (see `react/state-management/`), infinite queries, the Pages Router, React Native, and GraphQL servers.
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -17,6 +17,8 @@ Client-side fetching and caching of server data in React: what a client server-s
 | [client-cache-with-nextjs-app-router.md](client-cache-with-nextjs-app-router.md) | concept | Which layer owns what with Server Components: a client per request, prefetch and hydration, streaming, and why a mutation has to refresh both the client cache and what Next.js rendered | verified |
 | [prefetch-and-hydrate-tanstack-query.md](prefetch-and-hydrate-tanstack-query.md) | how-to | Steps to prefetch in a Server Component and hydrate with TanStack Query in the App Router, with the optional streaming variant, checks and troubleshooting | verified |
 | [data-fetching-libraries-deep-dive.md](data-fetching-libraries-deep-dive.md) | deep-dive | The four libraries and their App Router integration end to end, with four misconceptions refuted; synthesized into the four docs above | verified |
+| [rtk-query-with-nextjs-app-router.md](rtk-query-with-nextjs-app-router.md) | concept | Redux Toolkit and RTK Query in the App Router: a store per request with `makeStore` and `StoreProvider`, initial data and per-route state, RTK Query on the client only, and RTK Query tags versus Next.js revalidation | verified |
+| [rtk-query-with-app-router-deep-dive.md](rtk-query-with-app-router-deep-dive.md) | deep-dive | Redux's App Router guide, RTK Query's Pages Router SSR page, tags versus Next.js revalidation, three misconceptions and the maintainer threads on seeding RTK Query from Server Components; synthesized into rtk-query-with-nextjs-app-router.md | verified |
 
 ## References
 - [TanStack Query documentation](https://tanstack.com/query/latest) — TanStack, living. Backs: subtopic scope.

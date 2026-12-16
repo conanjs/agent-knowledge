@@ -1,0 +1,27 @@
+$ NODE_ENV=development node scripts/react-browser.mjs hydration
+node v24.22.1, NODE_ENV=development, react 19.3.1
+browser: chromium 159.0.4402.55 (channel msedge)
+
+=== variant: default
+server HTML inside #root: <main><p id="mismatch">server-text</p></main>
+[console.info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[console.log] [window error event] Uncaught Error: Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+    
+    - A server/client branch `if (typeof window !== 'undefined')`.
+    - Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+    - Date formatting in a user's locale which doesn't match the server.
+    - External changing data without sending a snapshot of it along with the HTML.
+[pageerror, uncaught] Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used:
+[console.log] [lab] DOM text after hydration: client-text
+
+=== variant: handlers
+server HTML inside #root: <main><p id="mismatch">server-text</p></main>
+[console.info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[console.log] [onRecoverableError] Hydration failed because the server rendered text didn't match the client. As a result this tree will be regenerated on the client. This can happen if a SSR-ed Client Component used: | cause: none
+[console.log] [lab] DOM text after hydration: client-text
+
+=== variant: suppress
+server HTML inside #root: <main><p id="mismatch">server-text</p></main>
+[console.info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[console.log] [lab] DOM text after hydration: server-text
+exit code: 0

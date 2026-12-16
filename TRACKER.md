@@ -28,11 +28,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
 
-### T-216 Decide the source-rank rules proposed by the Next.js and React research runs
-- status: open
-- next: Read the 'Proposed rules' line of each research/react/*/report.md and research/nextjs/*/report.md (Rank 1 for nextjs.org/docs/, react.dev/, github.com/react/react/ and the library docs hosts; Rank 6 for tkdodo.eu/blog/), then add the approved ones to source-ranks.json
-- from: 2026-12-16
-
 ### T-217 Settle or re-check the five open conflicts in the React and Next.js docs
 - status: open
 - next: grep '⚖️' knowledge/react knowledge/nextjs; re-read the official pages (Transitions batching in 19.3, compiler vs manual memoization, Server Function vs Server Action naming, request-time API lists, where updateTag may be called, next/link as a component prop)
@@ -51,4 +46,14 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-220 Fix the sources.json write race in fetch-source.mjs
 - status: open
 - next: Parallel research-workers of one run overwrite each other's entries (3 of 7 runs on 2026-12-16); lock or merge on write, and make evaluate-research take the cap per ledger
+- from: 2026-12-16
+
+### T-221 Decide the source-rank rules proposed by the T-218 follow-up runs
+- status: open
+- next: Read research/nextjs/research-plan.md §9.1 'Proposed rank rules' (nextjs.org/blog/, raw.githubusercontent.com/vercel/next.js/, headlessui.com/, unpkg.com npm scopes) and add the approved ones to source-ranks.json
+- from: 2026-12-16
+
+### T-222 Re-run the primitives-in-Server-Components deep dive to a judge PASS
+- status: open
+- next: research/react/primitives-in-server-components-2026-12-16 ended FAIL with three ⚠️ claims (Radix package.json link, Slot error without Slottable, Headless UI report reading); fix them from the saved files and run a fresh knowledge-judge round, then set the promoted deep dive to verified
 - from: 2026-12-16

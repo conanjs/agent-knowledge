@@ -88,7 +88,7 @@ The post counts are illustration values; the behaviour in each row is what the c
 | The persist adapter together with streamed pending queries | Promises can end up in storage unless the persister is configured to persist only successful queries (`defaultShouldDehydrateQuery`) ✅[^tq-ssr] | Pending queries are dehydrated too |
 | A Server Action used as a `queryFn` | Queries can be left stuck in a pending state, or the action never runs ✅[^tq-ssr] | From the client, Server Actions run serially ✅[^tq-ssr]; the Next.js docs say the client dispatches and awaits Server Functions one at a time ✅[^next-mutating] |
 | SWR hooks imported in a Server Component | Not available: `useSWR`, `useSWRInfinite` and `useSWRMutation` cannot be imported there, while `SWRConfig`, `preload` and the key-serialization APIs can ✅[^swr-nextjs] | Hooks run in Client Components |
-| RTK Query with the App Router | Not covered: the RTK Query pages this doc rests on give no App Router guidance | See `react/state-management/stores-with-server-components.md` for Redux's own guide |
+| RTK Query with the App Router | Covered in `react/data-fetching/rtk-query-with-nextjs-app-router.md`: the RTK Query pages this doc rests on give no App Router guidance | That doc follows Redux's own App Router guide; the store-per-request rule is in `react/state-management/stores-with-server-components.md` |
 
 ## Trade-offs
 | Option | Gains | Costs |

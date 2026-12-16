@@ -1,0 +1,929 @@
+{
+  "profile": "ground-truth",
+  "question": "Next.js 16.5.2 App Router: staleTimes (keys, defaults, units, minimums, scope, experimental status, relation to cacheLife stale and Cache Components); connection() (signature, what it waits for and excludes, scope, unstable_noStore replacement) and force-dynamic under Cache Components; what cacheComponents changes for uncached and request-time reads and the error for such reads outside <Suspense> (build, dev, text); the Internationalization guide (app/[lang] routing, Accept-Language detection and redirect in proxy.ts with named libraries, server-only dictionaries via dynamic import(), generateStaticParams for locales, root-layout lang).",
+  "terms": [
+    "Client Cache",
+    "staleTimes",
+    "prefetching",
+    "Partial Prefetching",
+    "Cache Components",
+    "cacheLife stale",
+    "connection()",
+    "unstable_noStore",
+    "dynamic = 'force-dynamic'",
+    "prerendering",
+    "static shell",
+    "Request-time APIs",
+    "blocking-route",
+    "<Suspense>",
+    "Proxy",
+    "dynamic segment",
+    "generateStaticParams",
+    "Internationalization",
+    "App Shell",
+    "instant navigation validation",
+    "io()",
+    "next/root-params"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/staleTimes",
+      "cache": "cache/2d9f1d7b6bb0.txt",
+      "fetched": "2026-12-16T13:47:29Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "nextjs.org/docs/",
+      "rank_basis": "tier A: nextjs.org/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/connection",
+      "cache": "cache/79648e66b356.txt",
+      "fetched": "2026-12-16T13:47:35Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "nextjs.org/docs/",
+      "rank_basis": "tier A: nextjs.org/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://nextjs.org/docs/app/guides/internationalization",
+      "cache": "cache/9fbcd807163b.txt",
+      "fetched": "2026-12-16T13:47:36Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "nextjs.org/docs/",
+      "rank_basis": "tier A: nextjs.org/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://nextjs.org/docs/app/api-reference/config/next-config-js/cacheComponents",
+      "cache": "cache/ab626291d9b7.txt",
+      "fetched": "2026-12-16T13:47:37Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "nextjs.org/docs/",
+      "rank_basis": "tier A: nextjs.org/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx",
+      "cache": "cache/ecbe425e41ee.txt",
+      "fetched": "2026-12-16T13:49:04Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "github.com/vercel/next.js/",
+      "rank_basis": "tier A: github.com/vercel/next.js/ (docs source at tag v16.5.2)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "fetched": "2026-12-16T13:48:19Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "github.com/vercel/next.js/",
+      "rank_basis": "tier A: github.com/vercel/next.js/ (docs source at tag v16.5.2)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://nextjs.org/docs/messages/blocking-route",
+      "cache": "cache/9452f4a7e7da.txt",
+      "fetched": "2026-12-16T13:48:05Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "nextjs.org/docs/",
+      "rank_basis": "tier A: nextjs.org/docs/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The staleTimes page (v16.5.2 docs) carries a banner saying the feature is experimental and not recommended for production.",
+      "quote": "This feature is currently experimental and subject to change, it’s not recommended for production.",
+      "loc": {
+        "heading": "staleTimes",
+        "lines": [
+          357,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "staleTimes caches page segments in the Client Cache; the page names Cache Components with use cache and cacheLife as the stable alternative with per-scope client stale times.",
+      "quote": "staleTimes is an experimental feature that enables caching of page segments in the Client Cache. For a stable alternative with per-scope client stale times, use Cache Components with use cache and cacheLife.",
+      "loc": {
+        "heading": "staleTimes",
+        "lines": [
+          363,
+          363
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "staleTimes is set under experimental in next.config.js; the page's example sets dynamic: 30 and static: 180.",
+      "quote": "const nextConfig = { experimental: { staleTimes: { dynamic: 30, static: 180, }, }, }",
+      "loc": {
+        "heading": "staleTimes",
+        "lines": [
+          370,
+          377
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The static and dynamic keys are time periods in seconds, tied to the type of link prefetching.",
+      "quote": "The static and dynamic properties correspond with the time period (in seconds) based on different types of link prefetching.",
+      "loc": {
+        "heading": "staleTimes",
+        "lines": [
+          381,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "dynamic applies when the page is neither statically generated nor fully prefetched; its default is 0 seconds, meaning not cached.",
+      "quote": "The dynamic property is used when the page is neither statically generated nor fully prefetched (e.g. with prefetch={true}). Default: 0 seconds (not cached)",
+      "loc": {
+        "heading": "staleTimes",
+        "lines": [
+          383,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "static applies to statically generated pages, to Link with prefetch set to true, and to router.prefetch; its default is 5 minutes.",
+      "quote": "The static property is used for statically generated pages, or when the prefetch prop on Link is set to true, or when calling router.prefetch. Default: 5 minutes",
+      "loc": {
+        "heading": "staleTimes",
+        "lines": [
+          387,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Good-to-know notes: loading boundaries are reusable for the static period; partial rendering is unaffected (shared layouts are not refetched); back/forward caching is unchanged.",
+      "quote": "Loading boundaries are considered reusable for the static period defined in this configuration. This doesn't affect partial rendering, meaning shared layouts won't automatically be refetched on every navigation, only the page segment that changes. This doesn't change back/forward caching behavior",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          393,
+          397
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Version history: staleTimes was introduced as experimental in v14.2.0, and v15.0.0 changed the dynamic default from 30 s to 0 s.",
+      "quote": "v15.0.0 | The dynamic staleTimes default changed from 30s to 0s. | v14.2.0 | Experimental staleTimes introduced. |",
+      "loc": {
+        "heading": "Version History",
+        "lines": [
+          403,
+          405
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "connection() makes rendering wait for an incoming user request before continuing.",
+      "quote": "The connection() function allows you to indicate rendering should wait for an incoming user request before continuing.",
+      "loc": {
+        "heading": "connection",
+        "lines": [
+          279,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "It is meant for components that use no Request-time API (cookies, headers) yet must differ per request, such as Math.random() or new Date().",
+      "quote": "It's useful when a component doesn't use Request-time APIs like cookies or headers, but still needs to produce different output per request, such as Math.random() or new Date().",
+      "loc": {
+        "heading": "connection",
+        "lines": [
+          281,
+          281
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Code example: connection is imported from next/server and awaited inside a helper before Math.random(); the comment marks where prerendering stops.",
+      "quote": "import { connection } from 'next/server' … async function getRandomValue() { await connection() // prerendering stops here return Math.random() }",
+      "loc": {
+        "heading": "connection",
+        "lines": [
+          290,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Synchronous database drivers such as better-sqlite3 complete during prerendering; calling connection() before the query defers it to a request, and any component calling the function is excluded from prerendering with the rest of its output.",
+      "quote": "Queries from synchronous database drivers like better-sqlite3 complete during prerendering. Call connection() before your query to wait for an incoming request before running it: … Now any component that calls getVisitorCount() will be excluded from prerendering, along with the rest of its output.",
+      "loc": {
+        "heading": "Synchronous database drivers",
+        "lines": [
+          306,
+          325
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Signature: connection takes no parameters and returns a Promise<void> that is not meant to be consumed.",
+      "quote": "function connection(): Promise<void> … The function does not accept any parameters. … The function returns a void Promise. It is not meant to be consumed.",
+      "loc": {
+        "heading": "Type",
+        "lines": [
+          331,
+          339
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "connection replaces unstable_noStore, and is only needed when dynamic rendering is required without the common Request-time APIs.",
+      "quote": "connection replaces unstable_noStore to better align with the future of Next.js. The function is only necessary when dynamic rendering is required and common Request-time APIs are not used.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          343,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "With Cache Components, the component calling connection() goes inside a Suspense boundary (directly or via loading.js); the fallback is prerendered into the static shell and the code after connection() runs at request time. Without a boundary, navigations block instead of being instant.",
+      "quote": "With Cache Components, place the component that calls connection() inside a <Suspense> boundary, either directly or through an ancestor such as a loading.js file. The nearest boundary's fallback is prerendered into the static shell, and the code after connection() runs at request time. Without a boundary, navigations to the route block instead of being instant.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "With Cache Components the page prefers io() for excluding content from the static shell (it can run inside use cache, resolving immediately); connection() is for when rendering should wait for a real user request.",
+      "quote": "With Cache Components, prefer io() for excluding content from the static shell. It works the same way, and it can also be called inside a \"use cache\" scope, where it resolves immediately. Reach for connection() only when rendering should wait for a real user request.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          349,
+          349
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Version history: connection was introduced in v15.0.0-RC and stabilized in v15.0.0.",
+      "quote": "v15.0.0 | connection stabilized. | v15.0.0-RC | connection introduced. |",
+      "loc": {
+        "heading": "Version History",
+        "lines": [
+          355,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S4",
+      "summary": "With Cache Components, data fetching is dynamic by default and caching is opted into with use cache; Next.js prerenders a static HTML shell and streams dynamic content into it.",
+      "quote": "Cache Components enables component and function-level caching using the use cache directive. Data fetching is dynamic by default, and you choose what to cache at the page, component, or function level. Next.js prerenders a static HTML shell that is served immediately while dynamic content streams in when ready",
+      "loc": {
+        "heading": "cacheComponents",
+        "lines": [
+          361,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S4",
+      "summary": "The flag is the top-level cacheComponents: true in next.config.ts, set together with partialPrefetching.",
+      "quote": "To enable the cacheComponents flag, set it to true in your next.config.ts file, together with partialPrefetching: … const nextConfig: NextConfig = { cacheComponents: true, partialPrefetching: true, }",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          365,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "Leaving partialPrefetching unset logs a warning; false is only for apps that adopted Cache Components before Partial Prefetching; both features are to be enabled everywhere in the next major and the options removed.",
+      "quote": "Set partialPrefetching explicitly. Leaving it unset logs a warning, because the first release of Cache Components did not include Partial Prefetching. Set it to false only while migrating an app that adopted Cache Components before Partial Prefetching. Both features will be enabled everywhere in the next major release, and the options will be removed.",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          378,
+          378
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "Cache Components requires the Node.js runtime and does not support the runtime route segment config; any runtime export must be removed.",
+      "quote": "Cache Components requires the Node.js runtime and does not support the runtime route segment config. Remove any runtime export, including runtime = 'nodejs' and the deprecated runtime = 'edge'.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          382,
+          382
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "cacheComponents makes Partial Prerendering the default in the App Router; experimental.ppr and experimental_ppr are removed.",
+      "quote": "cacheComponents implements Partial Prerendering (PPR) as the default behavior in the App Router. This means the experimental.ppr configuration flag and the experimental_ppr route segment configuration are no longer necessary and have been removed.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          396,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "With cacheComponents, client navigation hides the previous route with React's Activity (mode hidden) instead of unmounting it, preserving state; effects are cleaned up while hidden.",
+      "quote": "When cacheComponents is enabled, Next.js uses React's <Activity> component to preserve component state during client-side navigation. Rather than unmounting the previous route when you navigate away, Next.js sets the Activity mode to \"hidden\".",
+      "loc": {
+        "heading": "Navigation with Activity",
+        "lines": [
+          406,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "In 16.0.0 cacheComponents became stable and moved from experimental.cacheComponents to a top-level option covering ppr, useCache and dynamicIO.",
+      "quote": "16.0.0 | cacheComponents stabilized and moved from experimental.cacheComponents to the top-level cacheComponents option. This flag controls the ppr, useCache, and dynamicIO flags as a single, unified configuration. |",
+      "loc": {
+        "heading": "Version History",
+        "lines": [
+          428,
+          428
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S5",
+      "summary": "cacheLife stale is how long the client can use cached data without asking the server; when omitted it defaults to the default profile's 5 minutes, which the page ties to staleTimes.",
+      "quote": "**Client-side:** How long the client can use cached data without checking the server. … If omitted, defaults to the `default` profile's `stale` value (5 minutes, see [`staleTimes`](/docs/app/api-reference/config/next-config-js/staleTimes))",
+      "loc": {
+        "heading": "#### `stale`",
+        "lines": [
+          101,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "stale is given in seconds (example cacheLife({ stale: 300 }) is 5 minutes); the preset table gives default stale 5 minutes and seconds stale 30 seconds.",
+      "quote": "cacheLife({ stale: 300 }) // 5 minutes",
+      "loc": {
+        "heading": "#### `stale`",
+        "lines": [
+          109,
+          109
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "Preset profiles: default is stale 5 min / revalidate 15 min / expire never; seconds is stale 30 s / revalidate 1 s / expire 1 min.",
+      "quote": "| `default`   | Standard content                       | 5 minutes  | 15 minutes   | never    | | `seconds`   | Real-time data                         | 30 seconds | 1 second     | 1 minute |",
+      "loc": {
+        "heading": "### Preset cache profiles",
+        "lines": [
+          145,
+          146
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "stale controls the Client Cache (not Cache-Control); the server sends it in x-nextjs-stale-time and the client enforces a 30-second minimum for time-based expiration.",
+      "quote": "The `stale` property controls the [Client Cache](/docs/app/glossary#client-cache), not the `Cache-Control` header: - The server sends the stale time via the `x-nextjs-stale-time` response header - The client router uses this value to determine when to revalidate - **Minimum of 30 seconds is enforced** to ensure prefetched links remain usable This 30-second minimum prevents prefetched data from expiring before users can click on links. It only applies to time-based expiration.",
+      "loc": {
+        "heading": "### Client cache behavior",
+        "lines": [
+          254,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "staleTimes is global while cacheLife is per function or route; changing staleTimes.static also changes the default profile's stale.",
+      "quote": "The `stale` property in `cacheLife` differs from [`staleTimes`](/docs/app/api-reference/config/next-config-js/staleTimes). While `staleTimes` is a global setting affecting all routes, `cacheLife` allows per-function or per-route configuration. Updating `staleTimes.static` also updates the `stale` value of the `default` cache profile.",
+      "loc": {
+        "heading": "### Client cache behavior",
+        "lines": [
+          268,
+          268
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "Prerender thresholds: revalidate 0 or expire under 5 min is excluded from prerenders; stale under 30 s is excluded from prerenders; stale from 30 s to under 5 min is prerendered but kept out of the App Shell.",
+      "quote": "- **`revalidate` of `0`, or `expire` under 5 minutes**: excluded from prerenders, becoming a \"dynamic hole\" resolved at request time. - **`stale` under 30 seconds**: excluded from prerenders, because a prefetch would expire before the user could click. - **`stale` of at least 30 seconds but under 5 minutes**: included in prerenders, but excluded from the route's [App Shell](/docs/app/glossary#app-shell).",
+      "loc": {
+        "heading": "### Prerendering behavior",
+        "lines": [
+          274,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S6",
+      "summary": "With Cache Components, route segment configs dynamic, revalidate and fetchCache are replaced by use cache and cacheLife.",
+      "quote": "When [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) is enabled, route segment configs like `dynamic`, `revalidate`, and `fetchCache` are replaced by",
+      "loc": {
+        "heading": "title: Migrating to Cache Components",
+        "lines": [
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S6",
+      "summary": "After enabling the flag, segments that still export dynamic, revalidate or fetchCache error.",
+      "quote": "After enabling the flag, route segments that still export `dynamic`, `revalidate`, or `fetchCache` will error.",
+      "loc": {
+        "heading": "## Enable Cache Components",
+        "lines": [
+          78,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S6",
+      "summary": "Instant navigation validation runs in development and reports blocking code as an error or an insight.",
+      "quote": "With Cache Components enabled, Next.js validates in development whether navigating into each route renders instantly, and surfaces the code that would block it as an error or insight.",
+      "loc": {
+        "heading": "title: Migrating to Cache Components",
+        "lines": [
+          22,
+          22
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S6",
+      "summary": "In dev, insights do not change the HTTP response (still 200 with HTML); they show only in the dev overlay, the dev-server log or the MCP get_errors tool.",
+      "quote": "Insights don't show up in the HTTP response. An offending route still returns `200` with rendered HTML in dev. The insight only appears in the dev overlay, the dev-server log, or the [MCP `get_errors` tool](/docs/app/guides/mcp).",
+      "loc": {
+        "heading": "## Following validation",
+        "lines": [
+          139,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S6",
+      "summary": "force-dynamic: remove it. Without Cache Components it rendered the whole route per request and left fetches uncached; with Cache Components uncached data and Request-time APIs already run at request time and static or cached UI around them is prerendered.",
+      "quote": "**Remove the config.** Without Cache Components, `dynamic = 'force-dynamic'` rendered the entire route for every request and made its `fetch` requests uncached. With Cache Components, uncached data and [Request-time APIs](/docs/app/glossary#request-time-apis) already run at request time. Next.js prerenders any static or cached UI around them.",
+      "loc": {
+        "heading": "## `dynamic = \"force-dynamic\"`",
+        "lines": [
+          143,
+          143
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S6",
+      "summary": "unstable_noStore is not needed with Cache Components since nothing is cached without use cache; to force request time, call connection() before the work and wrap it in Suspense.",
+      "quote": "**Not needed.** `unstable_noStore` (`noStore()`) opts a component out of caching. With Cache Components, nothing is cached unless you add `use cache`, so you can remove it. If a component must run at request time, call [`connection()`](/docs/app/api-reference/functions/connection) before the work and wrap it in `<Suspense>`.",
+      "loc": {
+        "heading": "## `unstable_noStore`",
+        "lines": [
+          569,
+          569
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "Reading cookies(), headers() or searchParams outside Suspense with Cache Components surfaces the blocking-prerender-runtime insight; moving the read inside Suspense lets the rest prerender as a static shell.",
+      "quote": "With Cache Components, accessing them outside a [`<Suspense>`](https://react.dev/reference/react/Suspense) boundary surfaces the [**blocking-prerender-runtime** insight](/docs/messages/blocking-prerender-runtime). Move the access into a component wrapped in `<Suspense>` so the rest of the page prerenders as a static shell and the dynamic part streams in at request time.",
+      "loc": {
+        "heading": "## `cookies`, `headers`, and `searchParams`",
+        "lines": [
+          728,
+          728
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "instant = false marks a segment allowed to block without forcing dynamic rendering, and does not clear synchronous IO build errors (new Date(), Math.random(), crypto.randomUUID()).",
+      "quote": "`instant = false` marks a segment as _allowed to block_. It does not force the route to be dynamic, so a genuinely prerenderable route still ships a static shell. It also does not clear synchronous IO build errors: calls like `new Date()`, `Math.random()`, and `crypto.randomUUID()` still fail the prerender.",
+      "loc": {
+        "heading": "## Opting out of validation",
+        "lines": [
+          88,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S7",
+      "summary": "The error page is titled 'Uncached data was accessed outside of <Suspense>'.",
+      "quote": "Uncached data was accessed outside of `<Suspense>`",
+      "loc": {
+        "heading": "Uncached data was accessed outside of `<Suspense>`",
+        "lines": [
+          749,
+          749
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S7",
+      "summary": "With cacheComponents enabled, Next.js expects a parent Suspense boundary around any component that awaits per-request data, and treats any async data as per-request unless it is cached with use cache.",
+      "quote": "When the cacheComponents feature is enabled, Next.js expects a parent Suspense boundary around any component that awaits data that should be accessed on every user request. … Next.js assumes that by default any asynchronous data is expected to be accessed each time a user request is being handled unless you specifically cache it using \"use cache\".",
+      "loc": {
+        "heading": "Why This Error Occurred",
+        "lines": [
+          753,
+          755
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S7",
+      "summary": "Triggers without a parent Suspense: awaiting params or searchParams in a Page/Layout, calling cookies(), headers() or connection(), and fetching data not cached with use cache.",
+      "quote": "This usually happens when a component does one of the following without a parent <Suspense> boundary: Awaiting params in a Page or Layout, or awaiting searchParams in a Page Calling cookies(), headers(), or connection() Fetching data that isn't cached with \"use cache\"",
+      "loc": {
+        "heading": "Why This Error Occurred",
+        "lines": [
+          757,
+          763
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S7",
+      "summary": "The error shows in next dev (the overlay points at the component) and can also appear only in next build, where next build --debug-prerender gives stack traces.",
+      "quote": "In next dev, the error overlay usually points at the failing component. If the error only appears during next build (for example in CI), run next build --debug-prerender for prerender stack traces that name the exact component.",
+      "loc": {
+        "heading": "Why This Error Occurred",
+        "lines": [
+          767,
+          767
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S7",
+      "summary": "If the data should be part of a full or partial prerender, the page says to cache it with use cache.",
+      "quote": "If you are expecting this data to be used while fully or partially prerendering a page you must cache is using \"use cache\".",
+      "loc": {
+        "heading": "Accessing Data",
+        "lines": [
+          775,
+          775
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "If the data must be read on every request, the page says to give a Suspense fallback, placed anywhere from just above the component up to the root layout.",
+      "quote": "If this data should be accessed on every user request you must provide a fallback UI using Suspense from React. Where you put this Suspense boundary in your application should be informed by the kind of fallback UI you want to render. It can be immediately above the component accessing this data or even in your Root Layout.",
+      "loc": {
+        "heading": "Accessing Data",
+        "lines": [
+          812,
+          812
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S7",
+      "summary": "A use cache entry with a very short cacheLife (the seconds profile) is not prerendered on the server, but the client router can reuse it for up to 30 seconds.",
+      "quote": "This cache will revalidate after 1 second. It is so short Next.js won't prerender it on the server but the client router can reuse the result for up to 30 seconds unless the user manually refreshes",
+      "loc": {
+        "heading": "Short-lived Caches",
+        "lines": [
+          1052,
+          1054
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "The guide recommends choosing the locale from the browser's language preferences, which reach the app as the Accept-Language header.",
+      "quote": "It’s recommended to use the user’s language preferences in the browser to select which locale to use. Changing your preferred language will modify the incoming Accept-Language header to your application.",
+      "loc": {
+        "heading": "Routing Overview",
+        "lines": [
+          327,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "The guide names @formatjs/intl-localematcher (match) and negotiator (Negotiator) to pick a locale from the headers, supported locales and a default locale.",
+      "quote": "import { match } from '@formatjs/intl-localematcher' import Negotiator from 'negotiator' let headers = { 'accept-language': 'en-US,en;q=0.5' } let languages = new Negotiator({ headers }).languages() let locales = ['en-US', 'nl-NL', 'nl'] let defaultLocale = 'en-US' match(languages, locales, defaultLocale) // -> 'en-US'",
+      "loc": {
+        "heading": "Routing Overview",
+        "lines": [
+          333,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "Routing can be by sub-path (/fr/products) or by domain (my-site.fr/products); the redirect by locale happens inside Proxy.",
+      "quote": "Routing can be internationalized by either the sub-path (/fr/products) or domain (my-site.fr/products). With this information, you can now redirect the user based on the locale inside Proxy.",
+      "loc": {
+        "heading": "Routing Overview",
+        "lines": [
+          343,
+          343
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "proxy.js example: export function proxy checks whether the pathname already has a supported locale; if not, it prefixes the locale and returns NextResponse.redirect; the matcher skips _next paths.",
+      "quote": "export function proxy(request) { Check if there is any supported locale in the pathname const { pathname } = request.nextUrl const pathnameHasLocale = locales.some( (locale) => pathname.startsWith(`/${locale}/`) || pathname === `/${locale}` ) if (pathnameHasLocale) return Redirect if there is no locale const locale = getLocale(request) request.nextUrl.pathname = `/${locale}${pathname}`",
+      "loc": {
+        "heading": "Routing Overview",
+        "lines": [
+          354,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "The proxy config matcher skips internal _next paths.",
+      "quote": "export const config = { matcher: [ Skip all internal paths (_next) '/((?!_next).*)',",
+      "loc": {
+        "heading": "Routing Overview",
+        "lines": [
+          371,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S3",
+      "summary": "All special files go under app/[lang], so the router handles locales and forwards the lang param to every layout and page; the root layout may also be nested there.",
+      "quote": "Finally, ensure all special files inside app/ are nested under app/[lang]. This enables the Next.js router to dynamically handle different locales in the route, and forward the lang parameter to every layout and page.",
+      "loc": {
+        "heading": "Routing Overview",
+        "lines": [
+          380,
+          380
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S3",
+      "summary": "The root layout can itself be nested in app/[lang] (app/[lang]/layout.js).",
+      "quote": "The root layout can also be nested in the new folder (e.g. app/[lang]/layout.js).",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          400,
+          400
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S3",
+      "summary": "app/[lang]/dictionaries.ts imports 'server-only' and loads each locale's JSON with a dynamic import(); hasLocale narrows the type and getDictionary returns the dictionary.",
+      "quote": "import 'server-only' const dictionaries = { en: () => import('./dictionaries/en.json').then((module) => module.default), nl: () => import('./dictionaries/nl.json').then((module) => module.default), }",
+      "loc": {
+        "heading": "Localization",
+        "lines": [
+          433,
+          438
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S3",
+      "summary": "In the page, an unsupported locale calls notFound(), which renders the not-found UI.",
+      "quote": "Since lang is typed as string, using hasLocale narrows the type to your supported locales. Calling notFound() for an unsupported locale renders the not-found UI.",
+      "loc": {
+        "heading": "Localization",
+        "lines": [
+          449,
+          449
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S3",
+      "summary": "Because layouts and pages are Server Components by default, translation files do not add to the client bundle; only HTML reaches the browser.",
+      "quote": "Because all layouts and pages in the app/ directory default to Server Components, we do not need to worry about the size of the translation files affecting our client-side JavaScript bundle size.",
+      "loc": {
+        "heading": "Localization",
+        "lines": [
+          470,
+          470
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S3",
+      "summary": "next/root-params exports a getter for each dynamic segment above the root layout, so lang can be read without prop drilling; files importing it need no 'server-only'.",
+      "quote": "next/root-params exports a getter for each dynamic segment above the root layout. Since every route is nested under app/[lang], lang is a root parameter, and any Server Component or server-side utility can call its getter.",
+      "loc": {
+        "heading": "Sharing the locale across your app",
+        "lines": [
+          476,
+          476
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S3",
+      "summary": "Files importing next/root-params do not need 'server-only' because that import already fails at build time in a Client Component.",
+      "quote": "Files that import from next/root-params do not need import 'server-only'. The import already fails at build time if used in a Client Component.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          506,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S3",
+      "summary": "Root-param getters work in Server Components and server utilities, not in Client Components, Server Actions or Route Handlers.",
+      "quote": "Root parameter getters run in Server Components and server-side utilities, but not in Client Components, Server Actions, or Route Handlers.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          526,
+          526
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S3",
+      "summary": "generateStaticParams in app/[lang]/layout.tsx returns the locales to build statically, and the root layout sets <html lang> from the awaited params.",
+      "quote": "export async function generateStaticParams() { return [{ lang: 'en-US' }, { lang: 'de' }] } export default async function RootLayout({ children, params, }: LayoutProps<'/[lang]'>) { return ( <html lang={(await params).lang}>",
+      "loc": {
+        "heading": "Static Rendering",
+        "lines": [
+          539,
+          548
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S3",
+      "summary": "The Resources list names i18n libraries: next-intl, next-international, next-i18n-router, paraglide-next, lingui, tolgee, next-intlayer, gt-next, next-i18next.",
+      "quote": "next-intl next-international next-i18n-router paraglide-next lingui tolgee next-intlayer gt-next next-i18next",
+      "loc": {
+        "heading": "Resources",
+        "lines": [
+          558,
+          574
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Does enabling Cache Components need partialPrefetching set too?",
+      "facts": [
+        "F19",
+        "F20",
+        "F31"
+      ],
+      "note": "cacheComponents page says set partialPrefetching explicitly or a warning is logged; the migration guide (and cacheLife page) enable with cacheComponents: true alone"
+    },
+    {
+      "id": "X2",
+      "topic": "Request-time read outside <Suspense>: error or insight?",
+      "facts": [
+        "F41",
+        "F42",
+        "F37",
+        "F34",
+        "F15"
+      ],
+      "note": "blocking-route page calls it an error in dev and build; migration guide calls cookies/headers outside Suspense the blocking-prerender-runtime insight (route still 200 in dev); connection page says navigations block instead of being instant"
+    },
+    {
+      "id": "X3",
+      "topic": "Client reuse of short stale times vs staleTimes.dynamic default 0",
+      "facts": [
+        "F5",
+        "F28"
+      ],
+      "note": "staleTimes says dynamic default 0 s (not cached); cacheLife says the client enforces a 30 s minimum stale for use cache entries; different mechanisms, orchestrator should keep scopes apart"
+    }
+  ]
+}

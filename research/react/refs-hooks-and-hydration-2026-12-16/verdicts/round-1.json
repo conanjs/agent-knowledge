@@ -1,0 +1,996 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": null
+    },
+    {
+      "heading": "## Related",
+      "role": null
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^useref]",
+      "url": "https://react.dev/reference/react/useRef",
+      "cache": "cache/1b61fba5c5c8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^domrefs]",
+      "url": "https://react.dev/learn/manipulating-the-dom-with-refs",
+      "cache": "cache/2472a2b152e1.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^common]",
+      "url": "https://react.dev/reference/react-dom/components/common",
+      "cache": "cache/fa183dea181b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^imph]",
+      "url": "https://react.dev/reference/react/useImperativeHandle",
+      "cache": "cache/e3a44becc279.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^hooks]",
+      "url": "https://react.dev/learn/reusing-logic-with-custom-hooks",
+      "cache": "cache/843b8436ddc6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^hydrate]",
+      "url": "https://react.dev/reference/react-dom/client/hydrateRoot",
+      "cache": "cache/f814c0e28d2b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^rrs]",
+      "url": "https://react.dev/reference/react-dom/server/renderToReadableStream",
+      "cache": "cache/504c8078f754.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^rps]",
+      "url": "https://react.dev/reference/react-dom/server/renderToPipeableStream",
+      "cache": "cache/87026ec90e17.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^static]",
+      "url": "https://react.dev/reference/react-dom/static",
+      "cache": "cache/afc883c6c56d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^prerender]",
+      "url": "https://react.dev/reference/react-dom/static/prerender",
+      "cache": "cache/c4786aca3b7b.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^resume]",
+      "url": "https://react.dev/reference/react-dom/server/resume",
+      "cache": "cache/3e2fbacc02e4.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^r19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^r192]",
+      "url": "https://react.dev/blog/2025/10/01/react-19-2",
+      "cache": "cache/f7f3198f9716.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 56,
+    "checked_roles_1_5": 56,
+    "claims_role_6": 24,
+    "checked_role_6": 14,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "changing ref.current does not re-render the component, and the rule is not to read or write it during rendering except to initialize it",
+      "source": "[^useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When you change the ref.current property, React does not re-render your component. ... Do not write or read ref.current during rendering, except for initialization.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "A custom Hook shares stateful logic, not state: each call to it is independent of every other call",
+      "source": "[^hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Custom Hooks let you share stateful logic but not state itself. Each call to a Hook is completely independent from every other call to the same Hook.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "useRef lets a component reference a value not needed for rendering; changing ref.current does not re-render because a ref is a plain JavaScript object",
+      "source": "[^useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React is not aware of when you change it because a ref is a plain JavaScript object.",
+      "note": "Also line 305: 'reference a value that's not needed for rendering'."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Custom Hooks let components share stateful logic but not state itself",
+      "source": "[^hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Custom Hooks let you share stateful logic, not state itself",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "hydrateRoot attaches React to server-rendered HTML; server rendering makes the app seem to load faster and showing different content breaks that illusion",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Server rendering creates an illusion that the app loads faster by showing the HTML snapshot of its output. Suddenly showing different content breaks that illusion.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "With a Suspense boundary React first sends the fallback HTML, then the remaining HTML with an inline script that replaces the fallback",
+      "source": "[^rps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React will send the HTML for the loading fallback (PostsGlimmer) first, and then ... the remaining HTML along with an inline <script> tag that replaces the loading fallback",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "useRef(initialValue) returns an object with a single property current, initially initialValue; React sets current when passed as a JSX ref",
+      "source": "[^useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "useRef returns an object with a single property: current: Initially, it's set to the initialValue ... React will set its current property.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "React calls a ref callback with the DOM node when it is time to set the ref, and calls its returned cleanup when it is time to clear it",
+      "source": "[^domrefs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React will call your ref callback with the DOM node when it's time to set the ref, and call the cleanup function returned from the callback when it's time to clear it.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Starting in React 19 a function component can access ref as a prop; refs passed to class components are not passed as props",
+      "source": "[^r19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting in React 19, you can now access ref as a prop for function components ... refs passed to classes are not passed as props since they reference the component instance.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "useImperativeHandle makes React give the parent a custom object as the ref's value instead of the DOM node",
+      "source": "[^domrefs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "useImperativeHandle instructs React to provide your own special object as the value of a ref to the parent component.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Hook names must start with use followed by a capital letter, and only Hooks and components can call other Hooks",
+      "source": "[^hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Hook names must start with use followed by a capital letter ... Only Hooks and components can call other Hooks!",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "renderToPipeableStream renders a React tree to a pipeable Node.js Stream and returns { pipe, abort }",
+      "source": "[^rps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "renderToPipeableStream renders a React tree to a pipeable Node.js Stream. const { pipe, abort } = renderToPipeableStream(reactNode, options?)",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The shell is the part of the app outside any <Suspense> boundary",
+      "source": "[^rps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The part of your app outside of any <Suspense> boundaries is called the shell",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "prerender and resumeAndPrerender work only where Web Streams exist; prerenderToNodeStream and resumeAndPrerenderToNodeStream where Node.js Streams exist",
+      "source": "[^static]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These methods are only available in the environments with Web Streams, which includes browsers, Deno, and some modern edge runtimes",
+      "note": "The parenthetical list mirrors the page's non-exhaustive 'includes'; the page adds that Node.js also has them for compatibility."
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "19.2 added resume, resumeToPipeableStream, resumeAndPrerender, resumeAndPrerenderToNodeStream, and prerender APIs now return a postponed state",
+      "source": "[^r192]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Additionally, the prerender apis now return a postpone state to pass to the resume apis.",
+      "note": "Lines 257-265 list the four APIs under react-dom/server and react-dom/static."
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "bootstrapScripts is an array of script URLs to emit; it is the way to include the script that calls hydrateRoot, and leaving it out runs no React on the client",
+      "source": "[^rrs]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "An array of string URLs for the <script> tags to emit on the page. Use this to include the <script> that calls hydrateRoot. Omit it if you don't want to run React on the client at all.",
+      "note": "Wider scope: the page says 'use this' (a way), not 'the way', and says to omit it if you want no React, not that omitting it guarantees no React. The same page lists bootstrapModules ('Like bootstrapScripts, but emits <script type=\"module\">'), which also loads the hydrating script."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "During the first render a DOM ref's current is null; during an update render it is too early to read refs; React sets ref.current during commit, null before DOM update and nodes right after",
+      "source": "[^domrefs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React sets ref.current during the commit. Before updating the DOM, React sets the affected ref.current values to null. After updating the DOM, React immediately sets them",
+      "note": "Line 554 covers first render and updates."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "React sets current back to null when the node is removed from the screen",
+      "source": "[^useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React will set the current property back to null when the node is removed from the screen.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When the node is added React calls the ref callback with it; when removed React calls the returned cleanup",
+      "source": "[^common]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the <div> DOM node is added to the screen, React will call your ref callback with the DOM node ... React will call the cleanup function returned from the callback.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A different callback each render: previous cleanup, then next with node, or previous with null if no cleanup; unless the same reference is passed the callback is cleaned up and re-created every re-render",
+      "source": "[^common]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If no cleanup function is returned, the previous function will be called with null as the argument instead.",
+      "note": "Line 779: 'Unless you pass the same function reference ... cleanup and re-create during every re-render'."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Code inside a custom Hook re-runs during every re-render, so a custom Hook needs to be pure like a component",
+      "source": "[^hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The code inside your custom Hooks will re-run during every re-render of your component. This is why, like components, custom Hooks need to be pure.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "onShellReady fires right after the shell renders; the server can set the status and call pipe, and React streams the rest with inline scripts replacing fallbacks",
+      "source": "[^rps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A callback that fires right after the initial shell has been rendered. You can set the status code and call pipe here to start streaming.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "renderToReadableStream's Promise resolves to a Readable Web Stream when the shell renders and is rejected when the shell fails, where a fallback shell is sent",
+      "source": "[^rrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If rendering the shell is successful, that Promise will resolve to a Readable Web Stream. If rendering the shell fails, the Promise will be rejected. Use this to output a fallback shell.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Error inside a Suspense boundary: fallback emitted, server gives up, client retries; failure goes to closest error boundary, success is invisible but onError and onRecoverableError still fire",
+      "source": "[^rrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The user will not know that there was a server error. However, the server onError callback and the client onRecoverableError callbacks will fire",
+      "note": "Lines 889-895 cover the fallback, give-up, retry and error-boundary steps."
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Since 19.2 React batches reveals of server-rendered Suspense boundaries for a short time; before, streamed content replaced each fallback at once",
+      "source": "[^r192]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting in 19.2, React will batch reveals of server-rendered Suspense boundaries for a short time ... Previously ... suspense content would immediately replace fallbacks.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "hydrateRoot() expects identical content; the page says to treat mismatches as bugs and fix them",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "hydrateRoot() expects the rendered content to be identical with the server-rendered content. You should treat mismatches as bugs and fix them.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "No guarantee attribute differences are patched up, for performance, since mismatches are rare and validating all markup costs too much",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There are no guarantees that attribute differences will be patched up ... validating all markup would be prohibitively expensive.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On an element mismatch React forces a client re-render; React 19 skips unexpected tags in <head> and <body>",
+      "source": "[^r19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React will force a client re-render to fix up the content ... In React 19, unexpected tags in the <head> and <body> will be skipped over",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "prerender serves static generation and, unlike renderToString, waits for all data; to stream use renderToReadableStream",
+      "source": "[^prerender]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike renderToString, prerender waits for all data to load before resolving. ... To stream content as it loads, use a streaming server-side render (SSR) API like renderToReadableStream.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "19.2 calls it Partial Pre-rendering: pre-render static parts, serve from a CDN, later resume rendering the shell with dynamic content",
+      "source": "[^r192]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pre-render the static parts of your app and serve it from a CDN, and then resume rendering the shell to fill it in with dynamic content later.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When a prerender is aborted, every Suspense boundary with incomplete children goes into the prelude in its fallback state",
+      "source": "[^prerender]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any Suspense boundaries with incomplete children will be included in the prelude in the fallback state.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "resume re-renders from the root until a component that was not fully pre-rendered; only fully prerendered components are skipped",
+      "source": "[^resume]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "resume re-renders from the root until it finds a component that was not fully pre-rendered. Only fully prerendered Components ... are skipped entirely.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Hooks only at top level, so no useRef inside map(); one ref holds a Map and each item's ref callback adds its node and returns a cleanup that deletes it",
+      "source": "[^domrefs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can't call useRef in a loop, in a condition, or inside a map() call.",
+      "note": "Lines 407-425 show the Map with map.set and map.delete in the cleanup."
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A parent holding a ref to MyInput can call focus and scrollIntoView but has no full access to the <input> node",
+      "source": "[^imph]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it will be able to call the focus and scrollIntoView methods on it. However, it will not have full access to the underlying <input> DOM node.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Once streaming starts the status code can no longer be set; if the shell fails the catch block sets an error status, otherwise the server can send OK",
+      "source": "[^rrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the shell errors, your catch block will run which lets you set the error status code. Otherwise, you know that the app may recover on the client, so you can send \"OK\".",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The didError flag only sees errors outside the shell while the shell was generated, so it is not exhaustive; critical content can move into the shell",
+      "source": "[^rrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This will only catch errors outside the shell that happened while generating the initial shell content, so it's not exhaustive.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Two-pass rendering with an isClient state set in an Effect: first pass matches the server, second pass runs synchronously right after hydration",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the initial render pass will render the same content as the server, avoiding mismatches, but an additional pass will happen synchronously right after hydration.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The 19.2 post calls prerender with an AbortController, saves postponed state, sends the prelude, later calls resume, or resumeAndPrerender for static HTML",
+      "source": "[^r192]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "first call prerender with an AbortController ... later call resume to \"resume\" to a SSR stream ... Or you can call resumeAndPrerender to resume to get static HTML for SSG",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Do not write or read ref.current during rendering, except for initialization",
+      "source": "[^useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Do not write or read ref.current during rendering, except for initialization.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A ref callback returns an optional cleanup; if none, React calls the callback again with null when the ref is detached",
+      "source": "[^common]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a function is not returned by the ref callback, React will call the callback again with null as the argument when the ref gets detached.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "useImperativeHandle(ref, createHandle, dependencies?): ref from props; createHandle takes no args; on Object.is dependency change or omitted list it re-runs and the new handle is assigned",
+      "source": "[^imph]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a re-render resulted in a change to some dependency, or if you omitted this argument, your createHandle function will re-execute, and the newly created handle will be assigned to the ref.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Avoid changing DOM nodes React manages: it can lead to inconsistent visual results or crashes",
+      "source": "[^domrefs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Modifying, adding children to, or removing children from elements that are managed by React can lead to inconsistent visual results or crashes",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A function that calls no Hooks should avoid the use prefix; one that uses at least one Hook should get it",
+      "source": "[^hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your function doesn't call any Hooks, avoid the use prefix. ... You should give use prefix to a function ... if it uses at least one Hook inside of it",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Avoid custom lifecycle Hooks wrapping useEffect such as useMount, useEffectOnce, useUpdateEffect",
+      "source": "[^hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid creating and using custom \"lifecycle\" Hooks that act as alternatives and convenience wrappers for the useEffect API itself",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "An event handler in a custom Hook's Effect dependencies makes it reconnect every re-render; the page wraps it in an Effect Event",
+      "source": "[^hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it will cause the chat to re-connect every time the component re-renders. Wrap this event handler into an Effect Event to remove it from the dependencies",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "hydrateRoot(domNode, reactNode, options?) from react-dom/client returns an object with render and unmount",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "hydrateRoot returns an object with two methods: render and unmount.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Options onCaughtError, onUncaughtError, onRecoverableError (some carry error.cause), identifierPrefix (must match server)",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Some recoverable errors may include the original error cause as error.cause. ... Must be the same prefix as used on the server.",
+      "note": "formState is omitted but the Summary lists it as not covered."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "hydrateRoot() is not supported for an app with no server-rendered HTML; use createRoot()",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your app is client-rendered with no HTML rendered already, using hydrateRoot() is not supported. Use createRoot() instead.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "suppressHydrationWarning is for a single unavoidably different element; one level deep, an escape hatch, and React does not patch the text it silences",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This only works one level deep, and is intended to be an escape hatch. Don't overuse it. React will not attempt to patch mismatched text content.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "onError fires on every server error; default only console.error; override should still call it; can adjust status before the shell is emitted",
+      "source": "[^rrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A callback that fires whenever there is a server error, whether recoverable or not. By default, this only calls console.error.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "stream.allReady resolves when shell and all content render; awaiting it gives up progressive loading",
+      "source": "[^rrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "allReady: A Promise that resolves when all rendering is complete ... If you do that, you won't get any progressive loading.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "onShellError fires on a shell error; no bytes sent and neither onShellReady nor onAllReady will be called",
+      "source": "[^rps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "No bytes were emitted from the stream yet, and neither onShellReady nor onAllReady will get called, so you can output a fallback HTML shell.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "19.2 made renderToReadableStream, prerender, resume, resumeAndPrerender available in Node.js, but highly recommends Node Streams there",
+      "source": "[^r192]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Node Streams are much faster than Web Streams in Node, and Web Streams do not support compression by default",
+      "note": "Lines 293-307 list the four APIs and 'we still highly recommend using the Node Streams APIs'."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "prerender resolves to prelude (Web Stream) and postponed (JSON-serializable opaque object, or null)",
+      "source": "[^prerender]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "postponed: a JSON-serializeable, opaque object that can be passed to resume if prerender did not finish. Otherwise null",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "resume(reactNode, postponedState, options?): the node prerender was called with, and the opaque state loaded from storage",
+      "source": "[^resume]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "postponedState: The opaque postpone object returned from a prerender API, loaded from wherever you stored it",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "resume accepts no bootstrapScripts/bootstrapScriptContent/bootstrapModules and no identifierPrefix",
+      "source": "[^resume]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "resume does not accept identifierPrefix since the prefix needs to be the same in both prerender and resume.",
+      "note": "Line 375 covers the bootstrap options."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "React expects a component body to act like a pure function, and reading or writing a ref during rendering breaks that",
+      "source": "[^useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reading or writing a ref during rendering breaks these expectations.",
+      "note": "Sampled (1st)."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "read or write refs in event handlers or Effects, and keep information rendering needs in state",
+      "source": "[^useref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can read or write refs from event handlers or effects instead.",
+      "note": "Sampled (3rd)."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "It is wrong to think a single isOnline state is shared; two independent state variables and Effects",
+      "source": "[^hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These are two completely independent state variables and Effects!",
+      "note": "Sampled (5th)."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "to share the state itself, lift it up and pass it down",
+      "source": "[^hooks]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When you need to share the state itself between multiple components, lift it up and pass it down instead.",
+      "note": "Sampled (7th)."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "React recovers from some hydration errors but they must be fixed; best case slowdown, worst case handlers on wrong elements",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In the best case, they'll lead to a slowdown; in the worst case, event handlers can get attached to the wrong elements.",
+      "note": "Sampled (9th)."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "React 19's message adds Date.now()/Math.random(), locale date formatting, unsnapshotted external data, invalid nesting, browser extensions",
+      "source": "[^r19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Variable input such as Date.now() or Math.random() ... Invalid HTML tag nesting. It can also happen if the client has a browser extension installed",
+      "note": "Sampled (11th)."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "React team says it will deprecate and remove forwardRef in future versions, with a codemod",
+      "source": "[^r19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we will be publishing a codemod to automatically update your components to use the new ref prop. In future versions we will deprecate and remove forwardRef.",
+      "note": "Sampled (13th)."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Re-showing a hand-removed element with setState crashes; manual changes safe only where React has no reason to update",
+      "source": "[^domrefs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After you've manually removed the DOM element, trying to use setState to show it again will lead to a crash.",
+      "note": "Sampled (15th). Line 760: 'modify parts that React has no reason to update'."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Refs are for imperative behaviours props cannot express; a Modal should take isOpen rather than expose { open, close }",
+      "source": "[^imph]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "instead of exposing an imperative handle like { open, close } from a Modal component, it is better to take isOpen as a prop",
+      "note": "Sampled (17th)."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Two-pass rendering makes hydration slower and a UI changing right after hydration may feel jarring",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This approach makes hydration slower because your components have to render twice. ... may also feel jarring to the user.",
+      "note": "Sampled (19th)."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "open conflict side 1: hydrateRoot reference says in development React warns about mismatches",
+      "source": "[^hydrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In development mode, React warns about mismatches during hydration.",
+      "note": "Disagreement claim, always checked."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "open conflict side 2: React 19 logs 'Uncaught Error: Hydration failed because the server rendered HTML didn't match the client'",
+      "source": "[^r19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Uncaught Error: Hydration failed because the server rendered HTML didn't match the client.",
+      "note": "Disagreement claim, always checked."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "open conflict side 1: common components reference says the null call will be removed in a future version",
+      "source": "[^common]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "node will be called with null when the ref is detached. This behavior will be removed in a future version.",
+      "note": "Disagreement claim, always checked."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "open conflict side 2: React 19 post says calling refs with null on unmount will be deprecated in future versions",
+      "source": "[^r19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In future versions, we will deprecate calling refs with null when unmounting components.",
+      "note": "Disagreement claim, always checked."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Hydration mismatch reported as a development warning or as an error in React 19",
+      "winner": "none: [^hydrate] rank 1 vs [^r19] rank 1",
+      "loser": "none: same rank, left open",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.10, marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Future of the null call to a ref callback with no cleanup: removed vs deprecated",
+      "winner": "none: [^common] rank 1 vs [^r19] rank 1",
+      "loser": "none: same rank, left open",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.10, marked open conflict)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C16: 'it is the way to include the script that calls hydrateRoot, and leaving it out runs no React on the client' widens the page's 'Use this to include ... Omit it if you don't want to run React on the client at all'; the same page offers bootstrapModules as an alternative."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "The examples are illustrative snippets taken from the docs; only 4.1 states an input and an outcome, and none records an actual run's output (4.5 gives none)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In the 'Bootstrap scripts' row, replace 'it is the way to include the script that calls `hydrateRoot`, and leaving it out runs no React on the client' with 'use it to include the script that calls `hydrateRoot`, and omit it if React should not run on the client at all (`bootstrapModules` is the `type=\"module\"` alternative)' [^rrs]."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: state the observable output for 4.2-4.5 (for example the HTML the server sends first and what replaces it, or the status code returned for a shell error), or add a probe run, so each example shows input and result."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 70,
+    "claims": 70,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

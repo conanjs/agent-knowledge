@@ -7,7 +7,7 @@ last-updated: 2026-12-16
 
 # React core
 
-How React 19 (19.0 to 19.3) renders and updates components on the client: the trigger, render and commit steps, state snapshots and batching, Effects, Suspense, Transitions and Actions, the React Compiler, the API inventory with the Rules of React, and the upgrade from React 18. Not covered: Server Components and Server Functions, which are only named here (see `nextjs/rendering-and-routing/` and `nextjs/data-and-caching/`); where state belongs and state libraries (see `react/state-management/`); fetching libraries (see `react/data-fetching/`); form libraries (see `react-hook-form/`); streaming server rendering and hydration. There is no how-to for the upgrade, because the upgrade guide gives an order of work but no single check that proves it complete.
+How React 19 (19.0 to 19.3) renders and updates components: the trigger, render and commit steps, state snapshots and batching, Effects, Suspense, Transitions and Actions, refs and DOM access, custom Hooks, streaming server rendering with hydration, the React Compiler, the API inventory with the Rules of React, and the upgrade from React 18. Not covered: Server Components and Server Functions, which are only named here (see `nextjs/rendering-and-routing/` and `nextjs/data-and-caching/`); where state belongs and state libraries (see `react/state-management/`); fetching libraries (see `react/data-fetching/`); form libraries (see `react-hook-form/`); class component refs, `createRef` and string refs; `renderToString`, `renderToStaticMarkup` and the less common server rendering options. There is no how-to for the upgrade, because the upgrade guide gives an order of work but no single check that proves it complete.
 
 ## Docs
 | Doc | Type | Summary | Status |
@@ -19,10 +19,16 @@ How React 19 (19.0 to 19.3) renders and updates components on the client: the tr
 | [react-19-apis-and-rules.md](react-19-apis-and-rules.md) | reference | The `react` and `react-dom` APIs listed for 19.3, what 19.0 to 19.3 each added, the Rules of React and of Hooks with their modal verbs | verified |
 | [upgrade-react-18-to-19.md](upgrade-react-18-to-19.md) | reference | Order of work, install and codemod commands, removed and deprecated APIs with replacements, behaviour changes, TypeScript type changes | verified |
 | [react-core-deep-dive.md](react-core-deep-dive.md) | deep-dive | The research run of 2026-12-16 end to end: mental model, the three phases, Effects, Suspense, Actions, Strict Mode, the compiler, the 18 to 19 changes, four misconceptions and the conflicts between sources; synthesized into the six docs above | verified |
+| [refs-and-dom-access.md](refs-and-dom-access.md) | concept | `useRef` and the render rule, when React sets DOM refs, ref callbacks and their React 19 cleanup, `ref` as a prop, `useImperativeHandle`, DOM changes React does not expect; one open conflict on the future of the `null` call | verified |
+| [custom-hooks.md](custom-hooks.md) | concept | What a custom Hook shares (logic) and does not share (state), the `use` prefix, when to extract one, lifecycle wrapper Hooks to avoid | verified |
+| [hydration-and-streaming-ssr.md](hydration-and-streaming-ssr.md) | concept | The shell and Suspense boundaries while streaming, `hydrateRoot`, mismatches and `suppressHydrationWarning`, status codes, `prerender` and the 19.2 resume APIs; one open conflict on whether a mismatch is a warning or an error | verified |
+| [server-rendering-apis-reference.md](server-rendering-apis-reference.md) | reference | `react-dom/server`, `react-dom/static` and `hydrateRoot` entry points: runtime, returns, options, and the release that added each | verified |
+| [refs-hooks-and-hydration-deep-dive.md](refs-hooks-and-hydration-deep-dive.md) | deep-dive | The research run of 2026-12-16 on refs, custom Hooks, hydration and streaming server rendering: mechanisms, worked examples, four misconceptions and two open conflicts; synthesized into the four docs above | verified |
 
 ## References
 - [React Reference Overview](https://react.dev/reference/react) — Meta and the React team, living. Backs: subtopic scope.
-- `research/react/core-2026-12-16/` — the research run behind these docs: saved source pages, ledgers, the judge's verdicts and the probe.
+- `research/react/core-2026-12-16/` — the research run behind the first six docs: saved source pages, ledgers, the judge's verdicts and the probe.
+- `research/react/refs-hooks-and-hydration-2026-12-16/` — the research run behind the refs, custom Hooks and server rendering docs: saved source pages, ledgers and the judge's verdict.
 
 ## Related
 - `react/state-management/` — where state belongs, context and external stores.
