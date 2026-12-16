@@ -1,0 +1,23 @@
+# Review run (2026-12-16): a two-file cycle in which one direction is "import type" (alt/type-cycle)
+# Typed by hand during the review, not written by a script; one run each. dependency-cruiser 18.9.1, Node.js v24.22.1 (Windows 11 x64).
+# orders.ts imports the function toPlacedEvent from events.ts; events.ts imports only the type Order from orders.ts.
+
+$ depcruise alt/type-cycle/src --config .dependency-cruiser.cjs   # the lab's configuration: tsPreCompilationDeps: true
+
+  error no-circular: alt/type-cycle/src/orders/events.ts →
+      alt/type-cycle/src/orders/orders.ts →
+      alt/type-cycle/src/orders/events.ts
+
+x 1 dependency violations (1 errors, 0 warnings). 2 modules, 2 dependencies cruised.
+
+[exit 1]
+
+$ node alt/type-cycle/main.ts   # Node.js strips the type-only import, so the two files load without a cycle
+{"type":"orders.placed","orderId":"o-1","totalCents":450}
+[exit 0]
+
+$ depcruise alt/type-cycle/src --config <the same configuration with tsPreCompilationDeps: false>   # a temporary copy, not kept
+
+✔ no dependency violations found (2 modules, 1 dependencies cruised)
+
+[exit 0]

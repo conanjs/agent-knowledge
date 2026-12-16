@@ -1,0 +1,20 @@
+# Review rerun (2026-12-16): the "#app/*" subpath import of alt/aliases, run from source with and without --conditions=source
+# Typed by hand during the review, not written by a script; one run each on Node.js v24.22.1 (Windows 11 x64). Paths of the machine are shown as <lab>.
+# alt/aliases/package.json: "imports": { "#app/*": { "source": "./src/*.ts", "default": "./dist/*.js" } }
+
+$ tsc -p alt/aliases   # TypeScript 7.0.2; writes alt/aliases/dist
+[exit 0]
+
+$ node alt/aliases/src/main-hash.ts   # from source, no flag, dist/ present: the import resolves to dist/greet.js
+hello subpath import
+[exit 0]
+
+$ rm -r alt/aliases/dist
+$ node alt/aliases/src/main-hash.ts   # from source, no flag, dist/ absent
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<lab>/alt/aliases/dist/greet.js' imported from <lab>/alt/aliases/src/main-hash.ts
+  code: 'ERR_MODULE_NOT_FOUND',
+[exit 1]
+
+$ node --conditions=source alt/aliases/src/main-hash.ts   # from source, with the flag, dist/ absent: the import resolves to src/greet.ts
+hello subpath import
+[exit 0]

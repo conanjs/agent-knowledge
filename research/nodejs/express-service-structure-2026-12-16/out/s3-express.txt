@@ -1,0 +1,99 @@
+# S3 Express 5: the application factory, errors from async handlers, express.json, shutdown, a slow WebSocket client
+# Written by scripts/s3-express.mjs; one run. Paths of the machine are shown as <lab>.
+
+== S3.1 a module-level app (shop/lab/naive/module-app.ts): importing it connects and listens
+$ DATABASE_URL=postgres://...@127.0.0.1:56549/shop PORT=56514 node --test lab/naive/module-app.a.test.ts   # nothing listens on 56549
+Error: connect ECONNREFUSED 127.0.0.1:56549
+  code: 'ECONNREFUSED',
+✖ lab\naive\module-app.a.test.ts (433.8499ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+✖ failing tests:
+✖ lab\naive\module-app.a.test.ts (433.8499ms)
+[exit 1]
+$ DATABASE_URL=<the lab database> PORT=56514 node --test lab/naive/module-app.a.test.ts lab/naive/module-app.b.test.ts   # two test files, each imports the module
+✔ the app object exists (313.8296ms)
+✔ the app object exists (306.555ms)
+ℹ Error: A resource generated asynchronous activity after the test ended. This activity created the error "Error: listen EADDRINUSE: address already in use 127.0.0.1:56514" which triggered an uncaughtException event, caught by the test runner.
+✖ lab\naive\module-app.b.test.ts (837.8637ms)
+ℹ tests 3
+ℹ pass 2
+ℹ fail 1
+✖ failing tests:
+✖ lab\naive\module-app.b.test.ts (837.8637ms)
+[exit 1]
+
+== S3.2 the application factory (shop/src/programs/api/app.ts): a test builds the app from stubs
+$ node --test src/programs/api/app.test.ts   # no DATABASE_URL, no provider
+✔ 201 and the response DTO (84.9116ms)
+✔ 422 names every bad field at once (8.8497ms)
+✔ 400 for a body that is not JSON, 415 for another media type (7.3989ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+[exit 0]
+
+== S3.3 a rejected promise in an async handler (shop/lab/probe-app.ts, GET /rejects throws inside an async function)
+-- no error middleware of our own, NODE_ENV not set
+GET /rejects
+  -> 500 text/html: <!DOCTYPE html> | <html lang="en"> | <head> | <meta charset="utf-8"> | <title>Error</title> | </head> | <body> | <pre>Error: connect to db-primary failed for user shop_rw<br> &nbsp; &nbsp;at <lab>/shop/lab/probe-app.ts:9:9<br> &nbsp; &nbsp;at Layer.handleRequest (<lab>/node_modules/.pnpm/router@2.3.0_supports-col...
+-- no error middleware of our own, NODE_ENV=production
+GET /rejects
+  -> 500 text/html: <!DOCTYPE html> | <html lang="en"> | <head> | <meta charset="utf-8"> | <title>Error</title> | </head> | <body> | <pre>Internal Server Error</pre> | </body> | </html> | 
+-- the service's error middleware (platform/http/http.ts, problemHandler)
+GET /rejects
+  -> 500 application/json: {"error":"internal_error"}
+  program output: logged: Error: connect to db-primary failed for user shop_rw
+-- a promise the handler neither returned nor awaited (GET /floating)
+GET /floating
+  -> 200 {"ok":true}
+  the process afterwards: exit code 1
+      throw new Error('rejected after the handler returned');
+            ^
+  Error: rejected after the handler returned
+  Node.js v24.22.1
+
+== S3.4 express.json({ limit: 1000 }): what the error object carries (ERRORS=report prints its fields)
+POST /body, 1998 bytes of JSON
+  -> 413 application/json: {"name":"PayloadTooLargeError","type":"entity.too.large","status":413,"statusCode":413,"limit":1000,"length":1998,"expose":true,"message":"request entity too large"}
+POST /body, body {"sku":
+  -> 400 application/json: {"name":"SyntaxError","type":"entity.parse.failed","status":400,"statusCode":400,"expose":true,"message":"Unexpected end of JSON input"}
+POST /body, body "pen" (valid JSON, not an object or array)
+  -> 400 application/json: {"name":"SyntaxError","type":"entity.parse.failed","status":400,"statusCode":400,"expose":true,"message":"Unexpected token '\"', \"\"pen\"\" is not valid JSON"}
+POST /body, content-type text/plain, body sku=pen
+  -> 500 application/json: {"name":"TypeError","message":"Cannot read properties of undefined (reading 'sku')"}
+POST /body, {"sku":"pen"}
+  -> 200 application/json: {"typeofBody":"object","sku":"pen"}
+
+== S3.5 shutdown: server.close() with an in-flight request, a keep-alive connection and an open WebSocket (shop/lab/s3-shutdown.ts)
+$ node lab/s3-shutdown.ts
+   0 ms  before: connections=2 (1 WebSocket, 1 idle keep-alive)
+  66 ms  server.close() called; connections=2
+  70 ms  new request: refused (ECONNREFUSED)
+ 316 ms  in-flight GET /slow answered: 200 {"done":true} (response header connection: keep-alive)
+ 627 ms  closed=false connections=2
+ 689 ms  broadcast after close(): the WebSocket client received 1 message
+ 799 ms  after server.closeIdleConnections(): closed=false connections=1
+ 908 ms  after server.closeAllConnections(): closed=false connections=1 websocket readyState=1 (1 = OPEN)
+ 913 ms  server.close() callback ran
+1015 ms  after hub.shutdown(): closed=true connections=0 websocket close code=1001
+[exit 0]
+
+== S3.6 a WebSocket client that stops reading (shop/lab/s3-slow-client.ts); timings are one run on one machine
+$ HUB=naive node lab/s3-slow-client.ts
+after 100 broadcasts: queued for the slow client = 6.0 MiB, slow client state = OPEN
+after 200 broadcasts: queued for the slow client = 12.3 MiB, slow client state = OPEN
+after 300 broadcasts: queued for the slow client = 18.5 MiB, slow client state = OPEN
+after 400 broadcasts: queued for the slow client = 24.8 MiB, slow client state = OPEN
+hub=naive (no bound): 400 broadcasts of 64 KiB in 124 ms, longest single broadcast() 1.0 ms
+reading client received 400 of 400; clients dropped = 0; process rss = 85 MiB
+[exit 0]
+$ HUB=bounded node lab/s3-slow-client.ts
+after 100 broadcasts: queued for the slow client = 0.0 MiB, slow client state = CLOSED
+after 200 broadcasts: queued for the slow client = 0.0 MiB, slow client state = CLOSED
+after 300 broadcasts: queued for the slow client = 0.0 MiB, slow client state = CLOSED
+after 400 broadcasts: queued for the slow client = 0.0 MiB, slow client state = CLOSED
+hub=bounded (1 MiB): 400 broadcasts of 64 KiB in 116 ms, longest single broadcast() 1.0 ms
+reading client received 400 of 400; clients dropped = 1 (at broadcast 21); process rss = 85 MiB
+[exit 0]

@@ -1,0 +1,197 @@
+# S1 Layout: layer folders, area folders by convention, area folders a tool checks
+# Written by scripts/s1-layout.mjs; one run. Paths of the machine are shown as <lab>.
+
+== S1.1 (a) folders by technical layer: alt/layers
+files that mention stock or inventory: 5 of 7
+  alt/layers/src/main.ts
+  alt/layers/src/models/models.ts
+  alt/layers/src/repositories/stock-repository.ts
+  alt/layers/src/services/inventory-service.ts
+  alt/layers/src/services/order-service.ts
+$ tsc -p alt/layers
+[exit 0]
+$ node alt/layers/src/main.ts
+start: pen in stock = 2
+inventoryService.take(pen, 5): refused (out of stock); pen in stock = 2
+POST /orders {pen, 5}: status 201; pen in stock = -3
+[exit 0]
+
+== S1.2 (b) one folder per business area, boundaries by convention: alt/convention
+$ tsc -p alt/convention   # a deep import, a test reaching into internal/, two import cycles
+[exit 0]
+$ node alt/convention/src/main.ts   # orders <-> inventory cycle, each name used only inside a function
+start: pen in stock = 2
+place(pen, 5): refused (out of stock); pen in stock = 2
+placeRush(pen, 5): accepted; pen in stock = -3
+[exit 0]
+$ node alt/convention/src/main-eager-cycle.ts   # pricing <-> promotions cycle, names used while the modules load
+<lab>/alt/convention/src/promotions/promotions.ts:5
+export const PROMO_FLOOR = BASE_PRICE / 2;
+                           ^
+
+ReferenceError: Cannot access 'BASE_PRICE' before initialization
+    at <lab>/alt/convention/src/promotions/promotions.ts:5:28
+... (6 more lines)
+[exit 1]
+
+== S1.3 (c) the same tree under ESLint no-restricted-imports (eslint.config.mjs)
+$ eslint alt/convention
+
+<lab>/alt/convention/src/inventory/inventory.ts
+  1:1  error  '../orders/orders.ts' import is restricted from being used by a pattern. Business areas do not import each other: declare an interface and let the composition root wire it  no-restricted-imports
+
+<lab>/alt/convention/src/orders/orders.ts
+  1:1  error  '../inventory/inventory.ts' import is restricted from being used by a pattern. Business areas do not import each other: declare an interface and let the composition root wire it  no-restricted-imports
+
+<lab>/alt/convention/src/orders/rush-order.ts
+  2:1  error  '../inventory/internal/stock-repo.ts' import is restricted from being used by a pattern. internal/ is private to its business area: import a public file of the area                         no-restricted-imports
+  2:1  error  '../inventory/internal/stock-repo.ts' import is restricted from being used by a pattern. Business areas do not import each other: declare an interface and let the composition root wire it  no-restricted-imports
+
+<lab>/alt/convention/tests/deep.test.ts
+  4:1  error  '../src/inventory/internal/stock-repo.ts' import is restricted from being used by a pattern. internal/ is private to its business area: import a public file of the area  no-restricted-imports
+
+✖ 5 problems (5 errors, 0 warnings)
+[exit 1]
+
+== S1.4 (c) the same tree under dependency-cruiser (.dependency-cruiser.cjs)
+$ depcruise alt/convention/src alt/convention/tests
+
+  error no-circular: alt/convention/src/pricing/pricing.ts → 
+      alt/convention/src/promotions/promotions.ts →
+      alt/convention/src/pricing/pricing.ts
+  error no-circular: alt/convention/src/inventory/inventory.ts → 
+      alt/convention/src/orders/orders.ts →
+      alt/convention/src/inventory/inventory.ts
+  error internal-is-private-from-outside-src: alt/convention/tests/deep.test.ts → alt/convention/src/inventory/internal/stock-repo.ts
+  error internal-is-private: alt/convention/src/orders/rush-order.ts → alt/convention/src/inventory/internal/stock-repo.ts
+  error areas-do-not-import-each-other: alt/convention/src/orders/rush-order.ts → alt/convention/src/inventory/internal/stock-repo.ts
+  error areas-do-not-import-each-other: alt/convention/src/orders/orders.ts → alt/convention/src/inventory/inventory.ts
+  error areas-do-not-import-each-other: alt/convention/src/inventory/inventory.ts → alt/convention/src/orders/orders.ts
+
+x 7 dependency violations (7 errors, 0 warnings). 11 modules, 13 dependencies cruised.
+[exit 7]
+
+== S1.5 (c) TypeScript project references: alt/references
+$ tsc -b alt/references   # kernel <- inventory, kernel <- orders, all <- app
+[exit 0]
+$ tsc -b alt/references/orders/tsconfig.unreferenced.json   # orders imports inventory without listing it under "references"
+alt/references/inventory/src/inventory.ts(2,36): error TS6059: File '<lab>/alt/references/inventory/src/internal/stock-repo.ts' is not under 'rootDir' '<lab>/alt/references/orders/src'. 'rootDir' is expected to contain all source files.
+  File is ECMAScript module because '<lab>/alt/references/package.json' has field "type" with value "module"
+alt/references/inventory/src/inventory.ts(2,36): error TS6307: File '<lab>/alt/references/inventory/src/internal/stock-repo.ts' is not listed within the file list of project '<lab>/alt/references/orders/tsconfig.unreferenced.json'. Projects must list all files or use an 'include' pattern.
+  File is ECMAScript module because '<lab>/alt/references/package.json' has field "type" with value "module"
+alt/references/orders/src/unreferenced.bad.ts(2,22): error TS6059: File '<lab>/alt/references/inventory/src/inventory.ts' is not under 'rootDir' '<lab>/alt/references/orders/src'. 'rootDir' is expected to contain all source files.
+  File is ECMAScript module because '<lab>/alt/references/package.json' has field "type" with value "module"
+alt/references/orders/src/unreferenced.bad.ts(2,22): error TS6307: File '<lab>/alt/references/inventory/src/inventory.ts' is not listed within the file list of project '<lab>/alt/references/orders/tsconfig.unreferenced.json'. Projects must list all files or use an 'include' pattern.
+  File is ECMAScript module because '<lab>/alt/references/package.json' has field "type" with value "module"
+[exit 1]
+$ tsc -b alt/references/orders/tsconfig.deep.json   # inventory listed; orders imports inventory/src/internal/stock-repo.ts
+[exit 0]
+$ tsc -b alt/references/cycle-a   # cycle-a references cycle-b and cycle-b references cycle-a
+error TS6202: Project references may not form a circular graph. Cycle detected: <lab>/alt/references/cycle-a/tsconfig.json
+<lab>/alt/references/cycle-b/tsconfig.json
+[exit 4]
+
+== S1.6 (c) workspace packages with an exports map: alt/packages
+$ tsc -p alt/packages/kernel
+[exit 0]
+$ tsc -p alt/packages/inventory
+[exit 0]
+$ tsc -p alt/packages/orders
+[exit 0]
+$ tsc -p alt/packages/app
+[exit 0]
+$ node alt/packages/app/src/main.ts
+{ sku: 'pen', qty: 1 } pen in stock = 1
+[exit 0]
+
+-- a subpath the exports map of @alt/inventory does not list (app/src/deep.bad.ts)
+$ tsc -p alt/packages/app/tsconfig.bad.json
+alt/packages/app/src/deep.bad.ts(2,26): error TS2307: Cannot find module '@alt/inventory/src/internal/stock-repo.ts' or its corresponding type declarations.
+[exit 1]
+$ node alt/packages/app/src/deep.bad.ts
+Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './src/internal/stock-repo.ts' is not defined by "exports" in <lab>/alt/packages/app/node_modules/@alt/inventory/package.json imported from <lab>/alt/packages/app/src/deep.bad.ts
+  code: 'ERR_PACKAGE_PATH_NOT_EXPORTED'
+[exit 1]
+
+-- a package that is not in dependencies (orders/src/undeclared.bad.ts), and a relative path that leaves the package (orders/src/relative.bad.ts)
+$ tsc -p alt/packages/orders/tsconfig.bad.json   # both files are in this project
+alt/packages/orders/src/undeclared.bad.ts(2,22): error TS2307: Cannot find module '@alt/inventory' or its corresponding type declarations.
+[exit 1]
+$ node alt/packages/orders/src/undeclared.bad.ts
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@alt/inventory' imported from <lab>/alt/packages/orders/src/undeclared.bad.ts
+  code: 'ERR_MODULE_NOT_FOUND'
+[exit 1]
+$ node alt/packages/orders/src/relative.bad.ts
+relative path into inventory's private file: pen in stock = -3
+[exit 0]
+
+-- two workspace packages that depend on each other (alt/packages-cycle, a workspace of its own)
+$ pnpm install --offline   # in alt/packages-cycle
+[WARN] There are cyclic workspace dependencies: <lab>/alt/packages-cycle/a, <lab>/alt/packages-cycle/b
+Done in 55ms using pnpm v12.21.0
+[exit 0]
+$ node alt/packages-cycle/a/a.ts
+<lab>/alt/packages-cycle/b/b.ts:3
+export const B = `b built from ${A}`; // read while the modules load
+                                 ^
+
+... (8 more lines)
+[exit 1]
+
+== S1.7 the service: shop/ (one package, area folders, internal/ private by the two checks)
+$ tsc -p shop/tsconfig.json
+[exit 0]
+$ eslint shop/src shop/tests shop/lab
+[exit 0]
+$ depcruise shop/src shop/tests
+
+✔ no dependency violations found (52 modules, 121 dependencies cruised)
+[exit 0]
+
+== S1.8 who imports whom in shop/src (from the dependency-cruiser graph; folders, not files; test files left out)
+inventory          -> kernel npm:zod platform/db
+orders             -> kernel npm:express npm:zod platform/config platform/db platform/http
+payments           -> kernel npm:zod platform/config
+platform/config    -> npm:zod
+platform/db        -> npm:node-pg-migrate npm:pg platform/config
+platform/http      -> npm:express npm:zod platform/config
+platform/outbox    -> platform/db
+platform/redis     -> npm:redis npm:zod platform/config
+platform/ws        -> npm:ws platform/config
+programs/api       -> inventory npm:express orders payments platform/config platform/db platform/http platform/outbox platform/ws queries
+programs/migrate   -> platform/db
+programs/worker    -> inventory npm:zod platform/config platform/db platform/outbox platform/redis
+queries            -> platform/db
+
+== S1.9 what each program reaches (transitively), from the same graph
+shop/src/programs/api/main.ts: 26 local modules; npm packages: express, pg, ws, zod
+  reaches express: true   ws: true   redis: false
+shop/src/programs/worker/main.ts: 13 local modules; npm packages: pg, redis, zod
+  reaches express: false   ws: false   redis: true
+
+-- control: the same "reaches no HTTP library" rule with the api program as the entry file (alt/reachable-check.cjs)
+$ depcruise shop/src --config alt/reachable-check.cjs
+
+  error api-reaches-no-http-library (control: must fail): shop/src/programs/api/main.ts → node_modules/.pnpm/ws@8.23.2/node_modules/ws/wrapper.mjs
+      shop/src/platform/ws/hub.ts →
+      node_modules/.pnpm/ws@8.23.2/node_modules/ws/wrapper.mjs
+  error api-reaches-no-http-library (control: must fail): shop/src/programs/api/main.ts → node_modules/.pnpm/express@5.3.0_supports-color@7.2.0/node_modules/express/index.js
+      shop/src/programs/api/app.ts →
+      node_modules/.pnpm/express@5.3.0_supports-color@7.2.0/node_modules/express/index.js
+
+... (3 more lines)
+[exit 2]
+
+== S1.10 the lint tooling and TypeScript 7: ESLint + typescript-eslint in a package whose only TypeScript is 7.0.2 (alt/lint-ts7)
+$ eslint src   # in alt/lint-ts7
+typescript-eslint does not support TS 7.0.
+Please see https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/#running-side-by-side-with-typescript-6.0 to run typescript-eslint using the TS 6 API.
+See also https://github.com/typescript-eslint/typescript-eslint/issues/10940 for tracking typescript-eslint's support for TS >=7.1
+
+Oops! Something went wrong! :(
+
+ESLint: 10.17.0
+
+Error: typescript-eslint does not support TS 7.0.
+... (11 more lines)
+[exit 2]
