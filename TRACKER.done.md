@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-218 webgpu: cover the specification chapters the learning path marks not yet
+- status: done
+- next: A second research wave: render bundles, draw calls, blending and stencil, occlusion queries, external textures, canvas colour spaces, per-feature behaviour, texture format tables; WGSL statements, operators, texture and sampler types, per-function built-in signatures; a Direct3D 12 / Metal / Vulkan mapping table (no source found yet)
+- from: 2026-12-16
+- closed: 2026-12-16
+
 ### T-220 webgpu: link threejs and babylonjs once those topics are merged
 - status: done
 - next: Check that knowledge/threejs/ and knowledge/babylonjs/ exist, then re-add the Related line removed from knowledge/webgpu/wgsl/entry-points-and-built-ins.md and confirm the other webgpu docs' path links resolve
