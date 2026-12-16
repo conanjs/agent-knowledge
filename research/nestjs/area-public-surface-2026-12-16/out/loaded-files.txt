@@ -1,0 +1,100 @@
+# P8: files loaded by one require() of the compiled service (CommonJS), counted from require.cache after reflect-metadata; one run each, no timing
+# 2026-12-16T03:11:22Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+
+## a consumer that needs one name of the orders area: ordersSection (the settings section)
+--- option A: the only import the rules allow from outside is the folder (index.js)
+require('areas/orders/index'): 1021 files, of them 35 of the service, 25 packages; @nestjs/common=yes @nestjs/core=no @nestjs/websockets=yes @nestjs/typeorm=yes typeorm=yes class-validator=yes ws=no zod=yes
+    areas/orders/index.js
+    areas/orders/orders.module.js
+    platform/outbox/index.js
+    platform/outbox/outbox.js
+    platform/outbox/outbox.entity.js
+    platform/outbox/outbox.module.js
+    platform/di/index.js
+    platform/di/bind-port.js
+    platform/outbox/outbox.relay.js
+    platform/database/index.js
+    platform/database/database.config.js
+    platform/config/index.js
+    platform/config/secret.js
+    platform/config/section.js
+    platform/config/settings.module.js
+    platform/database/database.module.js
+    platform/database/statement-counter.js
+    platform/database/tx.js
+    areas/orders/order.entity.js
+    areas/orders/orders.controller.js
+    kernel/index.js
+    kernel/sku.js
+    kernel/money.js
+    kernel/domain-error.js
+    areas/orders/dto/create-order.request.js
+    areas/orders/dto/order.response.js
+    areas/orders/orders.service.js
+    areas/orders/dto/order-placed.event.js
+    areas/orders/orders.config.js
+    areas/orders/orders.feed.js
+    areas/orders/orders.ports.js
+    areas/orders/orders.store.js
+    areas/orders/orders.gateway.js
+    platform/ws/index.js
+    platform/ws/bounded-broadcast.js
+--- options B and C: the file that declares it
+require('areas/orders/orders.config'): 337 files, of them 5 of the service, 5 packages; @nestjs/common=yes @nestjs/core=no @nestjs/websockets=no @nestjs/typeorm=no typeorm=no class-validator=no ws=no zod=yes
+    areas/orders/orders.config.js
+    platform/config/index.js
+    platform/config/secret.js
+    platform/config/section.js
+    platform/config/settings.module.js
+--- option D: the file that declares it
+require('areas/orders/orders.config'): 337 files, of them 5 of the service, 5 packages; @nestjs/common=yes @nestjs/core=no @nestjs/websockets=no @nestjs/typeorm=no typeorm=no class-validator=no ws=no zod=yes
+    areas/orders/orders.config.js
+    platform/config/index.js
+    platform/config/secret.js
+    platform/config/section.js
+    platform/config/settings.module.js
+
+## a consumer that needs one name of the payments area: PaymentsConfig
+--- option A
+require('areas/payments/index'): 345 files, of them 13 of the service, 5 packages; @nestjs/common=yes @nestjs/core=no @nestjs/websockets=no @nestjs/typeorm=no typeorm=no class-validator=no ws=no zod=yes
+    areas/payments/index.js
+    areas/payments/payments.module.js
+    areas/payments/payments.service.js
+    kernel/index.js
+    kernel/sku.js
+    kernel/money.js
+    kernel/domain-error.js
+    areas/payments/payments.config.js
+    platform/config/index.js
+    platform/config/secret.js
+    platform/config/section.js
+    platform/config/settings.module.js
+    areas/payments/provider/provider.client.js
+--- options B and C
+require('areas/payments/payments.config'): 337 files, of them 5 of the service, 5 packages; @nestjs/common=yes @nestjs/core=no @nestjs/websockets=no @nestjs/typeorm=no typeorm=no class-validator=no ws=no zod=yes
+    areas/payments/payments.config.js
+    platform/config/index.js
+    platform/config/secret.js
+    platform/config/section.js
+    platform/config/settings.module.js
+
+## the whole program: the root module of the API and of the worker
+--- shop/a-barrel
+require('api.module'): 1045 files, of them 58 of the service, 26 packages; @nestjs/common=yes @nestjs/core=yes @nestjs/websockets=yes @nestjs/typeorm=yes typeorm=yes class-validator=yes ws=no zod=yes
+require('worker.module'): 761 files, of them 34 of the service, 26 packages; @nestjs/common=yes @nestjs/core=no @nestjs/websockets=no @nestjs/typeorm=yes typeorm=yes class-validator=no ws=no zod=yes
+--- shop/bc-files
+require('api.module'): 1042 files, of them 55 of the service, 26 packages; @nestjs/common=yes @nestjs/core=yes @nestjs/websockets=yes @nestjs/typeorm=yes typeorm=yes class-validator=yes ws=no zod=yes
+require('worker.module'): 760 files, of them 33 of the service, 26 packages; @nestjs/common=yes @nestjs/core=no @nestjs/websockets=no @nestjs/typeorm=yes typeorm=yes class-validator=no ws=no zod=yes
+--- shop/d-internal
+require('api.module'): 1042 files, of them 55 of the service, 26 packages; @nestjs/common=yes @nestjs/core=yes @nestjs/websockets=yes @nestjs/typeorm=yes typeorm=yes class-validator=yes ws=no zod=yes
+require('worker.module'): 760 files, of them 33 of the service, 26 packages; @nestjs/common=yes @nestjs/core=no @nestjs/websockets=no @nestjs/typeorm=yes typeorm=yes class-validator=no ws=no zod=yes
+
+## the import graph dependency-cruiser sees (src and test)
+option A:        100 modules, 247 dependencies cruised
+options B and C: 97 modules, 243 dependencies cruised
+option D:        97 modules, 243 dependencies cruised
+
+## names importable from outside, per area: the names index.ts re-exports (A) against every export of the public files (B, C, D)
+orders: index.ts re-exports 7 names; the public files export 7 names
+inventory: index.ts re-exports 4 names; the public files export 4 names
+payments: index.ts re-exports 4 names; the public files export 4 names

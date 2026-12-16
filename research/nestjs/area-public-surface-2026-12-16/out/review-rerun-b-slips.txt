@@ -1,0 +1,53 @@
+# Review re-run, option B (shop/bc-files, area-public-files.json). TypeScript 6.0.3, ESLint v10.17.0, eslint-plugin-boundaries 7.4.5, dependency-cruiser 18.9.1
+# 2026-12-16T03:24:43Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# rule files: eslint.b.config.mjs, eslint.core.b.config.mjs, .dependency-cruiser.b.cjs; one run per probe
+
+## S1 a private helper whose name starts with the name of a public file
++ src/areas/orders/orders.service.helper.ts
+    export function priceWithTax(cents: number): number {
+      return Math.round(cents * 1.1);
+    }
++ src/s1-outside.ts
+    import { priceWithTax } from './areas/orders/orders.service.helper';
+    export const s1 = priceWithTax(100);
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:30 error orders.service.helper.ts is not in the list of public files of the orders area (area-public-files.json) boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error './areas/orders/orders.service.helper' import is restricted from being used by a pattern. Import a public file of the area (area-public-files.json) no-restricted-imports
+dependency-cruiser        : exit 1  error area-only-its-public-files: src/s1-outside.ts → src/areas/orders/orders.service.helper.ts
+
+## S2 a private file with the name of a public file, one folder down
++ src/areas/orders/dto/orders.config.ts
+    export const ORDERS_DTO_DEFAULTS = { maxQty: 1 };
++ src/s2-outside.ts
+    import { ORDERS_DTO_DEFAULTS } from './areas/orders/dto/orders.config';
+    export const s2 = ORDERS_DTO_DEFAULTS.maxQty;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:37 error dto/orders.config.ts is not in the list of public files of the orders area (area-public-files.json) boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error './areas/orders/dto/orders.config' import is restricted from being used by a pattern. Import a public file of the area (area-public-files.json) no-restricted-imports
+dependency-cruiser        : exit 1  error area-only-its-public-files: src/s2-outside.ts → src/areas/orders/dto/orders.config.ts
+
+## S3 the list names a file that does not exist (orders.events.ts); the tree is otherwise clean
+~ area-public-files.json: "orders": ["orders.module.ts", "orders.service.ts", "orders.ports.ts", "orders.config.ts", "orders.events.ts"],
+src/areas/orders/orders.events.ts exists: no
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (97 modules, 243 dependencies cruised)
+
+## S4 with that entry still in the list, a helper is created under that name and a program root imports it
++ src/areas/orders/orders.events.ts
+    export const ORDER_EVENTS = ['orders.order-placed.v1'] as const;
++ src/s4-outside.ts
+    import { ORDER_EVENTS } from './areas/orders/orders.events';
+    export const s4 = ORDER_EVENTS.length;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (99 modules, 244 dependencies cruised)
+
+## after every probe: the tree is clean again
+$ depcruise src test --config .dependency-cruiser.b.cjs
+
+✔ no dependency violations found (97 modules, 243 dependencies cruised)
+
+[exit 0]
