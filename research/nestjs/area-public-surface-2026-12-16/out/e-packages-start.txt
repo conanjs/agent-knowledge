@@ -1,0 +1,98 @@
+# Option E, P7: build, unit tests and one start of the API program (shop/e-packages). TypeScript 6.0.3, Vitest 5.1.2, PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1)
+# 2026-12-16T05:39:41Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# one run each
+
+## the build: tsc -b from the workspace root, after every dist/ folder was removed
+$ tsc -b
+[exit 0]
+app: 11 .js, 11 .d.ts; inventory: 8 .js, 8 .d.ts; kernel: 4 .js, 4 .d.ts; orders: 12 .js, 12 .d.ts; payments: 5 .js, 5 .d.ts; platform: 26 .js, 26 .d.ts; queries: 4 .js, 4 .d.ts; 
+files in the seven dist/ folders: 151; compiled specs among them: 0; entry files of the app package: api.module.js api.setup.js main.js migrate.js worker.js worker.module.js 
+
+## the unit tests: vitest run from the workspace root (packages/*/src/**/*.spec.ts)
+$ vitest run
+ ✓ packages/inventory/src/stock-rules.spec.ts > canTake (private to the inventory area) > allows a quantity up to what is on hand
+ ✓ packages/inventory/src/stock-rules.spec.ts > canTake (private to the inventory area) > refuses more than what is on hand, zero and fractions
+ ✓ packages/payments/src/payments.service.spec.ts > PaymentsService.authorize > repeats a call that got no answer, with the same idempotency key
+ ✓ packages/payments/src/payments.service.spec.ts > PaymentsService.authorize > does not repeat a refusal
+ ✓ packages/orders/src/orders.service.spec.ts > OrdersService.place > passes its one transaction to the stock port, the store and the outbox
+ ✓ packages/orders/src/orders.service.spec.ts > OrdersService.place > refuses a quantity over the limit before any port is called
+ ✓ packages/orders/src/orders.service.spec.ts > OrdersService.place > writes no event and tells no listener when the payment is declined
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+[exit 0]
+
+## one copy of each framework package
+@nestjs/common: 1 folder(s)
+    node_modules/.pnpm/@nestjs+common@12.6.3_class_<hash>  <- app, inventory, orders, payments, platform, queries
+@nestjs/core: 1 folder(s)
+    node_modules/.pnpm/@nestjs+core@12.6.3_@nestjs_<hash>  <- app, inventory, orders, payments, platform, queries
+@nestjs/typeorm: 1 folder(s)
+    node_modules/.pnpm/@nestjs+typeorm@12.0.3_@nes_<hash>  <- app, inventory, orders, platform
+typeorm: 1 folder(s)
+    node_modules/.pnpm/typeorm@1.1.4_ioredis@6.2.0_<hash>  <- app, inventory, orders, platform, queries
+reflect-metadata: 1 folder(s)
+    node_modules/.pnpm/reflect-metadata@0.2.2  <- app, inventory, orders, payments, platform, queries
+rxjs: 1 folder(s)
+    node_modules/.pnpm/rxjs@7.8.2  <- app, inventory, orders, payments, platform, queries
+
+## the start: migrate, then the API program, then two requests
+$ node packages/app/dist/migrate.js
+applied: InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+[exit 0]
+$ node packages/app/dist/main.js   (HTTP_PORT=56660 DB_SCHEMA=pkge_e), then two requests, then the process is stopped
+[Nest] LOG [NestApplication] Nest application successfully started +2ms
+Nest log lines 'dependencies initialized': 15; routes mapped: 3
+GET /orders          -> [] [HTTP 200]
+GET /order-summaries -> [] [HTTP 200]
+
+## pnpm-workspace.yaml gets dedupePeerDependents: false, then pnpm install --offline: still one copy
+$ pnpm install --offline
+Done in <time> using pnpm v12.21.0
+[exit 0]
+@nestjs/common: 1 folder(s)
+@nestjs/core: 1 folder(s)
+@nestjs/typeorm: 1 folder(s)
+typeorm: 1 folder(s)
+reflect-metadata: 1 folder(s)
+rxjs: 1 folder(s)
+$ pnpm install --frozen-lockfile --offline   (the committed files again)
+Done in <time> using pnpm v12.21.0
+[exit 0]
+
+## a second copy of typeorm, made by hand: the link packages/inventory/node_modules/typeorm is replaced by a copy of the folder it points to
+# pnpm did not install a second copy in this lab, so this one is made by hand. The copy finds typeorm's own dependencies through NODE_PATH.
+typeorm: 2 folder(s)
+    node_modules/.pnpm/typeorm@1.1.4_ioredis@6.2.0_<hash>  <- app, orders, platform, queries
+    packages/inventory/node_modules/typeorm (a folder of its own, not a link)  <- inventory
+$ node packages/app/dist/migrate.js
+applied: InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+[exit 0]
+$ NODE_PATH=node_modules/.pnpm/node_modules node packages/app/dist/main.js   (HTTP_PORT=56661 DB_SCHEMA=pkge_dup)
+[Nest] ERROR [ExceptionHandler] UnknownDependenciesException [Error]: Nest can't resolve dependencies of the InventoryService (?, InventoryStore). Please make sure that the argument DataSource at index [0] is available in the InventoryModule module.
+Nest log lines 'dependencies initialized': 6; routes mapped: 0
+the program did not answer on port 56661
+$ pnpm install --frozen-lockfile --offline   (the link again)
+Done in <time> using pnpm v12.21.0
+[exit 0]
+typeorm: 1 folder(s)
+
+## nest build and nest start in the app package (Nest CLI 12.0.15, no nest-cli.json)
+--- nest build with no package built yet
+$ nest build -p tsconfig.json
+src/api.module.ts:3:33 - error TS2307: Cannot find module '@shop/inventory/inventory.module' or its corresponding type declarations.
+3 import { InventoryModule } from '@shop/inventory/inventory.module';
+                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+src/api.module.ts:4:34 - error TS2307: Cannot find module '@shop/inventory/inventory.service' or its corresponding type declarations.
+[exit 1]
+files in packages/app/dist: 23; in the other six dist/ folders: 0
+--- nest build after tsc -b built the six other packages
+$ nest build -p tsconfig.json
+[exit 0]
+files in packages/app/dist: 23
+--- nest start in the app package (it builds the app package, then runs dist/main.js)
+applied: InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+$ nest start -p tsconfig.json   (HTTP_PORT=56662 DB_SCHEMA=pkge_nest)
+[Nest] LOG [NestApplication] Nest application successfully started +3ms
+Nest log lines 'dependencies initialized': 15; routes mapped: 3
+GET /orders          -> [] [HTTP 200]
+GET /order-summaries -> [] [HTTP 200]

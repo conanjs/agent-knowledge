@@ -1,0 +1,20 @@
+# Review re-run for option E (shop/e-packages): a package imports a package that only the workspace root declares. TypeScript 6.0.3
+# 2026-12-16T05:49:38Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64; one run
+
+## R1 the kernel package imports typescript: a devDependency of the workspace root's package.json, declared by no package under packages/
+shop/node_modules exists: no; the lab folder's node_modules exists: no
+shop/e-packages/node_modules/typescript exists: yes; packages/kernel/node_modules exists: no
+packages that declare typescript: package.json 
++ packages/kernel/src/r1-root-dependency.ts
+    import ts from 'typescript';
+    export const compilerVersion = ts.version;
+tsc -b                    : exit 0 
+node require()            : exit 0 compilerVersion = 6.0.3
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (117 modules, 244 dependencies cruised)
+
+## R2 the same reach is what the committed sources use: the three spec files import vitest, which only the workspace root declares
+packages/inventory/src/stock-rules.spec.ts:1:import { describe, expect, it } from 'vitest';
+packages/orders/src/orders.service.spec.ts:4:import { describe, expect, it } from 'vitest';
+packages/payments/src/payments.service.spec.ts:1:import { describe, expect, it } from 'vitest';
+packages that declare vitest: package.json 

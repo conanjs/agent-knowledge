@@ -1,0 +1,123 @@
+# Option E: building the seven packages (shop/e-packages). TypeScript 6.0.3; every time is one observation, not a benchmark
+# 2026-12-16T05:38:20Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+
+## what the layout adds: configuration files
+workspace root: .dependency-cruiser.cjs eslint.config.mjs package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json tsconfig.json vitest.config.mts 
+packages/app: package.json 40 lines; tsconfig.json 34 lines; tsconfig.spec.json 35 lines; 
+packages/inventory: package.json 33 lines; tsconfig.json 22 lines; tsconfig.spec.json 22 lines; 
+packages/kernel: package.json 14 lines; tsconfig.json 14 lines; 
+packages/orders: package.json 45 lines; tsconfig.json 22 lines; tsconfig.spec.json 22 lines; 
+packages/payments: package.json 31 lines; tsconfig.json 22 lines; tsconfig.spec.json 22 lines; 
+packages/platform: package.json 54 lines; tsconfig.json 19 lines; 
+packages/queries: package.json 21 lines; tsconfig.json 14 lines; 
+lines of package.json and tsconfig*.json in the seven packages: 486; in the workspace root (package.json, pnpm-workspace.yaml, tsconfig.base.json, tsconfig.json): 54
+the same service as one package, shop/bc-files with its share of shop/package.json: package.json 49 lines, tsconfig.json 10, tsconfig.build.json 6, area-public-files.json 5
+
+## B1 a clean build with project references: one command from the workspace root
+$ tsc -b --verbose
+12:38:23 pm - Building project '<lab>/shop/e-packages/packages/kernel/tsconfig.json'...
+12:38:24 pm - Building project '<lab>/shop/e-packages/packages/platform/tsconfig.json'...
+12:38:27 pm - Building project '<lab>/shop/e-packages/packages/orders/tsconfig.json'...
+12:38:28 pm - Building project '<lab>/shop/e-packages/packages/inventory/tsconfig.json'...
+12:38:29 pm - Building project '<lab>/shop/e-packages/packages/payments/tsconfig.json'...
+12:38:29 pm - Building project '<lab>/shop/e-packages/packages/queries/tsconfig.json'...
+12:38:29 pm - Building project '<lab>/shop/e-packages/packages/app/tsconfig.json'...
+12:38:30 pm - Building project '<lab>/shop/e-packages/packages/orders/tsconfig.spec.json'...
+12:38:31 pm - Building project '<lab>/shop/e-packages/packages/inventory/tsconfig.spec.json'...
+12:38:31 pm - Building project '<lab>/shop/e-packages/packages/payments/tsconfig.spec.json'...
+12:38:32 pm - Building project '<lab>/shop/e-packages/packages/app/tsconfig.spec.json'...
+[exit 0; 9.8 s]
+files in the seven dist/ folders: 151
+
+## B2 the same command again, nothing edited
+$ tsc -b --verbose
+12:38:33 pm - Project 'packages/kernel/tsconfig.json' is up to date because newest input 'packages/kernel/src/domain-error.ts' is older than output 'packages/kernel/dist/tsconfig.tsbuildinfo'
+12:38:33 pm - Project 'packages/platform/tsconfig.json' is up to date because newest input 'packages/platform/src/ws/index.ts' is older than output 'packages/platform/dist/tsconfig.tsbuildinfo'
+12:38:33 pm - Project 'packages/orders/tsconfig.json' is up to date because newest input 'packages/orders/src/orders.config.ts' is older than output 'packages/orders/dist/tsconfig.tsbuildinfo'
+12:38:33 pm - Project 'packages/inventory/tsconfig.json' is up to date because newest input 'packages/inventory/src/stock.entity.ts' is older than output 'packages/inventory/dist/tsconfig.tsbuildinfo'
+12:38:33 pm - Project 'packages/payments/tsconfig.json' is up to date because newest input 'packages/payments/src/provider/provider.dto.ts' is older than output 'packages/payments/dist/tsconfig.tsbuildinfo'
+12:38:33 pm - Project 'packages/queries/tsconfig.json' is up to date because newest input 'packages/queries/src/order-summaries/order-summaries.query.ts' is older than output 'packages/queries/dist/tsconfig.tsbuildinfo'
+12:38:33 pm - Project 'packages/app/tsconfig.json' is up to date because newest input 'packages/app/src/worker.ts' is older than output 'packages/app/dist/tsconfig.tsbuildinfo'
+12:38:33 pm - Project 'packages/orders/tsconfig.spec.json' is up to date because newest input 'packages/orders/src/orders.config.ts' is older than output 'packages/orders/dist/tsconfig.spec.tsbuildinfo'
+12:38:33 pm - Project 'packages/inventory/tsconfig.spec.json' is up to date because newest input 'packages/inventory/src/stock.entity.ts' is older than output 'packages/inventory/dist/tsconfig.spec.tsbuildinfo'
+12:38:33 pm - Project 'packages/payments/tsconfig.spec.json' is up to date because newest input 'packages/payments/src/provider/provider.dto.ts' is older than output 'packages/payments/dist/tsconfig.spec.tsbuildinfo'
+12:38:33 pm - Project 'packages/app/tsconfig.spec.json' is up to date because newest input 'packages/app/src/worker.ts' is older than output 'packages/app/dist/tsconfig.spec.tsbuildinfo'
+[exit 0; 0.8 s]
+
+## B3 after an edit inside one method of packages/orders/src/orders.service.ts (its .d.ts does not change)
+~ 21:  private readonly editedForTheLab = 1;
+$ tsc -b --verbose
+12:38:35 pm - Project 'packages/kernel/tsconfig.json' is up to date because newest input 'packages/kernel/src/domain-error.ts' is older than output 'packages/kernel/dist/tsconfig.tsbuildinfo'
+12:38:35 pm - Project 'packages/platform/tsconfig.json' is up to date because newest input 'packages/platform/src/ws/index.ts' is older than output 'packages/platform/dist/tsconfig.tsbuildinfo'
+12:38:35 pm - Building project '<lab>/shop/e-packages/packages/orders/tsconfig.json'...
+12:38:37 pm - Project 'packages/inventory/tsconfig.json' is up to date because newest input 'packages/inventory/src/stock.entity.ts' is older than output 'packages/inventory/dist/tsconfig.tsbuildinfo'
+12:38:37 pm - Project 'packages/payments/tsconfig.json' is up to date because newest input 'packages/payments/src/provider/provider.dto.ts' is older than output 'packages/payments/dist/tsconfig.tsbuildinfo'
+12:38:37 pm - Project 'packages/queries/tsconfig.json' is up to date because newest input 'packages/queries/src/order-summaries/order-summaries.query.ts' is older than output 'packages/queries/dist/tsconfig.tsbuildinfo'
+12:38:37 pm - Building project '<lab>/shop/e-packages/packages/app/tsconfig.json'...
+12:38:37 pm - Updating unchanged output timestamps of project '<lab>/shop/e-packages/packages/app/tsconfig.json'...
+12:38:37 pm - Building project '<lab>/shop/e-packages/packages/orders/tsconfig.spec.json'...
+12:38:37 pm - Project 'packages/inventory/tsconfig.spec.json' is up to date because newest input 'packages/inventory/src/stock.entity.ts' is older than output 'packages/inventory/dist/tsconfig.spec.tsbuildinfo'
+12:38:37 pm - Project 'packages/payments/tsconfig.spec.json' is up to date because newest input 'packages/payments/src/provider/provider.dto.ts' is older than output 'packages/payments/dist/tsconfig.spec.tsbuildinfo'
+12:38:37 pm - Building project '<lab>/shop/e-packages/packages/app/tsconfig.spec.json'...
+[exit 0; 3.9 s]
+
+## B4 after an edit that changes what a public file of the orders package declares (a new export in orders.config.ts)
+$ tsc -b --verbose
+12:38:39 pm - Project 'packages/kernel/tsconfig.json' is up to date because newest input 'packages/kernel/src/domain-error.ts' is older than output 'packages/kernel/dist/tsconfig.tsbuildinfo'
+12:38:39 pm - Project 'packages/platform/tsconfig.json' is up to date because newest input 'packages/platform/src/ws/index.ts' is older than output 'packages/platform/dist/tsconfig.tsbuildinfo'
+12:38:39 pm - Building project '<lab>/shop/e-packages/packages/orders/tsconfig.json'...
+12:38:41 pm - Project 'packages/inventory/tsconfig.json' is up to date because newest input 'packages/inventory/src/stock.entity.ts' is older than output 'packages/inventory/dist/tsconfig.tsbuildinfo'
+12:38:41 pm - Project 'packages/payments/tsconfig.json' is up to date because newest input 'packages/payments/src/provider/provider.dto.ts' is older than output 'packages/payments/dist/tsconfig.tsbuildinfo'
+12:38:41 pm - Project 'packages/queries/tsconfig.json' is up to date because newest input 'packages/queries/src/order-summaries/order-summaries.query.ts' is older than output 'packages/queries/dist/tsconfig.tsbuildinfo'
+12:38:42 pm - Building project '<lab>/shop/e-packages/packages/app/tsconfig.json'...
+12:38:42 pm - Building project '<lab>/shop/e-packages/packages/orders/tsconfig.spec.json'...
+12:38:43 pm - Project 'packages/inventory/tsconfig.spec.json' is up to date because newest input 'packages/inventory/src/stock.entity.ts' is older than output 'packages/inventory/dist/tsconfig.spec.tsbuildinfo'
+12:38:43 pm - Project 'packages/payments/tsconfig.spec.json' is up to date because newest input 'packages/payments/src/provider/provider.dto.ts' is older than output 'packages/payments/dist/tsconfig.spec.tsbuildinfo'
+12:38:43 pm - Building project '<lab>/shop/e-packages/packages/app/tsconfig.spec.json'...
+[exit 0; 5.2 s]
+
+## B5 a clean build without tsc -b: tsc -p in each package, in dependency order
+--- pnpm -r run build runs the build script of every package in that order; on this machine it stopped before the first script:
+$ pnpm -r run build
+Scope: 7 of 8 workspace projectsError:   × writing <lab>/shop/e-packages/node_modules/.pnpm-task-run-state-v1/<hash>.jsonlThe system cannot find the path specified. (os error 3)
+[exit 1]
+(the path pnpm names is longer than 260 characters here, the limit of Windows paths without the long-path setting; the lab folder lies deep in a temporary folder)
+--- the same order by hand: seven commands
+$ tsc -p packages/kernel/tsconfig.json
+[exit 0]
+$ tsc -p packages/platform/tsconfig.json
+[exit 0]
+$ tsc -p packages/orders/tsconfig.json
+[exit 0]
+$ tsc -p packages/inventory/tsconfig.json
+[exit 0]
+$ tsc -p packages/payments/tsconfig.json
+[exit 0]
+$ tsc -p packages/queries/tsconfig.json
+[exit 0]
+$ tsc -p packages/app/tsconfig.json
+[exit 0]
+[seven commands; 21.2 s]
+files in the seven dist/ folders: 147 (the *.spec.ts files are not type-checked by these commands)
+
+## B6 one package alone on a clean tree: the app package before the packages it imports are built
+$ tsc -p packages/app/tsconfig.json
+packages/app/src/api.module.ts(3,33): error TS2307: Cannot find module '@shop/inventory/inventory.module' or its corresponding type declarations.
+packages/app/src/api.module.ts(4,34): error TS2307: Cannot find module '@shop/inventory/inventory.service' or its corresponding type declarations.
+packages/app/src/api.module.ts(5,31): error TS2307: Cannot find module '@shop/orders/orders.config' or its corresponding type declarations.
+... 30 lines with 'error TS' in all:  3 error TS18046; 25 error TS2307; 2 error TS7006;
+[exit 2; 2.9 s]
+
+## B7 an exports map that points at source files (the orders package: ./src/<file>.ts in place of ./dist/<file>.js and .d.ts)
+~ packages/orders/package.json exports: {"./orders.module":"./src/orders.module.ts","./orders.service":"./src/orders.service.ts","./orders.ports":"./src/orders.ports.ts","./orders.config":"./src/orders.config.ts"}
+$ tsc -b --force
+[exit 0; 10.6 s]
+$ node packages/app/dist/main.js   (it loads @shop/orders/orders.module through the edited map)
+<lab>/shop/e-packages/packages/orders/src/orders.module.ts:11
+@Module({})
+SyntaxError: Invalid or unexpected token
+[exit 1]
+$ vitest run
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+[exit 0]

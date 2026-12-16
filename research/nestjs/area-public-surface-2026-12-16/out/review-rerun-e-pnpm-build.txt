@@ -1,0 +1,31 @@
+# Review re-run for option E (shop/e-packages): pnpm -r run build, at the lab's location and in a copy at a shorter path. TypeScript 6.0.3
+# 2026-12-16T05:47:30Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64; one run each; the time is one observation, not a benchmark
+
+## R3 at the lab's location (B5 of out/e-packages-build.txt again)
+$ pnpm -r run build
+Scope: 7 of 8 workspace projectsError:   × writing <lab>/shop/e-packages/node_modules/.pnpm-task-run-state-v1/<hash>.jsonlThe system cannot find the path specified. (os error 3)
+[exit 1]
+length of the path of the workspace folder shop/e-packages on this machine: 137 characters
+length of the path pnpm names (the workspace folder, then node_modules, .pnpm-task-run-state-v1 and a file name of 91 characters): 266 characters
+the folder node_modules/.pnpm-task-run-state-v1 exists: yes (its path has 174 characters)
+
+## R4 the tracked files of shop/e-packages copied to a folder whose path has 69 characters, pnpm install --frozen-lockfile --offline there, every dist/ folder absent
+$ pnpm -r run build
+Scope: 7 of 8 workspace projects
+packages/queries build$ tsc -p tsconfig.json
+packages/kernel build$ tsc -p tsconfig.json
+packages/kernel build: Done
+packages/platform build$ tsc -p tsconfig.json
+packages/queries build: Done
+packages/platform build: Done
+packages/inventory build$ tsc -p tsconfig.json
+packages/orders build$ tsc -p tsconfig.json
+packages/payments build$ tsc -p tsconfig.json
+packages/inventory build: Done
+packages/payments build: Done
+packages/orders build: Done
+packages/app build$ tsc -p tsconfig.json
+packages/app build: Done
+[exit 0; 16.9 s]
+files in the seven dist/ folders: 147
+(the path pnpm would name there has 198 characters; the copy was removed after the run)
