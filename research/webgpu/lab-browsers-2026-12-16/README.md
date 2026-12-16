@@ -48,6 +48,26 @@ PASS = what the knowledge doc or the specification says; DIFFERS = the browser d
 
 Environment the pages reported: every browser gave `isSecureContext` true and `getPreferredCanvasFormat()` `"bgra8unorm"`. Chrome and Edge: 19 adapter features, 13 WGSL language features, `adapter.info` vendor `intel`, architecture `gen-9`. Firefox: 13 adapter features, 3 WGSL language features, every `adapter.info` string empty.
 
+## Third run: rules of the two reference docs of 2026-12-16 (`LAB_ONLY=wave2`)
+
+Same browsers, same machine, one run each, after the docs `draw-calls-and-render-state.md` and `statements-operators-and-texture-types.md` were written. Rendering goes to a 4x4 `rgba8unorm` texture read back through a buffer, so the canvas readback problem of C0 does not apply. Output: `out-<browser>-wave2.json`.
+
+| Probe | Rule | Chrome | Edge | Firefox |
+|---|---|---|---|---|
+| W1 | Indirect `firstInstance` 1 without `indirect-first-instance` is a no-op, no error (control with 0 draws red) | PASS | PASS | PASS |
+| W2 | Indirect offset 2 is a validation error | PASS | PASS | PASS |
+| W3 | Blend `"min"` with `"src-alpha"` fails pipeline creation | PASS | PASS | PASS |
+| W4 | `"src1"` without `dual-source-blending` throws `TypeError` | PASS | PASS | DIFFERS: validation error, no throw |
+| W5 | `draw()` after `executeBundles()` needs `setPipeline()` again | PASS | PASS | PASS |
+| W6 | Occlusion: covering draw non-zero, empty query 0 | PASS (1, 0) | PASS (1, 0) | PASS (1, 0) |
+| W7 | Depth format without `depthWriteEnabled` fails pipeline creation | PASS | PASS | PASS |
+| W8 | `switch` without `default` does not compile | PASS | PASS | PASS |
+| W9 | `a && b \|\| a` without parentheses does not compile | PASS | PASS | DIFFERS: compiles |
+| W10 | `continue` inside `continuing` does not compile | PASS | PASS | PASS |
+| W11 | WGSL language features (count, `buffer_view`) | 13, yes | 13, yes | 3, no |
+
+W6: a draw covering all 16 pixels gave 1, not 16, in all three; the specification only promises non-zero. Leftovers: the profile folder was deleted and no lab browser process was left.
+
 ## What this does and does not show
 
 - One run per browser on one machine and one GPU. A DIFFERS row says what these versions did here, not what every machine does.

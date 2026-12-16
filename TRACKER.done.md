@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-216 webgpu: decide the source-rank rules the five runs proposed
+- status: done
+- next: V decides: gpuweb.github.io/gpuweb/ 1, dawn.googlesource.com/dawn/ 1, webkit.org/blog/ 1, www.firefox.com/en-US/firefox/ 1, codelabs.developers.google.com/ 4, developer.chrome.com/docs/ 4, toji.dev/ 6, and webgpufundamentals.org/ (judges rated it 3 in one run and 6 in three); reports are in research/webgpu/*/report.md
+- from: 2026-12-16
+- closed: 2026-12-16
+
 ### T-218 webgpu: cover the specification chapters the learning path marks not yet
 - status: done
 - next: A second research wave: render bundles, draw calls, blending and stencil, occlusion queries, external textures, canvas colour spaces, per-feature behaviour, texture format tables; WGSL statements, operators, texture and sampler types, per-function built-in signatures; a Direct3D 12 / Metal / Vulkan mapping table (no source found yet)

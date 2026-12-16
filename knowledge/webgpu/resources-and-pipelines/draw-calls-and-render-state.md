@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: reference
 topic: webgpu/resources-and-pipelines
 status: verified
-applies-to: ["WebGPU W3C Candidate Recommendation Draft, 16 November 2026"]
+applies-to: ["WebGPU W3C Candidate Recommendation Draft, 16 November 2026", "Lab observations: Chrome 159.0.8154.59, Edge 159.0.4402.55, Firefox 162.0.1, Windows 11 x64"]
 last-verified: 2026-12-16
 last-updated: 2026-12-16
 tags: [webgpu, draw, draw-indexed, draw-indirect, vertex-buffer, index-buffer, blending, depth-stencil, render-bundle, occlusion-query]
@@ -90,6 +90,9 @@ The defaults of `depthWriteEnabled`, `depthCompare`, the stencil masks and the d
 - **Call `setPipeline()` and `setBindGroup()` again after `executeBundles()`.** The pass's binding state is reset, so a later `draw()` without them fails "valid to draw" ✅[^spec].
 - **Indirect draws skip the encode-time size checks.** The counts sit in a buffer that is read on the GPU, so the vertex buffer size check above is done for `draw()` but its indirect forms only check that the parameter block fits in the buffer ✅[^spec].
 
+- **One run in three browsers agreed with these rules, with one exception.** In Chrome, Edge and Firefox: an indirect `firstInstance` of 1 drew nothing and gave no error while the same draw with 0 drew; an indirect offset of 2 was a validation error; `"min"` with `"src-alpha"` failed pipeline creation; `draw()` after `executeBundles()` without `setPipeline()` failed and passed once the pipeline was set again; a depth format without `depthWriteEnabled` failed pipeline creation ✅[^lab]. The exception: a `"src1"` factor without `"dual-source-blending"` threw `TypeError` in Chrome and Edge, as written, but Firefox reported a validation error instead ✅[^lab]; catch both when testing for the feature.
+- **An occlusion result is not a sample count in practice.** A draw covering all 16 pixels of a 4×4 target gave 1 in all three browsers, and an empty query 0 ✅[^lab]; the specification promises only non-zero or zero, so test `result > 0`.
+
 ## Takeaways
 - An indirect buffer needs `INDIRECT` usage, a 4-byte aligned offset, and 16 bytes (`draw`) or 20 bytes (`drawIndexed`) of parameters; keep `firstInstance` 0 unless the feature is on.
 - `"min"` and `"max"` blending ignore the factors and require both to be `"one"`.
@@ -97,10 +100,11 @@ The defaults of `depthWriteEnabled`, `depthCompare`, the stencil masks and the d
 - Rebind the pipeline and bind groups after every `executeBundles()`. [rule-candidate]
 
 ## Verification status
-- Verified: 36 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 39 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - [WebGPU, W3C Candidate Recommendation Draft, 16 November 2026](https://www.w3.org/TR/webgpu/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: every Catalog table, Lookup notes. The saved text is `research/webgpu/resources-and-pipelines-2026-12-16/cache/5f71975aec06.txt`, sections 10.3.5, 10.3.6, 17.2.1, 17.2.3, 17.2.4, 18 and 20.3. [^spec]
+- `research/webgpu/lab-browsers-2026-12-16/` — the short run `LAB_ONLY=wave2` (probes W1–W11), one run per browser on 2026-12-16: Chrome 159.0.8154.59, Edge 159.0.4402.55, Firefox 162.0.1, Windows 11 x64, Intel UHD Graphics. Observations of these versions on one machine. [^lab]
 
 ## Related
 - `webgpu/resources-and-pipelines/resource-and-pipeline-defaults.md` — descriptor defaults for everything else, including the primitive state and render pass.

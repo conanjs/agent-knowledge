@@ -475,8 +475,149 @@ async function miniPhase() {
   device.destroy();
 }
 
+// Third, short run (?only=wave2, TRACKER T-218/T-217 follow-up): one probe per rule of the two
+// reference docs written on 2026-12-16 (draw-calls-and-render-state.md, statements-operators-and-texture-types.md).
+// Rendering goes to a 4x4 rgba8unorm texture read back through a buffer, not to a canvas.
+async function wave2Phase() {
+  const adapter = await navigator.gpu.requestAdapter();
+  const device = await adapter.requestDevice();
+  const fmt = 'rgba8unorm';
+  const wgsl = `
+    @vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+      let p = array(vec2f(-1, -1), vec2f(3, -1), vec2f(-1, 3));
+      return vec4f(p[i], 0.5, 1);
+    }
+    @fragment fn fs() -> @location(0) vec4f { return vec4f(1, 0, 0, 1); }`;
+  const module = device.createShaderModule({ code: wgsl });
+  const pipeDesc = (extra = {}) => ({
+    layout: 'auto', vertex: { module }, fragment: { module, targets: [{ format: fmt, ...(extra.target ?? {}) }] },
+    ...(extra.depthStencil ? { depthStencil: extra.depthStencil } : {}),
+  });
+  const pipeline = device.createRenderPipeline(pipeDesc());
+  const scoped = async (fn) => {
+    device.pushErrorScope('validation');
+    let thrown = null;
+    try { await fn(); } catch (e) { thrown = errInfo(e); }
+    const err = await device.popErrorScope();
+    return { thrown, validationError: err ? err.message.slice(0, 160) : null };
+  };
+  const target = () => device.createTexture({ size: [4, 4], format: fmt, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC });
+  const pass = (enc, tex, extra = {}) => enc.beginRenderPass({
+    colorAttachments: [{ view: tex.createView(), loadOp: 'clear', storeOp: 'store', clearValue: [0, 0, 0, 1] }], ...extra,
+  });
+  async function readTexel(tex) {
+    const buf = device.createBuffer({ size: 256 * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+    const enc = device.createCommandEncoder();
+    enc.copyTextureToBuffer({ texture: tex }, { buffer: buf, bytesPerRow: 256 }, [4, 4]);
+    device.queue.submit([enc.finish()]);
+    await buf.mapAsync(GPUMapMode.READ);
+    const px = [...new Uint8Array(buf.getMappedRange(0, 4))];
+    buf.unmap();
+    return px;
+  }
+  async function drawIndirectWith(params, offset = 0) {
+    const ind = device.createBuffer({ size: 32, usage: GPUBufferUsage.INDIRECT | GPUBufferUsage.COPY_DST });
+    device.queue.writeBuffer(ind, offset - (offset % 4), new Uint32Array(params));
+    const tex = target();
+    const r = await scoped(() => {
+      const enc = device.createCommandEncoder();
+      const p = pass(enc, tex);
+      p.setPipeline(pipeline);
+      p.drawIndirect(ind, offset);
+      p.end();
+      device.queue.submit([enc.finish()]);
+    });
+    return { ...r, texel: await readTexel(tex) };
+  }
+
+  const control = await drawIndirectWith([3, 1, 0, 0]);
+  const w1 = await drawIndirectWith([3, 1, 0, 1]);
+  rec('W1', 'drawIndirect with firstInstance 1 and no indirect-first-instance feature is a no-op without error (control draws red)',
+    { feature: device.features.has('indirect-first-instance'), control, firstInstance1: w1 },
+    control.texel[0] === 255 && w1.texel[0] === 0 && !w1.validationError && !w1.thrown);
+  const w2 = await drawIndirectWith([3, 1, 0, 0], 2);
+  rec('W2', 'drawIndirect with an offset that is not a multiple of 4 is a validation error', w2, !!w2.validationError);
+
+  const w3 = await scoped(() => device.createRenderPipeline(pipeDesc({ target: { blend: {
+    color: { operation: 'min', srcFactor: 'src-alpha', dstFactor: 'one' }, alpha: {} } } })));
+  rec('W3', 'blend operation "min" with a factor other than "one" fails pipeline creation', w3, !!(w3.validationError || w3.thrown));
+  const w4 = await scoped(() => device.createRenderPipeline(pipeDesc({ target: { blend: {
+    color: { srcFactor: 'src1', dstFactor: 'zero' }, alpha: {} } } })));
+  rec('W4', 'a src1 blend factor without the dual-source-blending feature throws TypeError', { feature: device.features.has('dual-source-blending'), ...w4 }, w4.thrown?.name === 'TypeError');
+
+  const bundleEnc = device.createRenderBundleEncoder({ colorFormats: [fmt] });
+  bundleEnc.setPipeline(pipeline); bundleEnc.draw(3);
+  const bundle = bundleEnc.finish();
+  const w5 = await scoped(() => {
+    const enc = device.createCommandEncoder();
+    const p = pass(enc, target());
+    p.setPipeline(pipeline);
+    p.executeBundles([bundle]);
+    p.draw(3); // no setPipeline() again
+    p.end();
+    device.queue.submit([enc.finish()]);
+  });
+  const w5ok = await scoped(() => {
+    const enc = device.createCommandEncoder();
+    const p = pass(enc, target());
+    p.executeBundles([]);
+    p.setPipeline(pipeline);
+    p.draw(3);
+    p.end();
+    device.queue.submit([enc.finish()]);
+  });
+  rec('W5', 'after executeBundles() the pipeline is cleared: draw() without setPipeline() fails; with it again it works', { withoutRebind: w5, withRebind: w5ok }, !!w5.validationError && !w5ok.validationError);
+
+  const qs = device.createQuerySet({ type: 'occlusion', count: 2 });
+  const qbuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC });
+  const qread = device.createBuffer({ size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
+  const w6 = await scoped(async () => {
+    const enc = device.createCommandEncoder();
+    const p = pass(enc, target(), { occlusionQuerySet: qs });
+    p.setPipeline(pipeline);
+    p.beginOcclusionQuery(0); p.draw(3); p.endOcclusionQuery();
+    p.beginOcclusionQuery(1); p.endOcclusionQuery();
+    p.end();
+    enc.resolveQuerySet(qs, 0, 2, qbuf, 0);
+    enc.copyBufferToBuffer(qbuf, 0, qread, 0, 16);
+    device.queue.submit([enc.finish()]);
+    await qread.mapAsync(GPUMapMode.READ);
+  });
+  const counts = [...new BigUint64Array(qread.getMappedRange())].map(String);
+  rec('W6', 'occlusion query: a draw covering the target gives a non-zero result, an empty query gives 0', { ...w6, counts }, counts[0] !== '0' && counts[1] === '0');
+
+  const w7 = await scoped(() => device.createRenderPipeline(pipeDesc({ depthStencil: { format: 'depth24plus' } })));
+  rec('W7', 'a depth format without depthWriteEnabled fails pipeline creation', w7, !!(w7.validationError || w7.thrown));
+
+  async function compileErrors(code) {
+    const m = device.createShaderModule({ code });
+    const info = await m.getCompilationInfo();
+    return info.messages.filter((x) => x.type === 'error').map((x) => x.message.slice(0, 120));
+  }
+  const fnWrap = (body) => `@compute @workgroup_size(1) fn main() { ${body} }`;
+  const okSwitch = await compileErrors(fnWrap('var x = 1; switch x { case 1: { x = 2; } default: { } }'));
+  const noDefault = await compileErrors(fnWrap('var x = 1; switch x { case 1: { x = 2; } }'));
+  rec('W8', 'a switch without a default clause does not compile (control with default compiles)', { okSwitch, noDefault }, okSwitch.length === 0 && noDefault.length > 0);
+  const mixed = await compileErrors(fnWrap('let a = true; let b = false; let c = a && b || a; _ = c;'));
+  const paren = await compileErrors(fnWrap('let a = true; let b = false; let c = (a && b) || a; _ = c;'));
+  rec('W9', 'a && b || c without parentheses does not compile (with parentheses it does)', { mixed, paren }, mixed.length > 0 && paren.length === 0);
+  const contInContinuing = await compileErrors(fnWrap('var i = 0; loop { continuing { i++; if i > 2 { continue; } break if i > 3; } }'));
+  rec('W10', 'continue inside a continuing statement does not compile', { contInContinuing }, contInContinuing.length > 0);
+  rec('W11', 'WGSL language features reported, and whether buffer_view is among them',
+    { count: navigator.gpu.wgslLanguageFeatures.size, bufferView: navigator.gpu.wgslLanguageFeatures.has('buffer_view') }, null);
+  device.destroy();
+}
+
 async function main() {
   try {
+    if (new URLSearchParams(location.search).get('only') === 'wave2') {
+      await post('/result', { phase: 'env', results: { userAgent: navigator.userAgent } });
+      await wave2Phase();
+      await post('/result', { phase: 'final', results: results.splice(0) });
+      await post('/done', {});
+      logEl.textContent += 'DONE\n';
+      return;
+    }
     if (new URLSearchParams(location.search).get('only') === 'mini') {
       await post('/result', { phase: 'env', results: { userAgent: navigator.userAgent } });
       await miniPhase();

@@ -153,8 +153,8 @@ ranked-sources: true
 - [WebGPURenderer](https://threejs.org/manual/pages/webgpurenderer) — three.js, living. Rank 1. Backs: the automatic WebGL 2 backend, `forceWebGL`, unsupported custom materials. [^threejs]
 - [WebGPU API](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) — MDN Web Docs, living. Rank 3. Backs: secure context, compatibility mode, error scopes, the detection sample. [^mdn-webgpu]
 - [GPUDevice: lost property](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost) — MDN Web Docs, living. Rank 3. Backs: re-creating resources on a new device. [^mdn-lost]
+- [WebGPU from WebGL](https://webgpufundamentals.org/webgpu/lessons/webgpu-from-webgl.html) — WebGPU Fundamentals, living. Rank 3. Backs: the old method name in tutorial code. [^webgpufund]
 - [Render large scenes](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/large-scene-rendering) — Chrome for Developers, living. Rank 4. Backs: the fallback rule, context ordering, error scopes, the checklist, what the fallback loses. [^chrome-scenes]
-- [WebGPU from WebGL](https://webgpufundamentals.org/webgpu/lessons/webgpu-from-webgl.html) — WebGPU Fundamentals, living. Rank 6. Backs: the old method name in tutorial code. [^webgpufund]
 - [WebGPU Device Loss best practices](https://toji.dev/webgpu-best-practices/device-loss) — Toji.dev, living. Rank 6. Backs: null adapters, what users see on a loss, Chrome's crash limits, testing with `destroy()`. [^toji]
 - [Add WebGPU (navigator.gpu) on wgpu-core, oven-sh/bun #42768](https://github.com/oven-sh/bun/pull/42768) — Bun contributors, 2026. Rank 6. Backs: Bun having no `navigator.gpu`. [^bun-pr]
 

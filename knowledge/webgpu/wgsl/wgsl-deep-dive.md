@@ -339,7 +339,7 @@ Wrong: a `vec3<f32>` has size 12 but alignment 16, so `array<vec3<f32>, 8>` has 
 
 Holds only where the `uniform_buffer_standard_layout` language extension is supported. Without it, arrays in `uniform` need strides that are multiples of 16 and a struct-typed member needs `roundUp(16, SizeOf(S))` bytes before the next member (section 5.2), and a layout that breaks an address-space constraint is a shader-creation error ✅[^wgsl]. Chrome's "What's New in WebGPU (Chrome 144)" post describes the extension: uniform buffers are no longer required to have 16-byte alignment on array elements, or to pad nested structure offsets to a multiple of 16 bytes ✅[^chrome144]. Do instead: add `@align(16)` or `@size(16)` as in section 4.4, which the spec presents as a way to mechanically transform a GLSL buffer with `std140` layout to WGSL ✅[^wgsl]; or feature-detect the extension and write `requires uniform_buffer_standard_layout;` (section 4.4).
 
-A WGSL layout mistake and a host-side offset mistake fail differently. The first is a shader-creation error the compiler reports. The second is, per the spec (Rank 1), a dynamic error: buffer data are shared without reformatting, so "it is a dynamic error if buffer producers and consumers do not agree on the memory layout" ✅[^wgsl]; dynamic errors may or may not be detectable (section 1), and in practice nothing reports it, as WebGPU Fundamentals (Rank 6) observes in the previous entry.
+A WGSL layout mistake and a host-side offset mistake fail differently. The first is a shader-creation error the compiler reports. The second is, per the spec (Rank 1), a dynamic error: buffer data are shared without reformatting, so "it is a dynamic error if buffer producers and consumers do not agree on the memory layout" ✅[^wgsl]; dynamic errors may or may not be detectable (section 1), and in practice nothing reports it, as WebGPU Fundamentals (Rank 3) observes in the previous entry.
 
 ### Misconception: "`bool` and atomics can go anywhere"
 
@@ -377,7 +377,7 @@ The codelab (Rank 4) says changing the workgroup size "has to be done at shader 
 
 ### Conflict: entry-point and struct syntax in tutorial snippets
 
-WebGPU Fundamentals' WGSL lesson (Rank 6) writes `-> @builtin(position): vec4f` with a colon before the return type, and separates struct members with `;` ✅[^wgf-wgsl]. The codelab (Rank 4) writes `-> @builtin(position) vec4f` without a colon (section 4.7), and the spec's own examples separate struct members with commas (section 4.1); follow those forms.
+WebGPU Fundamentals' WGSL lesson (Rank 3) writes `-> @builtin(position): vec4f` with a colon before the return type, and separates struct members with `;` ✅[^wgf-wgsl]. The codelab (Rank 4) writes `-> @builtin(position) vec4f` without a colon (section 4.7), and the spec's own examples separate struct members with commas (section 4.1); follow those forms.
 
 ### Spec inconsistency: `atomic_vec2u_min_max`
 
@@ -402,11 +402,11 @@ The rows follow the spec's rules on declarations, layout and error reporting ✅
 - [WebGPU (W3C Candidate Recommendation Draft, 16 November 2026)](https://www.w3.org/TR/webgpu/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: §1 scope, §6 `atomic_vec2u_min_max`. [^webgpu]
 - [GPUCompilationInfo](https://developer.mozilla.org/en-US/docs/Web/API/GPUCompilationInfo) — MDN Web Docs, living. Rank 3. Backs: §4.8. [^mdn-ci]
 - [GPUDevice: createComputePipeline() method](https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipeline) — MDN Web Docs, living. Rank 3. Backs: §4.6 pipeline `constants`. [^mdn-ccp]
+- [WebGPU Memory Layout](https://webgpufundamentals.org/webgpu/lessons/webgpu-memory-layout.html) — WebGPU Fundamentals, living. Rank 3. Backs: §6 vec3 stride misconception and its harm. [^wgf-layout]
+- [WebGPU WGSL](https://webgpufundamentals.org/webgpu/lessons/webgpu-wgsl.html) — WebGPU Fundamentals, living. Rank 3. Backs: §6 syntax conflict. [^wgf-wgsl]
 - [Your first WebGPU app](https://codelabs.developers.google.com/your-first-webgpu-app) — Google Codelabs, living. Rank 4. Backs: §4.7, §6 workgroup-size conflict. [^codelab]
 - [Get started with GPU Compute on the web](https://developer.chrome.com/docs/capabilities/web-apis/gpu-compute) — Chrome for Developers, 2019, updated 2025. Rank 4. Backs: §4.7 matrix example. [^chrome-compute]
 - [What's New in WebGPU (Chrome 144)](https://developer.chrome.com/blog/new-in-webgpu-144) — Chrome for Developers, 2026. Rank 4. Backs: §4.4, §6 uniform layout. [^chrome144]
-- [WebGPU Memory Layout](https://webgpufundamentals.org/webgpu/lessons/webgpu-memory-layout.html) — WebGPU Fundamentals, living. Rank 6. Backs: §6 vec3 stride misconception and its harm. [^wgf-layout]
-- [WebGPU WGSL](https://webgpufundamentals.org/webgpu/lessons/webgpu-wgsl.html) — WebGPU Fundamentals, living. Rank 6. Backs: §6 syntax conflict. [^wgf-wgsl]
 - [textureSample must only be called from uniform control flow (discussion #4332)](https://github.com/gpuweb/gpuweb/discussions/4332) — gpuweb GitHub discussion, 2023. Rank 6. Backs: §6 uniformity misconception. [^gh4332]
 - `probes/probe-01.js` — verify, node24 (`node:24.22.1-alpine`, Node.js 24.22.1), kernel 6.18.58.1-microsoft-standard-WSL2, prints the offsets, alignment and size of the spec's struct B and the stride and size of `array<vec3f, 8>`. [^probe-01]
 - `probes/probe-02.js` — verify, node24 (`node:24.22.1-alpine`, Node.js 24.22.1), kernel 6.18.58.1-microsoft-standard-WSL2, prints the host-side fill of `array<vec3f, 3>` with a 16-byte stride and the misread of a 12-byte-stride array. [^probe-02]

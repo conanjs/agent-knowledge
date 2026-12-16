@@ -1,5 +1,5 @@
 // Lab server for knowledge/webgpu (TRACKER T-217), 2026-12-16.
-// Usage: LAB_PROFILES=<empty scratch folder> [LAB_ONLY=mini] node server.mjs chrome edge firefox
+// Usage: LAB_PROFILES=<empty scratch folder> [LAB_ONLY=mini|wave2] node server.mjs chrome edge firefox
 // For each browser in turn: start it with a throw-away profile on http://127.0.0.1:<port>/index.html,
 // kill only that instance's GPU process when the page asks (POST /crash), save what the page posts
 // to out-<browser>.json, then end that instance and delete its profile.
@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const profilesRoot = process.env.LAB_PROFILES;
-const only = process.env.LAB_ONLY ?? '';   // 'mini' runs only the second, short run of C6 and C7
+const only = process.env.LAB_ONLY ?? '';   // 'mini': the second, short run of C6 and C7; 'wave2': the probes W1-W11 for the two docs of 2026-12-16
 if (!profilesRoot) throw new Error('set LAB_PROFILES to an empty scratch folder');
 
 const BROWSERS = {

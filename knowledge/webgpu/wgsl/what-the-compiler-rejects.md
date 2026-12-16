@@ -148,10 +148,10 @@ The module still compiles. Creating a pipeline gives no error if `b` is overridd
 | The error appears after a browser update | A user reported "'textureSample' must only be called from uniform control flow" after updating Chrome; a participant answered that no new restriction was added: a bug had been fixed that sometimes hid uniformity-analysis violations, as they recalled only in shaders with more module-scope declarations than some constant (Rank 6) ✅[^gh4332] | The shader was already invalid; the asker fixed it by removing two early returns and multiplying the final colour by a 0-or-1 factor ✅[^gh4332] |
 | An out-of-bounds access in a shader that also uses a barrier or a derivative | A call to `workgroupBarrier` may hang the shader, and derivatives may yield invalid results | An out-of-bounds access invalidates the assumptions of the uniformity analysis ✅[^wgsl] |
 | A vertex `position` output with w equal to 0 | A dynamic error | Stated with the built-in value ✅[^wgsl] |
-| Host bytes that do not match the struct layout | A dynamic error per the specification ✅[^wgsl]; a tutorial site (Rank 6) reports that in practice "You won't get an error" and the shader reads bad data ✅[^wgf-layout] | Buffer data are shared without reformatting |
+| Host bytes that do not match the struct layout | A dynamic error per the specification ✅[^wgsl]; a tutorial site (Rank 3) reports that in practice "You won't get an error" and the shader reads bad data ✅[^wgf-layout] | Buffer data are shared without reformatting |
 | A compile error with no handler | In Google's codelab (Rank 4), the compiler prints detailed messages to the developer console ✅[^codelab] | — |
 | MDN's sample: a missing `)` in a function declaration | `getCompilationInfo()` gives a first message with `lineNum` 9, `message` "expected ')' for function declaration", `type` "error" ✅[^mdn-ci] | — |
-| A tutorial snippet with `-> @builtin(position): vec4f` or `;` between struct members | Do not copy it | One tutorial site (Rank 6) uses those forms ✅[^wgf-wgsl]; the specification's examples separate struct members with commas ✅[^wgsl] |
+| A tutorial snippet with `-> @builtin(position): vec4f` or `;` between struct members | Do not copy it | One tutorial site (Rank 3) uses those forms ✅[^wgf-wgsl]; the specification's examples separate struct members with commas ✅[^wgsl] |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -179,10 +179,10 @@ The module still compiles. Creating a pipeline gives no error if `b` is overridd
 - `webgpu/wgsl/wgsl-deep-dive.md` — the deep dive this doc was distilled from.
 - [WebGPU Shading Language, W3C Candidate Recommendation Draft, 28 November 2026](https://www.w3.org/TR/WGSL/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: How it works, Worked example, the specification side of Edge cases and Trade-offs. [^wgsl]
 - [GPUCompilationInfo](https://developer.mozilla.org/en-US/docs/Web/API/GPUCompilationInfo) — MDN Web Docs, living. Rank 3. Backs: How it works §2, the missing-parenthesis case. [^mdn-ci]
+- [WebGPU Memory Layout](https://webgpufundamentals.org/webgpu/lessons/webgpu-memory-layout.html) — WebGPU Fundamentals, living. Rank 3. Backs: Edge cases, the silent layout mismatch. [^wgf-layout]
+- [WebGPU WGSL](https://webgpufundamentals.org/webgpu/lessons/webgpu-wgsl.html) — WebGPU Fundamentals, living. Rank 3. Backs: Edge cases, tutorial syntax. [^wgf-wgsl]
 - [Your first WebGPU app](https://codelabs.developers.google.com/your-first-webgpu-app) — Google Codelabs, living. Rank 4. Backs: Problem, messages in the developer console. [^codelab]
 - [Get started with GPU Compute on the web](https://developer.chrome.com/docs/capabilities/web-apis/gpu-compute) — Chrome for Developers, 2019, updated 2025. Rank 4. Backs: Trade-offs, the index guard. [^chrome-compute]
-- [WebGPU Memory Layout](https://webgpufundamentals.org/webgpu/lessons/webgpu-memory-layout.html) — WebGPU Fundamentals, living. Rank 6. Backs: Edge cases, the silent layout mismatch. [^wgf-layout]
-- [WebGPU WGSL](https://webgpufundamentals.org/webgpu/lessons/webgpu-wgsl.html) — WebGPU Fundamentals, living. Rank 6. Backs: Edge cases, tutorial syntax. [^wgf-wgsl]
 - [textureSample must only be called from uniform control flow (discussion #4332)](https://github.com/gpuweb/gpuweb/discussions/4332) — gpuweb GitHub discussion, 2023. Rank 6. Backs: Edge cases, the uniformity report and the filter advice. [^gh4332]
 
 ## Related

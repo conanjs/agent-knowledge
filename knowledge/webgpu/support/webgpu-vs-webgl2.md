@@ -118,9 +118,9 @@ When the page has to fall back to WebGL 2, the instanced draw itself costs nothi
 - [WebKit Features in Safari 26.0](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/) — WebKit, 2025. Rank 1. Backs: why WebGPU over WebGL on Apple's platforms. [^safari-26]
 - [WebGPURenderer](https://threejs.org/manual/pages/webgpurenderer) — three.js, living. Rank 1. Backs: the WebGL 2 backend, TSL, unsupported custom materials, the renderer's experimental state. [^threejs]
 - [WebGPU API](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) — MDN Web Docs, living. Rank 3. Backs: command buffers and `submit()`, contagious errors, error scopes, the availability label. [^mdn-webgpu]
+- [WebGPU from WebGL](https://webgpufundamentals.org/webgpu/lessons/webgpu-from-webgl.html) — WebGPU Fundamentals, living. Rank 3. Backs: viewport and fragment origin, pass-local state, updates between draws, type names, the old method name. [^webgpufund]
 - [From WebGL to WebGPU](https://developer.chrome.com/docs/web-platform/webgpu/from-webgl-to-webgpu?hl=en) — Chrome for Developers, 2025. Rank 4. Backs: state, pipelines, compute, languages, binding, buffers, conventions, errors, limits, canvas. [^chrome-webgl]
 - [Render large scenes](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/large-scene-rendering) — Chrome for Developers, living. Rank 4. Backs: what WebGL 2 lacks, when WebGPU is not faster, engines with a fallback. [^chrome-scenes]
-- [WebGPU from WebGL](https://webgpufundamentals.org/webgpu/lessons/webgpu-from-webgl.html) — WebGPU Fundamentals, living. Rank 6. Backs: viewport and fragment origin, pass-local state, updates between draws, type names, the old method name. [^webgpufund]
 
 ## Related
 - `webgpu/support/detect-support-and-fall-back.md` — choosing between the two renderers at start-up.

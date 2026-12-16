@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: reference
 topic: webgpu/wgsl
 status: verified
-applies-to: ["WGSL W3C Candidate Recommendation Draft, 28 November 2026"]
+applies-to: ["WGSL W3C Candidate Recommendation Draft, 28 November 2026", "Lab observations: Chrome 159.0.8154.59, Edge 159.0.4402.55, Firefox 162.0.1, Windows 11 x64"]
 last-verified: 2026-12-16
 last-updated: 2026-12-16
 tags: [wgsl, statements, switch, loop, continuing, discard, operator-precedence, texture-types, sampler, texture-external, storage-texture, texture-built-ins, buffer-view]
@@ -73,8 +73,10 @@ Covers sections 6.6 (texture and sampler types), 8.20 (operator precedence), 9.3
 | `bufferLength` | Listed in the same section ✅[^wgsl] |
 
 ## Lookup notes
-- **Check the language feature before using `bufferView`.** A WGSL language feature is reported by the browser in `navigator.gpu.wgslLanguageFeatures`; in the browser lab of 2026-12-16, Chrome and Edge reported 13 language features and Firefox 3, so a shader using these functions needs a check first ✅[^lab].
+- **Check the language feature before using `bufferView`.** A WGSL language feature is reported by the browser in `navigator.gpu.wgslLanguageFeatures`; in the browser lab of 2026-12-16, Chrome and Edge reported 13 language features including `buffer_view`, and Firefox 3 without it, so a shader using these functions needs a check first ✅[^lab].
 - **`discard` works from any function called by a fragment entry point.** A note says the effect is the same wherever in the fragment stage it runs ✅[^wgsl].
+
+- **Firefox accepted `a && b || a`.** In one run per browser, Chrome and Edge rejected it ("mixing '&&' and '||' requires parenthesis") and accepted the parenthesized form; Firefox 162 compiled both ✅[^lab]. A shader tested only in Firefox can therefore fail in Chromium browsers; write the parentheses. A `switch` without `default` and a `continue` inside `continuing` were rejected in all three ✅[^lab].
 
 ## Takeaways
 - Every `switch` needs exactly one `default`.
@@ -83,11 +85,11 @@ Covers sections 6.6 (texture and sampler types), 8.20 (operator precedence), 9.3
 - Use `textureSampleLevel` instead of `textureSample` outside the fragment stage. [rule-candidate]
 
 ## Verification status
-- Verified: 32 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 34 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - [WebGPU Shading Language, W3C Candidate Recommendation Draft, 28 November 2026](https://www.w3.org/TR/WGSL/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: every Catalog table, the `discard` note. The saved text is `research/webgpu/wgsl-2026-12-16/cache/95be865bb5de.txt`. [^wgsl]
-- `research/webgpu/lab-browsers-2026-12-16/` — one run per browser on 2026-12-16: Chrome 159.0.8154.59, Edge 159.0.4402.55, Firefox 162.0.1, Windows 11 x64, Intel UHD Graphics; the count of `wgslLanguageFeatures` each page reported. Observations of these versions on one machine. [^lab]
+- `research/webgpu/lab-browsers-2026-12-16/` — the short run `LAB_ONLY=wave2` (probes W1–W11), one run per browser on 2026-12-16: Chrome 159.0.8154.59, Edge 159.0.4402.55, Firefox 162.0.1, Windows 11 x64, Intel UHD Graphics. Observations of these versions on one machine. [^lab]
 
 ## Related
 - `webgpu/wgsl/entry-points-and-built-ins.md` — built-in function categories and in which stage each may be called.

@@ -276,12 +276,12 @@ Symptom to entry, as a lookup into the entries below:
 ### 6.11 Does `writeBuffer()` cost an extra copy? ⚖️ open conflict
 
 - Toji's guide: `writeBuffer()` has no explicit downsides, though a custom buffer manager may do better in some situations ✅[^toji]. Rank 6.
-- WebGPU Fundamentals: `writeBuffer()` copies the typed array to the GPU process, which copies it again into the GPU buffer, and mapping a buffer, writing into it, unmapping it and issuing `copyBufferToBuffer` saves one copy ✅[^wgfund]. Rank 6.
+- WebGPU Fundamentals: `writeBuffer()` copies the typed array to the GPU process, which copies it again into the GPU buffer, and mapping a buffer, writing into it, unmapping it and issuing `copyBufferToBuffer` saves one copy ✅[^wgfund]. Rank 3.
 
 ### 6.12 How much does `mappedAtCreation` gain? ⚖️ open conflict
 
 - Toji's guide: for buffers set once, `mappedAtCreation` is one of the best ways to set the data ✅[^toji]. Rank 6.
-- WebGPU Fundamentals: it is a very minor optimization, slightly faster and without the need for `COPY_DST`, assuming the data is not changed later through `writeBuffer` or a copy ✅[^wgfund]. Rank 6.
+- WebGPU Fundamentals: it is a very minor optimization, slightly faster and without the need for `COPY_DST`, assuming the data is not changed later through `writeBuffer` or a copy ✅[^wgfund]. Rank 3.
 
 ### 6.13 Spec edge cases
 
@@ -299,10 +299,10 @@ Symptom to entry, as a lookup into the entries below:
 - [webgpu_inspector: Inspection debugger for WebGPU](https://github.com/brendan-duncan/webgpu_inspector) — WebGPU Inspector project, 2026. Rank 1. Backs: the WebGPU Inspector's tools and usage. [^inspector]
 - [Characterizing WebGPU Dispatch Overhead for LLM Inference Across Four GPU Vendors, Three Backends, and Three Browsers](https://arxiv.org/html/2604.02344v1) — arXiv preprint, 2026. Rank 2. Backs: §6.5 and §6.6, dispatch overhead, fusion, readback cost. [^arxiv]
 - [WebGPU API](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) — MDN Web Docs, 2026. Rank 3. Backs: the 1000-element compute example, MDN's description of `popErrorScope()`. [^mdn]
+- [WebGPU Speed and Optimization](https://webgpufundamentals.org/webgpu/lessons/webgpu-optimization.html) — WebGPU Fundamentals, n.d. Rank 3. Backs: §6.10 to §6.12, batched writes and mapped buffers. [^wgfund]
 - [Get started with GPU Compute on the web](https://developer.chrome.com/docs/capabilities/web-apis/gpu-compute?hl=en) — Chrome for Developers, 2025. Rank 4. Backs: buffered and unbuffered commands, submit order, the matrix multiplication example. [^chrome-compute]
 - [Running parallel computations on the GPU](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/data-parallel-computation) — Chrome for Developers, 2026. Rank 4. Backs: when to use the GPU, workgroup size guidance, buffer and bind group reuse, staging rotation, error handling. [^chrome-guide]
 - [WebGPU Buffer Uploads](https://toji.dev/webgpu-best-practices/buffer-uploads) — Toji.dev, 2023. Rank 6. Backs: §6.10 to §6.12, upload paths. [^toji]
-- [WebGPU Speed and Optimization](https://webgpufundamentals.org/webgpu/lessons/webgpu-optimization.html) — WebGPU Fundamentals, n.d. Rank 6. Backs: §6.10 to §6.12, batched writes and mapped buffers. [^wgfund]
 - [compute(): pipeline-creation validation failure is never surfaced to JS (vgpu issue 416)](https://github.com/vercel-labs/vgpu/issues/416) — GitHub issue, 2026. Rank 6. Backs: §6.1 and §6.2. [^vgpu]
 - [Performance metrics in WebGPU are totally incorrect (PlayCanvas issue 8350)](https://github.com/playcanvas/engine/issues/8350) — GitHub issue, 2026. Rank 6. Backs: §6.8 and §6.9. [^playcanvas]
 - [Bug 1969093: Marching Cubes WebGPU sample shouldn't regenerate the pipeline on every frame](https://bugzilla.mozilla.org/show_bug.cgi?id=1969093) — Mozilla Bugzilla, n.d. Rank 6. Backs: §6.7. [^bugzilla]
