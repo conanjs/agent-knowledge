@@ -240,4 +240,4 @@ Chrome 140's release notes show `await adapter.requestDevice()` called twice on 
 - `knowledge/deno/releases-stability-and-support.md` — `--unstable-webgpu`, and `requestAdapter()` returning `null` in a container with no GPU (a lab observation).
 - `knowledge/deno/fundamentals/web-platform-apis.md` — `navigator.gpu` in Deno.
 - `knowledge/deno/std-and-jsr/standard-library.md` — the `@std/webgpu` helpers.
-- `knowledge/threejs/` and `knowledge/babylonjs/` — libraries built on WebGPU (planned topics).
+- `knowledge/threejs/` and `knowledge/babylonjs/` — libraries built on WebGPU, each a topic of its own.

@@ -4,6 +4,24 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-220 webgpu: link threejs and babylonjs once those topics are merged
+- status: done
+- next: Check that knowledge/threejs/ and knowledge/babylonjs/ exist, then re-add the Related line removed from knowledge/webgpu/wgsl/entry-points-and-built-ins.md and confirm the other webgpu docs' path links resolve
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-219 webgpu: re-read the unsampled claims of the wgsl typed docs
+- status: done
+- next: The review of 2026-12-16 re-read 87 of 346 claims in knowledge/webgpu/wgsl/ and corrected 4 (dropped conditions); re-read the rest against research/webgpu/wgsl-2026-12-16/cache, and merge the uniformity rules that entry-points-and-built-ins.md and what-the-compiler-rejects.md both state
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-217 webgpu: run the browser-only behaviours in real browsers
+- status: done
+- next: In Chrome, Firefox and Safari: the detect-and-fall-back how-to's code (assembled, never executed), a device loss with reason unknown, canvas presentation; record each browser version. Also read the current Safari version (Apple's release-notes page needs JavaScript)
+- from: 2026-12-16
+- closed: 2026-12-16
+
 ### T-215 Validator: stripFences misses indented code fences
 - status: done
 - next: frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs line 91: the stripFences pattern only matches a fence that starts at column 0, so a fence indented inside a list item is read as prose by every rule that uses it (URL extraction, KD-9 counts, headings, KB-7). Seen as 5 KB-3 warnings for http://127.0.0.1:3000 curl lines in knowledge/rust/async/building-an-async-http-service.md. Allow leading spaces per the CommonMark fenced-code-block rule, add scenarios to tests/validate-knowledge.feature, and diff the validator output over knowledge/ before and after.

@@ -42,7 +42,7 @@ Terms the tables use:
 | Abstract numeric | AbstractInt, AbstractFloat | Cannot be spelled in source; used only by type checking. AbstractInt holds the integers of 64-bit two's complement, AbstractFloat the finite binary64 values. A type is concrete if it is not abstract ✅[^wgsl] |
 | Vector | `vecN<T>` | N must be in {2, 3, 4}; T must be a scalar type ✅[^wgsl] |
 | Matrix | `matCxR<T>` | C columns and R rows, both in {2, 3, 4}; T must be `f32`, `f16` or AbstractFloat ✅[^wgsl] |
-| Atomic | `atomic<T>`, `atomic<vec2<u32>>` | T must be `u32` or `i32`; `atomic<vec2<u32>>` denotes an unsigned 64-bit integer ✅[^wgsl] |
+| Atomic | `atomic<T>`, `atomic<vec2<u32>>` | T must be `u32` or `i32`; `atomic<vec2<u32>>` denotes an unsigned 64-bit integer and is enabled by the `atomic_vec2u_min_max` extension ✅[^wgsl] |
 | Fixed-size array | `array<E,N>` | N is the element count ✅[^wgsl] |
 | Runtime-sized array | `array<E>` | May only appear in specific contexts; its element count is determined by the size of the buffer binding of its storage buffer variable ✅[^wgsl] |
 | Array element type | — | Must be a scalar, vector, matrix or atomic type, or an array or structure type with a creation-fixed footprint ✅[^wgsl] |
@@ -102,12 +102,12 @@ General form: a `matCxR` has the alignment of `vecR` and the size of `array<vecR
 | `AlignOfMember(S, i)` | k if the member has `@align(k)`, else the alignment of its type | `@align(16) b: f32` has alignment 16 ✅[^wgsl] |
 | Offset of the first member | 0 | — ✅[^wgsl] |
 | Offset of member i > 1 | `roundUp(AlignOfMember(S, i), OffsetOfMember(S, i-1) + SizeOfMember(S, i-1))` | After `a: vec2<f32>` (offset 0, size 8), `b: vec3<f32>` is at `roundUp(16, 8) = 16` ✅[^wgsl] |
-| `AlignOf(struct S)` | The largest member alignment | A struct holding a `vec3<f32>` has alignment 16 ✅[^wgsl] |
+| `AlignOf(struct S)` | The largest member alignment | A struct of `f32` and `vec3<f32>` members has alignment 16 ✅[^wgsl] |
 | `SizeOf(struct S)` | `roundUp(AlignOf(S), justPastLastMember)`, with `justPastLastMember` the last member's offset plus its size | Members ending at byte 156 in a struct of alignment 16 give size 160 ✅[^wgsl] |
 | `StrideOf(array<E, N>)`, `StrideOf(array<E>)` | `roundUp(AlignOf(E), SizeOf(E))` | `array<vec3<f32>, 8>`: stride 16 ✅[^wgsl] |
 | `AlignOf(array<E, N>)`, `SizeOf(array<E, N>)` | `AlignOf(E)`; `N × roundUp(AlignOf(E), SizeOf(E))` | `array<vec3<f32>, 8>`: alignment 16, size 128 ✅[^wgsl] |
 | Element count of a runtime-sized array | `truncate((EBBS − array_offset) ÷ array_stride)`: EBBS is the effective buffer binding size, `array_offset` the array's byte offset in the store type (0 when the store type is the array itself) | `var<storage> directions: array<vec3<f32>>;` bound to B bytes holds `floor(B / 16)` elements ✅[^wgsl] |
-| Vector component | `x` at offset k, `y` at k + `SizeOf(T)`, `z` at k + 2 × `SizeOf(T)`, `w` at k + 3 × `SizeOf(T)` | A `vec3<f32>` at 16 has `z` at 24 ✅[^wgsl] |
+| Vector component | `x` at offset k, `y` at k + `SizeOf(T)`, `z` (if N ≥ 3) at k + 2 × `SizeOf(T)`, `w` (if N ≥ 4) at k + 3 × `SizeOf(T)` | A `vec3<f32>` at 16 has `z` at 24 ✅[^wgsl] |
 | Matrix column | Column vector i at offset k + i × `AlignOf(vecR<T>)` (column-major: stored column after column) | Column 1 of a `mat3x3<f32>` at 0 starts at 16 ✅[^wgsl] |
 | Array element | Element i at offset k + i × `StrideOf(A)` | Element 2 of `array<vec3<f32>, 8>` at 0 starts at 32 ✅[^wgsl] |
 | Byte order | Numeric values in host-shared buffers are stored in little-endian format: lowest byte first (note) | The `u32` 1 is the bytes `01 00 00 00` ✅[^wgsl] |
@@ -117,7 +117,7 @@ General form: a `matCxR` has the alignment of `vecR` and the size of `array<vecR
 | Attribute | Applies to | Parameter | Further rule |
 |---|---|---|---|
 | `@align(n)` | Must only be applied to a member of a structure type | A const-expression that resolves to `i32` or `u32`; positive; a power of 2 | When the structure can be the store type of a variable in an address space AS that is not `uniform`, n must be a multiple of `RequiredAlignOf(T, AS)` ✅[^wgsl] |
-| `@size(n)` | Must only be applied to a member of a structure type whose type has a creation-fixed footprint | A const-expression that resolves to `i32` or `u32`; positive | `SizeOf(T) ≤ n`: at least the byte-size of the member's type ✅[^wgsl] |
+| `@size(n)` | Must only be applied to a member of a structure type; the member's type must have a creation-fixed footprint | A const-expression that resolves to `i32` or `u32`; positive | `SizeOf(T) ≤ n`: at least the byte-size of the member's type ✅[^wgsl] |
 
 ### Layout constraints by address space
 `RequiredAlignOf(S, C)` is the offset alignment a value of type S needs in address space C. All address spaces except `uniform` have the constraints of `storage` ✅[^wgsl].
@@ -147,7 +147,7 @@ General form: a `matCxR` has the alignment of `vecR` and the size of `array<vecR
 | `workgroup` | invocations in the same compute shader workgroup | `read_write` | a concrete plain type with a fixed footprint, or a fixed-size buffer | module scope ✅[^wgsl] |
 | `uniform` | invocations in the same shader stage | `read` | a host-shareable constructible type or a fixed-size buffer type | module scope ✅[^wgsl] |
 | `storage` | invocations in the same shader stage | `read` | a host-shareable type | module scope ✅[^wgsl] |
-| `immediate` | invocations in the same shader stage | `read` | a host-shareable constructible type, excluding arrays and structures that contain array members | — ✅[^wgsl] |
+| `immediate` | invocations in the same shader stage | `read` | a host-shareable constructible type, excluding arrays and structures that contain array members | module scope ✅[^wgsl] |
 | `handle` | invocations in the same shader stage | `read` | a texture or a sampler | module scope ✅[^wgsl] |
 
 | Rule | Detail |
@@ -175,14 +175,14 @@ General form: a `matCxR` has the alignment of `vecR` and the size of `array<vecR
 ### From store type to buffer size
 | Item | Rule |
 |---|---|
-| Minimum buffer binding size of a variable | Computed from its store type T; a runtime-sized array `array<E>` in T is replaced by `array<E, 1>` ✅[^webgpu] |
+| Minimum buffer binding size of a variable | Computed from its store type T, except when T is a runtime-sized buffer; a runtime-sized array `array<E>` in T is replaced by `array<E, 1>` ✅[^webgpu] |
 | `minBindingSize` in a bind group layout | Defaults to 0. Bindings are always validated against it in `createBindGroup()`. If it is not 0, pipeline creation checks it is ≥ the variable's minimum buffer binding size; if it is 0, draw and dispatch commands validate each binding against that size ✅[^webgpu] |
 
 ## Lookup notes
 - **`vec3<f32>` is the row that surprises.** Its size is 12 but its alignment is 16, so an array of them has stride 16 and `array<vec3<f32>, 8>` takes 128 bytes ✅[^wgsl]. A tutorial site (Rank 6) describes the effect as each `vec3<f32>`, in a matrix or an array, ending up with an extra space ✅[^wgf-layout]. A 4-byte scalar can use that space when it follows a `vec3<f32>` as a struct member: in the specification's example `c: f32` sits at offset 28, right after `b: vec3<f32>` at offset 16 ✅[^wgsl].
 - **One observed run.** In a lab run (Dawn, a WebGPU implementation, through the npm package `webgpu` 0.6.2, Node.js 24.22.1, Direct3D 12), a storage buffer for `struct S { a: f32, b: vec3f, c: f32 }` was filled with the floats 0 to 7 at 4-byte steps, and the shader read `a` = 0, `b` = (4, 5, 6) and `c` = 7: `b` at byte 16, `c` at byte 28. Binding a 20-byte buffer to the same variable failed at bind group creation with a message naming a minimum binding size of 32 ✅[^lab]. The procedure is in `webgpu/wgsl/lay-out-a-buffer-for-a-wgsl-struct.md`.
 - **A wrong host-side offset is not a compile error.** Buffer data are shared without reformatting, so the specification makes it a dynamic error (one that happens while the shader runs) when producers and consumers of a buffer disagree on the layout ✅[^wgsl]. The same tutorial site (Rank 6) reports what that looks like: "You won't get an error, but your shader will likely do the wrong thing because it's looking at bad data." ✅[^wgf-layout]
-- **`uniform` equals `storage` only with the extension.** The Chrome 144 release notes (7 January 2026) describe `uniform_buffer_standard_layout` as removing the 16-byte alignment on array elements and the padding of nested structure offsets to a multiple of 16, say it can be feature-detected through `navigator.gpu.wgslLanguageFeatures`, and recommend a `requires uniform_buffer_standard_layout;` directive to signal the potential for non-portability ✅[^chrome144]. Without it, the specification's own examples apply: `struct { a: S, b: f32 }` with `struct S { x: f32 }` is invalid in `uniform` until `b` carries `@align(16)`, and `array<f32,8>` (stride 4) is invalid until the element is wrapped in a struct with `@size(16) elem: f32` ✅[^wgsl]. The specification notes that these two techniques can mechanically transform a GLSL (OpenGL Shading Language) buffer with `std140` layout (GLSL's name for its uniform-block layout rules) to WGSL ✅[^wgsl].
+- **`uniform` equals `storage` only with the extension.** The Chrome 144 release notes (7 January 2026) describe `uniform_buffer_standard_layout` as removing the 16-byte alignment on array elements and the padding of nested structure offsets to a multiple of 16, say it can be feature-detected through `navigator.gpu.wgslLanguageFeatures`, and recommend a `requires uniform_buffer_standard_layout;` directive to signal the potential for non-portability ✅[^chrome144]. Without it, the specification's own examples apply: `struct { a: S, b: f32 }` with `struct S { x: f32 }` is invalid in `uniform` until `b` carries `@align(16)`, and `array<f32,8>` (stride 4) is invalid until the element is wrapped in a struct with `@size(16) elem: f32` ✅[^wgsl]. The specification notes that these two techniques can mechanically transform a GLSL (OpenGL Shading Language) buffer with `std140` layout (a GLSL buffer layout) to WGSL ✅[^wgsl].
 - **`@size` and `@align` change every later offset.** In the specification's example, `@size(16)` on the last `f32` of a struct grows it from size 24 to 32, and `@align(16)` on a member of that struct type moves it from offset 40 to 48 ✅[^wgsl].
 - **`bool` has a size but no layout.** The table gives `bool` 4 bytes, yet the specification does not specify its internal layout and it is not host-shareable ✅[^wgsl]. Store a flag as `u32` in a buffer.
 - **`atomic_vec2u_min_max` is listed twice.** The WGSL draft names it both in the enable-extensions table, with the feature name `"atomic-vec2u-min-max"`, and among the language extensions ✅[^wgsl]. The WebGPU draft lists `atomic_vec2u_min_max` as a new WGSL extension of the `"atomic-vec2u-min-max"` feature ✅[^webgpu].

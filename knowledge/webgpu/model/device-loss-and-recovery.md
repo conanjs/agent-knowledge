@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: concept
 topic: webgpu/model
 status: verified
-applies-to: ["WebGPU W3C Candidate Recommendation Draft, 16 November 2026", "WebGPU Explainer, Draft Community Group Report, 14 December 2026", "Chrome's data-parallel computation guide, last updated 2026-11-24", "lab observation: npm webgpu 0.6.2 (Dawn), Node.js 24.22.1, Direct3D 12, 2026-12-16"]
+applies-to: ["WebGPU W3C Candidate Recommendation Draft, 16 November 2026", "WebGPU Explainer, Draft Community Group Report, 14 December 2026", "Chrome's data-parallel computation guide, last updated 2026-11-24", "lab observation: npm webgpu 0.6.2 (Dawn), Node.js 24.22.1, Direct3D 12, 2026-12-16", "lab observation: Chrome 159.0.8154.59, Edge 159.0.4402.55 and Firefox 162.0.1 on Windows 11 x64, Intel UHD Graphics, 2026-12-16"]
 last-verified: 2026-12-16
 last-updated: 2026-12-16
 tags: [webgpu, device-loss, device-lost, gpudevicelostinfo, destroy, recovery, adapter-expiry, gpu-process]
@@ -73,6 +73,18 @@ catch (e) { outcome = 'threw ' + e.name; }
 
 Read against the mechanism: `destroy()` loses the device with reason "destroyed" (step 5), and the later call neither throws nor reports an error (step 6). A handler that follows the Artifact above would not restart here, because the reason is `"destroyed"`. This is one observation of Dawn's Node.js bindings; a real loss with reason `"unknown"` was not produced in this run.
 
+A second run produced one, in real browsers: Chrome 159.0.8154.59, Edge 159.0.4402.55 and Firefox 162.0.1 on Windows 11 with the same Intel GPU, each with a new profile, while a page held a device and the lab server ended that browser's GPU process ✅[^lab-browsers].
+
+| Step | Chrome 159 and Edge 159 | Firefox 162.0.1 |
+|---|---|---|
+| `device.lost` after the GPU process was ended | Resolved about 4.9 s after the kill request, reason `"unknown"` | Same |
+| `createBuffer()`, `getCurrentTexture()` and a submit on the lost device | No throw, no `uncapturederror` | Same |
+| `requestDevice()` on an adapter requested before the crash and never used | Rejected with `OperationError` | Resolved with a device already lost, reason `"unknown"` |
+| A new `requestAdapter()` and `requestDevice()` | Worked: a compute pass wrote 42 and it was read back | Worked; it also drew to the same canvas again |
+| A second crash, 5 s (Chrome, Edge) or 50 s (Firefox) after the first, then `requestAdapter()` | `null` | `null` |
+
+Read against the mechanism: the browser lost the device with reason `"unknown"` (step 2), and later calls stayed silent (step 6). Firefox gave the already-lost device of step 8; Chrome and Edge rejected instead, so recovery code that calls `requestDevice()` must catch a rejection as well as check `lost`. The `null` adapter after a second crash is the case of the Edge cases row on repeated crashes.
+
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
@@ -106,14 +118,15 @@ Recovery strategies, as a personal best-practices guide (Rank 6) lays them out �
 - Never treat a returned call or a `null` from `popErrorScope()` as proof that work was done; after a loss most calls appear to succeed. [rule-candidate]
 - Keep restorable state in JavaScript, not only in GPU buffers.
 - Never parse `info.message`.
-- `destroy()` tests the handler's wiring, not a real loss.
+- `destroy()` tests the handler's wiring, not a real loss; ending the browser's GPU process tests a real one.
 
 ## Verification status
-- Verified: 47 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 48 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `webgpu/model/model-and-validation-deep-dive.md` — the deep dive this doc was distilled from.
 - `research/webgpu/lab-2026-12-16/README.md` — lab run of 2026-12-16 (`lab.mjs`, output in `out-lab.txt`): npm package `webgpu` 0.6.2 (Dawn bindings for Node.js), Node.js 24.22.1, Windows 11 x64, Intel UHD Graphics on the Direct3D 12 backend. Probe P11 is the `destroy()` run. [^lab]
+- `research/webgpu/lab-browsers-2026-12-16/README.md` — browser lab run of 2026-12-16 (`page/lab.js`, `server.mjs`, output in `out-*.json`): Chrome 159.0.8154.59, Edge 159.0.4402.55 and Firefox 162.0.1, each once with a new profile, on Windows 11 x64 with Intel UHD Graphics (Direct3D 12). Probes D1 to D5 are the GPU-process crash. [^lab-browsers]
 - [WebGPU](https://www.w3.org/TR/webgpu/) — W3C GPU for the Web Working Group, Candidate Recommendation Draft of 16 November 2026. Rank 1. Backs: lose the device, `GPUDeviceLostInfo` and its reasons, the `lost` promise, `destroy()`, behaviour after loss, adapter expiry, devices lost at creation, the recovery example, the watchdog and power-preference notes. [^spec]
 - [WebGPU Explainer](https://gpuweb.github.io/gpuweb/explainer/) — GPU for the Web Community Group, Draft Community Group Report of 14 December 2026. Rank 1. Backs: the definition and causes of device loss; Edge cases, the "stale" wording. [^explainer]
 - [Error Handling design note (commit 2492935)](https://github.com/gpuweb/gpuweb/blob/24929350e82dd393c9f2c0be959083708a47153b/design/ErrorHandling.md) — gpuweb, undated. Rank 1. Backs: Edge cases, the two open conflicts. [^design-errors]

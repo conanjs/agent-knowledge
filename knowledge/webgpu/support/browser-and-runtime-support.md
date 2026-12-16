@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: reference
 topic: webgpu/support
 status: verified
-applies-to: ["WebGPU W3C Candidate Recommendation Draft, 16 November 2026", "WGSL W3C Candidate Recommendation Draft, 28 November 2026", "gpuweb Implementation Status wiki as edited 2 October 2026", "Chrome and Edge 113 to 159", "Firefox 141 to 162.0.1", "Safari 26.0", "npm webgpu 0.6.2", "wgpu 30.0.2 and 31.0.1", "Deno 2.9.9", "Bun 1.4.5", "Node.js 26.15.0"]
+applies-to: ["WebGPU W3C Candidate Recommendation Draft, 16 November 2026", "WGSL W3C Candidate Recommendation Draft, 28 November 2026", "gpuweb Implementation Status wiki as edited 2 October 2026", "Chrome and Edge 113 to 159", "Firefox 141 to 162.0.1", "Safari 26.0 and 27.3", "npm webgpu 0.6.2", "wgpu 30.0.2 and 31.0.1", "Deno 2.9.9", "Bun 1.4.5", "Node.js 26.15.0", "lab observation: Chrome 159.0.8154.59, Edge 159.0.4402.55 and Firefox 162.0.1 on Windows 11 x64, Intel UHD Graphics, 2026-12-16"]
 last-verified: 2026-12-16
 last-updated: 2026-12-16
 tags: [webgpu, wgsl, browser-support, chrome, edge, firefox, safari, nodejs, deno, bun, dawn, wgpu, w3c, candidate-recommendation, flags]
@@ -87,7 +87,7 @@ These rows fix the date of this doc against the version numbers of that day. A r
 |---|---|---|---|
 | Chrome, Stable channel, Windows | Milestone 159; the feed's two newest entries are 159.0.8154.60 and 159.0.8154.108 ✅[^chrome-feed] | Both entries carry the same `time` value, 1797371064246 milliseconds, which is 2026-12-15 21:44 UTC; each entry lists a `dawn` commit hash among its component hashes ✅[^chrome-feed] | No |
 | Firefox | 162.0.1 (`LATEST_FIREFOX_VERSION`) ✅[^ff-versions] | `LAST_RELEASE_DATE` 2026-12-08, `NEXT_RELEASE_DATE` 2027-01-08; Extended Support Release 153.9.0esr; Developer Edition 163.0b4; Nightly 164.0a1 ✅[^ff-versions] | No |
-| Safari | Not stated | No page with the current Safari version could be read | — |
+| Safari | 27.3, build 20626.1.29, "Released December 14, 2026" ✅[^safari-notes] | The same index lists Safari 27 as released on 14 September 2026, 27.1 on 23 October 2026 and 27.2 on 26 October 2026 ✅[^safari-notes] | No |
 | npm package `webgpu` | 0.6.2 ✅[^npm-webgpu] | Description "WebGPU for node"; repository `dawn-gpu/node-webgpu` ✅[^npm-webgpu] | Yes, by name only |
 | wgpu | v31.0.1, published 2026-12-05 ✅[^wgpu-latest] | The release notes list one compile fix for `wgpu-sync` ✅[^wgpu-latest] | No |
 | Deno | v2.9.9, marked "Latest"; the changelog heading reads "2.9.9 / 2026.12.07" and the page says released "09 Dec" ✅[^deno-299] | — | No |
@@ -129,7 +129,7 @@ Every row was read on 2026-12-16.
 | Chrome release dates and Linux rollout | The "What's New in WebGPU" posts [^chrome-113][^chrome-144] | The post for the version in question |
 | Firefox release dates | The Firefox release notes of that version [^ff-141][^ff-147] | The "first offered to Release channel users" line |
 | Safari | WebKit's post on the Safari release [^safari-26] | The WebGPU section and the list of operating systems the release runs on |
-| Current Chrome, Firefox, npm `webgpu`, wgpu, Deno, Bun and Node.js versions | The feeds and release pages [^chrome-feed][^ff-versions][^npm-webgpu][^wgpu-latest][^deno-299][^bun-145][^node-releases] | The newest entry |
+| Current Chrome, Firefox, Safari, npm `webgpu`, wgpu, Deno, Bun and Node.js versions | The feeds and release pages [^chrome-feed][^ff-versions][^safari-notes][^npm-webgpu][^wgpu-latest][^deno-299][^bun-145][^node-releases] | The newest entry |
 | Specification status | The two specifications [^w3c-webgpu][^w3c-wgsl] | The status line under the title and the "This version" link |
 | Stage definitions | The W3C Process Document [^w3c-process] | The maturity stages section |
 
@@ -147,6 +147,7 @@ Every row was read on 2026-12-16.
 - **Node.js core has no WebGPU.** The Node.js issue "Expose WebGPU?" was closed as not planned on 1 May 2023, and a commenter there says whoever wants WebGPU in Node.js should use Dawn's Node.js module, dawn.node ✅[^node-issue]. This is a Rank 6 source: it shows the state of that discussion, not a project policy. The package built from that module is the `webgpu` row of the runtimes table.
 - **Bun has no first-party statement here.** A Bun pull request that would have added `navigator.gpu`, closed unmerged as stale on 4 December 2026, says "Bun has no navigator.gpu", and that with the released Bun its WebGPU test file fails at the first line because `navigator.gpu` is undefined ✅[^bun-pr]. This is a Rank 6 source, and the Bun v1.4.5 release page does not mention WebGPU ✅[^bun-145]. Check `typeof navigator.gpu` in the Bun version you run.
 - **One observation of the Node.js package.** In a lab run on 2026-12-16, the npm package `webgpu` 0.6.2 under Node.js 24.22.1 on Windows 11 x64 returned an adapter for Intel UHD Graphics on the Direct3D 12 backend ✅[^lab]. That is one machine; it shows the win64 build working there, nothing more.
+- **One observation in browsers.** In a lab run on 2026-12-16 on Windows 11 x64 with Intel UHD Graphics, WebGPU worked without flags in Chrome 159.0.8154.59, Edge 159.0.4402.55 and Firefox 162.0.1, each on a new profile. Chrome and Edge reported 19 adapter features, 13 WGSL language features, and `adapter.info` vendor `intel` and architecture `gen-9`; Firefox reported 13 features, 3 WGSL language features and empty `adapter.info` strings ✅[^lab-browsers]. The same caution applies: one machine.
 - **Edge has no row of its own on the status page.** Its versions follow Chromium's because the page groups them under one heading ✅[^impl-status]; no page read for this doc gives an Edge-specific version for Android or Linux.
 - **The Chrome feed shows two version numbers for one milestone.** Both are milestone 159 in the Stable channel on Windows ✅[^chrome-feed]; quote the milestone unless a full build number is needed, and the feed does not say what its `time` field marks.
 
@@ -158,11 +159,12 @@ Every row was read on 2026-12-16.
 - Treat the two open conflicts (Safari 26 on Sequoia and Sonoma, Deno's flag) as things to test on the target system, not as facts to quote.
 
 ## Verification status
-- Verified: 103 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 106 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `webgpu/support/support-and-webgl2-deep-dive.md` — the deep dive this doc was distilled from.
 - `research/webgpu/lab-2026-12-16/README.md` — lab run of 2026-12-16 (`lab.mjs`, output in `out-lab.txt`): npm package `webgpu` 0.6.2 (Dawn bindings for Node.js), Node.js 24.22.1, Windows 11 x64, Intel UHD Graphics on the Direct3D 12 backend. The header table names the adapter the package returned. [^lab]
+- `research/webgpu/lab-browsers-2026-12-16/README.md` — browser lab run of 2026-12-16 (`page/lab.js`, `server.mjs`, output in `out-*.json`): Chrome 159.0.8154.59, Edge 159.0.4402.55 and Firefox 162.0.1, each once with a new profile, on Windows 11 x64 with Intel UHD Graphics (Direct3D 12). Its "Environment the pages reported" line gives the feature counts and adapter information. [^lab-browsers]
 - [WebGPU, W3C Candidate Recommendation Draft, 16 November 2026](https://www.w3.org/TR/webgpu/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: the WebGPU status line, version links and status-section statements. [^w3c-webgpu]
 - [WebGPU Shading Language, W3C Candidate Recommendation Draft, 28 November 2026](https://www.w3.org/TR/WGSL/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: the WGSL status line, version links and status-section statements. [^w3c-wgsl]
 - [W3C Process Document](https://www.w3.org/policies/process/) — W3C, 2025. Rank 1. Backs: the maturity stages table. [^w3c-process]
@@ -174,6 +176,7 @@ Every row was read on 2026-12-16.
 - [Firefox 147.0 release notes](https://www.firefox.com/en-US/firefox/147.0/releasenotes/) — Mozilla, 2026. Rank 1. Backs: the Firefox 147 date, Apple silicon on all supported macOS versions. [^ff-147]
 - [Firefox versions (product-details)](https://product-details.mozilla.org/1.0/firefox_versions.json) — Mozilla, 2026. Rank 1. Backs: the current Firefox versions and release dates. [^ff-versions]
 - [WebKit Features in Safari 26.0](https://webkit.org/blog/17333/webkit-features-in-safari-26-0/) — WebKit, 2025. Rank 1. Backs: WebGPU shipping in Safari 26.0, the post's date, the operating systems Safari 26.0 runs on. [^safari-26]
+- [Safari Release Notes (Apple Developer Documentation data)](https://developer.apple.com/tutorials/data/documentation/safari-release-notes.json) — Apple, 2026. Rank 1. Backs: the current Safari version, its build number and release date, and the dates of 27, 27.1 and 27.2. [^safari-notes]
 - [dawn-gpu/node-webgpu](https://github.com/dawn-gpu/node-webgpu) — Dawn project, living. Rank 1. Backs: the npm `webgpu` package, its usage, limits and build targets. [^node-webgpu]
 - [webgpu, latest version (npm registry)](https://registry.npmjs.org/webgpu/latest) — npm registry record of the Dawn project's package, 2026. Rank 1. Backs: the package's current version. [^npm-webgpu]
 - [wgpu README (v30.0.2)](https://github.com/gfx-rs/wgpu/blob/v30.0.2/README.md) — gfx-rs, living. Rank 1. Backs: wgpu's users, its out-of-date "Working Draft" wording. [^wgpu]

@@ -25,7 +25,7 @@ You need:
 
 - The WGSL source of the struct, and whether its variable is `var<uniform>` or `var<storage>`.
 - The alignment and size of each member type, from `webgpu/wgsl/types-and-memory-layout.md`. **Alignment** is the number a value's starting byte offset has to be a multiple of, and **size** the bytes reserved for it, like a car park whose bays start only at fixed lines: a 12-byte `vec3<f32>` (written `vec3f` for short) still starts on a 16-byte line. The unused bytes in between are **padding**.
-- `roundUp(k, n) = ⌈n ÷ k⌉ × k`, the smallest multiple of k that is not below n; for example `roundUp(16, 12) = 16` ✅[^wgsl].
+- `roundUp(k, n) = ⌈n ÷ k⌉ × k` for positive integers k and n, the smallest multiple of k that is not below n; for example `roundUp(16, 12) = 16` ✅[^wgsl].
 - For the Verify section: a WebGPU implementation. The observations below come from one lab run on Dawn, a WebGPU implementation, through the npm package `webgpu` 0.6.2, Node.js 24.22.1, Direct3D 12.
 
 The steps use this struct throughout:
@@ -53,7 +53,7 @@ struct S { a: f32, b: vec3f, c: f32 }
 
 4. **For an array member, use the stride.** The stride (the distance from one element's start to the next) is `roundUp(AlignOf(E), SizeOf(E))`; a fixed-size array's size is N times the stride, and element i sits at i × stride from the array's start ✅[^wgsl]. For `array<vec3<f32>, 8>` that is stride 16 and size 128 ✅[^wgsl], so element i starts at float index 4 × i. In one run on Node.js 24.22.1, filling three such elements this way gave the floats `1,2,3,0,4,5,6,0,7,8,9,0` in 48 bytes ✅[^probe-02].
 
-5. **If the variable is `var<uniform>`, check the two extra rules.** Where the `uniform_buffer_standard_layout` language extension is not supported, an array's stride must be a multiple of 16, and from the start of a member of structure type T to the start of any following member there must be at least `roundUp(16, SizeOf(T))` bytes; breaking either is a shader-creation error ✅[^wgsl]. Fix the WGSL, then recompute from step 1:
+5. **If the variable is `var<uniform>`, check the three extra rules.** Where the `uniform_buffer_standard_layout` language extension is not supported, an array's stride must be a multiple of 16, and from the start of a member of structure type T to the start of any following member there must be at least `roundUp(16, SizeOf(T))` bytes; breaking either is a shader-creation error ✅[^wgsl]. In the same case, a member whose type is an array or a structure must start at a multiple of `roundUp(16, AlignOf(T))`, the alignment the specification's table requires for those types in the `uniform` address space ✅[^wgsl]. Fix the WGSL, then recompute from step 1:
    - a member right after a nested struct: add `@align(16)`, as in `@align(16) b: f32` ✅[^wgsl];
    - an array of a small type: wrap the element, as in `struct wrapped_f32 { @size(16) elem: f32 }` and `array<wrapped_f32,8>`, which has stride 16 ✅[^wgsl].
 
@@ -84,9 +84,9 @@ struct S { a: f32, b: vec3f, c: f32 }
 | The shader runs, no error is reported, but members hold shifted or wrong values | The host wrote the values without the padding the layout requires. A tutorial site (Rank 6) describes it: "You won't get an error, but your shader will likely do the wrong thing because it's looking at bad data." ✅[^wgf-layout] The specification classes a layout disagreement as a dynamic error, a kind that may or may not be detectable ✅[^wgsl] | Recompute offsets with steps 1 to 3 and run Verify 2 |
 | Element 1 of an `array<vec3f, N>` reads as the 5th to 7th floats you wrote | The array was packed at 12 bytes per element; the stride is 16. In one run, a packed array `1..9` read with stride 16 gave `5,6,7` for element 1 instead of `4,5,6` ✅[^probe-02] | Write element i at float index 4 × i (step 4) |
 | "Binding size … is smaller than the minimum binding size" at bind group creation | The buffer was sized as the sum of the member sizes (20 for `S`) instead of the struct size (32) ✅[^lab] | Size the buffer from step 3 |
-| The module fails to compile only when the struct is used in `var<uniform>` | An array stride that is not a multiple of 16, or a member too close after a nested struct, where `uniform_buffer_standard_layout` is not supported ✅[^wgsl] | Step 5; or, where the extension is available, detect it with `navigator.gpu.wgslLanguageFeatures` and write `requires uniform_buffer_standard_layout;` at the top of the shader, as the Chrome 144 release notes recommend ✅[^chrome144] |
-| Offsets were right until a member was added in the middle | Every later offset moved. The same tutorial site (Rank 6) names this the largest pain point: after such a change "you need to go back to your JavaScript and update all the offsets" ✅[^wgf-layout] | Recompute from step 1; or generate the views from the WGSL source with a library, as that site does with `makeShaderDataDefinitions` and `makeStructuredView` from webgpu-utils ✅[^wgf-layout] |
-| A `u32` member holds 0 or a rounded number | The value went through a float view, or a typed array was built from another by value. The tutorial's example: `new Uint32Array(new Float32Array([0.8, 0.9, 1.0, 1.1, 1.2]))` produces `0, 0, 1, 1, 1` ✅[^wgf-layout] | Create a second view on the same `ArrayBuffer` and write the integer through it, for example `new Uint32Array(data, 8, 1)` for a `u32` at byte 8, the form the tutorial uses ✅[^wgf-layout] |
+| The module fails to compile only when the struct is used in `var<uniform>` | An array stride that is not a multiple of 16, a member too close after a nested struct, or an array or structure member whose offset is not a multiple of 16, where `uniform_buffer_standard_layout` is not supported ✅[^wgsl] | Step 5; or, where the extension is available, detect it with `navigator.gpu.wgslLanguageFeatures` and write `requires uniform_buffer_standard_layout;` at the top of the shader, as the Chrome 144 release notes recommend ✅[^chrome144] |
+| Offsets were right until a member was added in the middle | Some later offsets moved. The same tutorial site (Rank 6) calls computing sizes and offsets probably the largest pain point of WebGPU: after such a change "you need to go back to your JavaScript and update all the offsets" ✅[^wgf-layout] | Recompute from step 1; or generate the views from the WGSL source with a library, as that site does with `makeShaderDataDefinitions` and `makeStructuredView` from webgpu-utils ✅[^wgf-layout] |
+| A `u32` member holds 0 or a number with its fraction dropped | A typed array was built from another by value. The tutorial's example: `new Uint32Array(new Float32Array([0.8, 0.9, 1.0, 1.1, 1.2]))` produces `0, 0, 1, 1, 1` ✅[^wgf-layout] | Create a second view on the same `ArrayBuffer` and write the integer through it, for example `new Uint32Array(data, 8, 1)` for a `u32` at byte 8, the form the tutorial uses ✅[^wgf-layout] |
 | A `bool` member is rejected in a buffer struct | `bool` is not host-shareable ✅[^wgsl] | Declare the member as `u32` |
 
 ## Takeaways
@@ -97,7 +97,7 @@ struct S { a: f32, b: vec3f, c: f32 }
 - For a `var<uniform>` struct, apply the 16-byte rules or detect `uniform_buffer_standard_layout` first.
 
 ## Verification status
-- Verified: 32 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 33 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `research/webgpu/lab-2026-12-16/` — one run of `lab.mjs` on 2026-12-16: npm package `webgpu` 0.6.2 (Dawn bindings), Node.js 24.22.1, Windows 11 x64, Intel UHD Graphics on Direct3D 12; probes P4 (member offsets of `struct S`) and P5 (a 20-byte buffer for it). Observations of one implementation on one machine. [^lab]

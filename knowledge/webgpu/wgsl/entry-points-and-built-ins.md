@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** alignment, size and address spaces → `webgpu/wgsl/types-and-memory-layout.md`; when each error is reported → `webgpu/wgsl/what-the-compiler-rejects.md`; creating pipelines and bind groups from JavaScript → `webgpu/resources-and-pipelines/`; choosing a workgroup size and dispatch count → `webgpu/compute-and-performance/`.
 
 ## Scope
-Covers entry points, the shader interface and built-in functions as written in the WGSL W3C (World Wide Web Consortium) Candidate Recommendation Draft of 28 November 2026 ✅[^wgsl]. Not covered: the signatures of individual functions (only their categories and a few named ones), the `@invariant` and `@blend_src` attributes beyond naming them, subgroup and quad operations, texture and sampler types, and the rule graph of the uniformity analysis.
+Covers entry points, the shader interface and built-in functions as written in the WGSL W3C (World Wide Web Consortium) Candidate Recommendation Draft of 28 November 2026 ✅[^wgsl]. Not covered: the signatures of individual functions (only their categories and a few named ones), the `@invariant` and `@blend_src` attributes beyond naming them, subgroup and quad operations, texture and sampler types, and the uniformity rules, which are kept in `webgpu/wgsl/what-the-compiler-rejects.md`, section "6. Uniformity: an analysis that refuses what it cannot prove".
 
 Terms the tables use:
 
@@ -28,8 +28,8 @@ Terms the tables use:
 - **Built-in value.** A value the system supplies to, or expects from, an entry point, like the pre-printed boxes on a form. Example: `@builtin(vertex_index) i: u32`.
 - **User-defined IO (input and output).** Values the shader author passes between stages, each tagged with a numbered slot. Example: `@location(0) uv: vec2f`.
 - **Const-expression, override-expression, runtime expression.** An expression evaluated when the shader is created, when the pipeline is created, or on the GPU while the shader runs: a price printed on the menu, one set by each restaurant, one worked out per order. Example: `2 * 4`, `2 * tile_size` with `override tile_size: u32`, and `2 * id.x` with `id` a built-in input.
-- **Diagnostic.** A message the compiler produces for the author, with a severity (`error`, `warning`, `info` or `off`). Example: the `derivative_uniformity` diagnostic of the Uniformity table.
-- **Uniform control flow.** Code that every invocation in a group executes together, like a choir that all sings the same bar. Example: a `textureSample` call at the top level of a fragment function is in uniform control flow; the same call inside `if (pos.x < 0.5)` on the fragment position is not.
+- **Diagnostic.** A message the compiler produces for the author, with a severity (`error`, `warning`, `info` or `off`). Example: the `derivative_uniformity` diagnostic named in the Derivative row of the built-in function table.
+- **Uniform control flow.** Code that every invocation in a group executes together, like a choir that all sings the same bar. Example: a `textureSample` call at the top level of a fragment function is in uniform control flow; inside `if (pos.x < 0.5)`, which branches on the fragment position, the compiler cannot prove that it is, and reports a uniformity failure.
 
 ## Catalog
 
@@ -126,7 +126,7 @@ Terms the tables use:
 ### Resources and pipeline constants
 | Item | Rule |
 |---|---|
-| Resource | An object that gives access to data external to a shader stage; four kinds: uniform buffers, storage buffers, texture resources, sampler resources ✅[^wgsl] |
+| Resource | An object that gives access to data external to a shader stage and is not an override-declaration, an immediate data variable, or a shader stage input or output; four kinds: uniform buffers, storage buffers, texture resources, sampler resources ✅[^wgsl] |
 | `@group`, `@binding` | Each resource variable must be declared with both; each must only be applied to a resource variable ✅[^wgsl] |
 | Immediate data variables | Use neither `@group` nor `@binding` ✅[^wgsl] |
 | `@id(n)` | A numeric identifier as an alternate name for a pipeline-overridable constant; must only be applied to an `override` declaration of scalar type ✅[^wgsl] |
@@ -149,12 +149,12 @@ A built-in function is predeclared and always available; each is a family of fun
 | 17.3 | Logical | `select(f, t, cond)` returns `t` when `cond` is true and `f` otherwise ✅[^wgsl] |
 | 17.4 | Array | `arrayLength(p)` returns the element count of a runtime-sized array ✅[^wgsl] |
 | 17.5 | Numeric | For example `@const @must_use fn abs(e: T) -> T` ✅[^wgsl] |
-| 17.6 | Derivative | Calls must only be used in a fragment shader stage, and trigger a `derivative_uniformity` diagnostic if the analysis cannot prove uniform control flow ✅[^wgsl] |
-| 17.7 | Texture | `textureSample` must only be used in a fragment shader stage, with the same diagnostic ✅[^wgsl] |
+| 17.6 | Derivative | Calls must only be used in a fragment shader stage ✅[^wgsl]; for uniform control flow and the `derivative_uniformity` diagnostic, see Uniformity below |
+| 17.7 | Texture | `textureSample` must only be used in a fragment shader stage ✅[^wgsl]; see Uniformity below |
 | 17.8 | Atomic | — ✅[^wgsl] |
 | 17.9 | Data packing | — ✅[^wgsl] |
 | 17.10 | Data unpacking | — ✅[^wgsl] |
-| 17.11 | Synchronization | Must only be used in the compute shader stage and must only be invoked in uniform control flow ✅[^wgsl] |
+| 17.11 | Synchronization | Must only be used in the compute shader stage ✅[^wgsl]; see Uniformity below |
 | 17.12 | Subgroup | — ✅[^wgsl] |
 | 17.13 | Quad operations | — ✅[^wgsl] |
 | 17.14 | Buffer view | — ✅[^wgsl] |
@@ -168,17 +168,7 @@ A built-in function is predeclared and always available; each is a family of fun
 | `@must_use` scope | Must only be applied to a function with a return type; user-defined functions can also have it ✅[^wgsl] |
 
 ### Uniformity
-| Item | Rule |
-|---|---|
-| Collective operation | A barrier (a synchronization function such as `workgroupBarrier`), a derivative, or a texture operation relying on an implicitly computed derivative; it executes correctly and portably when all invocations execute it concurrently, that is in uniform control flow ✅[^wgsl] |
-| Uniformity analysis | A static analysis that tries to prove each collective operation executes in uniform control flow; a uniformity failure is triggered when it cannot ✅[^wgsl] |
-| Uniformity scope | For a compute stage, all invocations in the same workgroup; for other stages, all invocations for that entry point in the same draw command ✅[^wgsl] |
-| Uniform value | The value of an expression executed in uniform control flow for which all invocations compute the same value ✅[^wgsl] |
-| Functions that compute a derivative | `textureSample`, `textureSampleBias`, `textureSampleCompare`; `dpdx`, `dpdxCoarse`, `dpdxFine`; `dpdy`, `dpdyCoarse`, `dpdyFine`; `fwidth`, `fwidthCoarse`, `fwidthFine` ✅[^wgsl] |
-| Failure on a derivative function | A `derivative_uniformity` diagnostic whose severity defaults to error and can be controlled with a diagnostic filter ✅[^wgsl] |
-| Derivative in non-uniform control flow | The result is an indeterminate value ✅[^wgsl] |
-| Failure on a synchronization function | An error diagnostic, which results in a shader-creation error ✅[^wgsl] |
-| Pre-defined diagnostic rule names | `derivative_uniformity`, `subgroup_uniformity` ✅[^wgsl] |
+Which collective operations (barriers, derivatives, texture sampling with implicit derivatives, subgroup and quad operations) must or should run in uniform control flow, the uniformity scope, the list of functions that compute a derivative, and the `derivative_uniformity` and `subgroup_uniformity` diagnostics are kept in one place: `webgpu/wgsl/what-the-compiler-rejects.md`, section "6. Uniformity: an analysis that refuses what it cannot prove". What a derivative computed in non-uniform control flow returns, and what turning the diagnostic off does, are in that doc's Edge cases.
 
 ## Lookup notes
 - **`position` appears twice on purpose.** The specification notes that the `position` built-in is both an output of a vertex shader and an input to the fragment shader ✅[^wgsl]. A tutorial site (Rank 6) puts it as two built-ins that share a name ✅[^wgf-wgsl].
@@ -190,17 +180,16 @@ A built-in function is predeclared and always available; each is a family of fun
 - **Leaving `entryPoint` out.** MDN says `entryPoint` can be omitted when the shader code contains a single function with the `@compute` attribute; if the browser cannot determine a default entry point, a `GPUValidationError` is generated and the pipeline is invalid ✅[^mdn-ccp].
 - **Workgroup limits surface at pipeline creation.** MDN lists, among the conditions `createComputePipeline()` checks, the device limits `maxComputeInvocationsPerWorkgroup` and `maxComputeWorkgroupSizeX`, `Y` and `Z` ✅[^mdn-ccp]; these are the "upper bound specified by the WebGPU API" of the `@workgroup_size` rows.
 - **`select` puts the false value first.** In `select(f, t, cond)` the first argument is the one returned when `cond` is false ✅[^wgsl].
-- **Turning the derivative diagnostic off does not make the value right.** A user in a gpuweb discussion (Rank 6) met "'textureSample' must only be called from uniform control flow" after a Chrome update, and one reply suggests the global filter `diagnostic(off, derivative_uniformity);` ✅[^gh4332]. Per the specification, a derivative computed in non-uniform control flow is still an indeterminate value ✅[^wgsl]. See `webgpu/wgsl/what-the-compiler-rejects.md`.
 
 ## Takeaways
 - A vertex entry point returns `@builtin(position)`; a compute entry point returns nothing and carries `@workgroup_size`.
 - Check a built-in value's stage and direction before using it: on a parameter it must be an input of that stage, on a return type an output.
 - Give every user-defined input and output a `@location`; integer values crossing from vertex to fragment need `@interpolate(flat)`. [rule-candidate]
-- Call derivative functions and `textureSample` only in fragment shaders and in uniform control flow; call synchronization functions only in compute shaders. [rule-candidate]
+- Call derivative functions and `textureSample` only in fragment shaders (the specification says "must") and keep them in uniform control flow (it says "should"); call synchronization functions only in compute shaders and only in uniform control flow (both "must"). [rule-candidate]
 - Use `override` in `@workgroup_size` when the size must differ per pipeline.
 
 ## Verification status
-- Verified: 118 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 107 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `webgpu/wgsl/wgsl-deep-dive.md` — the deep dive this doc was distilled from.
@@ -209,7 +198,6 @@ A built-in function is predeclared and always available; each is a family of fun
 - [Your first WebGPU app](https://codelabs.developers.google.com/your-first-webgpu-app) — Google Codelabs, living. Rank 4. Backs: Lookup notes, return-type syntax, locations, dispatch count, the workgroup-size conflict. [^codelab]
 - [Get started with GPU Compute on the web](https://developer.chrome.com/docs/capabilities/web-apis/gpu-compute) — Chrome for Developers, 2019, updated 2025. Rank 4. Backs: Lookup notes, the 16 × 32 dispatch. [^chrome-compute]
 - [WebGPU WGSL](https://webgpufundamentals.org/webgpu/lessons/webgpu-wgsl.html) — WebGPU Fundamentals, living. Rank 6. Backs: Lookup notes, the two `position` built-ins and the colon syntax. [^wgf-wgsl]
-- [textureSample must only be called from uniform control flow (discussion #4332)](https://github.com/gpuweb/gpuweb/discussions/4332) — gpuweb GitHub discussion, 2023. Rank 6. Backs: Lookup notes, the uniformity report. [^gh4332]
 
 ## Related
 - `webgpu/wgsl/types-and-memory-layout.md` — the types these signatures use, and address spaces.
@@ -219,3 +207,5 @@ A built-in function is predeclared and always available; each is a family of fun
 - `webgpu/compute-and-performance/` — compute shaders, workgroup sizes and dispatch in practice.
 - `webgpu/model/` — the device limits and features that entry-point rules refer to.
 - `webgpu/best-practices.md` — the topic's rules of thumb.
+- `threejs/renderers-and-tsl/node-materials-and-tsl.md` — TSL, the JavaScript shading language that three.js compiles to WGSL.
+- `babylonjs/backends/how-the-webgpu-engine-renders.md` — how Babylon.js converts its GLSL (OpenGL Shading Language) shaders to WGSL.
