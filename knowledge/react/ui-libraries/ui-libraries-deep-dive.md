@@ -232,6 +232,8 @@ MUI rejected atomic-class tools (Tailwind CSS, StyleX, Panda CSS) for its engine
 
 Neither page says in which kind of file (Server or Client Component) its example holds, and no saved Rank 1 page settles it.
 
+Lab observation since (next 16.5.2, `@mui/material` 9.6.0, `@mantine/core` 9.9.1, a page file without `'use client'`): with `Link` from `next/link`, `next build` failed for both libraries with "Functions cannot be passed directly to Client Components"; with Material UI's `'use client'` re-export, both built, rendered an `<a href>` and navigated client-side: see [styling-and-server-components.md](styling-and-server-components.md), Edge cases, and `research/nextjs/lab-conflicts-2026-12-16/README.md`, run 3.
+
 ## References
 
 - [Introduction](https://ui.shadcn.com/docs) — shadcn/ui, living. Rank 1. Backs: §1, §2 family 2, §3.2, §6.5. [^shadcn-intro]

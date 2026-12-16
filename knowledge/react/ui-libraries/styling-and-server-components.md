@@ -118,11 +118,13 @@ Result, as the page states it: during a server render the provider collects the 
 | A Tailwind class name assembled at run time (`` `bg-${skill.bgColor}` ``) | One developer's report (2024, Rank 6): the production build kept only the classes it found in use, the interpolated ones were removed, and the deployed site showed a transparent background ✅[^devto-tw] | Tailwind generates CSS for the class names it finds by scanning files ✅[^tw-utility]. The report describes a purge step; no saved source says how v4's detection treats the same pattern |
 | A UI library in `node_modules` styled with Tailwind classes | Its files are not scanned by default; add the path with `@source` in the CSS file ✅[^tw-v4] | Automatic detection ignores what `.gitignore` lists, such as `node_modules` ✅[^tw-v4] |
 
-**⚖️ open conflict: passing `next/link` to a component prop.** Two Rank 1 pages, each about its own library, show different things, and no saved Rank 1 page settles it:
+**Passing `next/link` to a component prop: settled for a Server Component file on next 16.5.2 by the lab run (below); ⚖️ open conflict for the cases the lab did not run.** Two Rank 1 pages, each about its own library, show different things, and no saved Rank 1 page settles it:
 - Material UI: if passing Next.js `Link` to a Material UI `component` prop produces the error "Functions cannot be passed directly to Client Components" (the page's heading names Next.js v16), create a wrapper module with the `'use client'` directive that re-exports `Link`, and import that instead ✅[^mui-nextjs].
 - Mantine: its Next.js guide passes `Link` directly, as `<Button component={Link} href="/hello">`, with no wrapper and no stated condition ✅[^mantine-next].
 
 Neither page says in which kind of file (Server or Client Component) its example holds.
+
+In the lab run (next 16.5.2 with Turbopack, react 19.3.1, `@mui/material` 9.6.0 with `AppRouterCacheProvider`, `@mantine/core` 9.9.1 with `MantineProvider`), each library's `<Button component={Link} href=...>` sat in a page file without `'use client'`, with `Link` imported from `next/link`. `next build` failed with exit code 1 for both, while prerendering the page: "Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with "use server"", pointing at `component: function i` ✅[^lab]. With `Link` imported instead from a `'use client'` module that re-exports it (Material UI's fix), both builds passed, both pages returned HTTP 200 with the button rendered as `<a ... href="/...-target">`, and a click in headless Edge navigated to the target without a full page load ✅[^lab]. So, on these versions, Mantine's direct form failed in a Server Component file and Material UI's wrapper was needed for both libraries. Not run: a page file that itself starts with `'use client'`, `next dev`, and dynamically rendered pages.
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -139,13 +141,15 @@ The first and second rows are two projects' choices about their own engines, not
 - Put providers in a separate Client Component that renders `children`, so that pages below stay Server Components. [rule-candidate]
 - Expect a library's components to be Client Components when they need context, even if the CSS is static.
 - In Server Component files use the flat form of a compound component (`PopoverTarget`), or move the markup into a client file.
+- In a Server Component file, pass `next/link` to a `component` prop through a `'use client'` module that re-exports it: on next 16.5.2 the direct form failed `next build` for both Material UI and Mantine in one lab run (Edge cases).
 - Write Tailwind class names out in full in source files; do not assemble them from parts at run time.
 
 ## Verification status
-- Verified: 65 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 67 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/ui-libraries/ui-libraries-deep-dive.md` — the deep dive this doc was distilled from (research run of 2026-12-16; its saved source pages are under `research/react/ui-libraries-2026-12-16/cache/`).
+- `research/nextjs/lab-conflicts-2026-12-16/` — lab run on 2026-12-16 (commands and results in its `README.md`, run 3; raw output in `out/3-build-1-all-pages.txt`, `out/3-build-2-mui-direct.txt`, `out/3-build-3-wrapped-controls.txt`, `out/3-next-start-render.txt` and the two `out/3-click-*.txt` files): next 16.5.2 (Turbopack), react and react-dom 19.3.1, `@mui/material` and `@mui/material-nextjs` 9.6.0 with Emotion 11.14, `@mantine/core` and `@mantine/hooks` 9.9.1, `next build` and `next start`, clicks in headless Microsoft Edge 159 (Chromium 159) driven by playwright-core 1.66.0, Node.js 24.22.1 on Windows 11. It built each library's `<Button component={Link}>` page from a Server Component file with `Link` from `next/link` and from a `'use client'` re-export. `next dev` and a `'use client'` page file were not run. Backs: Edge cases (`next/link` in a component prop). [^lab]
 - [Next.js integration](https://mui.com/material-ui/integrations/nextjs/) — MUI, living. Rank 1. Backs: `AppRouterCacheProvider`, the worked example, `enableCssLayer`, the `Link` wrapper, the Suspense recommendation and fallback advice. [^mui-nextjs]
 - [Using styled-components](https://mui.com/material-ui/integrations/styled-components/) — MUI, living. Rank 1. Backs: Emotion as Material UI's default, `styled()` injecting CSS. [^mui-sc]
 - [A preview of Pigment CSS: the next generation of CSS-in-JS](https://mui.com/blog/introducing-pigment-css/) — MUI, 2024. Rank 1. Backs: context and Server Components, zero-runtime processing, the measured figures, alpha status, the rejected atomic-class tools. [^mui-pigment]
