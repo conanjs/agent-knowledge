@@ -1,0 +1,998 @@
+{
+  "profile": "taxonomy",
+  "question": "What is each term of WebGPU compute, performance and debugging called in the W3C WebGPU spec (Candidate Recommendation Draft, as of 2026-12-16) and, for compute-only parts, the WGSL spec? Terms: compute pass, compute pipeline, workgroup, invocation, dispatch (direct and indirect), workgroup memory (var<workgroup>), storage buffer, buffer mapping and its states (mapState), staging buffer, content timeline / device timeline / queue timeline, command buffer, command encoder, render bundle, query set, timestamp query, error scope, debug group / debug marker, label, compilation info. Which terms do practitioners use for the same things (\"staging buffer\", \"readback\", \"shader module compilation\")? Which names have changed in recent drafts?",
+  "terms": [
+    "content timeline",
+    "device timeline",
+    "queue timeline",
+    "GPUBuffer",
+    "mapping",
+    "mapState",
+    "GPUBufferMapState",
+    "internal state",
+    "mapAsync",
+    "GPUMapMode",
+    "MAP_READ",
+    "STORAGE",
+    "storage buffer",
+    "staging memory",
+    "GPUComputePipeline",
+    "GPUComputePassEncoder",
+    "dispatchWorkgroups",
+    "dispatchWorkgroupsIndirect",
+    "indirect dispatch parameters",
+    "GPUCommandBuffer",
+    "GPU command",
+    "GPUCommandEncoder",
+    "bundle",
+    "GPURenderBundle",
+    "GPUQuerySet",
+    "GPUQueryType",
+    "timestamp query",
+    "timestampWrites",
+    "GPU error scope",
+    "GPUErrorFilter",
+    "label",
+    "GPUDebugCommandsMixin",
+    "debug group",
+    "debug marker",
+    "GPUCompilationInfo",
+    "GPUCompilationMessage",
+    "getCompilationInfo",
+    "immediate data",
+    "setImmediates",
+    "maxComputeWorkgroupStorageSize",
+    "maxComputeInvocationsPerWorkgroup",
+    "workgroup",
+    "invocation",
+    "workgroup grid",
+    "local invocation ID",
+    "global invocation ID",
+    "workgroup ID",
+    "dispatch size",
+    "compute shader grid",
+    "workgroup address space",
+    "storage buffer variable",
+    "immediate data variable",
+    "workgroup_size",
+    "@compute",
+    "global_invocation_index",
+    "staging buffer",
+    "readback buffer"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "fetched": "2026-12-16T08:24:36Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "fetched": "2026-12-16T08:24:38Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://gpuweb.github.io/gpuweb/explainer/",
+      "cache": "cache/97ed0ab75020.txt",
+      "fetched": "2026-12-16T08:28:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (GPU for the Web group's explainer, published from the gpuweb repository; a Draft Community Group Report, non-normative)",
+      "seed": false,
+      "provenance_ref": "cache/97ed0ab75020.txt"
+    },
+    {
+      "id": "S4",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+      "cache": "cache/57c5e67d5d96.txt",
+      "fetched": "2026-12-16T08:28:04Z",
+      "tier": "A",
+      "rank": 3,
+      "rule": "developer.mozilla.org/en-US/docs/",
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://dawn.googlesource.com/dawn/+/3daebe896f3eb1ef4aa2a2edf37f72fe317ee6f8",
+      "cache": "cache/6b01ab8307fd.txt",
+      "fetched": "2026-12-16T08:29:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Dawn repository commit, for facts about Dawn's API only; the gpuweb rename it cites is second-hand)",
+      "seed": false,
+      "provenance_ref": "cache/6b01ab8307fd.txt"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The spec names the timeline that runs Web script 'Content timeline'; every method the spec defines is called on it.",
+      "quote": "Content timeline Associated with the execution of the Web script. It includes calling all methods described by this specification.",
+      "loc": {
+        "heading": "3.4.1. Timelines",
+        "lines": [
+          1321,
+          1324
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The 'Device timeline' covers user-agent-issued GPU device operations such as creating adapters, devices, resources and state objects.",
+      "quote": "Device timeline Associated with the GPU device operations that are issued by the user agent. It includes creation of adapters, devices, and GPU resources and state objects",
+      "loc": {
+        "heading": "3.4.1. Timelines",
+        "lines": [
+          1329,
+          1335
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The 'Queue timeline' covers the draw, copy and compute jobs that actually run on the GPU's compute units.",
+      "quote": "Queue timeline Associated with the execution of operations on the compute units of the GPU. It includes actual draw, copy, and compute jobs that run on the GPU.",
+      "loc": {
+        "heading": "3.4.1. Timelines",
+        "lines": [
+          1338,
+          1342
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A GPUBuffer is a linear block of GPU memory; some buffers can be 'mapped', exposing the memory as an ArrayBuffer the spec calls its 'mapping'.",
+      "quote": "A GPUBuffer represents a block of memory that can be used in GPU operations. … Some GPUBuffers can be mapped which makes the block of memory accessible via an ArrayBuffer called its mapping.",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3728,
+          3733
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "GPUBuffer.mapState is of enum type GPUBufferMapState with exactly three values: unmapped, pending, mapped.",
+      "quote": "enum GPUBufferMapState { \"unmapped\", \"pending\", \"mapped\", };",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3753,
+          3757
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "'pending' means a map was requested and may still succeed or fail validation; 'mapped' means getMappedRange() may be used.",
+      "quote": "\"pending\" A mapping of the buffer has been requested, but is pending. It may succeed, or fail validation in mapAsync(). \"mapped\" The buffer is mapped and this.getMappedRange() may be used.",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3779,
+          3786
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Separate from mapState (a content timeline property), the device timeline tracks a buffer's [[internal state]]: available, unavailable (mapped) or destroyed.",
+      "quote": "[[internal state]] The current internal state of the buffer: \"available\" The buffer can be used in queue operations (unless it is invalid). \"unavailable\" The buffer cannot be used in queue operations due to being mapped. \"destroyed\"",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3868,
+          3880
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Buffer mapping is requested asynchronously with mapAsync() so the GPU has finished with the buffer first; a mapped buffer must be unmapped with unmap() before work using it is submitted.",
+      "quote": "Mapping a GPUBuffer is requested asynchronously with mapAsync() so that the user agent can ensure the GPU finished using the GPUBuffer before the application can access its content. A mapped GPUBuffer cannot be used by the GPU and must be unmapped using unmap() before work using it can be submitted to the Queue timeline.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4131,
+          4136
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The MAP_READ usage flag allows mapping for reading and may only be combined with COPY_DST.",
+      "quote": "MAP_READ The buffer can be mapped for reading. (Example: calling mapAsync() with GPUMapMode.READ) May only be combined with COPY_DST.",
+      "loc": {
+        "heading": "5.1.2. Buffer Usages",
+        "lines": [
+          3933,
+          3938
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The spec's term 'storage buffer' is a buffer with the STORAGE usage, bound with buffer type \"storage\" or \"read-only-storage\".",
+      "quote": "STORAGE The buffer can be used as a storage buffer. (Example: as a bind group entry for a GPUBufferBindingLayout with a buffer.type of \"storage\" or \"read-only-storage\".)",
+      "loc": {
+        "heading": "5.1.2. Buffer Usages",
+        "lines": [
+          3977,
+          3982
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The spec does not define 'staging buffer' as an API term; it mentions 'driver-allocated staging memory' only when describing how data reaches the GPU.",
+      "quote": "Then it may need to be made visible to the driver, which sometimes requires a copy into driver-allocated staging memory.",
+      "loc": {
+        "heading": "3.4.2. Memory Model",
+        "lines": [
+          1454,
+          1455
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "A GPUComputePipeline controls the compute shader stage and is used in a GPUComputePassEncoder; its outputs are \"storage\" buffer bindings and writable storage textures.",
+      "quote": "A GPUComputePipeline is a kind of pipeline that controls the compute shader stage, and can be used in GPUComputePassEncoder. Compute inputs and outputs are all contained in the bindings, according to the given GPUPipelineLayout.",
+      "loc": {
+        "heading": "10.2. GPUComputePipeline",
+        "lines": [
+          8864,
+          8868
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Command buffers are pre-recorded lists of 'GPU commands' submitted to a GPUQueue; a GPUCommandBuffer can be submitted only once, and GPURenderBundle is the reuse mechanism.",
+      "quote": "Command buffers are pre-recorded lists of GPU commands (blocks of queue timeline steps) that can be submitted to a GPUQueue for execution. … A GPUCommandBuffer can only be submitted once, at which point it becomes invalidated. To reuse rendering commands across multiple submissions, use GPURenderBundle.",
+      "loc": {
+        "heading": "12. Command Buffers",
+        "lines": [
+          11786,
+          11792
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "The command encoder interface is GPUCommandEncoder; a compute pass is begun with beginComputePass(), whose descriptor is optional.",
+      "quote": "interface GPUCommandEncoder { GPURenderPassEncoder beginRenderPass(GPURenderPassDescriptor descriptor); GPUComputePassEncoder beginComputePass(optional GPUComputePassDescriptor descriptor = {});",
+      "loc": {
+        "heading": "13.2. GPUCommandEncoder",
+        "lines": [
+          11897,
+          11899
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "The compute pass encoder is GPUComputePassEncoder; direct dispatch is dispatchWorkgroups(x, y = 1, z = 1), indirect dispatch is dispatchWorkgroupsIndirect(indirectBuffer, indirectOffset), and the pass closes with end().",
+      "quote": "interface GPUComputePassEncoder { undefined setPipeline(GPUComputePipeline pipeline); undefined dispatchWorkgroups(GPUSize32 workgroupCountX, optional GPUSize32 workgroupCountY = 1, optional GPUSize32 workgroupCountZ = 1); undefined dispatchWorkgroupsIndirect(GPUBuffer indirectBuffer, GPUSize64 indirectOffset); undefined end();",
+      "loc": {
+        "heading": "16.1. GPUComputePassEncoder",
+        "lines": [
+          13639,
+          13644
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Indirect dispatch parameters in the buffer must be three tightly packed 32-bit unsigned integers (12 bytes), in dispatchWorkgroups() argument order.",
+      "quote": "The indirect dispatch parameters encoded in the buffer must be a tightly packed block of three 32-bit unsigned integer values (12 bytes total), given in the same order as the arguments for dispatchWorkgroups().",
+      "loc": {
+        "heading": "16.1.2. Dispatch",
+        "lines": [
+          13850,
+          13852
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "Timestamps for a compute pass are requested through GPUComputePassDescriptor.timestampWrites (a GPUComputePassTimestampWrites with querySet, beginningOfPassWriteIndex, endOfPassWriteIndex).",
+      "quote": "dictionary GPUComputePassDescriptor : GPUObjectDescriptorBase { GPUComputePassTimestampWrites timestampWrites; }; timestampWrites, of type GPUComputePassTimestampWrites Defines which timestamp values will be written for this pass, and where to write them to.",
+      "loc": {
+        "heading": "16.1.1. Compute Pass Encoder Creation",
+        "lines": [
+          13691,
+          13698
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "Debug groups and debug markers come from GPUDebugCommandsMixin: pushDebugGroup/popDebugGroup (nestable, must be balanced) and insertDebugMarker.",
+      "quote": "Debug groups can be nested to create a hierarchy of labeled commands, and must be well-balanced. … interface mixin GPUDebugCommandsMixin { undefined pushDebugGroup(USVString groupLabel); undefined popDebugGroup(); undefined insertDebugMarker(USVString markerLabel); };",
+      "loc": {
+        "heading": "15. Debug Markers",
+        "lines": [
+          13520,
+          13529
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "A 'bundle' is a partial, limited pass encoded once and executed many times; the only bundle interface defined is GPURenderBundle.",
+      "quote": "A bundle is a partial, limited pass that is encoded once and can then be executed multiple times as part of future pass encoders without expiring after use like typical command buffers.",
+      "loc": {
+        "heading": "18. Bundles",
+        "lines": [
+          16004,
+          16005
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "Query sets are GPUQuerySet objects whose GPUQueryType is either \"occlusion\" or \"timestamp\".",
+      "quote": "enum GPUQueryType { \"occlusion\", \"timestamp\", };",
+      "loc": {
+        "heading": "20.2. QueryType",
+        "lines": [
+          16889,
+          16892
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "Occlusion queries exist only on render passes (so a compute pass can only use timestamp queries).",
+      "quote": "Occlusion query is only available on render passes",
+      "loc": {
+        "heading": "20.3. Occlusion Query",
+        "lines": [
+          16896,
+          16896
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "Timestamp queries are written via the pass descriptors' timestampWrites and resolved into a GPUBuffer with resolveQuerySet(), as 64-bit unsigned nanoseconds whose values are implementation-defined.",
+      "quote": "Timestamp queries allow applications to write timestamps to a GPUQuerySet, using: GPUComputePassDescriptor.timestampWrites GPURenderPassDescriptor.timestampWrites and then resolve timestamp values (in nanoseconds as a 64-bit unsigned integer) into a GPUBuffer, using GPUCommandEncoder.resolveQuerySet(). Timestamp values are implementation-defined.",
+      "loc": {
+        "heading": "20.4. Timestamp Query",
+        "lines": [
+          16910,
+          16919
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "The spec's term is 'GPU error scope': it captures GPUErrors generated while it is current, typically for debugging or fault tolerance.",
+      "quote": "A GPU error scope captures GPUErrors that were generated while the GPU error scope was current. Error scopes are used to isolate errors that occur within a set of WebGPU calls, typically for debugging purposes or to make an operation more fault tolerant.",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17770,
+          17772
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "An error scope's filter is a GPUErrorFilter with three values: validation, out-of-memory, internal; scopes are opened with pushErrorScope and closed with popErrorScope.",
+      "quote": "enum GPUErrorFilter { \"validation\", \"out-of-memory\", \"internal\", }; partial interface GPUDevice { undefined pushErrorScope(GPUErrorFilter filter); Promise<GPUError?> popErrorScope();",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17784,
+          17792
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "popErrorScope() returns any one of the scope's captured errors (not necessarily the first), and should avoid one caused by another captured error.",
+      "quote": "Let error be any one of the items in scope.[[errors]], or null if there are none. For any two errors E1 and E2 in the list, if E2 was caused by E1, E2 should not be the one selected.",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17970,
+          17974
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "'label' is a developer-provided string on every WebGPU object (GPUObjectBase), used in an implementation-defined way, e.g. in error messages and developer tools.",
+      "quote": "label, of type USVString A developer-provided label which is used in an implementation-defined way. It can be used by the browser, OS, or other tools to help identify the underlying internal object to the developer.",
+      "loc": {
+        "heading": "3.1.2. WebGPU Objects",
+        "lines": [
+          1064,
+          1068
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "Shader compiler output is exposed as GPUCompilationInfo (a list of GPUCompilationMessage of type error, warning or info) under 'Shader Module Compilation Information'.",
+      "quote": "A GPUCompilationMessage is an informational, warning, or error message generated by the GPUShaderModule compiler. The messages are intended to be human readable to help developers diagnose issues with their shader code.",
+      "loc": {
+        "heading": "9.1.2. Shader Module Compilation Information",
+        "lines": [
+          7878,
+          7880
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "getCompilationInfo() returns the messages from the shader module's compilation; their locations, order and content are implementation-defined.",
+      "quote": "getCompilationInfo() Returns any messages generated during the GPUShaderModule’s compilation. The locations, order, and contents of messages are implementation-defined. In particular, messages aren’t necessarily ordered by lineNum.",
+      "loc": {
+        "heading": "9.1.2. Shader Module Compilation Information",
+        "lines": [
+          7949,
+          7954
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "The API-side name for workgroup memory size is the limit maxComputeWorkgroupStorageSize, default 16384 bytes.",
+      "quote": "maxComputeWorkgroupStorageSize GPUSize32 maximum 16384 bytes The maximum number of bytes of workgroup storage used for a compute stage GPUShaderModule entry-point.",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2359,
+          2366
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "maxComputeInvocationsPerWorkgroup limits the product of the workgroup_size dimensions; the table lists 256 (and 128).",
+      "quote": "maxComputeInvocationsPerWorkgroup GPUSize32 maximum 256 128 The maximum value of the product of the workgroup_size dimensions for a compute stage GPUShaderModule entry-point.",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2368,
+          2376
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "The current draft has an 'Immediate Data' section: setImmediates() on GPUBindingCommandsMixin sets immediate data for later render or compute commands.",
+      "quote": "14.2. Immediate Data setImmediates(rangeOffset, data, dataOffset, dataSize) Sets immediate data for subsequent render or compute commands.",
+      "loc": {
+        "heading": "14.2. Immediate Data",
+        "lines": [
+          13420,
+          13424
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "WGSL defines a workgroup as a set of invocations that run a compute entry point together and share variables in the workgroup address space.",
+      "quote": "A workgroup is a set of invocations which concurrently execute a compute shader stage entry point, and share access to shader variables in the workgroup address space.",
+      "loc": {
+        "heading": "15.3. Compute Shaders and Workgroups",
+        "lines": [
+          17734,
+          17736
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "The workgroup grid has one invocation per point; an invocation's coordinate in it is its 'local invocation ID'.",
+      "quote": "There is exactly one invocation in a workgroup for each point in the workgroup grid. An invocation’s local invocation ID is the coordinate triple (i,j,k) for the invocation’s corresponding workgroup grid point.",
+      "loc": {
+        "heading": "15.3. Compute Shaders and Workgroups",
+        "lines": [
+          17751,
+          17754
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S2",
+      "summary": "A dispatch command carries a 'dispatch size', the triple of workgroup counts to execute.",
+      "quote": "The dispatch command specifies a dispatch size, which is an integer triple (group_count_x, group_count_y, group_count_z) indicating the number of workgroups to be executed",
+      "loc": {
+        "heading": "15.3. Compute Shaders and Workgroups",
+        "lines": [
+          17770,
+          17772
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S2",
+      "summary": "A dispatch runs one invocation per point of the 'compute shader grid'; an invocation's point there is its 'global invocation ID', which maps to a 'workgroup ID'.",
+      "quote": "The work to be performed by a compute shader dispatch is to execute exactly one invocation of the entry point for each point in the compute shader grid. An invocation’s global invocation ID is the coordinate triple for the invocation’s corresponding compute shader grid point.",
+      "loc": {
+        "heading": "15.3. Compute Shaders and Workgroups",
+        "lines": [
+          17787,
+          17791
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S2",
+      "summary": "Workgroup memory is the 'workgroup' address space: shared by invocations of the same compute workgroup, read_write by default.",
+      "quote": "workgroup Invocations in the same compute shader workgroup read_write",
+      "loc": {
+        "heading": "14.3. Address Spaces",
+        "lines": [
+          14969,
+          14973
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S2",
+      "summary": "Workgroup-address-space variables may only be statically accessed in a compute shader stage.",
+      "quote": "Variables in the workgroup address space must only be statically accessed in a compute shader stage.",
+      "loc": {
+        "heading": "14.3. Address Spaces",
+        "lines": [
+          15013,
+          15014
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S2",
+      "summary": "In WGSL, a variable in the storage address space is a 'storage buffer variable', with read (default) or read_write access.",
+      "quote": "A variable in the storage address space is a storage buffer variable. Its store type must be a host-shareable type and must satisfy the address space layout constraints. The variable may be declared with a read or read_write access mode; the default is read.",
+      "loc": {
+        "heading": "7.3. var Declarations",
+        "lines": [
+          7885,
+          7889
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S2",
+      "summary": "WGSL now has an 'immediate' address space; its variable is an 'immediate data variable' set by setImmediates commands and sized by the pipeline layout's immediateSize.",
+      "quote": "A variable in the immediate address space is an immediate data variable. … The value of an immediate variable is set via setImmediates commands recorded by the WebGPU API command encoder, and remains constant during shader execution. The variable size is limited by the pipeline layout’s immediateSize configuration.",
+      "loc": {
+        "heading": "7.3. var Declarations",
+        "lines": [
+          7891,
+          7897
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S2",
+      "summary": "The workgroup_size attribute gives the x, y, z dimensions of the workgroup grid; y defaults to 1 when omitted.",
+      "quote": "Specifies the x, y, and z dimensions of the workgroup grid for the compute shader. The first parameter specifies the x dimension. The second parameter, if provided, specifies the y dimension, otherwise is assumed to be 1.",
+      "loc": {
+        "heading": "12.15. workgroup_size",
+        "lines": [
+          13187,
+          13190
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S2",
+      "summary": "The @compute attribute marks a function as the compute shader stage entry point of a compute pipeline.",
+      "quote": "The compute attribute declares the function to be an entry point for the compute shader stage of a compute pipeline.",
+      "loc": {
+        "heading": "12.16.3. compute",
+        "lines": [
+          13243,
+          13244
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S2",
+      "summary": "The current WGSL draft lists a compute-stage u32 built-in input named global_invocation_index (alongside workgroup_index).",
+      "quote": "Name global_invocation_index Stage compute Type u32;",
+      "loc": {
+        "heading": "13.3.1.1.5. global_invocation_index",
+        "lines": [
+          13866,
+          13876
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "The explainer says browsers need an extra 'staging' allocation in memory shared by the GPU and content processes, because native buffers map only in the GPU process.",
+      "quote": "In general, it is not possible to map the buffer directly inside the content process (though some systems can do this, providing optional optimizations). To work with this architecture an extra \"staging\" allocation is needed in shared memory between the GPU process and the content process.",
+      "loc": {
+        "heading": "2.2. Memory Visibility with GPUs and GPU Processes",
+        "lines": [
+          308,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "GPU-to-CPU transfer (screenshots, compute results) is done by buffer mapping for reading.",
+      "quote": "GPU→CPU: Applications also often need to transfer data from the GPU to Javascript, though usually less often and in lesser quantities. This includes screenshots, statistics from computations, simulation or ML model results, etc. This transfer is done with buffer mapping for reading buffers.",
+      "loc": {
+        "heading": "3.5. Buffer Mapping",
+        "lines": [
+          793,
+          795
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "The explainer's own example names a COPY_DST | MAP_READ buffer 'readbackBuffer' for reading GPU results on the CPU.",
+      "quote": "const readbackBuffer = device.createBuffer({ usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,",
+      "loc": {
+        "heading": "3.5.5. Examples",
+        "lines": [
+          943,
+          944
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "For uploads the explainer names a MAP_WRITE | COPY_SRC buffer created mappedAtCreation 'stagingBuffer', noting it would be reused by re-mapping.",
+      "quote": "// reuse buffers from frame to frame by re-mapping them. const stagingBuffer = device.createBuffer({ usage: GPUBufferUsage.MAP_WRITE | GPUBufferUsage.COPY_SRC,",
+      "loc": {
+        "heading": "3.5.5. Examples",
+        "lines": [
+          966,
+          968
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "The explainer says while a buffer is owned by the CPU (mapped), submitting device-timeline work using it is a validation error, though recording command buffers with it is allowed.",
+      "quote": "While a GPUBuffer is owned by the CPU, it is not possible to submit any operations on the device timeline that use it; otherwise, a validation error is produced. However it is valid (and encouraged!) to record GPUCommandBuffers using the GPUBuffer.",
+      "loc": {
+        "heading": "3.5.1. CPU-GPU Ownership Transfer",
+        "lines": [
+          857,
+          858
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "The explainer describes popErrorScope() as resolving to the first captured error, and only 'validation' and 'out-of-memory' scopes.",
+      "quote": "GPUDevice.pushErrorScope('validation') or GPUDevice.pushErrorScope('out-of-memory') begins an error scope and pushes it onto the stack. … It resolves to null if no errors were captured, and otherwise resolves to an object describing the first error that was captured by the scope - either a GPUValidationError or a GPUOutOfMemoryError.",
+      "loc": {
+        "heading": "3.3.2. Error Scopes",
+        "lines": [
+          608,
+          619
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "The explainer says each error scope stores only one captured error and silently ignores the rest.",
+      "quote": "Each error scope stores only one error it captures; any other errors it captures are silently ignored.",
+      "loc": {
+        "heading": "3.3.2. Error Scopes",
+        "lines": [
+          625,
+          626
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S3",
+      "summary": "Every WebGPU object has a read-write label attribute, initialised from the creation descriptor's label member; parts of command buffers can carry debug markers and debug groups.",
+      "quote": "Every WebGPU object has a read-write attribute, label, which can be set by the application to provide information for debugging tools (error messages, native profilers like Xcode, etc.) Every WebGPU object creation descriptor has a member label which sets the initial value of the attribute.",
+      "loc": {
+        "heading": "3.3.2.4. Error Messages and Debug Labels",
+        "lines": [
+          737,
+          740
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S3",
+      "summary": "insertDebugMarker marks one point in a command stream; pushDebugGroup/popDebugGroup nestably delimit sub-streams.",
+      "quote": "insertDebugMarker(markerLabel) marks a point in a stream of commands. pushDebugGroup(groupLabel)/popDebugGroup() nestably demarcate sub-streams of commands.",
+      "loc": {
+        "heading": "3.7.1. Debug Markers and Debug Groups",
+        "lines": [
+          1115,
+          1117
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S3",
+      "summary": "GPU-side operations are encoded into GPUCommandBuffers via the builder-like GPUCommandEncoder and sent with gpuQueue.submit().",
+      "quote": "These operations are not issued directly; instead, they are encoded into GPUCommandBuffers via the builder-like GPUCommandEncoder interface, then later sent to the GPU with gpuQueue.submit().",
+      "loc": {
+        "heading": "3.7. Command Encoding and Submission",
+        "lines": [
+          1099,
+          1101
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "MDN describes a compute pipeline as a single compute stage processing data in parallel across a specified number of workgroups.",
+      "quote": "A compute pipeline is for general computation. A compute pipeline contains a single compute stage in which a compute shader takes general data, processes it in parallel across a specified number of workgroups, then returns the result in one or more buffers.",
+      "loc": {
+        "heading": "Pipelines and shaders: WebGPU app structure",
+        "lines": [
+          416,
+          416
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "MDN's compute example uses the practitioner term 'staging buffer': results go to an output storage buffer, are copied to a staging buffer, which is then mapped to read them in JavaScript.",
+      "quote": "In our basic compute demo, we get the GPU to calculate some values, store them in an output buffer, copy the data across to a staging buffer, then map that staging buffer so that the data can be read out to JavaScript and logged to the console.",
+      "loc": {
+        "heading": "Basic compute pipeline",
+        "lines": [
+          663,
+          663
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "In MDN's example the output buffer is STORAGE | COPY_SRC and stagingBuffer is MAP_READ | COPY_DST.",
+      "quote": "output is specified as a storage buffer that will be the source of a copy operation. stagingBuffer is specified as a buffer that can be mapped for reading by JavaScript, and will be the destination of a copy operation.",
+      "loc": {
+        "heading": "Create buffers to handle our data",
+        "lines": [
+          699,
+          701
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "MDN's compute pass uses beginComputePass(), setPipeline(), setBindGroup() and dispatchWorkgroups() to set the number of workgroups.",
+      "quote": "We then however use GPUComputePassEncoder.setBindGroup() to specify that we want to use our bindGroup to specify the data to use in the calculation, and GPUComputePassEncoder.dispatchWorkgroups() to specify the number of GPU workgroups to use to run the calculations.",
+      "loc": {
+        "heading": "Running a compute pass",
+        "lines": [
+          774,
+          774
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "MDN's code comment calls the mapAsync step 'map staging buffer to read results back to JS' (the readback step).",
+      "quote": "// map staging buffer to read results back to JS await stagingBuffer.mapAsync(",
+      "loc": {
+        "heading": "Running a compute pass",
+        "lines": [
+          808,
+          809
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "MDN calls WebGPU errors 'contagious': an invalid object makes objects created from it invalid too.",
+      "quote": "If another call is made that relies on the return value of an invalidated call, that object will also be marked as invalid, and so on. For this reason, errors in WebGPU are referred to as \"contagious\".",
+      "loc": {
+        "heading": "GPU error handling",
+        "lines": [
+          822,
+          822
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S4",
+      "summary": "MDN says popErrorScope() resolves to the first error captured (GPUInternalError, GPUOutOfMemoryError or GPUValidationError) or null.",
+      "quote": "This pops the scope from the stack and returns a Promise that resolves to an object (GPUInternalError, GPUOutOfMemoryError, or GPUValidationError) describing the first error captured in the scope, or null if no errors were captured.",
+      "loc": {
+        "heading": "GPU error handling",
+        "lines": [
+          826,
+          826
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S4",
+      "summary": "MDN lists GPURenderBundle and GPURenderBundleEncoder as pre-recorded command bundles reused in render passes via executeBundles().",
+      "quote": "GPURenderBundleEncoder Used to pre-record bundles of commands. These can be reused in GPURenderPassEncoders via the executeBundles() method, as many times as required.",
+      "loc": {
+        "heading": "Encoding and submitting commands to the GPU",
+        "lines": [
+          953,
+          955
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S4",
+      "summary": "MDN files GPUQuerySet under 'Running queries on rendering passes', describing occlusion or timestamp queries on passes.",
+      "quote": "Running queries on rendering passes GPUQuerySet Used to record the results of queries on passes, such as occlusion or timestamp queries.",
+      "loc": {
+        "heading": "Running queries on rendering passes",
+        "lines": [
+          961,
+          965
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S4",
+      "summary": "MDN groups GPUCompilationInfo/GPUCompilationMessage under 'Debugging errors' and calls the producer the 'GPU shader module compiler'.",
+      "quote": "GPUCompilationInfo An array of GPUCompilationMessage objects, generated by the GPU shader module compiler to help diagnose problems with shader code.",
+      "loc": {
+        "heading": "Debugging errors",
+        "lines": [
+          969,
+          971
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "Dawn's 2022 commit deprecated dispatch*/dispatchIndirect, citing gpuweb PR 2689 which renamed them to dispatchWorkgroups and dispatchWorkgroupsIndirect to clarify the arguments.",
+      "quote": "Deprecate dispatch* in favor of dispatchWorkgroups* In https://github.com/gpuweb/gpuweb/pull/2689 both dispatch and dispatchIndirect were renamed to dispatchWorkgroups and dispatchWorkgroupsIndirect in order to clarify the meaning of the arguments.",
+      "loc": {
+        "heading": "Deprecate dispatch* in favor of dispatchWorkgroups*",
+        "lines": [
+          41,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "Dawn identifies itself as the implementation of WebGPU underlying Chromium.",
+      "quote": "Dawn is meant to be integrated as part of a larger system and is the underlying implementation of WebGPU in Chromium.",
+      "loc": {
+        "heading": "Dawn, a WebGPU implementation",
+        "lines": [
+          213,
+          213
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "which error popErrorScope() returns",
+      "facts": [
+        "F25",
+        "F48",
+        "F59"
+      ],
+      "note": "the spec says any one captured error (preferring a root cause); the explainer and MDN say the first captured error"
+    },
+    {
+      "id": "X2",
+      "topic": "how many errors a scope keeps",
+      "facts": [
+        "F49",
+        "F25"
+      ],
+      "note": "the explainer says a scope stores only one error; the spec keeps a list [[errors]] and selects one at pop"
+    },
+    {
+      "id": "X3",
+      "topic": "error scope filter values",
+      "facts": [
+        "F24",
+        "F48"
+      ],
+      "note": "the spec's GPUErrorFilter has validation, out-of-memory and internal; the explainer names only validation and out-of-memory"
+    },
+    {
+      "id": "X4",
+      "topic": "are query sets a render-pass-only feature",
+      "facts": [
+        "F61",
+        "F22"
+      ],
+      "note": "MDN files GPUQuerySet under rendering passes; the spec writes timestamps from compute pass descriptors too (only occlusion is render-only, F21)"
+    }
+  ]
+}

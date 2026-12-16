@@ -1,0 +1,647 @@
+{
+  "profile": "pitfall",
+  "question": "What misconceptions and failures do WGSL shader authors hit, each with what breaks and its source? (a) vec3f array stride and host structs laid out with C or std430/std140-style rules; (b) uniform-buffer alignment violations, bool or atomic where the spec forbids, f16 without enable f16; (c) expecting implicit i32<->f32 or u32<->i32 conversion, a ?: ternary operator, recursion, or pointers where not allowed; (d) derivative or textureSample calls in non-uniform control flow and the derivative_uniformity diagnostic; (e) assuming integer division by zero or out-of-bounds indexing traps at run time; (f) confusing shader-creation errors with pipeline-creation errors (override values checked only at pipeline creation).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "fetched": "2026-12-16T08:24:49Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/ (kept outside the pitfall ranks at the orchestrator's offer, as the Rank 1 refutation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://developer.chrome.com/blog/new-in-webgpu-144",
+      "cache": "cache/0e2479f49e37.txt",
+      "fetched": "2026-12-16T08:37:33Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (browser vendor engineering blog, Chrome for Developers 'What's New in WebGPU')",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-memory-layout.html",
+      "cache": "cache/4449aff173da.txt",
+      "fetched": "2026-12-16T08:33:16Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (independent tutorial site; textbook-like or personal blog, higher number taken)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/gpuweb/gpuweb/discussions/4332",
+      "cache": "cache/1ea2a9a51e71.txt",
+      "fetched": "2026-12-16T08:37:34Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "(a) The spec's own example: an array<vec3<f32>, 8> has alignment 16 and element stride 16 (roundUp(16,12)), so 8 elements take 128 bytes, not 96.",
+      "quote": "alignment is 16 = AlignOf(vec3<f32>) = 16 … element stride is 16 = roundUp(AlignOf(vec3<f32>), SizeOf(vec3<f32>)) … size is 128 = stride * number_of_elements = 16 * 8 … var bigger_stride: array<vec3<f32>, 8>;",
+      "loc": {
+        "heading": "14.4.3. Array Layout Examples",
+        "lines": [
+          15468,
+          15473
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "(a) The same 16-byte stride holds for a runtime-sized array<vec3<f32>> in a storage buffer, so the element count is the binding size divided by 16.",
+      "quote": "element stride is 16 = roundUp(AlignOf(vec3<f32>), SizeOf(vec3<f32>)) … N_runtime = floor(B / element stride) = floor(B / 16) … var<storage> directions: array<vec3<f32>>;",
+      "loc": {
+        "heading": "14.4.3. Array Layout Examples",
+        "lines": [
+          15488,
+          15493
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "(b) Every structure and array type reached from a variable must meet its address space's layout constraints; a violation is a shader-creation error.",
+      "quote": "All structure and array types directly or indirectly referenced by a variable must obey the constraints of the variable’s address space. Violations of an address space constraint results in a shader-creation error.",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15620,
+          15622
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "(b) Without the uniform_buffer_standard_layout feature, uniform-buffer array strides must be a multiple of 16, and a struct-typed member must be followed by at least roundUp(16, SizeOf(S)) bytes before the next member.",
+      "quote": "When uniform_buffer_standard_layout is not supported, the uniform address space requires that: Array elements are aligned to 16 byte boundaries. That is, StrideOf(array<T,N>) = 16 × k’ for some positive integer k'. If a structure member itself has a structure type S, then the number of bytes between the start of that member and the start of any following member must be at least roundUp(16, SizeOf(S)).",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15710,
+          15718
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "(b) Spec examples of uniform-buffer layouts that are invalid (an f32 member 4 bytes after a struct member; an array<f32,8> with stride 4) and their fixes with @align(16) and @size(16).",
+      "quote": "b: f32 // invalid: offset between a and b is 4 bytes, but must be at least 16 … @align(16) b: f32 // valid: offset between a and b is 16 bytes … // Invalid, stride must be a multiple of 16 @group(0) @binding(0) var<uniform> invalid: small_stride; struct wrapped_f32 { @size(16) elem: f32",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15732,
+          15751
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "(a) The spec presents @align and @size as the way to transform a GLSL std140 buffer into WGSL mechanically.",
+      "quote": "Note: The following examples show how to use align and size attributes on structure members to satisfy layout requirements for uniform buffers. In particular, these techniques can be used mechanically transform a GLSL buffer with std140 layout to WGSL.",
+      "loc": {
+        "heading": "14.4.5. Address Space Layout Constraints",
+        "lines": [
+          15720,
+          15723
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "(b) uniform_buffer_standard_layout is a language extension that lets uniform buffers use the same layout constraints as other address spaces.",
+      "quote": "uniform_buffer_standard_layout Allow buffers in the uniform address space to use the same memory layout constraints as other address spaces.",
+      "loc": {
+        "heading": "4.1.2. Language Extensions",
+        "lines": [
+          3277,
+          3281
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "(b) bool is not host-shareable: it has size and alignment 4 but no specified internal layout, so it cannot be a buffer's store type (see F42).",
+      "quote": "Note: The bool type is not host-shareable. WGSL specifies that a bool value has a size and alignment of 4 bytes, but does not specify the internal layout of a bool value.",
+      "loc": {
+        "heading": "14.4.4. Internal Layout of Values",
+        "lines": [
+          15511,
+          15513
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "(b) Atomic types may only live in workgroup variables or read_write storage buffers (atomic<vec2<u32>> only in storage), so an atomic in a uniform buffer or a private/function variable is not allowed.",
+      "quote": "Atomic types may only be instantiated by variables in the workgroup address space or by storage buffer variables with a read_write access mode. If the store type is or contains atomic<vec2<u32>> then the variable must be in the storage address space.",
+      "loc": {
+        "heading": "6.2.8. Atomic Types",
+        "lines": [
+          4674,
+          4677
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "(b) Using f16 without the enable f16; directive is a shader-creation error.",
+      "quote": "It is a shader-creation error if the f16 type is used unless the program contains the enable f16; directive to enable the f16 extension.",
+      "loc": {
+        "heading": "6.2.4. Floating Point Types",
+        "lines": [
+          4402,
+          4404
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "(c) WGSL has implicit conversions only from abstract types (and buffer pointers as call arguments); converting between concrete numeric or boolean types needs an explicit conversion, value constructor or bit reinterpretation.",
+      "quote": "WGSL has very limited implicit conversions and promotions. It only provides implicit conversions and promotions from abstract types and buffer pointers passed as arguments to function calls. Converting a value from one concrete numeric or boolean type to another requires an explicit conversion, value constructor, or reinterpretation of bits;",
+      "loc": {
+        "heading": "1.1. Overview",
+        "lines": [
+          1198,
+          1203
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "(c) select(f, t, cond) is the built-in that picks between two values; it returns t when cond is true and f otherwise (the false value comes first).",
+      "quote": "@const @must_use fn select(f: T, t: T, cond: bool) -> T … Returns t when cond is true, and f otherwise.",
+      "loc": {
+        "heading": "17.3.3. select",
+        "lines": [
+          20698,
+          20708
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "(c) Recursive module-scope declarations are a shader-creation error, so functions must not call themselves directly or indirectly.",
+      "quote": "It is a shader-creation error if any module scope declaration is recursive. … Note: The function body is part of the function declaration, thus functions must not be recursive, either directly or indirectly.",
+      "loc": {
+        "heading": "5. Declaration and Scope",
+        "lines": [
+          3480,
+          3493
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "(c) Pointer types are not storable (variables hold only concrete plain, texture, sampler and buffer types); a pointer argument must match the parameter's address space, store type and access mode.",
+      "quote": "In particular, an argument that is a pointer must agree with the formal parameter on address space, store type, and access mode.",
+      "loc": {
+        "heading": "11.4. Restrictions on Functions",
+        "lines": [
+          12546,
+          12547
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "(c) The storable types, which a variable must hold, are the concrete plain types, texture, sampler and buffer types; pointer types are not among them.",
+      "quote": "Note: That is, the storable types are the concrete plain types, texture types, sampler types, and buffer types.",
+      "loc": {
+        "heading": "6.5.1. Storable Types",
+        "lines": [
+          5337,
+          5338
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "(d) derivative_uniformity has default severity error and triggers at calls to derivative built-ins, textureSample, textureSampleBias and textureSampleCompare when uniformity analysis cannot prove uniform control flow.",
+      "quote": "derivative_uniformity error The location of the call site for any builtin function that computes a derivative. … A call to a builtin function computes derivatives, but uniformity analysis cannot prove that the call occurs in uniform control flow.",
+      "loc": {
+        "heading": "2.3.2. Filterable Triggering Rules",
+        "lines": [
+          1648,
+          1664
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "(d) Derivative functions should only be invoked in uniform control flow in a fragment shader; if called in non-uniform control flow the result is an indeterminate value.",
+      "quote": "Because neighbouring invocations collaborate to compute derivatives, these functions should only be invoked in uniform control flow in a fragment shader. For each call to one of these functions, a derivative_uniformity diagnostic is triggered if uniformity analysis cannot prove the call occurs in uniform control flow. If one of these functions is called in non-uniform control flow, then the result is an indeterminate value.",
+      "loc": {
+        "heading": "15.6.2. Derivatives",
+        "lines": [
+          17996,
+          18001
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "(d) The spec's invalid example: a textureSample call inside an if whose condition depends on the non-uniform built-in value position.",
+      "quote": "The function call is made within an if statement whose condition depends on a non-uniform value (i.e. the built-in value position).",
+      "loc": {
+        "heading": "15.2.10.1. Invalid textureSample Function Call",
+        "lines": [
+          17546,
+          17547
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "(d) A global diagnostic filter such as diagnostic(off,derivative_uniformity); applies to the whole module; @diagnostic can also scope it to a statement.",
+      "quote": "A global diagnostic filter can be used to apply a diagnostic filter to the entire WGSL module. EXAMPLE: Global diagnostic filter for derivative uniformity diagnostic(off,derivative_uniformity);",
+      "loc": {
+        "heading": "2.3.3. Diagnostic Filtering",
+        "lines": [
+          1774,
+          1778
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "(e) Signed integer division by zero is an error only for const-expressions (shader-creation) or override-expressions (pipeline-creation); at run time it evaluates to e1, and MIN/-1 likewise.",
+      "quote": "If e2 is zero: It is a shader-creation error if e2 is a const-expression. It is a pipeline-creation error if e2 is an override-expression. Otherwise, e1.",
+      "loc": {
+        "heading": "8.8. Arithmetic Expressions",
+        "lines": [
+          9564,
+          9570
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "(e) An out-of-bounds access is a dynamic error that the implementation will not perform as written; trapping is only one allowed outcome, others include loads from elsewhere in the bound buffer or zero values and stores redirected or dropped.",
+      "quote": "For this reason, an implementation will not perform the access as written. Executing an out-of-bounds access generates a dynamic error. … Note:An out-of-bounds access causes a dynamic error, which allows for many possible outcomes. Those outcomes include, but are not limited to, the following: Trap",
+      "loc": {
+        "heading": "6.5.7. Out-of-Bounds Access",
+        "lines": [
+          5811,
+          5827
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "(e) Harm the spec names: an invalid load from a uniform or storage buffer may return the value from any location of the bound GPUBuffer, or a zero value.",
+      "quote": "Loads from an invalid reference may return one of: when the originating variable is a uniform buffer or a storage buffer, the value from any memory location(s) of the WebGPU GPUBuffer bound to the originating variable",
+      "loc": {
+        "heading": "6.5.7. Out-of-Bounds Access",
+        "lines": [
+          5833,
+          5837
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "(e) Harm the spec names: an out-of-bounds access breaks uniformity assumptions, so workgroupBarrier may hang and derivatives may be invalid.",
+      "quote": "An out-of-bounds access invalidates the assumptions of uniformity analysis. … In particular, a call to workgroupBarrier may hang the shader, and derivatives may yield invalid results.",
+      "loc": {
+        "heading": "6.5.7. Out-of-Bounds Access",
+        "lines": [
+          5871,
+          5875
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "(f) A shader-creation error is detectable from the module text and createShaderModule inputs; a pipeline-creation error needs the pipeline-creation inputs and is only triggered for code in the entry point being compiled; a dynamic error happens during execution and may not be detectable.",
+      "quote": "A shader-creation error is an error feasibly detectable at shader module creation time. … A pipeline-creation error is an error detectable at pipeline creation time. Detection relies on the WGSL module source text and other information available to the particular pipeline creation API method. These errors are only triggered for code present in the shader of the entry point being compiled for the GPUProgrammableStage. A dynamic error is an error occurring during shader execution. These errors may or may not be detectable.",
+      "loc": {
+        "heading": "2.2. Errors",
+        "lines": [
+          1490,
+          1505
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "(f) Shader-creation diagnostics go to GPUCompilationInfo.messages; pipeline-creation error diagnostics instead surface as a WebGPU validation failure on the GPUProgrammableStage.",
+      "quote": "If processing during shader module creation time, the remaining diagnostics populate the messages member of the WebGPU GPUCompilationInfo object. If processing during pipeline creation, error diagnostics result in WebGPU validation failure when validating GPUProgrammableStage.",
+      "loc": {
+        "heading": "2.3.1. Diagnostic Processing",
+        "lines": [
+          1623,
+          1627
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "(f) An override's value is fixed at pipeline creation; an override with no initializer and no value supplied at pipeline creation is a pipeline-creation error.",
+      "quote": "The value of a pipeline-overridable constant is fixed at pipeline-creation time. … If no initializer is specified, it is a pipeline-creation error if a value is not provided at pipeline-creation time.",
+      "loc": {
+        "heading": "7.2.2. override Declarations",
+        "lines": [
+          7756,
+          7766
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "(b) Chrome 144 shipped the uniform_buffer_standard_layout language extension, which drops the 16-byte array-element alignment and the 16-byte padding of nested structure offsets in uniform buffers.",
+      "quote": "The WGSL language extension uniform_buffer_standard_layout lets uniform buffers use the same memory layout constraints as storage buffers, which makes it easier to share data structures in both kinds of buffers. This means uniform buffers are no longer required to have 16-byte alignment on array elements, or to pad nested structure offsets to a multiple of 16 bytes.",
+      "loc": {
+        "heading": "WGSL uniform_buffer_standard_layout extension",
+        "lines": [
+          270,
+          270
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "(b) The extension must be feature-detected via navigator.gpu.wgslLanguageFeatures, and the post recommends a requires directive to flag non-portability.",
+      "quote": "This language extension can be feature-detected using navigator.gpu.wgslLanguageFeatures. It's recommended to use a requires-directive to signal the potential for non-portability with requires uniform_buffer_standard_layout; at the top of your WGSL shader code.",
+      "loc": {
+        "heading": "WGSL uniform_buffer_standard_layout extension",
+        "lines": [
+          272,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "(b) The post's example: with the extension, an f32 after a one-f32 struct member sits at offset 4; without it, alignment rules force offset 16 and extra fields or @align.",
+      "quote": "b is at offset 4. Without standard layout, alignment rules would … force b to be at offset 16 (or a multiple of 16), and you would have … to add extra fields or use an @align attribute.",
+      "loc": {
+        "heading": "WGSL uniform_buffer_standard_layout extension",
+        "lines": [
+          290,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "The post (What's New in WebGPU, Chrome 144) was published on January 7, 2026.",
+      "quote": "François Beaufort Published: January 7, 2026",
+      "loc": {
+        "heading": "What's New in WebGPU (Chrome 144)",
+        "lines": [
+          231,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "(a) The tutorial states that nearly all data handed to WebGPU must be laid out to match the shader's definitions, unlike JavaScript where layout rarely matters.",
+      "quote": "In WebGPU, nearly all of the data you provide to it needs to be layed out in memory to match what you define in your shaders. This is a big contrast to JavaScript and TypeScript where memory layout issues rarely come up.",
+      "loc": {
+        "heading": "WebGPU Data Memory Layout",
+        "lines": [
+          27,
+          30
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "(a) The tutorial poses the naive view (a vec3f is just 3 f32s) and then shows vec3<f32> has 16-byte alignment, leaving extra space after each vec3 in a matrix or array.",
+      "quote": "If you look in the alignment table you’ll see vec3<f32> has an alignment of 16 bytes. That means each vec3<f32>, whether it’s in a matrix or an array ends up having an extra space.",
+      "loc": {
+        "heading": "WebGPU Data Memory Layout",
+        "lines": [
+          344,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "(a) Worked example: an f32 after a vec3f lands at offset 12, but members after an array<vec3f,1> and after a one-vec3f struct are bumped to offsets 32 and 64, because arrays and structs follow their own alignment rules.",
+      "quote": "Why did size end up at byte offset 12, just after orientation but scale and friction got bumped offsets 32 and 64 That’s because arrays and structs have their own own special alignment rules so even though the array is a single vec3f and the Ex4a struct is also a single vec3f they get aligned according to different rules.",
+      "loc": {
+        "heading": "WebGPU Data Memory Layout",
+        "lines": [
+          363,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "(a) Harm as stated: a wrong offset or size in the host data gives no error; the shader reads bad data, so the model does not draw or the computation gives bad results.",
+      "quote": "Get a single byte or length wrong and the data you pass to the shader will be wrong. You won’t get an error, but your shader will likely do the wrong thing because it’s looking at bad data. Your model won’t draw or your computation will produce bad results.",
+      "loc": {
+        "heading": "Computing Offset and Sizes is a PITA!",
+        "lines": [
+          386,
+          390
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "(a) The author calls offset and size computation probably the largest pain point of WebGPU and reports losing 20 to 60 minutes to hand-computed offsets, hence recommends a library such as webgpu-utils.",
+      "quote": "Computing sizes and offsets of data in WGSL is probably the largest pain point of WebGPU. You are required to compute these offsets yourself and keep them up to date.",
+      "loc": {
+        "heading": "Computing Offset and Sizes is a PITA!",
+        "lines": [
+          383,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "(d) A user reported that after a Chrome update a shader failed with Tint's error that textureSample must only be called from uniform control flow.",
+      "quote": "Hello, just after updated Chrome i was surprised to get these errors: Tint WGSL reader failure: :206:18 error: 'textureSample' must only be called from uniform control flow",
+      "loc": {
+        "heading": "Error \"Possibly non-uniform value passed here\" after Chrome update",
+        "lines": [
+          236,
+          238
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "(d) The compiler notes traced the non-uniformity to an if on a value derived from a fragment input parameter (a user-defined input of main).",
+      "quote": ":189:24 note: control flow depends on possibly non-uniform value … :120:37 note: user-defined input 'FragPos' of 'main' may be non-uniform",
+      "loc": {
+        "heading": "Error \"Possibly non-uniform value passed here\" after Chrome update",
+        "lines": [
+          242,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "(d) The misconception: the user thought a varying (not a uniform) was fine to use, not seeing that the branch on it makes the textureSample call non-uniform.",
+      "quote": "FragPos is not an uniform, it is a varying but we are able to used varying inside the program so i'm a little bit confused...",
+      "loc": {
+        "heading": "Error \"Possibly non-uniform value passed here\" after Chrome update",
+        "lines": [
+          257,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "(d) A participant (ben-clayton) replied that no new restriction was added; a bug that sometimes hid uniformity violations was fixed, so the error newly appeared.",
+      "quote": "No new restrictions were added, but a bug was recently fixed where UA violations could sometimes not get reported.",
+      "loc": {
+        "heading": "Error \"Possibly non-uniform value passed here\" after Chrome update",
+        "lines": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "(d) The answer marked accepted hit it after Chrome 118 and suggests the global filter diagnostic(off, derivative_uniformity); without knowing its performance cost.",
+      "quote": "Meet the same issue after updating to Chrome 118. … You can use a global diagnostic filter to avoid this behavior, put following line at WGSL shader string top: diagnostic(off, derivative_uniformity); but I can't confirm if this diagnostic filter hurts performance.",
+      "loc": {
+        "heading": "Error \"Possibly non-uniform value passed here\" after Chrome update",
+        "lines": [
+          435,
+          449
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "(d) The asker fixed it by removing the early returns and multiplying the final colour by a 0-or-1 factor, keeping textureSample in uniform control flow.",
+      "quote": "For my own specific case is solved by removed two first returns and adding a multiplication in the last return with a color variable equal to 0 or 1 depending conditions.",
+      "loc": {
+        "heading": "Error \"Possibly non-uniform value passed here\" after Chrome update",
+        "lines": [
+          476,
+          476
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S1",
+      "summary": "(b) Uniform and storage buffer store types must be host-shareable, and the host-shareable scalars are the numeric ones only.",
+      "quote": "the store type of uniform buffer and storage buffer variables must be host-shareable. A type is host-shareable if it is both concrete and one of: a numeric scalar type",
+      "loc": {
+        "heading": "6.5.2. Host-shareable Types",
+        "lines": [
+          5345,
+          5350
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S1",
+      "summary": "(d) The spec says moving that textureSample call out of the if, or making the condition a uniform value such as one read from a uniform buffer, makes the program valid.",
+      "quote": "If the textureSample function call had been moved outside the if statement the program would have been valid. Likewise, if the condition of the if statement were a uniform value (e.g. each invocation read the same value from a uniform buffer), the program would also have been valid.",
+      "loc": {
+        "heading": "15.2.10.1. Invalid textureSample Function Call",
+        "lines": [
+          17571,
+          17575
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "is turning derivative_uniformity off a fix?",
+      "facts": [
+        "F40",
+        "F17"
+      ],
+      "note": "the accepted community answer offers diagnostic(off, derivative_uniformity) and only doubts performance; the spec says a derivative in non-uniform control flow yields an indeterminate value"
+    },
+    {
+      "id": "X2",
+      "topic": "must uniform-buffer array strides and nested struct offsets be multiples of 16?",
+      "facts": [
+        "F4",
+        "F5",
+        "F27",
+        "F29"
+      ],
+      "note": "the spec's rule and its 'invalid' examples hold only when uniform_buffer_standard_layout is not supported; the Chrome 144 post says the extension removes them (condition carried by F4, not by the F5 example comments)"
+    },
+    {
+      "id": "X3",
+      "topic": "does a layout mistake produce an error?",
+      "facts": [
+        "F34",
+        "F3"
+      ],
+      "note": "the tutorial says a wrong host-side offset gives no error, only bad data; the spec makes a WGSL type that breaks address-space layout constraints a shader-creation error; they describe different failures"
+    }
+  ]
+}

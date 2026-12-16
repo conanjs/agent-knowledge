@@ -1,0 +1,17 @@
+ENV node v24.22.1 webgpu 0.6.2 win32 x64
+ENV adapter intel gen-9 | D3D12 driver version 26.20.100.7985
+P1 createBuffer(MAP_READ|MAP_WRITE): threw = false | returned GPUBuffer | scope error = GPUValidationError | Buffer usages (BufferUsage::(MapRead|MapWrite)) is invalid. If a buffer usage contains BufferUsage::MapRead the only other allowed usage is BufferUsage::CopyDst.
+P2 uncapturederror events = 1 | GPUValidationError: Buffer usages (BufferUsage::(MapRead|MapWrite)) is invalid. If a buffer usage contains BufferUsage::MapRead the only other allowed usage is BufferUsage::CopyDst.
+P3 bad WGSL: messages = 1 | error 3:7 cannot initialize 'let' of type 'i32' with value of type 'f32' | scope error = GPUValidationError
+P4 struct{a:f32,b:vec3f,c:f32} fed floats 0..7 at 4-byte steps: a,b.x,b.y,b.z,c = 0,4,5,6,7
+P5 20-byte buffer for S: GPUValidationError | Binding size (20) of [Buffer (unlabeled)] is smaller than the minimum binding size (32).
+P6 writeBuffer of 6 bytes: threw OperationError: size is not a multiple of 4 bytes. | scope error = none
+P7 submit while source buffer is mapped: GPUValidationError | [Buffer (unlabeled)] used in submit while mapped. | ArrayBuffer byteLength after unmap = 0
+P8 createComputePipeline returned after 66.0 ms | createComputePipelineAsync returned after 1.2 ms and resolved after 179.8 ms
+P9 missing entry point: async -> GPUPipelineError reason=validation | sync -> returned GPUComputePipeline and scope error GPUValidationError
+P10 dispatchWorkgroups( 65536 ): GPUValidationError | Dispatch workgroup count X (65536) exceeds max compute workgroups per dimension (65535).
+P11 after destroy(): lost.reason = "destroyed" | createBuffer: no throw | uncapturederror events = 0
+P12 second requestDevice() on a consumed adapter: rejected OperationError: adapter is "consumed": it has already been used to create a device
+validation:
+Buffer usages (BufferUsage::(MapRead|MapWrite)) is invalid. If a buffer usage contains BufferUsage::MapRead the only other allowed usage is BufferUsage::CopyDst.
+ - While calling [Device].CreateBuffer([BufferDescriptor """"]).

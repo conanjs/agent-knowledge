@@ -1,0 +1,1506 @@
+{
+  "profile": "ground-truth",
+  "question": "What do the W3C WebGPU spec (Candidate Recommendation Draft, 16 November 2026) and, for the compute-only parts, the WGSL spec define as exact behaviour and limits for compute pipelines and passes, dispatch and its limits, buffer mapping and usages, queue.writeBuffer, async pipeline creation errors, render bundles, timestamp queries, debug labels and markers, error scopes and uncapturederror, getCompilationInfo, and the WGSL compute attributes, built-ins, workgroup memory and barriers?",
+  "terms": [
+    "GPUBufferMapState",
+    "mapAsync",
+    "GPUMapMode",
+    "MAP_READ",
+    "MAP_WRITE",
+    "mappedAtCreation",
+    "getMappedRange",
+    "unmap",
+    "staging memory",
+    "GPUComputePassEncoder",
+    "dispatchWorkgroups",
+    "dispatchWorkgroupsIndirect",
+    "indirect dispatch parameters",
+    "GPUPipelineError",
+    "GPURenderBundle",
+    "GPURenderBundleEncoder",
+    "timestamp-query",
+    "timestampWrites",
+    "resolveQuerySet",
+    "GPU error scope",
+    "GPUErrorFilter",
+    "uncapturederror",
+    "GPUDebugCommandsMixin",
+    "GPUCompilationInfo",
+    "workgroup",
+    "workgroup grid",
+    "compute shader grid",
+    "dispatch size",
+    "local invocation ID",
+    "global invocation ID",
+    "workgroup ID",
+    "workgroup address space",
+    "@compute",
+    "@workgroup_size"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "fetched": "2026-12-16T08:24:36Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "fetched": "2026-12-16T08:24:38Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": true,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Every limit has two baseline values: a default and a compatibility-mode default (the limits table lists Default then Compatibility Mode Default).",
+      "quote": "Each limit has a default value and a compatibility mode default.",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          1994,
+          1994
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "A device validates against the limits fixed at its creation, not against the adapter's limits.",
+      "quote": "A device supports the exact set of limits determined at creation (see § 3.6 Optional Capabilities). API calls perform validation according to these limits (not the adapter’s limits), no better or worse.",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          1999,
+          2001
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Maximum-class limits can only be requested at or above the default; lower requests are clamped. Alignment-class limits must be powers of 2 at or below the default.",
+      "quote": "May only be set to values ≥ the default. Lower values are clamped to the default. … May only be set to powers of 2 which are ≤ the default. Values which are not powers of 2 are invalid.",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2015,
+          2026
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "maxStorageBufferBindingSize defaults to 134217728 bytes (128 MiB) and caps the binding size of storage and read-only-storage buffer bindings.",
+      "quote": "maxStorageBufferBindingSize GPUSize64 maximum 134217728 bytes (128 MiB) The maximum GPUBufferBinding.size for bindings with a GPUBindGroupLayoutEntry entry for which entry.buffer?.type is \"storage\" or \"read-only-storage\".",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2254,
+          2264
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "minStorageBufferOffsetAlignment defaults to 256 bytes and applies to binding offsets and dynamic offsets of storage bindings.",
+      "quote": "minStorageBufferOffsetAlignment GPUSize32 alignment 256 bytes The required alignment for GPUBufferBinding.offset and the dynamic offsets provided in setBindGroup(), for bindings with a GPUBindGroupLayoutEntry entry for which entry.buffer?.type is \"storage\" or \"read-only-storage\".",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2278,
+          2289
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "maxBufferSize defaults to 268435456 bytes (256 MiB).",
+      "quote": "maxBufferSize GPUSize64 maximum 268435456 bytes (256 MiB) The maximum size of size when creating a GPUBuffer.",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2300,
+          2307
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "maxComputeWorkgroupStorageSize defaults to 16384 bytes of workgroup storage per compute entry point.",
+      "quote": "maxComputeWorkgroupStorageSize GPUSize32 maximum 16384 bytes The maximum number of bytes of workgroup storage used for a compute stage GPUShaderModule entry-point.",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2359,
+          2366
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "maxComputeInvocationsPerWorkgroup: default 256, compatibility-mode default 128; it bounds the product of the workgroup_size dimensions.",
+      "quote": "maxComputeInvocationsPerWorkgroup GPUSize32 maximum 256 128 The maximum value of the product of the workgroup_size dimensions for a compute stage GPUShaderModule entry-point.",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2368,
+          2376
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "maxComputeWorkgroupSizeX and maxComputeWorkgroupSizeY: default 256, compatibility-mode default 128.",
+      "quote": "maxComputeWorkgroupSizeX GPUSize32 maximum 256 128 The maximum value of the workgroup_size X dimension for a compute stage GPUShaderModule entry-point. maxComputeWorkgroupSizeY GPUSize32 maximum 256 128 The maximum value of the workgroup_size Y dimensions",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2378,
+          2395
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "maxComputeWorkgroupSizeZ defaults to 64 (same value in both columns).",
+      "quote": "maxComputeWorkgroupSizeZ GPUSize32 maximum 64 The maximum value of the workgroup_size Z dimensions for a compute stage GPUShaderModule entry-point.",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2398,
+          2405
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "maxComputeWorkgroupsPerDimension defaults to 65535 and caps each argument of dispatchWorkgroups().",
+      "quote": "maxComputeWorkgroupsPerDimension GPUSize32 maximum 65535 The maximum value for the arguments of dispatchWorkgroups(workgroupCountX, workgroupCountY, workgroupCountZ).",
+      "loc": {
+        "heading": "3.6.2. Limits",
+        "lines": [
+          2407,
+          2414
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Adapter guarantees: the storage offset alignment is at least 32 bytes; maxStorageBufferBindingSize never exceeds maxBufferSize and is a multiple of 4.",
+      "quote": "minUniformBufferOffsetAlignment and minStorageBufferOffsetAlignment must both be ≥ 32 bytes. … maxStorageBufferBindingSize must be ≤ maxBufferSize. maxStorageBufferBindingSize must be a multiple of 4 bytes.",
+      "loc": {
+        "heading": "4.2.1. Adapter Capability Guarantees",
+        "lines": [
+          3133,
+          3142
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Adapter guarantees: each workgroup-size limit is at most maxComputeInvocationsPerWorkgroup, which is at most the product of the three size limits.",
+      "quote": "maxComputeWorkgroupSizeX must be ≤ maxComputeInvocationsPerWorkgroup. … maxComputeInvocationsPerWorkgroup must be ≤ maxComputeWorkgroupSizeX × maxComputeWorkgroupSizeY × maxComputeWorkgroupSizeZ.",
+      "loc": {
+        "heading": "4.2.1. Adapter Capability Guarantees",
+        "lines": [
+          3146,
+          3153
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "The spec uses 'staging memory' only when describing how uploaded data may be copied into driver-allocated memory before reaching GPU memory.",
+      "quote": "Then it may need to be made visible to the driver, which sometimes requires a copy into driver-allocated staging memory. Finally, it may need to be transferred to the dedicated GPU memory,",
+      "loc": {
+        "heading": "3.4.2. Memory Model",
+        "lines": [
+          1454,
+          1456
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "GPUBufferMapState has three values: unmapped, pending, mapped; pending means a mapAsync request is in flight and may still fail validation.",
+      "quote": "\"pending\" A mapping of the buffer has been requested, but is pending. It may succeed, or fail validation in mapAsync(). \"mapped\" The buffer is mapped and this.getMappedRange() may be used.",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3779,
+          3786
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Only one map request can be pending at a time, because mapAsync() refuses immediately when one is in flight.",
+      "quote": "There is never more than one pending map, because mapAsync() will refuse immediately if a request is already in flight.",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3804,
+          3805
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "mappedAtCreation: true is valid without MAP_READ or MAP_WRITE usage and is meant for setting initial data; the mapped range stays usable even if creation fails.",
+      "quote": "It is valid to set mappedAtCreation to true even if usage does not contain MAP_READ or MAP_WRITE. This can be used to set the buffer’s initial data. Guarantees that even if the buffer creation eventually fails, it will still appear as if the mapped range can be written/read to until it is unmapped.",
+      "loc": {
+        "heading": "5.1.1. GPUBufferDescriptor",
+        "lines": [
+          3906,
+          3912
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "MAP_READ may only be combined with COPY_DST; MAP_WRITE may only be combined with COPY_SRC.",
+      "quote": "MAP_READ The buffer can be mapped for reading. (Example: calling mapAsync() with GPUMapMode.READ) May only be combined with COPY_DST. MAP_WRITE The buffer can be mapped for writing. (Example: calling mapAsync() with GPUMapMode.WRITE) May only be combined with COPY_SRC.",
+      "loc": {
+        "heading": "5.1.2. Buffer Usages",
+        "lines": [
+          3933,
+          3945
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "STORAGE usage allows binding as a storage or read-only-storage buffer; INDIRECT allows use as the indirect buffer of dispatchWorkgroupsIndirect().",
+      "quote": "STORAGE The buffer can be used as a storage buffer. … INDIRECT The buffer can be used as to store indirect command arguments. (Examples: as the indirectBuffer argument of a drawIndirect() or dispatchWorkgroupsIndirect() call.)",
+      "loc": {
+        "heading": "5.1.2. Buffer Usages",
+        "lines": [
+          3977,
+          3988
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "createBuffer() with mappedAtCreation and a size that is not a multiple of 4 throws a RangeError synchronously.",
+      "quote": "If descriptor.mappedAtCreation is true: If descriptor.size is not a multiple of 4, throw a RangeError.",
+      "loc": {
+        "heading": "5.1.3. Buffer Creation",
+        "lines": [
+          4029,
+          4032
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "Breaking the MAP_READ/MAP_WRITE combination rule in createBuffer() generates a validation error and an invalid buffer (not an exception).",
+      "quote": "If any of the following requirements are unmet, generate a validation error, invalidate b and return. … If descriptor.usage contains MAP_READ: descriptor.usage must contain no other flags except COPY_DST. If descriptor.usage contains MAP_WRITE: descriptor.usage must contain no other flags except COPY_SRC.",
+      "loc": {
+        "heading": "5.1.3. Buffer Creation",
+        "lines": [
+          4044,
+          4062
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "Mapping is asynchronous so the GPU finishes with the buffer first; a mapped buffer cannot be used by the GPU and must be unmapped before work using it is submitted.",
+      "quote": "Mapping a GPUBuffer is requested asynchronously with mapAsync() so that the user agent can ensure the GPU finished using the GPUBuffer before the application can access its content. A mapped GPUBuffer cannot be used by the GPU and must be unmapped using unmap() before work using it can be submitted to the Queue timeline.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4130,
+          4136
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "The ArrayBuffer from getMappedRange() can only be detached by unmap() (or destroy), cannot be transferred, and other attempts throw TypeError.",
+      "quote": "The returned ArrayBuffer can only be detached by unmap() (directly, or via GPUBuffer.destroy() or GPUDevice.destroy()), and cannot be transferred. A TypeError is thrown by any other operation that attempts to do so.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4140,
+          4143
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "READ mode: edits to the ArrayBuffer are discarded at unmap. WRITE mode: edits are stored into the buffer at unmap.",
+      "quote": "READ Only valid with buffers created with the MAP_READ usage. Once the buffer is mapped, calls to getMappedRange() will return an ArrayBuffer containing the buffer’s current values. Changes to the returned ArrayBuffer will be discarded after unmap() is called. WRITE Only valid with buffers created with the MAP_WRITE usage.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4155,
+          4165
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "Because MAP_WRITE only combines with COPY_SRC, a write mapping never shows GPU-produced values, only zeros or data the page wrote earlier.",
+      "quote": "Since the MAP_WRITE buffer usage may only be combined with the COPY_SRC buffer usage, mapping for writing can never return values produced by the GPU, and the returned ArrayBuffer will only ever contain the default initialized data (zeros) or data written by the webpage during a previous mapping.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4171,
+          4174
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "A resolved mapAsync() promise only means that buffer is mapped; onSubmittedWorkDone() resolution does imply earlier mapAsync() calls on buffers used only on that queue completed.",
+      "quote": "The resolution of the returned Promise only indicates that the buffer has been mapped. It does not guarantee the completion of any other operations visible to the content timeline, and in particular does not imply that any other Promise returned from onSubmittedWorkDone() or mapAsync() on other GPUBuffers have resolved.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4183,
+          4187
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "Calling mapAsync() when mapState is not unmapped returns a promise rejected with OperationError and also generates a validation error on the device.",
+      "quote": "If this.mapState is not \"unmapped\": Issue the early-reject steps on the Device timeline of this.[[device]]. Return a promise rejected with OperationError. … Device timeline early-reject steps: Generate a validation error.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4230,
+          4248
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "mapAsync() validation: offset multiple of 8, size multiple of 4, range inside the buffer, exactly one of READ or WRITE, matching MAP_ usage.",
+      "quote": "offset is a multiple of 8. rangeSize is a multiple of 4. offset + rangeSize ≤ this.size mode contains only bits defined in GPUMapMode. mode contains exactly one of READ or WRITE. If mode contains READ then this.usage must contain MAP_READ. If mode contains WRITE then this.usage must contain MAP_WRITE.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4279,
+          4291
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "The map completes after the queued operations that use the buffer finish, and no later than all currently-enqueued operations.",
+      "quote": "The device timeline becomes informed of the completion of an unspecified queue timeline point: after the completion of currently-enqueued operations that use this and no later than the completion of all currently-enqueued operations (regardless of whether they use this).",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4311,
+          4319
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "A failed map rejects with AbortError when the device is lost, otherwise with OperationError.",
+      "quote": "If deviceLost: Reject p with an AbortError. Note: This is the same error type produced by cancelling the map using unmap(). Otherwise: Reject p with an OperationError.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4395,
+          4404
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "getMappedRange() throws OperationError unless the buffer is mapped, offset is a multiple of 8, size a multiple of 4, inside the mapped range and not overlapping a range already returned.",
+      "quote": "If any of the following conditions are unsatisfied, throw an OperationError and return. this.[[mapping]] is not null. offset is a multiple of 8. rangeSize is a multiple of 4. offset ≥ this.[[mapping]].range[0]. offset + rangeSize ≤ this.[[mapping]].range[1]. [offset, offset + rangeSize) does not overlap another range in this.[[mapping]].views.",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4444,
+          4457
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S1",
+      "summary": "unmap() on a buffer with a pending map rejects that map with AbortError; it detaches every ArrayBuffer returned by getMappedRange().",
+      "quote": "If this.[[pending_map]] is not null: Reject this.[[pending_map]] with an AbortError. Set this.[[pending_map]] to null. If this.[[mapping]] is null: Return. For each ArrayBuffer ab in this.[[mapping]].views: Perform DetachArrayBuffer(ab, \"WebGPUBufferMapping\").",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4498,
+          4510
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S1",
+      "summary": "After device loss most operations appear to succeed, but mapAsync() produces an error.",
+      "quote": "Most will appear to succeed, except for mapAsync(), which produces an error because it is impossible to provide the correct mapped data after the device has been lost.",
+      "loc": {
+        "heading": "22. Errors & Debugging",
+        "lines": [
+          17633,
+          17634
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S1",
+      "summary": "Immediate pipeline creation returns a handle at once but may stall the device timeline later (at creation, setPipeline, finish or submit).",
+      "quote": "A handle object is returned immediately, but actual pipeline creation is not synchronous. If pipeline creation takes a long time, this can incur a stall in the device timeline at some point between the creation call and execution of the submit() in which it is first used.",
+      "loc": {
+        "heading": "10. Pipelines",
+        "lines": [
+          8073,
+          8076
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S1",
+      "summary": "GPUPipelineError is a DOMException whose reason is \"validation\" or \"internal\".",
+      "quote": "enum GPUPipelineErrorReason { \"validation\", \"internal\", };",
+      "loc": {
+        "heading": "10. Pipelines",
+        "lines": [
+          8101,
+          8104
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S1",
+      "summary": "createComputePipeline sums workgroup variable sizes, each rounded up to 16 bytes, and requires the sum to fit maxComputeWorkgroupStorageSize.",
+      "quote": "Let workgroupStorageUsed be the sum of roundUp(16, SizeOf(T)) over each type T of all variables with address space \"workgroup\" statically used by entryPoint. workgroupStorageUsed must be ≤ device.limits.maxComputeWorkgroupStorageSize.",
+      "loc": {
+        "heading": "10.2.1. Compute Pipeline Creation",
+        "lines": [
+          8950,
+          8955
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "The entry point's invocations per workgroup and each workgroup_size component must fit the device's compute limits; failures are validation errors that invalidate the pipeline.",
+      "quote": "entryPoint must use ≤ device.limits.maxComputeInvocationsPerWorkgroup per workgroup. Each component of entryPoint’s workgroup_size attribute must be ≤ the corresponding component in [device.limits.maxComputeWorkgroupSizeX, device.limits.maxComputeWorkgroupSizeY, device.limits.maxComputeWorkgroupSizeZ].",
+      "loc": {
+        "heading": "10.2.1. Compute Pipeline Creation",
+        "lines": [
+          8957,
+          8965
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S1",
+      "summary": "Implementation failures during pipeline creation produce an internal error, including uncategorized errors found during shader module creation.",
+      "quote": "If any pipeline-creation uncategorized errors result from the implementation of pipeline creation, generate an internal error, invalidate pipeline and return. Note: Even if the implementation detected uncategorized errors in shader module creation, the error is surfaced here.",
+      "loc": {
+        "heading": "10.2.1. Compute Pipeline Creation",
+        "lines": [
+          8967,
+          8973
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S1",
+      "summary": "createComputePipelineAsync resolves when the pipeline is ready; on failure it rejects with GPUPipelineError and no GPUError is dispatched; the spec prefers it.",
+      "quote": "If pipeline creation fails, the returned Promise rejects with an GPUPipelineError. (A GPUError is not dispatched to the device.) Note: Use of this method is preferred whenever possible, as it prevents blocking the queue timeline work on pipeline compilation.",
+      "loc": {
+        "heading": "10.2.1. Compute Pipeline Creation",
+        "lines": [
+          8983,
+          8987
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S1",
+      "summary": "If the device is lost, the async creation promise resolves (with an invalid pipeline) rather than rejecting.",
+      "quote": "If pipeline is valid or this is lost: Issue the following steps on contentTimeline: Content timeline steps: Resolve promise with pipeline.",
+      "loc": {
+        "heading": "10.2.1. Compute Pipeline Creation",
+        "lines": [
+          9034,
+          9040
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S1",
+      "summary": "An internal error rejects with reason \"internal\"; a validation error rejects with reason \"validation\".",
+      "quote": "If pipeline is invalid and error is an internal error, issue the following steps on contentTimeline, and return. Content timeline steps: Reject promise with a GPUPipelineError with reason \"internal\". If pipeline is invalid and error is a validation error,",
+      "loc": {
+        "heading": "10.2.1. Compute Pipeline Creation",
+        "lines": [
+          9047,
+          9055
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S1",
+      "summary": "createRenderPipelineAsync surfaces failures the same way: a GPUPipelineError rejection, no GPUError dispatched.",
+      "quote": "Creates a GPURenderPipeline using async pipeline creation. The returned Promise resolves when the created pipeline is ready to be used without additional delay. If pipeline creation fails, the returned Promise rejects with an GPUPipelineError. (A GPUError is not dispatched to the device.)",
+      "loc": {
+        "heading": "10.3.1. Render Pipeline Creation",
+        "lines": [
+          9288,
+          9293
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S1",
+      "summary": "beginComputePass validates timestampWrites; the beginning index is written before the pass commands run and the end index after they finish.",
+      "quote": "If timestampWrites.beginningOfPassWriteIndex is provided, append a GPU command to this.[[commands]] with the following steps: Before the pass commands begin executing, write the current queue timestamp into index timestampWrites.beginningOfPassWriteIndex of timestampWrites.querySet.",
+      "loc": {
+        "heading": "13.3. Pass Encoding",
+        "lines": [
+          12263,
+          12271
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S1",
+      "summary": "Timestamp query values are in nanoseconds but how they are determined is implementation-defined.",
+      "quote": "Timestamp query values are written in nanoseconds, but how the value is determined is implementation-defined.",
+      "loc": {
+        "heading": "16.1.1. Compute Pass Encoder Creation",
+        "lines": [
+          13688,
+          13689
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S1",
+      "summary": "dispatchWorkgroups() arguments count workgroups, not invocations; @workgroup_size(4, 4) with dispatchWorkgroups(8, 8) runs 1024 invocations. Y and Z default to 1.",
+      "quote": "The x, y, and z values passed to dispatchWorkgroups() and dispatchWorkgroupsIndirect() are the number of workgroups to dispatch for each dimension, not the number of shader invocations to perform across each dimension. … the entry point will be invoked 1024 times total: Dispatching a 4x4 workgroup 8 times along both the X and Y axes.",
+      "loc": {
+        "heading": "16.1.2. Dispatch",
+        "lines": [
+          13778,
+          13787
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S1",
+      "summary": "dispatchWorkgroups() invalidates the pass encoder (no exception) if any count exceeds maxComputeWorkgroupsPerDimension or bind group, usage scope or immediate data validation fails.",
+      "quote": "If any of the following conditions are unsatisfied, invalidate this and return. usageScope must satisfy usage scope validation. Validate encoder bind groups(this, this.[[pipeline]]) is true. Validate immediate data(this, this.[[pipeline]]) is true. all of workgroupCountX, workgroupCountY and workgroupCountZ are ≤ this.device.limits.maxComputeWorkgroupsPerDimension.",
+      "loc": {
+        "heading": "16.1.2. Dispatch",
+        "lines": [
+          13807,
+          13818
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S1",
+      "summary": "Indirect dispatch parameters are 12 bytes: three tightly packed u32 values in X, Y, Z order.",
+      "quote": "The indirect dispatch parameters encoded in the buffer must be a tightly packed block of three 32-bit unsigned integer values (12 bytes total), given in the same order as the arguments for dispatchWorkgroups().",
+      "loc": {
+        "heading": "16.1.2. Dispatch",
+        "lines": [
+          13850,
+          13852
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S1",
+      "summary": "dispatchWorkgroupsIndirect() requires INDIRECT usage, the 12 bytes inside the buffer, and indirectOffset a multiple of 4.",
+      "quote": "indirectBuffer is valid to use with this. indirectBuffer.usage contains INDIRECT. indirectOffset + sizeof(indirect dispatch parameters) ≤ indirectBuffer.size. indirectOffset is a multiple of 4.",
+      "loc": {
+        "heading": "16.1.2. Dispatch",
+        "lines": [
+          13914,
+          13921
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S1",
+      "summary": "For an indirect dispatch, counts above maxComputeWorkgroupsPerDimension are checked on the queue timeline and the dispatch is skipped without an error.",
+      "quote": "If workgroupCountX, workgroupCountY, or workgroupCountZ is greater than this.device.limits.maxComputeWorkgroupsPerDimension, return.",
+      "loc": {
+        "heading": "16.1.2. Dispatch",
+        "lines": [
+          13942,
+          13944
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S1",
+      "summary": "Ending a compute pass with an unbalanced debug group stack invalidates the parent command encoder.",
+      "quote": "If any of the following requirements are unmet, invalidate parentEncoder and return. this must be valid. this.[[debug_group_stack]] must be empty.",
+      "loc": {
+        "heading": "16.1.3. Finalization",
+        "lines": [
+          13997,
+          14001
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S1",
+      "summary": "Compute shaders have no stage inputs or outputs; their results are side effects written to storage buffer or storage texture bindings.",
+      "quote": "Compute shaders do not have shader stage inputs or outputs; their results are side effects from writing data into storage bindings bound either as GPUBufferBindingLayout with GPUBufferBindingType \"storage\" or as GPUStorageTextureBindingLayout.",
+      "loc": {
+        "heading": "23.1. Computing",
+        "lines": [
+          18092,
+          18095
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S1",
+      "summary": "The compute algorithm's innermost loop, as printed, bounds localZ by workgroupSize.y rather than workgroupSize.z.",
+      "quote": "For localX in range [0, workgroupSize.x]: For localY in range [0, workgroupSize.y]: For localZ in range [0, workgroupSize.y]:",
+      "loc": {
+        "heading": "23.1. Computing",
+        "lines": [
+          18125,
+          18129
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S1",
+      "summary": "global_invocation_id is set to workgroup index times workgroupSize plus the local index, per axis.",
+      "quote": "Set the global_invocation_id builtin, if any, to ( invocation.workgroupX * workgroupSize.x + invocation.localX, invocation.workgroupY * workgroupSize.y + invocation.localY, invocation.workgroupZ * workgroupSize.z + invocation.localZ ).",
+      "loc": {
+        "heading": "23.1. Computing",
+        "lines": [
+          18169,
+          18177
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S1",
+      "summary": "Invocations run in no guaranteed order; shaders that need cross-invocation coordination must use the WGSL synchronization built-ins.",
+      "quote": "Shader invocations have no guaranteed order, and will generally run in parallel according to device capabilities. Developers should not assume that any given invocation or workgroup will complete before any other one is started.",
+      "loc": {
+        "heading": "23.1. Computing",
+        "lines": [
+          18185,
+          18187
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S1",
+      "summary": "A shader that runs too long may cause the device to be lost; the user agent decides what is too long.",
+      "quote": "The device may become lost if shader execution does not end in a reasonable amount of time, as determined by the user agent.",
+      "loc": {
+        "heading": "23.1. Computing",
+        "lines": [
+          18191,
+          18193
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S1",
+      "summary": "writeBuffer dataOffset and size are counted in elements for a TypedArray and in bytes otherwise.",
+      "quote": "Offset in into data to begin writing from. Given in elements if data is a TypedArray and bytes otherwise.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16310,
+          16311
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S1",
+      "summary": "writeBuffer throws OperationError synchronously if the written size is negative, overruns data, or is not a multiple of 4 bytes; then it copies the data at call time.",
+      "quote": "If any of the following conditions are unsatisfied, throw an OperationError and return. contentsSize ≥ 0. dataOffset + contentsSize ≤ dataSize. contentsSize, converted to bytes, is a multiple of 4 bytes. Let dataContents be a copy of the bytes held by the buffer source data.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16333,
+          16342
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S1",
+      "summary": "On the device timeline writeBuffer requires an available (unmapped) buffer with COPY_DST and bufferOffset a multiple of 4; otherwise a validation error.",
+      "quote": "If any of the following conditions are unsatisfied, generate a validation error and return. buffer is valid to use with this. buffer.[[internal state]] is \"available\". buffer.usage includes COPY_DST. bufferOffset, converted to bytes, is a multiple of 4 bytes. bufferOffset + contentsSize, converted to bytes, ≤ buffer.size bytes.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16351,
+          16362
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S1",
+      "summary": "The write itself happens on the queue timeline.",
+      "quote": "Issue the subsequent steps on the Queue timeline of this. Queue timeline steps: Write contents into buffer starting at bufferOffset.",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16364,
+          16368
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S1",
+      "summary": "label is a developer-provided string used in an implementation-defined way, for example in GPUError messages and developer tools.",
+      "quote": "A developer-provided label which is used in an implementation-defined way. It can be used by the browser, OS, or other tools to help identify the underlying internal object to the developer. Examples include displaying the label in GPUError messages, console warnings, browser developer tools, and platform debugging utilities.",
+      "loc": {
+        "heading": "3.1.2. WebGPU Objects",
+        "lines": [
+          1066,
+          1070
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S1",
+      "summary": "Debug groups can nest and must be balanced; debug labels have no required behaviour.",
+      "quote": "Debug groups can be nested to create a hierarchy of labeled commands, and must be well-balanced. Like object labels, these labels have no required behavior, but may be shown in error messages and browser developer tools, and may be passed to native API backends.",
+      "loc": {
+        "heading": "15. Debug Markers",
+        "lines": [
+          13520,
+          13523
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S1",
+      "summary": "popDebugGroup() on an empty debug group stack invalidates the encoder.",
+      "quote": "If any of the following requirements are unmet, invalidate this and return. this.[[debug_group_stack]] must not be empty.",
+      "loc": {
+        "heading": "15. Debug Markers",
+        "lines": [
+          13595,
+          13597
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S1",
+      "summary": "Render bundle finish() fails with a validation error if the debug group stack is not empty.",
+      "quote": "this.[[debug_group_stack]] must be empty. Set this.[[state]] to \"ended\". If validationSucceeded is false, then: Generate a validation error. Return an invalidated GPURenderBundle.",
+      "loc": {
+        "heading": "18.1.3. Finalization",
+        "lines": [
+          16210,
+          16218
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S1",
+      "summary": "GPUErrorFilter has three values matching the three error subtypes.",
+      "quote": "enum GPUErrorFilter { \"validation\", \"out-of-memory\", \"internal\", };",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17784,
+          17788
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S1",
+      "summary": "An error goes to the innermost scope whose filter matches its type, searching the stack from the top.",
+      "quote": "Let scope be the last item of device.[[errorScopeStack]]. While scope is not undefined: If scope.[[filter]] is type, return scope. Set scope to the previous item of device.[[errorScopeStack]].",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17835,
+          17842
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S1",
+      "summary": "With no matching scope, the user agent may fire an uncapturederror event on the device; preventDefault() on it should silence the console warning.",
+      "quote": "If the user agent chooses, queue a global task for GPUDevice device with the following steps: Fire a GPUUncapturedErrorEvent named \"uncapturederror\" on device, with an error of error. Note: After dispatching the event, user agents should surface uncaptured errors to developers, for example as warnings in the browser’s developer console, unless the event’s defaultPrevented is true.",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17868,
+          17876
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S1",
+      "summary": "The user agent may throttle the number of uncapturederror events.",
+      "quote": "The user agent may choose to throttle or limit the number of GPUUncapturedErrorEvents that a GPUDevice can raise",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17879,
+          17880
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S1",
+      "summary": "popErrorScope() resolves to one observed error or null; promise resolution order is not guaranteed.",
+      "quote": "Pops a GPU error scope off the [[errorScopeStack]] for this and resolves to any GPUError observed by the error scope, or null if none. There is no guarantee of the ordering of promise resolution.",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17921,
+          17924
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S1",
+      "summary": "popErrorScope() resolves with null when the device is lost.",
+      "quote": "If this is lost: Issue the following steps on contentTimeline: Content timeline steps: Resolve promise with null.",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17942,
+          17949
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S1",
+      "summary": "popErrorScope() with an empty error scope stack rejects with OperationError.",
+      "quote": "this.[[errorScopeStack]].size must be > 0. Then issue the following steps on contentTimeline and return: Content timeline steps: Reject promise with an OperationError.",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          17958,
+          17965
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S1",
+      "summary": "Error scopes do not identify which command failed; nested smaller scopes are needed for that.",
+      "quote": "Error scopes do not identify which command failed, however.",
+      "loc": {
+        "heading": "22.3. Error Scopes",
+        "lines": [
+          18026,
+          18026
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S1",
+      "summary": "Validation errors always indicate an application error and fail the same way on every device with the same features and limits.",
+      "quote": "Validation errors are always indicative of an application error, and is expected to fail the same way across all devices assuming the same [[features]] and [[limits]] are in use.",
+      "loc": {
+        "heading": "22.2. GPUError",
+        "lines": [
+          17714,
+          17716
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S1",
+      "summary": "getCompilationInfo() message locations, order and contents are implementation-defined and not necessarily sorted by line.",
+      "quote": "Returns any messages generated during the GPUShaderModule’s compilation. The locations, order, and contents of messages are implementation-defined. In particular, messages aren’t necessarily ordered by lineNum.",
+      "loc": {
+        "heading": "9.1.2. Shader Module Compilation Information",
+        "lines": [
+          7951,
+          7954
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S1",
+      "summary": "Message types are error, warning, info; an \"error\" message corresponds to a shader-creation error.",
+      "quote": "If the type is \"error\", it corresponds to a shader-creation error.",
+      "loc": {
+        "heading": "9.1.2. Shader Module Compilation Information",
+        "lines": [
+          7900,
+          7901
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S1",
+      "summary": "lineNum is one-based and is 0 when the message has no position in the code.",
+      "quote": "Value is one-based, such that a lineNum of 1 indicates the first line of the shader code. Lines are delimited by line breaks. If the message corresponds to a substring this points to the line on which the substring begins. Must be 0 if the message does not correspond to any specific point in the shader code.",
+      "loc": {
+        "heading": "9.1.2. Shader Module Compilation Information",
+        "lines": [
+          7906,
+          7912
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S1",
+      "summary": "Validation error messages from shader module creation should not carry detailed compiler output; those details are in getCompilationInfo().",
+      "quote": "User agents should not include detailed compiler error messages or shader text in the message text of validation errors arising here: these details are accessible via getCompilationInfo().",
+      "loc": {
+        "heading": "9.1.1. Shader Module Creation",
+        "lines": [
+          7780,
+          7782
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S1",
+      "summary": "createQuerySet with type \"timestamp\" throws TypeError when the \"timestamp-query\" feature is not enabled.",
+      "quote": "If descriptor.type is \"timestamp\", but \"timestamp-query\" is not enabled for this: Throw a TypeError.",
+      "loc": {
+        "heading": "20.1.1. QuerySet Creation",
+        "lines": [
+          16828,
+          16831
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S1",
+      "summary": "A query set holds at most 4096 queries; a larger count is a validation error.",
+      "quote": "If any of the following requirements are unmet, generate a validation error, invalidate q and return. this must not be lost. descriptor.count must be ≤ 4096.",
+      "loc": {
+        "heading": "20.1.1. QuerySet Creation",
+        "lines": [
+          16845,
+          16850
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S1",
+      "summary": "Timestamps are resolved as 64-bit unsigned nanosecond values; values are implementation-defined and applications must tolerate arbitrary results.",
+      "quote": "and then resolve timestamp values (in nanoseconds as a 64-bit unsigned integer) into a GPUBuffer, using GPUCommandEncoder.resolveQuerySet(). Timestamp values are implementation-defined. Applications must handle arbitrary timestamp results, and should not be written in such a way that unexpected timestamps cause an application failure.",
+      "loc": {
+        "heading": "20.4. Timestamp Query",
+        "lines": [
+          16916,
+          16921
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S1",
+      "summary": "The counter may reset, giving negative deltas; such data points can be discarded.",
+      "quote": "The physical device may reset the timestamp counter occasionally, which can result in unexpected values such as negative deltas from one timestamp to the next. These instances should be rare, and these data points can safely be discarded.",
+      "loc": {
+        "heading": "20.4. Timestamp Query",
+        "lines": [
+          16924,
+          16926
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S1",
+      "summary": "Timestamp precision must be reduced: the queue timestamp goes through 'coarsen time' with crossOriginIsolatedCapability false, so cross-origin isolation never restores precision.",
+      "quote": "To mitigate security and privacy concerns, their precision must be reduced: … Return the result of calling coarsen time on fineTimestamp with crossOriginIsolatedCapability set to false. Note: Cross-origin isolation never applies to the device timeline or queue timeline, so crossOriginIsolatedCapability is never set to true.",
+      "loc": {
+        "heading": "20.4. Timestamp Query",
+        "lines": [
+          16929,
+          16940
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S1",
+      "summary": "timestampWrites needs the feature, a \"timestamp\" query set, at least one index, distinct indices, each below the query set count.",
+      "quote": "\"timestamp-query\" must be enabled for device. timestampWrites.querySet must be valid to use with device. timestampWrites.querySet.type must be \"timestamp\". Of the write index members in timestampWrites (beginningOfPassWriteIndex, endOfPassWriteIndex): At least one must be provided. Of those which are provided: No two may be equal. Each must be < timestampWrites.querySet.count.",
+      "loc": {
+        "heading": "20.4. Timestamp Query",
+        "lines": [
+          16954,
+          16968
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S1",
+      "summary": "The \"timestamp-query\" feature adds the \"timestamp\" query type and timestampWrites on compute and render pass descriptors.",
+      "quote": "Adds the ability to query timestamps from GPU command buffers. See § 20.4 Timestamp Query. New GPUQueryType values: \"timestamp\" New GPUComputePassDescriptor members: timestampWrites",
+      "loc": {
+        "heading": "25.9. \"timestamp-query\"",
+        "lines": [
+          19562,
+          19570
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S1",
+      "summary": "resolveQuerySet requires QUERY_RESOLVE usage, destinationOffset a multiple of 256, and 8 bytes per query in the destination.",
+      "quote": "destination.usage contains QUERY_RESOLVE. firstQuery < the number of queries in querySet. (firstQuery + queryCount) ≤ the number of queries in querySet. destinationOffset is a multiple of 256. destinationOffset + 8 × queryCount ≤ destination.size.",
+      "loc": {
+        "heading": "13.6. Queries",
+        "lines": [
+          12836,
+          12844
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S1",
+      "summary": "Executing bundles does not inherit pass state, and afterwards the pass pipeline, bind groups, immediate data and vertex/index buffers are cleared, even for zero bundles.",
+      "quote": "When a GPURenderBundle is executed, it does not inherit the render pass’s pipeline, bind groups, immediate data, or vertex and index buffers. After a GPURenderBundle has executed, the render pass’s pipeline, bind group, immediate data, and vertex/index buffer state is cleared (to the initial, empty values). Note: The state is cleared, not restored to the previous state. This occurs even if zero GPURenderBundles are executed.",
+      "loc": {
+        "heading": "17.2.4. Bundles",
+        "lines": [
+          15918,
+          15924
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S1",
+      "summary": "executeBundles requires each bundle's layout to equal the pass layout and read-only depth/stencil bundles when the pass is read-only.",
+      "quote": "bundle must be valid to use with this. this.[[layout]] must equal bundle.[[layout]]. If this.[[depthReadOnly]] is true, bundle.[[depthReadOnly]] must be true. If this.[[stencilReadOnly]] is true, bundle.[[stencilReadOnly]] must be true.",
+      "loc": {
+        "heading": "17.2.4. Bundles",
+        "lines": [
+          15959,
+          15965
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S1",
+      "summary": "A bundle is a partial, limited pass encoded once and reusable in many passes to cut encoding and submission overhead.",
+      "quote": "A bundle is a partial, limited pass that is encoded once and can then be executed multiple times as part of future pass encoders without expiring after use like typical command buffers.",
+      "loc": {
+        "heading": "18. Bundles",
+        "lines": [
+          16004,
+          16006
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S1",
+      "summary": "GPURenderBundleEncoder includes the commands, debug, binding and render-commands mixins only; it has only finish() of its own.",
+      "quote": "interface GPURenderBundleEncoder { GPURenderBundle finish(optional GPURenderBundleDescriptor descriptor = {}); }; GPURenderBundleEncoder includes GPUObjectBase; GPURenderBundleEncoder includes GPUCommandsMixin; GPURenderBundleEncoder includes GPUDebugCommandsMixin; GPURenderBundleEncoder includes GPUBindingCommandsMixin; GPURenderBundleEncoder includes GPURenderCommandsMixin;",
+      "loc": {
+        "heading": "18.1.1. Render Bundle Creation",
+        "lines": [
+          16054,
+          16061
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S1",
+      "summary": "setViewport, setScissorRect, setBlendConstant, setStencilReference, occlusion queries and executeBundles are defined on GPURenderPassEncoder itself, not in the mixins a bundle encoder includes.",
+      "quote": "interface GPURenderPassEncoder { undefined setViewport(float x, float y, float width, float height, float minDepth, float maxDepth); undefined setScissorRect(GPUIntegerCoordinate x, GPUIntegerCoordinate y, GPUIntegerCoordinate width, GPUIntegerCoordinate height); undefined setBlendConstant(GPUColor color); undefined setStencilReference(GPUStencilValue reference); undefined beginOcclusionQuery(GPUSize32 queryIndex); undefined endOcclusionQuery(); undefined executeBundles(sequence<GPURenderBundle> bundles);",
+      "loc": {
+        "heading": "17.1. GPURenderPassEncoder",
+        "lines": [
+          14016,
+          14030
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S1",
+      "summary": "A render bundle encoder needs at least one attachment format (a colour format or a depthStencilFormat).",
+      "quote": "There must exist at least one attachment, either: A non-null value in descriptor.colorFormats, or A descriptor.depthStencilFormat.",
+      "loc": {
+        "heading": "18.1.1. Render Bundle Creation",
+        "lines": [
+          16125,
+          16130
+        ]
+      }
+    },
+    {
+      "id": "W1",
+      "source": "S2",
+      "summary": "@compute marks a function as the compute shader stage entry point of a compute pipeline.",
+      "quote": "The compute attribute declares the function to be an entry point for the compute shader stage of a compute pipeline.",
+      "loc": {
+        "heading": "12.16.3. compute",
+        "lines": [
+          13243,
+          13244
+        ]
+      }
+    },
+    {
+      "id": "W2",
+      "source": "S2",
+      "summary": "@workgroup_size gives x, y, z; omitted y and z default to 1; it applies only to compute entry points.",
+      "quote": "Specifies the x, y, and z dimensions of the workgroup grid for the compute shader. The first parameter specifies the x dimension. The second parameter, if provided, specifies the y dimension, otherwise is assumed to be 1. The third parameter, if provided, specifies the z dimension, otherwise is assumed to be 1. Must only be applied to a compute shader entry point function.",
+      "loc": {
+        "heading": "12.15. workgroup_size",
+        "lines": [
+          13187,
+          13193
+        ]
+      }
+    },
+    {
+      "id": "W3",
+      "source": "S2",
+      "summary": "Parameters are const or override expressions of one type (i32 or u32); a non-positive const value is a shader-creation error, while exceeding WebGPU limits is a pipeline-creation error.",
+      "quote": "Each parameter must be a const-expression or an override-expression. All parameters must be the same type, either i32 or u32. A shader-creation error results if any specified parameter is a const-expression that evaluates to a non-positive value. A pipeline-creation error results if any specified parameter evaluates to a non-positive value or exceeds an upper bound specified by the WebGPU API, or if the product of the parameter values exceeds the upper bound specified by the WebGPU API",
+      "loc": {
+        "heading": "12.15. workgroup_size",
+        "lines": [
+          13200,
+          13209
+        ]
+      }
+    },
+    {
+      "id": "W4",
+      "source": "S2",
+      "summary": "A compute entry point without @workgroup_size is an error.",
+      "quote": "// Error: workgroup_size must be specified on compute shader @compute fn bad_shader() { }",
+      "loc": {
+        "heading": "13.2.1. Function Attributes for Entry Points",
+        "lines": [
+          13377,
+          13379
+        ]
+      }
+    },
+    {
+      "id": "W5",
+      "source": "S2",
+      "summary": "global_invocation_id (vec3<u32>) is the position in the compute shader grid: workgroup_id * workgroup_size + local_invocation_id.",
+      "quote": "The current invocation’s global invocation ID, i.e. its position in the compute shader grid. The value of global_invocation_id is equal to workgroup_id * workgroup_size + local_invocation_id.",
+      "loc": {
+        "heading": "13.3.1.1.4. global_invocation_id",
+        "lines": [
+          13859,
+          13862
+        ]
+      }
+    },
+    {
+      "id": "W6",
+      "source": "S2",
+      "summary": "If global_invocation_index would overflow u32, dispatchWorkgroups invalidates the pass encoder and dispatchWorkgroupsIndirect silently does not execute.",
+      "quote": "If the number of dispatched workgroups would cause this value to exceed the range of the u32 type, then the dispatch will fail: For dispatchWorkgroups, the GPUComputePassEncoder will be invalidated. For dispatchWorkgroupsIndirect, the dispatch will not execute.",
+      "loc": {
+        "heading": "13.3.1.1.5. global_invocation_index",
+        "lines": [
+          13894,
+          13900
+        ]
+      }
+    },
+    {
+      "id": "W7",
+      "source": "S2",
+      "summary": "local_invocation_id (vec3<u32>) is the invocation position in the workgroup grid.",
+      "quote": "The current invocation’s local invocation ID, i.e. its position in the workgroup grid.",
+      "loc": {
+        "heading": "13.3.1.1.7. local_invocation_id",
+        "lines": [
+          13948,
+          13949
+        ]
+      }
+    },
+    {
+      "id": "W19",
+      "source": "S2",
+      "summary": "local_invocation_index (u32) is the linearized position within the workgroup grid.",
+      "quote": "The current invocation’s local invocation index, a linearized index of the invocation’s position within the workgroup grid.",
+      "loc": {
+        "heading": "13.3.1.1.8. local_invocation_index",
+        "lines": [
+          13971,
+          13972
+        ]
+      }
+    },
+    {
+      "id": "W8",
+      "source": "S2",
+      "summary": "num_workgroups (vec3<u32>) is the dispatch size given by the API.",
+      "quote": "The dispatch size, vec3<u32>(group_count_x, group_count_y, group_count_z), of the compute shader dispatched by the API.",
+      "loc": {
+        "heading": "13.3.1.1.9. num_workgroups",
+        "lines": [
+          13994,
+          13995
+        ]
+      }
+    },
+    {
+      "id": "W9",
+      "source": "S2",
+      "summary": "workgroup_id is shared by all invocations of a workgroup and ranges from (0,0,0) to group_count - 1 per axis.",
+      "quote": "All invocations in the same workgroup have the same workgroup ID. Workgroup IDs span from (0,0,0) to (group_count_x - 1, group_count_y - 1, group_count_z - 1).",
+      "loc": {
+        "heading": "13.3.1.1.15. workgroup_id",
+        "lines": [
+          14266,
+          14269
+        ]
+      }
+    },
+    {
+      "id": "W10",
+      "source": "S2",
+      "summary": "A workgroup is a set of invocations running one compute entry point concurrently and sharing workgroup-address-space variables.",
+      "quote": "A workgroup is a set of invocations which concurrently execute a compute shader stage entry point, and share access to shader variables in the workgroup address space.",
+      "loc": {
+        "heading": "15.3. Compute Shaders and Workgroups",
+        "lines": [
+          17734,
+          17736
+        ]
+      }
+    },
+    {
+      "id": "W11",
+      "source": "S2",
+      "summary": "The workgroup grid spans 0 to workgroup_size - 1 on each axis, with one invocation per point; local invocation index is i + j*size_x + k*size_x*size_y.",
+      "quote": "0 ≤ k < workgroup_size_z where (workgroup_size_x, workgroup_size_y, workgroup_size_z) is the value specified for the workgroup_size attribute of the entry point. There is exactly one invocation in a workgroup for each point in the workgroup grid.",
+      "loc": {
+        "heading": "15.3. Compute Shaders and Workgroups",
+        "lines": [
+          17745,
+          17751
+        ]
+      }
+    },
+    {
+      "id": "W12",
+      "source": "S2",
+      "summary": "The dispatch size is the triple of workgroup counts; the compute shader grid is workgroup_size times group_count per axis, one invocation per point.",
+      "quote": "The dispatch command specifies a dispatch size, which is an integer triple (group_count_x, group_count_y, group_count_z) indicating the number of workgroups to be executed, as described in the following. The compute shader grid for a particular dispatch is the set of points with integer coordinates (CSi,CSj,CSk) with: 0 ≤ CSi < workgroup_size_x × group_count_x",
+      "loc": {
+        "heading": "15.3. Compute Shaders and Workgroups",
+        "lines": [
+          17770,
+          17777
+        ]
+      }
+    },
+    {
+      "id": "W13",
+      "source": "S2",
+      "summary": "The workgroup address space is shared by invocations of the same workgroup, read_write by default, and its outermost array count may be an override constant.",
+      "quote": "workgroup Invocations in the same compute shader workgroup read_write The element count of an outermost array may be a pipeline-overridable constant.",
+      "loc": {
+        "heading": "14.3. Address Spaces",
+        "lines": [
+          14969,
+          14975
+        ]
+      }
+    },
+    {
+      "id": "W14",
+      "source": "S2",
+      "summary": "Workgroup variables start with the zero value of their store type when the type is constructible.",
+      "quote": "For variables in the workgroup address space: When the store type is constructible, the zero value for the store type.",
+      "loc": {
+        "heading": "7.3. var Declarations",
+        "lines": [
+          7966,
+          7969
+        ]
+      }
+    },
+    {
+      "id": "W15",
+      "source": "S2",
+      "summary": "All synchronization functions are control barriers with acquire/release ordering, workgroup memory and execution scope, compute-stage only, and must be called in uniform control flow.",
+      "quote": "All synchronization functions use the Workgroup memory scope. All synchronization functions have a Workgroup execution scope. All synchronization functions must only be used in the compute shader stage. All synchronization functions must only be invoked in uniform control flow.",
+      "loc": {
+        "heading": "17.11. Synchronization Built-in Functions",
+        "lines": [
+          24831,
+          24838
+        ]
+      }
+    },
+    {
+      "id": "W16",
+      "source": "S2",
+      "summary": "storageBarrier() is a control barrier over memory and atomic operations in the storage address space.",
+      "quote": "Executes a control barrier synchronization function that affects memory and atomic operations in the storage address space.",
+      "loc": {
+        "heading": "17.11.1. storageBarrier",
+        "lines": [
+          24848,
+          24850
+        ]
+      }
+    },
+    {
+      "id": "W17",
+      "source": "S2",
+      "summary": "workgroupBarrier() is a control barrier over workgroup memory and atomic operations.",
+      "quote": "Executes a control barrier synchronization function that affects memory and atomic operations in the workgroup address space.",
+      "loc": {
+        "heading": "17.11.3. workgroupBarrier",
+        "lines": [
+          24871,
+          24873
+        ]
+      }
+    },
+    {
+      "id": "W18",
+      "source": "S2",
+      "summary": "workgroupUniformLoad(p) returns the pointed-to workgroup value as a uniform value to all invocations, needs a uniform pointer, and also acts as a workgroup barrier.",
+      "quote": "@must_use fn workgroupUniformLoad(p : ptr<workgroup, T>) -> T … Returns the value pointed to by p to all invocations in the workgroup. The return value is uniform. p must be a uniform value. Executes a control barrier synchronization function that affects memory and atomic operations in the workgroup address space.",
+      "loc": {
+        "heading": "17.11.4. workgroupUniformLoad",
+        "lines": [
+          24879,
+          24893
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Bound of the Z loop over local invocations in the compute algorithm",
+      "facts": [
+        "F52",
+        "W11"
+      ],
+      "note": "WebGPU § 23.1 bounds localZ by workgroupSize.y while WGSL § 15.3 bounds k by workgroup_size_z; looks like an editorial slip in the WebGPU algorithm"
+    },
+    {
+      "id": "X2",
+      "topic": "What happens to an over-limit dispatch: direct vs indirect",
+      "facts": [
+        "F46",
+        "F49",
+        "W6"
+      ],
+      "note": "Not a disagreement but a condition: a direct dispatch over the limits invalidates the pass encoder, an indirect one is silently skipped on the queue timeline"
+    }
+  ]
+}
