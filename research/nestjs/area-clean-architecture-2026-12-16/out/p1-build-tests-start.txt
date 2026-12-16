@@ -1,0 +1,73 @@
+# P1 and P4: build, unit tests and one start of the API program. TypeScript 6.0.3, Vitest 5.1.2, NestJS 12.6.3, TypeORM 1.1.4, pg 8.23.1, PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1)
+# 2026-12-16T08:06:10Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# one run
+
+## P1.1: build
+$ tsc -p tsconfig.build.json
+[exit 0]
+files in dist/: 78; files at the top of dist/: api.module.js api.setup.js main.js migrate.js worker.js worker.module.js 
+the compiled use case dist/areas/orders/application/place-order.js, its require() calls: require("../domain/order") require("./order-view") 
+files with a decorator or metadata call (__decorate, __metadata) under dist/areas/orders/domain and application: 0; under dist/areas/orders/adapters: 8
+
+## P1.2: every unit test (vitest run)
+$ vitest run
+ ✓ src/areas/inventory/internal/stock-rules.spec.ts > canTake (private to the inventory area) > allows a quantity up to what is on hand
+ ✓ src/areas/inventory/internal/stock-rules.spec.ts > canTake (private to the inventory area) > refuses more than what is on hand, zero and fractions
+ ✓ src/areas/orders/domain/order.spec.ts > the order rules (domain ring) > prices an order as unit price times quantity
+ ✓ src/areas/orders/domain/order.spec.ts > the order rules (domain ring) > refuses a quantity over the limit, zero and fractions
+ ✓ src/areas/orders/domain/order.spec.ts > the order rules (domain ring) > records one payment and refuses a second
+ ✓ src/areas/orders/application/place-order.spec.ts > PlaceOrder (application ring) > passes its one transaction to the stock port, the repository and the event publisher
+ ✓ src/areas/orders/application/place-order.spec.ts > PlaceOrder (application ring) > refuses a quantity over the limit before any port is called
+ ✓ src/areas/orders/application/place-order.spec.ts > PlaceOrder (application ring) > writes no event and tells no listener when the payment is declined
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > repeats a call that got no answer, with the same idempotency key
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > does not repeat a refusal
+ Test Files  4 passed (4)
+      Tests  10 passed (10)
+[exit 0]
+
+## P4: the unit tests of the inner rings import no framework
+imports of src/areas/orders/domain/order.spec.ts:
+    import { describe, expect, it } from 'vitest';
+    import { cents, parseSku } from '../../../kernel';
+    import { Order, assertQuantity, priceOrder } from './order';
+imports of src/areas/orders/application/place-order.spec.ts:
+    import { describe, expect, it } from 'vitest';
+    import { DomainError, type TransactionHandle, cents, parseSku } from '../../../kernel';
+    import { type NewOrder, Order } from '../domain/order';
+    import type { OrderView } from './order-view';
+    import { PlaceOrder } from './place-order';
+$ vitest run src/areas/orders/domain src/areas/orders/application
+ ✓ src/areas/orders/domain/order.spec.ts > the order rules (domain ring) > prices an order as unit price times quantity
+ ✓ src/areas/orders/domain/order.spec.ts > the order rules (domain ring) > refuses a quantity over the limit, zero and fractions
+ ✓ src/areas/orders/domain/order.spec.ts > the order rules (domain ring) > records one payment and refuses a second
+ ✓ src/areas/orders/application/place-order.spec.ts > PlaceOrder (application ring) > passes its one transaction to the stock port, the repository and the event publisher
+ ✓ src/areas/orders/application/place-order.spec.ts > PlaceOrder (application ring) > refuses a quantity over the limit before any port is called
+ ✓ src/areas/orders/application/place-order.spec.ts > PlaceOrder (application ring) > writes no event and tells no listener when the payment is declined
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+[exit 0]
+lines with createTestingModule, @nestjs, typeorm or reflect-metadata, per spec file: src/areas/orders/domain/order.spec.ts:0 src/areas/orders/application/place-order.spec.ts:0 
+
+## P1.3: one start of the API program on PostgreSQL
+$ node dist/migrate.js
+applied: InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+[exit 0]
+seeded: pen 10 on hand at 150 cents, ink 4 on hand at 700 cents; the stand-in payment provider (scripts/fake-provider.cjs) declines amounts over 1000
+$ node dist/main.js   (HTTP_PORT=56710 DB_SCHEMA=clean_shop), then the requests below, then the process is stopped
+[Nest] LOG [NestApplication] Nest application successfully started +2ms
+Nest log lines 'dependencies initialized': 15; routes mapped: 3
+--- the two requests of the earlier lab (research/nestjs/area-public-surface-2026-12-16, P7)
+GET /orders -> [] [HTTP 200]
+GET /order-summaries -> [] [HTTP 200]
+--- the use case through HTTP
+    state: orders=0 pen_on_hand=10 outbox=0
+POST /orders {"sku":"pen","qty":2} -> {"id":1,"sku":"pen","qty":2,"total_cents":300} [HTTP 201]
+    state: orders=1 pen_on_hand=8 outbox=1
+POST /orders {"sku":"pen","qty":7} -> {"statusCode":402,"code":"payment_declined","message":"the payment was declined"} [HTTP 402]
+    state: orders=1 pen_on_hand=8 outbox=1
+POST /orders {"sku":"pen","qty":101} -> {"statusCode":422,"code":"qty_over_limit","message":"at most 100 units per order"} [HTTP 422]
+    state: orders=1 pen_on_hand=8 outbox=1
+GET /orders -> [{"id":1,"sku":"pen","qty":2,"total_cents":300}] [HTTP 200]
+GET /order-summaries -> [{"orderId":1,"sku":"pen","name":"Pen","qty":2,"inStock":8}] [HTTP 200]
+the stored row (id, sku, qty, total_cents, payment_token): 1|pen|2|300|ch_1
+the outbox row (type, data): orders.order-placed.v1|{"qty": 2, "sku": "pen", "orderId": 1, "totalCents": 300}

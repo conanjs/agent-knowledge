@@ -1,0 +1,147 @@
+# P3: the area boundary with a place-based marker (public = the files directly in src/areas/<area>/; every subfolder is private). TypeScript 6.0.3, ESLint v10.17.0, eslint-plugin-boundaries 7.4.5, dependency-cruiser 18.9.1
+# 2026-12-16T08:12:51Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# rule files: eslint.config.mjs (ESLint with eslint-plugin-boundaries), eslint.core.config.mjs (ESLint core, no-restricted-imports), .dependency-cruiser.cjs (dependency-cruiser); one run per probe
+
+## imports the boundary forbids
+
+### B1 another area imports a file of a ring of orders
++ src/areas/inventory/b1.ts
+    import { Order } from '../orders/domain/order';
+    export const b1 = Order.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:23 error There is no policy allowing dependencies from elements of type "area" and captured values: area="inventory" to elements of type "area" and captured values: area="orders" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../orders/domain/order' import is restricted from being used by a pattern. An area does not import another area no-restricted-imports
+dependency-cruiser        : exit 1  error area-not-to-other-area: src/areas/inventory/b1.ts → src/areas/orders/domain/order.ts
+
+### B2 another area imports a public file of orders
++ src/areas/inventory/b2.ts
+    import { StockReserver } from '../orders/orders.ports';
+    export const b2 = StockReserver.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:31 error There is no policy allowing dependencies from elements of type "area" and captured values: area="inventory" to elements of type "area" and captured values: area="orders" boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../orders/orders.ports' import is restricted from being used by a pattern. An area does not import another area no-restricted-imports
+dependency-cruiser        : exit 1  error area-not-to-other-area: src/areas/inventory/b2.ts → src/areas/orders/orders.ports.ts
+
+### B3 a program root imports a use case (a private ring file)
++ src/b3-root.ts
+    import { PlaceOrder } from './areas/orders/application/place-order';
+    export const b3 = PlaceOrder.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:28 error application/place-order.ts is private to the orders area: import a file that lies directly in the area folder boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error './areas/orders/application/place-order' import is restricted from being used by a pattern. A subfolder of an area is private: import a file that lies directly in the area folder no-restricted-imports
+dependency-cruiser        : exit 1  error area-subfolders-are-private: src/b3-root.ts → src/areas/orders/application/place-order.ts
+
+### B4 a program root imports an adapter
++ src/b4-root.ts
+    import { OrderRow } from './areas/orders/adapters/persistence/order.row';
+    export const b4 = OrderRow.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:26 error adapters/persistence/order.row.ts is private to the orders area: import a file that lies directly in the area folder boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error './areas/orders/adapters/persistence/order.row' import is restricted from being used by a pattern. A subfolder of an area is private: import a file that lies directly in the area folder no-restricted-imports
+dependency-cruiser        : exit 1  error area-subfolders-are-private: src/b4-root.ts → src/areas/orders/adapters/persistence/order.row.ts
+
+### B5 a program root imports a private file of a flat area
++ src/b5-root.ts
+    import { InventoryStore } from './areas/inventory/internal/inventory.store';
+    export const b5 = InventoryStore.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:32 error internal/inventory.store.ts is private to the inventory area: import a file that lies directly in the area folder boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error './areas/inventory/internal/inventory.store' import is restricted from being used by a pattern. A subfolder of an area is private: import a file that lies directly in the area folder no-restricted-imports
+dependency-cruiser        : exit 1  error area-subfolders-are-private: src/b5-root.ts → src/areas/inventory/internal/inventory.store.ts
+
+### B6 a file under test/ imports the domain class
++ test/b6-test.ts
+    import { Order } from '../src/areas/orders/domain/order';
+    export const b6 = Order.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:23 error domain/order.ts is private to the orders area: import a file that lies directly in the area folder boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../src/areas/orders/domain/order' import is restricted from being used by a pattern. A subfolder of an area is private: import a file that lies directly in the area folder no-restricted-imports
+dependency-cruiser        : exit 1  error area-subfolders-are-private: test/b6-test.ts → src/areas/orders/domain/order.ts
+
+### B7 a new subfolder with a name no rule file knows (rules/), and a program root that imports from it
++ src/areas/orders/rules/pricing.ts
+    export function priceWithTax(cents: number): number {
+      return Math.round(cents * 1.1);
+    }
++ src/b7-root.ts
+    import { priceWithTax } from './areas/orders/rules/pricing';
+    export const b7 = priceWithTax(100);
+edited besides the two new files: nothing
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:30 error rules/pricing.ts is private to the orders area: import a file that lies directly in the area folder boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error './areas/orders/rules/pricing' import is restricted from being used by a pattern. A subfolder of an area is private: import a file that lies directly in the area folder no-restricted-imports
+dependency-cruiser        : exit 1  error area-subfolders-are-private: src/b7-root.ts → src/areas/orders/rules/pricing.ts
+
+## imports the boundary allows (the counter-case: every tool is expected to exit 0)
+
+### C1 a program root imports the three public files of orders
++ src/c1-root.ts
+    import { ordersSection } from './areas/orders/orders.config';
+    import { OrdersModule } from './areas/orders/orders.module';
+    import { StockReserver } from './areas/orders/orders.ports';
+    export const c1 = [ordersSection, OrdersModule.name, StockReserver.name];
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 271 dependencies cruised)
+
+## the fail-open case: a helper saved in the public place
+
+### F1 a helper meant to be private, created directly in the area folder, and a program root that imports it
++ src/areas/orders/pricing.ts
+    export function priceWithTax(cents: number): number {
+      return Math.round(cents * 1.1);
+    }
++ src/f1-root.ts
+    import { priceWithTax } from './areas/orders/pricing';
+    export const f1 = priceWithTax(100);
+edited besides the two new files: nothing
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (108 modules, 269 dependencies cruised)
+
+### F2 the same place is outside the inner rings: the helper imports a framework package, and no tool objects
++ src/areas/orders/pricing.ts
+    import { DataSource } from 'typeorm';
+    export const pricingSource = DataSource.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 269 dependencies cruised)
+
+### F3 ... but a use case that imports the helper is refused (the helper is not in domain/, application/ or a *.ports.ts file)
++ src/areas/orders/pricing.ts
+    export function priceWithTax(cents: number): number {
+      return Math.round(cents * 1.1);
+    }
++ src/areas/orders/application/f3.ts
+    import { priceWithTax } from '../pricing';
+    export const f3 = priceWithTax(100);
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:30 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../pricing' import is restricted from being used by a pattern. application/ imports domain/, its own files, the area's *.ports.ts and kernel/ only no-restricted-imports
+dependency-cruiser        : exit 1  error ring-application-imports-inward-only: src/areas/orders/application/f3.ts → src/areas/orders/pricing.ts
+
+### F4 a file named *.ports.ts in the area folder is public and of the application ring at once: a root imports it, a use case imports it
++ src/areas/orders/pricing.ports.ts
+    export abstract class TaxTable {
+      abstract rate(): number;
+    }
++ src/f4-root.ts
+    import { TaxTable } from './areas/orders/pricing.ports';
+    export const f4 = TaxTable.name;
++ src/areas/orders/application/f4.ts
+    import type { TaxTable } from '../pricing.ports';
+    export type F4 = TaxTable;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (109 modules, 270 dependencies cruised)
+
+## after every probe: the tree is clean again
+$ depcruise src test --config .dependency-cruiser.cjs
+
+✔ no dependency violations found (106 modules, 268 dependencies cruised)
+
+[exit 0]

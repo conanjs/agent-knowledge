@@ -1,0 +1,52 @@
+# Review re-run (independent reviewer): the wiring of W2 and W3 with a real start. NestJS 12.6.3, TypeScript 6.0.3, PostgreSQL 17.12 (Debian 17.12-1.pgdg13+1)
+# 2026-12-16T09:28:15Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# one run per variant; the API program from dist/main.js, the stand-in payment provider scripts/fake-provider.cjs (declines amounts over 1000)
+
+## S1 the inject array of W2 (StockReserver and PaymentGateway change places; the factory is unchanged), built and started
+line 40: inject: [OrdersConfig, TypeOrmUnitOfWork, TypeOrmOrderRepository, PaymentGateway, StockReserver, OutboxOrderEvents, OrdersFeed],
+tsc -p tsconfig.json: exit 0 
+tsc -p tsconfig.build.json: exit 0 
+$ node dist/migrate.js
+applied: InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+[exit 0]
+$ node dist/main.js
+log lines 'Nest application successfully started': 0; log lines with ERROR before the request: 0
+    state: orders=0 pen_on_hand=10 outbox=0
+POST /orders {"sku":"pen","qty":2} -> {"statusCode":500,"message":"Internal server error"} [HTTP 500]
+    state: orders=0 pen_on_hand=10 outbox=0
+GET /orders -> [] [HTTP 200]
+log lines with ERROR or TypeError after the request (first 3):
+    [Nest] ERROR [ExceptionsHandler] TypeError: this.stock.take is not a function
+
+## S2 the lab's own use case PlaceOrder listed as a plain provider (no factory), built with tsc and started
+the providers of orders.module.ts:
+          providers: [
+            TypeOrmUnitOfWork,
+            TypeOrmOrderRepository,
+            OutboxOrderEvents,
+            OrdersFeed,
+            OrdersGateway,
+            PlaceOrder,
+            {
+              provide: ListRecentOrders,
+              inject: [TypeOrmOrderRepository],
+              useFactory: (orders: TypeOrmOrderRepository) => new ListRecentOrders(orders),
+            },
+          ],
+tsc -p tsconfig.json: exit 0 
+tsc -p tsconfig.build.json: exit 0 
+$ node dist/migrate.js
+applied: InventoryStock1765756800001, Orders1765756800002, Outbox1765756800003, InventorySales1765756800004
+[exit 0]
+$ node dist/main.js
+log lines 'Nest application successfully started': 1; log lines with ERROR before the request: 0
+    state: orders=0 pen_on_hand=10 outbox=0
+POST /orders {"sku":"pen","qty":2} -> {"statusCode":500,"message":"Internal server error"} [HTTP 500]
+    state: orders=0 pen_on_hand=10 outbox=0
+GET /orders -> [] [HTTP 200]
+log lines with ERROR or TypeError after the request (first 3):
+    [Nest] ERROR [ExceptionsHandler] TypeError: Cannot read properties of undefined (reading 'maxQty')
+
+## after the probes: the tree is clean again
+$ tsc -p tsconfig.json
+[exit 0]

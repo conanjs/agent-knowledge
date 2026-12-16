@@ -1,0 +1,29 @@
+# P7: the mixed service on its clean tree. TypeScript 6.0.3, ESLint v10.17.0, eslint-plugin-boundaries 7.4.5, dependency-cruiser 18.9.1
+# 2026-12-16T08:16:09Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# rule files: eslint.config.mjs (ESLint with eslint-plugin-boundaries), eslint.core.config.mjs (ESLint core, no-restricted-imports), .dependency-cruiser.cjs (dependency-cruiser); one run per probe
+
+## the areas and their subfolders
+src/areas/inventory/
+    public files: inventory.module.ts inventory.service.ts sales.handler.ts 
+    subfolders (private): internal/ 
+src/areas/orders/
+    public files: orders.config.ts orders.module.ts orders.ports.ts 
+    subfolders (private): adapters/ application/ domain/ 
+src/areas/payments/
+    public files: payments.config.ts payments.module.ts payments.service.ts 
+    subfolders (private): internal/ 
+files under src/areas/: 36; index.ts files under src/areas/: 0
+files of inventory and of payments that differ from the earlier lab's d-internal tree: 0 and 0
+
+## the four tools
+$ tsc -p tsconfig.json
+[exit 0]
+$ eslint -c eslint.config.mjs src test
+[exit 0]
+$ eslint -c eslint.core.config.mjs src test
+[exit 0]
+$ depcruise src test --config .dependency-cruiser.cjs
+
+✔ no dependency violations found (106 modules, 268 dependencies cruised)
+
+[exit 0]

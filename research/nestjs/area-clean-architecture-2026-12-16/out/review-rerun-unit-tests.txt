@@ -1,0 +1,16 @@
+# Review re-run: every unit test (vitest run), one run. Vitest vitest/5.1.2
+# 2026-12-16T09:06:01Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+$ vitest run
+ ✓ src/areas/inventory/internal/stock-rules.spec.ts > canTake (private to the inventory area) > allows a quantity up to what is on hand
+ ✓ src/areas/inventory/internal/stock-rules.spec.ts > canTake (private to the inventory area) > refuses more than what is on hand, zero and fractions
+ ✓ src/areas/orders/domain/order.spec.ts > the order rules (domain ring) > prices an order as unit price times quantity
+ ✓ src/areas/orders/domain/order.spec.ts > the order rules (domain ring) > refuses a quantity over the limit, zero and fractions
+ ✓ src/areas/orders/domain/order.spec.ts > the order rules (domain ring) > records one payment and refuses a second
+ ✓ src/areas/orders/application/place-order.spec.ts > PlaceOrder (application ring) > passes its one transaction to the stock port, the repository and the event publisher
+ ✓ src/areas/orders/application/place-order.spec.ts > PlaceOrder (application ring) > refuses a quantity over the limit before any port is called
+ ✓ src/areas/orders/application/place-order.spec.ts > PlaceOrder (application ring) > writes no event and tells no listener when the payment is declined
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > repeats a call that got no answer, with the same idempotency key
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > does not repeat a refusal
+ Test Files  4 passed (4)
+      Tests  10 passed (10)
+[exit 0]

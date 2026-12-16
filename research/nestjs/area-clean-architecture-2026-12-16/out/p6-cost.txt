@@ -1,0 +1,70 @@
+# P6: files and lines of the orders area, flat (before) and with rings (after); counted with find and wc -l
+# 2026-12-16T08:16:02Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+
+## before: flat (shop/d-internal of the earlier lab)
+files: 13; lines: 343
+without *.spec.ts -> files: 12; lines: 285
+   13  internal/dto/create-order.request.ts
+   15  internal/dto/order-placed.event.ts
+   18  internal/dto/order.response.ts
+   20  internal/order.entity.ts
+   23  internal/orders.controller.ts
+   28  internal/orders.feed.ts
+   35  internal/orders.gateway.ts
+   20  internal/orders.store.ts
+   16  orders.config.ts
+   26  orders.module.ts
+   15  orders.ports.ts
+   58  orders.service.spec.ts
+   56  orders.service.ts
+
+## after: rings
+files: 21; lines: 553
+without *.spec.ts -> files: 19; lines: 481
+   13  adapters/http/create-order.request.ts
+   18  adapters/http/order.response.ts
+   27  adapters/http/orders.controller.ts
+   15  adapters/outbox/order-placed.event.ts
+   17  adapters/outbox/outbox-order-events.ts
+   13  adapters/persistence/order.mapper.ts
+   20  adapters/persistence/order.row.ts
+   27  adapters/persistence/typeorm-order.repository.ts
+   15  adapters/persistence/typeorm-unit-of-work.ts
+   30  adapters/ws/orders.feed.ts
+   35  adapters/ws/orders.gateway.ts
+   11  application/list-recent-orders.ts
+   13  application/order-view.ts
+   50  application/place-order.spec.ts
+   45  application/place-order.ts
+   29  application/ports.ts
+   22  domain/order.spec.ts
+   60  domain/order.ts
+   16  orders.config.ts
+   59  orders.module.ts
+   18  orders.ports.ts
+
+## after, per place
+domain/: 2 files, 82 lines
+application/: 5 files, 148 lines
+adapters/: 11 files, 230 lines
+the area folder itself (the public files): 3 files, 93 lines
+
+## the wiring module
+before: orders.module.ts 26 lines, 9 import statements, useFactory: 0
+after : orders.module.ts 59 lines, 14 import statements, useFactory: 2
+
+## the rule files (for the whole service)
+.dependency-cruiser.cjs: before 37 lines, after 63 lines
+eslint.config.mjs: before 47 lines, after 65 lines
+eslint.core.config.mjs: before 33 lines, after 32 lines
+
+## files outside the orders area, compared with the earlier lab's tree
+new: src/kernel/transaction.ts (9 lines)
+changed  : src/kernel/index.ts
+changed  : src/platform/database/tx.ts
+changed  : src/platform/database/index.ts
+unchanged: src/api.module.ts
+unchanged: src/worker.module.ts
+unchanged: src/areas/inventory/inventory.service.ts
+unchanged: src/areas/payments/payments.service.ts
+files under src/ and test/ outside src/areas/orders that differ or exist on one side only: 4 under src/, 0 under test/
