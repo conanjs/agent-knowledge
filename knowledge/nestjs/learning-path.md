@@ -5,7 +5,7 @@ topic: nestjs
 status: verified
 applies-to: ["NestJS 12.6.3", "docs.nestjs.com menu and routes at docs repo commit e040060 (2026-12-01), unchanged at 6c3251a (checked 2026-12-04), 192 menu entries that open a docs page"]
 last-verified: 2026-12-04
-last-updated: 2026-12-04
+last-updated: 2026-12-16
 tags: [nestjs, learning-path, map, documentation, coverage]
 ranked-sources: true
 ---
@@ -30,7 +30,7 @@ At docs repository commit e040060 (2026-12-01), the sidebar defined in `nav-item
 | 3. Lifetimes | Scopes, lifecycle hooks, shutdown | `nestjs/fundamentals/injection-scopes.md`, `nestjs/fundamentals/lifecycle-events.md` | Injection scopes, Lifecycle events, Module reference | Name every class that becomes request-scoped in a given chain |
 | 4. Concurrency and data | The event loop, request context, transactions, guards, jobs on replicas | `nestjs/concurrency/synchronization-deep-dive.md`, then the five `nestjs/concurrency/` docs | Async local storage, TypeORM, Task scheduling, Distributed locks, Idempotency keys, Transactional outbox | Show why "check, then insert" in one transaction still duplicates |
 | 5. Upgrading and running | v12 requirements, the lab | `nestjs/versions-and-migration.md`, `nestjs/lab-setup.md` | Migration guide, Version compatibility, Deployment | Name the minimum Node.js to run v12 and to run its CLI |
-| 6. Breadth | Pick the areas your service uses | the map below | the matching section | — |
+| 6. Breadth | Pick the areas your service uses | the map below; for a service with several business areas, `nestjs/project-structure/service-with-business-area-modules.md` | the matching section | — |
 
 ### Map of the official documentation
 
@@ -52,8 +52,8 @@ At docs repository commit e040060 (2026-12-01), the sidebar defined in `nav-item
 | AI (6) | Overview, Models, Tools, Agents, Embeddings, Testing | Overview (from the docs): `testing-apis-and-tooling/ai-mcp-and-tooling.md`; others not yet |
 | Microservices (13) | Overview, Redis, MQTT, NATS, RabbitMQ, Kafka, gRPC, Custom transporters, Exception filters, Pipes, Pre-request hooks, Guards, Interceptors | Overview, NATS, gRPC, Exception filters, Pipes, Pre-request hooks, Guards, Interceptors: `microservices/transports-clients-and-pipeline.md`, `microservices/grpc-and-brokers.md`, both together in `microservices/microservices-deep-dive.md`; Kafka (`RegExp` patterns, docs only): `microservices/grpc-and-brokers.md`; v12 changes: `versions-and-migration.md`; Redis, MQTT, RabbitMQ, Custom transporters not yet |
 | Deployment (1) | Deployment | `testing-apis-and-tooling/ai-mcp-and-tooling.md` (from the docs) |
-| Standalone apps (1) | Standalone apps | used by the dependency-injection probe (`fundamentals/modules-and-dependency-injection.md`, `NestFactory.createApplicationContext()`); not explained yet |
-| CLI (5) | Overview, Workspaces, Libraries, Usage, Scripts | `nest upgrade` and Node.js floors: `versions-and-migration.md`; Overview, Workspaces (from the docs): `testing-apis-and-tooling/ai-mcp-and-tooling.md`; others not yet |
+| Standalone apps (1) | Standalone apps | used by the dependency-injection probe (`fundamentals/modules-and-dependency-injection.md`, `NestFactory.createApplicationContext()`); a worker program built on it (run on 2026-12-16): `project-structure/service-transports-and-integrations.md` |
+| CLI (5) | Overview, Workspaces, Libraries, Usage, Scripts | `nest upgrade` and Node.js floors: `versions-and-migration.md`; Overview, Workspaces (from the docs): `testing-apis-and-tooling/ai-mcp-and-tooling.md`; Overview, Workspaces, Libraries (`nest new`, `nest generate app` and `nest generate library` run on 2026-12-16): `project-structure/starting-a-new-project.md`; others not yet |
 | OpenAPI (8) | Introduction to Other features | Introduction (run on 2026-12-04), CLI plugin (from the docs): `testing-apis-and-tooling/api-styles-openapi-graphql-websockets.md`; others not yet |
 | Recipes (13) | REPL, CRUD generator, SWC, Passport, Hot reload, Router module, CQRS, Serve static, Next.js, Supabase, Commander, Async local storage, Socket activation | Async local storage: `concurrency/request-context-and-async-local-storage.md`; CQRS: `application/events-cqrs-and-queues.md`; others not yet |
 | Coming to Nest (7) | From Express, Fastify, Spring Boot, ASP.NET Core, Django, FastAPI, Laravel | Express, Spring Boot (from the docs): `testing-apis-and-tooling/ai-mcp-and-tooling.md`; others not yet |

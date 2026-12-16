@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: nestjs
-last-updated: 2026-12-04
+last-updated: 2026-12-16
 ---
 
 # NestJS
@@ -26,6 +26,7 @@ NestJS 12, the Node.js server-side framework, written from the official document
 | [microservices/](microservices/index.md) | Transporters, `ClientProxy`, the message pipeline and pre-request hooks, hybrid apps, gRPC status codes, NATS v3 and Kafka patterns |
 | [concurrency/](concurrency/index.md) | Synchronization deep dive; the concurrency model, request context, transactions and unit of work, concurrency guards, scheduled jobs on replicas |
 | [data/](data/index.md) | Data integrations and caching: the six ORM integrations side by side, the TypeORM module, `@nestjs/cache-manager` |
+| [project-structure/](project-structure/index.md) | One service with several business areas: area modules and what `exports` protects, ports bound in the root module, boundary checks, a worker as a second entry file, transports, the outbox, configuration per owner, starting from `nest new` |
 | [security-and-observability/](security-and-observability/index.md) | Authentication and authorization, security headers, CORS, CSRF, rate limiting, resilience, health checks, tracing |
 | [testing-apis-and-tooling/](testing-apis-and-tooling/index.md) | Unit and e2e testing with Jest or Vitest, OpenAPI, GraphQL, WebSockets, MCP and AI modules, CLI, Devtools, deployment, migrating |
 

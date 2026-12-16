@@ -1,0 +1,48 @@
+# node v24.22.1 win32/x64; @nestjs/core 12.6.3; @nestjs/typeorm 12.0.3; typeorm 1.1.4; pg 8.23.1; ioredis 6.2.0; ws 8.23.2; class-validator 0.15.1; zod 4.6.7; typescript 6.0.3
+
+## M1: dual write, publish inside the use case: the transaction rolls back after the publish
+use case -> Error: the payment was declined
+orders in the database: 0; entries in the stream: 1 (an event for an order that does not exist)
+
+## M2: dual write, publish after the commit: the broker cannot be reached
+commit -> ok; publish -> MaxRetriesPerRequestError: Reached the max retries per request limit (which is 1). Refer to "maxRetriesPerRequest" option for details.
+orders in the database: 1; entries in the stream: 0; rows that remember the unsent event: 0
+
+## M3: outbox: the event row is written in the transaction of the order; the relay sends it later
+place 2 pens  -> order 1 | orders=1 outbox rows=1 unsent=1 stream=0
+place 7 pens  -> DomainError: the payment was declined | orders=1 outbox rows=1 unsent=1 stream=0
+the API program has an OutboxRelay provider: false
+docker pause nsvc-redis (the broker stops answering)
+relayOnce()   -> still waiting after 1500 ms | unsent=1
+docker unpause nsvc-redis
+the same call -> relayed 1 | unsent=0 stream=1
+
+## M4: the relay dies between the publish and the UPDATE that marks the row
+before: unsent=1 stream=0
+  published to the stream; the process dies here, before the UPDATE that marks the row
+  [exit 137]
+after the crash: unsent=1 stream=1
+next relayOnce() -> relayed 1 | unsent=0 stream=2
+the 2 stream entries carry 1 distinct event id(s)
+
+## M5: the two entries of M4 (one event, delivered twice) given to two consumers
+naive consumer (adds on every delivery)      -> units_sold [{"sku":"pen","units":4}]
+idempotent consumer (event id + effect, one transaction) -> applied [true,false]; units_sold [{"sku":"pen","units":2}]
+a message that is not an order-placed event -> ZodError
+
+## M6: the consumer dies after its transaction committed and before XACK
+  handled and committed; the process dies here, before XACK
+  [exit 137]
+XPENDING shop.events inventory -> 1 pending, owned by [["worker-1","1"]]; units_sold [{"sku":"pen","units":2}]
+the worker starts again under the same consumer name:
+  [InventoryConsumer] entry <id> event <event id> redelivered=true applied=false
+  [OutboxRelayLoop] relay loop stopped
+XPENDING -> 0 pending; units_sold [{"sku":"pen","units":2}]
+
+## M7: Redis Pub/Sub against a Redis Stream, when the receiver is not connected at publish time
+PUBLISH shop.pubsub first  -> delivered to 0 subscriber(s) (none is connected)
+PUBLISH shop.pubsub second -> delivered to 1 subscriber(s)
+the subscriber received: ["second"]
+XADD first, XADD second, then two groups are created at id 0
+group inventory, consumer a reads 1 -> ["first"]; consumer b reads 1 -> ["second"]; consumer a reads again -> []
+group billing, consumer x reads 10 -> ["first","second"]

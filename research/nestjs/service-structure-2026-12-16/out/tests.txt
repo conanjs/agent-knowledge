@@ -1,0 +1,104 @@
+# Tests and build: Vitest 5.1.2, TypeScript 6.0.3, Nest CLI 12.0.15
+# 2026-12-16T01:01:00Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+
+## U1: unit tests, the *.spec.ts files beside the code (no database, no container)
+  src/areas/inventory/stock-rules.spec.ts
+  src/areas/orders/orders.service.spec.ts
+  src/areas/payments/payments.service.spec.ts
+$ vitest run
+ ✓ src/areas/inventory/stock-rules.spec.ts > canTake (private to the inventory area) > allows a quantity up to what is on hand
+ ✓ src/areas/inventory/stock-rules.spec.ts > canTake (private to the inventory area) > refuses more than what is on hand, zero and fractions
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > repeats a call that got no answer, with the same idempotency key
+ ✓ src/areas/payments/payments.service.spec.ts > PaymentsService.authorize > does not repeat a refusal
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > passes its one transaction to the stock port, the store and the outbox
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > refuses a quantity over the limit before any port is called
+ ✓ src/areas/orders/orders.service.spec.ts > OrdersService.place > writes no event and tells no listener when the payment is declined
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+[exit 0]
+
+## E1: end-to-end tests, two files run in parallel, each in a schema of its own
+  test/fakes/fake-provider.ts
+  test/fixtures/products.ts
+  test/order-summaries.e2e-spec.ts
+  test/orders.e2e-spec.ts
+  test/support/test-app.ts
+$ vitest run --config vitest.config.e2e.mts
+ ✓ test/order-summaries.e2e-spec.ts > GET /order-summaries (the whole API program, a schema of its own) > shows the one order of this file with the stock left
+ ✓ test/orders.e2e-spec.ts > POST /orders (the whole API program, a schema of its own) > places two orders and lists exactly those two
+ ✓ test/orders.e2e-spec.ts > POST /orders (the whole API program, a schema of its own) > refuses unknown fields with 400 and a declined payment with 402, and keeps the stock
+ Test Files  2 passed (2)
+      Tests  3 passed (3)
+[exit 0]
+test schemas left in the database afterwards: 0
+
+## E2: the same two files on one shared schema
+schema t_shared: 4 migrations applied, 2 products inserted
+$ TEST_SHARED_SCHEMA=t_shared vitest run --config vitest.config.e2e.mts
+ × test/order-summaries.e2e-spec.ts > GET /order-summaries (the whole API program, a schema of its own) > shows the one order of this file with the stock left
+ × test/orders.e2e-spec.ts > POST /orders (the whole API program, a schema of its own) > places two orders and lists exactly those two
+ × test/orders.e2e-spec.ts > POST /orders (the whole API program, a schema of its own) > refuses unknown fields with 400 and a declined payment with 402, and keeps the stock
+ Test Files  2 failed (2)
+      Tests  3 failed (3)
+[exit 1]
+
+## B1: the build (tsconfig.build.json: rootDir src, outDir dist, spec files excluded)
+$ tsc -p tsconfig.build.json
+[exit 0]
+files in dist/: 73; of them *.spec.js: 0; entry files: api.module.js api.setup.js main.js migrate.js worker.js worker.module.js 
+first line of dist/main.js: "use strict";
+package.json has a "type" field: 0
+
+## B2: the same build without the exclude
+$ tsc -p tsconfig.b2.json
+[exit 0]
+of the files in the output, *.spec.js: 3
+a compiled spec requires the test runner: 1 line(s) with require("vitest"), a devDependency
+
+## B3: the build with test/ in include (rootDir is then the project folder)
+$ tsc -p tsconfig.b3.json
+[exit 0]
+top of the output folder: src test 
+$ node tmp/dist-b3/main.js
+Error: Cannot find module '<lab>/shop/tmp/dist-b3/main.js'
+[exit 1]
+
+## B4: nest build (Nest CLI, standard mode) on the same project
+$ nest build
+[exit 0]
+file list of dist/ after nest build equals the one after tsc: yes (73 files)
+
+## B5: a tsconfig paths alias against a package.json subpath import (alt/paths)
+  tsconfig.json:    "paths": { "@shop/*": ["./src/*"] }
+  package.json:  "imports": { "#kernel": "./dist/kernel/index.js" }
+--- built with tsc
+$ tsc -p tsconfig.json
+[exit 0]
+  dist/with-alias.js:   require("@shop/kernel/index")
+  dist/with-subpath.js: require("#kernel")
+$ node dist/with-alias.js
+Error: Cannot find module '@shop/kernel/index'
+[exit 1]
+$ node dist/with-subpath.js
+package.json subpath import: 1
+[exit 0]
+$ node dist/with-relative.js
+relative import: 1
+[exit 0]
+--- built with nest build (the Nest CLI rewrites the alias while it compiles)
+$ nest build
+[exit 0]
+  dist/with-alias.js:   require("./kernel/index.js")
+$ node dist/with-alias.js
+tsconfig paths alias: 1
+[exit 0]
+
+## B6: the lockfile
+$ pnpm install --frozen-lockfile --offline   (lab folder, lockfile and manifests agree)
+Lockfile is up to date, resolution step is skipped
+[exit 0]
+$ pnpm install --frozen-lockfile --offline   (a dependency was added to package.json after the lockfile was written)
+Error: ERR_PNPM_OUTDATED_LOCKFILE
+        specifiers in the lockfile don't match specifiers in package.json:
+      * 1 dependency was added: zod@4.6.7
+[exit 1]

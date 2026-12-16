@@ -5,7 +5,7 @@ topic: nestjs
 status: verified
 applies-to: ["NestJS 12.6.3 (with @nestjs/platform-express and @nestjs/platform-fastify)", "TypeORM 1.1.3 with pg 8.23.1 on PostgreSQL 17.12", "class-validator 0.15.1, class-transformer 0.5.1", "@nestjs/schedule 12.0.4", "nestjs-cls 7.1.0 with @nestjs-cls/transactional 4.0.4", "async-mutex 0.5.0", "@nestjs/locks 0.0.6 (two instances in containers, 2026-12-03)", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-01 (docs repo commit ec4a9e1)"]
 last-verified: 2026-12-03
-last-updated: 2026-12-03
+last-updated: 2026-12-16
 tags: [nestjs, best-practices, catalog, concurrency, validation, dependency-injection, lifecycle, transactions]
 ranked-sources: true
 ---
@@ -92,5 +92,6 @@ Practices `NB-1` to `NB-24`, grouped by area. **Applies:** `always` (no reason t
 
 ## Related
 - `nestjs/learning-path.md` — where each practice's topic sits in the official docs.
+- `nestjs/project-structure/service-with-business-area-modules.md` — how the source tree of a service with several business areas is organised, and what keeps its boundaries.
 - `javascript/best-practices/` — language and runtime practices.
 - `nestjs/concurrency/synchronization-deep-dive.md` — the end-to-end reasoning behind NB-17 to NB-24.
