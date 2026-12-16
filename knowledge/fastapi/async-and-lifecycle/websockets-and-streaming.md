@@ -84,9 +84,9 @@ So with Uvicorn 0.57.0 and Starlette 1.10.0, a client disconnect ends the genera
 | Blocking file reads in an `async def` stream | Would block the event loop; declare the path operation with plain `def` so it runs on a thread pool worker ✅[^stream] | Most file-like objects are not async ✅[^stream] |
 | Closing a file after the stream | A `with` block in the generator closes the file once the generator finishes sending ✅[^stream] | — |
 | Client disconnects mid-stream | Cleanup in the generator's `try`/`finally` runs ✅[^devto][^lab]; if the server crashes mid-stream, `finally` never runs, so one author adds a 5-minute TTL (time to live) to the Redis counter it guards ✅[^devto] | — |
-| SSE behind Nginx with default settings | Events pile up in Nginx's buffer and reach the browser all at once at the end; the post's configuration lists `proxy_buffering off` as the most important of its settings ✅[^devto] | By default Nginx buffers the complete upstream response ✅[^devto]; `EventSourceResponse` already sends `X-Accel-Buffering: no` ✅[^sse][^lab] |
+| SSE behind Nginx with default settings | Events pile up in Nginx's buffer and reach the browser all at once at the end; the post's configuration lists `proxy_buffering off` as the most important of its settings ✅[^devto] | By default Nginx buffers the complete upstream response ✅[^devto]; `EventSourceResponse` already sends `X-Accel-Buffering: no` ✅[^sse][^lab]. nginx's own docs: with buffering on (the default), nginx receives the upstream response as soon as possible into its buffers; with it off, it passes the response to the client synchronously as it is received ✅[^nginx]; an `X-Accel-Buffering: yes` or `no` response header turns buffering on or off for that response ✅[^nginx]. In the lab, nginx 1.29.8 with default proxy settings passed every chunk of a `StreamingResponse` and of an `EventSourceResponse`, sent one second apart, to a client reading at once with no delay, header or not (`p27`) ✅[^lab]; a slow client, gzip and caching were not tested |
 | A long stream behind Nginx | Cut mid-response after `proxy_read_timeout`, 60 seconds by default, unless raised ✅[^devto] | The post raised it to 300 s for 2–3-minute LLM responses ✅[^devto] |
-| A plain `StreamingResponse` behind Nginx | No `X-Accel-Buffering` header in the lab ✅[^lab] | Only `EventSourceResponse` sets it ✅[^routing] |
+| A plain `StreamingResponse` behind Nginx | No `X-Accel-Buffering` header in the lab ✅[^lab] | Only `EventSourceResponse` sets it ✅[^routing]; nginx does not pass `X-Accel-...` header fields on to the client by default ✅[^nginx], and in the lab the header did not reach the client through nginx ✅[^lab] |
 | "FastAPI has no native SSE support" | A practitioner post says so and uses `sse_starlette` ✅[^devto]; out of date since FastAPI 0.135.0 ✅[^sse] | `fastapi.sse` ships `EventSourceResponse` and `ServerSentEvent` ✅[^sse] |
 
 ## Trade-offs
@@ -103,12 +103,13 @@ So with Uvicorn 0.57.0 and Starlette 1.10.0, a client disconnect ends the genera
 - Broadcast through a shared broker (Redis pub/sub, a message queue, `encode/broadcaster`) as soon as there is more than one worker process. [rule-candidate]
 - Use `EventSourceResponse` for SSE instead of a third-party package or a hand-rolled `StreamingResponse`.
 - Put per-stream cleanup in `try`/`finally` inside the generator, and keep a time-based safety net for state that must survive a crash.
-- Behind Nginx, turn off proxy buffering and raise `proxy_read_timeout` for long streams.
+- Behind Nginx, send `X-Accel-Buffering: no` (or set `proxy_buffering off`) on streams and raise `proxy_read_timeout` for long ones; the lab saw no delay with defaults and a fast client, so test with your real proxy settings.
 
 ## Verification status
-- Verified: 73 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 78 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
+- [Module ngx_http_proxy_module](https://nginx.org/en/docs/http/ngx_http_proxy_module.html) — nginx, living (read 2026-12-16). Rank 1. Backs: `proxy_buffering` on and off, the `X-Accel-Buffering` header, hidden `X-Accel-...` fields. [^nginx]
 - [WebSockets](https://fastapi.tiangolo.com/advanced/websockets/) — FastAPI, living (read 2026-12-16). Rank 1. Backs: the endpoint, data types, dependencies, `WebSocketException` and close codes, `WebSocketDisconnect`, the in-memory manager and `encode/broadcaster`. [^ws]
 - [Stream Data](https://fastapi.tiangolo.com/advanced/stream-data/) — FastAPI, living (read 2026-12-16). Rank 1. Backs: `StreamingResponse` with `yield`, 0.134.0, use cases, `def` generators, no `Content-Type`, the `with` block, blocking file reads. [^stream]
 - [Server-Sent Events (SSE)](https://fastapi.tiangolo.com/tutorial/server-sent-events/) — FastAPI, living (read 2026-12-16). Rank 1. Backs: 0.135.0, `fastapi.sse`, JSON `data:`, `ServerSentEvent`, `raw_data`, `Last-Event-ID`, any method, keep-alive and headers. [^sse]

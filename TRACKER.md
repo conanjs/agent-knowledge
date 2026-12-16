@@ -28,17 +28,7 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
 
-### T-216 FastAPI: decide the source-rank rules the six runs proposed
+### T-219 FastAPI: 16 official docs pages still 'not yet' after the T-218 runs
 - status: open
-- next: research/fastapi/research-plan.md section 10 lists them (Rank 1: fastapi.tiangolo.com, github.com/fastapi/fastapi, starlette.dev, github.com/Kludex/starlette, uvicorn.dev, docs.sqlalchemy.org, sqlmodel.tiangolo.com, docs.pydantic.dev, github.com/agronholm/anyio; Rank 4: goshippo.com/blog, honeybadger.io/blog, render.com/articles); each run's report.md has the full list. Ask V which to add to the rank rules
-- from: 2026-12-16
-
-### T-217 FastAPI: run the lab items the 2026-12-16 lab left out
-- status: open
-- next: Not run: JSON speed (orjson vs default), Nginx proxy buffering for streams, pydantic-settings case_sensitive on Windows, a dependency override across a relative import, per-worker memory and SIGTTIN/SIGTTOU with --workers. Add probes to research/fastapi/lab-2026-12-16/ (one run each), then update the matching knowledge/fastapi docs
-- from: 2026-12-16
-
-### T-218 FastAPI: cover the official docs pages marked 'not yet'
-- status: open
-- next: knowledge/fastapi/learning-path.md map lists them (response status codes, cookies and headers, OpenTelemetry, templates, static files, WSGI, OpenAPI callbacks/webhooks, generate-clients, JSON Lines streaming, GraphQL and others); ask V which matter, then research them as new runs
-- from: 2026-12-16
+- next: knowledge/fastapi/learning-path.md map and research/fastapi/research-plan.md section 10 list them (schema-extra-example, extra-data-types, query-param-models, request-forms, request-forms-and-files, frontend, debugging, path-operation-advanced-configuration, response-change-status-code, using-request-directly, dataclasses, advanced-python-types, json-base64-bytes and index pages); ask V whether any matter before another run
+- from: 2026-12-17

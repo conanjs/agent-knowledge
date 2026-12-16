@@ -25,6 +25,8 @@ FastAPI 0.168.1, the Python web framework for building APIs, on Starlette 1.10.0
 | [security/](security/index.md) | OAuth2 flows, JWT bearer, scopes, API keys, CORS |
 | [applications/](applications/index.md) | `APIRouter` and project layout, settings, SQLAlchemy and SQLModel sessions, testing |
 | [deployment-and-upgrades/](deployment-and-upgrades/index.md) | `fastapi run`, Uvicorn workers, containers, proxies, performance, upgrades |
+| [responses-and-forms/](responses-and-forms/index.md) | Status codes, headers and cookies, forms and files, additional and custom responses, static files, templates |
+| [openapi-and-integrations/](openapi-and-integrations/index.md) | OpenAPI and docs-UI customization, callbacks, webhooks, generated clients, WSGI, GraphQL, OpenTelemetry |
 
 ## References
 - [FastAPI documentation](https://fastapi.tiangolo.com/) — FastAPI, living. Backs: topic scope.

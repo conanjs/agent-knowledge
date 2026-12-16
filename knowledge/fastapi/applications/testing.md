@@ -65,7 +65,7 @@ ranked-sources: true
 | `RuntimeError: Task attached to a different loop` in an async test | An object that needs an event loop was created outside an async function ✅[^fa-async-tests] | Create it inside an async function; a resource shared across requests belongs in an async lifespan dependency ✅[^fa-async-tests] |
 | An override of a lifespan dependency is ignored | It was set after startup ✅[^fa-lifespan-tests] | Set it before `with TestClient(app)` ✅[^fa-lifespan-tests] |
 | An override is ignored on routes of a mounted sub-app | In the lab, the parent's override did not reach a route of an app attached with `app.mount()` ✅[^lab]; an accepted discussion answer says the overrides must be registered on the sub-app again ✅[^fa-disc6245] | Set the override on the sub-app as well |
-| An override is ignored although the key looks right | One asker reported it worked only after importing the dependency by its absolute module path instead of a relative import ✅[^fa-disc6245] | Import the dependency from the module that defines it; key on that object |
+| An override is ignored although the key looks right | One asker reported it worked only after importing the dependency by its absolute module path instead of a relative import ✅[^fa-disc6245]. In the lab the relative import was not the cause: with both the project root and the package folder on `sys.path`, one file imported as `deps` and as `app.deps` gave two different functions, and an override keyed on the one the route did not use was ignored, while the other applied (`p24`) ✅[^lab] | Import the dependency through the same module name the app uses, and put only the project root on `sys.path`; key on that object |
 | An override leaks into later tests | Overrides live on the app object until removed ✅[^fa-overrides] | Reset in a fixture's teardown: `.clear()` ✅[^sqlm-tests], `= {}` ✅[^fa-overrides] or `del` of one key ✅[^fa-lifespan-tests] |
 | `@pytest.mark.asyncio` versus `@pytest.mark.anyio` | FastAPI's docs use AnyIO's marker ✅[^fa-async-tests]; the asgi-lifespan README uses pytest-asyncio's ✅[^asgi-lifespan] | Use the marker of the plugin you installed |
 | Examples import `AsyncClient` from `httpx` on one page and from `httpx2` on another | The async-tests page imports from `httpx` ✅[^fa-async-tests], the lifespan-testing page from `httpx2` ✅[^fa-lifespan-tests] | Either works for these names: httpx2 keeps httpx's public API ✅[^httpx2] |
@@ -78,7 +78,7 @@ ranked-sources: true
 - Register overrides on each mounted sub-application separately.
 
 ## Verification status
-- Verified: 54 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 55 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - [Testing](https://fastapi.tiangolo.com/tutorial/testing/) — FastAPI, living. Rank 1. Backs: `TestClient` from Starlette, plain `def` tests, "install httpx". [^fa-testing]

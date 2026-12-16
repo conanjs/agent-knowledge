@@ -18,7 +18,7 @@ ranked-sources: true
 **Not this doc:** the explanations behind each practice → the doc in its Evidence column; Python language practices → `python/`; status codes and error bodies across frameworks → `web-apis/http-error-mapping.md`.
 
 ## Scope
-Practices `FB-1` to `FB-40`, grouped by area. **Applies:** `always` (no reason to do otherwise), `workers` (matters once more than one process runs the app), `proxy` (matters behind a reverse proxy or load balancer), `upgrade` (matters when moving to a newer FastAPI). Every practice is backed by a doc under `knowledge/fastapi/`; paths below are relative to that folder. Lab rows name the probe (`p01` to `p22`) in `research/fastapi/lab-2026-12-16/`.
+Practices `FB-1` to `FB-44`, grouped by area. **Applies:** `always` (no reason to do otherwise), `workers` (matters once more than one process runs the app), `proxy` (matters behind a reverse proxy or load balancer), `upgrade` (matters when moving to a newer FastAPI). Every practice is backed by a doc under `knowledge/fastapi/`; paths below are relative to that folder. Lab rows name the probe (`p01` to `p27`) in `research/fastapi/lab-2026-12-16/`.
 
 ## Catalog
 ### Request flow, validation and errors
@@ -27,6 +27,7 @@ Practices `FB-1` to `FB-40`, grouped by area. **Applies:** `always` (no reason t
 |---|---|---|---|---|
 | FB-1 | A fixed path and a parameterized path can match the same URL | Declare the fixed path (`/users/me`) before the parameterized one (`/users/{user_id}`) | always | With `/users/{user_id}` (an `int`) declared first, `GET /users/me` matched it and returned 422 `int_parsing` (`p08`) ✅[^lab]; `request-flow/request-lifecycle.md` |
 | FB-2 | A route returns stored data | Give it an output model without secret fields; never return such data in a `Response` you build yourself | always | The response model filters the output to the declared fields ✅[^response-model]; a `JSONResponse` returned directly skipped the filter and sent the extra field (`p07`) ✅[^lab]; `request-flow/validation-and-serialization.md` |
+| FB-41 | Returning many objects as JSON | Declare a return type or `response_model` and no `response_class`; drop `ORJSONResponse` | always, upgrade | A return type took 6.49 ms per request for 2,000 objects against 32.40 ms for plain dicts and 32.00 ms with `response_class=ORJSONResponse`, and `ORJSONResponse` raised `FastAPIDeprecationWarning` (`p23`) ✅[^lab]; `deployment-and-upgrades/versions-and-upgrades.md` |
 | FB-3 | One entity is read, written and stored | Use separate input, output and database models rather than `response_model_exclude` | always | The docs build input, output and database models for one user ✅[^extra-models]; `request-flow/validation-and-serialization.md` |
 | FB-4 | A partial update (`PATCH`) | Dump the input with `exclude_unset=True` and merge it into the stored model | always | Defaults in the input model would otherwise overwrite stored values ✅[^body-updates]; `request-flow/validation-and-serialization.md` |
 | FB-5 | A query parameter should be optional | Give it a default (`= None`); `X \| None` alone keeps it required | always | The docs show `q: str \| None` without a default as still required ✅[^query]; `request-flow/parameters-and-openapi.md` |
@@ -81,6 +82,8 @@ Practices `FB-1` to `FB-40`, grouped by area. **Applies:** `always` (no reason t
 |---|---|---|---|---|
 | FB-35 | Splitting an API across files | Use `APIRouter` and `include_router`; use `mount` only for a separate application with its own docs | always | The docs split one app with routers ✅[^bigger] and mount independent apps ✅[^subapps]; `applications/project-structure.md` |
 | FB-36 | Tests for an app with mounted sub-applications | Register overrides on each mounted app too | always | The parent's overrides did not reach a mounted sub-app (`p17`) ✅[^lab]; `applications/testing.md` |
+| FB-42 | A dependency override in tests is ignored | Import the dependency through the same module name the app uses, with only the project root on `sys.path` | always | One file imported as `deps` and as `app.deps` gave two functions; the override keyed on the other one was ignored (`p24`) ✅[^lab]; `applications/testing.md` |
+| FB-43 | Case-sensitive settings names | Do not rely on `case_sensitive=True` for environment variables on Windows | always | With `APP_NAME` set, `case_sensitive=True` still filled `app_name` on Windows 11 but not on Linux (`p25`) ✅[^lab]; `applications/settings.md` |
 | FB-37 | Reading configuration | Get settings only through an `@lru_cache` `get_settings()` dependency | always | The docs use this so tests can override settings ✅[^settings]; `applications/settings.md` |
 | FB-38 | An async SQLAlchemy session per request | One engine per app; one `yield` session per request from `async_sessionmaker(expire_on_commit=False)`; install `sqlalchemy[asyncio]` | always | With `expire_on_commit=True` an attribute read after commit raised `MissingGreenlet`; without greenlet SQLAlchemy asked for `sqlalchemy[asyncio]`; the `yield` session rolled back a flushed row (`p18`) ✅[^lab]; `applications/database-sessions.md` |
 | FB-39 | The HTTP client for Starlette's test client | Install httpx2 rather than httpx | upgrade | Under `-W error`, `import fastapi.testclient` failed with a deprecation warning that asks for `httpx2` (`p17`) ✅[^lab]; `applications/testing.md` |
@@ -90,20 +93,21 @@ Practices `FB-1` to `FB-40`, grouped by area. **Applies:** `always` (no reason t
 | Id | Situation | Practice | Applies | Evidence |
 |---|---|---|---|---|
 | FB-40 | Running in a container, behind a proxy, and upgrading | Use the exec form of `CMD`; set `--forwarded-allow-ips` to the proxy's addresses; pin FastAPI (not Starlette) and upgrade only after tests pass | always, proxy, upgrade | The docs require the exec form for a graceful shutdown ✅[^docker] and advise pinning FastAPI and leaving Starlette unpinned ✅[^versions]; exec form ran the lifespan shutdown while shell form exited 137 without it (`p22`), and forwarded headers from an untrusted address were ignored (`p21`) ✅[^lab]; `deployment-and-upgrades/running-in-production.md`, `deployment-and-upgrades/behind-a-proxy.md`, `deployment-and-upgrades/versions-and-upgrades.md` |
+| FB-44 | Choosing `--workers` on one server | Measure resident memory per worker and size the count to the memory available; add or remove a worker with `SIGTTIN` / `SIGTTOU` instead of a restart | workers | A 200 MiB buffer created at import made each of two workers hold about 256 MB; `SIGTTIN` and `SIGTTOU` took the workers from 2 to 3 and back (`p26`) ✅[^lab]; `deployment-and-upgrades/running-in-production.md` |
 
 ## Lookup notes
 - Open conflicts kept in the subtopic docs, not settled here: whether wildcard origins with credentials are rejected (docs) or echoed (Starlette 1.10.0 code and the lab) — `security/cors.md`; multi-worker WebSocket broadcast — `async-and-lifecycle/websockets-and-streaming.md`; whether to run Gunicorn in front of Uvicorn — `deployment-and-upgrades/`.
-- Lab items not run, so no practice rests on them: a JSON speed benchmark, Nginx buffering, `case_sensitive` settings on Windows, a relative-import override, and per-worker memory.
+- Nginx buffering (`p27`): nginx 1.29.8 with default proxy settings did not delay streamed chunks for a client reading at once, so no practice here claims a delay; the Nginx advice in `async-and-lifecycle/websockets-and-streaming.md` rests on nginx's docs and a practitioner post.
 
 ## Takeaways
 - Review a FastAPI change against FB-1, FB-2, FB-11, FB-18 and FB-29 first: each of them turns an app that passes simple tests into a wrong status code (FB-1, FB-11), a data leak (FB-2), a stalled server (FB-18) or a route that accepts any token (FB-29).
 - When an upgrade crosses 0.106.0, 0.118.0, 0.121.0 or 0.122.0, re-test FB-13, FB-14 and FB-32.
 
 ## Verification status
-- Verified: 60 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
-- `research/fastapi/lab-2026-12-16/README.md` — the FastAPI lab of 2026-12-16 (Python 3.15.3, FastAPI 0.168.1, Starlette 1.10.0, Pydantic 2.14.4, AnyIO 4.16.0, Uvicorn 0.57.0, in Docker on Windows 11); probes `p01` to `p22`, each with its output under `out/`. [^lab]
+- `research/fastapi/lab-2026-12-16/README.md` — the FastAPI lab of 2026-12-16 (Python 3.15.3, FastAPI 0.168.1, Starlette 1.10.0, Pydantic 2.14.4, AnyIO 4.16.0, Uvicorn 0.57.0, in Docker on Windows 11); probes `p01` to `p27`, each with its output under `out/`. [^lab]
 - [Concurrency and async / await](https://fastapi.tiangolo.com/async/) — FastAPI, living (read 2026-12-16). Rank 1. Backs: which keyword to choose. [^async]
 - [Thread Pool](https://starlette.dev/threadpool/) — Starlette, living (read 2026-12-16). Rank 1. Backs: the shared pool and its 40 tokens. [^st-pool]
 - [Response Model - Return Type](https://fastapi.tiangolo.com/tutorial/response-model/) — FastAPI, living. Rank 1. Backs: the response model filters the output. [^response-model]

@@ -4,6 +4,24 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-218 FastAPI: cover the official docs pages marked 'not yet'
+- status: done
+- next: knowledge/fastapi/learning-path.md map lists them (response status codes, cookies and headers, OpenTelemetry, templates, static files, WSGI, OpenAPI callbacks/webhooks, generate-clients, JSON Lines streaming, GraphQL and others); ask V which matter, then research them as new runs
+- from: 2026-12-16
+- closed: 2026-12-17
+
+### T-217 FastAPI: run the lab items the 2026-12-16 lab left out
+- status: done
+- next: Not run: JSON speed (orjson vs default), Nginx proxy buffering for streams, pydantic-settings case_sensitive on Windows, a dependency override across a relative import, per-worker memory and SIGTTIN/SIGTTOU with --workers. Add probes to research/fastapi/lab-2026-12-16/ (one run each), then update the matching knowledge/fastapi docs
+- from: 2026-12-16
+- closed: 2026-12-17
+
+### T-216 FastAPI: decide the source-rank rules the six runs proposed
+- status: done
+- next: research/fastapi/research-plan.md section 10 lists them (Rank 1: fastapi.tiangolo.com, github.com/fastapi/fastapi, starlette.dev, github.com/Kludex/starlette, uvicorn.dev, docs.sqlalchemy.org, sqlmodel.tiangolo.com, docs.pydantic.dev, github.com/agronholm/anyio; Rank 4: goshippo.com/blog, honeybadger.io/blog, render.com/articles); each run's report.md has the full list. Ask V which to add to the rank rules
+- from: 2026-12-16
+- closed: 2026-12-17
+
 ### T-215 Validator: stripFences misses indented code fences
 - status: done
 - next: frameworks/knowledge/tools/validate-knowledge/validate-knowledge.mjs line 91: the stripFences pattern only matches a fence that starts at column 0, so a fence indented inside a list item is read as prose by every rule that uses it (URL extraction, KD-9 counts, headings, KB-7). Seen as 5 KB-3 warnings for http://127.0.0.1:3000 curl lines in knowledge/rust/async/building-an-async-http-service.md. Allow leading spaces per the CommonMark fenced-code-block rule, add scenarios to tests/validate-knowledge.feature, and diff the validator output over knowledge/ before and after.

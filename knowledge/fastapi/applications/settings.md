@@ -72,7 +72,7 @@ ranked-sources: true
 | `ValidationError` at startup naming a key from `.env` | With `extra=forbid`, the default, a dotenv entry for a field the model does not define raises `ValidationError` when the settings are built ✅[^ps] | Remove the key, or declare the field |
 | A test picks up the developer's `.env` | `env_file` in `model_config` loads it | `Settings(_env_file=None)` loads no dotenv file, even one set in `model_config` ✅[^ps] |
 | `APP_NAME` fills `app_name` although the case differs | Names are case-insensitive by default ✅[^ps][^fa-settings] | Set `case_sensitive=True` to require an exact match ✅[^ps] |
-| `case_sensitive=True` but a variable in another case still matches, on Windows only | On Windows, environment variable names reach Python in upper case and the original case cannot be recovered, so the setting has no effect for environment variables; values from `.env` files keep their case, so it still applies to them ✅[^ps] | Rely on `.env` files for case-sensitive names on Windows, or name fields so case does not matter |
+| `case_sensitive=True` but a variable in another case still matches, on Windows only | On Windows, environment variable names reach Python in upper case and the original case cannot be recovered, so the setting has no effect for environment variables; values from `.env` files keep their case, so it still applies to them ✅[^ps]. The lab saw it: with pydantic-settings 2.16.4 and `APP_NAME` set, `case_sensitive=True` still filled `app_name` on Windows 11 but kept the default on Linux (`p25`) ✅[^lab] | Rely on `.env` files for case-sensitive names on Windows, or name fields so case does not matter |
 | Every request is slow, or a changed `.env` is picked up mid-run | `get_settings()` without `@lru_cache` builds a new `Settings` and rereads `.env` per request ✅[^fa-settings] | Add `@lru_cache` (step 5) |
 
 ## Takeaways
@@ -82,7 +82,7 @@ ranked-sources: true
 - In tests, pass the values you need to `Settings(...)` and use `_env_file=None` when the local `.env` must not leak in.
 
 ## Verification status
-- Verified: 32 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 33 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - [Settings and Environment Variables](https://fastapi.tiangolo.com/advanced/settings/) — FastAPI, living. Rank 1. Backs: installing pydantic-settings and python-dotenv, case-insensitive reading, type conversion, `.env` example, `@lru_cache` and why, the test override and its result. [^fa-settings]

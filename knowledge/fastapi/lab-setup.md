@@ -3,7 +3,7 @@ schema: knowledge-doc/v1
 type: how-to
 topic: fastapi
 status: verified
-applies-to: ["Python 3.15.3 (python:3.15.3-slim image)", "FastAPI 0.168.1, Starlette 1.10.0, Pydantic 2.14.4 / pydantic-core 2.50.5, AnyIO 4.16.0, Uvicorn 0.57.0, HTTPX 0.29.0", "pydantic-settings 2.16.4, SQLAlchemy 2.1.10, SQLModel 0.0.50, aiosqlite 0.22.1, PyJWT 2.15.1, pwdlib 0.4.2", "Docker 29.9.2 on Windows 11 (Linux containers)"]
+applies-to: ["Python 3.15.3 (python:3.15.3-slim image)", "FastAPI 0.168.1, Starlette 1.10.0, Pydantic 2.14.4 / pydantic-core 2.50.5, AnyIO 4.16.0, Uvicorn 0.57.0, HTTPX 0.29.0", "orjson 3.13.0, nginx 1.29.8", "pydantic-settings 2.16.4, SQLAlchemy 2.1.10, SQLModel 0.0.50, aiosqlite 0.22.1, PyJWT 2.15.1, pwdlib 0.4.2", "Docker 29.9.2 on Windows 11 (Linux containers)"]
 last-verified: 2026-12-16
 last-updated: 2026-12-16
 tags: [fastapi, lab, docker, probes, testclient, httpx, uvicorn]
@@ -21,7 +21,7 @@ ranked-sources: true
 **End state:** `sh run-lab.sh` prints one block per probe, and `out/p01_threadpool_limit.txt` begins with `default total_tokens: 40` ✅[^lab].
 
 **Needs:**
-- Docker with Linux containers (the lab ran on Docker 29.9.2 under Windows 11) and network access for `docker build` and for probes `p18` and `p21`, which install `greenlet` and `fastapi[standard]` at run time ✅[^lab].
+- Docker with Linux containers (the lab ran on Docker 29.9.2 under Windows 11) and network access for `docker build` and for probes `p18`, `p21` and `p23`, which install `greenlet`, `fastapi[standard]` and `orjson` at run time ✅[^lab]. `p27` also pulls `nginx:1.29-alpine` ✅[^lab].
 - The lab folder `research/fastapi/lab-2026-12-16/` of this repository: `Dockerfile`, `run-lab.sh`, `probes/`.
 - FastAPI 0.168.1 itself requires Python 3.11 or later ✅[^pypi-fastapi]; the lab uses Python 3.15.3, the current release on the lab date ✅[^python].
 
@@ -40,6 +40,7 @@ Terms used below:
    ```sh
    MSYS_NO_PATHCONV=1 sh run-lab.sh
    ```
+   The two multi-container probes have their own script: `p22-cmd-form/run.sh` and `p27-nginx-buffering/run.sh`, which starts nginx and the app on a private Docker network and removes both afterwards ✅[^lab]. `p25` also ran on the Windows host, in a venv with only pydantic-settings and Pydantic, because its claim is about Windows ✅[^lab].
 3. **Run one probe** while working on it, with warnings hidden:
    ```sh
    MSYS_NO_PATHCONV=1 docker run --rm -v "$(pwd)/probes:/lab:ro" kb-fastapi-lab:0.168.1 python -W ignore /lab/p05_yield_scope_timing.py
@@ -73,12 +74,12 @@ Remove the image (`docker image rm kb-fastapi-lab:0.168.1 python:3.15.3-slim`) a
 - Measure concurrency with concurrent `ASGITransport` requests, and server behaviour with a real Uvicorn process.
 
 ## Verification status
-- Verified: 19 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 22 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - [fastapi 0.168.1 on PyPI](https://pypi.org/project/fastapi/0.168.1/) — FastAPI (package metadata on PyPI), 2026. Rank 1. Backs: requires Python 3.11 or later. [^pypi-fastapi]
 - [Python 3.15.3](https://www.python.org/downloads/release/python-3153/) — Python Software Foundation, 2026. Rank 1. Backs: the Python release used by the lab. [^python]
-- `research/fastapi/lab-2026-12-16/README.md` — the FastAPI lab of 2026-12-16: `Dockerfile`, `run-lab.sh`, probes `p01` to `p21` in `probes/` and `p22` in `p22-cmd-form/`, with their outputs in `out/`, and the table of observed results (Python 3.15.3, FastAPI 0.168.1, Starlette 1.10.0, Pydantic 2.14.4, AnyIO 4.16.0, Uvicorn 0.57.0, Docker 29.9.2 on Windows 11). [^lab]
+- `research/fastapi/lab-2026-12-16/README.md` — the FastAPI lab of 2026-12-16: `Dockerfile`, `run-lab.sh`, probes `p01` to `p21` and `p23` to `p26` in `probes/`, `p22` in `p22-cmd-form/` and `p27` in `p27-nginx-buffering/`, with their outputs in `out/`, and the table of observed results (Python 3.15.3, FastAPI 0.168.1, Starlette 1.10.0, Pydantic 2.14.4, AnyIO 4.16.0, Uvicorn 0.57.0, Docker 29.9.2 on Windows 11). [^lab]
 
 ## Related
 - `fastapi/index.md` — the topic and its subtopics.

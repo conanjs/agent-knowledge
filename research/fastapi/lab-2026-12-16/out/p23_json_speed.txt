@@ -1,0 +1,10 @@
+/usr/local/lib/python3.15/site-packages/fastapi/routing.py:165: FastAPIDeprecationWarning: ORJSONResponse is deprecated, FastAPI now serializes data directly to JSON bytes via Pydantic when a return type or response model is set, which is faster and doesn't need a custom response class. Read more in the FastAPI docs: https://fastapi.tiangolo.com/advanced/custom-response/#orjson-or-response-model and https://fastapi.tiangolo.com/tutorial/response-model/
+  response = await f(request)
+/usr/local/lib/python3.15/site-packages/fastapi/telemetry/_api.py:251: FastAPIDeprecationWarning: ORJSONResponse is deprecated, FastAPI now serializes data directly to JSON bytes via Pydantic when a return type or response model is set, which is faster and doesn't need a custom response class. Read more in the FastAPI docs: https://fastapi.tiangolo.com/advanced/custom-response/#orjson-or-response-model and https://fastapi.tiangolo.com/tutorial/response-model/
+  return function(**arguments)
+orjson 3.13.0
+/model             6.49 ms/request  bytes=131040  content-type=application/json  warnings=[]
+/dicts            32.40 ms/request  bytes=131040  content-type=application/json  warnings=[]
+/orjson           32.00 ms/request  bytes=131040  content-type=application/json  warnings=['FastAPIDeprecationWarning:ORJSONResponse is deprecated, FastAPI now serializes data directly to JSON bytes via Pydan']
+/orjson-direct     2.04 ms/request  bytes=131040  content-type=application/json  warnings=['FastAPIDeprecationWarning:ORJSONResponse is deprecated, FastAPI now serializes data directly to JSON bytes via Pydan']
+/json-direct       3.90 ms/request  bytes=131040  content-type=application/json  warnings=[]

@@ -1,0 +1,618 @@
+{
+ "profile": "taxonomy",
+ "question": "Name and define, as FastAPI 0.168.1's official docs do: status_code= and fastapi.status, Header, Cookie, header and cookie parameter models, Form, form models, File, UploadFile, bytes uploads, jsonable_encoder, the Response parameter (temporal response), responses= (additional responses), JSONResponse/HTMLResponse/PlainTextResponse/RedirectResponse/FileResponse, StaticFiles, Jinja2Templates, JSON Lines (application/jsonl), openapi_examples. Must find: the official tutorial and advanced pages that define these terms.",
+ "terms": [
+  "status_code",
+  "fastapi.status",
+  "File",
+  "UploadFile",
+  "bytes upload",
+  "form data",
+  "multipart/form-data",
+  "response_class",
+  "Response",
+  "JSONResponse",
+  "HTMLResponse",
+  "PlainTextResponse",
+  "RedirectResponse",
+  "StreamingResponse",
+  "FileResponse",
+  "default_response_class",
+  "JSON Lines",
+  "application/jsonl",
+  "jsonable_encoder",
+  "Cookie Parameter Models",
+  "Header Parameter Models",
+  "Form Models",
+  "Additional Responses in OpenAPI",
+  "Response - Change Status Code",
+  "Static Files - StaticFiles",
+  "Templating - Jinja2Templates"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://fastapi.tiangolo.com/tutorial/response-status-code/",
+   "cache": "cache/0daf007f4405.txt",
+   "fetched": "2026-12-16T16:55:15Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "fastapi.tiangolo.com/",
+   "rank_basis": "tier A: fastapi.tiangolo.com/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://fastapi.tiangolo.com/advanced/custom-response/",
+   "cache": "cache/891f7e3e2ffb.txt",
+   "fetched": "2026-12-16T16:55:15Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "fastapi.tiangolo.com/",
+   "rank_basis": "tier A: fastapi.tiangolo.com/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://fastapi.tiangolo.com/tutorial/request-files/",
+   "cache": "cache/07a3c0ee88d7.txt",
+   "fetched": "2026-12-16T16:55:15Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "fastapi.tiangolo.com/",
+   "rank_basis": "tier A: fastapi.tiangolo.com/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://raw.githubusercontent.com/fastapi/fastapi/0.168.1/docs/en/docs/tutorial/stream-json-lines.md",
+   "cache": "cache/3996ff2d425c.txt",
+   "fetched": "2026-12-16T16:55:32Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "raw.githubusercontent.com/fastapi/",
+   "rank_basis": "tier A: raw.githubusercontent.com/fastapi/",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "status_code declares the HTTP status code of the response and is a parameter of the decorator (get, post, put, delete), not of the path operation function.",
+   "quote": "you can also declare the HTTP status code used for the response with the parameter status_code in any of the path operations",
+   "loc": {
+    "heading": "Response Status Code&para;",
+    "lines": [
+     425,
+     425
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The page stresses that status_code belongs to the decorator method, not to the function's parameters or body.",
+   "quote": "Notice that status_code is a parameter of the \"decorator\" method (get, post, etc). Not of your path operation function, like all the parameters and body.",
+   "loc": {
+    "heading": "Response Status Code&para;",
+    "lines": [
+     447,
+     447
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "status_code takes a number, or alternatively an IntEnum such as http.HTTPStatus.",
+   "quote": "The status_code parameter receives a number with the HTTP status code. … status_code can alternatively also receive an IntEnum, such as Python's http.HTTPStatus.",
+   "loc": {
+    "heading": "Response Status Code&para;",
+    "lines": [
+     449,
+     453
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Declaring status_code both returns that code and documents it in the OpenAPI schema; for codes that have no body, FastAPI documents no response body.",
+   "quote": "Return that status code in the response. … Document it as such in the OpenAPI schema (and so, in the user interfaces): … FastAPI knows this, and will produce OpenAPI docs that state there is no response body.",
+   "loc": {
+    "heading": "Response Status Code&para;",
+    "lines": [
+     457,
+     465
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "fastapi.status provides named convenience variables (for example status.HTTP_201_CREATED) that hold the same numbers.",
+   "quote": "You can use the convenience variables from fastapi.status.",
+   "loc": {
+    "heading": "Shortcut to remember the names&para;",
+    "lines": [
+     519,
+     519
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "fastapi.status is the same module as starlette.status, re-exported for convenience.",
+   "quote": "FastAPI provides the same starlette.status as fastapi.status just as a convenience for you, the developer. But it comes directly from Starlette.",
+   "loc": {
+    "heading": "Shortcut to remember the names&para;",
+    "lines": [
+     535,
+     535
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "The page points to the Advanced User Guide for returning a status code other than the declared default.",
+   "quote": "Later, in the Advanced User Guide, you will see how to return a different status code than the default you are declaring here.",
+   "loc": {
+    "heading": "Changing the default&para;",
+    "lines": [
+     539,
+     539
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S2",
+   "summary": "response_class in the path operation decorator declares which Response subclass FastAPI uses; the returned contents are put inside it.",
+   "quote": "But you can also declare the Response that you want to be used (e.g. any Response subclass), in the path operation decorator using the response_class parameter.",
+   "loc": {
+    "heading": "Custom Response - HTML, Stream, File, others&para;",
+    "lines": [
+     491,
+     491
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S2",
+   "summary": "A Response returned directly (including JSONResponse) is not converted by the response model and its media type is not documented in OpenAPI.",
+   "quote": "But if you return a Response directly (or any subclass, like JSONResponse), the data won't be automatically converted (even if you declare a response_model), and the documentation won't be automatically generated",
+   "loc": {
+    "heading": "Custom Response - HTML, Stream, File, others&para;",
+    "lines": [
+     489,
+     489
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S2",
+   "summary": "Without a response model, FastAPI converts the data with jsonable_encoder and puts it in a JSONResponse.",
+   "quote": "If you don't declare a response model, FastAPI will use the jsonable_encoder explained in JSON Compatible Encoder and put it in a JSONResponse.",
+   "loc": {
+    "heading": "JSON Responses&para;",
+    "lines": [
+     505,
+     505
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "Response is the main class that all other response classes inherit from; it takes content, status_code, headers and media_type.",
+   "quote": "The main Response class, all the other responses inherit from it. … content - A str or bytes. … status_code - An int HTTP status code. … headers - A dict of strings. … media_type - A str giving the media type. E.g. \"text/html\".",
+   "loc": {
+    "heading": "Response&para;",
+    "lines": [
+     665,
+     677
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "fastapi.responses re-exports starlette.responses; most response classes come from Starlette.",
+   "quote": "FastAPI provides the same starlette.responses as fastapi.responses just as a convenience for you, the developer. But most of the available responses come directly from Starlette.",
+   "loc": {
+    "heading": "Available responses&para;",
+    "lines": [
+     661,
+     661
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "HTMLResponse returns an HTML response from text or bytes; used as response_class it sets Content-Type text/html and documents it in OpenAPI.",
+   "quote": "Takes some text or bytes and returns an HTML response, as you read above.",
+   "loc": {
+    "heading": "HTMLResponse&para;",
+    "lines": [
+     701,
+     701
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "PlainTextResponse returns a plain text response from text or bytes.",
+   "quote": "Takes some text or bytes and returns a plain text response.",
+   "loc": {
+    "heading": "PlainTextResponse&para;",
+    "lines": [
+     705,
+     705
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "JSONResponse returns an application/json response and is FastAPI's default, except that a declared response model or return type serializes directly without it.",
+   "quote": "Takes some data and returns an application/json encoded response. … This is the default response used in FastAPI, as you read above. … But if you declare a response model or return type, that will be used directly to serialize the data to JSON, and a response with the right media type for JSON will be returned directly, without using the JSONResponse class.",
+   "loc": {
+    "heading": "JSONResponse&para;",
+    "lines": [
+     718,
+     724
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "RedirectResponse returns an HTTP redirect with status 307 by default; it can be returned directly or set as response_class (then return the URL).",
+   "quote": "Returns an HTTP redirect. Uses a 307 status code (Temporary Redirect) by default.",
+   "loc": {
+    "heading": "RedirectResponse&para;",
+    "lines": [
+     730,
+     730
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "FileResponse streams a file asynchronously and takes path, headers, media_type and filename instead of content.",
+   "quote": "Asynchronously streams a file as the response. … Takes a different set of arguments to instantiate than the other response types: … path - The file path to the file to stream.",
+   "loc": {
+    "heading": "FileResponse&para;",
+    "lines": [
+     804,
+     808
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "FileResponse infers the media type from the file name when unset, puts filename in Content-Disposition, and adds Content-Length, Last-Modified and ETag headers.",
+   "quote": "media_type - A string giving the media type. If unset, the filename or path will be used to infer a media type. … filename - If set, this will be included in the response Content-Disposition. … File responses will include appropriate Content-Length, Last-Modified and ETag headers.",
+   "loc": {
+    "heading": "FileResponse&para;",
+    "lines": [
+     812,
+     816
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "The custom-response page sends JSON Lines streaming to the separate Stream JSON Lines tutorial rather than StreamingResponse.",
+   "quote": "If you are streaming JSON Lines, follow the Stream JSON Lines tutorial.",
+   "loc": {
+    "heading": "StreamingResponse&para;",
+    "lines": [
+     800,
+     800
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "default_response_class on FastAPI or APIRouter sets the response class used by default.",
+   "quote": "When creating a FastAPI class instance or an APIRouter you can specify which response class to use by default. … The parameter that defines this is default_response_class.",
+   "loc": {
+    "heading": "Default response class&para;",
+    "lines": [
+     892,
+     894
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S2",
+   "summary": "The docs navigation names the tutorial pages Cookie Parameters, Header Parameters, Cookie Parameter Models and Header Parameter Models.",
+   "quote": "Cookie Parameters … Header Parameters … Cookie Parameter Models … Header Parameter Models",
+   "loc": {
+    "heading": "Tutorial - User Guide",
+    "lines": [
+     119,
+     125
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S2",
+   "summary": "The navigation names Form Data, Form Models, Request Files, Request Forms and Files and JSON Compatible Encoder as tutorial pages.",
+   "quote": "Form Data … Form Models … Request Files … Request Forms and Files … JSON Compatible Encoder",
+   "loc": {
+    "heading": "Tutorial - User Guide",
+    "lines": [
+     133,
+     145
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S2",
+   "summary": "The navigation lists Stream JSON Lines and Static Files as tutorial pages.",
+   "quote": "Stream JSON Lines … Static Files",
+   "loc": {
+    "heading": "Tutorial - User Guide",
+    "lines": [
+     179,
+     189
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S2",
+   "summary": "The Advanced User Guide navigation names Additional Status Codes, Additional Responses in OpenAPI, Response Cookies, Response Headers, Response - Change Status Code and Templates.",
+   "quote": "Additional Responses in OpenAPI … Response Cookies … Response Headers … Response - Change Status Code",
+   "loc": {
+    "heading": "Advanced User Guide",
+    "lines": [
+     247,
+     253
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S2",
+   "summary": "The Reference section names the API pages Encoders - jsonable_encoder, Static Files - StaticFiles and Templating - Jinja2Templates.",
+   "quote": "Encoders - jsonable_encoder … Static Files - StaticFiles … Templating - Jinja2Templates",
+   "loc": {
+    "heading": "Reference",
+    "lines": [
+     395,
+     399
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "File declares files uploaded by the client; receiving them needs python-multipart because uploads are sent as form data.",
+   "quote": "You can define files to be uploaded by the client using File. … To receive uploaded files, first install python-multipart. … This is because uploaded files are sent as \"form data\".",
+   "loc": {
+    "heading": "Request Files&para;",
+    "lines": [
+     453,
+     463
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "File inherits directly from Form; File, Query, Path and the like imported from fastapi are functions that return special classes.",
+   "quote": "File is a class that inherits directly from Form. … But remember that when you import Query, Path, File and others from fastapi, those are actually functions that return special classes.",
+   "loc": {
+    "heading": "Define File Parameters&para;",
+    "lines": [
+     543,
+     545
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "File must be used to declare file bodies, or the parameter is read as a query or JSON body parameter.",
+   "quote": "To declare File bodies, you need to use File, because otherwise the parameters would be interpreted as query parameters or body (JSON) parameters.",
+   "loc": {
+    "heading": "Define File Parameters&para;",
+    "lines": [
+     549,
+     549
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "A bytes-typed file parameter receives the whole file contents in memory, suited to small files.",
+   "quote": "If you declare the type of your path operation function parameter as bytes, FastAPI will read the file for you and you will receive the contents as bytes. … Keep in mind that this means that the whole contents will be stored in memory. This will work well for small files.",
+   "loc": {
+    "heading": "Define File Parameters&para;",
+    "lines": [
+     553,
+     555
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "UploadFile uses a spooled file kept in memory up to a size limit then on disk, gives metadata and an async file-like interface.",
+   "quote": "It uses a \"spooled\" file: … A file stored in memory up to a maximum size limit, and after passing this limit it will be stored on disk.",
+   "loc": {
+    "heading": "File Parameters with UploadFile&para;",
+    "lines": [
+     601,
+     603
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "UploadFile has the attributes filename, content_type and file (a SpooledTemporaryFile).",
+   "quote": "UploadFile has the following attributes: … filename: A str with the original file name that was uploaded (e.g. myimage.jpg). … content_type: A str with the content type (MIME type / media type) (e.g. image/jpeg). … file: A SpooledTemporaryFile (a file-like object).",
+   "loc": {
+    "heading": "UploadFile&para;",
+    "lines": [
+     615,
+     621
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S3",
+   "summary": "UploadFile's async methods are write, read, seek and close, which call the underlying SpooledTemporaryFile methods.",
+   "quote": "UploadFile has the following async methods. They all call the corresponding file methods underneath (using the internal SpooledTemporaryFile).",
+   "loc": {
+    "heading": "UploadFile&para;",
+    "lines": [
+     623,
+     623
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S3",
+   "summary": "FastAPI's UploadFile inherits from Starlette's UploadFile and adds Pydantic compatibility.",
+   "quote": "FastAPI's UploadFile inherits directly from Starlette's UploadFile, but adds some necessary parts to make it compatible with Pydantic and the other parts of FastAPI.",
+   "loc": {
+    "heading": "UploadFile&para;",
+    "lines": [
+     653,
+     653
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S3",
+   "summary": "Form data is sent as application/x-www-form-urlencoded without files and as multipart/form-data with files.",
+   "quote": "Data from forms is normally encoded using the \"media type\" application/x-www-form-urlencoded when it doesn't include files. … But when the form includes files, it is encoded as multipart/form-data.",
+   "loc": {
+    "heading": "What is \"Form Data\"&para;",
+    "lines": [
+     663,
+     665
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S3",
+   "summary": "File and Form parameters cannot be combined with JSON Body fields in one operation, a limit the page attributes to HTTP.",
+   "quote": "You can declare multiple File and Form parameters in a path operation, but you can't also declare Body fields that you expect to receive as JSON, as the request will have the body encoded using multipart/form-data instead of application/json.",
+   "loc": {
+    "heading": "What is \"Form Data\"&para;",
+    "lines": [
+     671,
+     671
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S4",
+   "summary": "JSON Lines is a format with one JSON object per line, served with content type application/jsonl; FastAPI added it in 0.134.0.",
+   "quote": "which is a format where you send one JSON object per line. … A response would have a content type of `application/jsonl` (instead of `application/json`)",
+   "loc": {
+    "heading": "## JSON Lines { #json-lines }",
+    "lines": [
+     43,
+     45
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S4",
+   "summary": "The Stream JSON Lines feature was added in FastAPI 0.134.0.",
+   "quote": "Added in FastAPI 0.134.0.",
+   "loc": {
+    "heading": "# Stream JSON Lines { #stream-json-lines }",
+    "lines": [
+     11,
+     11
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S4",
+   "summary": "Objects cannot hold literal newlines but may hold escaped \\n.",
+   "quote": "they can't contain literal new line characters in their content, but they can contain escaped new lines (`\\n`), which is part of the JSON standard.",
+   "loc": {
+    "heading": "## JSON Lines { #json-lines }",
+    "lines": [
+     63,
+     63
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "A path operation streams JSON Lines by using yield instead of return; a declared AsyncIterable[Item] (or Iterable[Item] for def) return type is used to validate, document, filter and serialize.",
+   "quote": "To stream JSON Lines with FastAPI you can, instead of using `return` in your *path operation function*, use `yield` to produce each item in turn.",
+   "loc": {
+    "heading": "## Stream JSON Lines with FastAPI { #stream-json-lines-with-fastapi }",
+    "lines": [
+     81,
+     81
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S4",
+   "summary": "With no return type, FastAPI uses jsonable_encoder to make each item JSON-serializable before sending it as JSON Lines.",
+   "quote": "You can also omit the return type. FastAPI will then use the [`jsonable_encoder`](./encoder.md) to convert the data to something that can be serialized to JSON and then send it as JSON Lines.",
+   "loc": {
+    "heading": "### No Return Type { #no-return-type }",
+    "lines": [
+     109,
+     109
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S4",
+   "summary": "The page separates JSON Lines from binary streaming (Stream Data) and from Server-Sent Events.",
+   "quote": "If you want to stream binary data, for example video or audio, check the advanced guide: [Stream Data](../advanced/stream-data.md).",
+   "loc": {
+    "heading": "## Use Cases { #use-cases }",
+    "lines": [
+     75,
+     75
+    ]
+   }
+  }
+ ],
+ "conflicts": []
+}
