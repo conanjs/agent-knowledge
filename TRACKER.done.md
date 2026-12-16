@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-222 Re-run the primitives-in-Server-Components deep dive to a judge PASS
+- status: done
+- next: research/react/primitives-in-server-components-2026-12-16 ended FAIL with three ⚠️ claims (Radix package.json link, Slot error without Slottable, Headless UI report reading); fix them from the saved files and run a fresh knowledge-judge round, then set the promoted deep dive to verified
+- from: 2026-12-16
+- closed: 2026-12-16
+
 ### T-220 Fix the sources.json write race in fetch-source.mjs
 - status: done
 - next: Parallel research-workers of one run overwrite each other's entries (3 of 7 runs on 2026-12-16); lock or merge on write, and make evaluate-research take the cap per ledger

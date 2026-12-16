@@ -37,8 +37,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
 - from: 2026-12-16
-
-### T-222 Re-run the primitives-in-Server-Components deep dive to a judge PASS
-- status: open
-- next: research/react/primitives-in-server-components-2026-12-16 ended FAIL with three ⚠️ claims (Radix package.json link, Slot error without Slottable, Headless UI report reading); fix them from the saved files and run a fresh knowledge-judge round, then set the promoted deep dive to verified
-- from: 2026-12-16
