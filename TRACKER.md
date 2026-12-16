@@ -33,24 +33,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: grep '⚖️' knowledge/react knowledge/nextjs; re-read the official pages (Transitions batching in 19.3, compiler vs manual memoization, Server Function vs Server Action naming, request-time API lists, where updateTag may be called, next/link as a component prop)
 - from: 2026-12-16
 
-### T-218 Fill the gaps listed in react/learning-path.md and nextjs/learning-path.md
-- status: open
-- next: Pick from the 'not yet' rows: refs and custom Hooks, hydration and streaming SSR, Metadata, image and font optimization, i18n, staleTimes defaults, connection(), RTK Query with the App Router, UI primitives in Server Components
-- from: 2026-12-16
-
 ### T-219 Have a judge check the claims the React and Next.js typed docs added beyond their deep dives
 - status: open
 - next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
-- from: 2026-12-16
-
-### T-220 Fix the sources.json write race in fetch-source.mjs
-- status: open
-- next: Parallel research-workers of one run overwrite each other's entries (3 of 7 runs on 2026-12-16); lock or merge on write, and make evaluate-research take the cap per ledger
-- from: 2026-12-16
-
-### T-221 Decide the source-rank rules proposed by the T-218 follow-up runs
-- status: open
-- next: Read research/nextjs/research-plan.md §9.1 'Proposed rank rules' (nextjs.org/blog/, raw.githubusercontent.com/vercel/next.js/, headlessui.com/, unpkg.com npm scopes) and add the approved ones to source-ranks.json
 - from: 2026-12-16
 
 ### T-222 Re-run the primitives-in-Server-Components deep dive to a judge PASS

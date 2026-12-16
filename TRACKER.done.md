@@ -4,6 +4,24 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-220 Fix the sources.json write race in fetch-source.mjs
+- status: done
+- next: Parallel research-workers of one run overwrite each other's entries (3 of 7 runs on 2026-12-16); lock or merge on write, and make evaluate-research take the cap per ledger
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-221 Decide the source-rank rules proposed by the T-218 follow-up runs
+- status: done
+- next: Read research/nextjs/research-plan.md §9.1 'Proposed rank rules' (nextjs.org/blog/, raw.githubusercontent.com/vercel/next.js/, headlessui.com/, unpkg.com npm scopes) and add the approved ones to source-ranks.json
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-218 Fill the gaps listed in react/learning-path.md and nextjs/learning-path.md
+- status: done
+- next: Pick from the 'not yet' rows: refs and custom Hooks, hydration and streaming SSR, Metadata, image and font optimization, i18n, staleTimes defaults, connection(), RTK Query with the App Router, UI primitives in Server Components
+- from: 2026-12-16
+- closed: 2026-12-16
+
 ### T-216 Decide the source-rank rules proposed by the Next.js and React research runs
 - status: done
 - next: Read the 'Proposed rules' line of each research/react/*/report.md and research/nextjs/*/report.md (Rank 1 for nextjs.org/docs/, react.dev/, github.com/react/react/ and the library docs hosts; Rank 6 for tkdodo.eu/blog/), then add the approved ones to source-ranks.json

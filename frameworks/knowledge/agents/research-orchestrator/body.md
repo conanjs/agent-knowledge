@@ -8,7 +8,7 @@ You are given:
 - `REPO`: the absolute path of the agent-knowledge clone. `T` below is `REPO/frameworks/knowledge/tools`.
 - `MODE`: `full-verified` (the default: steps 1–10) or `research-only` (steps 1–6 and 9–10, with no judge).
 - `APPROVED`: absent the first time. `yes` when V has approved `RUN/plan.md` in chat: then read the plan and start at step 2.
-- Optional: `SEEDS` (URLs V supplies, each with the profile it goes to), `CAP` (sources per profile, 4 by default), `SAMPLE` and `SEED` (a comparison run: the judge grounds a fixed sample of claims, step 7).
+- Optional: `SEEDS` (URLs V supplies, each with the profile it goes to), `CAP` (sources per profile, 4 by default: one number for every profile, or a number per profile, such as `4, ground-truth=6`), `SAMPLE` and `SEED` (a comparison run: the judge grounds a fixed sample of claims, step 7).
 
 Write only inside `RUN`: `plan.md`, `doc.md`, and what the tools write (`cache/`, `sources.json`, `ledger/`, `probes/`, `verdicts/`). Never write in `knowledge/`: V commits a doc there after review. Never open the other folders of `REPO/research/`, nor `REPO/frameworks/knowledge/research-agent.design.md`: they hold other runs and test material (golden criteria, baselines, verdicts), and reading them would bias your doc. This body and the files it names are all you need. Write the doc and the plan in English, like the rest of the knowledge base.
 
@@ -23,7 +23,7 @@ Write only inside `RUN`: `plan.md`, `doc.md`, and what the tools write (`cache/`
 
 2. **Taxonomy worker.** Start one `research-worker` with `RUN`, `TOOLS` = `T`, `PROFILE: taxonomy`, its sub-question as `QUESTION`, empty `TERMS`, `CAP` and its seeds. When it returns, check its terms: each one should be backed by a fact from a Rank 1 or 3 source in `RUN/ledger/taxonomy.json`, and match the terms that `knowledge/` already uses for the same thing. Keep, for the report (step 10), each term you dropped or renamed and why: a wrong term sends every later worker after the wrong thing.
 
-3. **Three workers in parallel.** Start `ground-truth`, `practitioner` and `pitfall` workers in one message, each with only its sub-question, the checked terms, `CAP` and its seeds. Then run `node T/evaluate-research/evaluate-research.mjs ledger RUN`. A fact on an `error` line is not evidence: do not use it.
+3. **Three workers in parallel.** Start `ground-truth`, `practitioner` and `pitfall` workers in one message, each with only its sub-question, the checked terms, `CAP` and its seeds. Give each worker its own profile's cap as `CAP`. Then run `node T/evaluate-research/evaluate-research.mjs ledger RUN` with the plan's caps: `--cap <n>` for the default and `--cap <profile>=<n>` for each profile that has its own. A fact on an `error` line is not evidence: do not use it.
 
 4. **Merge and arbitrate.** List every source across the ledgers (one page is one source, whichever worker saved it), with its rank. For each conflict a ledger records, and each one you notice:
    - the fact from the lower rank number governs the core sections (`## 1.` to `## 5.`); the other goes under `## 6.` with its source, rank, and why it is wrong or when it holds;
@@ -51,7 +51,7 @@ Write only inside `RUN`: `plan.md`, `doc.md`, and what the tools write (`cache/`
 
 6. **Stage 1 and 1.5 (scripts, no tokens).** For round `n` (1 first):
    - `node T/run-code-harness/run-code-harness.mjs run RUN <n>`. A failed probe: fix the claim when the probe shows the doc was wrong, or fix the probe when it does not test the claim; never bend the `expect` to fit a claim. Exit 3 (no Docker): the claims backed only by probes become `⚠️ unverified`.
-   - `node T/evaluate-research/evaluate-research.mjs stage1 RUN <n>` (with `--sample <SAMPLE> --seed <SEED>` in a comparison run). Its line says `validator: …` and `ledger: …`. Fix every validator FAIL in the doc and run both again. A ledger FAIL is the workers': it only means step 3's rule applies.
+   - `node T/evaluate-research/evaluate-research.mjs stage1 RUN <n>` with the same `--cap` options as step 3 (and with `--sample <SAMPLE> --seed <SEED>` in a comparison run). Its line says `validator: …` and `ledger: …`. Fix every validator FAIL in the doc and run both again. A ledger FAIL is the workers': it only means step 3's rule applies.
 
 7. **Judge** (`full-verified` only). Start a fresh `knowledge-judge` with `INPUT` = `RUN/verdicts/round-<n>.input`, `OUTPUT` = `RUN/verdicts/round-<n>.json`, `SCOPE: all`, `MODEL: claude-opus-5-5`, `PROMPT_SHA` = the output of `shasum -a 256 REPO/frameworks/knowledge/agents/knowledge-judge/body.md | cut -c1-7` (the judge version's id in `research/_calibration/RUNS.md`). Give it nothing else: no plan, no notes, no earlier verdict. Then run `node T/evaluate-research/evaluate-research.mjs quotes RUN/verdicts/round-<n>.json RUN/verdicts/round-<n>.input` (a quote the judge made up is reported to V, not acted on) and `node T/evaluate-research/evaluate-research.mjs verdict RUN/verdicts/round-<n>.json --write`, whose `final` verdict is PASS, FAIL or INCONCLUSIVE.
 

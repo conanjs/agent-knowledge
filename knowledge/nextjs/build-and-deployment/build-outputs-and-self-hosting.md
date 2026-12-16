@@ -113,7 +113,7 @@ Steps 3 and 5 are what steps 4 and 5 of "How it works" do not give by default: a
 - [cacheHandlers (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/05-config/01-next-config-js/cacheHandlers.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: the default `'use cache'` cache is per process and lost on restart. [^cache-handlers]
 - [Environment Variables (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/environment-variables.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: `NEXT_PUBLIC_` inlining and its consequences. [^env-vars]
 - [Deploying Next.js to different platforms](https://nextjs.org/docs/app/guides/deploying-to-platforms) — Next.js docs, 2026. Rank 1. Backs: one process handles every feature, behaviour without a shared cache, `cacheHandler` vs `cacheHandlers`. [^platforms]
-- [Next.js Across Platforms: Adapters, OpenNext, and Our Commitments](https://nextjs.org/blog/nextjs-across-platforms) — Next.js blog, 2026. Rank 1. Backs: multi-instance requirements. [^across-platforms]
+- [Next.js Across Platforms: Adapters, OpenNext, and Our Commitments](https://nextjs.org/blog/nextjs-across-platforms) — Next.js blog, 2026. Rank 4. Backs: multi-instance requirements. [^across-platforms]
 - [Self-hosted Next.js caching with Upstash Redis](https://upstash.com/docs/redis/tutorials/nextjs_self_hosted_caching) — Upstash, 2026. Rank 4. Backs: two-instance shared cache test. [^upstash]
 
 ## Related
