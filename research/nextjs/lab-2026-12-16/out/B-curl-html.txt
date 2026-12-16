@@ -1,0 +1,23 @@
+server: PORT=34110 npx next start -p 34110 (build from out/A-next-build.txt; /posts is listed there as static, /posts-dynamic and /posts-stale0 as dynamic)
+
+== 1. /posts exactly as the how-to writes it (no connection(), no route segment config) ==
+$ curl -s -i http://127.0.0.1:34110/posts | grep -iE '^(HTTP|x-nextjs|cache-control)'
+HTTP/1.1 200 OK
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+Cache-Control: s-maxage=31536000
+$ curl -s http://127.0.0.1:34110/posts | grep -o '<p id="posts">[^<]*<'
+<p id="posts">status=pending data=NO-DATA<
+$ curl -s http://127.0.0.1:34110/posts | grep -c 'counter-value'
+0
+
+== 2. /posts-dynamic (same page plus await connection()) ==
+counter before: {"count":0,"peek":true}
+$ curl -s -i http://127.0.0.1:34110/posts-dynamic | grep -iE '^(HTTP|x-nextjs|cache-control)'
+HTTP/1.1 200 OK
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+$ curl -s http://127.0.0.1:34110/posts-dynamic | grep -o '<p id="posts">[^<]*<'
+<p id="posts">status=success data=counter-value-2<
+counter after two curls: {"count":2,"peek":true}

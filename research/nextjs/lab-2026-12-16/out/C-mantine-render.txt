@@ -1,0 +1,15 @@
+server: npx next start -p 34110 (production build; /mantine-flat is listed as static in out/A-next-build.txt)
+$ curl -s -i http://127.0.0.1:34110/mantine-flat | grep -iE '^(HTTP|content-type|x-nextjs-cache)'
+HTTP/1.1 200 OK
+x-nextjs-cache: HIT
+Content-Type: text/html; charset=utf-8
+$ curl -s http://127.0.0.1:34110/mantine-flat | grep -o '<button[^>]*>Trigger-flat</button>'
+<button aria-haspopup="dialog" aria-expanded="false" id="mantine-_R_2npftb_" class="">Trigger-flat</button>
+$ curl -s http://127.0.0.1:34110/ | grep -o '<button[^>]*class="[^"]*mantine-Button-root[^>]*>' | head -1   (Mantine Button on the home page)
+<button style="--button-color:var(--mantine-color-white)" class="mantine-focus-auto mantine-active m_77c9d27d mantine-Button-root m_87cf2631 mantine-UnstyledButton-root" type="button">
+$ curl -s http://127.0.0.1:34110/ | grep -o '<html[^>]*>' ; grep -c 'data-mantine-color-scheme'
+<html lang="en" data-mantine-color-scheme="light">
+3
+$ curl -s http://127.0.0.1:34110/_next/static/chunks/3j769o9a7tugg.css | grep -o '\.mantine-Button-root\|--mantine-color-blue-6[^;]*' | sort -u | head -3   (styles.css reached the page's stylesheet)
+--mantine-color-blue-6:#228be6
+.m_77c9d27d

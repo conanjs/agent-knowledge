@@ -27,3 +27,28 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
+
+### T-216 Decide the source-rank rules proposed by the Next.js and React research runs
+- status: open
+- next: Read the 'Proposed rules' line of each research/react/*/report.md and research/nextjs/*/report.md (Rank 1 for nextjs.org/docs/, react.dev/, github.com/react/react/ and the library docs hosts; Rank 6 for tkdodo.eu/blog/), then add the approved ones to source-ranks.json
+- from: 2026-12-16
+
+### T-217 Settle or re-check the five open conflicts in the React and Next.js docs
+- status: open
+- next: grep '⚖️' knowledge/react knowledge/nextjs; re-read the official pages (Transitions batching in 19.3, compiler vs manual memoization, Server Function vs Server Action naming, request-time API lists, where updateTag may be called, next/link as a component prop)
+- from: 2026-12-16
+
+### T-218 Fill the gaps listed in react/learning-path.md and nextjs/learning-path.md
+- status: open
+- next: Pick from the 'not yet' rows: refs and custom Hooks, hydration and streaming SSR, Metadata, image and font optimization, i18n, staleTimes defaults, connection(), RTK Query with the App Router, UI primitives in Server Components
+- from: 2026-12-16
+
+### T-219 Have a judge check the claims the React and Next.js typed docs added beyond their deep dives
+- status: open
+- next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
+- from: 2026-12-16
+
+### T-220 Fix the sources.json write race in fetch-source.mjs
+- status: open
+- next: Parallel research-workers of one run overwrite each other's entries (3 of 7 runs on 2026-12-16); lock or merge on write, and make evaluate-research take the cap per ledger
+- from: 2026-12-16

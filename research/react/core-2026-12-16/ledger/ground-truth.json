@@ -1,0 +1,1443 @@
+{
+  "profile": "ground-truth",
+  "question": "What do the official sources state as the mechanism and the rules of React 19 (current stable 19.3.1)? Render triggers, render and commit, DOM changes; state as a snapshot, the update queue, automatic batching; the Rules of React; effect setup/cleanup and dependencies; Suspense and startTransition/useTransition; the contracts of use, useActionState, useOptimistic and <form action>; StrictMode double-invocation; React 19 breaking changes and the 18 to 19 upgrade steps; what 19.1 to 19.3 changed.",
+  "terms": [
+    "render",
+    "trigger",
+    "commit",
+    "painting",
+    "pure calculation",
+    "Strict Mode",
+    "Hook",
+    "Rules of Hooks",
+    "Rules of React",
+    "Action",
+    "Transition",
+    "use",
+    "Suspense boundary",
+    "Server Components",
+    "Server Actions",
+    "Activity",
+    "Effect Event",
+    "cacheSignal",
+    "Owner Stack",
+    "View Transition",
+    "Fragment Refs",
+    "batching",
+    "updater function"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://react.dev/learn/render-and-commit",
+      "cache": "cache/4da7647e12f3.txt",
+      "fetched": "2026-12-16T08:26:31Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (react.dev, React's official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://react.dev/reference/rules",
+      "cache": "cache/917a52181ad3.txt",
+      "fetched": "2026-12-16T08:30:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (react.dev, React's official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "fetched": "2026-12-16T08:25:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (react.dev official blog, React 19 release post)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "cache": "cache/7b644db758cb.txt",
+      "fetched": "2026-12-16T08:30:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (react.dev official blog, React 19 upgrade guide)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/react/react/blob/v19.3.1/CHANGELOG.md",
+      "cache": "cache/0e6b9a5d32d6.txt",
+      "fetched": "2026-12-16T08:25:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (React repository changelog at tag v19.3.1)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/react/react/releases/tag/v19.3.0",
+      "cache": "cache/8a7cf4293a31.txt",
+      "fetched": "2026-12-16T08:25:37Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (React repository release notes for v19.3.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://react.dev/learn/queueing-a-series-of-state-updates",
+      "cache": "cache/0cb6df4c9036.txt",
+      "fetched": "2026-12-16T08:30:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (react.dev, React's official docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://react.dev/reference/react/useEffect",
+      "cache": "cache/4d23b49b0284.txt",
+      "fetched": "2026-12-16T08:30:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (react.dev API reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://react.dev/reference/react/useTransition",
+      "cache": "cache/a045255777f9.txt",
+      "fetched": "2026-12-16T08:30:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (react.dev API reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://react.dev/reference/react/Suspense",
+      "cache": "cache/f8f3016ad77e.txt",
+      "fetched": "2026-12-16T08:30:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (react.dev API reference)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "A component renders for one of two reasons: its initial render, or a state update in it or one of its ancestors.",
+      "quote": "There are two reasons for a component to render: It’s the component’s initial render. The component’s (or one of its ancestors’) state has been updated.",
+      "loc": {
+        "heading": "Step 1: Trigger a render",
+        "lines": [
+          165,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The initial render is triggered by calling createRoot with the target DOM node and then its render method; after that, a set function call queues a render.",
+      "quote": "it’s done by calling createRoot with the target DOM node, and then calling its render method with your component … Updating your component’s state automatically queues a render.",
+      "loc": {
+        "heading": "Initial render",
+        "lines": [
+          173,
+          191
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Rendering means React calling component functions: the root on initial render, and the component whose state update triggered the render on later renders; the process recurses into returned components.",
+      "quote": "“Rendering” is React calling your components. On initial render, React will call the root component. For subsequent renders, React will call the function component whose state update triggered the render. This process is recursive",
+      "loc": {
+        "heading": "Step 2: React renders your components",
+        "lines": [
+          203,
+          209
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "During a re-render React computes which properties changed but does nothing with that until the commit phase.",
+      "quote": "During a re-render, React will calculate which of their properties, if any, have changed since the previous render. It won’t do anything with that information until the next step, the commit phase.",
+      "loc": {
+        "heading": "Step 2: React renders your components",
+        "lines": [
+          243,
+          243
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Rendering must be a pure calculation (same inputs, same JSX; no mutation of pre-existing objects); Strict Mode in development calls each component function twice to surface impurity.",
+      "quote": "Rendering must always be a pure calculation: Same inputs, same output. Given the same inputs, a component should always return the same JSX. … It should not change any objects or variables that existed before rendering. … When developing in “Strict Mode”, React calls each component’s function twice, which can help surface mistakes caused by impure functions.",
+      "loc": {
+        "heading": "Pitfall",
+        "lines": [
+          247,
+          253
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "On commit, the initial render inserts nodes with appendChild(); re-renders apply only the minimal operations computed during render, and DOM nodes change only when renders differ.",
+      "quote": "For the initial render, React will use the appendChild() DOM API to put all the DOM nodes it has created on screen. For re-renders, React will apply the minimal necessary operations (calculated while rendering!) to make the DOM match the latest rendering output. React only changes the DOM nodes if there’s a difference between renders.",
+      "loc": {
+        "heading": "Step 3: React commits changes to the DOM",
+        "lines": [
+          267,
+          271
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "After React updates the DOM the browser repaints; the docs call this painting to separate it from React rendering.",
+      "quote": "After rendering is done and React updated the DOM, the browser will repaint the screen. Although this process is known as “browser rendering”, we’ll refer to it as “painting” to avoid confusion throughout the docs.",
+      "loc": {
+        "heading": "Epilogue: Browser paint",
+        "lines": [
+          292,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "The Rules of React are rules, not guidelines: breaking them likely means bugs. The page recommends Strict Mode with React's ESLint plugin.",
+      "quote": "They are rules – and not just guidelines – in the sense that if they are broken, your app likely has bugs. … We strongly recommend using Strict Mode alongside React’s ESLint plugin to help your codebase follow the Rules of React.",
+      "loc": {
+        "heading": "Rules of React",
+        "lines": [
+          317,
+          319
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "Components must be idempotent with respect to props, state and context, and side effects must run outside render because React may render a component multiple times.",
+      "quote": "Components must be idempotent – React components are assumed to always return the same output with respect to their inputs – props, state, and context. Side effects must run outside of render – Side effects should not run in render, as React can render components multiple times",
+      "loc": {
+        "heading": "Components and Hooks must be pure",
+        "lines": [
+          325,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Props and state are immutable snapshots per render; values passed to or returned from Hooks, and values used in JSX, must not be mutated afterwards.",
+      "quote": "Props and state are immutable – A component’s props and state are immutable snapshots with respect to a single render. Never mutate them directly. Return values and arguments to Hooks are immutable – Once values are passed to a Hook, you should not modify them. … Values are immutable after being passed to JSX – Don’t mutate values after they’ve been used in JSX.",
+      "loc": {
+        "heading": "Components and Hooks must be pure",
+        "lines": [
+          329,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "React calls components and Hooks: component functions are used only in JSX, never called directly, and Hooks are never passed around as values.",
+      "quote": "Never call component functions directly – Components should only be used in JSX. Don’t call them as regular functions. Never pass around hooks as regular values – Hooks should only be called inside of components.",
+      "loc": {
+        "heading": "React calls Components and Hooks",
+        "lines": [
+          339,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Rules of Hooks: call Hooks only at the top level (not in loops, conditions, nested functions, or after early returns) and only from React functions.",
+      "quote": "Only call Hooks at the top level – Don’t call Hooks inside loops, conditions, or nested functions. Instead, always use Hooks at the top level of your React function, before any early returns. Only call Hooks from React functions – Don’t call Hooks from regular JavaScript functions.",
+      "loc": {
+        "heading": "Rules of Hooks",
+        "lines": [
+          347,
+          349
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "React 19 supports async functions in transitions to handle pending states, errors, forms and optimistic updates.",
+      "quote": "In React 19, we’re adding support for using async functions in transitions to handle pending states, errors, forms, and optimistic updates automatically.",
+      "loc": {
+        "heading": "Actions",
+        "lines": [
+          111,
+          111
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "By convention, functions that use async transitions are called Actions; their pending state resets when the final state update is committed, and errors can show Error Boundaries and revert optimistic updates.",
+      "quote": "By convention, functions that use async transitions are called “Actions”. Actions automatically manage submitting data for you: Pending state: Actions provide a pending state that starts at the beginning of a request and automatically resets when the final state update is committed.",
+      "loc": {
+        "heading": "Actions",
+        "lines": [
+          169,
+          173
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "<form> accepts functions in action and formAction; passing a function uses Actions and resets the form after submission.",
+      "quote": "Forms: <form> elements now support passing functions to the action and formAction props. Passing functions to the action props use Actions by default and reset the form automatically after submission.",
+      "loc": {
+        "heading": "Actions",
+        "lines": [
+          179,
+          179
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "useActionState takes an Action and returns a wrapped Action; when it is called, the Hook returns the Action's last result and its pending state. It replaces the deprecated ReactDOM.useFormState.",
+      "quote": "useActionState accepts a function (the “Action”), and returns a wrapped Action to call. This works because Actions compose. When the wrapped Action is called, useActionState will return the last result of the Action as data, and the pending state of the Action as pending.",
+      "loc": {
+        "heading": "New hook: useActionState",
+        "lines": [
+          259,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "useActionState was called ReactDOM.useFormState in Canary; it was renamed and useFormState deprecated.",
+      "quote": "React.useActionState was previously called ReactDOM.useFormState in the Canary releases, but we’ve renamed it and deprecated useFormState.",
+      "loc": {
+        "heading": "New hook: useActionState",
+        "lines": [
+          263,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "Functions can be passed as action/formAction on <form>, <input> and <button>; after a successful form Action React resets the form only for uncontrolled components, and requestFormReset resets it manually.",
+      "quote": "We’ve added support for passing functions as the action and formAction props of <form>, <input>, and <button> elements to automatically submit forms with Actions … When a <form> Action succeeds, React will automatically reset the form for uncontrolled components. If you need to reset the <form> manually, you can call the new requestFormReset React DOM API.",
+      "loc": {
+        "heading": "React DOM: <form> Actions",
+        "lines": [
+          271,
+          275
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "useFormStatus (react-dom) reads the status of the parent <form> as if the form were a Context provider.",
+      "quote": "useFormStatus reads the status of the parent <form> as if the form was a Context provider.",
+      "loc": {
+        "heading": "React DOM: New hook: useFormStatus",
+        "lines": [
+          293,
+          293
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "useOptimistic renders the optimistic value at once while the request runs and switches back to the real value automatically when the update finishes or errors.",
+      "quote": "The useOptimistic hook will immediately render the optimisticName while the updateName request is in progress. When the update finishes or errors, React will automatically switch back to the currentName value.",
+      "loc": {
+        "heading": "New hook: useOptimistic",
+        "lines": [
+          345,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "use reads a resource in render; reading a promise suspends until it resolves, showing the nearest Suspense boundary.",
+      "quote": "In React 19 we’re introducing a new API to read resources in render: use. For example, you can read a promise with use, and React will Suspend until the promise resolves",
+      "loc": {
+        "heading": "New API: use",
+        "lines": [
+          351,
+          353
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "use does not support promises created in render; React warns about an uncached promise and the promise must come from a caching Suspense-enabled library or framework.",
+      "quote": "use does not support promises created in render. If you try to pass a promise created in render to use, React will warn: … A component was suspended by an uncached promise. Creating promises inside a Client Component or hook is not yet supported, except via a Suspense-compatible library or framework.",
+      "loc": {
+        "heading": "New API: use",
+        "lines": [
+          387,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "use can only be called in render like a Hook, but unlike Hooks it can be called conditionally (for example reading Context after an early return).",
+      "quote": "The use API can only be called in render, similar to hooks. Unlike hooks, use can be called conditionally.",
+      "loc": {
+        "heading": "New API: use",
+        "lines": [
+          429,
+          429
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The \"use server\" directive marks Server Actions; there is no directive for Server Components. React calls the server function through a reference the framework creates.",
+      "quote": "When that function is called on the client, React will send a request to the server to execute the function, and return the result. … A common misunderstanding is that Server Components are denoted by \"use server\", but there is no directive for Server Components. The \"use server\" directive is used for Server Actions.",
+      "loc": {
+        "heading": "Server Actions",
+        "lines": [
+          487,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "React Server Components are stable in 19, but the bundler/framework APIs underneath do not follow semver and may break between 19.x minors.",
+      "quote": "While React Server Components in React 19 are stable and will not break between minor versions, the underlying APIs used to implement a React Server Components bundler or framework do not follow semver and may break between minors in React 19.x.",
+      "loc": {
+        "heading": "Server Components",
+        "lines": [
+          477,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "From React 19 function components receive ref as a prop, so new components no longer need forwardRef, which is planned for deprecation; refs to class components are not passed as props.",
+      "quote": "Starting in React 19, you can now access ref as a prop for function components … New function components will no longer need forwardRef, and we will be publishing a codemod to automatically update your components to use the new ref prop. In future versions we will deprecate and remove forwardRef.",
+      "loc": {
+        "heading": "ref as a prop",
+        "lines": [
+          505,
+          517
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "<Context> can be rendered directly as a provider instead of <Context.Provider>, which will be deprecated in a future version.",
+      "quote": "In React 19, you can render <Context> as a provider instead of <Context.Provider> … New Context providers can use <Context> and we will be publishing a codemod to convert existing providers. In future versions we will deprecate <Context.Provider>.",
+      "loc": {
+        "heading": "<Context> as a provider",
+        "lines": [
+          571,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Ref callbacks may return a cleanup function, which React calls on unmount; when one is returned React skips calling the ref with null.",
+      "quote": "When the component unmounts, React will call the cleanup function returned from the ref callback. This works for DOM refs, refs to class components, and useImperativeHandle. … Previously, React would call ref functions with null when unmounting the component. If your ref returns a cleanup function, React will now skip this step.",
+      "loc": {
+        "heading": "Cleanup functions for refs",
+        "lines": [
+          615,
+          619
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "Because of ref cleanups, TypeScript rejects any other return value from a ref callback; the fix is to avoid implicit returns.",
+      "quote": "Due to the introduction of ref cleanup functions, returning anything else from a ref callback will now be rejected by TypeScript. The fix is usually to stop using implicit returns",
+      "loc": {
+        "heading": "Cleanup functions for refs",
+        "lines": [
+          623,
+          623
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "React 18.3 equals 18.2 plus warnings for deprecated APIs needed for 19; the guide recommends upgrading to 18.3 first.",
+      "quote": "we’ve published a react@18.3 release that is identical to 18.2 but adds warnings for deprecated APIs and other changes that are needed for React 19. We recommend upgrading to React 18.3 first to help identify any issues before upgrading to React 19.",
+      "loc": {
+        "heading": "React 19 Upgrade Guide",
+        "lines": [
+          35,
+          37
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "React 19 requires the new JSX transform (introduced 2020); without it React logs an outdated-transform warning.",
+      "quote": "New JSX Transform is now required … In React 19, we’re adding additional improvements like using ref as a prop and JSX speed improvements that require the new transform.",
+      "loc": {
+        "heading": "Installing",
+        "lines": [
+          63,
+          65
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Install commands: react and react-dom at ^19.0.0 with --save-exact, plus @types/react and @types/react-dom for TypeScript.",
+      "quote": "npm install --save-exact react@^19.0.0 react-dom@^19.0.0",
+      "loc": {
+        "heading": "Installing",
+        "lines": [
+          77,
+          77
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "One codemod recipe runs all React 19 codemods (replace-reactdom-render, replace-string-ref, replace-act-import, replace-use-form-state, prop-types-typescript) but not the TypeScript changes; types-react-codemod covers types.",
+      "quote": "npx codemod@latest react/19/migration-recipe",
+      "loc": {
+        "heading": "Codemods",
+        "lines": [
+          105,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "React 19 no longer re-throws render errors: uncaught ones go to window.reportError, caught ones to console.error; createRoot/hydrateRoot gain onUncaughtError and onCaughtError.",
+      "quote": "Uncaught Errors: Errors that are not caught by an Error Boundary are reported to window.reportError. Caught Errors: Errors that are caught by an Error Boundary are reported to console.error.",
+      "loc": {
+        "heading": "Errors in render are not re-thrown",
+        "lines": [
+          133,
+          135
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "propTypes checks are removed and silently ignored; defaultProps is removed for function components (use ES6 default parameters) but kept for classes.",
+      "quote": "In React 19, we’re removing the propType checks from the React package, and using them will be silently ignored. … We’re also removing defaultProps from function components in place of ES6 default parameters. Class components will continue to support defaultProps since there is no ES6 alternative.",
+      "loc": {
+        "heading": "Removed: propTypes and defaultProps for functions",
+        "lines": [
+          163,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Legacy Context (contextTypes/getChildContext) is removed; class components migrate to contextType.",
+      "quote": "In React 19, we’re removing Legacy Context to make React slightly smaller and faster.",
+      "loc": {
+        "heading": "Removed: Legacy Context using contextTypes and getChildContext",
+        "lines": [
+          213,
+          213
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "String refs are removed (deprecated since 16.3.0); class components migrate to ref callbacks.",
+      "quote": "In React 19, we’re removing string refs to make React simpler and easier to understand.",
+      "loc": {
+        "heading": "Removed: string refs",
+        "lines": [
+          297,
+          297
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "Module pattern factories are removed; migrate to regular functions.",
+      "quote": "In React 19, we’re removing support for module pattern factories, and you’ll need to migrate to regular functions",
+      "loc": {
+        "heading": "Removed: Module pattern factories",
+        "lines": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "act moved from react-dom/test-utils to react; all other test-utils functions error when called.",
+      "quote": "We’ve moved act from react-dom/test-utils to the react package … All other test-utils functions have been removed. … In React 19, these functions will error when called and their exports will be removed in a future version.",
+      "loc": {
+        "heading": "Removed: react-dom/test-utils",
+        "lines": [
+          401,
+          413
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "ReactDOM.render and ReactDOM.hydrate are removed; migrate to createRoot and hydrateRoot from react-dom/client.",
+      "quote": "In React 19, we’re removing ReactDOM.render and you’ll need to migrate to using ReactDOM.createRoot",
+      "loc": {
+        "heading": "Removed: ReactDOM.render",
+        "lines": [
+          425,
+          425
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "ReactDOM.hydrate is removed in favor of ReactDOM.hydrateRoot.",
+      "quote": "In React 19, we’re removing ReactDOM.hydrate you’ll need to migrate to using ReactDOM.hydrateRoot,",
+      "loc": {
+        "heading": "Removed: ReactDOM.hydrate",
+        "lines": [
+          449,
+          449
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "ReactDOM.findDOMNode is removed; replace it with DOM refs.",
+      "quote": "We’re removing findDOMNode because it was a legacy escape hatch that was slow to execute, fragile to refactoring, only returned the first child, and broke abstraction levels",
+      "loc": {
+        "heading": "Removed: ReactDOM.findDOMNode",
+        "lines": [
+          493,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "element.ref is deprecated in favor of element.props.ref, and accessing it warns.",
+      "quote": "React 19 supports ref as a prop, so we’re deprecating the element.ref in place of element.props.ref.",
+      "loc": {
+        "heading": "Deprecated: element.ref",
+        "lines": [
+          533,
+          533
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "react-test-renderer is deprecated, logs a warning and uses concurrent rendering in 19.",
+      "quote": "In React 19, react-test-renderer logs a deprecation warning, and has switched to concurrent rendering.",
+      "loc": {
+        "heading": "Deprecated: react-test-renderer",
+        "lines": [
+          547,
+          547
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "In React 19 Strict Mode's double render reuses useMemo/useCallback results from the first render, and Strict Mode double-invokes ref callbacks on initial mount in development.",
+      "quote": "When double rendering in Strict Mode in development, useMemo and useCallback will reuse the memoized results from the first render during the second render. … during development, Strict Mode will double-invoke ref callback functions on initial mount, to simulate what happens when a mounted component is replaced by a Suspense fallback.",
+      "loc": {
+        "heading": "StrictMode changes",
+        "lines": [
+          555,
+          557
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "In 19, a suspending component makes React commit the nearest fallback at once, then render the suspended siblings to pre-warm lazy requests.",
+      "quote": "In React 19, when a component suspends, React will immediately commit the fallback of the nearest Suspense boundary without waiting for the entire sibling tree to render. After the fallback commits, React schedules another render for the suspended siblings to “pre-warm” lazy requests in the rest of the tree",
+      "loc": {
+        "heading": "Improvements to Suspense",
+        "lines": [
+          561,
+          561
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "React 19 no longer ships UMD builds; the guide recommends an ESM CDN such as esm.sh for script tags.",
+      "quote": "Starting with React 19, React will no longer produce UMD builds to reduce the complexity of its testing and release process.",
+      "loc": {
+        "heading": "UMD builds removed",
+        "lines": [
+          571,
+          571
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "TypeScript type changes are migrated with types-react-codemod's preset-19.",
+      "quote": "npx types-react-codemod@latest preset-19 ./path-to-app",
+      "loc": {
+        "heading": "Removed deprecated TypeScript types",
+        "lines": [
+          607,
+          607
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "19.2.0 (October 1, 2025) added <Activity>, useEffectEvent (Effect Events), cacheSignal for RSC, and React Performance tracks.",
+      "quote": "[`<Activity>`](https://react.dev/reference/react/Activity): A new API to hide and restore the UI and internal state of its children. - [`useEffectEvent`](https://react.dev/reference/react/useEffectEvent) is a React Hook that lets you extract non-reactive logic into an [Effect Event]",
+      "loc": {
+        "heading": "## 19.2.0 (October 1st, 2025)",
+        "lines": [
+          56,
+          57
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "19.2.0's cacheSignal tells RSC code when the cache() lifetime is over.",
+      "quote": "(for RSCs) lets your know when the `cache()` lifetime is over.",
+      "loc": {
+        "heading": "### New React Features",
+        "lines": [
+          58,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "19.2.0 added resume APIs for partial pre-rendering (Web and Node streams) and made prerender return a postponed state.",
+      "quote": "Updated [`prerender`](https://react.dev/reference/react-dom/static/prerender) APIs to return a `postponed` state that can be passed to the `resume` APIs.",
+      "loc": {
+        "heading": "### New React DOM Features",
+        "lines": [
+          69,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "19.2.0 made React DOM batch Suspense boundary reveals on the server path as on the client, and changed useId output to use underscores instead of colons.",
+      "quote": "React DOM now batches suspense boundary reveals, matching the behavior of client side rendering. … Use underscore instead of `:` IDs generated by useId",
+      "loc": {
+        "heading": "### Notable changes",
+        "lines": [
+          73,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "19.1.0 (March 28, 2025) added Owner Stacks and captureOwnerStack, both development-only.",
+      "quote": "An Owner Stack is a string representing the components that are directly responsible for rendering a particular component. … Owner Stacks are only available in development builds.",
+      "loc": {
+        "heading": "### Owner Stack",
+        "lines": [
+          173,
+          173
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "19.1.0 made Suspense boundaries usable anywhere (client, server, hydration), changed useId format to «r123», and removed React.act from production builds.",
+      "quote": "Enhanced support for Suspense boundaries to be used anywhere, including the client, server, and during hydration.",
+      "loc": {
+        "heading": "### React",
+        "lines": [
+          180,
+          180
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "19.1.0 changed useId output from :r123: to «r123» and stopped exporting React.act in production builds.",
+      "quote": "Updated `useId` to use valid CSS selectors, changing format from `:r123:` to `«r123»`. … React.act is no longer available in production builds.",
+      "loc": {
+        "heading": "### React",
+        "lines": [
+          187,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "The 19.1.x and 19.2.x patch releases from Dec 2025 to June 2026 are React Server Components hardening fixes (DoS mitigations, loop and cycle protections), with 19.2.7 fixing a FormData regression from 19.2.6.",
+      "quote": "Add more DoS mitigations to Server Actions, and harden Server Components",
+      "loc": {
+        "heading": "## 19.2.4 (Jan 26, 2026)",
+        "lines": [
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "19.2.7 (June 1, 2026) fixed missing FormData entries in Server Actions, a regression from 19.2.6.",
+      "quote": "Fixed missing `FormData` entries in Server Actions which regressed in 19.2.6",
+      "loc": {
+        "heading": "## 19.2.7 (June 1, 2026)",
+        "lines": [
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "19.3.0 was released on September 9, 2026.",
+      "quote": "19.3.0 (September 9, 2026)",
+      "loc": {
+        "heading": "v19.3.0",
+        "lines": [
+          185,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "19.3.0 added <ViewTransition /> and addTransitionType for View Transition animations, and refs on <Fragment /> (Fragment Refs).",
+      "quote": "<ViewTransition />: Adds <ViewTransition /> and addTransitionType APIs to power View Transition animations in React … Fragment Refs: Add Refs to <Fragment /> to support composable platform behavior",
+      "loc": {
+        "heading": "New React Features",
+        "lines": [
+          238,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "19.3.0 added react-dom browser(): use(browser()) inside a Suspense boundary marks a subtree browser-only; plus an onBrowserBailout option on react-dom/server.",
+      "quote": "browser(): a new react-dom API that returns a usable which errors during server rendering and resolves in the browser. use(browser()) inside a <Suspense> boundary marks a subtree as browser-only without reporting a recoverable error",
+      "loc": {
+        "heading": "New React DOM Features",
+        "lines": [
+          244,
+          244
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "19.3.0 makes Transitions render independently instead of entangled into one render.",
+      "quote": "Transitions now render independently instead of being entangled into a single render, so a slow transition no longer holds up unrelated ones",
+      "loc": {
+        "heading": "Notable changes",
+        "lines": [
+          252,
+          252
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "19.3.0 adds a DEV-only warning when a component seems unblocked by a conditional use() call, and enables Trusted Types integration.",
+      "quote": "Added a DEV-only warning when a component appears to have been unblocked by calling use() conditionally",
+      "loc": {
+        "heading": "Notable changes",
+        "lines": [
+          254,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "19.3.0 enables Trusted Types API integration.",
+      "quote": "Enable Trusted Types API integration",
+      "loc": {
+        "heading": "Notable changes",
+        "lines": [
+          250,
+          250
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "19.3.0 makes Strict Mode double-invoke effects after Fast Refresh.",
+      "quote": "Double invoke effects in StrictMode after Fast Refresh",
+      "loc": {
+        "heading": "Fast Refresh Fixes",
+        "lines": [
+          272,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "19.3.0 limits Owner Stacks to 10 frames.",
+      "quote": "Limit owner stacks to 10 frames",
+      "loc": {
+        "heading": "Activity Fixes",
+        "lines": [
+          338,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "19.3.0 fires onReset when React resets a form automatically, and batches resize-event updates until the next frame.",
+      "quote": "Fire onReset when automatically resetting forms … Batch updates from resize events until the next frame",
+      "loc": {
+        "heading": "React DOM",
+        "lines": [
+          372,
+          378
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "Each render's state values are fixed, so a handler that calls setNumber(number + 1) three times uses the same number each time.",
+      "quote": "each render’s state values are fixed, so the value of number inside the first render’s event handler is always 0, no matter how many times you call setNumber(1)",
+      "loc": {
+        "heading": "React batches state updates",
+        "lines": [
+          172,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "React waits until all code in the event handlers has run before processing state updates; this is called batching and the UI updates only after the handler completes.",
+      "quote": "React waits until all code in the event handlers has run before processing your state updates. … But this also means that the UI won’t be updated until after your event handler, and any code in it, completes. This behavior, also known as batching, makes your React app run much faster.",
+      "loc": {
+        "heading": "React batches state updates",
+        "lines": [
+          180,
+          186
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S7",
+      "summary": "React does not batch across separate intentional events such as two clicks.",
+      "quote": "React does not batch across multiple intentional events like clicks—each click is handled separately.",
+      "loc": {
+        "heading": "React batches state updates",
+        "lines": [
+          188,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "An updater function (n => n + 1) is queued and applied during the next render, each receiving the previous updater's result.",
+      "quote": "React queues this function to be processed after all the other code in the event handler has run. During the next render, React goes through the queue and gives you the final updated state.",
+      "loc": {
+        "heading": "Updating the same state multiple times before the next render",
+        "lines": [
+          223,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "The queue holds updater functions and plain values; a plain value adds a 'replace with' entry that ignores what is already queued.",
+      "quote": "An updater function (e.g. n => n + 1) gets added to the queue. Any other value (e.g. number 5) adds “replace with 5” to the queue, ignoring what’s already queued.",
+      "loc": {
+        "heading": "What happens if you replace state after updating it",
+        "lines": [
+          370,
+          372
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "Updater functions run during rendering, so they must be pure; Strict Mode runs each twice and discards the second result.",
+      "quote": "Updater functions run during rendering, so updater functions must be pure and only return the result. Don’t try to set state from inside of them or run other side effects. In Strict Mode, React will run each updater function twice (but discard the second result) to help you find mistakes.",
+      "loc": {
+        "heading": "What happens if you replace state after updating it",
+        "lines": [
+          374,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S8",
+      "summary": "Setup runs when the component commits; after each commit with changed dependencies React runs cleanup with old values then setup with new values; cleanup runs once more after removal from the DOM.",
+      "quote": "When your component commits, React will run your setup function. After every commit with changed dependencies, React will first run the cleanup function (if you provided it) with the old values, and then run your setup function with the new values. After your component is removed from the DOM, React will run your cleanup function.",
+      "loc": {
+        "heading": "Parameters",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S8",
+      "summary": "Dependencies list every reactive value used in setup, must have a constant length and be written inline, are compared with Object.is, and if omitted the Effect re-runs after every commit.",
+      "quote": "The list of dependencies must have a constant number of items and be written inline like [dep1, dep2, dep3]. React will compare each dependency with its previous value using the Object.is comparison. If you omit this argument, your Effect will re-run after every commit of the component.",
+      "loc": {
+        "heading": "Parameters",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S8",
+      "summary": "With Strict Mode on, React runs one extra development-only setup+cleanup cycle before the first real setup.",
+      "quote": "When Strict Mode is on, React will run one extra development-only setup+cleanup cycle before the first real setup.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          397,
+          397
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S8",
+      "summary": "An Effect not caused by an interaction generally runs after the browser paints; one caused by an interaction (a click) may run before paint.",
+      "quote": "If your Effect wasn’t caused by an interaction (like a click), React will generally let the browser paint the updated screen first before running your Effect. … If your Effect is caused by an interaction (like a click), React may run your Effect before the browser paints the updated screen.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          401,
+          403
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S8",
+      "summary": "Effects run only on the client, never during server rendering.",
+      "quote": "Effects only run on the client. They don’t run during server rendering.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          407,
+          407
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S8",
+      "summary": "With an empty dependency array the Effect does not re-run on prop or state changes; with a list it runs after the initial commit and after commits where dependencies changed.",
+      "quote": "An Effect with empty dependencies doesn’t re-run when any of your component’s props or state change.",
+      "loc": {
+        "heading": "Specifying reactive dependencies",
+        "lines": [
+          957,
+          957
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S8",
+      "summary": "Effect Events (useEffectEvent) are not reactive and must always be left out of the Effect's dependencies.",
+      "quote": "Effect Events are not reactive and must always be omitted from dependencies of your Effect.",
+      "loc": {
+        "heading": "Reading the latest props and state from an Effect",
+        "lines": [
+          1339,
+          1339
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S9",
+      "summary": "useTransition takes no parameters and returns [isPending, startTransition].",
+      "quote": "useTransition returns an array with exactly two items: The isPending flag that tells you whether there is a pending Transition. The startTransition function that lets you mark updates as a Transition.",
+      "loc": {
+        "heading": "Returns",
+        "lines": [
+          367,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S9",
+      "summary": "React calls the action immediately and marks state updates scheduled synchronously during it as Transitions; updates after an await currently need another startTransition wrapper.",
+      "quote": "React calls action immediately with no parameters and marks all state updates scheduled synchronously during the action function call as Transitions. Any async calls that are awaited in the action will be included in the Transition, but currently require wrapping any set functions after the await in an additional startTransition",
+      "loc": {
+        "heading": "Parameters",
+        "lines": [
+          435,
+          435
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S9",
+      "summary": "State updates in a setTimeout inside startTransition are not marked as Transitions.",
+      "quote": "If you try to perform state updates in a setTimeout, for example, they won’t be marked as Transitions.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          447,
+          447
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S9",
+      "summary": "A Transition update is interrupted by other state updates, and Transition updates cannot control text inputs.",
+      "quote": "A state update marked as a Transition will be interrupted by other state updates. … Transition updates can’t be used to control text inputs.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          453,
+          455
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S9",
+      "summary": "The useTransition page says React currently batches multiple ongoing Transitions together.",
+      "quote": "If there are multiple ongoing Transitions, React currently batches them together. This is a limitation that may be removed in a future release.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          457,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S9",
+      "summary": "startTransition has a stable identity, so it is often left out of Effect dependencies.",
+      "quote": "The startTransition function has a stable identity, so you will often see it omitted from Effect dependencies, but including it will not cause the Effect to fire.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          451,
+          451
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S10",
+      "summary": "When children suspend the boundary shows fallback and switches back when data is ready; a suspending fallback activates the closest parent boundary.",
+      "quote": "Suspense will automatically switch to fallback when children suspends, and back to children when the data is ready. If fallback suspends while rendering, it will activate the closest parent Suspense boundary.",
+      "loc": {
+        "heading": "Props",
+        "lines": [
+          361,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S10",
+      "summary": "Suspense does not detect data fetched in an Effect or event handler, and no state is kept for a tree that suspended before first mount.",
+      "quote": "Suspense does not detect when data is fetched inside an Effect or event handler. It only activates in the cases listed below. React does not preserve any state for renders that got suspended before they were able to mount for the first time.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          367,
+          369
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S10",
+      "summary": "Already shown content is replaced by the fallback again on re-suspend unless the update came from startTransition or useDeferredValue.",
+      "quote": "If Suspense was displaying content for the tree, but then it suspended again, the fallback will be shown again unless the update causing it was caused by startTransition or useDeferredValue.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          371,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S10",
+      "summary": "React reveals suspended content at most once every 300 ms; boundaries ready within that window reveal together.",
+      "quote": "React reveals suspended content at most once every 300ms, measured from the last reveal. Boundaries that become ready within that window are revealed together rather than one at a time.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          373,
+          373
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S10",
+      "summary": "When visible content is hidden because it suspended again, React cleans up its layout Effects and fires them again when it is shown.",
+      "quote": "If React needs to hide the already visible content because it suspended again, it will clean up layout Effects in the content tree. When the content is ready to be shown again, React will fire the layout Effects again.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          375,
+          375
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S10",
+      "summary": "What activates a boundary includes lazy component code and reading a Promise with use, plus stylesheets with precedence and streaming HTML.",
+      "quote": "Lazy-loading component code with lazy. Reading a Promise with use, including data streamed from Server Components or loaded through a Suspense-enabled framework.",
+      "loc": {
+        "heading": "What activates a Suspense boundary",
+        "lines": [
+          383,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S10",
+      "summary": "In a Transition React waits for enough data to avoid an unwanted fallback, but new boundaries still show fallbacks and urgent updates are not delayed; opt in with startTransition or useDeferredValue.",
+      "quote": "During a Transition, React will wait until enough data has loaded to prevent an unwanted fallback from appearing … However, any newly rendered Suspense boundaries will still immediately display fallbacks to avoid blocking the UI … React will only prevent unwanted fallbacks during non-urgent updates. It will not delay a render if it’s the result of an urgent update.",
+      "loc": {
+        "heading": "How do I prevent the UI from being replaced by a fallback during an update?",
+        "lines": [
+          1458,
+          1474
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S3",
+      "summary": "An async transition sets isPending to true at once, runs the requests, and sets it back to false after the transitions finish.",
+      "quote": "The async transition will immediately set the isPending state to true, make the async request(s), and switch isPending to false after any transitions.",
+      "loc": {
+        "heading": "Actions",
+        "lines": [
+          165,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S4",
+      "summary": "React.createFactory is removed; migrate to JSX.",
+      "quote": "In React 19, we’re removing createFactory and you’ll need to migrate to JSX",
+      "loc": {
+        "heading": "Removed: React.createFactory",
+        "lines": [
+          369,
+          369
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S4",
+      "summary": "ReactDOM.unmountComponentAtNode is removed in favor of root.unmount().",
+      "quote": "ReactDOM.unmountComponentAtNode was deprecated in March 2022 (v18.0.0). In React 19, you’ll need to migrate to using root.unmount().",
+      "loc": {
+        "heading": "Removed: unmountComponentAtNode",
+        "lines": [
+          471,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S6",
+      "summary": "19.3.0 stops Strict Mode from invoking effects on moved children.",
+      "quote": "Don't invoke effects on moved children in StrictMode",
+      "loc": {
+        "heading": "Activity Fixes",
+        "lines": [
+          316,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S6",
+      "summary": "19.3.0 (React Server section) makes Strict Mode double-invoke effects during hydration.",
+      "quote": "Double invoke effects in Strict Mode during hydration",
+      "loc": {
+        "heading": "React Server",
+        "lines": [
+          428,
+          428
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Are several ongoing Transitions batched into one render?",
+      "facts": [
+        "F84",
+        "F61"
+      ],
+      "note": "useTransition reference says they are batched together; the 19.3.0 release notes say Transitions now render independently."
+    },
+    {
+      "id": "X2",
+      "topic": "May use be called conditionally?",
+      "facts": [
+        "F23",
+        "F62"
+      ],
+      "note": "React 19 post says use can be called conditionally; 19.3.0 adds a DEV warning when a component seems unblocked by a conditional use()."
+    },
+    {
+      "id": "X3",
+      "topic": "Does a form Action reset the form?",
+      "facts": [
+        "F15",
+        "F18"
+      ],
+      "note": "The summary says the form resets after submission; the detailed section limits it to success and uncontrolled components."
+    }
+  ]
+}

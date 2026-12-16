@@ -1,0 +1,977 @@
+{
+  "profile": "practitioner",
+  "question": "How the Next.js team and recognised practitioners say to use Next.js 16 data fetching, caching and Server Functions in real apps: the data-security guide (Data Access Layer, DTOs, server-only, the taint APIs, checking authentication and authorization inside every Server Function); the 'How to Think About Security in Next.js' post (actions as public endpoints, unguessable but not secret action ids, dead-code elimination of unused actions, closure encryption and NEXT_SERVER_ACTIONS_ENCRYPTION_KEY, POST-only and Origin/Host checks, serverActions.allowedOrigins); the Next.js 16 release post (Cache Components, updateTag, refresh, revalidateTag with a profile); input validation with a schema before use; tag naming and invalidation granularity; choosing between use cache, React cache and no cache; avoiding request waterfalls.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://nextjs.org/docs/app/guides/data-security",
+      "cache": "cache/23a087193901.txt",
+      "fetched": "2026-12-16T09:14:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official docs guide, v16.5.2 docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://nextjs.org/blog/next-16",
+      "cache": "cache/7405f8a4072c.txt",
+      "fetched": "2026-12-16T09:14:45Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official release post, 21 Oct 2025)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://nextjs.org/blog/security-nextjs-server-components-actions",
+      "cache": "cache/e92f31cadc02.txt",
+      "fetched": "2026-12-16T09:14:45Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Next.js blog post, 23 Oct 2023, written for Next.js 14)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://nextjs.org/docs/app/getting-started/fetching-data",
+      "cache": "cache/848598f4d3d8.txt",
+      "fetched": "2026-12-16T09:16:30Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official docs, Getting Started: Fetching Data)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://nextjs.org/docs/app/guides/server-actions",
+      "cache": "cache/2afa4435ee71.txt",
+      "fetched": "2026-12-16T09:15:42Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official docs guide, Server Actions and Mutations, v16.5.2)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://vercel.com/kb/fde/caching-antipatterns",
+      "cache": "cache/909e85d8674f.txt",
+      "fetched": "2026-12-16T09:15:44Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering guide by Vercel's Forward Deployed Engineering team, 19 Nov 2026; not the Next.js docs themselves)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "fetched": "2026-12-16T09:17:20Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "github.com/vercel/next.js/",
+      "rank_basis": "tier A: github.com/vercel/next.js/ (docs Markdown at release tag v16.5.2)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The guide names three data-fetching approaches by project size and age and recommends the Data Access Layer for new projects.",
+      "quote": "There are three main approaches we recommend for fetching data in Next.js, depending on the size and age of your project: … Data Access Layer: for new projects.",
+      "loc": {
+        "heading": "Data fetching approaches",
+        "lines": [
+          319,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The guide recommends picking one data-fetching approach and not mixing them, so developers and auditors know what to expect.",
+      "quote": "We recommend choosing one data fetching approach and avoiding mixing them. This makes it clear for both developers working in your code base and security auditors what to expect.",
+      "loc": {
+        "heading": "Data fetching approaches",
+        "lines": [
+          327,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "A Data Access Layer is an internal library that controls data fetching; it should run only on the server, perform authorization checks and return minimal DTOs.",
+      "quote": "For new projects, we recommend creating a dedicated Data Access Layer (DAL). This is an internal library that controls how and when data is fetched, and what gets passed to your render context. A Data Access Layer should: Only run on the server. Perform authorization checks. Return safe, minimal Data Transfer Objects (DTOs).",
+      "loc": {
+        "heading": "Data Access Layer",
+        "lines": [
+          359,
+          367
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Secrets go in environment variables, and only the Data Access Layer should read process.env.",
+      "quote": "Secret keys should be stored in environment variables, but only the Data Access Layer should access process.env. This keeps secrets from being exposed to other parts of the application.",
+      "loc": {
+        "heading": "Data Access Layer",
+        "lines": [
+          437,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "React's taint APIs (experimental_taintObjectReference, experimental_taintUniqueValue) are enabled with experimental.taint and are an extra layer; data must still be filtered in the DAL.",
+      "quote": "You can enable usage in your Next.js app with the experimental.taint option in next.config.js: … This prevents the tainted objects or values from being passed to the client. However, it's an additional layer of protection, you should still filter and sanitize the data in your DAL before passing it to React's render context.",
+      "loc": {
+        "heading": "Tainting",
+        "lines": [
+          534,
+          544
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Marking a module with the server-only package makes the build fail if a client module imports it.",
+      "quote": "This ensures that proprietary code or internal business logic stays on the server by causing a build error if the module is imported in the client environment.",
+      "loc": {
+        "heading": "Preventing client-side execution of server-only code",
+        "lines": [
+          562,
+          562
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "An exported Server Action is reachable by direct POST even if nothing in the code imports it.",
+      "quote": "By default, when a Server Action is created and exported, it is reachable via a direct POST request, not just through your application's UI. This means, even if a Server Action or utility function is not imported elsewhere in your code, it can still be called externally.",
+      "loc": {
+        "heading": "Built-in Server Actions Security features",
+        "lines": [
+          578,
+          578
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Built-in protections: encrypted, non-deterministic action IDs recalculated between builds, and dead-code elimination of unused actions; IDs are cached up to 14 days, and authentication and authorization must still be checked in each action.",
+      "quote": "Secure action IDs: Next.js creates encrypted, non-deterministic IDs to allow the client to reference and call the Server Action. These IDs are periodically recalculated between builds for enhanced security. Dead code elimination: Unused Server Actions (referenced by their IDs) are removed from client bundle to avoid public access. … The IDs are created during compilation and are cached for a maximum of 14 days. … However, you should still treat Server Actions as reachable via direct POST requests and verify authentication and authorization inside each one.",
+      "loc": {
+        "heading": "Built-in Server Actions Security features",
+        "lines": [
+          582,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Client input (form data, URL params, headers, searchParams) should always be validated because it can be modified.",
+      "quote": "You should always validate input from client, as they can be easily modified. For example, form data, URL parameters, headers, and searchParams:",
+      "loc": {
+        "heading": "Validating client input",
+        "lines": [
+          606,
+          606
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "A page-level authentication check does not cover the Server Actions defined in that page; each action must re-verify the caller.",
+      "quote": "A page-level authentication check does not extend to the Server Actions defined within it. Always re-verify inside the action:",
+      "loc": {
+        "heading": "Authentication and authorization",
+        "lines": [
+          635,
+          635
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Beyond authentication, an action must check authorization on the specific resource to prevent IDOR.",
+      "quote": "Beyond authentication (is the user logged in?), remember to check authorization (does this user have permission to act on this specific resource?). This prevents Insecure Direct Object Reference (IDOR) vulnerabilities:",
+      "loc": {
+        "heading": "Authentication and authorization",
+        "lines": [
+          666,
+          666
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The DAL pattern also applies to mutations, keeping auth and database logic in a server-only module while the 'use server' action stays thin; action return values should contain only what the UI needs.",
+      "quote": "Just as we recommend a Data Access Layer for reading data, you can apply the same pattern to mutations. This keeps authentication, authorization, and database logic in a dedicated server-only module, while \"use server\" actions stay thin.",
+      "loc": {
+        "heading": "Using a Data Access Layer for mutations",
+        "lines": [
+          695,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Server Action return values are serialized to the client, so only what the UI needs should be returned, not raw records.",
+      "quote": "Server Action return values are serialized and sent to the client. Only return what the UI needs, not raw database records.",
+      "loc": {
+        "heading": "Controlling return values",
+        "lines": [
+          739,
+          739
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Closed-over variables of inline actions are encrypted automatically with a key generated per build, but the guide advises against relying on encryption alone for sensitive values.",
+      "quote": "To prevent sensitive data from being exposed to the client, Next.js automatically encrypts the closed-over variables. A new private key is generated for each action every time a Next.js application is built. This means actions can only be invoked for a specific build. … We don't recommend relying on encryption alone to prevent sensitive values from being exposed on the client.",
+      "loc": {
+        "heading": "Closures and encryption",
+        "lines": [
+          809,
+          813
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "When self-hosting on several servers, NEXT_SERVER_ACTIONS_ENCRYPTION_KEY keeps one key across builds and instances; it must be base64 decoding to 16, 24 or 32 bytes.",
+      "quote": "To mitigate this, you can overwrite the encryption key using the process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY environment variable. Specifying this variable ensures that your encryption keys are persistent across builds, and all server instances use the same key. The key must be a base64-encoded value whose decoded length matches a valid AES key size (16, 24, or 32 bytes).",
+      "loc": {
+        "heading": "Overwriting encryption keys (advanced)",
+        "lines": [
+          819,
+          821
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Server Actions accept only POST and abort requests whose Origin does not match Host or X-Forwarded-Host; behind reverse proxies the guide recommends experimental.serverActions.allowedOrigins.",
+      "quote": "Behind the scenes, Server Actions use the POST method, and only this HTTP method is allowed to invoke them. … Server Actions in Next.js also compare the Origin header to the Host header (or X-Forwarded-Host). If these don't match, the request will be aborted. … it's recommended to use the experimental.serverActions.allowedOrigins option to specify additional trusted hosts.",
+      "loc": {
+        "heading": "Allowed origins (advanced)",
+        "lines": [
+          831,
+          835
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "Mutations must not run as render side effects; Next.js blocks setting cookies or revalidating caches during render, and mutations belong in Server Actions.",
+      "quote": "Mutations (e.g. logging out users, updating databases, invalidating caches) should never be a side-effect, either in Server or Client Components. Next.js explicitly prevents setting cookies or triggering cache revalidation within render methods to avoid unintended side effects.",
+      "loc": {
+        "heading": "Avoiding side-effects during rendering",
+        "lines": [
+          852,
+          852
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Cache Components center on the 'use cache' directive for pages, components and functions, with compiler-generated cache keys; caching is entirely opt-in and dynamic code runs at request time by default.",
+      "quote": "They center around the new \"use cache\" directive, which can be used to cache pages, components, and functions, and which leverages the compiler to automatically generate cache keys wherever it's used. Unlike the implicit caching found in previous versions of the App Router, caching with Cache Components is entirely opt-in. All dynamic code in any page, layout, or API route is executed at request time by default",
+      "loc": {
+        "heading": "Copy link to headingCache Components",
+        "lines": [
+          215,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Cache Components is enabled with cacheComponents: true in next.config.ts, and the experimental.ppr flag was removed in its favour.",
+      "quote": "Note: as previously announced in the beta release, the previous experimental experimental.ppr flag and configuration options have been removed in favor of the Cache Components configuration.",
+      "loc": {
+        "heading": "Copy link to headingCache Components",
+        "lines": [
+          233,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "In 16, revalidateTag takes a cacheLife profile as the second argument for stale-while-revalidate; the one-argument form is deprecated, and the team recommends 'max' for most cases.",
+      "quote": "revalidateTag() now requires a cacheLife profile as the second argument to enable stale-while-revalidate (SWR) behavior: … // ⚠️ Deprecated - single argument form … We recommend using 'max' for most cases, as it enables background revalidation for long-lived content.",
+      "loc": {
+        "heading": "Copy link to headingrevalidateTag() (updated)",
+        "lines": [
+          405,
+          422
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "revalidateTag with a profile suits static content that tolerates eventual consistency; for read-your-writes, use updateTag in Server Actions.",
+      "quote": "Use revalidateTag() when you want to invalidate only properly tagged cached entries with stale-while-revalidate behavior. This is ideal for static content that can tolerate eventual consistency. Migration guidance: Add the second argument with a cacheLife profile (we recommend 'max') for SWR behavior, or use updateTag() in Server Actions if you need read-your-writes semantics.",
+      "loc": {
+        "heading": "Copy link to headingrevalidateTag() (updated)",
+        "lines": [
+          424,
+          426
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "updateTag is Server Actions-only and gives read-your-writes: it expires the tag and reads fresh data in the same request, aimed at forms and user settings.",
+      "quote": "updateTag() is a new Server Actions-only API that provides read-your-writes semantics, expiring and immediately reading fresh data within the same request:",
+      "loc": {
+        "heading": "Copy link to headingupdateTag() (new)",
+        "lines": [
+          430,
+          430
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "refresh is Server Actions-only, refreshes uncached data only, leaves the cache untouched, and complements the client router.refresh().",
+      "quote": "refresh() is a new Server Actions-only API for refreshing uncached data only. It doesn't touch the cache at all: … This API is complementary to the client-side router.refresh(). Use it when you need to refresh uncached data displayed elsewhere on the page after performing an action.",
+      "loc": {
+        "heading": "Copy link to headingrefresh() (new)",
+        "lines": [
+          447,
+          462
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The post is dated 23 Oct 2023 and written by Sebastian Markbage; it describes Next.js 14 behaviour.",
+      "quote": "23 Oct 2023 … How to Think About Security in Next.js … Sebastian Markbåge",
+      "loc": {
+        "heading": "Blog",
+        "lines": [
+          101,
+          107
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "In the DAL approach, every API should take the current user and check access before returning data, so a Server Component only sees data the requester may access.",
+      "quote": "Every API should accept the current user and check if the user can see this data before returning it. The principle is that a Server Component function body should only see data that the current user issuing the request is authorized to have access to.",
+      "loc": {
+        "heading": "Copy link to headingData Access Layer",
+        "lines": [
+          173,
+          173
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "DTOs are the DAL's return objects that are safe to send to the client as is.",
+      "quote": "These methods should expose objects that are safe to be transferred to the client as is. We like to call these Data Transfer Objects (DTO) to clarify that they're ready to be consumed by the client.",
+      "loc": {
+        "heading": "Copy link to headingData Access Layer",
+        "lines": [
+          228,
+          228
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Taint APIs do not block values extracted or derived from a tainted object; keeping data out of Server Components via a DAL is the better defence.",
+      "quote": "However, even this doesn't block derived values. It's better to avoid data getting into the Server Components in the first place - using a Data Access Layer.",
+      "loc": {
+        "heading": "Copy link to headingServer Only",
+        "lines": [
+          351,
+          353
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "searchParams, params and headers are untrusted and must be re-verified on every read; access control and cookies() should be re-read when reading data, not passed as props.",
+      "quote": "They should not be trusted and needs to be re-verified each time they are read. … The principle is to always re-read access control and cookies() whenever reading data. Don't pass it as props or params.",
+      "loc": {
+        "heading": "Copy link to headingRead",
+        "lines": [
+          369,
+          369
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "'use server' exposes an endpoint for every exported function; the action id was then a hash of the source location, and anyone holding it can call the action with any arguments.",
+      "quote": "The \"use server\" annotation exposes an end point that makes all exported functions invokable by the client. The identifiers is currently a hash of the source code location. As long as a user gets the handle to the id of an action, it can invoke it with any arguments.",
+      "loc": {
+        "heading": "Copy link to headingWrite",
+        "lines": [
+          393,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "Every action should first check the current user may invoke it and validate each argument, by hand or with a tool like zod; the argument list is to be treated as hostile.",
+      "quote": "As a result, those functions should always start by validating that the current user is allowed to invoke this action. Functions should also validate the integrity of each argument. This can be done manually or with a tool like zod.",
+      "loc": {
+        "heading": "Copy link to headingWrite",
+        "lines": [
+          395,
+          395
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "In Next.js 14 closed-over variables are encrypted with a per-build key; NEXT_SERVER_ACTIONS_ENCRYPTION_KEY sets a key that rotates more often or persists across builds.",
+      "quote": "In Next.js 14, the closed over variables are encrypted with the action ID before sent to the client. By default a private key is generated automatically during the build of a Next.js project. Each rebuild generates a new private key which means that each Server Action can only be invoked for a specific build. … If you need a key that rotates more frequently or is persistent across multiple builds, you can configure it manually using NEXT_SERVER_ACTIONS_ENCRYPTION_KEY environment variable.",
+      "loc": {
+        "heading": "Copy link to headingClosures",
+        "lines": [
+          435,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Arguments bound with .bind() are not encrypted, unlike closure variables.",
+      "quote": "Another alternative to using closures is to use the .bind(...) function in JavaScript. These are NOT encrypted.",
+      "loc": {
+        "heading": "Copy link to headingClosures",
+        "lines": [
+          441,
+          441
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Actions run only over POST, which with SameSite cookies stops most CSRF; Origin is also compared to Host; actions use no CSRF tokens, so HTML sanitization matters.",
+      "quote": "Behind the scenes, Server Actions are always implemented using POST and only this HTTP method is allowed to invoke them. This alone prevents most CSRF vulnerabilities in modern browsers, particularly due to Same-Site cookies being the default. As an additional protection Server Actions in Next.js 14 also compares the Origin header to the Host header (or X-Forwarded-Host). If they don't match, the Action will be rejected. … Server Actions doesn't use CSRF tokens, therefore HTML sanitization is crucial.",
+      "loc": {
+        "heading": "Copy link to headingCSRF",
+        "lines": [
+          462,
+          466
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Server Actions inherit the access control of the page they live on; to restrict them, the post suggests banning POST on that page.",
+      "quote": "Server Actions live on the page they're used on and as such inherit the same access control. If Middleware allows reading a page, you can also invoke actions on that page. To limit access to Server Actions on a page, you can ban the POST HTTP method on that page.",
+      "loc": {
+        "heading": "Copy link to headingCustom Routes and Middleware",
+        "lines": [
+          492,
+          492
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Identical fetch calls in a component tree are memoized, but fetch is not cached by default and blocks rendering; use 'use cache' or a Suspense boundary.",
+      "quote": "Identical fetch requests in a React component tree are memoized by default, so you can fetch data in the component that needs it instead of drilling props. fetch requests are not cached by default and will block the page from rendering until the request is complete. Use the use cache directive to cache results, or wrap the fetching component in <Suspense> to stream fresh data at request time.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          208,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "For a dependent (sequential) fetch, the first request blocks everything else, so it should resolve fast or be cached if the data changes rarely.",
+      "quote": "Ensure your data source can resolve the first request quickly, as it blocks everything else. If you can't optimize the request further, consider caching the result if the data changes infrequently.",
+      "loc": {
+        "heading": "Sequential data fetching",
+        "lines": [
+          473,
+          473
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Layouts and pages render in parallel, but awaits placed one after another in a component run sequentially; start the requests first and await them together with Promise.all (or Promise.allSettled to survive one failure).",
+      "quote": "However, within any component, multiple async/await requests can still be sequential if placed after the other. … Start multiple requests by calling fetch, then await them with Promise.all. Requests begin as soon as fetch is called.",
+      "loc": {
+        "heading": "Parallel data fetching",
+        "lines": [
+          481,
+          500
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "If one request fails, Promise.all fails as a whole; Promise.allSettled handles that.",
+      "quote": "If one request fails when using Promise.all, the entire operation will fail. To handle this, you can use the Promise.allSettled method instead.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          544,
+          544
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "Non-fetch data access (ORM, database) should be wrapped in React.cache so components share one result per request.",
+      "quote": "For data access that does not use fetch, such as an ORM or database query, wrap the function in React.cache. Multiple components can then call the function within the same request while sharing one result:",
+      "loc": {
+        "heading": "Reusing data with React.cache",
+        "lines": [
+          548,
+          548
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "React.cache is scoped to the current request; nothing is shared between requests.",
+      "quote": "React.cache is scoped to the current request only. Each request gets its own memoization scope with no sharing between requests.",
+      "loc": {
+        "heading": "Reusing data with React.cache",
+        "lines": [
+          591,
+          591
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "Preloading calls the data function without await before blocking work to avoid a waterfall; the function must deduplicate (fetch memoization, React.cache, or 'use cache' / 'use cache: private' with Cache Components).",
+      "quote": "To preload data, call the data-fetching function without await before blocking work, then call the same function in the component that consumes the result. The data-fetching function must deduplicate matching calls so the component can reuse the request started during preloading. … With Cache Components, add 'use cache' to the data-fetching function. If the function reads request APIs such as cookies() or headers(), use 'use cache: private'.",
+      "loc": {
+        "heading": "Preloading data",
+        "lines": [
+          597,
+          605
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "The docs advise keeping the preload function next to the component that consumes the data.",
+      "quote": "Keep the preload function next to the component that consumes the data. This makes the dependency easier to find if you move or remove the component:",
+      "loc": {
+        "heading": "Preloading data",
+        "lines": [
+          609,
+          609
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The client dispatches Server Actions one at a time, so Promise.all does not parallelize them; parallel work belongs inside one action, in a Server Component, or in a Route Handler.",
+      "quote": "Next.js dispatches Server Actions one at a time per client. … A consequence: do not rely on Promise.all to parallelize Server Actions from the client. If you need parallel work, do it inside a single Server Action, fetch in parallel from a Server Component, or use a Route Handler for non-mutation requests.",
+      "loc": {
+        "heading": "Sequential dispatch on the client",
+        "lines": [
+          321,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "An action runs as a POST against its page; the route is reachable by anyone who can send the same POST, so every action is an untrusted entry point.",
+      "quote": "The implementation stays on the server, but the route is reachable to anyone who can send the same POST. Treat every action as an untrusted entry point.",
+      "loc": {
+        "heading": "Security",
+        "lines": [
+          379,
+          379
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "Framework protections: Origin vs Host CSRF check with experimental.serverActions.allowedOrigins, a 1MB default body limit, encrypted action IDs with dead-code elimination, and closure encryption with a shared NEXT_SERVER_ACTIONS_ENCRYPTION_KEY for multi-instance deployments.",
+      "quote": "CSRF check. The request's Origin is compared to the Host (or X-Forwarded-Host). Mismatches are rejected. Configure experimental.serverActions.allowedOrigins for proxy or CDN domains. Body size limit. Action requests are capped at 1MB by default. … Encrypted action IDs and dead code elimination. Action references are encrypted at build time, and unused Server Functions are stripped from client bundles so they have no public endpoint. … For multi-instance and self-hosted deployments, set NEXT_SERVER_ACTIONS_ENCRYPTION_KEY to a stable key shared across instances.",
+      "loc": {
+        "heading": "Security",
+        "lines": [
+          383,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "Framework protections do not replace checks inside every action: authenticate and authorize, validate inputs, constrain return values.",
+      "quote": "Framework protections are not a substitute for application-level checks. Inside every action: Authenticate and authorize. Render-time gating (only rendering a form on an authenticated page) is not a security boundary, because requests can be sent without going through the UI. Validate inputs. Treat FormData, query parameters, and headers as untrusted. Constrain return values.",
+      "loc": {
+        "heading": "Security",
+        "lines": [
+          391,
+          397
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "The client should send only an ID plus the change, with the rest re-read from a trusted source using the session; schema validation such as zod checks only the shape, not ownership.",
+      "quote": "Send a reference (typically an ID) plus the user's change, and re-read the rest from a trusted source using the session. Schema validation (zod or similar) only checks the shape of the input. A well-formed Item object can still refer to a row the caller does not own.",
+      "loc": {
+        "heading": "Security",
+        "lines": [
+          419,
+          419
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "Choosing a cache update after a mutation: updateTag for read-your-own-writes (Server Actions only), revalidateTag with a profile for stale-while-revalidate, revalidatePath when one route is affected and tagging is overkill, refresh for state outside the cache.",
+      "quote": "updateTag: immediate expiration of a tag. … Use when the action needs read-your-own-writes so the user immediately sees their change. Server Actions only. revalidateTag: stale-while-revalidate refresh of a tag with a cache-life profile such as 'max'. … revalidatePath: invalidate by URL path. Use when one route is affected and tagging is overkill. refresh: refetch the current route's RSC Payload without invalidating cached data. Use when the view depends on state outside the cache that the action just changed.",
+      "loc": {
+        "heading": "Choosing a cache update",
+        "lines": [
+          451,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "updateTag, revalidatePath and refresh make the action response carry a re-rendered page; revalidateTag with a stale-while-revalidate profile skips that re-render.",
+      "quote": "When updateTag, revalidatePath, or refresh runs, Next.js re-renders the current route server-side and includes a newly rendered RSC Payload in the action's response, so the page reflects the change in the same roundtrip. revalidateTag with a stale-while-revalidate profile intentionally skips that immediate re-render.",
+      "loc": {
+        "heading": "Choosing a cache update",
+        "lines": [
+          459,
+          459
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "Server Actions are stable since 14, but the experimental.serverActions configuration remains experimental.",
+      "quote": "Server Actions are stable and enabled by default in Next.js 14 and later. The configuration API under experimental.serverActions remains experimental.",
+      "loc": {
+        "heading": "Good to know",
+        "lines": [
+          481,
+          481
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "Action IDs change with new deployments (rotated at most every 14 days), so an old client can get 'Failed to find Server Action'; prefer rolling deploys and a stable encryption key.",
+      "quote": "New deployments typically generate new IDs (Next.js rotates them at most every 14 days, even when the source is unchanged), so a client still running the previous build may invoke an action ID that no longer exists. The error surfaces as \"Failed to find Server Action\".",
+      "loc": {
+        "heading": "Deployment considerations",
+        "lines": [
+          487,
+          487
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "The guide comes from Vercel's Forward Deployed Engineering team, dated 19 Nov 2026, and draws on hundreds of customer audits.",
+      "quote": "Professional Guide by FDE TeamAndrew Jones, Darek Rossman, Luis Alvarez … 19 Nov 2026",
+      "loc": {
+        "heading": "Caching audits: Five antipatterns that cost you performance and money",
+        "lines": [
+          179,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "Only inputs that change the rendered document belong in the cache key; the cache should have one owner, a data-access layer with semantic, entity-specific tags.",
+      "quote": "Only inputs that change the rendered document belong in the cache key or in a bypass condition. Consent cookies, analytics cookies, and UI preferences move below the cache boundary. Give the cache one owner. A data-access layer with semantic, entity-specific tags, where every write pairs with its invalidation, prevents the other four antipatterns from creeping back in.",
+      "loc": {
+        "heading": "Copy link to headingKey takeaways",
+        "lines": [
+          203,
+          205
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "In one audit, cache writes exceeded reads (about 65 million writes to 48 million reads in two weeks), driven by webhook fan-out and bare content-type tags that purged everything of a kind.",
+      "quote": "roughly 65 million writes against 48 million reads over two weeks, with the product route regenerating twice for every read it served. … Recursive fan-out in the CMS revalidation webhook Bare content-type tags that purged everything of a kind",
+      "loc": {
+        "heading": "Copy link to heading1. Write amplification: when the cache costs more than it saves",
+        "lines": [
+          213,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "The recommended contract: the DAL decides freshness, tags are entity-specific (product:${slug}, not product-data), writes pair with updateTag for own writes or revalidateTag(tag, 'max') for webhooks, and preview, auth or cart data is never cached.",
+      "quote": "One cache authority per render path: the data-access layer decides freshness, not scattered fetch options Semantic, entity-specific tags: product:${slug}, not product-data Writes pair with invalidations: updateTag for a user's own writes, revalidateTag(tag, 'max') for webhooks Never cache preview, auth, or cart data",
+      "loc": {
+        "heading": "Copy link to heading5. Nobody owns the cache",
+        "lines": [
+          483,
+          489
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "The audit checklist flags bare content-type tags against entity tags, but advises measuring before narrowing tags.",
+      "quote": "(`revalidateTag('product')` vs entity tags like `product:${slug}`), cron-based purges, purges of data not actually rendered in the cached shell. … don't propose narrowing tags until the data shows invalidation breadth is the driver.",
+      "loc": {
+        "heading": "## Antipattern 1 — Write amplification",
+        "lines": [
+          582,
+          588
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "The checklist says each write path should pair with updateTag for user-own-writes or revalidateTag(tag, 'max') for webhooks, naming Next 16.3+.",
+      "quote": "For every write path (Server Action, webhook), verify it pairs with an invalidation (`updateTag` for user-own-writes, `revalidateTag(tag, 'max')` for webhooks on Next 16.3+; single-arg `revalidateTag` is deprecated).",
+      "loc": {
+        "heading": "## Antipattern 5 — Nobody owns the cache",
+        "lines": [
+          649,
+          651
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "Revalidation (purge) endpoints are public APIs: they should fail closed when any part of the auth check is missing.",
+      "quote": "These endpoints should fail closed: if anything about the auth check is missing or broken, reject the request rather than waving it through. … Your cache invalidation surface is a public-facing API. It deserves the same auth rigor as your checkout or admin routes.",
+      "loc": {
+        "heading": "Copy link to headingUnprotected cache-purge endpoints",
+        "lines": [
+          507,
+          523
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "unstable_cache needs no change under Cache Components; migrating means a 'use cache' function whose key comes from its arguments, with options mapped to cacheLife and cacheTag.",
+      "quote": "`unstable_cache` continues to work with Cache Components. You can leave it in place and migrate it later. If you choose to migrate it, turn the wrapped function into a function with the `'use cache'` directive. The cache key is derived automatically from the arguments, so the key-parts array is no longer needed",
+      "loc": {
+        "heading": "## `unstable_cache`",
+        "lines": [
+          425,
+          427
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "unstable_cache persists across deployments and instances; with 'use cache' the same persistence requires durable storage.",
+      "quote": "Like the `fetch` Data Cache, `unstable_cache` persists cached values across deployments and serverless instances. With `use cache`, the same persistence requires durable storage.",
+      "loc": {
+        "heading": "## `unstable_cache`",
+        "lines": [
+          483,
+          483
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "React.cache usually needs no change, but each Cache Function has its own React cache scope; to share request-data work across them, use 'use cache: private', and use cacheLife({ stale: Infinity }) for request-scoped deduplication only.",
+      "quote": "**Usually no change.** `React.cache` continues to deduplicate matching calls within a React render. However, each Cache Function has an isolated React cache scope. … When a helper reads request data and matching calls need to share work across Cache Function scopes, replace the React wrapper with [`'use cache: private'`]",
+      "loc": {
+        "heading": "## `React.cache`",
+        "lines": [
+          487,
+          491
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "Private Cache Function results are not kept in a server cache across production requests.",
+      "quote": "If the function only needs request-scoped deduplication, use `cacheLife({ stale: Infinity })` so it does not lower the route's stale time. Private Cache Function results are not stored in a server cache across production requests.",
+      "loc": {
+        "heading": "## `React.cache`",
+        "lines": [
+          491,
+          491
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "Tag inside a 'use cache' function with cacheTag, then pick updateTag (read-your-own-writes, from a Server Action) or revalidateTag with a required profile (Server Actions and Route Handlers).",
+      "quote": "Tag data with [`cacheTag`](/docs/app/api-reference/functions/cacheTag) inside a `use cache` function instead of the `fetch` `next.tags` option, then choose the invalidation API by the behavior you want:",
+      "loc": {
+        "heading": "## On-demand revalidation (`revalidateTag`, `revalidatePath`, `updateTag`)",
+        "lines": [
+          495,
+          495
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "updateTag throws outside a Server Action; Route Handlers and webhooks should use revalidateTag with a profile.",
+      "quote": "`updateTag` can only be called from a Server Action; calling it elsewhere throws. In Route Handlers or webhooks, use `revalidateTag` instead with a cache profile.",
+      "loc": {
+        "heading": "## On-demand revalidation (`revalidateTag`, `revalidatePath`, `updateTag`)",
+        "lines": [
+          523,
+          523
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "With Cache Components, reading cookies, headers or searchParams outside Suspense surfaces a blocking-prerender insight; move that access into a Suspense-wrapped component so the rest prerenders as a static shell.",
+      "quote": "With Cache Components, accessing them outside a [`<Suspense>`](https://react.dev/reference/react/Suspense) boundary surfaces the [**blocking-prerender-runtime** insight](/docs/messages/blocking-prerender-runtime). Move the access into a component wrapped in `<Suspense>` so the rest of the page prerenders as a static shell and the dynamic part streams in at request time.",
+      "loc": {
+        "heading": "## `cookies`, `headers`, and `searchParams`",
+        "lines": [
+          728,
+          728
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how Server Action ids are formed",
+      "facts": [
+        "F29",
+        "F8"
+      ],
+      "note": "the 2023 post (Next.js 14) says the id is a hash of the source location; the 16.5 data-security guide says encrypted, non-deterministic ids recalculated between builds"
+    },
+    {
+      "id": "X2",
+      "topic": "which values bound to an action are encrypted",
+      "facts": [
+        "F32",
+        "F14"
+      ],
+      "note": "the 2023 post says .bind() arguments are NOT encrypted; the current guide speaks only of closed-over variables and drops the .bind() exception"
+    },
+    {
+      "id": "X3",
+      "topic": "from which version revalidateTag(tag, profile) applies",
+      "facts": [
+        "F20",
+        "F57"
+      ],
+      "note": "the 16.0 release post introduces the profile argument in 16.0; the Vercel guide qualifies revalidateTag(tag, 'max') with 'Next 16.3+'"
+    },
+    {
+      "id": "X4",
+      "topic": "CSRF wording for an Origin/Host mismatch",
+      "facts": [
+        "F33",
+        "F16",
+        "F45"
+      ],
+      "note": "the 2023 post states the check for Next.js 14 and adds 'no CSRF tokens, HTML sanitization is crucial'; the current guides state the check without that caveat but add experimental.serverActions.allowedOrigins"
+    }
+  ]
+}

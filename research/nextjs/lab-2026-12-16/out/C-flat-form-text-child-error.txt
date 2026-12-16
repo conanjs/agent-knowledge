@@ -1,0 +1,20 @@
+file: app/mantine-flat-text/page.tsx (now kept as variants/mantine-flat-text.page.tsx.txt): the how-to's Verify 1 code copied as written, <PopoverTarget>Trigger</PopoverTarget> with a bare text child
+$ npx next dev -p 34110 ; curl /mantine-flat (element child, 200) ; curl /mantine-flat-text
+curl -s -o /dev/null -w 'status=%{http_code}' http://127.0.0.1:34110/mantine-flat-text  ->  status=500
+
+--- next dev log ---
+▲ Next.js 16.5.2 (Turbopack)
+- Local:         http://localhost:34110
+- Network:       http://<lan-ip>:34110
+✓ Ready in 915ms
+✓ Running next.config.ts took 97ms
+
+✓ Generated AGENTS.md for AI agents. Set `agentRules: false` in next.config to disable.
+✓ Generated upgrade instructions in AGENTS.md. Set `experimental.agentUpgrade: false` in next.config to disable.
+○ Compiling /mantine-flat ...
+ GET /mantine-flat 200 in 855ms (next.js: 398ms, application-code: 457ms)
+⨯ Error: Popover.Target component children should be an element or a component that accepts ref. Fragments, strings, numbers and other primitive values are not supported
+    at ignore-listed frames {
+  digest: '3446801740'
+}
+ GET /mantine-flat-text 500 in 216ms (next.js: 10ms, application-code: 207ms)

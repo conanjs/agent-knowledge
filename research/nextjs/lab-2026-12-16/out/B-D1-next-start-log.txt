@@ -1,0 +1,24 @@
+$ PORT=34110 npx next start -p 34110   (server log for runs B, C-render and D1; one process)
+▲ Next.js 16.5.2
+- Local:         http://localhost:34110
+- Network:       http://<lan-ip>:34110
+✓ Ready in 551ms
+✓ Running next.config.ts took 151ms
+⚠ "next start" does not work with "output: standalone" configuration. Use "node .next/standalone/server.js" instead.
+[counter] call #1 from server/other (node)
+[counter] call #2 from server/other (node)
+[counter] call #3 from server/other (node)
+[counter] call #4 from server/other (node)
+[counter] call #5 from browser (Mozilla/5.0 (Windows)
+[counter] call #6 from browser (Mozilla/5.0 (Windows)
+⨯ [TypeError: fetch failed] {
+  digest: '3227098399',
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:34111
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+    errno: -4078,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 34111
+  }
+}

@@ -1,0 +1,409 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong with React UI libraries, and the misconceptions, each refuted from a source with the harm of acting on it: (a) \"copied-in components (shadcn/ui) need no maintenance\"; (b) \"a full component library works unchanged in Server Components\"; (c) \"unstyled/headless primitives mean no accessibility work is left\"; (d) \"Tailwind utility classes are just inline styles\"; (e) \"shadcn/ui is a component library you install as a dependency\". Also: runtime CSS-in-JS with streaming SSR (style ordering, flash of unstyled content), 'use client' placed too high in the tree, mixing two primitive libraries, Tailwind class detection with dynamically built class names, and upgrade breaks.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them",
+      "cache": "cache/85b839bb489a.txt",
+      "fetched": "2026-12-16T08:31:45Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering blog on vercel.com; author line 196 shows Vercel VP of Developer Experience)",
+      "seed": false,
+      "provenance_ref": "cache/85b839bb489a.txt"
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/reactwg/react-18/discussions/110",
+      "cache": "cache/b0e76189e903.txt",
+      "fetched": "2026-12-16T08:31:50Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/shadcn-ui/ui/discussions/790",
+      "cache": "cache/3f280b483be3.txt",
+      "fetched": "2026-12-16T08:31:57Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://dev.to/utk09/solved-tailwind-properties-missing-in-production-1ghc",
+      "cache": "cache/b231e08d2542.txt",
+      "fetched": "2026-12-16T08:34:42Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "dev.to/",
+      "rank_basis": "tier A: dev.to/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The post names two common mistakes with context-based dependencies in the App Router: using context in Server Components, which is unsupported, and placing the provider wrongly.",
+      "quote": "You might want to use React Context or are using an external dependency which relies on context. Two common mistakes I've seen are trying to use context with Server Components (unsupported) and the placement of the provider in the App Router.",
+      "loc": {
+        "heading": "Using Context providers with App Router",
+        "lines": [
+          629,
+          629
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The fix it gives: put the provider(s) in a separate Client Component that takes children as a prop, so Server and Client Components can interleave.",
+      "quote": "To allow for your Server and Client Components to interleave, it's important to make your provider (or multiple providers) be a separate Client Component which takes children as a prop and renders them.",
+      "loc": {
+        "heading": "Using Context providers with App Router",
+        "lines": [
+          631,
+          631
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "A provider rendered at the root this way still leaves the page and other components below it free to be Server Components.",
+      "quote": "With the provider rendered at the root, all other Client Components throughout your app will be able to consume this context. And notably, this configuration still allows for other Server Components (including the page) lower in the tree.",
+      "loc": {
+        "heading": "Using Context providers with App Router",
+        "lines": [
+          715,
+          715
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A Server Component page loses some client-side React features, so an interactive element needs its own file marked 'use client'.",
+      "quote": "This is a Server Component. While that comes with new functionality like being able to fetch data directly in the component, it also means certain client-side React functionalities aren't available.",
+      "loc": {
+        "heading": "Using Server and Client Components together",
+        "lines": [
+          748,
+          748
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Children passed into a Client Component can still be Server Components (composition).",
+      "quote": "Children of a Client Component can be a Server Component! You can even pass objects that contain Server Components.",
+      "loc": {
+        "heading": "Using Server and Client Components together",
+        "lines": [
+          870,
+          870
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The 'use client' directive marks a client boundary; Client Components are still prerendered on the server.",
+      "quote": "When the \"use client\" directive is added, you pass through the \"client boundary\" giving you the ability to run client-side JavaScript (i.e. using React hooks or state). Client Components are still prerendered on the server, similar to components in the Next.js Pages Router.",
+      "loc": {
+        "heading": "Adding “use client” unnecessarily",
+        "lines": [
+          918,
+          918
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Once inside the client boundary, siblings become Client Components too, so 'use client' is not needed on every file; a component high in the tree becoming a client one is described as an incremental-adoption approach.",
+      "quote": "Since you're already in the client boundary, siblings of the <Counter> would become Client Components. You don't need to add \"use client\" to every file. This might be an approach taken for incremental adoption of the App Router, where a component high up the tree becomes a Client Component",
+      "loc": {
+        "heading": "Adding “use client” unnecessarily",
+        "lines": [
+          920,
+          920
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "The React team's guide warns that a CSS-in-JS library that injects style rules during render could become very slow under concurrent rendering.",
+      "quote": "If you currently inject style rules \"during render\", it could make your library VERY slow in concurrent rendering.",
+      "loc": {
+        "heading": "Library Upgrade Guide: <style>",
+        "lines": [
+          228,
+          228
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "Collecting all style rules into one tag after rendering to a string does not work with streaming SSR; rules must be emitted before the HTML they belong to, chunk by chunk.",
+      "quote": "This doesn't work for streaming since you won't have all the style tags up front. Instead, you'll need to collect all rules generated up until a certain point and emit them before the corresponding HTML.",
+      "loc": {
+        "heading": "Injecting Into the SSR Stream",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Generated CSS whose conflicting rules rely on document order needs extra reordering when rules stream in late; libraries that guarantee no conflicts can skip this.",
+      "quote": "Your generated CSS might have conflicting rules and relies on document order to resolve them. In case case you might want to use a second script that reorders them in the document.",
+      "loc": {
+        "heading": "Document Order Precedence",
+        "lines": [
+          298,
+          298
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "With streaming selective hydration, scanning the document once for style tags is not enough, because the server can add new style tags while hydration is under way.",
+      "quote": "It's not enough to do this only once with streaming selective hydration. Hydration can start early before the stream is complete - so it's possible for new <style> tag to be added by the server before the hydration is done.",
+      "loc": {
+        "heading": "Selective Hydration",
+        "lines": [
+          315,
+          315
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Leftover rules can conflict with a new component when a system relies on unmounting to resolve conflicting rules; the React team says it has no solution for this.",
+      "quote": "However, if your system allows conflicting rules and relies on one component unmounting before the next one is shown then this could lead to a semantic issue where the old rules hanging around conflict with the new component. We don't really have a solution for this problem.",
+      "loc": {
+        "heading": "Selective Hydration",
+        "lines": [
+          325,
+          325
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Inserting rules in render under concurrent rendering forces the browser to recalculate all CSS rules against all DOM nodes every frame while React renders.",
+      "quote": "This effectively causes a recalculation of all CSS rules against all DOM nodes every frame while React is rendering. This is VERY slow.",
+      "loc": {
+        "heading": "When to Insert <style> on The Client",
+        "lines": [
+          356,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Inserting rules during render can also make conflicting rules show up before the content they belong to.",
+      "quote": "Another issue with doing it in render is that if it yields conflicting rules, they'll start showing up before the content they belong to.",
+      "loc": {
+        "heading": "When to Insert <style> on The Client",
+        "lines": [
+          360,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The React team states it has no plans for upstream support of runtime-generated styles and prefers static stylesheets plus inline styles for dynamic values, or a compiler that extracts static rules.",
+      "quote": "Our preferred solution is to use <link rel=\"stylesheet\"> for statically extracted styles and plain inline styles for dynamic values. E.g. <div style={{...}}>. You could however build a CSS-in-JS library that extracts static rules into external files using a compiler.",
+      "loc": {
+        "heading": "Future",
+        "lines": [
+          419,
+          419
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "An Emotion collaborator's reply: moving injection to useInsertionEffect changes the injection order from top-down to bottom-up, so it needs a major version of a CSS-in-JS library and is not a smooth migration.",
+      "quote": "This changes the injection order for most of the current CSS-in-JS libraries because most of them inject in render and that happens in the top->down order. This means that, most likely, this won't be a smooth migration for a lot of applications and that we can't feature-detect the new hook to use it when it's available. This requires a major version of a CSS-in-JS library.",
+      "loc": {
+        "heading": "Library Upgrade Guide: <style>",
+        "lines": [
+          694,
+          694
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The guide's author replies that once components suspend, render order (and so injection order) is not reliable, and the best course is a system where order does not matter.",
+      "quote": "That said, once you start suspending in render methods the render order can change. When React tries the next sibling and then back to the previous sibling again. So the render order isn’t reliable anyway. … But really the best is to enforce a system where this order doesn’t matter.",
+      "loc": {
+        "heading": "Library Upgrade Guide: <style>",
+        "lines": [
+          765,
+          769
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The discussion opener says upgrading shadcn/ui components means listing the existing components by hand and re-adding each one.",
+      "quote": "Currently when I want to upgrade my components, i have to manually make a list of all my existing components and add command one by one for each one.",
+      "loc": {
+        "heading": "Need easy way to update components",
+        "lines": [
+          218,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "A suggested bulk command re-adds every component and overwrites existing files.",
+      "quote": "This adds/installs (and overwrites if existing) all shadcn components: npx shadcn-ui@latest add -a -y -o",
+      "loc": {
+        "heading": "Need easy way to update components",
+        "lines": [
+          261,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "A commenter reports that, for a locally changed component, re-running add leaves only the choice to overwrite it, and worries about React.ElementRef deprecation warnings across many components.",
+      "quote": "if you ever change something the only option you have when you run pnpm dlx shadcn@latest add progress is to override it. … I see many React.ElementRef deprecation warning around many components and IMO it'll get serious in the future when all components need to get updated.",
+      "loc": {
+        "heading": "Need easy way to update components",
+        "lines": [
+          683,
+          685
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The CLI diff command shows the user's own brand tweaks as changes, not just what changed upstream between versions.",
+      "quote": "A lot of people tweak the shadcn components to match their brand and with this cli diff all of those changes will be highlighted as well. But I'm really only interested to see what changed between version a..b",
+      "loc": {
+        "heading": "Need easy way to update components",
+        "lines": [
+          580,
+          580
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "A commenter says installation pulls from the latest main rather than released versions, so a useful diff needs the exact commit of one's installation; they keep upstream code in comments to merge by hand.",
+      "quote": "shadcn/ui is using the latest main (instead of released versions) for installation. One need to have the exact git commit id of his installation to get a useful diff! :(",
+      "loc": {
+        "heading": "Need easy way to update components",
+        "lines": [
+          610,
+          610
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "A 2026 comment says the installed component versions are not recorded anywhere, so the diff compares against the latest files and floods the output with unrelated changes.",
+      "quote": "The critical issue with this feature is that we do not store anywhere the information about which exact versions of the Shadcn components were installed in the project",
+      "loc": {
+        "heading": "Need easy way to update components",
+        "lines": [
+          1126,
+          1126
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The author built Tailwind background classes by interpolating a color value into a template string (bg-${skill.bgColor}).",
+      "quote": "<div className={`bg-${skill.bgColor} text-sm font-medium justify-center w-16`}>",
+      "loc": {
+        "heading": "Solved: Tailwind properties missing in production",
+        "lines": [
+          96,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "The production build keeps only classes it sees in use, so the split class names were not seen and their styles were removed.",
+      "quote": "And when we build for production, Tailwind purges all the unused css to reduce the overhead and only adds the classes which are actually being used. So, the dynamic values (which are basically completing the property names) are not exactly \"in-use\" when purge css runs. Hence they are removed.",
+      "loc": {
+        "heading": "Solved: Tailwind properties missing in production",
+        "lines": [
+          105,
+          107
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The harm reported: it worked locally, but the deployed site showed a transparent background where the colors should be.",
+      "quote": "When I deployed it on gh-pages, something broke! The background colour behind the images in the skills section was just transparent!",
+      "loc": {
+        "heading": "Solved: Tailwind properties missing in production",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The page states the trade-off: a smaller file, but dynamically injected values are lost in production.",
+      "quote": "Con - Dynamically injected values are not compiled and hence are lost in production.",
+      "loc": {
+        "heading": "Solved: Tailwind properties missing in production",
+        "lines": [
+          113,
+          113
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

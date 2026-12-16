@@ -1,0 +1,471 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong in React 19 code, and which beliefs are false? Misconceptions: useEffect for data fetching and derived state; memoize everything with useMemo/useCallback (and what the React Compiler changes); setState updates the variable immediately; keys only for lists / index keys are fine. Also stale closures in effects, missing or lying dependency arrays, mutating state, conditional Hook calls, effects that run twice under StrictMode.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://arxiv.org/html/2610.32925",
+      "cache": "cache/dde5adcbc8ad.txt",
+      "fetched": "2026-12-16T08:32:15Z",
+      "tier": "A",
+      "rank": 2,
+      "rule": "arxiv.org/",
+      "rank_basis": "tier A: arxiv.org/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://overreacted.io/a-complete-guide-to-useeffect/",
+      "cache": "cache/9fbd18e91240.txt",
+      "fetched": "2026-12-16T08:32:16Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (personal blog; no saved page shows an originator or maintainer role)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/facebook/react/issues/24502",
+      "cache": "cache/9b1ad90399c8.txt",
+      "fetched": "2026-12-16T08:32:21Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://dev.to/adevnadia/how-react-compiler-performs-on-real-code-5gkf",
+      "cache": "cache/b575c907a48e.txt",
+      "fetched": "2026-12-16T08:32:22Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "dev.to/",
+      "rank_basis": "tier A: dev.to/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The paper states that a useState call inside a conditional crashes the program, and that updating state during render may cause an infinite rerender; the Rules of React are not statically enforceable.",
+      "quote": "If useState is placed inside a conditional statement, the program will crash. Updating state during a render may lead to an infinite rerender.",
+      "loc": {
+        "heading": "Soundness",
+        "lines": [
+          342,
+          344
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The React linter plugin can catch Rule violations but, being a linter, cannot guarantee soundness.",
+      "quote": "React has a linter plugin (Meta Platforms, Inc., 2026b) that can help catch Rule violations but which, as a linter, cannot guarantee soundness.",
+      "loc": {
+        "heading": "Soundness",
+        "lines": [
+          353,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "In the OutOfOrder example, a conditional useState makes a later useState read the wrong state cell (z gets 0) once the condition flips, because useState calls are identified by evaluation order.",
+      "quote": "However, if x is set to false and the component is rerendered, then z will be bound to 0. In React, useState calls are identified by their evaluation order with respect to a component instance",
+      "loc": {
+        "heading": "Evaluation Order",
+        "lines": [
+          594,
+          597
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The fix the paper names is the top-level restriction: Hooks are called only at the top level, not inside conditionals or loops, so evaluation order stays consistent.",
+      "quote": "the top-level restriction of the Rules of React, which states that hooks should only be called at the top level of components, i.e. not nested inside of conditionals, loops, and so on",
+      "loc": {
+        "heading": "Evaluation Order",
+        "lines": [
+          609,
+          612
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "useState values are immutable and must be changed through the setter, which does not behave like a normal reference update.",
+      "quote": "The state values returned from useState are immutable, and so must be set using the provided setter. This setter, however, does not work like a standard reference update",
+      "loc": {
+        "heading": "Top-Level Setter Calls",
+        "lines": [
+          624,
+          626
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Calling setX(x + 2) unconditionally in the component body does not render 2: React rerenders immediately when a setter runs during render, so the component never terminates.",
+      "quote": "One might quite naturally assume that x is rendered with value 2, whereas in fact CounterTwo will not terminate. If React detects that a setter is invoked during rendering, it will immediately attempt to rerender the component.",
+      "loc": {
+        "heading": "Top-Level Setter Calls",
+        "lines": [
+          635,
+          640
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "React's purity rule does not forbid calling a setter during render; the guidelines only warn against doing it unconditionally, and the programmer must check this by hand.",
+      "quote": "React’s notion of purity does not preclude calling a state setter: the guidelines only caution against doing so unconditionally",
+      "loc": {
+        "heading": "Top-Level Setter Calls",
+        "lines": [
+          648,
+          650
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "State inside a render is a constant: setCount does not change the count variable, React calls the component again with a new value.",
+      "quote": "The key takeaway is that the count constant inside any particular render doesn’t change over time. It’s our component that’s called again — and each render “sees” its own count value that’s isolated between renders.",
+      "loc": {
+        "heading": "#Each Render Has Its Own Props and State",
+        "lines": [
+          133,
+          133
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "An empty dependency array is safe only when the effect uses no value from React data flow; omitting a used value is a common bug source.",
+      "quote": "[] means the effect doesn’t use any value that participates in React data flow, and is for that reason safe to apply once. It is also a common source of bugs when the value actually is used.",
+      "loc": {
+        "heading": "#TLDR",
+        "lines": [
+          55,
+          55
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Fetching in an effect without a dependency array, or with a value that always changes, can cause an infinite refetch loop; removing a used dependency or writing [] is usually the wrong fix.",
+      "quote": "This can happen if you’re doing data fetching in an effect without the second dependencies argument. Without it, effects run after every render — and setting the state will trigger the effects again. An infinite loop may also happen if you specify a value that always changes in the dependency array.",
+      "loc": {
+        "heading": "#TLDR",
+        "lines": [
+          63,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "A setInterval effect with [] deps that calls setCount(count + 1) only increments once, because the effect from the first render keeps seeing count 0 (a stale closure).",
+      "quote": "In the first render, count is 0. Therefore, setCount(count + 1) in the first render’s effect means setCount(0 + 1). Since we never re-run the effect because of [] deps, it will keep calling setCount(0 + 1) every second",
+      "loc": {
+        "heading": "#What Happens When Dependencies Lie",
+        "lines": [
+          768,
+          774
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The updater form setCount(c => c + 1) carries less information than setCount(count + 1), so the effect no longer needs count as a dependency.",
+      "quote": "The updater form like setCount(c => c + 1) conveys strictly less information than setCount(count + 1) because it isn’t “tainted” by the current count.",
+      "loc": {
+        "heading": "#Functional Updates and Google Docs",
+        "lines": [
+          919,
+          919
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "The exhaustive-deps rule of eslint-plugin-react-hooks reports missing dependencies as you type.",
+      "quote": "Thanks to the exhaustive-deps lint rule from the eslint-plugin-react-hooks plugin, you can analyze the effects as you type in your editor and receive suggestions about which dependencies are missing.",
+      "loc": {
+        "heading": "#Moving Functions Inside Effects",
+        "lines": [
+          1154,
+          1154
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Believing a function never changes is false: a function defined in a component is new on every render, so leaving it out of the deps is lying about them.",
+      "quote": "A common misconception is that “a function would never change”. But as we learned throughout this article, this couldn’t be further from truth. Indeed, a function defined inside a component changes on every render!",
+      "loc": {
+        "heading": "#But I Can’t Put This Function Inside an Effect",
+        "lines": [
+          1162,
+          1162
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Fetching in an effect keyed on id has a race: a slower earlier request can finish last and overwrite state with the wrong result.",
+      "quote": "So if I’m fetching {id: 10}, switch to {id: 20}, but the {id: 20} request comes first, the request that started earlier but finished later would incorrectly overwrite my state.",
+      "loc": {
+        "heading": "#Speaking of Race Conditions",
+        "lines": [
+          1469,
+          1469
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Effects do not prevent the race; the page suggests cancelling in the cleanup, or as a stopgap a didCancel boolean set in the cleanup.",
+      "quote": "Effects don’t magically solve this problem, although they’ll warn you if you try to pass an async function to the effect directly.",
+      "loc": {
+        "heading": "#Speaking of Race Conditions",
+        "lines": [
+          1473,
+          1477
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The author says data fetching is not really a synchronization problem, and expects Suspense to take over data fetching so useEffect becomes a tool for synchronizing with side effects.",
+      "quote": "So far, useEffect is most commonly used for data fetching. But data fetching isn’t exactly a synchronization problem.",
+      "loc": {
+        "heading": "#Raising the Bar",
+        "lines": [
+          1516,
+          1520
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "A React collaborator closed the report as expected behaviour: effects firing twice under StrictMode was added in React 18.",
+      "quote": "Effects firing twice in <React.StrictMode /> was added in React 18.",
+      "loc": {
+        "heading": "Bug: useEffect runs twice on component mount (StrictMode, NODE_ENV=development)#24502",
+        "lines": [
+          281,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "gaearon's data-fetching advice: use the framework's data fetching, else a client-side cache; fetching in effects is still allowed, but without a cache the Back button always shows a spinner.",
+      "quote": "If you use a framework (e.g. Next.js / Remix / etc), use that framework's built-in data fetching mechanisms. They're usually much better than ad-hoc effects because they handle caching, server rendering, and avoid waterfalls.",
+      "loc": {
+        "heading": "Bug: useEffect runs twice on component mount (StrictMode, NODE_ENV=development)#24502",
+        "lines": [
+          409,
+          415
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The ignore flag in the effect cleanup does not stop the second fetch in development; it discards the first result, and production makes only one fetch.",
+      "quote": "This will not prevent the double-fetch, but it will ignore the result of the first one. So it's like it never happened. There is no harm from the extra fetch call in development. You could also use a fetching helper with cancellation, and cancel the fetch instead of ignoring its result. Keep in mind that in production you'll only get one fetch.",
+      "loc": {
+        "heading": "Bug: useEffect runs twice on component mount (StrictMode, NODE_ENV=development)#24502",
+        "lines": [
+          419,
+          429
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "A commenter proposed a useRef 'mounted' guard to skip the first effect run; the comment got 2 thumbs-down and no maintainer endorsement.",
+      "quote": "export const useMount = (effect: EffectCallback) => { const mounted = useRef(false);",
+      "loc": {
+        "heading": "Bug: useEffect runs twice on component mount (StrictMode, NODE_ENV=development)#24502",
+        "lines": [
+          603,
+          606
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "A react-query maintainer notes that StrictMode still fires the fetch effect twice with react-query, which deduplicates concurrent requests; double renders are not double fetches.",
+      "quote": "even in react-query, the strict effects fires the fetch \"twice\". We just deduplicate multiple requests that are going on at the same time",
+      "loc": {
+        "heading": "Bug: useEffect runs twice on component mount (StrictMode, NODE_ENV=development)#24502",
+        "lines": [
+          503,
+          503
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Since v18, StrictMode no longer silences console output on the second render, so logs appear twice.",
+      "quote": "strict mode still renders the component twice, and since v18, it does not silence the console on the second run, so you will see double logs.",
+      "loc": {
+        "heading": "Bug: useEffect runs twice on component mount (StrictMode, NODE_ENV=development)#24502",
+        "lines": [
+          585,
+          585
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "A commenter worries that development with StrictMode drifts further from production, so subtle errors can vanish while troubleshooting.",
+      "quote": "What worries me is the fact that development mode most people will run (StrictMode is there in CRA) is getting further from production mode.",
+      "loc": {
+        "heading": "Bug: useEffect runs twice on component mount (StrictMode, NODE_ENV=development)#24502",
+        "lines": [
+          796,
+          796
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "React.memo stops re-renders only when every prop is unchanged; if one prop changes, it re-renders as if no memoization happened.",
+      "quote": "However, if even one single prop has changed, React will continue with re-renders as if no memoization happened!",
+      "loc": {
+        "heading": "The problem of re-renders and memoization in React",
+        "lines": [
+          118,
+          118
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "Props are compared by referential equality, so objects or functions created inside the component break memoization unless wrapped in useMemo/useCallback.",
+      "quote": "React uses referential equality to check for anything between re-renders. And if we declare those non-primitives inside the component, they will be re-created on every re-render, reference to them will change, and memoization won't work.",
+      "loc": {
+        "heading": "The problem of re-renders and memoization in React",
+        "lines": [
+          136,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Passing a non-memoized object (here children) to a memoized component defeats memo: it re-renders on every state change.",
+      "quote": "What we have here, unfortunately, is a non-memoized object as a prop to the memoized component. Memoization doesn't work, and VerySlowComponentMemo will re-render with every state change.",
+      "loc": {
+        "heading": "React Compiler on simple examples",
+        "lines": [
+          360,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "With the Compiler on in a real app, the heaviest cards still re-rendered because a query library returned new object references for a prop.",
+      "quote": "While most of the re-renders have been eliminated, the cards themselves, which happen to be the heaviest on the page, still re-render.",
+      "loc": {
+        "heading": "Measuring second page",
+        "lines": [
+          466,
+          466
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Of 9 noticeable re-render cases, the Compiler fixed 2 fully, fixed none in 2 others, and fixed part of the rest; in the 2 unfixed cases it bailed out because of one call into an external library.",
+      "quote": "I identified 9 cases of noticeable re-renders … I had two where all re-renders were completely 100% fixed",
+      "loc": {
+        "heading": "Can React Compiler catch all re-renders?",
+        "lines": [
+          555,
+          563
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The author concludes the Compiler cannot catch every re-render, because of incompatible external dependencies, legacy code or code not tuned for memoization.",
+      "quote": "There will always be some external dependency that is just plain incompatible with the Compiler itself or with the memoization rules.",
+      "loc": {
+        "heading": "Can React Compiler catch all re-renders?",
+        "lines": [
+          569,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The author also says that for most apps, turning on the Compiler and forgetting about memoization will likely be enough.",
+      "quote": "But I suspect that for most people, turning on the Compiler and forgetting about memoization will be enough.",
+      "loc": {
+        "heading": "Quick summary",
+        "lines": [
+          587,
+          587
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "is fetching in useEffect acceptable?",
+      "facts": [
+        "F16",
+        "F19"
+      ],
+      "note": "the blog offers an in-effect boolean stopgap for races; the issue thread steers fetching to a framework or client cache and keeps effects as the fallback"
+    }
+  ]
+}
