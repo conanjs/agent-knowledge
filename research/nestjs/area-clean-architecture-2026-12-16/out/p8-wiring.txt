@@ -1,0 +1,40 @@
+# P8: the wiring of plain use-case classes. TypeScript 6.0.3, NestJS 12.6.3
+# 2026-12-16T08:16:21Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+
+## W1 the factory passes an adapter that does not fit the port (the feed where the repository belongs)
+line 49: ) => new PlaceOrder({ maxQty: config.maxQty }, unitOfWork, feed, stock, payments, events, feed),
+tsc: exit 2 src/areas/orders/orders.module.ts(49,70): error TS2345: Argument of type 'OrdersFeed' is not assignable to parameter of type 'OrderRepository'.
+
+## W2 two entries of the inject array change places (StockReserver and PaymentGateway); the factory is unchanged
+line 40: inject: [OrdersConfig, TypeOrmUnitOfWork, TypeOrmOrderRepository, PaymentGateway, StockReserver, OutboxOrderEvents, OrdersFeed],
+tsc: exit 0 
+the type Nest gives useFactory (node_modules/@nestjs/common/interfaces/modules/provider.interface.d.ts): useFactory: (...args: any[]) => T | Promise<T>;
+
+## W3 a class without @Injectable() listed as a plain provider, and the same class behind useFactory (scripts/plain-provider-probe.cjs)
+$ node <repo>/research/nestjs/area-clean-architecture-2026-12-16/scripts/plain-provider-probe.cjs
+providers: [Repository, UseCase]
+    -> started; useCase.repository is undefined
+providers: [Repository, { provide: UseCase, inject: [Repository], useFactory: (r) => new UseCase(r) }]
+    -> started; useCase.repository is an instance of Repository
+[exit 0]
+
+## W4 a program root binds the port StockReserver to a class without its method (bindPort compares the shapes)
++ src/w4-root.ts
+    import { PaymentsService } from './areas/payments/payments.service';
+    import { StockReserver } from './areas/orders/orders.ports';
+    import { bindPort } from './platform/di';
+    export const w4 = bindPort(StockReserver, PaymentsService);
+tsc: exit 2 src/w4-root.ts(4,43): error TS2345: Argument of type 'typeof PaymentsService' is not assignable to parameter of type 'Type<StockReserver>'.
+
+## W5 a use case passes a value that is not a transaction handle to a port (the pool is not in its reach; a plain object stands in)
++ src/areas/orders/application/w5.ts
+    import type { Sku } from '../../../kernel';
+    import type { StockReserver } from '../orders.ports';
+    export function w5(stock: StockReserver, sku: Sku) {
+      return stock.take({ name: 'not a transaction' }, sku, 1);
+    }
+tsc: exit 2 src/areas/orders/application/w5.ts(4,23): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'TransactionHandle'.
+
+## after the probes: the tree is clean again
+$ tsc -p tsconfig.json
+[exit 0]

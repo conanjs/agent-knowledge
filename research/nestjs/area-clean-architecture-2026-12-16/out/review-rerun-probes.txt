@@ -1,0 +1,116 @@
+# Review re-run (independent reviewer): probes the author did not run, static part. TypeScript 6.0.3, ESLint v10.17.0, eslint-plugin-boundaries 7.4.5, dependency-cruiser 18.9.1
+# 2026-12-16T09:07:42Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# rule files: eslint.config.mjs (ESLint with eslint-plugin-boundaries), eslint.core.config.mjs (ESLint core, no-restricted-imports), .dependency-cruiser.cjs (dependency-cruiser); one run per probe
+
+## N: a nested folder under domain/
+
+### N1 a file in domain/pricing/ imports its parent folder's file (../order)
++ src/areas/orders/domain/pricing/n1.ts
+    import { Order } from '../order';
+    export const n1 = Order.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 1  1:1 error '../order' import is restricted from being used by a pattern. domain/ imports its own files and kernel/ only no-restricted-imports
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 269 dependencies cruised)
+
+### N2 a file in domain/pricing/ imports the kernel (../../../../kernel)
++ src/areas/orders/domain/pricing/n2.ts
+    import { cents } from '../../../../kernel';
+    export const n2 = cents(1);
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 269 dependencies cruised)
+
+### N3 a file in domain/pricing/ imports the application ring (../../application/order-view)
++ src/areas/orders/domain/pricing/n3.ts
+    import { toOrderView } from '../../application/order-view';
+    export const n3 = toOrderView;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:29 error domain/ imports its own files and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../../application/order-view' import is restricted from being used by a pattern. domain/ imports its own files and kernel/ only no-restricted-imports
+dependency-cruiser        : exit 1  error ring-domain-imports-domain-and-kernel-only: src/areas/orders/domain/pricing/n3.ts → src/areas/orders/application/order-view.ts
+
+### N4 a file in domain/ imports a file of its nested folder (./pricing/n4b); the nested file imports nothing
++ src/areas/orders/domain/n4.ts
+    import { n4b } from './pricing/n4b';
+    export const n4 = n4b;
+tsc (type-check)          : exit 2 src/areas/orders/domain/n4.ts(1,21): error TS2307: Cannot find module './pricing/n4b' or its corresponding type declarations.
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 1  error ring-domain-imports-domain-and-kernel-only: src/areas/orders/domain/n4.ts → ./pricing/n4b
+
+### N4, second try with both files present
++ src/areas/orders/domain/pricing/n4b.ts
+    export const n4b = 1;
++ src/areas/orders/domain/n4.ts
+    import { n4b } from './pricing/n4b';
+    export const n4 = n4b;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (108 modules, 269 dependencies cruised)
+
+## M: an adapter imports the area's module
+
+### M1 a new adapter file imports ../../orders.module (the module does not import this file: no cycle)
++ src/areas/orders/adapters/http/m1.ts
+    import { OrdersModule } from '../../orders.module';
+    export const m1 = OrdersModule.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 269 dependencies cruised)
+
+### M2 an adapter the module already imports (adapters/ws/orders.feed.ts) imports the module: a cycle
+appended to src/areas/orders/adapters/ws/orders.feed.ts:
+    import { OrdersModule } from '../../orders.module';
+    export const m2 = () => OrdersModule.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 2  error no-circular: src/areas/orders/adapters/ws/orders.gateway.ts → 
+dependency-cruiser, every error line:
+    error no-circular: src/areas/orders/adapters/ws/orders.gateway.ts → 
+    error no-circular: src/areas/orders/adapters/ws/orders.feed.ts → 
+
+## G: the plugin's glob for 'every other subfolder', as it was before the author's correction
+line 17: const notInner = ['!(domain|application)/**', '!(*.ports).ts'];
+eslint boundaries plugin on the clean tree: exit 1
+   <repo>/research/nestjs/area-clean-architecture-2026-12-16/shop/src/areas/orders/application/place-order.ts
+    3:52 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+
+## H: a value that is not an object literal where a TransactionHandle is expected (W5 of the author used an object literal, TS2353)
++ src/areas/orders/application/h1.ts
+    import type { Sku } from '../../../kernel';
+    import type { StockReserver } from '../orders.ports';
+    export function h1(stock: StockReserver, sku: Sku) {
+      const fake = { name: 'not a transaction' };
+      return stock.take(fake, sku, 1);
+    }
+tsc: exit 2 src/areas/orders/application/h1.ts(5,21): error TS2345: Argument of type '{ name: string; }' is not assignable to parameter of type 'TransactionHandle'.
++ src/areas/orders/application/h2.ts
+    import type { Sku, TransactionHandle } from '../../../kernel';
+    import type { StockReserver } from '../orders.ports';
+    export function h2(stock: StockReserver, sku: Sku) {
+      const forged = { name: 'not a transaction' } as unknown as TransactionHandle;
+      return stock.take(forged, sku, 1);
+    }
+(H2: the same value behind a double cast, as the lab's place-order.spec.ts writes it)
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 270 dependencies cruised)
+
+## after the probes: the tree is clean again
+$ tsc -p tsconfig.json
+[exit 0]
+$ eslint -c eslint.config.mjs src test
+[exit 0]
+$ eslint -c eslint.core.config.mjs src test
+[exit 0]
+$ depcruise src test --config .dependency-cruiser.cjs
+
+✔ no dependency violations found (106 modules, 268 dependencies cruised)
+
+[exit 0]

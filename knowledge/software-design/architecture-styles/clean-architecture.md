@@ -6,7 +6,7 @@ status: verified
 applies-to: ["any"]
 derived-from: [software-design/architecture-styles/clean-architecture-deep-dive.md]
 last-verified: 2026-10-27
-last-updated: 2026-11-14
+last-updated: 2026-12-16
 tags: [clean-architecture, dependency-rule, interface-adapters, presenter, input-port, output-port, request-response, architecture]
 ---
 
@@ -153,3 +153,4 @@ Until 2026-10-26, step 5 returned the `Document` entity itself. That was a mista
 - `software-design/architecture-styles/hexagonal-architecture.md`
 - `software-design/architecture-styles/combining-styles.md`
 - `software-design/design-principles/dependency-inversion.md`
+- `nestjs/project-structure/clean-architecture-inside-an-area.md` — the rings inside one business area of a NestJS service, with the import rules run in a lab.

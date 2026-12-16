@@ -388,7 +388,7 @@ after the declined order                orders=1 pen_in_stock=8 outbox=1
 - `nestjs/project-structure/service-transports-and-integrations.md` — DTOs, global pipes, WebSocket, the external API client, the worker.
 - `nestjs/project-structure/service-messaging-and-outbox.md` — the outbox, the relay and the idempotent consumer.
 - `nestjs/project-structure/service-configuration.md` — one validated section per owner.
-- `nestjs/project-structure/starting-a-new-project.md` — the first commit of such a service.
+- `nestjs/project-structure/starting-a-new-project.md` — the first commit of such a service; `nestjs/project-structure/clean-architecture-inside-an-area.md` — Clean Architecture rings inside one area of it, with the public files marked by place.
 - `nestjs/fundamentals/modules-and-dependency-injection.md` — modules, providers and `forwardRef()` in general.
 - `nestjs/best-practices.md` — `NB-3` and `NB-4`, the practices on cycles and barrel files that §4 and §5 apply.
 - `nodejs/express-service/service-with-business-areas.md` — the same service on Express, with the `internal/` folder layout of §5.

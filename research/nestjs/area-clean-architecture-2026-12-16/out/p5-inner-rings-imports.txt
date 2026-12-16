@@ -1,0 +1,49 @@
+# P5: what the inner rings of the orders area import (a text search with GNU grep 3.0)
+# 2026-12-16T08:16:01Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# searched: src/areas/orders/domain src/areas/orders/application src/areas/orders/orders.ports.ts
+
+## files searched
+src/areas/orders/application/list-recent-orders.ts
+src/areas/orders/application/order-view.ts
+src/areas/orders/application/place-order.spec.ts
+src/areas/orders/application/place-order.ts
+src/areas/orders/application/ports.ts
+src/areas/orders/domain/order.spec.ts
+src/areas/orders/domain/order.ts
+src/areas/orders/orders.ports.ts
+
+## an import of @nestjs, typeorm or pg (no line is expected, and grep then exits 1)
+$ grep -rnE (from|import|require\() *['"](@nestjs|typeorm|pg)(/|['"]) src/areas/orders/domain src/areas/orders/application src/areas/orders/orders.ports.ts
+[exit 1]
+
+## a decorator, reflect-metadata, a Node.js module, process.env, the clock or random numbers (no line is expected)
+$ grep -rnE ^\s*@[A-Za-z]+\(|reflect-metadata|['"]node:|process\.env|new Date|Date\.now|Math\.random|randomUUID src/areas/orders/domain src/areas/orders/application src/areas/orders/orders.ports.ts
+[exit 1]
+
+## every import source of those files, with the number of import statements
+      5 ../../../kernel
+      1 ../../kernel
+      4 ../domain/order
+      1 ../orders.ports
+      1 ./order
+      4 ./order-view
+      1 ./place-order
+      2 ./ports
+      2 vitest
+
+## the same for the files that are not unit tests
+      3 ../../../kernel
+      1 ../../kernel
+      3 ../domain/order
+      1 ../orders.ports
+      3 ./order-view
+      2 ./ports
+
+## for comparison: the packages the outer ring of the area imports (adapters/, orders.module.ts, orders.config.ts)
+      7 @nestjs/common
+      1 @nestjs/typeorm
+      1 @nestjs/websockets
+      1 class-validator
+      3 typeorm
+      1 ws
+      1 zod

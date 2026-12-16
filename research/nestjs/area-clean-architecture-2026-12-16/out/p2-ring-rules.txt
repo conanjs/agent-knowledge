@@ -1,0 +1,202 @@
+# P2: the ring rules inside the orders area (shop/src/areas/orders: domain/, application/ with orders.ports.ts, adapters/). TypeScript 6.0.3, ESLint v10.17.0, eslint-plugin-boundaries 7.4.5, dependency-cruiser 18.9.1
+# 2026-12-16T08:06:53Z; node v24.22.1; pnpm 12.21.0; Git Bash on Windows 11 x64
+# rule files: eslint.config.mjs (ESLint with eslint-plugin-boundaries), eslint.core.config.mjs (ESLint core, no-restricted-imports), .dependency-cruiser.cjs (dependency-cruiser); one run per probe
+
+## the seven forbidden imports
+
+### R1 domain -> application
++ src/areas/orders/domain/r1.ts
+    import { toOrderView } from '../application/order-view';
+    export const r1 = toOrderView;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:29 error domain/ imports its own files and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../application/order-view' import is restricted from being used by a pattern. domain/ imports its own files and kernel/ only no-restricted-imports
+dependency-cruiser        : exit 1  error ring-domain-imports-domain-and-kernel-only: src/areas/orders/domain/r1.ts → src/areas/orders/application/order-view.ts
+
+### R2 domain -> adapters
++ src/areas/orders/domain/r2.ts
+    import { OrderRow } from '../adapters/persistence/order.row';
+    export const r2 = OrderRow.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:26 error domain/ imports its own files and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../adapters/persistence/order.row' import is restricted from being used by a pattern. domain/ imports its own files and kernel/ only no-restricted-imports
+dependency-cruiser        : exit 1  error ring-domain-imports-domain-and-kernel-only: src/areas/orders/domain/r2.ts → src/areas/orders/adapters/persistence/order.row.ts
+
+### R3 domain -> @nestjs/common
++ src/areas/orders/domain/r3.ts
+    import { Injectable } from '@nestjs/common';
+    @Injectable()
+    export class R3 {}
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:28 error domain/ imports its own files and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '@nestjs/common' import is restricted from being used by a pattern. An inner ring imports no package and no Node.js module: declare a port no-restricted-imports
+dependency-cruiser        : exit 1  error ring-domain-imports-domain-and-kernel-only: src/areas/orders/domain/r3.ts → ../node_modules/.pnpm/@nestjs+common@12.6.3_class_b50ebac11a93ecb1fc4606ac4ee57df6/node_modules/@nestjs/common/index.js
+
+### R4 domain -> typeorm
++ src/areas/orders/domain/r4.ts
+    import { Column } from 'typeorm';
+    export const r4 = Column;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:24 error domain/ imports its own files and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error 'typeorm' import is restricted from being used by a pattern. An inner ring imports no package and no Node.js module: declare a port no-restricted-imports
+dependency-cruiser        : exit 1  error ring-domain-imports-domain-and-kernel-only: src/areas/orders/domain/r4.ts → ../node_modules/.pnpm/typeorm@1.1.4_ioredis@6.2.0_7f979de2bf66f2fd4b917e68f89b23b1/node_modules/typeorm/index.js
+
+### R5 application -> adapters
++ src/areas/orders/application/r5.ts
+    import { TypeOrmOrderRepository } from '../adapters/persistence/typeorm-order.repository';
+    export const r5 = TypeOrmOrderRepository.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:40 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../adapters/persistence/typeorm-order.repository' import is restricted from being used by a pattern. application/ imports domain/, its own files, the area's *.ports.ts and kernel/ only no-restricted-imports
+dependency-cruiser        : exit 1  error ring-application-imports-inward-only: src/areas/orders/application/r5.ts → src/areas/orders/adapters/persistence/typeorm-order.repository.ts
+
+### R6 application -> @nestjs/common
++ src/areas/orders/application/r6.ts
+    import { Injectable } from '@nestjs/common';
+    @Injectable()
+    export class R6 {}
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:28 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '@nestjs/common' import is restricted from being used by a pattern. An inner ring imports no package and no Node.js module: declare a port no-restricted-imports
+dependency-cruiser        : exit 1  error ring-application-imports-inward-only: src/areas/orders/application/r6.ts → ../node_modules/.pnpm/@nestjs+common@12.6.3_class_b50ebac11a93ecb1fc4606ac4ee57df6/node_modules/@nestjs/common/index.js
+
+### R7 application -> typeorm
++ src/areas/orders/application/r7.ts
+    import { DataSource } from 'typeorm';
+    export const r7 = DataSource.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:28 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error 'typeorm' import is restricted from being used by a pattern. An inner ring imports no package and no Node.js module: declare a port no-restricted-imports
+dependency-cruiser        : exit 1  error ring-application-imports-inward-only: src/areas/orders/application/r7.ts → ../node_modules/.pnpm/typeorm@1.1.4_ioredis@6.2.0_7f979de2bf66f2fd4b917e68f89b23b1/node_modules/typeorm/index.js
+
+## more imports an inner ring must not have
+
+### R8 application -> pg
++ src/areas/orders/application/r8.ts
+    import { Pool } from 'pg';
+    export const r8 = Pool.name;
+tsc (type-check)          : exit 2 src/areas/orders/application/r8.ts(1,22): error TS7016: Could not find a declaration file for module 'pg'. '<repo>/research/nestjs/area-clean-architecture-2026-12-16/node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/index.js' implicitly has an 'any' type.
+eslint boundaries plugin  : exit 1  1:22 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error 'pg' import is restricted from being used by a pattern. An inner ring imports no package and no Node.js module: declare a port no-restricted-imports
+dependency-cruiser        : exit 1  error ring-application-imports-inward-only: src/areas/orders/application/r8.ts → ../node_modules/.pnpm/pg@8.23.1/node_modules/pg/lib/index.js
+
+### R9 domain -> a Node.js module (node:crypto)
++ src/areas/orders/domain/r9.ts
+    import { randomUUID } from 'node:crypto';
+    export const r9 = randomUUID;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:28 error domain/ imports its own files and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error 'node:crypto' import is restricted from being used by a pattern. An inner ring imports no package and no Node.js module: declare a port no-restricted-imports
+dependency-cruiser        : exit 1  error ring-domain-imports-domain-and-kernel-only: src/areas/orders/domain/r9.ts → crypto
+
+### R10 application -> platform/ (the transaction type of TypeORM)
++ src/areas/orders/application/r10.ts
+    import type { Tx } from '../../../platform/database';
+    export type R10 = Tx;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:25 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../../../platform/database' import is restricted from being used by a pattern. application/ imports domain/, its own files, the area's *.ports.ts and kernel/ only no-restricted-imports
+dependency-cruiser        : exit 1  error ring-application-imports-inward-only: src/areas/orders/application/r10.ts → src/platform/database/index.ts
+
+### R11 application -> the area's settings class (orders.config.ts, a file of the outer ring)
++ src/areas/orders/application/r11.ts
+    import { OrdersConfig } from '../orders.config';
+    export const r11 = OrdersConfig.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:30 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../orders.config' import is restricted from being used by a pattern. application/ imports domain/, its own files, the area's *.ports.ts and kernel/ only no-restricted-imports
+dependency-cruiser        : exit 1  error ring-application-imports-inward-only: src/areas/orders/application/r11.ts → src/areas/orders/orders.config.ts
+
+### R12 application -> adapters, type-only
++ src/areas/orders/application/r12.ts
+    import type { OrderRow } from '../adapters/persistence/order.row';
+    export type R12 = OrderRow;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:31 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '../adapters/persistence/order.row' import is restricted from being used by a pattern. application/ imports domain/, its own files, the area's *.ports.ts and kernel/ only no-restricted-imports
+dependency-cruiser        : exit 1  error ring-application-imports-inward-only: src/areas/orders/application/r12.ts → src/areas/orders/adapters/persistence/order.row.ts
+
+### R13 a ports file in the area folder -> typeorm
++ src/areas/orders/r13.ports.ts
+    import type { EntityManager } from 'typeorm';
+    export abstract class R13 {
+      abstract run(manager: EntityManager): void;
+    }
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:36 error application/ and *.ports.ts import domain/, application/, *.ports.ts and kernel/ only boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error 'typeorm' import is restricted from being used by a pattern. An inner ring imports no package and no Node.js module: declare a port no-restricted-imports
+dependency-cruiser        : exit 1  error ring-application-imports-inward-only: src/areas/orders/r13.ports.ts → ../node_modules/.pnpm/typeorm@1.1.4_ioredis@6.2.0_7f979de2bf66f2fd4b917e68f89b23b1/node_modules/typeorm/index.js
+
+### R14 a unit test of the application ring -> @nestjs/testing
++ src/areas/orders/application/r14.spec.ts
+    import { Test } from '@nestjs/testing';
+    export const r14 = Test;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 1  1:22 error a unit test of an inner ring imports what its ring may import, and vitest boundaries/dependencies
+eslint no-restricted-imp. : exit 1  1:1 error '@nestjs/testing' import is restricted from being used by a pattern. A unit test of an inner ring imports its test runner and no other package no-restricted-imports
+dependency-cruiser        : exit 1  error ring-spec-of-inner-ring: src/areas/orders/application/r14.spec.ts → ../node_modules/.pnpm/@nestjs+testing@12.6.3_@nes_5058077576d4554b1ee274780ce50540/node_modules/@nestjs/testing/index.js
+
+## imports the rings allow (the counter-cases: every tool is expected to exit 0)
+
+### A1 application -> domain
++ src/areas/orders/application/a1.ts
+    import { Order } from '../domain/order';
+    export const a1 = Order.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 269 dependencies cruised)
+
+### A2 application -> the area's ports file
++ src/areas/orders/application/a2.ts
+    import { StockReserver } from '../orders.ports';
+    export const a2 = StockReserver.name;
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 269 dependencies cruised)
+
+### A3 domain -> kernel
++ src/areas/orders/domain/a3.ts
+    import { cents } from '../../../kernel';
+    export const a3 = cents(1);
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 269 dependencies cruised)
+
+### A4 adapters -> application, domain, platform, @nestjs/common and typeorm
++ src/areas/orders/adapters/persistence/a4.ts
+    import { Injectable } from '@nestjs/common';
+    import { DataSource } from 'typeorm';
+    import { asTx } from '../../../../platform/database';
+    import { PlaceOrder } from '../../application/place-order';
+    import { Order } from '../../domain/order';
+    @Injectable()
+    export class A4 {
+      names = [DataSource.name, asTx.name, PlaceOrder.name, Order.name];
+    }
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 273 dependencies cruised)
+
+### A5 a flat area (inventory): a private file imports typeorm and @nestjs/common; the ring rules do not apply to it
++ src/areas/inventory/internal/a5.ts
+    import { Injectable } from '@nestjs/common';
+    import { DataSource } from 'typeorm';
+    @Injectable()
+    export class A5 {
+      name = DataSource.name;
+    }
+tsc (type-check)          : exit 0 
+eslint boundaries plugin  : exit 0 
+eslint no-restricted-imp. : exit 0 
+dependency-cruiser        : exit 0 ✔ no dependency violations found (107 modules, 270 dependencies cruised)
+
+## after every probe: the tree is clean again
+$ depcruise src test --config .dependency-cruiser.cjs
+
+✔ no dependency violations found (106 modules, 268 dependencies cruised)
+
+[exit 0]
