@@ -1,0 +1,13 @@
+# First run of dependency-cruiser 18.9.1 over shop/src, 2026-12-16, before the scripted runs.
+# It found an import cycle in the service as first written (orders.ts <-> events.ts). The first version of the two files was not kept.
+# Fix: the Order and PlaceInput types moved to src/orders/order.ts. s1-layout.txt shows the tree after the fix.
+
+$ depcruise shop/src --config .dependency-cruiser.cjs
+
+  error no-circular: shop/src/orders/events.ts → 
+      shop/src/orders/orders.ts →
+      shop/src/orders/events.ts
+
+x 1 dependency violations (1 errors, 0 warnings). 46 modules, 95 dependencies cruised.
+
+[exit 1]

@@ -1,0 +1,130 @@
+# S6 Configuration: sections with a prefix, one loader, secrets, and the alternatives
+# Written by scripts/s6-config.mjs; one run. Paths of the machine are shown as <lab>.
+
+== S6.1 the api with a broken environment: six problems in four sections
+environment: HTTP_PORT=56510 HTTP_MAX_BODY_BYTES=big DATABASE_POOL_MAX=0 PAYMENTS_PROVIDER_URL=ftp://pay.example ORDERS_MAX_QTY=1.5   (DATABASE_URL and PAYMENTS_API_KEY are not set)
+$ node src/programs/api/main.ts
+api: invalid configuration:
+HTTP_MAX_BODY_BYTES: Invalid input: expected number, received NaN
+DATABASE_URL: required, but not set
+DATABASE_POOL_MAX: Too small: expected number to be >=1
+ORDERS_MAX_QTY: Invalid input: expected int, received number
+PAYMENTS_PROVIDER_URL: Invalid URL
+PAYMENTS_API_KEY: required, but not set
+[exit 1]
+exited 647 ms after the start (one run); GET http://127.0.0.1:56510/healthz afterwards: refused (ECONNREFUSED)
+
+== S6.2 each program asks only for the sections it composes
+environment: DATABASE_URL and REDIS_URL only
+$ node src/programs/worker/main.ts
+worker worker-1 started: roles=relay,consumer,jobs
+[stopped, exit 0]
+$ node src/programs/api/main.ts   # the same environment
+api: invalid configuration:
+HTTP_PORT: required, but not set
+PAYMENTS_PROVIDER_URL: required, but not set
+PAYMENTS_API_KEY: required, but not set
+[exit 1]
+
+== S6.3 a correct environment: what the api logs about its configuration
+{"msg":"configuration loaded","config":{"http":{"HOST":"127.0.0.1","PORT":56510,"MAX_BODY_BYTES":100000,"SHUTDOWN_TIMEOUT_MS":10000},"database":{"URL":"[REDACTED]","POOL_MAX":10},"ws":{"MAX_BUFFERED_BYTES":1048576},"orders":{"MAX_QTY":100},"payments":{"PROVIDER_URL":"http://127.0.0.1:56511","API_KEY":"[REDACTED]","TIMEOUT_MS":2000,"ATTEMPTS":3}}}
+api listening on 127.0.0.1:56510
+the log contains the database password: false; contains the API key: false
+[stopped, exit 0]
+
+== S6.4 which printing paths show a secret (shop/lab/s6-secret.ts)
+$ node lab/s6-secret.ts
+a plain string: shown on 10 of 10 paths
+  SHOWN   template literal `${v}`              sk_live_51Hx
+  SHOWN   String(v)                            sk_live_51Hx
+  SHOWN   '' + v                               sk_live_51Hx
+  SHOWN   JSON.stringify({ key: v })           {"key":"sk_live_51Hx"}
+  SHOWN   util.inspect({ key: v })             { key: 'sk_live_51Hx' }
+  SHOWN   util.format('%s', v)                 sk_live_51Hx
+  SHOWN   util.format('%o', v)                 'sk_live_51Hx'
+  SHOWN   console.log(v) (what it writes)      sk_live_51Hx
+  SHOWN   new Error(`bad key ${v}`).message    bad key sk_live_51Hx
+  SHOWN   structuredClone -> JSON              "sk_live_51Hx"
+a class that overrides toString only: shown on 5 of 10 paths
+  hidden  template literal `${v}`              [REDACTED]
+  hidden  String(v)                            [REDACTED]
+  hidden  '' + v                               [REDACTED]
+  SHOWN   JSON.stringify({ key: v })           {"key":{"value":"sk_live_51Hx"}}
+  SHOWN   util.inspect({ key: v })             { key: ToStringOnly { value: 'sk_live_51Hx' } }
+  hidden  util.format('%s', v)                 [REDACTED]
+  SHOWN   util.format('%o', v)                 ToStringOnly { value: 'sk_live_51Hx' }
+  SHOWN   console.log(v) (what it writes)      ToStringOnly { value: 'sk_live_51Hx' }
+  hidden  new Error(`bad key ${v}`).message    bad key [REDACTED]
+  SHOWN   structuredClone -> JSON              {"value":"sk_live_51Hx"}
+Secret (platform/config/secret.ts): shown on 0 of 10 paths
+  hidden  template literal `${v}`              [REDACTED]
+  hidden  String(v)                            [REDACTED]
+  hidden  '' + v                               [REDACTED]
+  hidden  JSON.stringify({ key: v })           {"key":"[REDACTED]"}
+  hidden  util.inspect({ key: v })             { key: [REDACTED] }
+  hidden  util.format('%s', v)                 [REDACTED]
+  hidden  util.format('%o', v)                 [REDACTED]
+  hidden  console.log(v) (what it writes)      [REDACTED]
+  hidden  new Error(`bad key ${v}`).message    bad key [REDACTED]
+  hidden  structuredClone -> JSON              {}
+
+reveal() is the one way to the value: true
+[exit 0]
+
+== S6.5 the alternative: process.env read where the value is used (shop/lab/naive/lazy-env-app.ts), PAYMENTS_PROVIDER_URL not set
+started: true (lazy api listening)
+GET /healthz -> 200 {"ok":true}
+POST /orders -> 500 Error Internal Server Error
+what the program printed for it: TypeError: Invalid URL |   code: 'ERR_INVALID_URL',
+
+== S6.6 the alternative: one global config object filled at import (shop/lab/naive/global-config.ts)
+$ node lab/naive/global-main.ts   # line 1 sets ORDERS_MAX_QTY=5, line 2 imports the config module
+config.maxQty = NaN; is an order of 1 allowed? false
+[exit 0]
+$ ORDERS_MAX_QTY=100 node --test lab/naive/global-config.test.ts
+✔ a low limit refuses an order of 2 (1.045ms)
+✖ the default limit accepts an order of 2 (1.1194ms)
+ℹ tests 2
+ℹ pass 1
+ℹ fail 1
+✖ failing tests:
+[exit 1]
+$ ORDERS_MAX_QTY=100 node --test --test-name-pattern="default limit" lab/naive/global-config.test.ts   # the failing test, alone
+✔ the default limit accepts an order of 2 (1.1645ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+[exit 0]
+
+== S6.7 libraries: one environment with four problems (alt/config-libs/broken-env.mjs); how many does each report in one run
+$ node alt/config-libs/zod-loader.mjs
+invalid configuration:
+HTTP_PORT: Invalid input: expected number, received NaN
+DATABASE_URL: required, but not set
+DATABASE_POOL_MAX: Invalid input: expected number, received NaN
+PAYMENTS_PROVIDER_URL: Invalid URL
+problems reported: 4
+[exit 1]
+$ node alt/config-libs/envalid.mjs
+================================
+ Invalid environment variables:
+    DATABASE_POOL_MAX: Invalid number input: "many"
+    HTTP_PORT: Invalid port input: "abc"
+    PAYMENTS_PROVIDER_URL: Invalid url
+ Missing environment variables:
+    DATABASE_URL: undefined
+================================
+
+ Exiting with error code 1
+[exit 1]
+$ node alt/config-libs/convict.mjs
+httpPort: ports must be within range 0 - 65535
+databaseUrl: must be a URL
+poolMax: must be a positive integer
+providerUrl: must be a URL: value was "not a url"
+problems reported: 4
+[exit 1]
+$ node alt/config-libs/dotenv.mjs
+loaded: {"HTTP_PORT":"abc","DATABASE_POOL_MAX":"many","PAYMENTS_PROVIDER_URL":"not a url"}
+problems reported: 0
+[exit 0]

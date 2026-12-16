@@ -1,0 +1,155 @@
+# S7 Tests, the build output, module settings, aliases, engines, the lockfile, and the test runner
+# Written by scripts/s7-tests-build.mjs; one run. Paths of the machine are shown as <lab>.
+
+== S7.1 unit tests beside the code they test, run from source by node --test
+test files under shop/src: orders/http.test.ts, inventory/internal/stock-rules.test.ts, programs/api/app.test.ts
+$ node --test "src/**/*.test.ts"   # in shop/
+✔ remainingAfter refuses more than is in stock (1.5166ms)
+✔ the response DTO pins the wire text and leaves the payment token out (1.2437ms)
+✔ the request DTO refuses a field it does not list (3.2737ms)
+✔ 201 and the response DTO (73.3446ms)
+✔ 422 names every bad field at once (8.0965ms)
+✔ 400 for a body that is not JSON, 415 for another media type (7.2809ms)
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+[exit 0]
+
+== S7.2 the build: tsconfig.build.json excludes the tests; the same build without the exclude
+$ tsc -p shop/tsconfig.build.json
+[exit 0]
+$ tsc -p shop/lab/tsconfig.build-all.json   # "exclude": []
+[exit 0]
+shop/dist: 32 files, test files: 0
+shop/dist-all: 35 files, test files: 3 (orders/http.test.js, inventory/internal/stock-rules.test.js, programs/api/app.test.js)
+shop/dist top level: inventory kernel orders payments platform programs queries
+an import in shop/src/programs/api/main.ts : import { createApp } from './app.ts';
+the same line in shop/dist/programs/api/main.js: import { createApp } from './app.js';
+$ node dist/programs/api/main.js   # the built program
+GET /healthz -> 200 {"ok":true}; stopped with exit code 0
+
+== S7.3 tests that need the database: one schema per test file (shop/tests/integration, shop/tests/support/test-db.ts)
+$ node --test "tests/integration/*.test.ts"   # two files, in parallel
+✔ an accepted order writes the order, the stock change and the outbox row together (127.2494ms)
+✔ a declined payment leaves nothing behind (9.1662ms)
+✔ the same event applied twice counts once (177.1087ms)
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+[exit 0]
+
+-- the alternative: two test files on the same tables (shop/lab/shared-db)
+$ node --test lab/shared-db/a.test.ts lab/shared-db/b.test.ts   # in parallel, the default
+✖ a: one order after my own setup (652.9155ms)
+✔ b: two orders after my own setup (284.8782ms)
+ℹ tests 2
+ℹ pass 1
+ℹ fail 1
+✖ failing tests:
+  2 !== 1
+[exit 1]
+$ node --test --test-concurrency=1 lab/shared-db/a.test.ts lab/shared-db/b.test.ts   # one file at a time
+✔ a: one order after my own setup (642.6496ms)
+✔ b: two orders after my own setup (296.4478ms)
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+[exit 0]
+
+-- a private function is tested by a test file beside it: shop/src/inventory/internal/stock-rules.test.ts (lint result in out/s1-layout.txt, S1.7);
+   a test outside the area that imports internal/ is refused by both checks (out/s1-layout.txt, S1.3 and S1.4, alt/convention/tests/deep.test.ts).
+
+== S7.4 ES modules or CommonJS: the same two files under module nodenext, with and without "type": "module" (alt/module-kinds)
+$ tsc -p alt/module-kinds/esm   # package.json has "type": "module"
+[exit 0]
+alt/module-kinds/esm/dist/main.js:
+    import { greet } from './greet.js';
+    console.log(greet('lab'));
+$ node alt/module-kinds/esm/dist/main.js
+hello lab
+[exit 0]
+$ tsc -p alt/module-kinds/cjs   # package.json has no "type"; verbatimModuleSyntax on
+alt/module-kinds/cjs/src/greet.ts(1,1): error TS1287: A top-level 'export' modifier cannot be used on value declarations in a CommonJS module when 'verbatimModuleSyntax' is enabled.
+alt/module-kinds/cjs/src/main.ts(1,10): error TS1295: ECMAScript imports and exports cannot be written in a CommonJS file under 'verbatimModuleSyntax'. Adjust the 'type' field in the nearest 'package.json' to make this file an ECMAScript module, or adjust your 'verbatimModuleSyntax', 'module', and 'moduleResolution' settings in TypeScript.
+[exit 2]
+$ tsc -p alt/module-kinds/cjs/tsconfig.loose.json   # verbatimModuleSyntax off
+[exit 0]
+alt/module-kinds/cjs/dist/main.js:
+    "use strict";
+    Object.defineProperty(exports, "__esModule", { value: true });
+    const greet_ts_1 = require("./greet.js");
+    console.log((0, greet_ts_1.greet)('lab'));
+$ node alt/module-kinds/cjs/dist/main.js
+hello lab
+[exit 0]
+
+-- a relative import without an extension (alt/module-kinds/esm/src/extensionless.bad.ts: import { greet } from './greet')
+$ tsc -p alt/module-kinds/esm/tsconfig.bad.json
+alt/module-kinds/esm/src/extensionless.bad.ts(1,23): error TS2835: Relative import paths need explicit file extensions in ECMAScript imports when '--moduleResolution' is 'node16' or 'nodenext'. Did you mean './greet.js'?
+[exit 1]
+$ node alt/module-kinds/esm/src/extensionless.bad.ts
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<lab>/alt/module-kinds/esm/src/greet' imported from <lab>/alt/module-kinds/esm/src/extensionless.bad.ts
+[exit 1]
+
+== S7.5 aliases: tsconfig "paths" against package.json "imports" (alt/aliases)
+$ tsc -p alt/aliases   # both main-paths.ts and main-hash.ts
+[exit 0]
+emitted import in dist/main-paths.js: import { greet } from '@app/greet.js'; // a tsconfig "paths" alias
+$ node alt/aliases/dist/main-paths.js
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@app/greet.js' imported from <lab>/alt/aliases/dist/main-paths.js
+[exit 1]
+$ node alt/aliases/src/main-paths.ts   # from source, type stripping
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package '@app/greet.js' imported from <lab>/alt/aliases/src/main-paths.ts
+[exit 1]
+$ node alt/aliases/dist/main-hash.js
+hello subpath import
+[exit 0]
+$ node --conditions=source alt/aliases/src/main-hash.ts   # from source
+hello subpath import
+[exit 0]
+
+== S7.6 "engines": { "node": ">=26" } on Node.js 24: pnpm with its default settings (alt/engines) and with engineStrict: true (alt/engines-strict)
+$ pnpm install --offline   # in alt/engines
+[WARN] Unsupported engine for <lab>/alt/engines: wanted: {"node":">=26"} (current: {"node":"24.22.1"})
+Already up to date
+Done in 42ms using pnpm v12.21.0
+[exit 0]
+$ pnpm install --offline   # in alt/engines-strict
+Error: ERR_PNPM_UNSUPPORTED_ENGINE
+  × Unsupported engine for <lab>/alt/engines-strict: wanted: {"node":">=26"} (current: {"node":"24.22.1"})
+[exit 1]
+$ node alt/engines/main.js   # Node.js itself
+running on Node.js 24.22.1; package.json engines.node is >=26
+[exit 0]
+
+== S7.7 a lockfile that no longer matches package.json (a copy of alt/lockfile-drift in work/, zod changed from 4.6.7 to 4.6.6)
+$ pnpm install --frozen-lockfile --offline
+Error: ERR_PNPM_OUTDATED_LOCKFILE
+  × installing dependencies
+  ╰─▶ Cannot install with "frozen-lockfile" because pnpm-lock.yaml is not up
+      to date with package.json.
+        Failure reason:
+        specifiers in the lockfile don't match specifiers in package.json:
+      * in importers["."]:
+      * 1 dependency is mismatched:
+[exit 1]
+
+== S7.8 the test runner: node:test (built in) and Vitest 5.1.2 (alt/vitest), the same two assertions
+packages a test run needs beyond Node.js itself: node:test 0
+$ pnpm --filter alt-vitest list --depth=Infinity --parseable
+69 packages installed for it (direct and transitive)
+[exit 0]
+$ node --test src/inventory/internal/stock-rules.test.ts   # in shop/
+✔ remainingAfter refuses more than is in stock (1.4778ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+[exit 0]
+wall time 236 ms (one run on one machine)
+$ node node_modules/vitest/vitest.mjs run   # in alt/vitest
+ RUN  v5.1.2 <lab>/alt/vitest
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Duration  297ms (transform 56%, import 31%, worker 8%, tests 5%)
+[exit 0]
+wall time 808 ms (one run on one machine)

@@ -1,0 +1,79 @@
+# S4 Edges: the payment provider client, the migration history, the api and the worker running together
+# Written by scripts/s4-edges.mjs; one run. Paths of the machine are shown as <lab>.
+
+$ node lab/s4-edges.ts
+
+-- S4.1 the provider answers
+authorize(300)
+  -> returned {"token":"ch_1"}; 39 ms; provider saw 1 call(s), made 1 charge(s)
+  idempotency-key header sent: true
+authorize(5000), the provider answers 402 {"error":{"code":"card_declined"}}
+  -> threw PaymentDeclined: payment declined; 20 ms; provider saw 1 call(s), made 0 charge(s)
+
+-- S4.2 the provider is slow: it answers after 300 ms, PAYMENTS_TIMEOUT_MS=100, PAYMENTS_ATTEMPTS=3
+authorize(300)
+  -> threw PaymentUnavailable: payment provider unavailable; 109 ms; provider saw 1 call(s), made 1 charge(s)
+
+-- S4.3 the provider makes the charge and its answer is lost (503 once)
+retry with one Idempotency-Key for all attempts
+  -> returned {"token":"ch_3"}; 30 ms; provider saw 2 call(s), made 1 charge(s)
+retry without a key
+  -> returned {"token":"ch_5"}; 32 ms; provider saw 2 call(s), made 2 charge(s)
+no retry
+  -> threw PaymentUnavailable: payment provider unavailable; 15 ms; provider saw 1 call(s), made 1 charge(s)
+
+-- S4.4 one migration history for the one database (shop/migrations, table schema_migrations), run twice
+first run : applied ["0001_products","0002_orders","0003_outbox","0004_sales"]
+second run: applied []
+
+-- S4.5 a history per business area (shop/lab/migrations-per-area/{inventory,orders}), each with its own table
+orders first    : failed: relation "products" does not exist
+inventory, then orders: applied ["0001_products","0003_products_weight"] / applied ["0001_orders","0002_orders_note"]
+
+-- S4.6 a history per business area, both recorded in one table
+inventory: applied ["0001_products","0003_products_weight"]
+orders   : failed: Not run migration 0001_orders is preceding already run migration 0001_products
+
+-- S4.7 two migrators at the same moment (two schemas, one database)
+advisoryLockMode 'fail': applied 4 | failed: Another migration is already running. Advisory lock mode is set to 'fail'.
+advisoryLockMode 'wait': applied 4 | applied 4
+[exit 0]
+
+== S4.8 both programs from source (node src/programs/<name>/main.ts), PostgreSQL 56500, Redis 56501, fake provider 56511
+$ node lab/tool.ts reset
+reset: orders=0 | outbox rows=0 unsent=0 | stream entries=0 pending=0 | pen: in_stock=10 units_sold=0
+[exit 0]
+api ready: true; worker ready: true
+POST /orders {"sku":"pen","qty":3,"unit_cents":150}
+  -> 201 {"id":1,"sku":"pen","qty":3,"total_cents":450}
+POST /orders {"sku":"pen","qty":7,"unit_cents":150}   # 1050, above what the provider accepts
+  -> 402 {"error":"payment_declined"}
+POST /orders {"sku":"cup","qty":6,"unit_cents":1}   # 5 in stock
+  -> 409 {"error":"out_of_stock"}
+POST /orders {"sku":"pen"}
+  -> 422 {"error":"validation_failed","fields":[{"field":"qty","problem":"Invalid input: expected number, received undefined"},{"field":"unit_cents","problem":"Invalid input: expected number, received undefined"}]}
+GET /order-summaries
+  -> 200 [{"orderId":1,"sku":"pen","name":"Pen","qty":3,"inStock":7}]
+WebSocket client received: {"type":"order_placed","order_id":1,"sku":"pen","qty":3}
+$ node lab/tool.ts state
+orders=1 | outbox rows=1 unsent=0 | stream entries=1 pending=0 | pen: in_stock=7 units_sold=3
+[exit 0]
+
+stop the api (IPC message "shutdown", handled like SIGTERM): exit code 0; WebSocket close code 1001
+stop the worker: exit code 0
+
+-- what the api printed
+{"msg":"configuration loaded","config":{"http":{"HOST":"127.0.0.1","PORT":56510,"MAX_BODY_BYTES":100000,"SHUTDOWN_TIMEOUT_MS":10000},"database":{"URL":"[REDACTED]","POOL_MAX":10},"ws":{"MAX_BUFFERED_BYTES":1048576},"orders":{"MAX_QTY":100},"payments":{"PROVIDER_URL":"http://127.0.0.1:56511","API_KEY":"[REDACTED]","TIMEOUT_MS":2000,"ATTEMPTS":3}}}
+api listening on 127.0.0.1:56510
+api stopping (message)
+api stopped
+
+-- what the worker printed
+worker worker-1 started: roles=relay,consumer,jobs
+relay: sent 1
+consumer: 27213136 redelivered=false applied=true
+job: low stock = [cup]
+job: low stock = [cup]
+job: low stock = [cup]
+worker stopping (message)
+worker stopped

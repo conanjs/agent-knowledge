@@ -1,0 +1,76 @@
+# S2 The rules between business areas: what the compiler refuses, what only a run shows
+# Written by scripts/s2-rules.mjs; one run. Paths of the machine are shown as <lab>.
+
+== S2.0 what TypeScript refuses (shop/lab/variants: three files that must not compile)
+$ tsc -p shop/lab/variants
+shop/lab/variants/ids-mixed.ts(7,41): error TS2345: Argument of type 'OrderId' is not assignable to parameter of type 'Sku'.
+  Type 'OrderId' is not assignable to type 'string'.
+shop/lab/variants/ids-mixed.ts(8,41): error TS2345: Argument of type 'string' is not assignable to parameter of type 'Sku'.
+  Type 'string' is not assignable to type '{ readonly [brand]: "Sku"; }'.
+shop/lab/variants/pool-as-tx.ts(7,38): error TS2345: Argument of type 'Pool' is not assignable to parameter of type 'Tx'.
+  Property '[insideTransaction]' is missing in type 'Pool' but required in type '{ readonly [insideTransaction]: true; }'.
+shop/lab/variants/wrong-wiring.ts(8,22): error TS2741: Property 'take' is missing in type '{ reserve: (_sku: string, _qty: number) => Promise<void>; }' but required in type 'StockTaker'.
+[exit 1]
+
+== S2.0b rule 3: the shared kernel
+shop/src/kernel/kernel.ts: 19 lines, 0 imports, exports: OrderId, Sku, Cents, orderId, sku, cents
+
+== the run (shop/lab/s2-rules.ts; PostgreSQL 17 on 127.0.0.1:56500)
+$ node shop/lab/s2-rules.ts
+
+-- S2.1 rule 2: the interface belongs to the consumer; TypeScript checks the wiring, Node.js does not
+createOrders({ stock: {} as unknown as StockTaker, ... }): returned without an error
+first place(): TypeError: deps.stock.take is not a function
+after it: orders=0 pen in_stock=10 outbox=0
+
+-- S2.2 rule 4, the alternative: the request body bound straight to the business type, the business object as the response
+POST {"sku":"pen","qty":2}
+  -> 201 {"id":1,"totalCents":300,"paymentToken":"tok_live_9f2c","sku":"pen","qty":2}
+POST {"sku":"pen","qty":"lots","id":999,"totalCents":1,"paymentToken":"tok_forged"}
+  -> 201 {"id":999,"totalCents":1,"paymentToken":"tok_forged","sku":"pen","qty":"lots"}
+saved: {"id":999,"totalCents":1,"paymentToken":"tok_forged","sku":"pen","qty":"lots"}
+
+-- S2.3 rule 4: a request DTO and a response DTO (the service: createApp with the real areas, a fake provider that declines above 1000)
+valid: {"sku":"pen","qty":2,"unit_cents":150}
+  -> 201 {"id":1,"sku":"pen","qty":2,"total_cents":300}
+unknown fields: {"sku":"pen","qty":1,"unit_cents":150,"id":999,"total_cents":1,"payment_token":"tok_forged"}
+  -> 422 {"error":"validation_failed","fields":[{"field":"(body)","problem":"Unrecognized keys: \"id\", \"total_cents\", \"payment_token\""}]}
+wrong types: {"sku":"PEN!","qty":"2","unit_cents":-1}
+  -> 422 {"error":"validation_failed","fields":[{"field":"sku","problem":"Invalid string: must match pattern /^[a-z0-9-]{1,32}$/"},{"field":"qty","problem":"Invalid input: expected number, received string"},{"field":"unit_cents","problem":"Too small: expected number to be >=0"}]}
+over the configured maximum: {"sku":"pen","qty":101,"unit_cents":1}
+  -> 422 {"error":"validation_failed","fields":[{"field":"qty","problem":"must be at most 100"}]}
+not JSON: {"sku":"pen",
+  -> 400 {"error":"malformed_json"}
+a 2000-byte body, limit 1000
+  -> 413 {"error":"body_too_large"}
+content-type text/plain
+  -> 415 {"error":"unsupported_media_type"}
+more than is in stock: {"sku":"pen","qty":50,"unit_cents":1}
+  -> 409 {"error":"out_of_stock"}
+declined by the provider: {"sku":"pen","qty":8,"unit_cents":150}
+  -> 402 {"error":"payment_declined"}
+GET /nope
+  -> 404 {"error":"not_found"}
+errors the middleware logged (unexpected ones only): 0
+after all of it: orders=1 pen in_stock=8 outbox=1
+
+-- S2.4 rule 4: z.object against z.strictObject for the same body with one unknown key
+z.object(...).safeParse        -> success=true data={"sku":"pen","qty":1,"unit_cents":150}
+z.strictObject(...).safeParse  -> success=false issue=unrecognized_keys: Unrecognized key: "total_cents"
+
+-- S2.5 rule 5: the coordinator opens the transaction and passes it; the payment is declined after the stock was taken
+before: orders=0 pen in_stock=10 outbox=0
+place(pen, 3): payment declined
+explicit tx          : orders=0 pen in_stock=10 outbox=0
+
+-- S2.6 rule 5, the alternative: the transaction in an AsyncLocalStorage, repositories fall back to the pool
+correct use         : place(pen, 3): payment declined; orders=0 pen in_stock=10 outbox=0
+slip A (call above) : place(pen, 3): payment declined; orders=0 pen in_stock=7 outbox=0
+slip B (batched)    : place(pen, 3): payment declined; orders=0 pen in_stock=10 outbox=1
+store seen by the batcher's timer: undefined
+
+-- S2.7 rule 6: a read across areas - one JOIN in src/queries against a loop over two public surfaces
+one JOIN            : 5 rows, 1 statement
+loop over two areas : 5 rows, 6 statements
+same rows: true; first row: {"orderId":1,"sku":"pen","name":"Pen","qty":1,"inStock":7}
+[exit 0]

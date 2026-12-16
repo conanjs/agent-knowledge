@@ -58,7 +58,7 @@ New docs follow `../frameworks/knowledge/schemas/_system.md`. Topics marked *leg
 | [git/](git/index.md) | Merging stacked pull requests; *legacy:* multi-account SSH, shallow clones with SonarQube | 1 how-to + 2 legacy |
 | [github-copilot/](github-copilot/index.md) | Which VS Code harness reads which instruction, skill and agent files; *legacy:* Copilot CLI internals and setup notes | 1 reference + 2 legacy |
 | [grpc/](grpc/index.md) | Deadlines, cancellation, retries and status codes (reliability); load balancing and name resolution on Kubernetes (operations); *legacy:* stale-connection keepalive deep dive | 2 subtopics + 1 legacy |
-| [nodejs/](nodejs/) | *legacy* — nvm, corepack, pnpm and yarn architecture | 1 |
+| [nodejs/](nodejs/index.md) | Structuring a Node.js service in TypeScript with Express 5 and several business areas (layout and boundary checks, transports, outbox messaging, configuration, day-one steps); *legacy:* nvm, corepack, pnpm and yarn architecture | 1 subtopic + 1 legacy |
 
 ## References
 - `../frameworks/knowledge/index.md` — the framework that governs this folder.
