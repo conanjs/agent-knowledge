@@ -1,0 +1,1194 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3,
+      "note": "Summary claims summarize sections 2, 3 and 5; judged under the strictest of those (ranks 1-4)."
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^mod]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html",
+      "cache": "cache/a4f8578389e3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (2.15)",
+      "rank_basis": "Tier B rule 2: the project's own documentation site (docs.pytorch.org), versioned 2.15; claims are about PyTorch."
+    },
+    {
+      "ref": "[^notes]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/modules.html",
+      "cache": "cache/40da9dec4c8e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (2.15)",
+      "rank_basis": "Tier B rule 2: the project's own docs (Modules note), versioned 2.15."
+    },
+    {
+      "ref": "[^optim]",
+      "url": "https://docs.pytorch.org/docs/2.15/optim.html",
+      "cache": "cache/45154fe0bdc1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (2.15)",
+      "rank_basis": "Tier B rule 2: the project's own docs (torch.optim), versioned 2.15."
+    },
+    {
+      "ref": "[^init]",
+      "url": "https://docs.pytorch.org/docs/2.15/nn.init.html",
+      "cache": "cache/65d2d77e4e73.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (2.15)",
+      "rank_basis": "Tier B rule 2: the project's own docs (torch.nn.init), versioned 2.15."
+    },
+    {
+      "ref": "[^param]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.parameter.Parameter.html",
+      "cache": "cache/b5c02f295d64.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (2.15)",
+      "rank_basis": "Tier B rule 2: the project's own API docs, versioned 2.15."
+    },
+    {
+      "ref": "[^linear]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html",
+      "cache": "cache/79a303cecc98.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (2.15)",
+      "rank_basis": "Tier B rule 2: the project's own API docs, versioned 2.15."
+    },
+    {
+      "ref": "[^autograd]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/autograd.html",
+      "cache": "cache/3e63a3e8ad5e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (2.15)",
+      "rank_basis": "Tier B rule 2: the project's own docs (Autograd mechanics note), versioned 2.15."
+    },
+    {
+      "ref": "[^bn]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.BatchNorm2d.html",
+      "cache": "cache/3721a991568f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (2.15)",
+      "rank_basis": "Tier B rule 2: the project's own API docs, versioned 2.15."
+    },
+    {
+      "ref": "[^optpy]",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/optim/optimizer.py",
+      "cache": "cache/b7fa7039245d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (v2.15.0)",
+      "rank_basis": "Tier B rule 2: the project's own repository, source at tag v2.15.0."
+    },
+    {
+      "ref": "[^lrs]",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/optim/lr_scheduler.py",
+      "cache": "cache/f3e46091d4b4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (v2.15.0)",
+      "rank_basis": "Tier B rule 2: the project's own repository, source at tag v2.15.0."
+    },
+    {
+      "ref": "[^tut-opt]",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html",
+      "cache": "cache/ad1a8b720acf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (Tutorials 2.15.0)",
+      "rank_basis": "Tier B rule 2: the project's own docs site (official tutorials, page header 'PyTorch Tutorials 2.15.0+cu132'). Every claim citing it sits in roles 3, 4 or 6, so even a Rank 3 reading would breach nothing."
+    },
+    {
+      "ref": "[^tut-tl]",
+      "url": "https://github.com/pytorch/tutorials/blob/5277794075fd393cf24f139ac978f96bc06b5aa3/beginner_source/transfer_learning_tutorial.py",
+      "cache": "cache/164944fe2f2c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch tutorials",
+      "rank_basis": "Tier B rule 2: the pytorch organization's own tutorials repository, pinned to a commit. Cited only in role 4."
+    },
+    {
+      "ref": "[^f-eval]",
+      "url": "https://discuss.pytorch.org/t/model-eval-vs-with-torch-no-grad/19615",
+      "cache": "cache/57473d83779c.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Tier B rule 4, class: community forum thread. Rule 3 does not apply (a forum is not an official mailing list, and the page does not show any poster's role)."
+    },
+    {
+      "ref": "[^f-zero]",
+      "url": "https://discuss.pytorch.org/t/why-do-we-need-to-set-the-gradients-manually-to-zero-in-pytorch/4903",
+      "cache": "cache/ecb8e5d073db.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Tier B rule 4, class: community forum thread."
+    },
+    {
+      "ref": "[^f-buffer]",
+      "url": "https://discuss.pytorch.org/t/why-model-to-device-wouldnt-put-tensors-on-a-custom-layer-to-the-same-device/17964",
+      "cache": "cache/06ff9c355d02.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Tier B rule 4, class: community forum thread."
+    },
+    {
+      "ref": "[^f-order22]",
+      "url": "https://discuss.pytorch.org/t/whats-the-proper-order-of-model-to-device-and-optim-model-parameters-thanks/147274",
+      "cache": "cache/db65fe1d9c9f.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Tier B rule 4, class: community forum thread."
+    },
+    {
+      "ref": "[^f-order25]",
+      "url": "https://discuss.pytorch.org/t/does-the-optimizer-have-to-be-created-after-model-is-moved-to-the-gpu/221397",
+      "cache": "cache/10aaac741ec2.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Tier B rule 4, class: community forum thread."
+    },
+    {
+      "ref": "[^f-strict]",
+      "url": "https://discuss.pytorch.org/t/strict-false-in-load-stat-dict/81025",
+      "cache": "cache/7056ab76f574.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Tier B rule 4, class: community forum thread."
+    },
+    {
+      "ref": "[^f-dp]",
+      "url": "https://discuss.pytorch.org/t/very-bad-performance-after-loading-from-pth-file/190092",
+      "cache": "cache/e7680e512eec.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Tier B rule 4, class: community forum thread."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 59,
+    "checked_roles_1_5": 59,
+    "claims_role_6": 21,
+    "checked_role_6": 21,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "A PyTorch model is an nn.Module tree whose parameters and persistent buffers make up its state_dict, and train() / eval() switch a mode that only some modules (Dropout, BatchNorm) react to and that does not turn off gradients",
+      "source": "[^mod][^autograd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^mod]: This has an effect only on certain modules ... e.g. Dropout, BatchNorm; [^autograd]: Evaluation mode is not a mechanism to locally disable gradient computation.",
+      "note": "state_dict part: [^mod] 'Both parameters and persistent buffers (e.g. running averages) are included.'"
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "A correct step clears the gradients, runs forward and loss.backward(), then optimizer.step(), and only after that scheduler.step()",
+      "source": "[^optim]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Learning rate scheduling should be applied after optimizer’s update; e.g., you should write your code this way:",
+      "note": "The example that follows runs zero_grad, forward, loss, backward, optimizer.step, then scheduler.step."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Every model should subclass torch.nn.Module, the base class for all neural network modules",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Base class for all neural network modules. Your models should also subclass this class.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Modules are building blocks of stateful computation, tightly integrated with autograd, and easy to save, restore and move between CPU and GPU devices",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Building blocks of stateful computation. ... Modules are straightforward to save and restore, transfer between CPU / GPU / TPU devices, prune, quantize, and more.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The optimizer object holds the current state and updates the parameters from the computed gradients, and learning-rate scheduling should be applied after the optimizer's update",
+      "source": "[^optim]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "construct an optimizer object that will hold the current state and will update the parameters based on the computed gradients.",
+      "note": "Scheduling order: 'Learning rate scheduling should be applied after optimizer’s update'."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "modules can contain other modules, nested in a tree, and a submodule assigned as a regular attribute is registered; the Modules note calls these nested modules children or submodules",
+      "source": "[^mod][^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^mod]: Submodules assigned in this way will be registered; [^notes]: This module is composed of two “children” or “submodules” (l0 and l1)",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "forward() defines the computation performed at every call, and should be overridden by all subclasses",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Define the computation performed at every call. Should be overridden by all subclasses.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "forward hooks are called just before and just after forward, and backward hooks (register_full_backward_pre_hook(), register_full_backward_hook()) are called during the backward pass",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These hooks will be called respectively just before the forward function is called and just after it is called. ... Backward hooks are called during the backward pass.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Parameter: a kind of Tensor considered a module parameter; assigned as a Module attribute it is added automatically, while assigning a plain Tensor has no such effect",
+      "source": "[^param]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "assigned as Module attributes they are automatically added to the list of its parameters ... Assigning a Tensor doesn’t have such effect.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Buffers: non-learnable state; parameters (learnable, in the state_dict), persistent buffers (in it) and non-persistent buffers (left out)",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Buffers : non-learnable aspects of computation ... Non-persistent buffers: not contained within the state_dict (i.e. left out of serialization)",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "state_dict: a dictionary with references to the whole state of the module, parameters and persistent buffers, keyed by their names",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Return a dictionary containing references to the whole state of the module. Both parameters and persistent buffers (e.g. running averages) are included. Keys are corresponding parameter and buffer names.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "torch.nn.init functions are intended to initialize parameters, all run in torch.no_grad() mode and are not taken into account by autograd",
+      "source": "[^init]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "intended to be used to initialize neural network parameters, so they all run in torch.no_grad() mode and will not be taken into account by autograd.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "the training attribute (a bool) tells which mode a module is in, and train(mode=True) / eval() set it",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "training (bool) – Boolean represents whether this module is in training or evaluation mode.",
+      "note": "train(mode=True) 'Set the module in training mode'; eval() 'Set the module in evaluation mode'."
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "an optimizer is built from an iterable of parameters, or of dicts that each define a separate parameter group with a params key and its own options",
+      "source": "[^optim]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each of them will define a separate parameter group, and should contain a params key, containing a list of parameters belonging to it.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "LRScheduler is the base class whose subclasses implement get_lr and may override step; SequentialLR and ChainedScheduler combine schedulers; ReduceLROnPlateau reduces the rate when a metric has stopped improving",
+      "source": "[^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Subclasses implement :meth:`get_lr` and optionally override :meth:`step` to define scheduling behavior. ... Reduce learning rate when a metric has stopped improving.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The parent class's __init__() must be called before a child is assigned; submodules assigned as attributes are then registered, and their parameters are converted too when to() is called",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Submodules assigned in this way will be registered, and will also have their parameters converted when you call to(), etc. ... an __init__() call to the parent class must be made before assignment on the child.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "register_parameter('param2', …) and register_buffer('buffer1', …, persistent=True) are the string-based ways, and registering None reserves the attribute name while keeping it out of the state_dict",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Alternative string-based way to register a parameter. ... \"None\" entries like this will not be present in the module's state_dict.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "One should call the module instance rather than forward(), because the call runs the registered hooks while calling forward() directly silently ignores them",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "one should call the Module instance afterwards instead of this since the former takes care of running the registered hooks while the latter silently ignores them.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "eval() is equivalent to self.train(False), and both train() and eval() have an effect only on certain modules, such as Dropout and BatchNorm",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This has an effect only on certain modules. ... e.g. Dropout, BatchNorm, etc. This is equivalent with self.train(False).",
+      "note": "Same sentence appears under train()."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "the note's ModalModule adds a constant only when self.training is true",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if self.training: # Add a constant only in training mode. return x + 1.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Functionally, module.eval() is completely orthogonal to no-grad mode and inference mode",
+      "source": "[^autograd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Functionally, module.eval() (or equivalently module.train(False)) are completely orthogonal to no-grad mode and inference mode.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "state_dict() returns a shallow copy with references; load_state_dict(state_dict, strict=True, assign=False) copies parameters and buffers into the module and its descendants, where strict=True requires the keys to exactly match",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The returned object is a shallow copy. ... Copy parameters and buffers from state_dict into this module and its descendants. If strict is True, then the keys of state_dict must exactly match",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "optimizer.zero_grad() resets the gradients, and its default set_to_none=True sets them to None instead of zero",
+      "source": "[^optpy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reset the gradients of all optimized ... set_to_none (bool, optional): Instead of setting to zero, set the grads to None. Default: ``True``",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "loss.backward() deposits the gradients; gradients by default add up, so the tutorial zeroes them explicitly at each iteration",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Gradients by default add up; to prevent double-counting, we explicitly zero them at each iteration. ... PyTorch deposits the gradients of the loss w.r.t. each parameter.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "optimizer.step() updates the parameters once the gradients are computed; Conjugate Gradient and LBFGS take step(closure), where the closure should clear the gradients, compute the loss and return it",
+      "source": "[^optim]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Some optimization algorithms such as Conjugate Gradient and LBFGS need to reevaluate the function multiple times ... The closure should clear the gradients, compute the loss, and return it.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Creating a scheduler overwrites the optimizer's param_group['lr'] values; the constructor wraps optimizer.step so that a call sets a flag on the optimizer, then runs an initial step() itself",
+      "source": "[^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Initializing a scheduler overwrites its optimizer's ``param_group[\"lr\"]``\\s. ... opt._opt_called = True ... patch_track_step_called(self.optimizer) self._initial_step()",
+      "note": "_initial_step calls self.step()."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On the first scheduler.step() call after that, if the flag is not set, a UserWarning says to call optimizer.step() first or PyTorch skips the first value; if optimizer.step was replaced after the scheduler was created, a different UserWarning fires",
+      "source": "[^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Detected call of `lr_scheduler.step()` before `optimizer.step()`. ... Seems like `optimizer.step()` has been overridden after learning rate scheduler initialization.",
+      "note": "Both under 'if self._step_count == 1', which is the first user call after the constructor's initial step."
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "calling MyLinear(4, 3) on torch.randn(4) prints tensor([-0.3037, -1.0413, -4.2057], grad_fn=<AddBackward0>)",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "m = MyLinear(4, 3) sample_input = torch.randn(4) m(sample_input) : tensor([-0.3037, -1.0413, -4.2057], grad_fn=<AddBackward0>)",
+      "note": "Code block matches the doc."
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "StatefulModule's printed state_dict holds param1, param2, buffer1, param_list.0-2, param_dict.bar, param_dict.foo, linear.weight and linear.bias, without buffer2, param3 or buffer3",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that non-persistent buffer \"buffer2\" and reserved attributes \"param3\" and \"buffer3\" do not appear in the state_dict.",
+      "note": "Printed OrderedDict lists exactly the keys the doc names."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "train_loop calls model.train(), then per batch runs the model, the loss, loss.backward(), optimizer.step() and optimizer.zero_grad(); test_loop calls model.eval() and evaluates under torch.no_grad()",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "model.train() for batch, (X, y) in enumerate(dataloader): ... loss.backward() optimizer.step() optimizer.zero_grad()",
+      "note": "test_loop: model.eval() then 'with torch.no_grad():'."
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "With learning_rate = 1e-3, batch_size = 64 and 10 epochs, the first printed loss is 2.304587, epoch 1 ends at Accuracy 48.8%, Avg loss 2.151950 and epoch 10 at Accuracy 70.6%, Avg loss 0.791558",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "loss: 2.304587 [ 64/60000] ... Accuracy: 48.8%, Avg loss: 2.151950 ... Accuracy: 70.6%, Avg loss: 0.791558",
+      "note": "Hyperparameters section sets epochs = 5 but the run cell sets epochs = 10, which produced the output."
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The transfer-learning tutorial runs train and val phases with model.train()/model.eval(), zero_grad first per batch, forward under set_grad_enabled(phase == 'train'), backward and step only when training, scheduler.step() once per epoch, StepLR(step_size=7, gamma=0.1) on SGD(lr=0.001, momentum=0.9)",
+      "source": "[^tut-tl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "with torch.set_grad_enabled(phase == 'train'): ... if phase == 'train': scheduler.step() ... lr_scheduler.StepLR(optimizer_ft, step_size=7, gamma=0.1)",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "model.base uses 1e-2, model.classifier keeps the default 1e-3, momentum 0.9 for all; the page gives a bias-only group 'weight_decay': 0 under default weight_decay=1e-2",
+      "source": "[^optim]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "model.classifier’s parameters will stick to the default learning rate of 1e-3. Finally a momentum of 0.9 will be used for all parameters.",
+      "note": "Bias example: {'params': bias_params, 'weight_decay': 0} ], weight_decay=1e-2, lr=1e-2)."
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "With lr = 0.05, ConstantLR(factor=0.1, total_iters=20) then ExponentialLR(gamma=0.9) with milestones=[20] gives 0.005 at epochs 0-2, 0.05 at 20, 0.045 at 21 and 0.0405 at 22",
+      "source": "[^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Assuming optimizer uses lr = 0.05 for all groups ... lr = 0.05 if epoch == 20 ... lr = 0.045 if epoch == 21 ... lr = 0.0405 if epoch == 22",
+      "note": "Docstring example of SequentialLR (whitespace collapsed in the quote)."
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "init_weights under @torch.no_grad() calls nn.init.xavier_normal_ on each nn.Linear weight, fills its bias with 0.0, and is applied with dynamic_net.apply(init_weights)",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@torch.no_grad() def init_weights(m): if isinstance(m, nn.Linear): nn.init.xavier_normal_(m.weight) m.bias.fill_(0.0)",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Buffers are persistent by default, and the only difference of a non-persistent buffer is that it is not part of the module's state_dict",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Buffers, by default, are persistent and will be saved alongside parameters. ... only difference between a persistent buffer and a non-persistent buffer is that the latter will not be a part of this module’s state_dict.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Both persistent and non-persistent buffers are affected by model-wide device and dtype changes applied with to()",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both persistent and non-persistent buffers are affected by model-wide device / dtype changes applied with to():",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "load_state_dict defaults strict=True and assign=False; returns a NamedTuple of missing_keys and unexpected_keys; raises RuntimeError when a parameter or buffer registered as None has a key in the state_dict",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a parameter or buffer is registered as None and its corresponding key exists in state_dict, load_state_dict() will raise a RuntimeError.",
+      "note": "Return type: 'NamedTuple with missing_keys and unexpected_keys fields'."
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "assign=False keeps the properties of the module's current tensors and True those of the state dict's tensors, except requires_grad of a Parameter, which keeps the module's value",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The only exception is the requires_grad field of Parameter for which the value from the module is preserved. Default: False",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "torch.no_grad() does not affect the default: a Parameter created in no-grad mode still has requires_grad=True",
+      "source": "[^param]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the torch.no_grad() context does NOT affect the default behavior of Parameter creation–the Parameter will still have requires_grad=True in no_grad mode.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Parameters and floating-point buffers of torch.nn modules are initialized at instantiation as 32-bit floats on the CPU, with a scheme determined per module type",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "initialized during module instantiation as 32-bit floating point values on the CPU using an initialization scheme determined to perform well historically for the module type.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "nn.Linear weight has shape (out_features, in_features), and weight and bias (when bias=True, the default) are drawn from U(-sqrt(k), sqrt(k)) with k = 1/in_features",
+      "source": "[^linear]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If bias is True, the values are initialized from ... bias (bool) – If set to False, the layer will not learn an additive bias. Default: True",
+      "note": "Weight shape (out_features, in_features) and U(-sqrt k, sqrt k), k = 1/in_features appear in the (math-garbled) Variables block."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "xavier_uniform_(tensor, gain=1.0, generator=None) is also known as Glorot initialization, and kaiming_uniform_(tensor, a=0, mode='fan_in', nonlinearity='leaky_relu', generator=None) as He initialization",
+      "source": "[^init]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.nn.init.xavier_uniform_(tensor, gain=1.0, generator=None) ... Also known as Glorot initialization. ... Also known as He initialization.",
+      "note": "kaiming_uniform_ signature matches line 7953 of the saved page."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'fan_in' (default) preserves the magnitude of the variance of the weights in the forward pass and 'fan_out' in the backward pass; nonlinearity is recommended only with 'relu' or 'leaky_relu' (default)",
+      "source": "[^init]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Choosing 'fan_in' preserves the magnitude of the variance of the weights in the forward pass. Choosing 'fan_out' preserves the magnitudes in the backwards pass.",
+      "note": "'recommended to use only with 'relu' or 'leaky_relu' (default).'"
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Module writers: use torch.nn.init only on parameters and buffers within the module's constructor, which is only required to use skip_init()",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only use initialization functions (i.e. functions from torch.nn.init) on parameters and buffers within the module’s constructor. Note that this is only required to use skip_init()",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "You are responsible for calling model.eval() and model.train() if the model relies on Dropout and BatchNorm2d, and it is recommended to always use them even if unsure",
+      "source": "[^autograd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is recommended that you always use model.train() when training and model.eval() when evaluating your model (validation/testing) even if you aren’t sure",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Modules default to training mode, and in general they should be in training mode during training and only switched to evaluation mode for inference or evaluation",
+      "source": "[^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Modules default to training mode ... In general, modules should be in training mode during training and only switched to evaluation mode for inference or evaluation.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "By default BatchNorm2d keeps running estimates during training (momentum 0.1) and uses them during evaluation; with track_running_stats=False it keeps none and uses batch statistics during evaluation as well",
+      "source": "[^bn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If track_running_stats is set to False, this layer then does not keep running estimates, and batch statistics are instead used during evaluation time as well.",
+      "note": "Default momentum of 0.1 stated in the same block."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Construction takes an iterable of Parameters or (str, Parameter) tuples, which need a deterministic ordering consistent between runs (sets and dict-value iterators do not qualify)",
+      "source": "[^optim]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Parameters need to be specified as collections that have a deterministic ordering that is consistent between runs. Examples of objects that don’t satisfy those properties are sets and iterators over values of dictionaries.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Each dict should contain a params key, other keys should match the optimizer's keyword arguments, and keyword options are used as defaults in groups that did not override them",
+      "source": "[^optim]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They will be used as defaults, in the groups that didn’t override them.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "zero_grad(set_to_none=True): in general a lower memory footprint and a modest performance gain, but .grad is guaranteed to be None after backward for parameters that received no gradient, and optimizers skip the step for a None gradient while they step with a zero gradient",
+      "source": "[^optpy]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "This will in general have lower memory footprint, and can modestly improve performance.",
+      "note": "The page says set_to_none 'can' modestly improve performance; the row states 'a modest performance gain' as a plain fact, dropping the 'can'. The other parts (guaranteed None, skip vs step with 0) are entailed."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Optimizer state_dict() has two entries: state (per-parameter state keyed by parameter id, without the parameters) and param_groups (options such as learning rate and weight decay, and parameter IDs)",
+      "source": "[^optpy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "state is saved per parameter, and the parameter itself is NOT saved. ``state`` is a Dictionary mapping parameter ids to a Dict",
+      "note": "param_groups: 'metadata specific to the optimizer, such as learning rate and weight decay, as well as a List of parameter IDs'."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "load_state_dict() zips saved parameter IDs with the current groups' parameters in order, without additional verification, and raises ValueError when the number of groups or a group's size differs",
+      "source": "[^optpy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the optimizer will zip the param_group ``params`` (int IDs) and the optimizer ``param_groups`` (actual ``nn.Parameter`` s) in order to match state WITHOUT additional verification.",
+      "note": "ValueError: 'loaded state dict has a different number of parameter groups' and '... doesn't match the size of optimizer's group'."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Learning-rate scheduling should be applied after the optimizer's update; before PyTorch 1.1.0 the scheduler was expected to be called first, and 1.1.0 changed this in a BC-breaking way",
+      "source": "[^optim]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Prior to PyTorch 1.1.0, the learning rate scheduler was expected to be called before the optimizer’s update; 1.1.0 changed this behavior in a BC-breaking way.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Most schedulers can be called back-to-back (chaining), each applied to the rate the previous one produced, and ChainedScheduler calls each chained scheduler's step() consecutively in one step() call",
+      "source": "[^optim][^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^optim]: each scheduler is applied one after the other on the learning rate obtained by the one preceding it. [^lrs]: calls their step() functions consecutively in just one call to step().",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SequentialLR(optimizer, schedulers, milestones, last_epoch=-1) raises ValueError unless there is exactly one fewer milestone than schedulers, and SequentialLR and ChainedScheduler raise ValueError for a ReduceLROnPlateau",
+      "source": "[^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Sequential Schedulers expects number of schedulers provided to be one more than the number of milestone points",
+      "note": "Both classes: 'does not support `ReduceLROnPlateau` scheduler as it requires additional kwargs to be specified when calling `step`' (raise ValueError)."
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ReduceLROnPlateau defaults to mode='min', factor=0.1, patience=10, threshold=1e-4, cooldown=0, min_lr=0 and eps=1e-8, and its step(val_loss) should be called after validation",
+      "source": "[^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "mode: Literal[\"min\", \"max\"] = \"min\", factor: float = 0.1, patience: int = 10, threshold: float = 1e-4,",
+      "note": "cooldown: int = 0, min_lr ... = 0, eps: float = 1e-8; '# Note that step should be called after validate()'."
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CyclicLR and OneCycleLR change the learning rate after every batch, so step should be called after each training batch, and OneCycleLR is not chainable",
+      "source": "[^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The 1cycle learning rate policy changes the learning rate after every batch. `step` should be called after a batch has been used for training. This scheduler is not chainable.",
+      "note": "CyclicLR has the same two sentences."
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "initialize the scheduler before calling the optimizer's load_state_dict, because initializing a scheduler overwrites the loaded learning rates; with assign=True, the optimizer must be created after the module's load_state_dict unless get_swap_module_params_on_conversion() is True",
+      "source": "[^lrs][^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^mod]: If assign is True the optimizer must be created after the call to load_state_dict unless get_swap_module_params_on_conversion() is True.",
+      "note": "[^lrs]: 'initialize the scheduler **before** calling your optimizer's ... load_state_dict to avoid overwriting the loaded learning rates.'"
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In training mode BatchNorm normalizes with mini-batch statistics and updates the running statistics later used for evaluation with validation data, which the autograd note names as a reason to call eval()",
+      "source": "[^bn][^autograd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^autograd]: to avoid updating your BatchNorm running statistics on validation data.",
+      "note": "[^bn]: running estimates kept during training and used for normalization during evaluation."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Dropout keeps dropping activations, whereas in eval mode it is deactivated and just passes its input",
+      "source": "[^f-eval]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "During eval Dropout is deactivated and just passes its input. During the training the probability p is used to drop activations.",
+      "note": "Rank 6 source, role 6: allowed."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "evaluation mode is not a mechanism to locally disable gradient computation; it is included only because it is sometimes confused with one, and no-grad mode keeps computations out of the backward graph",
+      "source": "[^autograd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Evaluation mode is not a mechanism to locally disable gradient computation. It is included here anyway because it is sometimes confused to be such a mechanism.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the tutorial wraps its test loop in torch.no_grad() to reduce unnecessary gradient computations and memory usage, and a maintainer adds that it speeds up computations",
+      "source": "[^tut-opt][^f-eval]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "It will reduce memory usage and speed up computations but you won’t be able to backprop",
+      "note": "The forum page names the poster (albanD) but nowhere shows that he is a maintainer; 'a maintainer' adds a role the saved page lacks. Tutorial part is entailed."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "asked exactly this, a PyTorch maintainer answers that it does not, since no_grad works on the autograd engine while eval() changes the state of an nn.Module",
+      "source": "[^f-eval][^autograd]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "@kasperfred No it does not. ... no_grad is a context manager to work with the autograd engine while eval() is changing the state of an nn.Module.",
+      "note": "Content is entailed, but the saved page does not show the answerer's role; 'a PyTorch maintainer' is not supported by the input."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "each backward pass adds its gradient to the stored one, so gradients of successive minibatches mix; the official tutorial says gradients by default add up and zeroes them to prevent double-counting",
+      "source": "[^f-zero][^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since the backward() function accumulates gradients, and you don’t want to mix up gradients between minibatches, you have to zero them out at the start of a new minibatch.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "calling backward() 5 times on x.sin() at x = 0 without zeroing prints a gradient of 5, and zeroing before each call prints 1",
+      "source": "[^f-zero]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "y.backward() is called 5 times, so the final value of x.grad will be 5*cos(0)=5. ... print(x.grad) # shows 1",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the three official loops place zero_grad first in the batch loop, after the loss and before backward() (net.zero_grad()), and last after optimizer.step()",
+      "source": "[^optim][^notes][^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^notes]: loss = torch.abs(output) net.zero_grad() loss.backward() optimizer.step()",
+      "note": "[^optim] loop starts with optimizer.zero_grad(); [^tut-opt] ends with optimizer.zero_grad() after optimizer.step()."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "calling scheduler.step() before the optimizer's update skips the first value of the schedule, and PyTorch warns on the first call with 'Detected call of lr_scheduler.step() before optimizer.step().'",
+      "source": "[^optim][^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this will skip the first value of the learning rate schedule.",
+      "note": "[^lrs] warning text: 'Detected call of `lr_scheduler.step()` before `optimizer.step()`.'"
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the docs point to it when results cannot be reproduced after upgrading to PyTorch 1.1.0",
+      "source": "[^optim]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you are unable to reproduce results after upgrading to PyTorch 1.1.0, please check if you are calling scheduler.step() at the wrong time.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The overview says LRScheduler adjusts the rate based on the number of epochs, while the CyclicLR and OneCycleLR docstrings say they change it after every batch",
+      "source": "[^optim][^lrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^optim]: provides several methods to adjust the learning rate based on the number of epochs. [^lrs]: Cyclical learning rate policy changes the learning rate after every batch.",
+      "note": "Both Rank 1; the doc reconciles them correctly."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Module.cuda() makes the associated parameters and buffers different objects, so it should be called before constructing the optimizer if the module will live on the GPU while being optimized",
+      "source": "[^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This also makes associated parameters and buffers different objects. So it should be called before constructing the optimizer if the module will live on GPU while being optimized.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "a 2025 forum answer says parameters are moved in place so creating the optimizer first should be fine, shows the optimizer's parameters on CUDA after model.cuda(), and still recommends finishing model setup first, especially with model sharding",
+      "source": "[^f-order25]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Parameters are moved inplace so creating the optimizer before moving the model should be fine.",
+      "note": "Also: 'I would still recommend finishing the actual model setup before creating the optimizer, especially if you are applying more advanced model sharding approaches.' Dated July 9, 2025."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "in the worst case the optimizer might not update the passed parameters",
+      "source": "[^f-order22]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In the worst case the optimizer might not update the passed parameters, so I would recommend to stick to the docs.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "assigning a plain Tensor as a module attribute does not register it; only a Parameter is added automatically",
+      "source": "[^param]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Assigning a Tensor doesn’t have such effect.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the tensor is left behind when the module moves (in a forum case it stayed on the CPU while the weights went to CUDA), and since state_dict() holds only parameters and persistent buffers, its value is not saved",
+      "source": "[^f-buffer][^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As you can see, only the parameters and buffers were moved, while the tensor is still on the CPU.",
+      "note": "[^mod]: 'Both parameters and persistent buffers (e.g. running averages) are included.'"
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "for non-learnable state, use register_buffer; persistent=False keeps it out of the state_dict while it still follows to()",
+      "source": "[^f-buffer][^notes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In that case you should use register_buffer.",
+      "note": "[^notes]: non-persistent buffers left out of the state_dict and affected by to()."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "with strict=False, parameters not included by name are simply not loaded and unused keys are ignored, so the naming must be right or the keys renamed by hand",
+      "source": "[^f-strict]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you need to be very careful to get the naming right or manually rename the keys in the dictionary.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "one user got no error with strict=False, yet the model performed as if never trained; strict=True showed the missing keys, which carried a module. prefix that nn.DataParallel adds",
+      "source": "[^f-dp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When using strict=False I get no errors but the performance of the model is like it was never trained.",
+      "note": "'The additional .module keys were added by nn.DataParallel'."
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "use strict=False only if you are sure the missing or unexpected keys can be ignored, and read the missing_keys and unexpected_keys that load_state_dict returns",
+      "source": "[^f-dp][^mod]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use strict=False only if you are sure you can ignore missing or unexpected keys.",
+      "note": "[^mod] return type NamedTuple with missing_keys and unexpected_keys."
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A forum answer says BatchNorm uses saved statistics instead of batch data in eval mode, which holds for the default only: with track_running_stats=False, BatchNorm2d uses batch statistics during evaluation as well",
+      "source": "[^f-eval][^bn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "bn should use saved statistics instead of batch data and so that’s what it’s doing in eval mode.",
+      "note": "[^bn] gives the track_running_stats=False exception."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Order of optimizer construction and Module.cuda()",
+      "winner": "[^mod] rank 1",
+      "loser": "[^f-order25] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.7)",
+      "ok": true
+    },
+    {
+      "topic": "BatchNorm in eval mode always uses running statistics",
+      "winner": "[^bn] rank 1",
+      "loser": "[^f-eval] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.10)",
+      "ok": true
+    },
+    {
+      "topic": "Scheduler stepped per epoch (overview) vs per batch (CyclicLR, OneCycleLR)",
+      "winner": "[^lrs] rank 1 (class-specific rule)",
+      "loser": "[^optim] rank 1 (general overview); not a true conflict, reconciled in role 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.6)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C51 (5.4 zero_grad row): page says set_to_none 'can modestly improve performance'; the row states 'a modest performance gain' as a plain fact."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C63 (6.2): 'a maintainer adds' - the saved forum page shows the poster's name (albanD) but not any maintainer role."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C64 (6.3): 'a PyTorch maintainer answers' - the saved forum page does not show the answerer's role."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.4, 4.5 and 4.7 describe code from the sources without a run's output; the section's real runs with outputs are 4.1, 4.2, 4.3 and 4.6. Section 6 has concrete failure modes with harm and fix but no decision table."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the 5.4 `zero_grad(set_to_none=True)` row, change 'In general a lower memory footprint and a modest performance gain' to 'In general a lower memory footprint, and it can modestly improve performance' [^optpy] ('This will in general have lower memory footprint, and can modestly improve performance.')."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.2 Harm, replace 'a maintainer adds that it speeds up computations' with 'a forum answer adds that it speeds up computations' [^f-eval], unless a cached page that shows the poster's role is added and cited."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.3, replace 'a PyTorch maintainer answers that it does not' with 'a forum answer says it does not' [^f-eval], unless a cached page that shows the answerer's role is added and cited."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: give 4.4 and 4.7 an input and an observed output (for example the printed learning rate per epoch of StepLR(step_size=7, gamma=0.1), or a Linear bias after apply(init_weights)), or relabel them as code walkthroughs; consider a short decision table in section 6 (symptom, cause, fix)."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

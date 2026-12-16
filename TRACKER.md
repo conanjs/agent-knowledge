@@ -27,3 +27,18 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
+
+### T-216 PyTorch KB: run the GPU and multi-process claims
+- status: open
+- next: knowledge/pytorch/devices-and-speed/ and distributed/ rest on documentation only (lab 2026-12-16 was CPU-only Windows): on a CUDA machine run once each of async timing, allocated vs reserved memory, autocast+GradScaler, a 2-process DDP job with set_epoch; also torch.compile's default backend (lab had no C++ compiler). Record in research/pytorch/ and the matching docs
+- from: 2026-12-16
+
+### T-217 PyTorch KB: docs the runs left out
+- status: open
+- next: From the run reports in research/pytorch/*-2026-12-16/report.md: a DDP constructor-options reference, an ExecuTorch how-to (docs read were 1.5, PyPI had 1.6.0 on 2026-12-16), AOTInductor, SafeTensors and CVE-2025-32434 in serialization, data-loading gaps (padding collate example, /dev/shm, forkserver NumPy seeding), torch.func, FSDP; see knowledge/pytorch/learning-path.md 'Not covered here yet'
+- from: 2026-12-16
+
+### T-218 PyTorch KB: V to decide source-rank rules and tool findings
+- status: open
+- next: Proposed for source-ranks.json (none added): docs.pytorch.org/ Rank 1, github.com/pytorch/ Rank 1, pytorch.org/get-started/ Rank 1, raw.githubusercontent.com/pytorch/pytorch/ Rank 1, pytorch.org/blog/ Rank 4, blog.trailofbits.com/ Rank 4. Tool findings: parallel workers overwrite sources.json without a lock; ledger/stage1 checks default to cap 4 (CAP 5 runs need --cap 5); the 10-15 s probe timeout is short under Docker load; KB-16 false positive on pytorch/distributed/distributed-deep-dive.md [^probe-01]; validator --urls not run for pytorch
+- from: 2026-12-16

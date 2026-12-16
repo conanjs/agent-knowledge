@@ -1,0 +1,1190 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (claims take role 1)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^cuda]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/cuda.html",
+      "cache": "cache/9f758aa591a1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site, claims about PyTorch"
+    },
+    {
+      "ref": "[^stable]",
+      "url": "https://docs.pytorch.org/docs/stable/notes/cuda.html",
+      "cache": "cache/064444a5bc62.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site (redirect stub to 2.15)"
+    },
+    {
+      "ref": "[^amp]",
+      "url": "https://docs.pytorch.org/docs/2.15/amp.html",
+      "cache": "cache/b59adaba38ed.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^amp-ex]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/amp_examples.html",
+      "cache": "cache/47d55411a7b3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^gradscaler]",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.15.0/torch/amp/grad_scaler.py",
+      "cache": "cache/4f3b77e37179.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own repository, source at tag v2.15.0"
+    },
+    {
+      "ref": "[^compile]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.compile.html",
+      "cache": "cache/2b3b67cc40f1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own API reference"
+    },
+    {
+      "ref": "[^compiler]",
+      "url": "https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/torch.compiler.html",
+      "cache": "cache/511b192f2dc5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^dynamo]",
+      "url": "https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/compile/programming_model.dynamo_core_concepts.html",
+      "cache": "cache/e501717279b4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^troubleshoot]",
+      "url": "https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/torch.compiler_troubleshooting.html",
+      "cache": "cache/9dcd07ef0fe8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^recompile]",
+      "url": "https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/compile/programming_model.recompilation.html",
+      "cache": "cache/5de4e420d6a4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^rand]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html",
+      "cache": "cache/d839198bb613.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^det]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.use_deterministic_algorithms.html",
+      "cache": "cache/f5dfcd424d2f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own API reference"
+    },
+    {
+      "ref": "[^prof]",
+      "url": "https://docs.pytorch.org/docs/2.15/profiler.html",
+      "cache": "cache/59d5149bfe4d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own API reference"
+    },
+    {
+      "ref": "[^tensor-attr]",
+      "url": "https://docs.pytorch.org/docs/2.15/tensor_attributes.html",
+      "cache": "cache/48203523807f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own API reference"
+    },
+    {
+      "ref": "[^faq]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/faq.html",
+      "cache": "cache/b9533bd52046.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^cuda-mem]",
+      "url": "https://docs.pytorch.org/docs/2.15/torch_cuda_memory.html",
+      "cache": "cache/bb23707a05e0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^install]",
+      "url": "https://pytorch.org/get-started/locally/",
+      "cache": "cache/b79fa08652f1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own home site (install page)"
+    },
+    {
+      "ref": "[^tuning]",
+      "url": "https://docs.pytorch.org/tutorials/recipes/recipes/tuning_guide.html",
+      "cache": "cache/bc498eb3b828.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own tutorials on its docs site (page header: Tutorials 2.15.0+cu132)"
+    },
+    {
+      "ref": "[^chlast]",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/memory_format_tutorial.html",
+      "cache": "cache/bbfd5d65a2b7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own tutorials (2.15.0+cu132)"
+    },
+    {
+      "ref": "[^prof-recipe]",
+      "url": "https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html",
+      "cache": "cache/642d7fff19d0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own tutorials (2.15.0+cu132)"
+    },
+    {
+      "ref": "[^compile-tut]",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/torch_compile_tutorial.html",
+      "cache": "cache/480c1e0ceaed.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own tutorials (2.15.0+cu132)"
+    },
+    {
+      "ref": "[^forum]",
+      "url": "https://discuss.pytorch.org/t/torch-cuda-is-available-returns-false-with-cuda-12-6/209168",
+      "cache": "cache/557545b7c76f.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 class: community forum thread; the saved page shows no role for the answering user (ptrblck), so rule 3 does not apply"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.py",
+      "cache": "probes/probe-01.py",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe run by the harness (harness.json status pass)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 49,
+    "checked_roles_1_5": 49,
+    "claims_role_6": 30,
+    "checked_role_6": 19,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "By default, GPU operations are asynchronous: a call enqueues the work on the device, where it may run later, and this stays invisible to most code because each device runs operations in queue order and PyTorch synchronizes on its own when copying data between CPU and GPU or between two GPUs",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, GPU operations are asynchronous. When you call a function that uses the GPU, the operations are enqueued to the particular device, but not necessarily executed until later.",
+      "note": "Lines 1165-1173 also give both reasons for invisibility."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The `stable` documentation URLs redirect to the PyTorch 2.15 pages, so this doc describes PyTorch 2.15 as of 2026-12-16",
+      "source": "[^stable]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Redirecting… Continue to ../../2.15/notes/cuda.html",
+      "note": "The saved stub shows one stable URL (notes/cuda.html) redirecting to its 2.15 page; the claim generalizes to all stable documentation URLs. Wider scope than the page."
+    },
+    {
+      "id": "C3",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A torch.device names where a tensor is or will be allocated: a device type (most commonly cpu or cuda, also mps, xpu, xla or meta) and an optional ordinal; without one, 'cuda' means 'cuda:X' with X from torch.cuda.current_device()",
+      "source": "[^tensor-attr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a torch.Tensor constructed with device 'cuda' is equivalent to 'cuda:X' where X is the result of torch.cuda.current_device().",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A CUDA stream is a linear sequence of execution that belongs to one device, and you normally need not create one, because each device uses its own default stream; the page's examples create a new one with s = torch.cuda.Stream()",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A CUDA stream is a linear sequence of execution that belongs to a specific device. You normally do not need to create one explicitly",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "PyTorch's caching memory allocator keeps freed memory for reuse; memory_allocated() monitors memory occupied by tensors and memory_reserved() the total memory the caching allocator manages",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "use memory_reserved() and max_memory_reserved() to monitor the total amount of memory managed by the caching allocator.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "torch.amp mixes float32 with a lower-precision type (float16 or bfloat16); float16 training ordinarily uses torch.autocast and torch.amp.GradScaler together, the two are modular, and CPU bfloat16 uses only torch.autocast",
+      "source": "[^amp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, torch.autocast and torch.GradScaler are modular, and may be used separately if desired.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "torch.compile uses TorchDynamo, which captures graphs through CPython's Frame Evaluation API; TorchInductor is the default compiler and uses OpenAI Triton on NVIDIA, AMD and Intel GPUs; AOT Autograd also captures the backward pass ahead of time",
+      "source": "[^compiler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For NVIDIA, AMD and Intel GPUs, it leverages OpenAI Triton as the key building block.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "torch.contiguous_format stores dense memory with strides in decreasing order; torch.channels_last stores it in NHWC order, with the channel stride equal to 1",
+      "source": "[^tensor-attr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "strides[0] > strides[2] > strides[3] > strides[1] == 1 aka NHWC order.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The tuning guide lists operations that force a CPU-GPU synchronization and should be avoided where possible so the CPU can run ahead: print(cuda_tensor), cuda_tensor.item(), copies such as tensor.cuda(), cuda_tensor.cpu() and tensor.to(device), cuda_tensor.nonzero(), and Python control flow on CUDA results",
+      "source": "[^tuning]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When possible, avoid operations which require synchronizations, for example:",
+      "note": "All five items are listed at lines 912-921."
+    },
+    {
+      "id": "C10",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Ops inside one stream run in the order they are created, ops on different streams can run concurrently in any order unless synchronize() or wait_stream() is used, and PyTorch synchronizes automatically only while the current stream is the default stream",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when using non-default streams, it is the user’s responsibility to ensure proper synchronization.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "s.wait_stream(default_stream) makes the side stream wait for earlier default-stream work and A.record_stream(s) keeps A from being deallocated before that work completes; the wait is needed even when the side stream does not read A",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it is still necessary to synchronize, because A may correspond to memory reallocated by the CUDA caching allocator, with pending operations from the old (deallocated) memory.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With batch size N the allocator makes segments sized for N; at N + 1 ... once a new segment does not fit those slices cannot be recovered; expandable_segments instead grows one segment per stream, so the N + 1 case tiles into it and leaves fewer slivers",
+      "source": "[^cuda]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Instead of making one segment per allocation, it tries to make one segment (per stream) that grows as necessary.",
+      "note": "The page hedges with 'tries to make'; the claim states it as plain behaviour. Dropped qualifier. The rest of the fragmentation account matches lines 1449-1468."
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On CUDA, eligible ops such as matmul, mm, bmm, addmm, linear, the convolutions and the RNN cells autocast to float16; exp, log, pow, sum, softmax, layer_norm, cross_entropy and mse_loss autocast to float32; promote-to-widest ops such as addcmul, dot, index_put and scatter_add run in float16 only if all inputs are float16",
+      "source": "[^amp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If all of the inputs are float16, the op runs in float16. If any of the inputs is float32, autocast casts all inputs to float32",
+      "note": "Every named op is in the matching CUDA list (lines 8034-8130)."
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Unlisted ops run in their inputs' type, though an autocasted op upstream may already have changed it, and backward ops run in the type autocast used for the matching forward ops",
+      "source": "[^amp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Ops not listed below do not go through autocasting. They run in the type defined by their inputs.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Small float16 gradients can flush to zero, so gradient scaling multiplies the loss by a scale factor, and each .grad should be unscaled before the optimizer updates the parameters",
+      "source": "[^amp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each parameter’s gradient (.grad attribute) should be unscaled before the optimizer updates the parameters",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If the gradients hold infs/NaNs, scaler.step skips optimizer.step() and update() multiplies the scale by backoff_factor; after growth_interval consecutive unskipped iterations, update() multiplies it by growth_factor; skipped steps are common early, then rare",
+      "source": "[^gradscaler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If infs/NaNs are found, ``scaler.step(optimizer)`` skips the underlying ``optimizer.step()``",
+      "note": "Lines 99-109 cover growth and the calibration period."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On code it cannot trace, Dynamo compiles the FX graph found so far, runs the unsupported code in regular Python, then resumes tracing into a new graph; data-dependent if-statements, many Python built-ins and C functions cause such graph breaks",
+      "source": "[^dynamo]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "In the default torch.compile settings, a graph break involves compiling the FX graph that has been determined so far",
+      "note": "The claim drops 'In the default torch.compile settings' (with fullgraph=True the break raises instead) and turns 'Graph breaks may occur on things like' into 'cause'."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Guards are runtime checks run on every call, adding per-call overhead; when the guards fail for every compiled version the function is traced again, and with the default dynamic=None a shape mismatch recompiles with dynamic shapes",
+      "source": "[^dynamo]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "if compilation fails due to shape mismatch, recompilation is attempted with dynamic shapes.",
+      "note": "The page says recompilation with dynamic shapes is attempted; the claim states it as done. Dropped qualifier. Guard part matches lines 963-981."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A frame can hold compiled results up to torch._dynamo.config.recompile_limit, default 8, after which it falls back to eager; caches are per code object, so dynamically created copies of a function share one cache",
+      "source": "[^compile]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Multiple compiled results can be associated with a frame up to torch._dynamo.config.recompile_limit, which defaults to 8; at which point we will fall back to eager.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "torch.profiler.schedule skips skip_first steps, then cycles through wait, warmup and active steps, with repeat=0 cycling until profiling ends; on_trace_ready is called at the end of each cycle with the profile instance as its only argument",
+      "source": "[^prof]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the zero value means that the cycles will continue until the profiling is finished.",
+      "note": "on_trace_ready wording at lines 7732-7734."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In the warmup phase the profiler traces but discards the results, because the first samples are usually skewed by extra overhead",
+      "source": "[^prof-recipe]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "during this phase profiler starts tracing, but the results are discarded",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When a cuDNN convolution sees new size parameters, optional benchmarking keeps the fastest, which can pick different algorithms on later runs even on the same machine; cudnn.deterministic = True controls only the convolution algorithm, while use_deterministic_algorithms(True) covers other ops too",
+      "source": "[^rand]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The latter setting controls only this behavior, unlike torch.use_deterministic_algorithms() which will make other PyTorch operations behave deterministically, too.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With torch.use_deterministic_algorithms(True), ops use deterministic algorithms when available and raise RuntimeError when only nondeterministic ones exist, and Inductor's deterministic mode is turned on too, skipping on-device benchmarking that changes numerics",
+      "source": "[^det]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When this setting is turned on, the Inductor deterministic mode is also tuned on automatically.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "cuDNN convolution and batch-norm modules support channels last (cuDNN >= 7.6), a convolution outputs channels last unless all inputs are contiguous; an op without channels-last support permutes its input back to contiguous, which adds overhead and stops propagation but keeps the output correct",
+      "source": "[^chlast]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "a permutation should automatically apply in the kernel to restore contiguous on input tensor. This introduces overhead and stops the channels last memory format propagation.",
+      "note": "The page says the permutation 'should' apply; the claim states it as plain behaviour. Lines 821-844 also say unsupported operators usually return contiguous output."
+    },
+    {
+      "id": "C25",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "In this loop from the AMP examples page, scaler.step knows unscale_ was already called for this optimizer and does not unscale again, but it still skips optimizer.step() if the gradients contain infs or NaNs",
+      "source": "[^amp-ex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "optimizer's gradients are already unscaled, so scaler.step does not unscale them, although it still skips optimizer.step() if the gradients contain infs or NaNs.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "(10, 3, 32, 32) strides (3072, 1024, 32, 1) become (3072, 1, 96, 3) after channels_last; ResNet-50 (apex AMP O2, batch 200) iteration 80 took 0.260 s at about 770 images/s contiguous and 0.198 s at about 1011 images/s with --channels-last true, a 22% gain",
+      "source": "[^chlast]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Epoch: [0][80/125] Time 0.198 (0.269) Speed 1011.827 (743.883)",
+      "note": "Contiguous run line 779: Time 0.260 (0.335) Speed 770.324; strides at lines 604-615."
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "On a 4096 x 4096 CUDA tensor, timed with CUDA events and synchronize, the first compiled call took 0.453 s against 0.042 s eager; over 10 warm runs the medians were 1.76 ms eager and 0.62 ms compiled, a 2.83x speedup",
+      "source": "[^compile-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(eval) eager median: 0.0017617919445037842, compile median: 0.0006214880049228668, speedup: 2.8347963766773603x",
+      "note": "First-call figures at lines 834-835."
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "torch.compile(bar) traced 2 graphs on the first call, split at the if; with fullgraph=True the call raised torch._dynamo.exc.Unsupported: Data-dependent branching, and rewriting the if with torch.cond let fullgraph=True compile",
+      "source": "[^compile-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch._dynamo.exc.Unsupported: Data-dependent branching",
+      "note": "Line 1078: traced 2 graphs; lines 1190-1215 show bar_fixed compiled with fullgraph=True."
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Int and float arguments are guarded as constants by default, so each call recompiles: TORCH_LOGS=recompiles lists the failed guards L['c'] == 1.5 through L['c'] == 8.5 and ends with torch._dynamo hit config.recompile_limit (8)",
+      "source": "[^troubleshoot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, int / float variables are treated as constants and are guarded as such.",
+      "note": "Log at lines 1543-1555."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A ResNet forward profiled with record_shapes=True and record_function('model_inference') showed model_inference at 57.503 ms CPU total with aten::mkldnn_convolution at 30.838 ms self CPU time; self time excludes child calls, total includes them",
+      "source": "[^prof-recipe]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "model_inference 5.509ms 57.503ms 57.503ms 1",
+      "note": "mkldnn_convolution row line 716; model is resnet18 (line 659)."
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "With schedule(skip_first=10, wait=5, warmup=1, active=3, repeat=2), the profiler skips the first 15 steps, warms up for 1, records 3, skips 5, warms up for 1, records 3, then stops",
+      "source": "[^prof-recipe]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "profiler will skip the first 15 steps, spend the next step on the warm up, actively record the next 3 steps, skip another 5 steps",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Call _record_memory_history(), run the code, call _dump_snapshot('my_snapshot.pickle'), then drag the file onto pytorch.org/memory_viz, which runs locally and uploads no snapshot data; its Allocator State History reports OOM events",
+      "source": "[^cuda-mem]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The visualizer is a javascript application that runs locally on your computer. It does not upload any snapshot data.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The 2.15 signature is torch.compile(model, *, fullgraph=False, dynamic=None, backend='inductor', mode=None, options=None, name=None, disable=False, dynamic_shapes=None), with every parameter after model placed after the *",
+      "source": "[^compile]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.compile(model: Callable[[_InputT], _RetT], *, fullgraph: bool = False, dynamic: bool | None = None",
+      "note": "Both overloads at lines 2119-2121 put every other parameter after *."
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Observed on 2026-12-16: the probe printed TypeError under Python 3.12.13 in the harness image linlab:1, kernel 6.18.58.1-microsoft-standard-WSL2",
+      "source": "[^probe-01]",
+      "verdict": "overstates",
+      "probe": "probe-01",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "harness.json: status pass, stdout \"TypeError\\n\", runtime python3, image linlab:1, kernel 6.18.58.1-microsoft-standard-WSL2",
+      "note": "The probe is valid: it can fail (prints 'accepted' if the positional call succeeds; other errors propagate), and the claim is about the stand-in function, not torch. But harness.json gives no Python version and no run date: I searched harness.json and probes/manifest.json for '3.12' and '2026-12-16' and found neither. The claim gives a version and a date the evidence lacks."
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The allocator is configured with PYTORCH_ALLOC_CONF (PYTORCH_CUDA_ALLOC_CONF an alias kept only for backward compatibility); backend is native (default) or cudaMallocAsync (CUDA 11.4+), applying to all devices of the process; PYTORCH_NO_CUDA_MEMORY_CACHING=1 disables caching for cuda-memcheck",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "PYTORCH_CUDA_ALLOC_CONF is its alias and is provided only for backward compatibility.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "max_split_size_mb (default unlimited) stops the native allocator from splitting larger blocks; cost from zero to substantial; a last resort for a workload aborting on OOM with many inactive split blocks; ignored with cudaMallocAsync",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This option should be used as a last resort for a workload that is aborting due to ‘out of memory’ and showing a large amount of inactive split blocks.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CUBLAS_WORKSPACE_CONFIG sets the cuBLAS workspace size per allocation in the format :[SIZE]:[COUNT]: :4096:2:16:8 means 2 x 4096 + 8 x 16 KiB, and :0:0 makes cuBLAS use no workspaces",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "CUBLAS_WORKSPACE_CONFIG=:4096:2:16:8 specifies a total size of 2 * 4096 + 8 * 16 KiB.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "torch.autocast(device_type, dtype=None, enabled=True, cache_enabled=None) uses float16 on CUDA and bfloat16 on CPU when dtype is None; you should not call half() or bfloat16(); autocast should wrap only the forward pass and loss; backward under autocast not recommended",
+      "source": "[^amp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "autocast should wrap only the forward pass(es) of your network, including the loss computation(s). Backward passes under autocast are not recommended.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Ops in float64 or non-floating dtypes, in-place variants, out= calls and calls with explicit dtype= do not autocast, and binary_cross_entropy and BCELoss raise an error in autocast regions",
+      "source": "[^amp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Therefore, binary_cross_entropy and BCELoss raise an error in autocast-enabled regions.",
+      "note": "Eligibility rules at lines 8005-8017."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "torch.cuda.amp.autocast, torch.cpu.amp.autocast and the two GradScalers are deprecated in favour of torch.amp; with torch.compile, backward_pass_autocast defaults to same_as_forward, so if backward runs outside autocast set it to off for the compiled region",
+      "source": "[^amp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you follow AMP’s recommended training pattern and run backward outside autocast, set torch._functorch.config.backward_pass_autocast to \"off\" for the compiled region.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Defaults: device='cuda', init_scale=2.**16, growth_factor=2.0, backoff_factor=0.5, growth_interval=2000, enabled=True; with enabled=False, step() simply calls optimizer.step() and the other methods become no-ops",
+      "source": "[^gradscaler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If ``False``, disables gradient scaling. :meth:`step` simply invokes the underlying ``optimizer.step()``, and other methods become no-ops.",
+      "note": "Defaults at lines 129-134."
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "unscale_ should be called only once per optimizer per step call, and only after all that optimizer's gradients have been accumulated; calling it twice between steps raises RuntimeError",
+      "source": "[^amp-ex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Calling unscale_ twice for a given optimizer between each step triggers a RuntimeError.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With multiple losses you must call scaler.scale on each; with multiple optimizers you must call scaler.step on each, and scaler.update should be called only once, after all optimizers used this iteration have stepped",
+      "source": "[^amp-ex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, scaler.update should only be called once, after all optimizers used this iteration have been stepped",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "mode is default, reduce-overhead, max-autotune or max-autotune-no-cudagraphs; inductor is the default backend; fullgraph=True raises on a graph break; dynamic=True compiles as dynamic as possible up front, False always specializes, None detects dynamism and compiles a more dynamic kernel on recompile",
+      "source": "[^compile]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default (None), we automatically detect if dynamism has occurred and compile a more dynamic kernel upon recompile.",
+      "note": "'as dynamic as possible' keeps the page's hedge for dynamic=True."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The per-call recompile_limit=None uses the global recompile_limit (8), with fullgraph=True exceeding it raises FailOnRecompileLimitHit; by default all torch.compile calls on one function share compiled entries unless isolate_recompiles=True",
+      "source": "[^compile]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, all torch.compile() calls on the same function share a single set of compiled entries, so one call’s recompilations count against every other call’s limit.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "reduce-overhead uses CUDA graphs, may use more memory, and today only reduces overhead for CUDA-only graphs that do not mutate inputs; max-autotune uses Triton or template-based matmuls and Triton convolutions and enables CUDA graphs by default on GPU",
+      "source": "[^compile]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "”max-autotune” is a mode that leverages Triton or template based matrix multiplications on supported devices and Triton based convolutions on GPU.",
+      "note": "The claim drops 'on supported devices' (matmuls) and 'on GPU' (convolutions). Dropped qualifiers. The reduce-overhead part matches lines 2173-2177."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "torch.profiler.profile(...) defaults to CPU plus CUDA or XPU when available, records all events for the whole context when no schedule is given, and tensorboard_trace_handler(dir_name) writes files usable as a TensorBoard logdir",
+      "source": "[^prof]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default schedule simply records all the events continuously for the duration of the context manager.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "use_deterministic_algorithms(mode, *, warn_only=False): warn_only=True warns instead of raising; raising ops include backward of CUDA AvgPool3d and AdaptiveAvgPool2d, CUDA NLLLoss, histc, bincount with weights, median with indices; the flag does not catch in-place ops on overlapping memory",
+      "source": "[^det]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This flag does not detect or prevent nondeterministic behavior caused by calling an inplace operation on a tensor with an internal memory overlap",
+      "note": "All named ops are in the RuntimeError list at lines 2195-2248."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Without a CUDA- or ROCm-capable system, choose CPU; with CUDA, choose the CUDA version suited to the machine (often the latest is better); is_available() checks the driver and CUDA/ROCm; installing CUDA or ROCm is listed as a prerequisite only for building from source with GPU support",
+      "source": "[^install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you need to build PyTorch with GPU support a. for NVIDIA GPUs, install CUDA, if your machine has a CUDA-enabled GPU.",
+      "note": "Searched the page for every 'CUDA' hit; the only install-CUDA prerequisites are under Building from source (lines 374, 470)."
+    },
+    {
+      "id": "C50",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "because of the caching allocator, nvidia-smi usually does not reflect true memory usage, and memory still held after Python quits very likely means Python subprocesses are still alive",
+      "source": "[^faq]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the values shown in nvidia-smi usually don’t reflect the true memory usage.",
+      "note": "sampled"
+    },
+    {
+      "id": "C51",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "without synchronization, time measurements are not accurate; call torch.cuda.synchronize() before measuring, or use torch.cuda.Event and synchronize before reading elapsed_time",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "time measurements without synchronizations are not accurate.",
+      "note": "sampled"
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the CUDA notes call max_split_size_mb a last resort with a cost from zero to substantial",
+      "source": "[^cuda]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Performance cost can range from ‘zero’ to ‘substantial’ depending on allocation patterns.",
+      "note": "sampled"
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the exception object holds the stack frame where the OOM was raised, which keeps the original tensors from being freed, so the recovery code cannot allocate either; move the recovery outside the except clause",
+      "source": "[^faq]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the python exception object holds a reference to the stack frame where the error was raised. Which prevents the original tensor objects from being freed.",
+      "note": "sampled"
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "completely reproducible results are not guaranteed across PyTorch releases, individual commits or platforms, nor between CPU and GPU even with identical seeds; the settings only limit nondeterminism for one platform, device and release",
+      "source": "[^rand]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Completely reproducible results are not guaranteed across PyTorch releases, individual commits, or different platforms.",
+      "note": "sampled"
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "with warn_only=True the fused attention backends (Flash, Efficient, cuDNN) warn once and keep their nondeterministic code paths; even then bitwise-identical results across different attention backends are not guaranteed, because each accumulates in a different order",
+      "source": "[^rand]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the fused backends (Flash, Efficient, and cuDNN) emit a one-time warning but still use their default non-deterministic code paths.",
+      "note": "sampled"
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the AMP examples call backward() outside autocast and say backward passes under autocast are not recommended, since backward ops already run in the dtype autocast chose for the forward ops",
+      "source": "[^amp-ex]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "# Backward passes under autocast are not recommended. # Backward ops run in the same dtype autocast chose for corresponding forward ops.",
+      "note": "sampled. The page states the two facts side by side but gives no causal link; 'since' adds a reason the page does not give."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "if gradients are unscaled, or the scale changes, before accumulation is complete, the next backward adds scaled gradients to unscaled ones and the correct sum cannot be recovered; unscale only just before step, and call update only after a full effective batch",
+      "source": "[^amp-ex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If grads are unscaled (or the scale factor changes) before accumulation is complete, the next backward pass will add scaled grads to unscaled grads",
+      "note": "sampled"
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "according to a forum answer: the locally installed toolkit is not used unless you build PyTorch from source or a custom CUDA extension; in that thread torch.__version__ read 2.4.0+cpu, a CPU-only binary",
+      "source": "[^forum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Your locally CUDA toolkit won’t be used unless you build PyTorch from source or a custom CUDA extension.",
+      "note": "Rank 6 source, labelled as a forum answer, in role 6. The install page (C49) is consistent with it."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "with several PyTorch binaries installed the CPU-only one may be picked, so uninstall all and reinstall the CUDA build; if the right binary still cannot reach the GPU, check the NVIDIA driver installation",
+      "source": "[^forum]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You’ve most likely installed multiple PyTorch binaries and the CPU-only one is being picked.",
+      "note": "Rank 6 source in role 6."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The tuning guide says CUDA graph support is in development and can increase device memory use, and some models might not compile; its snippet torch.compile(m, \"reduce-overhead\") passes mode positionally, which the keyword-only signature rejects",
+      "source": "[^tuning]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "Support for CUDA graph is in development, and its usage can incur in increased device memory consumption and some models might not compile.",
+      "note": "sampled. The first half and the snippet are on the page. 'which the keyword-only signature rejects' is not on the cited page; it follows from [^compile] (C33) and the probe, which this sentence does not cite."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The tuning guide presents channels-last as meant for convolutional networks together with AMP on Tensor Cores, and calls its support experimental",
+      "source": "[^tuning]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This format is meant to be used in conjunction with AMP to further accelerate convolutional neural networks with Tensor Cores.",
+      "note": "sampled; 'Support for channels_last is experimental' at line 759."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Cold compiles take seconds to minutes for common models and upwards of 30 minutes to a few hours for larger ones; raise the recompile limit only when the number of recompilations has a reasonable constant upper bound, and consider lowering it when recompiling costs more than compiling gains",
+      "source": "[^troubleshoot]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "If you know that the number of recompilations has a reasonable constant upper bound, you can raise the cache size limit.",
+      "note": "sampled. The page says compile time 'typically ranges' and larger models 'may take'; the claim drops both hedges. It also turns the page's permissive 'you can raise' into 'only when'."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 2.15 troubleshooting page and its log line name it torch._dynamo.config.recompile_limit (with accumulated_recompile_limit), with a limit of 8",
+      "source": "[^troubleshoot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch._dynamo hit config.recompile_limit (8)",
+      "note": "Lines 1504-1505 name both settings."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 2.15 Dealing with Recompilations page names it torch._dynamo.config.cache_size_limit (with accumulated_cache_size_limit), default 8, and its example sets cache_size_limit = 16",
+      "source": "[^recompile]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "determined by torch._dynamo.config.cache_size_limit and torch._dynamo.config.accumulated_cache_size_limit",
+      "note": "Default 8 at line 993, = 16 at line 1006."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The install page's note says the latest stable PyTorch requires Python 3.11 or later",
+      "source": "[^install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "NOTE: Latest Stable PyTorch requires Python 3.11 or later.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The same page's Windows section says PyTorch on Windows currently supports only Python 3.10-3.14",
+      "source": "[^install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently, PyTorch on Windows only supports Python 3.10-3.14; Python 2.x is not supported.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The saved static selector text reads Stable (2.7.0) with CUDA 11.8, CUDA 12.6, CUDA 12.8, ROCm 6.3 and CPU, and the command pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118",
+      "source": "[^install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pip3 install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118",
+      "note": "'Stable (2.7.0)' at line 156; platform list at lines 184-192."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "It loses to the docs, whose stable URLs redirect to 2.15",
+      "source": "[^stable]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Continue to ../../2.15/notes/cuda.html",
+      "note": "Same one-URL basis as C2, but here it only serves to rank the selector text below the 2.15 docs."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Name of the recompile limit setting",
+      "winner": "[^compile] and [^troubleshoot] rank 1 (recompile_limit; the runtime log line shows it)",
+      "loser": "[^recompile] rank 1 (cache_size_limit)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3, open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Minimum Python version",
+      "winner": "none (same page, rank 1, both sides)",
+      "loser": "[^install] note (3.11+) vs Windows section (3.10-3.14)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3, open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Install selector version (2.7.0) vs 2.15 docs",
+      "winner": "[^stable] rank 1",
+      "loser": "[^install] saved selector text rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3, settled)",
+      "ok": true
+    },
+    {
+      "topic": "Tuning guide passes mode positionally to torch.compile",
+      "winner": "[^compile] rank 1 (keyword-only signature)",
+      "loser": "[^tuning] rank 1 snippet",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.2)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 4. Worked examples",
+      "rule": "grounding",
+      "evidence": "C34 (4.8): the claim says the probe ran on 2026-12-16 under Python 3.12.13; harness.json gives image linlab:1, kernel and stdout TypeError, but no Python version and no date."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "C2: one saved stable stub (notes/cuda.html) is generalized to 'The stable documentation URLs redirect to the PyTorch 2.15 pages'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C12 (3.3): 'expandable_segments instead grows one segment per stream'; the page says it 'tries to make one segment (per stream)'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C17 (3.5): drops 'In the default torch.compile settings' and turns 'Graph breaks may occur on things like' into 'cause such graph breaks'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C18 (3.5): 'a shape mismatch recompiles with dynamic shapes'; the page says 'recompilation is attempted with dynamic shapes'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C24 (3.8): 'an op without channels-last support permutes its input back to contiguous'; the page says 'a permutation should automatically apply'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C46 (5.4): max-autotune drops 'on supported devices' (matmuls) and 'on GPU' (Triton convolutions)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "Uncited Summary statements are stronger than their Rank 1 sources: 'float16 training needs a GradScaler' ([^amp]: ordinarily used together, modular, may be used separately); 'determinism ... never holds across releases, platforms, or CPU vs GPU' ([^rand]: 'not guaranteed', 'may not be reproducible'); 'explains most out-of-memory (OOM) confusion' (no source gives 'most')."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C56 (6.1): 'since backward ops already run in the dtype autocast chose' adds a causal link the AMP examples page does not state."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C60 (6.2): 'which the keyword-only signature rejects' is not on the cited tuning page; it rests on [^compile] and probe-01, which the sentence does not cite."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C62 (6.2): drops 'typically' and 'may' from the compile-time figures, and turns 'you can raise' into 'only when'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "Role 6 is a long list of misconceptions and trade-off bullets with no decision table (for example: symptom or goal, tool or setting, cost, when to avoid)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 4. Worked examples",
+      "action": "In 4.8, rewrite the observation as 'Observed: the probe printed `TypeError` in the harness image `linlab:1` (kernel 6.18.58.1-microsoft-standard-WSL2) ✅[^probe-01]', dropping 'on 2026-12-16' and 'Python 3.12.13'. Do the same in the [^probe-01] References entry, or have the harness record the Python version and run date so they can be cited."
+    },
+    {
+      "section": "## 1. Mental model",
+      "action": "Narrow the Scope sentence: 'The `stable` CUDA notes URL redirects to its 2.15 page, and the tutorials are labelled 2.15.0+cu132, so this doc describes PyTorch 2.15' ✅[^stable] (and [^tuning] for the tutorial label)."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.3, write 'expandable_segments instead tries to make one segment per stream that grows as needed (experimental, default False)' ✅[^cuda]."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.5 item 1, start with 'In the default settings,' and write 'data-dependent if-statements, many Python built-ins and C functions can cause such graph breaks' ✅[^dynamo]."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.5 item 2, write 'with the default dynamic=None, a shape mismatch makes it attempt a recompile with dynamic shapes' ✅[^dynamo]."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.8, write 'an op without channels-last support should permute its input back to contiguous (usually returning contiguous output)' ✅[^chlast]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In 5.4, write '\"max-autotune\" uses Triton or template-based matmuls on supported devices and Triton convolutions on GPU, and enables CUDA graphs by default on GPU' ✅[^compile]."
+    },
+    {
+      "section": "## Summary",
+      "action": "Replace 'float16 training needs a GradScaler' with 'float16 training ordinarily pairs autocast with a GradScaler' ([^amp]); replace 'never holds across releases, platforms, or CPU vs GPU' with 'is not guaranteed across releases or platforms, or between CPU and GPU' ([^rand]); drop 'most' from 'explains most out-of-memory (OOM) confusion'."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In the 'Backward belongs inside the autocast block' bullet, replace 'since backward ops already run...' with 'and note that backward ops run in the dtype autocast chose for the forward ops' ✅[^amp-ex]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In the CUDA graphs bullet (6.2), add [^compile] and [^probe-01] to the clause 'which the keyword-only signature rejects (example 4.8)', or move that clause into its own sentence citing them."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In the Compile cost bullet (6.2), write 'Cold compiles typically take seconds to minutes ... larger models may take upwards of 30 minutes to a few hours; you can raise the recompile limit if you know the number of recompilations has a reasonable constant upper bound' ✅[^troubleshoot]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Add a short decision table to 6.2 (goal or symptom, tool or setting, cost, when not to use it), drawing on the existing cited bullets: cudnn.benchmark, reduce-overhead/CUDA graphs, channels-last, deterministic mode, max_split_size_mb / expandable_segments."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 68,
+    "claims": 68,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,24 @@
+USDT:2026-12-16 15:45:35 30336:19392 C:\actions-runner\_work\pytorch\pytorch\third_party\kineto\libkineto\src\SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-12-16 15:45:36 30336:19392 C:\actions-runner\_work\pytorch\pytorch\third_party\kineto\libkineto\src\SyncActivityProfilerHandler.cpp:46] profiler_stop
+torch 2.15.0+cpu | cuda build: None | cuda available: False
+== seeding ==
+same seed same numbers: True
+== use_deterministic_algorithms ==
+index_put_ accumulate=False on CPU: ok
+trilinear backward on CPU: ok
+kthvalue on CPU: ok
+bincount with weights on CPU: ok
+== float summation order ==
+sum vs reversed sum equal: True | difference: 0.0
+1 thread vs 4 threads sum equal: True
+== autocast on CPU ==
+output dtype inside cpu autocast(bfloat16): torch.bfloat16 | weight dtype unchanged: torch.float32
+cpu autocast float16 linear dtype: torch.float16
+GradScaler('cuda') without CUDA enabled: False | warning: torch.cuda.amp.GradScaler is enabled, but CUDA is not available. Disabling.
+== channels_last ==
+shape unchanged: (2, 3, 4, 5) | strides (60, 20, 5, 1) -> (60, 1, 15, 3) | is_contiguous() False | is_contiguous(channels_last) True
+conv output keeps channels_last: True
+== moving to a device that is not there ==
+AssertionError: Torch not compiled with CUDA enabled
+== profiler on CPU ==
+events include my_forward: True | aten::linear: True | aten::addmm: True

@@ -1,0 +1,931 @@
+{
+  "profile": "ground-truth",
+  "question": "The normative mechanism and rules of PyTorch autograd in the current stable release (2.15): graph recording and per-iteration rebuild; requires_grad propagation; which tensors get .grad and accumulation; when backward frees the graph and what retain_graph changes; no_grad, enable_grad, set_grad_enabled, inference_mode and their limits; in-place checks and their exact errors; the custom Function contract (forward, setup_context, backward, save_for_backward, mark_dirty, mark_non_differentiable, once_differentiable, gradcheck), with every MUST/SHOULD/may as written.",
+  "terms": [
+    "autograd",
+    "directed acyclic graph",
+    "grad_fn",
+    "leaf tensor",
+    "non-leaf tensor",
+    "requires_grad",
+    ".grad",
+    "retain_grad",
+    "retain_graph",
+    "create_graph",
+    "saved tensors",
+    "version counter",
+    "in-place correctness checks",
+    "default mode (grad mode)",
+    "no-grad mode",
+    "inference mode",
+    "evaluation mode",
+    "torch.autograd.Function",
+    "setup_context",
+    "save_for_backward",
+    "needs_input_grad",
+    "mark_dirty",
+    "mark_non_differentiable",
+    "set_materialize_grads",
+    "once_differentiable",
+    "gradcheck",
+    "gradgradcheck"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/autograd.html",
+      "cache": "cache/3e63a3e8ad5e.txt",
+      "fetched": "2026-12-16T08:25:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, Autograd mechanics note)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/docs/2.15/autograd.html",
+      "cache": "cache/a34649feee37.txt",
+      "fetched": "2026-12-16T08:25:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, torch.autograd reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/extending.html",
+      "cache": "cache/4fb9c1ab7128.txt",
+      "fetched": "2026-12-16T08:25:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, Extending PyTorch note)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/autograd/function.py",
+      "cache": "cache/0f91d538615a.txt",
+      "fetched": "2026-12-16T08:37:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch repository source at release tag v2.15.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/csrc/autograd/VariableTypeUtils.h",
+      "cache": "cache/514bd6234169.txt",
+      "fetched": "2026-12-16T08:37:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch repository source at release tag v2.15.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.no_grad.html",
+      "cache": "cache/68953af0b43c.txt",
+      "fetched": "2026-12-16T08:37:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official API reference, torch.no_grad)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.autograd.grad_mode.inference_mode.html",
+      "cache": "cache/7a6b93425fd6.txt",
+      "fetched": "2026-12-16T08:26:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official API reference, inference_mode)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Autograd is reverse-mode automatic differentiation: it records the operations as they run into a directed acyclic graph whose leaves are the input tensors and whose roots are the outputs.",
+      "quote": "Autograd is a reverse automatic differentiation system. Conceptually, autograd records a graph recording all of the operations that created the data as you execute operations, giving you a directed acyclic graph whose leaves are the input tensors and roots are the output tensors.",
+      "loc": {
+        "heading": "How autograd encodes the history#",
+        "lines": [
+          894,
+          897
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "During the forward pass autograd computes the results and builds the gradient graph at the same time; each tensor's .grad_fn is an entry point into that graph, which the backward pass evaluates.",
+      "quote": "When computing the forward pass, autograd simultaneously performs the requested computations and builds up a graph representing the function that computes the gradient (the .grad_fn attribute of each torch.Tensor is an entry point into this graph). When the forward pass is completed, we evaluate this graph in the backwards pass to compute the gradients.",
+      "loc": {
+        "heading": "How autograd encodes the history#",
+        "lines": [
+          904,
+          909
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The graph is rebuilt from scratch on every iteration, which is what lets Python control flow change the graph's shape and size each iteration.",
+      "quote": "An important thing to note is that the graph is recreated from scratch at every iteration, and this is exactly what allows for using arbitrary Python control flow statements, that can change the overall shape and size of the graph at every iteration.",
+      "loc": {
+        "heading": "How autograd encodes the history#",
+        "lines": [
+          911,
+          914
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Some operations save intermediary results during forward so backward can run; built-in ops save them automatically, visible as grad_fn attributes prefixed _saved.",
+      "quote": "Some operations need intermediary results to be saved during the forward pass in order to execute the backward pass. … For operations that PyTorch defines (e.g. torch.pow()), tensors are automatically saved as needed.",
+      "loc": {
+        "heading": "Saved tensors#",
+        "lines": [
+          919,
+          930
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "requires_grad defaults to False unless the tensor is wrapped in nn.Parameter; an operation is recorded only if at least one input requires grad, and only leaf tensors with requires_grad=True get gradients accumulated into .grad.",
+      "quote": "requires_grad is a flag, defaulting to false unless wrapped in a nn.Parameter, that allows for fine-grained exclusion of subgraphs from gradient computation. It takes effect in both the forward and backward passes: During the forward pass, an operation is only recorded in the backward graph if at least one of its input tensors require grad. During the backward pass (.backward()), only leaf tensors with requires_grad=True will have gradients accumulated into their .grad fields.",
+      "loc": {
+        "heading": "Setting requires_grad#",
+        "lines": [
+          1061,
+          1070
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Leaf tensors are those without a grad_fn (e.g. module parameters); setting requires_grad only makes sense on them, and every non-leaf tensor automatically requires grad.",
+      "quote": "setting it only makes sense for leaf tensors (tensors that do not have a grad_fn, e.g., a nn.Module’s parameters). … From this definition, it is clear that all non-leaf tensors will automatically have require_grad=True.",
+      "loc": {
+        "heading": "Setting requires_grad#",
+        "lines": [
+          1073,
+          1079
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "There are three grad modes (default/grad mode, no-grad mode, inference mode); requires_grad only takes effect in the default mode and is overridden to False in the other two.",
+      "quote": "The most important thing to know about the default mode is that it is the only mode in which requires_grad takes effect. requires_grad is always overridden to be False in both the two other modes.",
+      "loc": {
+        "heading": "Default Mode (Grad Mode)#",
+        "lines": [
+          1163,
+          1165
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "In no-grad mode computations behave as if no input requires grad and are never recorded, yet their outputs can be used in grad mode later.",
+      "quote": "Computations in no-grad mode behave as if none of the inputs require grad. In other words, computations in no-grad mode are never recorded in the backward graph even if there are inputs that have require_grad=True. Enable no-grad mode when you need to perform operations that should not be recorded by autograd, but you’d still like to use the outputs of these computations in grad mode later.",
+      "loc": {
+        "heading": "No-grad Mode#",
+        "lines": [
+          1169,
+          1175
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Inference mode is a stricter no-grad mode: also not recorded, faster, but tensors created in it cannot be used in computations recorded by autograd after leaving the mode.",
+      "quote": "Inference mode is the extreme version of no-grad mode. … This better runtime comes with a drawback: tensors created in inference mode will not be able to be used in computations to be recorded by autograd after exiting inference mode.",
+      "loc": {
+        "heading": "Inference Mode#",
+        "lines": [
+          1192,
+          1197
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "On errors after enabling inference mode, the page says to check for inference-mode tensors used in recorded computations, and to fall back to no-grad mode if that use cannot be avoided.",
+      "quote": "If you run into errors after enabling inference mode, check that you are not using tensors created in inference mode in computations that are recorded by autograd after exiting inference mode. If you cannot avoid such use in your case, you can always switch back to no-grad mode.",
+      "loc": {
+        "heading": "Inference Mode#",
+        "lines": [
+          1206,
+          1210
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Evaluation mode (module.eval()) does not disable gradient computation; it is orthogonal to no-grad and inference mode.",
+      "quote": "Evaluation mode is not a mechanism to locally disable gradient computation. … Functionally, module.eval() (or equivalently module.train(False)) are completely orthogonal to no-grad mode and inference mode.",
+      "loc": {
+        "heading": "Evaluation Mode (nn.Module.eval())#",
+        "lines": [
+          1220,
+          1224
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "In-place functions raise an error if the storage of a modified input is referenced by any other tensor.",
+      "quote": "in-place functions will raise an error if the storage of modified inputs is referenced by any other Tensor.",
+      "loc": {
+        "heading": "In-place operations with autograd#",
+        "lines": [
+          1259,
+          1260
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Each tensor has a version counter bumped when it is marked dirty; saving a tensor for backward also saves its version, and accessing saved_tensors raises an error if the counter has grown since.",
+      "quote": "Every tensor keeps a version counter, that is incremented every time it is marked dirty in any operation. When a Function saves any tensors for backward, a version counter of their containing Tensor is saved as well. Once you access self.saved_tensors it is checked, and if it is greater than the saved value an error is raised.",
+      "loc": {
+        "heading": "In-place correctness checks#",
+        "lines": [
+          1264,
+          1268
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Running backward twice over the same graph without retain_graph=True is an error; autograd tells the user to use retain_graph=True (also raised when threads share part of a graph).",
+      "quote": "Autograd will error out to the user similar to what call backward() twice with out retain_graph=True, and let the user know they should use retain_graph=True.",
+      "loc": {
+        "heading": "Graph retaining#",
+        "lines": [
+          1332,
+          1334
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Backward with retain_graph=False releases saved tensors; with retain_graph=True (or never running backward) a saved-tensor reference cycle keeps the tensor alive.",
+      "quote": "Running backward with retain_graph=False releases the saved tensor and breaks the cycle, so memory is freed as usual; but if you build the graph without ever running backward – or use retain_graph=True – the cycle keeps the tensor alive",
+      "loc": {
+        "heading": "Registering default hooks for saved tensors#",
+        "lines": [
+          1699,
+          1703
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "When .grad already exists, backward with create_graph=False accumulates into it in-place; with create_graph=True it replaces .grad with a new tensor .grad + new grad.",
+      "quote": "If create_graph=False, backward() accumulates into .grad in-place, which preserves its strides. If create_graph=True, backward() replaces .grad with a new tensor .grad + new grad, which attempts (but does not guarantee) matching the preexisting .grad’s strides.",
+      "loc": {
+        "heading": "Default gradient layouts#",
+        "lines": [
+          7799,
+          7804
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Setting every param.grad to None before each accumulation phase is a valid alternative to zero_grad() that may improve performance.",
+      "quote": "In fact, resetting all .grads to None before each accumulation phase, e.g.: … is a valid alternative to model.zero_grad() or optimizer.zero_grad() that may improve performance for some networks.",
+      "loc": {
+        "heading": "Default gradient layouts#",
+        "lines": [
+          7812,
+          7823
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The reference page states that modifying in-place a tensor saved for backward is detected and raises an error once the backward pass starts.",
+      "quote": "All Tensor s keep track of in-place operations applied to them, and if the implementation detects that a tensor was saved for backward in one of the functions, but it was modified in-place afterwards, an error will be raised once backward pass is started.",
+      "loc": {
+        "heading": "In-place correctness checks#",
+        "lines": [
+          7843,
+          7846
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Tensor.grad is None by default and becomes a tensor the first time backward() computes gradients for that tensor.",
+      "quote": "This attribute is None by default and becomes a Tensor the first time a call to backward() computes gradients for self.",
+      "loc": {
+        "heading": "Tensor autograd functions#",
+        "lines": [
+          7875,
+          7878
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "By convention every tensor with requires_grad=False is a leaf tensor.",
+      "quote": "All Tensors that have requires_grad which is False will be leaf Tensors by convention.",
+      "loc": {
+        "heading": "Tensor autograd functions#",
+        "lines": [
+          7887,
+          7890
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "retain_grad() lets a (non-leaf) tensor get its grad populated during backward().",
+      "quote": "Enables this Tensor to have their grad populated during backward().",
+      "loc": {
+        "heading": "Tensor autograd functions#",
+        "lines": [
+          7923,
+          7926
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "detach() returns a new tensor detached from the current graph; detach_() detaches in place, making the tensor a leaf.",
+      "quote": "Returns a new Tensor, detached from the current graph. … Detaches the Tensor from the graph that created it, making it a leaf.",
+      "loc": {
+        "heading": "Tensor autograd functions#",
+        "lines": [
+          7902,
+          7908
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "A custom Function subclasses torch.autograd.Function, implements static forward() and backward(), and is used through the class method apply; forward() must not be called directly.",
+      "quote": "To create a custom autograd.Function, subclass this class and implement the forward() and backward() static methods. Then, to use your custom op in the forward pass, call the class method apply. Do not call forward() directly.",
+      "loc": {
+        "heading": "Function#",
+        "lines": [
+          7935,
+          7938
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "The reference tells authors to call the correct ctx methods and to validate backward with torch.autograd.gradcheck().",
+      "quote": "To ensure correctness and best performance, make sure you are calling the correct methods on ctx and validating your backward function using torch.autograd.gradcheck().",
+      "loc": {
+        "heading": "Function#",
+        "lines": [
+          7940,
+          7942
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "gradcheck compares finite-difference gradients with analytical ones only for floating-point or complex inputs with requires_grad=True; failures raise GradcheckError.",
+      "quote": "Check gradients computed via small finite differences against analytical gradients wrt tensors in inputs that are of floating point or complex type and with requires_grad=True. … Error raised by gradcheck() and gradgradcheck().",
+      "loc": {
+        "heading": "Numerical gradient checking#",
+        "lines": [
+          8068,
+          8080
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Tensor arguments to a custom forward() that require grad are passed in as non-tracking tensors and their use is recorded; only direct tensor arguments count, not tensors inside lists or dicts.",
+      "quote": "Tensor arguments that track history (i.e., with requires_grad=True) will be converted to ones that don’t track history before the call, and their use will be registered in the graph. Note that this logic won’t traverse lists/dicts/any other data structures and will only consider tensors that are direct arguments to the call.",
+      "loc": {
+        "heading": "How to use#",
+        "lines": [
+          958,
+          962
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "forward() returns a single tensor or a tuple of tensors; since PyTorch 2.0 forward may omit ctx and a separate setup_context() does the ctx work, with no compute in setup_context().",
+      "quote": "You can return either a single Tensor output, or a tuple of tensors if there are multiple outputs. … The forward() should have the compute and setup_context() should only be responsible for the ctx modification (and not have any compute).",
+      "loc": {
+        "heading": "How to use#",
+        "lines": [
+          962,
+          972
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "backward() gets one gradient per output, must NEVER modify them in-place, and should return one gradient per input; None is allowed for inputs not needing grad or non-tensor inputs, and extra trailing Nones are allowed for optional arguments.",
+      "quote": "It will be given as many Tensor arguments as there were outputs, with each of them representing gradient w.r.t. that output. It is important NEVER to modify these in-place. It should return as many tensors as there were inputs, with each of them containing the gradient w.r.t. its corresponding input. If your inputs didn’t require gradient (needs_input_grad is a tuple of booleans indicating whether each input needs gradient computation), or were non-Tensor objects, you can return python:None. Also, if you have optional arguments to forward() you can return more gradients than there were inputs, as long as they’re all None.",
+      "loc": {
+        "heading": "How to use#",
+        "lines": [
+          978,
+          987
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "Tensors needed in backward should be saved with save_for_backward, not on ctx; non-tensors go directly on ctx. Saving this way lets the engine free them once that Function's backward completes.",
+      "quote": "save_for_backward() should be used to save any tensors needed for the backward pass (as opposed to directly on ctx). You cannot use save_for_backward for non-tensors; you should store those directly on ctx. … Allows the autograd engine to clear them as soon as the backward computation of the autograd.Function completes.",
+      "loc": {
+        "heading": "How to use#",
+        "lines": [
+          993,
+          1001
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "mark_dirty() must be used for any input modified in-place by forward; mark_non_differentiable() must be used for non-differentiable outputs; by default differentiable-type outputs require grad and integral outputs never do.",
+      "quote": "mark_dirty() must be used to mark any input that is modified inplace by the forward function. mark_non_differentiable() must be used to tell the engine if an output is not differentiable. By default all output tensors that are of differentiable type will be set to require gradient. Tensors of non-differentiable type (i.e., integral types) are never marked as requiring gradients.",
+      "loc": {
+        "heading": "How to use#",
+        "lines": [
+          1016,
+          1023
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "With set_materialize_grads(False), undefined grads reach backward as None instead of zero-filled tensors and the code must handle them; the default is True.",
+      "quote": "if set to False, None object in Python or “undefined tensor” (tensor x for which x.defined() is False) in C++ will not be converted to a tensor filled with zeros prior to calling backward, and so your code will need to handle such objects as if they were tensors filled with zeros. The default value of this setting is True.",
+      "loc": {
+        "heading": "How to use#",
+        "lines": [
+          1028,
+          1031
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "A Function that does not support double backward should say so with once_differentiable on backward, which makes double backward through it an error; gradcheck is recommended to compare the backward's Jacobian with a finite-difference one.",
+      "quote": "Step 3: If your Function does not support double backward you should explicitly declare this by decorating backward with the once_differentiable(). With this decorator, attempts to perform double backward through your function will produce an error. … Step 4: It is recommended that you use torch.autograd.gradcheck() to check whether your backward function correctly computes gradients of the forward",
+      "loc": {
+        "heading": "How to use#",
+        "lines": [
+          1101,
+          1109
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Gradients returned for non-Tensor arguments of forward must be None.",
+      "quote": "Gradients of non-Tensor arguments to forward must be None.",
+      "loc": {
+        "heading": "Example#",
+        "lines": [
+          1188,
+          1190
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "With separate forward/setup_context, intermediate tensors to be saved must be returned as outputs (or forward and setup_context combined).",
+      "quote": "If you need any “intermediate” Tensors computed in forward() to be saved, either they must be returned as outputs, or combine forward and setup_context()",
+      "loc": {
+        "heading": "Example#",
+        "lines": [
+          1247,
+          1248
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Tensors saved with save_for_backward can receive gradients in higher-order differentiation, tensors stored on ctx cannot.",
+      "quote": "the tensors saved with save_for_backward can also be used in the backward and have gradients flowing back but tensors saved in the ctx won’t have gradients flowing back for them.",
+      "loc": {
+        "heading": "Example#",
+        "lines": [
+          1290,
+          1292
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "The gradcheck example uses double-precision inputs with requires_grad=True and eps=1e-6, atol=1e-4; gradgradcheck checks higher-order derivatives.",
+      "quote": "input = (torch.randn(20,20,dtype=torch.double,requires_grad=True), torch.randn(30,20,dtype=torch.double,requires_grad=True)) test = gradcheck(linear, input, eps=1e-6, atol=1e-4) … can use the gradgradcheck function from the same package to check higher order derivatives.",
+      "loc": {
+        "heading": "Example#",
+        "lines": [
+          1305,
+          1311
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "PyTorch recommends the separate forward()/setup_context() style because it matches native ops and composes with torch.func; the combined style still lets you save intermediates without returning them.",
+      "quote": "We recommend the second option (separate forward() and setup_context()) because that is closer to how PyTorch native operations are implemented and it composes with torch.func transforms.",
+      "loc": {
+        "heading": "Combined or separate forward() and setup_context()#",
+        "lines": [
+          1321,
+          1323
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "save_for_backward should be called at most once, in setup_context or forward, and only with tensors.",
+      "quote": "``save_for_backward`` should be called at most once, in either the :func:`setup_context` or :func:`forward` methods, and only with tensors.",
+      "loc": {
+        "heading": "def save_for_backward(self, *tensors: torch.Tensor):",
+        "lines": [
+          134,
+          135
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "Saving intermediaries that are neither inputs nor outputs may break double backward; such Functions should use @once_differentiable so double backward raises an error.",
+      "quote": "Note that if intermediary tensors, tensors that are neither inputs nor outputs of :func:`forward`, are saved for backward, your custom Function may not support double backward. Custom Functions that do not support double backward should decorate their :func:`backward` method with ``@once_differentiable`` so that performing double backward raises an error.",
+      "loc": {
+        "heading": "def save_for_backward(self, *tensors: torch.Tensor):",
+        "lines": [
+          143,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Accessing saved_tensors in backward triggers the check that the saved tensors were not modified in-place.",
+      "quote": "In :func:`backward`, saved tensors can be accessed through the :attr:`saved_tensors` attribute. Before returning them to the user, a check is made to ensure they weren't used in any in-place operation that modified their content.",
+      "loc": {
+        "heading": "def save_for_backward(self, *tensors: torch.Tensor):",
+        "lines": [
+          154,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "mark_dirty should be called at most once, in setup_context or forward, with inputs only, and every tensor forward modified in-place should be passed to it.",
+      "quote": "This should be called at most once, in either the :func:`setup_context` or :func:`forward` methods, and all arguments should be inputs. Every tensor that's been modified in-place in a call to :func:`forward` should be given to this function, to ensure correctness of our checks.",
+      "loc": {
+        "heading": "def mark_dirty(self, *args: torch.Tensor):",
+        "lines": [
+          251,
+          255
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "The mark_dirty docstring shows the version-counter error text: a RuntimeError saying a variable needed for gradient computation was modified by an inplace operation.",
+      "quote": "b.backward() # RuntimeError: one of the variables needed for gradient … # computation has been modified by an inplace operation",
+      "loc": {
+        "heading": "def mark_dirty(self, *args: torch.Tensor):",
+        "lines": [
+          279,
+          280
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "mark_non_differentiable should be called at most once with tensor outputs; backward must still accept a gradient for each such output, which is a zero tensor of the output's shape.",
+      "quote": "This should be called at most once, in either the :func:`setup_context` or :func:`forward` methods, and all arguments should be tensor outputs. … You still need to accept a gradient for each output in :meth:`~Function.backward`, but it's always going to be a zero tensor with the same shape as the shape of a corresponding output.",
+      "loc": {
+        "heading": "def mark_non_differentiable(self, *args: torch.Tensor):",
+        "lines": [
+          297,
+          304
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "set_materialize_grads defaults to True, should only be called from setup_context or forward, and when True expands undefined grads to zero tensors before backward and jvp.",
+      "quote": "Set whether to materialize grad tensors. Default is ``True``. … This should be called only from either the :func:`setup_context` or :func:`forward` methods. … If ``True``, undefined grad tensors will be expanded to tensors full of zeros prior to calling the :func:`backward` and :func:`jvp` methods.",
+      "loc": {
+        "heading": "def set_materialize_grads(self, value: bool):",
+        "lines": [
+          367,
+          373
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "In the combined style forward must take ctx first; in the separate style forward takes no ctx and setup_context(ctx, inputs, output) must also be overridden.",
+      "quote": "It must accept a context ctx as the first argument, followed by any number of arguments (tensors or other types). … Instead, you must also override the :meth:`torch.autograd.Function.setup_context` staticmethod to handle setting up the ``ctx`` object.",
+      "loc": {
+        "heading": "def forward(*args: Any, **kwargs: Any) -> Any:",
+        "lines": [
+          512,
+          529
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "Tensors should not be stored directly on ctx (not enforced, for backward compatibility); they should go through save_for_backward or save_for_forward.",
+      "quote": "Tensors should not be stored directly on `ctx` (though this is not currently enforced for backward compatibility).",
+      "loc": {
+        "heading": "def forward(*args: Any, **kwargs: Any) -> Any:",
+        "lines": [
+          535,
+          537
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "backward must take ctx then one gradient per forward output (None for non-tensor outputs) and should return one gradient per forward input; None may be passed for non-tensor or non-grad inputs.",
+      "quote": "It must accept a context :attr:`ctx` as the first argument, followed by as many outputs as the :func:`forward` returned (None will be passed in for non tensor outputs of the forward function), and it should return as many tensors, as there were inputs to :func:`forward`.",
+      "loc": {
+        "heading": "def backward(ctx: Any, *grad_outputs: Any) -> Any:",
+        "lines": [
+          570,
+          574
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "Gradient strides passed to backward are undefined, so implementations must not assume a memory layout; ctx.needs_input_grad says which inputs need a gradient.",
+      "quote": "The strides of the gradients passed to :func:`backward` are undefined: they are not guaranteed to be contiguous or to match the strides of the corresponding forward outputs, so implementations must not assume a particular memory layout.",
+      "loc": {
+        "heading": "def backward(ctx: Any, *grad_outputs: Any) -> Any:",
+        "lines": [
+          579,
+          582
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "once_differentiable runs the wrapped backward under torch.no_grad().",
+      "quote": "with torch.no_grad(): … outputs = fn(ctx, *args, **kwargs)",
+      "loc": {
+        "heading": "def once_differentiable(",
+        "lines": [
+          778,
+          779
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "A second differentiation through a once_differentiable backward fails with a fixed error message.",
+      "quote": "trying to differentiate twice a function that was marked … with @once_differentiable",
+      "loc": {
+        "heading": "def once_differentiable(",
+        "lines": [
+          804,
+          806
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "The in-place check is skipped when the op does not need grad or grad mode is disabled; otherwise an in-place op on a leaf that requires grad fails.",
+      "quote": "if (!requires_grad || !GradMode::is_enabled()) { … if (tensor.requires_grad() && tensor.is_leaf()) {",
+      "loc": {
+        "heading": "inline can_mutate_inplace_result can_mutate_inplace(",
+        "lines": [
+          53,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "Exact error for in-place on a view of a leaf that requires grad.",
+      "quote": "a view of a leaf Variable that requires grad is being used in an in-place operation.",
+      "loc": {
+        "heading": "inline void check_inplace(const at::Tensor& tensor, bool requires_grad) {",
+        "lines": [
+          79,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "Exact error for in-place on a leaf that requires grad.",
+      "quote": "a leaf Variable that requires grad is being used in an in-place operation.",
+      "loc": {
+        "heading": "inline void check_inplace(const at::Tensor& tensor, bool requires_grad) {",
+        "lines": [
+          85,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "Under no_grad every result has requires_grad=False even with grad-requiring inputs, except factory functions taking a requires_grad kwarg.",
+      "quote": "In this mode, the result of every computation will have requires_grad=False, even when the inputs have requires_grad=True. There is an exception! All factory functions, or functions that create a new Tensor and take a requires_grad kwarg, will NOT be affected by this mode.",
+      "loc": {
+        "heading": "no_grad#",
+        "lines": [
+          2129,
+          2133
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "no_grad is thread-local and also works as a decorator.",
+      "quote": "This context manager is thread local; it will not affect computation in other threads. Also functions as a decorator.",
+      "loc": {
+        "heading": "no_grad#",
+        "lines": [
+          2135,
+          2138
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "no_grad does not apply to forward-mode AD.",
+      "quote": "This API does not apply to forward-mode AD.",
+      "loc": {
+        "heading": "no_grad#",
+        "lines": [
+          2146,
+          2148
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "inference_mode removes view tracking and version counter bumps compared with no_grad, and tensors created in it cannot be used in computations recorded by autograd.",
+      "quote": "Compared to no_grad, it removes additional overhead by disabling view tracking and version counter bumps. It is also more restrictive, in that tensors created in this mode cannot be used in computations recorded by autograd.",
+      "loc": {
+        "heading": "inference_mode#",
+        "lines": [
+          2125,
+          2129
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "inference_mode is thread-local; it also disables forward-mode AD.",
+      "quote": "This context manager is thread-local; it does not affect computation in other threads. … Unlike some other mechanisms that locally enable or disable grad, entering inference_mode also disables forward-mode AD.",
+      "loc": {
+        "heading": "inference_mode#",
+        "lines": [
+          2131,
+          2148
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "inference_mode does not set evaluation mode; model.eval() must be called as well.",
+      "quote": "inference_mode does NOT automatically set the model to evaluation mode. For proper inference behavior (e.g., disabling dropout, using running statistics in batch normalization), you must explicitly set your model to evaluation mode using model.eval() in addition to using this context manager.",
+      "loc": {
+        "heading": "inference_mode#",
+        "lines": [
+          2152,
+          2155
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "Inference tensors have no version counter: reading _version raises a RuntimeError with this text.",
+      "quote": "RuntimeError: Inference tensors do not track version counter.",
+      "loc": {
+        "heading": "inference_mode#",
+        "lines": [
+          2171,
+          2174
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "when the in-place (version counter) check fires",
+      "facts": [
+        "F13",
+        "F18",
+        "F40"
+      ],
+      "note": "the notes and function.py say on access to saved_tensors; the reference page says once the backward pass is started"
+    },
+    {
+      "id": "X2",
+      "topic": "does no-grad mode override requires_grad for every result?",
+      "facts": [
+        "F8",
+        "F54"
+      ],
+      "note": "the notes say no-grad computations are never recorded; the no_grad page adds the exception for factory functions taking a requires_grad kwarg"
+    },
+    {
+      "id": "X3",
+      "topic": "what backward receives for a non-differentiable or unused output",
+      "facts": [
+        "F43",
+        "F31"
+      ],
+      "note": "function.py says always a zero tensor; the extending note says None when set_materialize_grads(False)"
+    }
+  ]
+}
