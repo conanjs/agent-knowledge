@@ -5,7 +5,7 @@ topic: gcp
 status: verified
 applies-to: ["Google Cloud Pub/Sub (pull and streaming pull subscriptions)", "Redis Pub/Sub (channels)"]
 last-verified: 2026-12-17
-last-updated: 2026-12-17
+last-updated: 2026-12-18
 tags: [pubsub, redis, fan-out, competing-consumers, at-least-once, kubernetes, replicas]
 ---
 
@@ -86,4 +86,5 @@ If the Redis publish in step 3 fails, C nacks M and Pub/Sub delivers it again, m
 [^3]: https://redis.io/docs/latest/develop/pubsub/
 
 ## Related
+- [../software-design/messaging/delivery-semantics-and-idempotent-consumer.md](../software-design/messaging/delivery-semantics-and-idempotent-consumer.md) — at-least-once vs at-most-once, ack/nack, and whether a dedupe key is worth it
 - [storage-copy-preconditions.md](storage-copy-preconditions.md) — another Google Cloud service whose default behaviour surprises callers
