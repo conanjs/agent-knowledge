@@ -105,3 +105,5 @@ The browser keeps one check schedule per BL, so event #2 adds no work. A dedupe 
 
 ## Related
 - [../../gcp/pubsub-topic-vs-subscription.md](../../gcp/pubsub-topic-vs-subscription.md) — who receives a message: topic, subscription, replicas
+- [../../rxjs/observable-subject-and-teardown.md](../../rxjs/observable-subject-and-teardown.md) — the per-server stream that receives the fanned-out events and frees its resources on teardown
+- [../../redis/lua-scripts-atomic-counters.md](../../redis/lua-scripts-atomic-counters.md) — a shared per-token stream limit kept in Redis

@@ -13,6 +13,7 @@ What happens to an HTTP request in NestJS 12 between arrival and response: the o
 | Doc | Type | Summary | Status |
 |---|---|---|---|
 | [request-lifecycle.md](request-lifecycle.md) | concept | The full order, `APP_*` against `useGlobal*()`, which filter catches, Express and Fastify differences | verified |
+| [sse-handler-lifecycle.md](sse-handler-lifecycle.md) | concept | `@Sse()` handlers returning a Promise: nothing is written while it is pending, a rejection becomes a normal status and JSON, headers are committed by the first event, later errors become `event: error`, auto `id:` numbers, disconnect during setup skips the subscription — NestJS 11.2.4 source | verified |
 | [validation-and-errors.md](validation-and-errors.md) | concept | `ValidationPipe` options, primitive conversion, v12 `errorFormat` and Standard Schema validation, `errorCode`, the generic `500` body | verified |
 | [routing-and-route-conflicts.md](routing-and-route-conflicts.md) | concept | Express declaration order and shadowed routes, v12 `routeConflictPolicy` and `routeResolutionStrategy`, Fastify differences, wildcards | verified |
 | [execution-context-and-custom-decorators.md](execution-context-and-custom-decorators.md) | concept | `ArgumentsHost`, `ExecutionContext`, `Reflector` override and merge, parameter decorators, `applyDecorators`, `validateCustomDecorators` | verified |

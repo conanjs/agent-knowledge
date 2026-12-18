@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: how-to
 topic: git
 status: verified
-applies-to: ["GitHub.com pull requests", "gh CLI (tested 2026-10-31)"]
-last-verified: 2026-10-31
-last-updated: 2026-10-31
-tags: [github, pull-requests, stacked-prs, gh, branch-deletion, retarget]
+applies-to: ["GitHub.com pull requests", "gh CLI (tested 2026-10-31)", "git 2.50.1 (rebase --onto, tested 2026-12-18)"]
+last-verified: 2026-12-18
+last-updated: 2026-12-18
+tags: [github, pull-requests, stacked-prs, gh, branch-deletion, retarget, force-push, rebase-onto]
 ---
 
 # Merging stacked pull requests into main
@@ -69,6 +69,7 @@ Expected: every PR in the stack is `MERGED` with base `main`. `git log --oneline
 | PR shows `BLOCKED` after retargeting | The required check runs again for the new base | `gh pr checks <n> --watch`, then merge |
 | PR shows `CONFLICTING` against a deleted base | Its base branch no longer exists | As in the first row |
 | An upper PR shows the lower PRs' changes again after a squash merge | Squash makes new commits; the upper branch still has the originals | Use merge commits for stacks, or rebase the upper branch onto `main` |
+| Before any merge, the upper PR suddenly shows the lower PR's commit again ("wants to merge 2 commits") and reports conflicts | The lower PR's author amended its commit and force-pushed: its branch now has `X'`, while the upper branch is still built on the old `X`. GitHub lists every commit not in the base, so `X` shows up, and `X` and `X'` change the same lines | Replay only the upper PR's own commits onto the new base: `git fetch origin <lower-branch>`, then `git rebase --onto origin/<lower-branch> <old X sha>`, then `git push --force-with-lease`. `--onto` sets where the replayed commits start ✅[^gitrebase]; a plain `git rebase origin/<lower-branch>` would try to replay `X` too. Tested 2026-12-18 with git 2.50.1: the rebase had no conflicts and the PR went back to 1 commit, mergeable |
 
 ## Rollback
 
@@ -76,17 +77,20 @@ A merge into `main` is undone with a revert PR: `git revert -m 1 <merge-commit>`
 
 ## Takeaways
 - Retarget the next stacked PR before deleting the branch below it; never rely on automatic retargeting. [rule-candidate]
+- After a lower PR is force-pushed, rebase the upper branch with `--onto <new lower head> <old lower head>`, not a plain rebase. [rule-candidate]
 
 ## Used by
 - _Not cited by any rule yet._
 
 ## Verification status
-- Verified: 2 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-10-31
+- Verified: 3 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-18
 - Tested 2026-10-31 on this repo's PRs #1–#3 with `gh`: the close, the recovery and the order in Steps.
+- Tested 2026-12-18 on a two-PR stack in a company repository with git 2.50.1: the force-push symptom and the `--onto` fix.
 
 ## References
 - [GitHub Docs: Creating and deleting branches within your repository](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/creating-and-deleting-branches-within-your-repository) — GitHub, living; read 2026-10-31. Backs: what the docs promise (retargeting after a merged PR's branch is deleted). [^ghdocs]
 - [cli/cli#14223](https://github.com/cli/cli/issues/14223) — GitHub CLI issue tracker. Backs: the stacked PR closed after `gh pr merge --delete-branch`. [^cli14223]
+- [git-rebase](https://git-scm.com/docs/git-rebase) — git manual (read in the installed git 2.50.1 man page, 2026-12-18). Backs: `--onto <newbase>` is the starting point for the new commits; without it, the start is `<upstream>`. [^gitrebase]
 - [gh pr merge](https://cli.github.com/manual/gh_pr_merge), [gh pr edit](https://cli.github.com/manual/gh_pr_edit) — GitHub CLI manual. The commands in Steps.
 - `TRACKER.md` T-1, `specs/015-tracker/` — the merge this was learned on.
 

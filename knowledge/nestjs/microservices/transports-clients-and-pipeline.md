@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: nestjs/microservices
 status: verified
-applies-to: ["NestJS 12.6.3 (@nestjs/microservices, @nestjs/platform-express)", "rxjs 7.8.2", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-04 (docs repo commit 6c3251a)"]
-last-verified: 2026-12-04
-last-updated: 2026-12-04
+applies-to: ["NestJS 12.6.3 (@nestjs/microservices, @nestjs/platform-express)", "NestJS 11.2.4 source (pipe metadata type for @Payload, read 2026-12-18)", "rxjs 7.8.2", "Node.js 24.22.1", "TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-04 (docs repo commit 6c3251a)"]
+last-verified: 2026-12-18
+last-updated: 2026-12-18
 derived-from: [nestjs/microservices/microservices-deep-dive.md]
 tags: [nestjs, microservices, transports, tcp, ClientProxy, MessagePattern, EventPattern, RpcException, hybrid-application, pre-request-hooks, inheritAppConfig]
 ranked-sources: true
@@ -75,6 +75,7 @@ One TCP microservice with two pre-request hooks, a guard, an interceptor and a p
 | `HttpException` in a message handler | Client sees `Internal server error` ✅[^lab] | Only `RpcException` is serialized with its message ✅[^docs-pipes][^docs-filters] |
 | Global HTTP guard in a hybrid app | Does not protect message handlers ✅[^docs-hybrid] | Not inherited unless `inheritAppConfig` ✅[^docs-hybrid][^lab] |
 | Hook registered after `listen()` | Ignored, warning logged ✅[^lab] | Hooks bind at initialization ✅[^docs-hooks] |
+| A pipe that only checks `metadata.type === 'body'` on a `@Payload()` (gRPC or any transport) | It runs: the pipe sees `type: 'body'` ✅[^src-paramtype] | `RpcParamtype.PAYLOAD` is 3, the same number as `RouteParamtypes.BODY`; the RPC context passes that number to the pipes consumer, whose `exchangeEnumForString` turns 3 into `'body'` ✅[^src-paramtype]. A body-only validation pipe (for example a Zod pipe that skips non-body params) therefore validates gRPC requests too |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -90,13 +91,15 @@ One TCP microservice with two pre-request hooks, a guard, an interceptor and a p
 - Register pre-request hooks before `listen()`, and pass `deferInitialization: true` to `connectMicroservice()` when hooks are needed in a hybrid app.
 
 ## Verification status
-- Verified: 41 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 43 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-18
+- 2026-12-18: the `@Payload()` pipe row was read in the NestJS 11.2.4 sources and seen in a gRPC service whose Zod pipe rejected a malformed request with its validation error.
 
 ## References
 - [`research/nestjs/microservices-grpc-2026-12-04/`](../../../research/nestjs/microservices-grpc-2026-12-04/README.md) — the lab of 2026-12-04: `@nestjs/microservices` 12.6.3 on Node.js 24.22.1 in `node:24.22.1-bookworm-slim`; probes `src/tcp-pipeline.ts`, `src/hybrid.ts`, raw outputs `out/tcp-pipeline.txt`, `out/hybrid.txt`. [^lab]
 - [Microservices: overview](https://docs.nestjs.com/microservices/basics) — NestJS, living. Rank 1. Backs: transporters, patterns, handlers, clients, lazy connection, cold `send()` and hot `emit()`, timeouts, metadata hooks. [^docs-basics]
 - [Pre-request hooks](https://docs.nestjs.com/microservices/pre-request-hooks) — NestJS, living. Rank 1. Backs: hook order, `next()`, registration timing, hybrid `deferInitialization`. [^docs-hooks]
 - [Microservices: exception filters](https://docs.nestjs.com/microservices/exception-filters) — NestJS, living. Rank 1. Backs: `RpcException` shapes, filters return an `Observable`, event handlers have no response stream. [^docs-filters]
+- NestJS 11.2.4 sources (installed packages, read 2026-12-18): `@nestjs/microservices/enums/rpc-paramtype.enum.js` (`PAYLOAD = 3`), `@nestjs/common/enums/route-paramtypes.enum.js` (`BODY = 3`), `@nestjs/microservices/context/rpc-context-creator.js` line 115 (`pipesConsumer.apply(value, { metatype, type, data }, pipes)`), `@nestjs/core/pipes/params-token-factory.js` (`exchangeEnumForString`: `BODY` → `'body'`). Same file on GitHub (default branch): [nestjs/nest `packages/microservices/enums/rpc-paramtype.enum.ts`](https://github.com/nestjs/nest/blob/master/packages/microservices/enums/rpc-paramtype.enum.ts). Rank 1. Backs: the `@Payload()` pipe row. [^src-paramtype]
 - [Microservices: pipes](https://docs.nestjs.com/microservices/pipes) — NestJS, living. Rank 1. Backs: `HttpException` becomes `Internal server error`. [^docs-pipes]
 - [Microservices: guards](https://docs.nestjs.com/microservices/guards) — NestJS, living. Rank 1. Backs: a `false` guard throws `RpcException` `Forbidden resource`. [^docs-guards]
 - [Hybrid application](https://docs.nestjs.com/faq/hybrid-application) — NestJS, living. Rank 1. Backs: `connectMicroservice`, `startAllMicroservices` order, `inheritAppConfig`. [^docs-hybrid]
