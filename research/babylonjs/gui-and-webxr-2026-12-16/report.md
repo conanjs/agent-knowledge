@@ -1,0 +1,15 @@
+# Report: gui-and-webxr-2026-12-16
+
+Saved by the calling session from the research-orchestrator's final reply (2026-12-16). The plan was approved by the calling session under V's request of 2026-12-16 (`research/babylonjs/research-plan.md`).
+
+- **Verdict:** round 1 PASS, 4.25 (citation integrity 5, rank compliance 4, factual grounding 4, structure 4). 80 of 80 claims checkable: 77 entail, 3 slightly overstated, none unsupported. `status: verified`, `last-verified: 2026-12-16`.
+- **Judge findings not patched (no edits after a PASS):** §3.6 drops a W3C condition (optional features are enabled only if supported and, where needed, after a clear signal of user intent); §5.2 says fullscreen GUI is not for "VR" where the page says "WebVR"; §6 says PR #16670 caps textures at 4096 but the forum thread gives only the PR's title, and says problems remained on iOS after PR #16757; §6 marks the hit-test import path as an open conflict, but the saved 9.40.0 `webXRFeaturesManager.ts` imports `./features/WebXRHitTest`, which settles `@babylonjs/core/XR/features/WebXRHitTest`; §4 code has no run output (no probes) and §4.3 is prose only.
+- **Tokens:** taxonomy 73,422; ground-truth 129,643; practitioner 92,087; pitfall 88,166; judge 201,542; total about 585k. Orchestrator itself (task result): 240,060 + 38,560 for the plan step.
+- **Tier B sources:** 14 doc.babylonjs.com, docs-repo and 9.40.0 source pages rated Rank 1; two forum threads Rank 6.
+- **Proposed `source-ranks.json` rules (none added; V decides):** `doc.babylonjs.com/` → 1; `github.com/BabylonJS/Babylon.js/` → 1 (`/pull/`, `/issues/` stay 6).
+- **Terms:** dropped "HTML GUI" and "HtmlMesh" (not requested); folded helper names into `WebXRExperienceHelper` and `WebXRDefaultExperience`; split input into `WebXRInput` (as the 9.40.0 source names it) and input sources.
+- **Conflicts settled:** by the 9.40.0 source: which features the default experience enables, the type of `input`, the options list; by reading the pages: `CreateForMesh` vs `CreateForMeshTexture` are two factories; "2D GUI can't do VR" applies to fullscreen mode only. **Open (⚖️):** the hit-test import path (see above); whether `localhost` is exempt from HTTPS (two forum replies disagree).
+- **Left out for want of a source:** whether `localhost` is a secure context; numeric values of the alignment constants (only the default `2`); fallback between reference space types; hand-tracking options; 3D GUI events and `GUI3DManager` defaults; measured cost of many controls or frequent text updates; choosing a texture size for a GUI on a mesh; a full 3D-GUI-in-XR example.
+- **Cut to stay within 80 claims:** `Rectangle` and `ScrollViewer`, plane detection, the black screen on some Android devices, the teleportation page's snippet that uses `xrHelper.input` before `xrHelper` exists.
+- **Not covered:** `Container3D` layouts, the `HolographicSlate` API, and the other runs' areas.
+- **Loose end:** a standalone run of `validate-knowledge.mjs` on the final doc crashed (the stage-1 validator had passed just before the front-matter edit); re-checked at promotion.

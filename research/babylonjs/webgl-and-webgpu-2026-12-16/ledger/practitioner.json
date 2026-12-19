@@ -1,0 +1,830 @@
+{
+  "profile": "practitioner",
+  "question": "How do the Babylon.js team and experienced users build Babylon.js 9 apps (latest 9.40.0) that run on WebGPU with a WebGL fallback? Find: concrete code that creates a WebGPUEngine (with await initAsync() or CreateAsync) after IsSupportedAsync and falls back to Engine; the team's documented WebGPU optimizations (snapshot rendering, render bundles, non-compatibility mode, writing WGSL to skip the GLSL-to-WGSL conversion and its download) with the gains the team states; real native-WGSL examples (ShaderMaterial with shaderLanguage: ShaderLanguage.WGSL, ShaderStore.ShadersStoreWGSL) and ComputeShader with storage buffers; how the Playground or Sandbox picks the engine.",
+  "terms": [
+    "Engine",
+    "WebGPUEngine",
+    "WebGPUEngine.IsSupportedAsync",
+    "initAsync",
+    "EngineFactory.CreateAsync",
+    "compatibilityMode",
+    "non compatibility mode",
+    "render bundle",
+    "ShaderLanguage.WGSL",
+    "ShaderStore.ShadersStoreWGSL",
+    "ComputeShader",
+    "StorageBuffer",
+    "UniformBuffer"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/setup/support/webGPU/webGPUOptimization",
+      "cache": "cache/69dae613cb4a.txt",
+      "fetched": "2026-12-16T08:41:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/setup/support/webGPU/webGPUWGSL",
+      "cache": "cache/dafb2833ceec.txt",
+      "fetched": "2026-12-16T08:41:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/setup/support/webGPU/webGPUBreakingChanges",
+      "cache": "cache/278ab1044563.txt",
+      "fetched": "2026-12-16T08:41:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/setup/support/webGPU/webGPUOptimization/webGPUNonCompatibilityMode",
+      "cache": "cache/348defa90d21.txt",
+      "fetched": "2026-12-16T08:43:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/materials/shaders/computeShader.md",
+      "cache": "cache/0200cec009f0.txt",
+      "fetched": "2026-12-16T08:46:16Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation source at a pinned commit)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/tools/playground/src/components/rendererComponent.tsx",
+      "cache": "cache/86655355fbb6.txt",
+      "fetched": "2026-12-16T08:45:42Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js repository, Playground source at tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The WebGPU optimizations section lists three sub-pages: snapshot rendering, non compatibility mode and miscellaneous optimizations, all aimed at faster display with the WebGPU engine.",
+      "quote": "This section shows how to use specific features to optimize your scenes when using the WebGPU engine.",
+      "loc": {
+        "heading": "WebGPU Optimizations",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The index names the non compatibility mode page as a way to display scenes faster.",
+      "quote": "WebGPU Non Compatibility Mode Learn how to use the non compatibility mode for faster scene display",
+      "loc": {
+        "heading": "WebGPU Optimizations",
+        "lines": [
+          74,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The index names the snapshot rendering page as a way to display scenes faster.",
+      "quote": "WebGPU Snapshot Rendering Learn how to use snapshot rendering for faster scene display",
+      "loc": {
+        "heading": "WebGPU Optimizations",
+        "lines": [
+          70,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "Most of Babylon.js's main shaders are written in WGSL, but GLSL compatibility is still maintained.",
+      "quote": "Currently, most of the main shaders used by Babylon.js are written in WGSL, the only shader language that WebGPU supports. That being said, we actively maintain compatibility with GLSL.",
+      "loc": {
+        "heading": "Writing shaders for WebGPU in WGSL",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "A GLSL shader on WebGPU is detected and converted to WGSL by internal tools, which costs time and downloads a WASM library.",
+      "quote": "If you decide to write a shader with GLSL, Babylon.js will detect it and use internal tools to compile it to WGSL. This takes some time and downloads a WASM library to do the conversion.",
+      "loc": {
+        "heading": "Writing shaders for WebGPU in WGSL",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "The team recommends writing shaders directly in WGSL, stating faster startup and smaller downloads as the gains.",
+      "quote": "It is recommended to write your shaders directly in WGSL for faster startup time and smaller download sizes.",
+      "loc": {
+        "heading": "Writing shaders for WebGPU in WGSL",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "CustomMaterial and PBRCustomMaterial still require custom shader code injected in GLSL, for backward compatibility.",
+      "quote": "For some specific materials like CustomMaterial or PBRCustomMaterial, to protect backward compatibility, you will need to inject your custom shader code in GLSL.",
+      "loc": {
+        "heading": "Writing shaders for WebGPU in WGSL",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "A WGSL ShaderMaterial must set shaderLanguage to ShaderLanguage.WGSL in the constructor options.",
+      "quote": "You must set the shaderLanguage property to BABYLON.ShaderLanguage.WGSL in the options parameter you pass to the constructor.",
+      "loc": {
+        "heading": "Setting the right shader language",
+        "lines": [
+          82,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "The ES6 example builds the ShaderMaterial with vertex/fragment keys, attributes, the Scene and Mesh uniform buffers and shaderLanguage WGSL.",
+      "quote": "const mat = new ShaderMaterial(\"shader\", scene, { vertex: \"myShader\", fragment: \"myShader\", }, { attributes: [\"position\", \"uv\", \"normal\"], uniformBuffers: [\"Scene\", \"Mesh\"], shaderLanguage: ShaderLanguage.WGSL, });",
+      "loc": {
+        "heading": "Setting the right shader language",
+        "lines": [
+          91,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "WGSL code for the shader store goes in ShaderStore.ShadersStoreWGSL, keyed like myShaderVertexShader / myShaderFragmentShader.",
+      "quote": "If using the shader store, you must put your WGSL code in BABYLON.ShaderStore.ShadersStoreWGSL instead of BABYLON.ShaderStore.ShadersStore.",
+      "loc": {
+        "heading": "Using the WGSL shader store",
+        "lines": [
+          109,
+          109
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Example keys used in ShadersStoreWGSL for a vertex and a fragment shader.",
+      "quote": "ShaderStore.ShadersStoreWGSL[\"myShaderVertexShader\"] = `",
+      "loc": {
+        "heading": "Using the WGSL shader store",
+        "lines": [
+          117,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Entry points use @vertex fn main(input : VertexInputs) -> FragmentInputs and @fragment fn main(input : FragmentInputs) -> FragmentOutputs, but variables must be read through vertexInputs / fragmentInputs, not input.",
+      "quote": "Even though the entry point parameter is named input, do not access shader variables through input.XXX. Always use vertexInputs.XXX (vertex shader) or fragmentInputs.XXX (fragment shader) instead.",
+      "loc": {
+        "heading": "Declaration of the entry points",
+        "lines": [
+          161,
+          161
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "In ShaderMaterial WGSL code, the @group/@binding decorations must not be written; the system adds them.",
+      "quote": "You must NOT add the @group(X) @binding(Y) decoration! The system will add it automatically",
+      "loc": {
+        "heading": "Special syntax used in WGSL code",
+        "lines": [
+          253,
+          253
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Storage buffers are declared with standard WGSL var<storage,read_write> on a struct and set from JavaScript with setStorageBuffer(name, buffer).",
+      "quote": "var<storage,read_write> storageBuffer : Buffer; … storage buffer: setStorageBuffer(name, buffer)",
+      "loc": {
+        "heading": "Using new objects available in WGSL",
+        "lines": [
+          281,
+          295
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "NDC z range differs: -1..1 in GLSL versus 0..1 in WGSL, so shaders using NDC must adjust z.",
+      "quote": "In GLSL, NDC for the z-axis lies in the -1.0 ≤ z ≤ 1.0 range. In WGSL, NDC for the z-axis lies in the 0.0 ≤ z ≤ 1.0 range.",
+      "loc": {
+        "heading": "Important difference from GLSL",
+        "lines": [
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The page points to Playground examples: a basic WGSL ShaderMaterial, an advanced one with morphs, bones, instancing, a storage texture and a storage buffer, and video via texture_external.",
+      "quote": "See how it is done in this playground (this example also demonstrates how to use a storage texture and a storage buffer): Advanced usage of the ShaderMaterial class",
+      "loc": {
+        "heading": "Examples",
+        "lines": [
+          307,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "WebGPU engine creation is asynchronous; the page gives a createEngine function that awaits WebGPUEngine.IsSupportedAsync, creates a WebGPUEngine and awaits initAsync(), else returns a WebGL Engine.",
+      "quote": "Creating the engine is also asynchronous in WebGPU. You can do something like this to create a WebGPU engine if the browser supports it, or a WebGL engine otherwise:",
+      "loc": {
+        "heading": "Creation of the WebGPU engine is asynchronous",
+        "lines": [
+          90,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The fallback code: IsSupportedAsync is awaited as a property (no call), then new WebGPUEngine + await initAsync(), otherwise new Engine(canvas, true).",
+      "quote": "const webGPUSupported = await WebGPUEngine.IsSupportedAsync; if (webGPUSupported) { const engine = new WebGPUEngine(document.getElementById(\"renderCanvas\")); await engine.initAsync(); return engine; } return new Engine(document.getElementById(\"renderCanvas\"), true);",
+      "loc": {
+        "heading": "Creation of the WebGPU engine is asynchronous",
+        "lines": [
+          100,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "EngineFactory.CreateAsync tries WebGPU first, then WebGL, then a null engine.",
+      "quote": "Or you can use the EngineFactory helper. It first tries to create a WebGPU engine if supported, then a WebGL engine, and finally a null engine:",
+      "loc": {
+        "heading": "Creation of the WebGPU engine is asynchronous",
+        "lines": [
+          116,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "EngineFactory usage is a single call on the canvas.",
+      "quote": "return EngineFactory.CreateAsync(document.getElementById(\"renderCanvas\"));",
+      "loc": {
+        "heading": "Creation of the WebGPU engine is asynchronous",
+        "lines": [
+          124,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Babylon does not swap an existing WebGPU engine or scene to WebGL; a fallback must be chosen before creating the scene and resources, or the app must be disposed and rebuilt.",
+      "quote": "Babylon does not replace an existing WebGPU engine or scene with WebGL if XR entry fails. Applications that offer a fallback must select WebGL before scene and resource creation, or fully dispose and rebuild/reload the application with WebGL.",
+      "loc": {
+        "heading": "WebGPU engines intended for WebXR",
+        "lines": [
+          140,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Texture reads (readPixels and related methods) return a promise, even in WebGL mode.",
+      "quote": "As a result, all methods that read pixels from textures, even in WebGL mode, now return a promise:",
+      "loc": {
+        "heading": "readPixels is now asynchronous",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "WebGPU requires every declared sampler to be bound; a 'numBindings mismatch' warning signals an unbound sampler.",
+      "quote": "All sampler variables declared in a shader must have a bound value, even if you do not use that variable.",
+      "loc": {
+        "heading": "Binding values to samplers",
+        "lines": [
+          172,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Custom attributes in ShaderMaterial/CustomMaterial/PBRCustomMaterial must be declared in the attributes list; WebGL tolerates omission but WebGPU does not.",
+      "quote": "If you use a custom attribute in a ShaderMaterial, CustomMaterial, or PBRCustomMaterial, it must be declared in the list of attributes used by that shader.",
+      "loc": {
+        "heading": "ShaderMaterial",
+        "lines": [
+          176,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "For z-fighting with a large depth range, the page shows enabling engine.useReverseDepthBuffer after initAsync, and stencil: false to get a depth32float buffer.",
+      "quote": "If your scene does not need a stencil buffer, create the engine with stencil: false to get a depth32float depth buffer: new BABYLON.WebGPUEngine(canvas, { stencil: false }).",
+      "loc": {
+        "heading": "Depth precision and z-fighting",
+        "lines": [
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "WebGPUEngine.compatibilityMode is true by default; in that mode any WebGL-renderable scene renders under WebGPU unchanged.",
+      "quote": "The WebGPUEngine.compatibilityMode property is a switch that is true by default. In this mode, the WebGPU engine runs in full compatibility mode (CM) with WebGL, meaning all scenes that can be rendered with WebGL can also be rendered by WebGPU without any changes on your side.",
+      "loc": {
+        "heading": "WebGPU Non Compatibility Mode",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Setting compatibilityMode to false enables NCM (fast path), which may improve performance but may require reorganizing code.",
+      "quote": "Setting this property to false switches to non compatibility mode (NCM), allowing the engine to use another code path that may improve performance at the cost of some possible reorganization of your code.",
+      "loc": {
+        "heading": "WebGPU Non Compatibility Mode",
+        "lines": [
+          74,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "NCM builds a bundle per submesh and context and reuses it; bundles recreated every frame make NCM slower.",
+      "quote": "What this mode does is build an object called a bundle, which holds the commands needed to draw a mesh, more precisely a submesh, in a given context, and then reuses this bundle each time the mesh must be drawn in that context. Building this bundle has a cost, so the bundle must live long enough to make up for that cost. If the bundle is recreated every frame, using NCM will actually hurt performance.",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          78,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "engine.countersLastFrame exposes numBundleCreationNonCompatMode and numBundleReuseNonCompatMode; creation should be as close to 0 as possible, and both at 0 means NCM is off.",
+      "quote": "{numEnableEffects: 0, numEnableDrawWrapper: 2, numBundleCreationNonCompatMode: 0, numBundleReuseNonCompatMode: 2}",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          84,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Both bundle counters at 0 means the engine is not in NCM.",
+      "quote": "Note: if both counters are 0 it means you are not in NCM, you should do engine.compatibilityMode = false to switch to NCM.",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          94,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The team gives no fixed gain for NCM: even with zero bundle recreations it may not beat compatibility mode, so benchmark.",
+      "quote": "Also, even if you are able to achieve low, or even zero, bundle recreations each frame, you may not see a performance improvement over compatibility mode. It depends on your scene, so you should benchmark to see whether NCM improves things for you.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          104,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "If something stops updating in NCM, scene.resetDrawCache() or mesh.resetDrawCache() fixes it.",
+      "quote": "In that case, calling scene.resetDrawCache() would fix the problem, or mesh.resetDrawCache() if the problem affects only a single mesh.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Changing sideOrientation, depth/color write, depthFunction, zOffset or stencil after switching to NCM requires a draw-cache reset.",
+      "quote": "If you update one of these material properties after switching to NCM, you must reset the draw cache for the changes to take effect by calling either mesh.resetDrawCache() or scene.resetDrawCache(): sideOrientation, disableDepthWrite, forceDepthWrite, depthFunction, disableColorWrite, zOffset, stencil",
+      "loc": {
+        "heading": "Do/Don't in non compatibility mode (NCM)",
+        "lines": [
+          114,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "A material shared by meshes with different skeletons (or morph targets) causes bundle recreation; clone the material per skeleton.",
+      "quote": "If you are using skeletons, make sure a material is not linked to several different skeletons. That means a material should not be used by several meshes unless they all use the same skeleton. In that case, clone the material as many times as necessary.",
+      "loc": {
+        "heading": "Do/Don't in non compatibility mode (NCM)",
+        "lines": [
+          110,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Occlusion queries and Material.separateCullingPass = true do not work in NCM, because draws are deferred to executeBundles() at frame end.",
+      "quote": "Occlusion queries. They do not work because the order of draws and queries must be preserved. That is not possible in NCM because all draws are postponed to the end of the frame when calling executeBundles(), whereas queries are executed at the point where they are called.",
+      "loc": {
+        "heading": "Do/Don't in non compatibility mode (NCM)",
+        "lines": [
+          118,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Worked fixes from the team's test suite: calling thinInstanceSetBuffer each frame recreates bundles; use thinInstanceBufferUpdated instead.",
+      "quote": "why: thinInstanceSetBuffer was called each frame, which is (re)creating a vertex buffer, which in turn is flagging the material as \"attribute dirty\" solution: use thinInstanceBufferUpdated instead",
+      "loc": {
+        "heading": "Case analysis",
+        "lines": [
+          182,
+          184
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Worked fix: swapping a RenderTargetTexture's material in onBeforeRender/onAfterRender recreates bundles; use setMaterialForRendering.",
+      "quote": "solution: use RenderTargetTexture.setMaterialForRendering instead of onBeforeRender / onAfterRender",
+      "loc": {
+        "heading": "Case analysis",
+        "lines": [
+          166,
+          166
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "Compute shaders are WebGPU-only (from v5.0); support is checked with engine.getCaps().supportComputeShaders.",
+      "quote": "Note that in Babylon.js, this is a [WebGPU](/setup/support/webGPU)-only feature (starting at v5.0). WebGL does not support compute shaders.",
+      "loc": {
+        "heading": "Compute Shaders",
+        "lines": [
+          24,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "The docs create a ComputeShader with a WGSL source and an explicit bindingsMapping of names to group/binding, then set inputs and dispatch.",
+      "quote": "const cs1 = new BABYLON.ComputeShader(\"myCompute\", engine, { computeSource: copyTextureComputeShader }, { bindingsMapping: { \"dest\": { group: 0, binding: 0 }, \"src\": { group: 0, binding: 2 } } });",
+      "loc": {
+        "heading": "## Creating a compute shader",
+        "lines": [
+          34,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "A compute shader runs via dispatch() or dispatchWhenReady().",
+      "quote": "A compute shader can be executed by calling one of the `dispatch()` or `dispatchWhenReady()` methods.",
+      "loc": {
+        "heading": "## Creating a compute shader",
+        "lines": [
+          49,
+          49
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "Storage buffers are created with StorageBuffer and bound with ComputeShader.setStorageBuffer(); uniform buffers need their layout added with addUniform in shader order.",
+      "quote": "**storage buffer**. This is an arbitrary buffer that you can use to read or write values. Use the `StorageBuffer` class to create such buffers. Use `ComputeShader.setStorageBuffer()` to pass a storage buffer to the shader.",
+      "loc": {
+        "heading": "## Types of variables passed to compute shaders",
+        "lines": [
+          56,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Compute shaders must be WGSL and can be stored in ShaderStore.ShadersStoreWGSL or passed as source directly.",
+      "quote": "WGSL shaders can be stored in `ShaderStore.ShadersStoreWGSL` and you can pass the name of the key used to store the shader in this object to the `ComputeShader` constructor.",
+      "loc": {
+        "heading": "## Shader language and input bindings",
+        "lines": [
+          62,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Bindings must be given by hand because browsers offer no WGSL reflection.",
+      "quote": "Browsers do not currently support reflection for WGSL shaders, which means we are not able to automatically retrieve the binding and group values of the input variables",
+      "loc": {
+        "heading": "## Shader language and input bindings",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Playground #3URR7V#183 has three compute shaders, the third multiplying two matrices with 3 storage buffers and reading the result back.",
+      "quote": "It uses 3 storage buffers, 2 for the two input matrices and one for the result. The result buffer is then read and dumped to the console log.",
+      "loc": {
+        "heading": "### Simple compute shaders",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "The simple-compute example is Playground #3URR7V#183, tagged engine webgpu.",
+      "quote": "<Playground id=\"#3URR7V#183\" engine=\"webgpu\" title=\"Simple compute shaders\"",
+      "loc": {
+        "heading": "### Simple compute shaders",
+        "lines": [
+          101,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "The Boids example (#3URR7V#186) uses storage buffers as instanced vertex buffers, which must be created with BUFFER_CREATIONFLAG_VERTEX.",
+      "quote": "As the storage buffers we use to compute the particle positions and velocities will be used as (instanced) vertex buffers, we must flag them as `BUFFER_CREATIONFLAG_VERTEX` at creation time",
+      "loc": {
+        "heading": "### Compute Boids",
+        "lines": [
+          126,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "The Ocean demo (#YX6IB8#758) runs around 200-250 compute shaders per frame.",
+      "quote": "This sample uses a lot of compute shader runs: there are around 200-250 compute shaders running each frame!",
+      "loc": {
+        "heading": "### Ocean demo",
+        "lines": [
+          152,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "StorageBuffer.read waits for Engine.onEndFrameObservable by default, so a render loop is needed unless noDelay (4th parameter) is true.",
+      "quote": "By default, `StorageBuffer.read` uses the `Engine.onEndFrameObservable` observable to get the data from the buffer. This means a render loop must be set up, otherwise `Engine.onEndFrameObservable` will never be notified.",
+      "loc": {
+        "heading": "### Reading from a storage buffer",
+        "lines": [
+          158,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "Passing noDelay = true reads the storage buffer immediately, with no render loop.",
+      "quote": "Alternatively, you can pass true for the `noDelay` parameter (4th parameter) of `StorageBuffer.read` so that the buffer is read immediately, meaning you don’t need a render loop.",
+      "loc": {
+        "heading": "### Reading from a storage buffer",
+        "lines": [
+          160,
+          160
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "On each run the Playground awaits WebGPUEngine.IsSupportedAsync before choosing the engine.",
+      "quote": "const webgpuPromise = WebGPUEngine ? WebGPUEngine.IsSupportedAsync : Promise.resolve(false); const webGPUSupported = await webgpuPromise;",
+      "loc": {
+        "heading": "private async _runAsync(runOptions: RunRequest | undefined, signal: AbortSignal, isRunActive: () => boolean) {",
+        "lines": [
+          444,
+          445
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "WebGPU is used when the URL contains 'webgpu' or the stored engineVersion is 'WebGPU', and only if supported; the stored default is 'WebGL2', and 'WebGL' forces WebGL1.",
+      "quote": "let useWebGPU = location.search.indexOf(\"webgpu\") !== -1 && webGPUSupported; let forceWebGL1 = false; const configuredEngine = Utilities.ReadStringFromStore(\"engineVersion\", \"WebGL2\", true); switch (configuredEngine) { case \"WebGPU\": useWebGPU = webGPUSupported; break; case \"WebGL\": forceWebGL1 = true; break; }",
+      "loc": {
+        "heading": "private async _runAsync(runOptions: RunRequest | undefined, signal: AbortSignal, isRunActive: () => boolean) {",
+        "lines": [
+          467,
+          478
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "The Playground's default WebGPU engine uses enableAllFeatures, setMaximumLimits and enableGPUDebugMarkers, then awaits initAsync.",
+      "quote": "const engine = new WebGPUEngine(canvas, { enableAllFeatures: true, setMaximumLimits: true, enableGPUDebugMarkers: true, }); await engine.initAsync();",
+      "loc": {
+        "heading": "private async _runAsync(runOptions: RunRequest | undefined, signal: AbortSignal, isRunActive: () => boolean) {",
+        "lines": [
+          539,
+          544
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "The WebGL default engine is created with preserveDrawingBuffer and stencil on, and disableWebGL2Support when WebGL1 is forced.",
+      "quote": "return new Engine(canvas, true, { disableWebGL2Support: forceWebGL1, preserveDrawingBuffer: true, stencil: true, });",
+      "loc": {
+        "heading": "private async _runAsync(runOptions: RunRequest | undefined, signal: AbortSignal, isRunActive: () => boolean) {",
+        "lines": [
+          556,
+          560
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "In createEngineAsync, if WebGPUEngine creation or initAsync throws, the Playground logs a warning and falls back to a WebGL Engine.",
+      "quote": "await wgpu.initAsync(); engine = wgpu as any; } catch { Logger.Warn(\"WebGPU not supported. Falling back to WebGL.\"); } } if (!engine) { engine = new Engine(this._canvasRef.current, true, {",
+      "loc": {
+        "heading": "private async _runAsync(runOptions: RunRequest | undefined, signal: AbortSignal, isRunActive: () => boolean) {",
+        "lines": [
+          603,
+          610
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "When the engine kind changes between runs, the Playground hard-resets the canvas before creating the new engine.",
+      "quote": "if (this._lastEngineKind && this._lastEngineKind !== desiredKind) { this._hardResetCanvas(); }",
+      "loc": {
+        "heading": "private async _runAsync(runOptions: RunRequest | undefined, signal: AbortSignal, isRunActive: () => boolean) {",
+        "lines": [
+          532,
+          534
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "when to fall back to WebGL",
+      "facts": [
+        "F18",
+        "F54"
+      ],
+      "note": "the docs' fallback runs only when IsSupportedAsync is false; the Playground also falls back when WebGPUEngine creation or initAsync throws"
+    },
+    {
+      "id": "X2",
+      "topic": "is the WebGPU-to-WebGL fallback possible after startup",
+      "facts": [
+        "F21",
+        "F55"
+      ],
+      "note": "the docs say an existing WebGPU engine/scene is never swapped to WebGL; the Playground swaps engines only by disposing everything and hard-resetting the canvas between runs"
+    }
+  ]
+}

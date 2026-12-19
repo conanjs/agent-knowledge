@@ -1,0 +1,783 @@
+{
+  "profile": "practitioner",
+  "question": "How do experienced Babylon.js 9 users apply the scene graph, meshes and cameras in practice, with real code and outputs? Custom camera inputs (removing/adding inputs via camera.inputs, writing an input class with attachControl/detachControl/checkInputs), multi-view and split-screen setups with scene.activeCameras and viewport, picking patterns (scene.pick with a predicate, isPickable = false, picking from pointer events / scene.onPointerObservable, pickWithRay), parenting patterns (an empty TransformNode as a pivot or group, setParent to reparent without a jump), and choosing a camera for a use case (UniversalCamera vs ArcRotateCamera vs FollowCamera).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/cameras/customizingCameraInputs",
+      "cache": "cache/207056d11e3c.txt",
+      "fetched": "2026-12-16T08:43:21Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/cameras/multiViewsPart1",
+      "cache": "cache/f22dc7fd3c3d.txt",
+      "fetched": "2026-12-16T08:43:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/interactions/picking_collisions",
+      "cache": "cache/072e828e5dac.txt",
+      "fetched": "2026-12-16T08:43:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/parent_pivot/parent",
+      "cache": "cache/2a253ffd4d4c.txt",
+      "fetched": "2026-12-16T08:43:31Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/parent_pivot/transform_node",
+      "cache": "cache/993bc876cae5.txt",
+      "fetched": "2026-12-16T08:46:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://forum.babylonjs.com/t/scene-onpointerobservable-and-multiple-active-cameras-and-layermasks-how-to-get-whats-picked-from-a-specific-camera-layer/2556",
+      "cache": "cache/c56384d93c2a.txt",
+      "fetched": "2026-12-16T08:48:40Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: maintainer's post (answers by Deltakosh, whose forum profile reads 'Creator and leader of Babylon.js project', on the project's official forum); facts quote only his posts",
+      "seed": false,
+      "provenance_ref": "cache/463bb32b9d0a.txt"
+    },
+    {
+      "id": "S7",
+      "url": "https://forum.babylonjs.com/t/multi-camera-controls/8462",
+      "cache": "cache/d67b7e72d286.txt",
+      "fetched": "2026-12-16T08:46:05Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: maintainer's post (answers by Deltakosh, whose forum profile reads 'Creator and leader of Babylon.js project', on the project's official forum); facts quote only his posts",
+      "seed": false,
+      "provenance_ref": "cache/463bb32b9d0a.txt"
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The camera.inputs page describes the legacy plugin-style input manager, which still applies to FreeCamera, UniversalCamera, FollowCamera and FlyCamera; ArcRotateCamera and GeospatialCamera already use the newer declarative inputMap system.",
+      "quote": "This page covers the legacy plugin-style input manager (camera.inputs). It currently applies to FreeCamera, UniversalCamera, FollowCamera, FlyCamera, and the VR / touch-joystick inputs — but those cameras are being ported to the newer declarative inputMap + movement system used by ArcRotateCamera and GeospatialCamera today",
+      "loc": {
+        "heading": "Customizing Camera Inputs",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Legacy flags on cameras already on the new system keep working (bridged to inputMap), but the page says new customizations should prefer the new system.",
+      "quote": "existing legacy flags (e.g. useCtrlForPanning, panningMouseButton, useAltToZoom, inertia, panningInertia) continue to work and are bridged onto the new inputMap automatically — but new customizations should prefer the new system.",
+      "loc": {
+        "heading": "Customizing Camera Inputs",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "A camera handles input only after attachControl is called and stops with detachControl; the page shows the pattern of setting scene.activeCamera and then attaching it to the canvas.",
+      "quote": "Every Babylon.js camera will automatically handle inputs for you, once you call the camera's attachControl method. You can revoke the control by using the detachControl method. … scene.activeCamera = myCamera; … scene.activeCamera.attachControl(canvas, true);",
+      "loc": {
+        "heading": "How to Customize Camera Inputs",
+        "lines": [
+          70,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "attachControl's noPreventDefault argument defaults to false, so preventDefault() is called on canvas mouse and touch events.",
+      "quote": "By default noPreventDefault is set to false, meaning that preventDefault() is automatically called on all canvas mouse clicks and touch events.",
+      "loc": {
+        "heading": "How to Customize Camera Inputs",
+        "lines": [
+          86,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Each input has a short name on the manager (camera.inputs.attached.<name>), used to tune its settings, e.g. the gamepad's angular sensibility.",
+      "quote": "Each input provides a short name available on the manager. … camera.inputs.add(new FreeCameraGamepadInput()); … camera.inputs.attached.gamepad.gamepadAngularSensibility = 250;",
+      "loc": {
+        "heading": "Configure your inputs",
+        "lines": [
+          108,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "One input can be turned off temporarily by calling detachControl on that input, and turned back on with inputs.attachInput.",
+      "quote": "If you want to disable an input temporarily, you can call detachControl directly on the input… like this: … camera.inputs.attached.mouse.detachControl(); … You can then call attachInput when you want to turn it on again. … camera.inputs.attachInput(camera.inputs.attached.mouse);",
+      "loc": {
+        "heading": "Enable or disable inputs",
+        "lines": [
+          156,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "For a very specific input scheme the page suggests clearing all inputs and adding back only the wanted ones.",
+      "quote": "The best approach in such cases is probably to clear all inputs and add only those you may want in your scene. … camera.inputs.clear(); … camera.inputs.addMouse();",
+      "loc": {
+        "heading": "Removing inputs",
+        "lines": [
+          176,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "A single input can be removed by instance (inputs.remove) or by its type name (inputs.removeByType).",
+      "quote": "You can remove it by instance or by type name. … camera.inputs.remove(camera.inputs.attached.mouse); … camera.inputs.removeByType(\"FreeCameraKeyboardMoveInput\");",
+      "loc": {
+        "heading": "Removing inputs",
+        "lines": [
+          190,
+          206
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "A custom input must implement getClassName, getSimpleName, attachControl and detachControl; the simple name becomes the shorthand under camera.inputs.attached.",
+      "quote": "This function must return the simple name that will be injected in the input manager as short hand … for example \"mouse\" will turn into camera.inputs.attached.mouse",
+      "loc": {
+        "heading": "Implementing Your Own Input",
+        "lines": [
+          216,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "detachControl must release all pointers, closures and listeners; the optional checkInputs runs every rendered frame, so no requestAnimationFrame is needed.",
+      "quote": "Detach control must deactivate your input and release all pointers, closures or event listeners … This optional function will get called for each rendered frame, if you want to synchronize your … input to rendering, no need to use requestAnimationFrame.",
+      "loc": {
+        "heading": "Implementing Your Own Input",
+        "lines": [
+          230,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Worked example: the default keyboard input is removed and replaced by a custom FreeCameraKeyboardRotateInput with left/right key codes 37/39 and sensibility 0.01.",
+      "quote": "First, remove the default keyboard input. … camera.inputs.removeByType(\"FreeCameraKeyboardMoveInput\"); … this.keysLeft = [37]; … this.keysRight = [39]; … this.sensibility = 0.01;",
+      "loc": {
+        "heading": "With Javascript",
+        "lines": [
+          290,
+          304
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "In the worked example, checkInputs rotates the camera by adding or subtracting the sensibility from cameraRotation.y for each held key, and the input is then added with inputs.add.",
+      "quote": "if (this.keysLeft.indexOf(keyCode) !== -1) { … camera.cameraRotation.y += this.sensibility; … } else if (this.keysRight.indexOf(keyCode) !== -1) { … camera.cameraRotation.y -= this.sensibility;",
+      "loc": {
+        "heading": "With Javascript",
+        "lines": [
+          432,
+          438
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "In TypeScript a custom input implements the ICameraInput<TCamera> interface, whose camera field the input manager fills.",
+      "quote": "Using TypeScript, you could implement the interface ICameraInput: … interface ICameraInput<TCamera extends Camera> { … // the input manager will fill the parent camera",
+      "loc": {
+        "heading": "With Typescript",
+        "lines": [
+          456,
+          464
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "When adding a replacement pointer input (the HammerJS example) to an ArcRotateCamera, the page says to remove ArcRotateCameraPointersInput so the two inputs do not fight.",
+      "quote": "To avoid one input fighting the other, remove ArcRotateCameraPointersInput from camera.inputs.",
+      "loc": {
+        "heading": "HammerJS Input",
+        "lines": [
+          264,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Extending BaseCameraPointersInput gives preventDefault, pointer capture, pointer lock and event handling for free; onTouch handles single-pointer moves and onMultiTouch two-touch moves.",
+      "quote": "the big takeaways are that onTouch is where you handle single-pointer source events, and onMultiTouch handles events with at least two touch sources. … The BaseCameraPointersInput class will automatically handle various input- and event-based details such as preventDefault, pointer capture, and pointer lock.",
+      "loc": {
+        "heading": "Using BaseCameraPointersInput to Create Custom Inputs",
+        "lines": [
+          612,
+          614
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "The walk-and-look example customizes a UniversalCamera's keyboard and mouse inputs and shows two viewports: a first-person view above and a view of the camera and its collision volume below.",
+      "quote": "The following example customizes the keyboard and mouse inputs to a universal camera. … In the example there are two viewports, the upper one gives a first-person view as you move and look around. The lower one gives a representation of the camera and the collision volume surrounding it.",
+      "loc": {
+        "heading": "How to Make a Walk and Look Around Camera",
+        "lines": [
+          496,
+          498
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The seed multiViewsPart1 page is about the WebGL Multiview extension (several views, e.g. each VR eye, in one render pass, about 1.5 to 2 times faster), not about scene.activeCameras viewports.",
+      "quote": "The WebGL Multiview extension allows rendering multiple views (e.g. each eye for VR scenarios) in a single render pass. This can make rendering around 1.5 to 2.0 times faster.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Multiview support is browser-dependent and is checked through the engine caps.",
+      "quote": "Multiview is not currently supported in all browsers. If it is supported, the multiview capability should be present: … scene.getEngine().getCaps().multiview;",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          70,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Multiview renders to a texture array, which can break custom post-processing; the highlight layer has no effect.",
+      "quote": "Multiview rendering renders to a texture array instead of a standard texture. This may cause unexpected issues when applying post-processing with custom shaders, effects, or post-processing steps (e.g., the highlight layer will have no effect).",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          74,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "For an on-screen VR camera, multiview is enabled through VRCameraMetrics.multiviewEnabled passed to VRDeviceOrientationFreeCamera.",
+      "quote": "const multiviewMetrics = VRCameraMetrics.GetDefault(); … multiviewMetrics.multiviewEnabled = true; … const multiviewCamera = new VRDeviceOrientationFreeCamera(\"\", new Vector3(-10, 5, 0), scene, undefined, multiviewMetrics);",
+      "loc": {
+        "heading": "Using with VRDeviceOrientationFreeCamera to display on the screen",
+        "lines": [
+          98,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Mouse selection casts a ray from the camera to the pointer position with scene.pick(scene.pointerX, scene.pointerY).",
+      "quote": "we used it to select meshes with the mouse (a ray goes from camera to mouse position in 3D), using the function scene.pick(scene.pointerX, scene.pointerY).",
+      "loc": {
+        "heading": "Raycasts",
+        "lines": [
+          75,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "In the laser example the shooter box gets isPickable = false because the ray starts at its centre and would otherwise hit it from inside.",
+      "quote": "First, we set box.isPickable to false to avoid the ray touching the box from the inside (line #16). Because we set the starting point (origin) of the ray in the center of the box.",
+      "loc": {
+        "heading": "Detect the first mesh touched by the ray",
+        "lines": [
+          103,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "A ray is built from origin, normalized direction and length (100 in the example) and cast with scene.pickWithRay, which returns picking info.",
+      "quote": "Then, we create the ray with all elements given and a length of 100 for example (line #65): … var ray = new Ray(origin, direction, length); … Finally, we get the hit point of the ray if it touches a mesh (line #68): … var hit = scene.pickWithRay(ray);",
+      "loc": {
+        "heading": "Detect the first mesh touched by the ray",
+        "lines": [
+          124,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "A predicate function passed to pickWithRay chooses which meshes are selectable; with a predicate, isPickable = false no longer excludes the box, so the predicate must exclude it.",
+      "quote": "scene.pickWithRay(ray, predicate); … The isPickable = false argument becomes irrelevant, so we have to exclude the box.",
+      "loc": {
+        "heading": "Predicate function",
+        "lines": [
+          168,
+          170
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Output of the predicate example: only box3 and box4 grow, as if box2 were transparent to the ray.",
+      "quote": "And the result is, only box3, the second blue one behind, and box4 will grow. So it works as if box2 were transparent to the ray!",
+      "loc": {
+        "heading": "Predicate function",
+        "lines": [
+          173,
+          174
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "pickWithRay has an optional fastCheck boolean (default false); true returns the first intersecting mesh in meshes-array order, not the closest.",
+      "quote": "It's the boolean fastCheck (false by default). True will return the first mesh that intersects with the ray (in the order of the meshes array), not the closest mesh to the ray's starting point.",
+      "loc": {
+        "heading": "Predicate function",
+        "lines": [
+          176,
+          177
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Since v4.0 a triangle predicate can filter which faces are tested; the example keeps only triangles facing the camera.",
+      "quote": "Starting with Babylon.js v4.0 you can define a custom predicate to filter the triangles selected to be tested against the incoming ray.",
+      "loc": {
+        "heading": "Triangle predicate",
+        "lines": [
+          181,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "scene.multiPickWithRay returns an array of all hits instead of stopping at the first obstacle.",
+      "quote": "We can use scene.multiPickWithRay if we don't want the ray to stop at the first obstacle:",
+      "loc": {
+        "heading": "Multi pick",
+        "lines": [
+          205,
+          205
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "pickWithRay converts the world ray to each mesh's local space itself; with Ray.intersectsMesh you must transform the ray manually with the inverse world matrix.",
+      "quote": "When using pickWithRay, the method automatically transforms the ray from world coordinates to the local coordinates of the mesh being picked. If you want to use the Ray class itself, the conversion from the world coordinates of the ray to the local space of an intersecting mesh must be done manually.",
+      "loc": {
+        "heading": "Alternative picking methods",
+        "lines": [
+          218,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "The manual transform is Ray.Transform with the mesh's inverted world matrix, then ray.intersectsMesh(mesh).",
+      "quote": "Ray.Transform(myRay, box.getWorldMatrix().invert()); … let pickingInfo = myRay.intersectsMesh(box);",
+      "loc": {
+        "heading": "Alternative picking methods",
+        "lines": [
+          256,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "RayHelper draws a ray for debugging, via the static CreateAndShow or new RayHelper(ray).show(scene).",
+      "quote": "To help you debug, you can use the RayHelper. … RayHelper.CreateAndShow(ray, scene, new Color3(1, 1, 0.1));",
+      "loc": {
+        "heading": "Debugging",
+        "lines": [
+          274,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "From v8.0, GPUPicker picks on the GPU; the example calls pickAsync from scene.onPointerObservable and skips while a pick is in progress.",
+      "quote": "Starting with Babylon v8.0, you can now use the GPU for your picking needs. … scene.onPointerObservable.add(() => { … if (picker.pickingInProgress) { … picker.pickAsync(scene.pointerX, scene.pointerY, scene, false).then((pickingInfo) => {",
+      "loc": {
+        "heading": "GPU Picking",
+        "lines": [
+          316,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "GPU picking does not check enabled state; a disabled mesh in the picking list gives invalid results, so remove it from the list first.",
+      "quote": "Mesh enabled states are not checked when picking. If you have a pickable mesh with mesh.setEnabled(false), pick results will be invalid.",
+      "loc": {
+        "heading": "Important",
+        "lines": [
+          396,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "GPU picking still picks meshes with visibility 0 or material alpha 0, but not meshes with isVisible = false.",
+      "quote": "GPU picking works with mesh.visibility = 0 and mesh.material.alpha = 0 but not with mesh.isVisible = false.",
+      "loc": {
+        "heading": "Important",
+        "lines": [
+          404,
+          404
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "A parent can serve instead of a pivot as the centre of rotation or scaling: you rotate or scale the parent.",
+      "quote": "Using a parent is an alternative to using a Babylon.js pivot to set the center of transformation for a mesh; that is, the point used as the center of rotation or the center of enlargement. To rotate or scale a mesh using a parent as the center of transformation, you apply the rotation or scaling vectors to the parent.",
+      "loc": {
+        "heading": "Overview of a Parent",
+        "lines": [
+          76,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Non-uniform scaling is not supported on parent nodes.",
+      "quote": "Please note that non-uniform scaling (scaling with different values on different axes) is not supported on parent nodes.",
+      "loc": {
+        "heading": "Overview of a Parent",
+        "lines": [
+          80,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "There are three ways to parent (parent property, setParent, addChild); with setParent or addChild the order of positioning and rotating the parent changes the result, with the parent property it does not.",
+      "quote": "meshC.parent = meshP; // 1 … meshC.setParent(meshP); // 2 … meshP.addChild(meshC); // 3 … the order in which you set position and apply rotation to the parent mesh will affect the result if method 2 or 3 was used, but not if method 1 was used.",
+      "loc": {
+        "heading": "Overview of a Parent",
+        "lines": [
+          84,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "Unparenting with parent = null drops the parent's transformations so the child visibly jumps; setParent(null) or removeChild keeps them and the child does not move.",
+      "quote": "The moment when the parent is removed from mesh C using method #1, position, rotation and scale of mesh C will visibly change in the scene view. Methods #2 and #3 do remove the parent-child relationship, but any transformations to mesh C applied via mesh P up to the point of removal will remain. Position, rotation and scale of mesh C will never visibly change when its parent is removed using method #2 or #3.",
+      "loc": {
+        "heading": "Overview of a Parent",
+        "lines": [
+          107,
+          107
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "Satellite example: the parent box rotates in Space.LOCAL and translates in Space.WORLD each frame, and the child translates along its local Y inside the parent's frame.",
+      "quote": "box.rotate(Axis.Y, Math.PI / 150, Space.LOCAL); … box.translate(new Vector3(-1, -1, -1).normalize(), 0.001, Space.WORLD); … small.translate(Axis.Y, 0.001, Space.LOCAL);",
+      "loc": {
+        "heading": "Satellite",
+        "lines": [
+          131,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "With negative scaling, child local transforms assume positive axes by default; addChild/removeChild take a second boolean to preserve the sign.",
+      "quote": "When computing the child's local transform, all axes are assumed to be positive. This is the default behavior for legacy reasons. However, it is possible to keep the scaling axis sign. When calling addChild and removeChild, a second optional boolean parameter will preserve the sign when set to true.",
+      "loc": {
+        "heading": "Negative scaling and local transformation",
+        "lines": [
+          177,
+          177
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "A TransformNode is not rendered; as a centre of transformation it uses less memory and renders faster than an empty mesh parent and is simpler than a pivot matrix.",
+      "quote": "A TransformNode is an object that is not rendered but can be used as a center of transformation. This can decrease memory usage and increase rendering speed compared to using an empty mesh as a parent, and it is less complicated than using a pivot matrix.",
+      "loc": {
+        "heading": "A TransformNode",
+        "lines": [
+          76,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "A TransformNode can parent meshes, some lights and cameras.",
+      "quote": "The TransformNode can be used as a center of transformation (CoT) for a mesh and some lights and cameras by acting as a parent to them",
+      "loc": {
+        "heading": "A TransformNode",
+        "lines": [
+          78,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Pattern: create a TransformNode, make it the mesh's parent, then rotate the TransformNode.",
+      "quote": "Set a TransformNode as a parent, then rotate the TransformNode. … var CoT = new TransformNode(\"root\"); … box.parent = CoT; //apply to Box",
+      "loc": {
+        "heading": "As a Center of Rotation",
+        "lines": [
+          85,
+          97
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "For an ArcRotateCamera the centre of transformation is placed at the camera target; moving it moves the target.",
+      "quote": "The center of transformation is placed at the target position of the arc rotation camera.",
+      "loc": {
+        "heading": "Arc Rotate Camera",
+        "lines": [
+          111,
+          111
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "Children move with the centre of transformation, and a child's own movement (box.position.x += 0.01) runs along the parent's rotating axis.",
+      "quote": "When you move a center of transformation, anything parented to it will move with it. … box.position.x += 0.01; … takes place along the rotating x axis of the center of transformation.",
+      "loc": {
+        "heading": "As a Center of Translation or Position",
+        "lines": [
+          148,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "Scaling a TransformNode parent has no effect on lights or cameras.",
+      "quote": "Obviously scaling has no effect on lights or cameras.",
+      "loc": {
+        "heading": "As a Center of Enlargement",
+        "lines": [
+          164,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "With several active cameras, the camera used for pointer picking is chosen with scene.cameraToUseForPointers (Deltakosh's answer).",
+      "quote": "You can decide which camera should be used for picking with: … scene.cameraToUseForPointers = xxxx",
+      "loc": {
+        "heading": "Scene.onPointerObservable and multiple active cameras and layerMasks: how to get what's picked from a specific camera/layer?",
+        "lines": [
+          50,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "Cameras in one scene see the same objects; to filter meshes per camera, set layerMask on both cameras and meshes (Deltakosh).",
+      "quote": "This is expected: Both cameras live in the same scene and thus can see the same objects. … If you want to filter meshes by camera you have toi use layerMask on both cameras and meshes so cameras will only see a defined set of the scene",
+      "loc": {
+        "heading": "Scene.onPointerObservable and multiple active cameras and layerMasks: how to get what's picked from a specific camera/layer?",
+        "lines": [
+          96,
+          98
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "To check what one camera sees, clear activeCameras and set that camera as activeCamera (Deltakosh).",
+      "quote": "scene.activeCameras = null; … scene.activeCamera = theCameraIWantToCheck;",
+      "loc": {
+        "heading": "Scene.onPointerObservable and multiple active cameras and layerMasks: how to get what's picked from a specific camera/layer?",
+        "lines": [
+          120,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "For a small corner compass over a main view, Deltakosh recommends two scenes rather than a second camera in the same scene.",
+      "quote": "I will recommend using two scenes Onf or your main scene and a second one for your compass",
+      "loc": {
+        "heading": "Multi-Camera controls",
+        "lines": [
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "Both scenes listen to canvas events; Deltakosh says to call scene attachControl/detachControl depending on where the user clicks.",
+      "quote": "Yes they will both listen to canvas events. You can call scene.attachControl() / detachControl() when you want based on where the user click",
+      "loc": {
+        "heading": "Multi-Camera controls",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "Deltakosh first suggested shrinking camera.viewport to reduce the area where a camera gets events.",
+      "quote": "what you can do still is to play with camera.viewport to reduce the surface where the camera get the events",
+      "loc": {
+        "heading": "Multi-Camera controls",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "After the user showed both scenes still triggered with a smaller viewport, Deltakosh called the viewport idea bad and said to switch the active scene with attach/detachControl.",
+      "quote": "Yes it was a bad idea … So unfortunately you may have to handle which scene is active (by playing with attach / detachControl)",
+      "loc": {
+        "heading": "Multi-Camera controls",
+        "lines": [
+          90,
+          92
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

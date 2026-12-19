@@ -1,0 +1,1269 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Babylon.js 9 scene graph: nodes, transforms, meshes, picking and cameras",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "### 2.1 The node classes",
+      "role": 2
+    },
+    {
+      "heading": "### 2.2 Geometry parts",
+      "role": 2
+    },
+    {
+      "heading": "### 2.3 Camera-side parts",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "### 3.1 Computing the world matrix",
+      "role": 3
+    },
+    {
+      "heading": "### 3.2 Rotation: Euler angles vs quaternion",
+      "role": 3
+    },
+    {
+      "heading": "### 3.3 Parenting and unparenting",
+      "role": 3
+    },
+    {
+      "heading": "### 3.4 Pivots",
+      "role": 3
+    },
+    {
+      "heading": "### 3.5 Geometry: builders, vertex data, submeshes, bounds",
+      "role": 3
+    },
+    {
+      "heading": "### 3.6 Clones vs instances (introduction)",
+      "role": 3
+    },
+    {
+      "heading": "### 3.7 Picking",
+      "role": 3
+    },
+    {
+      "heading": "### 3.8 Camera inputs and `attachControl`",
+      "role": 3
+    },
+    {
+      "heading": "### 3.9 Several cameras, viewports and layer masks",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "### 4.1 – 4.6 (all subsections)",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "### 5.1 Defaults and signatures (9.40.0)",
+      "role": 5
+    },
+    {
+      "heading": "### 5.2 Rules a user must follow",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "### 6.1 – 6.13 (all subsections)",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^dts]",
+      "url": "https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.module.d.ts",
+      "cache": "cache/738023ade1a3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B, class: the type declarations shipped in the babylonjs 9.40.0 npm package, a released source artifact pinned to a version (same class as source code at a tag); the declarations carry @see links to doc.babylonjs.com"
+    },
+    {
+      "ref": "[^tn]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Meshes/transformNode.pure.ts",
+      "cache": "cache/056fa159f942.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own repository at tag 9.40.0; all claims are about Babylon.js"
+    },
+    {
+      "ref": "[^ray]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Culling/ray.core.ts",
+      "cache": "cache/b6e9aecaeea4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own repository at tag 9.40.0"
+    },
+    {
+      "ref": "[^cam]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Cameras/camera.pure.ts",
+      "cache": "cache/54a28f86d1c9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own repository at tag 9.40.0"
+    },
+    {
+      "ref": "[^arc]",
+      "url": "https://cdn.jsdelivr.net/npm/@babylonjs/core@9.40.0/Cameras/arcRotateCamera.pure.js",
+      "cache": "cache/ecb50cf5981c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B, class: compiled source of the @babylonjs/core 9.40.0 npm package, a released artifact pinned to a version (same class as source code at a tag)"
+    },
+    {
+      "ref": "[^d-mesh]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh",
+      "cache": "cache/ea60e14b30ec.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site (page title 'Babylon.js Documentation'; the 9.40.0 declarations link to it with @see)"
+    },
+    {
+      "ref": "[^d-cams]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/cameras",
+      "cache": "cache/a97a52385bd2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^d-camintro]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/cameras/camera_introduction",
+      "cache": "cache/69c53451804f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^d-creation]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation",
+      "cache": "cache/dbe1d20efc0d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^d-parent]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/parent_pivot/parent",
+      "cache": "cache/2a253ffd4d4c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site (setParent's doc comment in transformNode.pure.ts links to this page)"
+    },
+    {
+      "ref": "[^d-rot]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/center_origin/rotation_conventions",
+      "cache": "cache/84e7467bec08.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^d-tnode]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/transforms/parent_pivot/transform_node",
+      "cache": "cache/993bc876cae5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^d-inputs]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/cameras/customizingCameraInputs",
+      "cache": "cache/207056d11e3c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^d-picking]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/interactions/picking_collisions",
+      "cache": "cache/072e828e5dac.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^d-layermask]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/scene/layermask",
+      "cache": "cache/d4936a31ef8d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^d-multiview]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/cameras/multiViewsPart1",
+      "cache": "cache/f22dc7fd3c3d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^f-wm]",
+      "url": "https://forum.babylonjs.com/t/what-was-the-bug-fixed-in-pr-12504/57990",
+      "cache": "cache/6143d33c32da.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, class: community forum thread; rule 3 not met because the saved page shows only user names (RaananW, Deltakosh), not their maintainer role"
+    },
+    {
+      "ref": "[^f-lm]",
+      "url": "https://forum.babylonjs.com/t/bug-with-layermask/58864",
+      "cache": "cache/15f4ad2defbf.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, class: community forum thread; no author role shown on the saved page"
+    },
+    {
+      "ref": "[^f-pickcam]",
+      "url": "https://forum.babylonjs.com/t/scene-onpointerobservable-and-multiple-active-cameras-and-layermasks-how-to-get-whats-picked-from-a-specific-camera-layer/2556",
+      "cache": "cache/c56384d93c2a.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, class: community forum thread; no author role shown on the saved page"
+    },
+    {
+      "ref": "[^f-multicam]",
+      "url": "https://forum.babylonjs.com/t/multi-camera-controls/8462",
+      "cache": "cache/d67b7e72d286.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, class: community forum thread; no author role shown on the saved page"
+    },
+    {
+      "ref": "[^pr-docs]",
+      "url": "https://github.com/BabylonJS/Documentation/pull/1652",
+      "cache": "cache/2e814b6620c3.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/pull/"
+    },
+    {
+      "ref": "[^pr-input]",
+      "url": "https://github.com/BabylonJS/Babylon.js/pull/12927",
+      "cache": "cache/1f0366951685.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/pull/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 58,
+    "checked_roles_1_5": 58,
+    "claims_role_6": 20,
+    "checked_role_6": 20,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A 3D scene is built from meshes, \"lots of triangular facets joined together, each made from three vertices\"",
+      "source": "[^d-mesh]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "shapes are built from meshes: lots of triangular facets joined together, each made from three vertices.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "`Node` is the basic class for all scene objects (meshes, lights and cameras)",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Node is the basic class for all scene objects (Mesh, Light, Camera.)",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Making mesh P the parent of mesh C changes C's frame of reference to P's local axes, and repositioning, rotating or scaling P applies the same transformations to C",
+      "source": "[^d-parent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Making mesh P a parent of mesh C changes the frame of reference for mesh C to the local axes of mesh P. Repositioning, rotating, or scaling mesh P will apply the same transformations",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "### 2.1 The node classes",
+      "role": 2,
+      "claim": "Class tree (Node > TransformNode > AbstractMesh > Mesh/InstancedMesh; Camera > TargetCamera > FreeCamera > TouchCamera > UniversalCamera > GamepadCamera/AnaglyphUniversalCamera; ... GeospatialCamera extends Camera) and the one-line roles table",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export class GamepadCamera extends UniversalCamera {; export class GeospatialCamera extends Camera {; A target camera takes a mesh or position as a target and continues to look at it while it moves.",
+      "note": "Every extends clause in the tree matches the 9.40.0 declarations (WebXRCamera extends FreeCamera, FollowCamera/ArcFollowCamera/FlyCamera extend TargetCamera, etc.); roles match the class doc comments."
+    },
+    {
+      "id": "C5",
+      "section": "### 2.2 Geometry parts",
+      "role": 2,
+      "claim": "MeshBuilder, VertexData, SubMesh, BoundingInfo, PickingInfo and Space (LOCAL = 0, WORLD = 1, BONE = 2) as described in the table",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Class containing static functions to help procedurally build meshes ... Defines a subdivision inside a mesh ... LOCAL = 0, ... WORLD = 1, ... BONE = 2",
+      "note": "SubMesh fields, BoundingInfo boundingBox/boundingSphere and PickingInfo hit/distance/pickedPoint/pickedMesh all present."
+    },
+    {
+      "id": "C6",
+      "section": "### 2.2 Geometry parts",
+      "role": 2,
+      "claim": "The docs sort meshes into four kinds: set shapes, parametric shapes, polyhedra, and custom meshes built from your own vertices",
+      "source": "[^d-creation]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They fall into four broad categories ... Set Shapes ... Parametric Shapes ... Polyhedra ... Custom - those you design yourself and build from your own set of vertices",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "### 2.3 Camera-side parts",
+      "role": 2,
+      "claim": "`camera.inputs` is a `CameraInputsManager` ... `scene.activeCamera` is the current active camera, and `scene.activeCameras` the nullable list of all active cameras",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "inputs: CameraInputsManager<Camera>; ... /** All of the active cameras added to this scene. */ get activeCameras(): Nullable<Camera[]>; ... Gets or sets the current active camera",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "### 2.3 Camera-side parts",
+      "role": 2,
+      "claim": "`camera.viewport` is the part of the screen the camera renders to, in normalized 0-to-1 units. `camera.layerMask` ... renders a mesh only when `mesh.layerMask & camera.layerMask` is not 0",
+      "source": "[^cam]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the portion of the screen the camera will render to in normalized 0 to 1 unit ... A camera with a layerMask of 1 will render mesh.layerMask & camera.layerMask!== 0",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "### 3.1 Computing the world matrix",
+      "role": 3,
+      "claim": "Step 2, cache check: not dirty and not force -> cached matrix returned if same render id or synchronized; camera-dependent node needs matching camera unless no camera and notifying; list of not-synchronized conditions",
+      "source": "[^tn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(worldMatrixCamera === undefined || worldMatrixCamera === (camera || scene.activeCamera) || (!camera && cache.isNotifyingWorldMatrixUpdate)) && (this._currentRenderId === currentRenderId || this.isSynchronized())",
+      "note": "_isSynchronized returns false for billboard mode, pivotMatrixUpdated, infinite distance, dirty position/scaling/rotation/rotationQuaternion."
+    },
+    {
+      "id": "C10",
+      "section": "### 3.1 Computing the world matrix",
+      "role": 3,
+      "claim": "Step 6, parent: with force the parent is recomputed with force; non-billboard world = local x parent world; bone referral uses local x bone final matrix x referral world; no parent world = local",
+      "source": "[^tn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this._localMatrix.multiplyToRef(bone.getFinalMatrix(), TmpVectors.Matrix[6]); TmpVectors.Matrix[6].multiplyToRef(this._transformToBoneReferal.getWorldMatrix(), this._worldMatrix);",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "### 3.1 Computing the world matrix",
+      "role": 3,
+      "claim": "Step 2 checks the render id before the dirty flags ... `getAbsolutePosition()` calls `computeWorldMatrix()` without `force` and returns the cached world position",
+      "source": "[^tn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "public getAbsolutePosition(): Vector3 { this.computeWorldMatrix(); return this._absolutePosition; }",
+      "note": "The render-id test is the left operand of the || before isSynchronized()."
+    },
+    {
+      "id": "C12",
+      "section": "### 3.2 Rotation: Euler angles vs quaternion",
+      "role": 3,
+      "claim": "`rotation` in radians, default (0,0,0); assigning a new Vector3 nulls rotationQuaternion; quaternion set -> rotation ignored; non-null quaternion resets rotation; reIntegrateRotationIntoRotationQuaternion (default false) mixes both",
+      "source": "[^tn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Gets or sets a boolean indicating that even if rotationQuaternion is defined, you can keep updating rotation property and Babylon.js will just mix both",
+      "note": "Setter code: this._rotationQuaternion = null; and if (quaternion) { this._rotation.setAll(0.0); }"
+    },
+    {
+      "id": "C13",
+      "section": "### 3.2 Rotation: Euler angles vs quaternion",
+      "role": 3,
+      "claim": "rotation applied in local space in order Y, X, Z; same angles in order Z, X, Y about world axes give the same orientation; local YXZ equals Quaternion.RotationYawPitchRoll",
+      "source": "[^d-rot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "applying them in the order ZXY in world space will produce exactly the same orientation ... which with quaternions is the same as using RotationYawPitchRoll",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "### 3.2 Rotation: Euler angles vs quaternion",
+      "role": 3,
+      "claim": "`rotate(axis, amount, space)` ... LOCAL default, normalizes axis, converts rotation to quaternion first; LOCAL multiplies after, WORLD moves axis through inverse parent world matrix and multiplies before",
+      "source": "[^tn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this.rotationQuaternion = this.rotation.toQuaternion(); this.rotation.setAll(0); ... rotationQuaternion.multiplyToRef(this.rotationQuaternion, this.rotationQuaternion);",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "### 3.2 Rotation: Euler angles vs quaternion",
+      "role": 3,
+      "claim": "`translate` (LOCAL default) moves along local axes; WORLD adds to absolute position. `setAbsolutePosition` with a parent converts through the inverse parent world matrix",
+      "source": "[^tn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this.setAbsolutePosition(this.getAbsolutePosition().add(displacementVector)); ... this.parent.getWorldMatrix().invertToRef(invertParentWorldMatrix);",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "### 3.3 Parenting and unparenting",
+      "role": 3,
+      "claim": "There are three ways to parent C to P: `meshC.parent = meshP`, `meshC.setParent(meshP)` and `meshP.addChild(meshC)`",
+      "source": "[^d-parent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To parent mesh C to mesh P, you can use any of these three methods:",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "### 3.3 Parenting and unparenting",
+      "role": 3,
+      "claim": "`parent` property: sets the parent without keeping the node's current position in the scene",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Gets or sets the parent of the node (without keeping the current position in the scene)",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "### 3.3 Parenting and unparenting",
+      "role": 3,
+      "claim": "setParent/addChild keep the node in place; setParent composes local (no pivot) with old parent world, multiplies by inverse new parent world (both forced), decomposes; pivot applied after so node moves unless updatePivot; addChild equals setParent",
+      "source": "[^tn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that if the mesh has a pivot matrix / point defined it will be applied after the parent was updated. In that case the node will not remain in the same space",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "### 3.3 Parenting and unparenting",
+      "role": 3,
+      "claim": "`meshC.parent = null` removes the parent and every transformation C received through it ... `setParent(null)` and `removeChild` keep those transformations",
+      "source": "[^d-parent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Position, rotation and scale of mesh C will never visibly change when its parent is removed using method #2 or #3.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "### 3.4 Pivots",
+      "role": 3,
+      "claim": "setPivotMatrix(matrix, postMultiplyPivotMatrix = true) applies the inverse at the end; setPivotPoint WORLD point moved to local with inverse world matrix, then translation by -point with post-multiplication",
+      "source": "[^tn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "return this.setPivotMatrix(Matrix.Translation(-point.x, -point.y, -point.z), true);",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "### 3.4 Pivots",
+      "role": 3,
+      "claim": "A parent is an alternative to a pivot: to rotate or scale a mesh about a chosen center, you rotate or scale the parent",
+      "source": "[^d-parent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using a parent is an alternative to using a Babylon.js pivot to set the center of transformation for a mesh",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "### 3.5 Geometry: builders, vertex data, submeshes, bounds",
+      "role": 3,
+      "claim": "MeshBuilder.Create<MeshType>(name, options, scene) is the current way; options can be empty; scene optional, defaults to current scene; Mesh.Create<MeshType> deprecated, kept for backward compatibility",
+      "source": "[^d-creation]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The options object will have different properties according to the type of mesh and can be empty . The scene parameter is optional and defaults to the current scene.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "### 3.5 Geometry: builders, vertex data, submeshes, bounds",
+      "role": 3,
+      "claim": "VertexData.applyToMesh(mesh, updatable?) with updatable default false; SubMesh fields; SubMesh.AddToMesh signature",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Associates the vertexData to the passed Mesh. Sets it as updatable or not (default `false`)",
+      "note": "AddToMesh(materialIndex, verticesStart, verticesCount, indexStart, indexCount, mesh, renderingMesh?, createBoundingBox?) matches."
+    },
+    {
+      "id": "C24",
+      "section": "### 3.5 Geometry: builders, vertex data, submeshes, bounds",
+      "role": 3,
+      "claim": "getBoundingInfo() is shallow (no children, includes thin instances); getHierarchyBoundingVectors world min/max, includeDescendants default true; refreshBoundingInfo recomputes unless locked",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that it returns a shallow bounding of the mesh (i.e. it does not include children). However, if the mesh contains thin instances, it will be expanded to include them.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "### 3.6 Clones vs instances (introduction)",
+      "role": 3,
+      "claim": "mesh.clone returns a new Mesh, 'must not get confused with createInstance()'; newParent default null; children cloned unless doNotCloneChildren (default false); physics body cloned by default",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This method must not get confused with createInstance() ... (default `null`) ... (default `false`) ... the original mesh `body` used by the physics engine, if any (default `true`)",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "### 3.6 Clones vs instances (introduction)",
+      "role": 3,
+      "claim": "createInstance returns an InstancedMesh; material getter returns the source mesh's material; sourceMesh and geometry getters",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The material of the source mesh ... The source mesh of the instance ... Gets the mesh internal Geometry object",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "### 3.7 Picking",
+      "role": 3,
+      "claim": "`scene.pick(x, y, predicate?, fastCheck?, camera?, trianglePredicate?)` launches a ray to try to pick a mesh at a screen position and returns a PickingInfo",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Launch a ray to try to pick a mesh in the scene ... @returns a PickingInfo",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "### 3.7 Picking",
+      "role": 3,
+      "claim": "Ray built from camera arg, else activeCamera, else cameraToUseForPointers; camera-dependent meshes compute world matrix with camera arg, else cameraToUseForPointers, else activeCamera",
+      "source": "[^ray]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (!camera && !(camera = scene.activeCamera!) && !(camera = scene.cameraToUseForPointers)) ... const scenePickingCamera = scene.cameraToUseForPointers || scene.activeCamera;",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "### 3.7 Picking",
+      "role": 3,
+      "claim": "Predicate alone decides; without one a mesh is skipped when not enabled, not isVisible or not isPickable; multi-pick same; PickWithRay uses the same internal pick; layerMask not part of filter",
+      "source": "[^ray]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "} else if (!mesh.isEnabled() || !mesh.isVisible || !mesh.isPickable) { continue; }",
+      "note": "Searched ray.core.ts for 'layerMask': no hit. InternalMultiPick has the same test; PickWithRay calls InternalPick."
+    },
+    {
+      "id": "C30",
+      "section": "### 3.7 Picking",
+      "role": 3,
+      "claim": "With fastCheck the first hit is returned at once; otherwise closest hit kept; empty PickingInfo when nothing hit",
+      "source": "[^ray]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (fastCheck) { return pickingInfo; } ... return pickingInfo || new PickingInfo();",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "### 3.7 Picking",
+      "role": 3,
+      "claim": "pickWithRay converts the world ray into each mesh's local space itself; with Ray.intersectsMesh you do it yourself with the inverse world matrix",
+      "source": "[^d-picking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When using pickWithRay, the method automatically transforms the ray from world coordinates to the local coordinates of the mesh being picked.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "### 3.8 Camera inputs and `attachControl`",
+      "role": 3,
+      "claim": "A camera handles input only after attachControl is called, detachControl revokes it; noPreventDefault defaults to false so preventDefault() is called on every canvas mouse click and touch event",
+      "source": "[^d-inputs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Every Babylon.js camera will automatically handle inputs for you, once you call the camera's attachControl method. You can revoke the control by using the detachControl method.",
+      "note": "'By default noPreventDefault is set to false, meaning that preventDefault() is automatically called on all canvas mouse clicks and touch events.'"
+    },
+    {
+      "id": "C33",
+      "section": "### 3.8 Camera inputs and `attachControl`",
+      "role": 3,
+      "claim": "Camera.attachControl(noPreventDefault?) is the 9.40.0 signature; attachControl(ignored, noPreventDefault?) only for backward compatibility; manager has add, remove, removeByType, clear",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@param ignored defines an ignored parameter kept for backward compatibility. ... BACK COMPAT SIGNATURE ONLY.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "### 3.8 Camera inputs and `attachControl`",
+      "role": 3,
+      "claim": "ArcRotateCamera.attachControl(ignored, noPreventDefault, useCtrlForPanning = true, panningMouseButton = 2) calls inputs.attachElement(noPreventDefault); constructor adds keyboard, mouse-wheel and pointer inputs",
+      "source": "[^arc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "attachControl(ignored, noPreventDefault, useCtrlForPanning = true, panningMouseButton = 2) { ... this.inputs.attachElement(noPreventDefault); ... this.inputs.addKeyboard().addMouseWheel().addPointers();",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "### 3.8 Camera inputs and `attachControl`",
+      "role": 3,
+      "claim": "camera.inputs is the legacy manager for FreeCamera, UniversalCamera, FollowCamera, FlyCamera; ArcRotateCamera and GeospatialCamera use inputMap; legacy flags bridged 'but new customizations should prefer the new system'",
+      "source": "[^d-inputs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It currently applies to FreeCamera, UniversalCamera, FollowCamera, FlyCamera ... are bridged onto the new inputMap automatically — but new customizations should prefer the new system.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "### 3.8 Camera inputs and `attachControl`",
+      "role": 3,
+      "claim": "Turn one input off with attached.mouse.detachControl(), back on with attachInput; custom input implements getClassName, getSimpleName, attachControl, detachControl; detachControl must release pointers, closures, listeners; optional checkInputs called every frame",
+      "source": "[^d-inputs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Detach control must deactivate your input and release all pointers, closures or event listeners ... This optional function will get called for each rendered frame",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "### 3.9 Several cameras, viewports and layer masks",
+      "role": 3,
+      "claim": "viewport defaults to Viewport(0, 0, 1.0, 1.0); layerMask declared 0x0fffffff and set in the constructor from scene.defaultCameraLayerMask",
+      "source": "[^cam]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "public viewport = new Viewport(0, 0, 1.0, 1.0); ... public layerMask: number = 0x0fffffff; ... this.layerMask = this.getScene().defaultCameraLayerMask;",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "### 3.9 Several cameras, viewports and layer masks",
+      "role": 3,
+      "claim": "Scene options defaultCameraLayerMask and defaultRenderableLayerMask set the mask for new cameras and renderables, both default 0x0fffffff",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Defines the default layerMask used when creating cameras in the scene (default: 0x0fffffff)",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "### 3.9 Several cameras, viewports and layer masks",
+      "role": 3,
+      "claim": "A layerMask can be any number from 0 to 0xFFFFFFFF; two masks are ANDed and the object is visible when the result is not 0",
+      "source": "[^d-layermask]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it can be any number from 0 to 0xFFFFFFFF ... two values of layerMask are ANDed and if the result is different from 0 the flag is true",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "### 4.1 Euler angles as a sequence of `rotate` calls",
+      "role": 4,
+      "claim": "On a newly created mesh, rotate Y, X, Z in LOCAL produce the same orientation as mesh.rotation = new Vector3(pitch, yaw, roll)",
+      "source": "[^d-rot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Applying independent rotations to a newly created mesh (i.e. one that has zero rotations) in the order YXZ using local axes",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "### 4.2 A parent that spins while its child drifts",
+      "role": 4,
+      "claim": "The docs' satellite example runs this after every render (box.rotate x2, box.translate WORLD, small.translate LOCAL)",
+      "source": "[^d-parent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "scene.registerAfterRender(function () { box.rotate(Axis.Y, Math.PI / 150, Space.LOCAL);",
+      "note": "The doc's snippet omits the page's unrelated 'y += 0.001;' line."
+    },
+    {
+      "id": "C42",
+      "section": "### 4.3 A `TransformNode` as a center of transformation",
+      "role": 4,
+      "claim": "box.position.x += 0.01 moves the box along the rotating X axis of the center of transformation, and anything parented to the center moves with it",
+      "source": "[^d-tnode]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "takes place along the rotating x axis of the center of transformation.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "### 4.4 Picking with a predicate",
+      "role": 4,
+      "claim": "Laser example: box.isPickable = false; predicate excluding box2 and box; isPickable irrelevant with a predicate; only box3 and box4 grow, 'as if box2 were transparent to the ray'",
+      "source": "[^d-picking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The isPickable = false argument becomes irrelevant, so we have to exclude the box. ... So it works as if box2 were transparent to the ray!",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "### 4.5 Layer-mask arithmetic",
+      "role": 4,
+      "claim": "35 & 2 = 2, visible; defaults 0x0FFFFFFF; top 4 bits unset so 0x10000000 etc. hide a mesh from a default camera",
+      "source": "[^d-layermask]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can use 0x10000000, 0x20000000, 0x40000000 or 0x80000000",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### 4.6 Replacing a camera's keyboard input",
+      "role": 4,
+      "claim": "The docs replace the default keyboard movement of a FreeCamera with left and right arrow keys that turn the camera in place",
+      "source": "[^d-inputs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This changes the normal key mappings for moving the camera left, right, forward, and back, and rotating at its current position.",
+      "note": "keysLeft = [37], keysRight = [39], sensibility = 0.01 and cameraRotation.y +/- all present."
+    },
+    {
+      "id": "C46",
+      "section": "### 5.1 Defaults and signatures (9.40.0)",
+      "role": 5,
+      "claim": "CreateBox(name, options?, scene?): size 1; width/height/depth default to size; sideOrientation Mesh.FRONTSIDE; updatable false",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The parameter `size` sets the size (float) of each box side (default 1) ... BABYLON.Mesh.FRONTSIDE (default) ... `updatable` (default false)",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### 5.1 Defaults and signatures (9.40.0)",
+      "role": 5,
+      "claim": "isPickable default AbstractMesh.DefaultIsPickable (true unless changed); mesh layerMask 0x0FFFFFFF",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Default value is determined by {@link AbstractMesh.DefaultIsPickable} (true unless changed). ... Gets or sets the current layer mask (default is 0x0FFFFFFF)",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "### 5.1 Defaults and signatures (9.40.0)",
+      "role": 5,
+      "claim": "Camera fov 0.8 rad; maxZ 10000; PERSPECTIVE_CAMERA default projection mode, ORTHOGRAPHIC_CAMERA the other",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Field Of View is set in Radians. (default is 0.8) ... (default is 10000) ... This is the default projection mode used by the cameras.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "### 5.1 Defaults and signatures (9.40.0)",
+      "role": 5,
+      "claim": "new ArcRotateCamera(name, alpha, beta, radius, target, scene, setActiveOnSceneIfNoneActive = true): alpha longitudinal, beta latitudinal, radius distance from target",
+      "source": "[^arc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "constructor(name, alpha, beta, radius, target, scene, setActiveOnSceneIfNoneActive = true) ... @param radius Defines the camera distance from its target",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "### 5.1 Defaults and signatures (9.40.0)",
+      "role": 5,
+      "claim": "Alpha and radius limits default null; lowerBetaLimit 0.01, upperBetaLimit Math.PI - 0.01",
+      "source": "[^arc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "__runInitializers(this, _lowerBetaLimit_initializers, 0.01) ... __runInitializers(this, _upperBetaLimit_initializers, Math.PI - 0.01)",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "### 5.1 Defaults and signatures (9.40.0)",
+      "role": 5,
+      "claim": "_checkLimits clamps alpha, beta and radius to non-null limits; clamping the radius also zeroes the radius inertia",
+      "source": "[^arc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (this.lowerRadiusLimit !== null && this.radius < this.lowerRadiusLimit) { this.radius = this.lowerRadiusLimit; this.inertialRadiusOffset = 0; }",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "### 5.1 Defaults and signatures (9.40.0)",
+      "role": 5,
+      "claim": "multiPick(x, y, predicate?, camera?, trianglePredicate?) returns an array of PickingInfo, null camera means activeCamera; pickWithRay(ray, predicate?, fastCheck?, trianglePredicate?) picks front or back side, returns nullable PickingInfo",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Can be set to null. In this case, the scene.activeCamera will be used ... @returns an array of PickingInfo",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "### 5.2 Rules a user must follow",
+      "role": 5,
+      "claim": "Do not use non-uniform scaling on a parent node: it 'is not supported', because decomposing such a matrix would need shear support",
+      "source": "[^d-parent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "non-uniform scaling (scaling with different values on different axes) is not supported on parent nodes. Indeed, decomposition of such a Matrix would result in supporting shear mapping",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "### 5.2 Rules a user must follow",
+      "role": 5,
+      "claim": "To allow user input, 'a camera must be attached to the canvas' with attachControl",
+      "source": "[^d-camintro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To allow user input, a camera must be attached to the canvas using:",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "### 5.2 Rules a user must follow",
+      "role": 5,
+      "claim": "A MultiMaterial's subMaterials 'need to be ordered according to the submeshes order in the associated mesh'",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They need to be ordered according to the submeshes order in the associated mesh",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "### 5.2 Rules a user must follow",
+      "role": 5,
+      "claim": "With a null predicate, a mesh 'must be enabled, visible and with isPickable set to true' to be picked by scene.pick",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Can be set to null. In this case, a mesh must be enabled, visible and with isPickable set to true.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "### 5.2 Rules a user must follow",
+      "role": 5,
+      "claim": "FreeCamera: 'Please consider using the new UniversalCamera instead' (adds gamepad); GamepadCamera kept for back compat: 'Please use the UniversalCamera instead as both are identical'",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Please consider using the new UniversalCamera instead as it adds more functionality like the gamepad. ... This is only here for back compat purpose.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "### 5.2 Rules a user must follow",
+      "role": 5,
+      "claim": "FollowCamera: since 2.5 use camera.lockedTarget = targetMesh; camera.target = targetMesh is for 2.4 and earlier",
+      "source": "[^d-camintro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "camera.target = targetMesh; // version 2.4 and earlier ... camera.lockedTarget = targetMesh; //version 2.5 onwards",
+      "note": "In the FollowCamera code block."
+    },
+    {
+      "id": "C59",
+      "section": "### 6.1 Misconception: \"changing a transform updates the world matrix at once\"",
+      "role": 6,
+      "claim": "RaananW (April 2025): matrix updated during rendering; first-frame code must force with true; old code worked due to a bug. Deltakosh confirmed intended, update 'as late as possible'",
+      "source": "[^f-wm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, if you need it on the first frame you will have to force-compute it yourself. ... I do confirm this is expected as we wait for the render phase to update as late as possible.",
+      "note": "Rank 6 source, correctly confined to role 6."
+    },
+    {
+      "id": "C60",
+      "section": "### 6.1 Misconception: \"changing a transform updates the world matrix at once\"",
+      "role": 6,
+      "claim": "a user upgrading from 5.2.0 found the matrix no longer updated right after setAbsolutePosition, and had to add computeWorldMatrix(true) 'in a bunch of places'",
+      "source": "[^f-wm]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Before the fix, on version 5.2.0 compared to something like 6.0, the world matrix is immediately recomputed after setting the absolute position.",
+      "note": "Searched the page for '5.2.0' and 'upgrade'. The user says 'I'm doing an upgrade' but never names the version he upgraded from; 5.2.0 is only the repro's 'before the fix' version (another reply says 'a version before 5.5.6'). The from-version is the doc's inference."
+    },
+    {
+      "id": "C61",
+      "section": "### 6.2 Misconception: \"picking respects `layerMask` and the camera\"",
+      "role": 6,
+      "claim": "Deltakosh (June 2025): picking 'is not related to layerMask', can hit hidden objects; camera only sets the point of view; filtering is the predicate's job",
+      "source": "[^f-lm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Picking is not related to layerMask. The system can pick even hidden objects. ... The activeCamera is used just for the POV (where is the user) not to filter.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "### 6.2 Misconception: \"picking respects `layerMask` and the camera\"",
+      "role": 6,
+      "claim": "With 3 cameras each showing one sphere, a click always hit sphere1, even where its mask hid it; the fix passes a predicate that ANDs the masks, plus the camera",
+      "source": "[^f-lm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I have 3 spheres and 3 cameras with layers, each camera showing a sphere. If i click on a sphere, the hit mesh under the click is always the first sphere (sphere1)",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "### 6.2 Misconception: \"picking respects `layerMask` and the camera\"",
+      "role": 6,
+      "claim": "with no camera, scene.pick builds its ray from scene.activeCamera first, and from scene.cameraToUseForPointers only when there is no active camera",
+      "source": "[^ray]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (!camera && !(camera = scene.activeCamera!) && !(camera = scene.cameraToUseForPointers)) {",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "### 6.3 Misconception: \"a `null` `rotationQuaternion` means the rotation was lost\"",
+      "role": 6,
+      "claim": "A Documentation PR merged on 2026-10-22 explains why the loader-created root can use Euler rotation in right-handed scenes, unlike authored nodes, and shows how to initialize a missing quaternion while keeping the current rotation",
+      "source": "[^pr-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Explain why the loader-created root can use Euler rotation in right-handed scenes and show quaternion initialization that preserves its current rotation.",
+      "note": "Merged 'Oct 22, 2026'."
+    },
+    {
+      "id": "C65",
+      "section": "### 6.3 Misconception: \"a `null` `rotationQuaternion` means the rotation was lost\"",
+      "role": 6,
+      "claim": "the null quaternion 'can be mistaken for lost imported rotation', and an application that initializes the quaternion without care replaces the root's existing rotation",
+      "source": "[^pr-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can be mistaken for lost imported rotation. ... show how applications can initialize a missing quaternion without replacing the root's existing rotation.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "### 6.5 `parent =` vs `setParent`: jumps, order and pivots",
+      "role": 6,
+      "claim": "The three parenting methods 'will not always match perfectly': with setParent or addChild the order of positioning and rotating the parent changes the result, not with parent",
+      "source": "[^d-parent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the order in which you set position and apply rotation to the parent mesh will affect the result if method 2 or 3 was used, but not if method 1 was used.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "### 6.5 `parent =` vs `setParent`: jumps, order and pivots",
+      "role": 6,
+      "claim": "With negative scaling, the child's local transform assumes positive axes by default for legacy reasons; addChild and removeChild take a second boolean that preserves the sign",
+      "source": "[^d-parent]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When computing the child's local transform, all axes are assumed to be positive. This is the default behavior for legacy reasons.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "### 6.7 `pickWithRay`'s doc comment is narrower than its code",
+      "role": 6,
+      "claim": "The 9.40.0 doc comment of pickWithRay says with a null predicate 'a mesh must have isPickable set to true', mentions neither enabled nor visible",
+      "source": "[^dts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Can be set to null. In this case, a mesh must have isPickable set to true.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "### 6.7 `pickWithRay`'s doc comment is narrower than its code",
+      "role": 6,
+      "claim": "The code runs the same filter as pick, which also skips disabled and invisible meshes",
+      "source": "[^ray]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "} else if (!mesh.isEnabled() || !mesh.isVisible || !mesh.isPickable) {",
+      "note": "PickWithRay calls InternalPick."
+    },
+    {
+      "id": "C70",
+      "section": "### 6.8 `attachControl(canvas, true)` in the docs",
+      "role": 6,
+      "claim": "The camera introduction still writes camera.attachControl(canvas, true) and says the second parameter defaults to false",
+      "source": "[^d-camintro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The second parameter is optional and defaults to false, which prevents default actions on a canvas event.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "### 6.8 `attachControl(canvas, true)` in the docs",
+      "role": 6,
+      "claim": "A related bug, fixed in a PR merged on 2022-08-31: inputs added after attachControl had been called did not get the noPreventDefault value",
+      "source": "[^pr-input]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if new inputs were added after controls were already attached, the value for noPreventDefault was not used when attaching those inputs.",
+      "note": "Merged 'Aug 31, 2022'."
+    },
+    {
+      "id": "C72",
+      "section": "### 6.9 How the docs word the camera family",
+      "role": 6,
+      "claim": "UniversalCamera 'extends and replaces the Free Camera, the Touch Camera and the Gamepad Camera, which are all still available'",
+      "source": "[^d-camintro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This extends and replaces the Free Camera, the Touch Camera and the Gamepad Camera, which are all still available.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "### 6.9 How the docs word the camera family",
+      "role": 6,
+      "claim": "The cameras overview calls followCamera 'a free camera version' next to the arc rotate version arcFollowCamera",
+      "source": "[^d-cams]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both a free camera version followCamera and an arc rotate version arcFollowCamera are available.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "### 6.10 Layer masks and skeleton animation",
+      "role": 6,
+      "claim": "If the active camera's layerMask hides skeleton-animated meshes, other cameras do not show the animation; fix calls skeleton.prepare() from onBeforeRenderObservable",
+      "source": "[^d-layermask]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "other cameras that do show the meshes will not show the animation because the skeletons are not being updated. A solution is to prepare the skeleton before each frame is rendered.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "### 6.11 Multiview is not split-screen",
+      "role": 6,
+      "claim": "The WebGL Multiview extension renders several views in one render pass, about 1.5 to 2 times faster; renders to a texture array, which can break custom post-processing; highlight layer has no effect",
+      "source": "[^d-multiview]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "This can make rendering around 1.5 to 2.0 times faster.",
+      "note": "The page says the speed-up 'can' happen; the doc states it as a plain fact. The texture-array and highlight-layer parts are supported."
+    },
+    {
+      "id": "C76",
+      "section": "### 6.12 Several cameras in one scene see the same meshes, and viewports do not limit events",
+      "role": 6,
+      "claim": "Deltakosh (April 2019): two cameras in one scene can see the same objects; to filter meshes per camera set layerMask on both cameras and meshes",
+      "source": "[^f-pickcam]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both cameras live in the same scene and thus can see the same objects. If you want to filter meshes by camera you have toi use layerMask on both cameras and meshes",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "### 6.12 Several cameras in one scene see the same meshes, and viewports do not limit events",
+      "role": 6,
+      "claim": "Compass: two scenes rather than a second camera (Feb 2020); both listen to canvas events; shrinking viewport suggested, then called 'a bad idea'; switch active scene with attachControl/detachControl",
+      "source": "[^f-multicam]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Yes it was a bad idea So unfortunately you may have to handle which scene is active (by playing with attach / detachControl)",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "### 6.13 GPU picking (from v8.0) checks less",
+      "role": 6,
+      "claim": "GPUPicker (from 8.0) does not check enabled state, so a disabled mesh in the list gives invalid results; picks visibility = 0 or alpha 0, not isVisible = false",
+      "source": "[^d-picking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Mesh enabled states are not checked when picking. If you have a pickable mesh with mesh.setEnabled(false), pick results will be invalid.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "pickWithRay null-predicate rule: doc comment (isPickable only) vs code (enabled + visible + isPickable)",
+      "winner": "[^ray] rank 1 (the code that runs)",
+      "loser": "[^dts] rank 1 (doc comment)",
+      "where_loser_is": "### 6.7 `pickWithRay`'s doc comment is narrower than its code",
+      "ok": true
+    },
+    {
+      "topic": "attachControl(canvas, true) in the camera introduction vs the 9.40.0 attachControl(noPreventDefault?) signature",
+      "winner": "[^dts] rank 1",
+      "loser": "[^d-camintro] rank 1 (legacy wording, still works via the back-compat overload)",
+      "where_loser_is": "### 6.8 `attachControl(canvas, true)` in the docs",
+      "ok": true
+    },
+    {
+      "topic": "Camera family wording (UniversalCamera 'replaces' GamepadCamera; followCamera 'a free camera version') vs the class tree",
+      "winner": "[^dts] rank 1",
+      "loser": "[^d-camintro] / [^d-cams] rank 1 (prose wording)",
+      "where_loser_is": "### 6.9 How the docs word the camera family",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.1 Misconception: \"changing a transform updates the world matrix at once\"",
+      "rule": "grounding",
+      "evidence": "C60: 'a user upgrading from 5.2.0' — the forum thread never names the version the user upgraded from; 5.2.0 appears only as the repro's 'before the fix' version."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.11 Multiview is not split-screen",
+      "rule": "grounding",
+      "evidence": "C75: the page says multiview 'can make rendering around 1.5 to 2.0 times faster'; the doc states the speed-up as a plain fact."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 1. Mental model; ### 3.1 Computing the world matrix",
+      "rule": "citation",
+      "evidence": "Factual statements carry no mark and no citation: the release dates in Scope ('released 2026-03-26; 9.40.0 on 2026-12-14', no cached source has them) and steps 1, 3, 4 and 5 of 3.1 (the cached transformNode.pure.ts supports them, lines 1095-1180). Not ✅ claims, so not a citation failure, but the reader cannot tell they are verified."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.2, 4.3 and 4.6 are code snippets with the result described in prose, not runs with a concrete observed output; 4.1, 4.4 and 4.5 do give outcomes."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "### 6.1 Misconception: \"changing a transform updates the world matrix at once\"",
+      "action": "Replace 'a user upgrading from 5.2.0 found' with 'a user doing an upgrade showed, with a repro comparing 5.2.0 and 6.0, that' [^f-wm], or drop the version."
+    },
+    {
+      "section": "### 6.11 Multiview is not split-screen",
+      "action": "Write 'which can make rendering about 1.5 to 2 times faster' instead of the plain 'about 1.5 to 2 times faster' [^d-multiview]."
+    },
+    {
+      "section": "## 1. Mental model",
+      "action": "Cite a cached source for the release dates of major 9 (2026-03-26) and 9.40.0 (2026-12-14), or mark them ⚠️ unverified."
+    },
+    {
+      "section": "### 3.1 Computing the world matrix",
+      "action": "Add ✅[^tn] to steps 1, 3, 4 and 5; transformNode.pure.ts at 9.40.0 supports each (frozen shortcut, scalingDeterminant, RotationYawPitchRollToRef, ComposeToRef / pivot composition)."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: give 4.2, 4.3 and 4.6 a concrete observed outcome (for example the child's world position after N frames, or the camera's rotation after one key press), or say plainly that the outcome is the docs' description of their playground."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 78,
+    "claims": 78,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

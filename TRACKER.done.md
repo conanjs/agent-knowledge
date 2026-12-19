@@ -61,6 +61,11 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Review the proposed rules (redis.io/docs/ 1, fastapi.tiangolo.com/ 1, starlette.dev/ 1, github.com/nestjs/nest/ 1, github.com/sysid/sse-starlette/ 1, mercure.rocks/docs/ 1, developers.cloudflare.com/ 1, bun.com/ 1, evilmartians.com/chronicles/ 4) in research/web-apis/sse-*-2026-12-16/report.md and add the approved ones to source-ranks.json
 - from: 2026-12-16
 - closed: 2026-12-19 · rank rules committed in 4f60585
+### T-219 Source ranks for Babylon.js hosts: V decides
+- status: done
+- next: research/babylonjs/research-plan.md section 10 lists 8 proposed source-rank rules (doc.babylonjs.com, github.com/BabylonJS, jsDelivr/unpkg/raw @babylonjs, registry.khronos.org/glTF -> 1; blogs.windows.com/windowsdeveloper -> 4). Ask V which to add to the source-ranks config
+- from: 2026-12-16
+- closed: 2026-12-19
 
 ### T-215 Validator: stripFences misses indented code fences
 - status: done

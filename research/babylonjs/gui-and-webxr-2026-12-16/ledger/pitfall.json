@@ -1,0 +1,686 @@
+{
+ "profile": "pitfall",
+ "question": "What goes wrong with Babylon.js 9 (latest 9.40.0) GUI and WebXR, and which false beliefs do developers hold? For each: the symptom, the cause, the fix, the harm of acting on the false belief, and the source.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/webXR/introToWebXR",
+   "cache": "cache/c289781d36a2.txt",
+   "fetched": "2026-12-16T08:44:47Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation, facts about Babylon.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/webXR/webGPUXR",
+   "cache": "cache/0db06c02dde7.txt",
+   "fetched": "2026-12-16T08:44:47Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation, facts about Babylon.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://forum.babylonjs.com/t/problem-with-adapttodeviceratio-and-adaptivescaling/57373",
+   "cache": "cache/11d4cec4c994.txt",
+   "fetched": "2026-12-16T08:40:04Z",
+   "tier": "B",
+   "rank": 6,
+   "rule": null,
+   "rank_basis": "tier B: class (community forum thread)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://forum.babylonjs.com/t/webxr-exception-https/48721",
+   "cache": "cache/5338bf6ffada.txt",
+   "fetched": "2026-12-16T08:39:58Z",
+   "tier": "B",
+   "rank": 6,
+   "rule": null,
+   "rank_basis": "tier B: class (community forum thread)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://github.com/BabylonJS/Babylon.js/pull/14753",
+   "cache": "cache/821cd89bc44b.txt",
+   "fetched": "2026-12-16T08:41:59Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "github.com/*/*/pull/",
+   "rank_basis": "tier A: github.com/*/*/pull/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://github.com/BabylonJS/Babylon.js/pull/12787",
+   "cache": "cache/a6109d5eaa5b.txt",
+   "fetched": "2026-12-16T08:40:03Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "github.com/*/*/pull/",
+   "rank_basis": "tier A: github.com/*/*/pull/",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "WebVR is deprecated from Chrome 79, where WebXR is enabled by default.",
+   "quote": "Starting with version 79, WebVR has been deprecated and WebXR is enabled by default.",
+   "loc": {
+    "heading": "Current state",
+    "lines": [
+     68,
+     68
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "Babylon's WebGPU rendering of WebXR uses the browser's experimental XRGPUBinding and is a separate capability from general WebGPU support and from immersive WebXR session support.",
+   "quote": "This is distinct from general WebGPU support and from support for an immersive WebXR session.",
+   "loc": {
+    "heading": "WebGPU rendering",
+    "lines": [
+     76,
+     76
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "For WebGPU-XR, each capability must be checked before creating the scene, the WebGPU engine must be created with xrCompatible: true, and the Layers feature must be enabled before entering XR.",
+   "quote": "Before creating a scene, check each capability and create the WebGPU engine with { xrCompatible: true }. WebGPU-XR also requires enabling the WebXR Layers feature before entering XR.",
+   "loc": {
+    "heading": "Experimental WebGPU-XR support",
+    "lines": [
+     80,
+     80
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Android Chrome AR features (plane detection, hit-tests, anchors) sit behind a chrome://flags flag and their behaviour changes between versions.",
+   "quote": "Note that the AR features' architecture is constantly changing, so expect different results from version to version.",
+   "loc": {
+    "heading": "Mobile and Quest",
+    "lines": [
+     90,
+     90
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "The page states no official iOS/iPhone WebXR support is planned.",
+   "quote": "No official iOS/iPhone support is planned at the moment.",
+   "loc": {
+    "heading": "Mobile and Quest",
+    "lines": [
+     94,
+     94
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "With the WebXR polyfill, low resolution must be fixed by resizing the canvas, a WebVR limitation Babylon did not integrate for WebXR.",
+   "quote": "If you experience low resolution when using the polyfill, make sure to resize the canvas to a higher resolution. This is a limitation of WebVR (which required resizing the canvas) that we didn't integrate for WebXR.",
+   "loc": {
+    "heading": "Polyfill",
+    "lines": [
+     224,
+     224
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "With ES6 tree shaking, loading default controller models needs the glTF loader and the Node Material blocks import; without the latter a 'Build of NodeMaterial failed' error occurs.",
+   "quote": "// Without this next import, an error message like this occurs loading controller models: … import '@babylonjs/core/Materials/Node/Blocks'",
+   "loc": {
+    "heading": "ES6 support with Tree Shaking",
+    "lines": [
+     312,
+     320
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "WebXR controllers are no longer Gamepads; they support all pointer events like a mouse.",
+   "quote": "Since WebXR controllers are no longer considered Gamepads, the architecture is a bit different.",
+   "loc": {
+    "heading": "Migrating controller support",
+    "lines": [
+     358,
+     358
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "A WebXR input source may have no gamepad (gaze input); code must wait for motion-controller initialization before looking up components, and the main component depends on the controller profile.",
+   "quote": "In WebXR, an input source may have no gamepad (for example, a gaze input). For motion controllers, wait for initialization before looking up components. The main component depends on the controller profile.",
+   "loc": {
+    "heading": "Migrating controller support",
+    "lines": [
+     364,
+     364
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "The legacy VR helper example puts the GUI on a plane mesh with AdvancedDynamicTexture.CreateForMesh, and the color picker on it works in XR because it uses the pointer architecture.",
+   "quote": "The color picker works since it is using the pointer architecture. If XR is present, XR will be used. Otherwise, it will use WebVR as a fallback.",
+   "loc": {
+    "heading": "Legacy support",
+    "lines": [
+     612,
+     612
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "Running the old WebVR helper with useXR means some features break: camera gaze does not work at all and VR-specific observers likely need adjusting.",
+   "quote": "Note that some features will not work correctly or will not work at all. For example, camera gaze will not work at all. Controller will work, but since the interaction architecture is different, it is highly likely you will need to adjust a few observers",
+   "loc": {
+    "heading": "Legacy support",
+    "lines": [
+     614,
+     614
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "The docs recommend porting WebVR code to WebXR and stopping use of the WebVR experience helper.",
+   "quote": "we recommend using WebXR directly and stopping the use of the WebVR experience helper.",
+   "loc": {
+    "heading": "Legacy support",
+    "lines": [
+     446,
+     446
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "WebGPU-XR support is experimental; the page says to test every target browser and headset and keep a WebGL entry path.",
+   "quote": "WebGPU-XR browser and device support is experimental and may change. Test on every target browser and headset, and keep a WebGL entry path available when WebGPU-XR is not supported.",
+   "loc": {
+    "heading": "Experimental WebGPU-XR support",
+    "lines": [
+     70,
+     70
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "WebXRSessionManager.IsWebGPUXRSupported is only an advisory API-shape check; the session request can still reject.",
+   "quote": "This remains an advisory API-shape check, not a guarantee that the active device, GPU adapter, permissions, and session will work together. The actual session request can still reject.",
+   "loc": {
+    "heading": "Check the three levels of support",
+    "lines": [
+     82,
+     82
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "A WebGPU context cannot be made XR-compatible later, so the backend must be chosen before creating the scene or GPU resources.",
+   "quote": "WebGPU has no equivalent to making an existing context XR-compatible later. If your application supports WebGL fallback, select the rendering backend before creating the scene or any GPU resources:",
+   "loc": {
+    "heading": "Select the engine before creating the scene",
+    "lines": [
+     96,
+     96
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "Babylon never swaps a WebGPU engine to WebGL; falling back after a failed session needs a reload or full rebuild.",
+   "quote": "Babylon.js never swaps an existing WebGPU engine or scene to WebGL. If WebGPU session negotiation later fails, falling back requires reloading or fully rebuilding the engine, scene, and all GPU resources with a WebGL engine.",
+   "loc": {
+    "heading": "Select the engine before creating the scene",
+    "lines": [
+     148,
+     148
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "WebGPU-XR needs the WebXR Layers feature enabled before enterXRAsync; with tree shaking the Layers module must be imported to be registered.",
+   "quote": "WebGPU-XR uses an XRProjectionLayer, so the WebXR Layers feature is required. Enable it before calling enterXRAsync:",
+   "loc": {
+    "heading": "Enable WebXR Layers before entering XR",
+    "lines": [
+     152,
+     152
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "Babylon rejects WebGPU XR entry with guidance when XRGPUBinding support is missing or Layers was not enabled; on NotSupportedError the app must recreate the scene with WebGL.",
+   "quote": "Babylon rejects WebGPU XR entry with actionable guidance when the required XRGPUBinding projection path or XRGPUSubImage.getViewDescriptor support is missing, or when Layers was not enabled.",
+   "loc": {
+    "heading": "Enable WebXR Layers before entering XR",
+    "lines": [
+     182,
+     182
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "Multiview is not available with WebGPU-XR; preferMultiviewOnInit does not enable it.",
+   "quote": "Multiview is not available with WebGPU-XR yet. preferMultiviewOnInit does not enable it on this path.",
+   "loc": {
+    "heading": "Current feature caveats",
+    "lines": [
+     188,
+     188
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "Raw Camera Access and Space Warp are unavailable on the WebGPU-XR path.",
+   "quote": "Raw Camera Access is unavailable. … Space Warp is unavailable.",
+   "loc": {
+    "heading": "Current feature caveats",
+    "lines": [
+     190,
+     192
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S2",
+   "summary": "Extra graphics layers need matching XRGPUBinding factories; otherwise Babylon warns and returns null. Depth Sensing needs CPU-optimized depth.",
+   "quote": "Babylon warns and returns null when either requirement is missing, unless an enabled mesh fallback was requested.",
+   "loc": {
+    "heading": "Current feature caveats",
+    "lines": [
+     194,
+     194
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S2",
+   "summary": "These limits apply only to WebGPU-XR; the feature may still work in a WebGL-backed session.",
+   "quote": "These limitations are specific to the experimental WebGPU-XR path. A feature may still be available in a WebGL-backed WebXR session.",
+   "loc": {
+    "heading": "Current feature caveats",
+    "lines": [
+     198,
+     198
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "A user combining adaptToDeviceRatio=true with adaptiveScaling=true in CreateFullscreenUI saw a top-aligned GUI disappear on a mobile phone (March 2025).",
+   "quote": "If I want to move the GUI to an edge (e.g. vertical alignment: top), it disappears completely on the mobile phone.",
+   "loc": {
+    "heading": "Problem with adaptToDeviceRatio and adaptiveScaling",
+    "lines": [
+     24,
+     26
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "The maintainer advised using a newly added flag instead of the constructor option and opened a fix so the CreateFullscreenUI adaptive scaling reflects the engine's hardware scaling level.",
+   "quote": "Instead of the constructor option, please use the newly added flag (line 34):",
+   "loc": {
+    "heading": "Problem with adaptToDeviceRatio and adaptiveScaling",
+    "lines": [
+     50,
+     50
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "The fix PR adjusts CreateFullscreenUI's adaptive scaling to the engine's hardware scaling level.",
+   "quote": "Fix adaptive scaling setting in AdvancedDynamicTexture's CreateFullscreenUI",
+   "loc": {
+    "heading": "Problem with adaptToDeviceRatio and adaptiveScaling",
+    "lines": [
+     70,
+     70
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "After the first fix, text was still blurry on mobile; the user scaled the root container by 1/hardwareScalingLevel and turned off useInvalidateRectOptimization to avoid drawing problems on mobile.",
+   "quote": "To get rid of drawing problems on mobile, it is possible to use … texture.useInvalidateRectOptimization = false;",
+   "loc": {
+    "heading": "Problem with adaptToDeviceRatio and adaptiveScaling",
+    "lines": [
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "PR #16644 (adjustToEngineHardwareScalingLevel) changed the approach from downscaling the ADT to scaling the texture up while adjusting the root container's scale and size.",
+   "quote": "The solution, intoruced in #16393, was to downscale the ADT to fit the right sca…le, but the better handlign is to scale the texture up while adjusting the root container's scale and size as well.",
+   "loc": {
+    "heading": "Problem with adaptToDeviceRatio and adaptiveScaling",
+    "lines": [
+     137,
+     148
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "The scaled-up texture crashed some Android devices (black screen) until PR #16670 capped texture size at 4096.",
+   "quote": "Texture max size - Some devices enforce a max texture size of 4096 by RaananW · Pull Request #16670",
+   "loc": {
+    "heading": "Problem with adaptToDeviceRatio and adaptiveScaling",
+    "lines": [
+     181,
+     181
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "With adaptiveScaling on, a control placed with linkWithMesh was offset at DPR 1 and vanished on high-DPR devices; PR #16757 fixed the global viewport calculation.",
+   "quote": "If the device has a high DPR screen (on most mobile devices I've tested), the label completely disappears from the screen.",
+   "loc": {
+    "heading": "Problem with adaptToDeviceRatio and adaptiveScaling",
+    "lines": [
+     215,
+     215
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "The fix is PR #16757, 'Fix global viewport calculations in AdvancedDynamicTexture'.",
+   "quote": "Fix global viewport calculations in AdvancedDynamicTexture by RaananW · Pull Request #16757",
+   "loc": {
+    "heading": "Problem with adaptToDeviceRatio and adaptiveScaling",
+    "lines": [
+     227,
+     227
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "Users report that on iOS devices linkWithMesh with this setup gives low perceived performance (stutter) although the FPS counter shows 60.",
+   "quote": "the performance is really low when I use guiElement.linkWithMesh(mesh) . Even if it says its 60fps, the camera movement is slow, lagging behind the screen touch movement and with stuttering",
+   "loc": {
+    "heading": "Problem with adaptToDeviceRatio and adaptiveScaling",
+    "lines": [
+     241,
+     241
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S4",
+   "summary": "Loading a WebXR page from http://127.0.0.1 gave Chrome the error 'WebXR can only be served over HTTPS'.",
+   "quote": "Uncaught (in promise) Error: WebXR can only be served over HTTPS",
+   "loc": {
+    "heading": "WebXr Exception https",
+    "lines": [
+     30,
+     30
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S4",
+   "summary": "The maintainer states WebXR must be served over https, believes localhost is an exception, and says a self-signed certificate is fine for local tests.",
+   "quote": "WebXR must be served over https. I believe, however, there is an exception for localhost, so i would first try using localhost instead of the local ip address.",
+   "loc": {
+    "heading": "WebXr Exception https",
+    "lines": [
+     48,
+     48
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S4",
+   "summary": "A self-signed certificate over https is acceptable for tests and local development.",
+   "quote": "any local server you run can use self-signed certificate and server your site over insecure https (which is fine for tests and local development).",
+   "loc": {
+    "heading": "WebXr Exception https",
+    "lines": [
+     50,
+     50
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S4",
+   "summary": "The maintainer's later reply says there is no way around the HTTPS requirement.",
+   "quote": "no way around it TBH. WebXR must be served over https.",
+   "loc": {
+    "heading": "WebXr Exception https",
+    "lines": [
+     82,
+     82
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S5",
+   "summary": "Since PR #14753 (merged Feb 19, 2024) a fullscreen GUI ADT can be shown in WebXR through the XR Layers feature, but it cannot be interacted with.",
+   "quote": "It is now possible to add a fullscreen GUI ADT to WebXR using the XR Layers feature. This reuses the same API that is used on desktop, so the experience can work on both desktop and XR. Note - no interaction is possible in XR (as this is a layer that is rendered on top of the XR environment)",
+   "loc": {
+    "heading": "WebXR improvements#14753",
+    "lines": [
+     216,
+     216
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S5",
+   "summary": "The PR was merged on Feb 19, 2024.",
+   "quote": "RaananW merged 20 commits into … Feb 19, 2024",
+   "loc": {
+    "heading": "WebXR improvements - #14753",
+    "lines": [
+     186,
+     190
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S5",
+   "summary": "The PR added hand tracking as an optional feature so developers can use the hand meshes rather than static default hand models.",
+   "quote": "Added hand tracking as an optional feature - this will allow devs to use the hand meshes directly instead of seeing the static default hand models.",
+   "loc": {
+    "heading": "WebXR improvements#14753",
+    "lines": [
+     222,
+     222
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S5",
+   "summary": "The PR fixed a bug where the baseLayer was created twice with XR Layers and added a warning when attaching or detaching a feature fails.",
+   "quote": "Fix an issue where the baseLayer will be created twice when using XR Layers … Added a warning when attaching or detaching a feature didn't work as expected",
+   "loc": {
+    "heading": "WebXR improvements#14753",
+    "lines": [
+     224,
+     226
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "The author states the Layers and multiview test scenes should fail on devices that do not support them.",
+   "quote": "Layers and multiview playgrounds should fail in non-supporting devices, but everything else should work in any other device!",
+   "loc": {
+    "heading": "WebXR improvements#14753",
+    "lines": [
+     586,
+     586
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S5",
+   "summary": "The author was worried some devices would not handle the default hand-tracking support well.",
+   "quote": "There is also the aspect of the default support for hand tracking - I am a bit afraid some devices wouldn't like it at all.",
+   "loc": {
+    "heading": "WebXR improvements#14753",
+    "lines": [
+     518,
+     518
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S6",
+   "summary": "PR #12787 (merged Jul 25, 2022) stopped passing pointer events up the hierarchy when a control has isPointerBlocker set.",
+   "quote": "Don't pass pointer events up the hierarchy if a control has isPointerBlocker set",
+   "loc": {
+    "heading": "isPointerBlocker fixes#12787",
+    "lines": [
+     222,
+     222
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S6",
+   "summary": "Before that PR, InputText always passed pointer events to the scene even with isPointerBlocker true.",
+   "quote": "Fix inputText always passing pointer events to the scene even when isPointerBlocker is set to true",
+   "loc": {
+    "heading": "isPointerBlocker fixes#12787",
+    "lines": [
+     224,
+     224
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S6",
+   "summary": "The PR documented which controls set isPointerBlocker to true by default.",
+   "quote": "Add some documentation to clarify which controls set isPointerBlocker to true by default",
+   "loc": {
+    "heading": "isPointerBlocker fixes#12787",
+    "lines": [
+     226,
+     226
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S6",
+   "summary": "The merge date of the isPointerBlocker fixes.",
+   "quote": "RaananW merged 5 commits into … Jul 25, 2022",
+   "loc": {
+    "heading": "isPointerBlocker fixes - #12787",
+    "lines": [
+     186,
+     190
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "Is localhost exempt from the HTTPS requirement for WebXR?",
+   "facts": [
+    "F33",
+    "F35"
+   ],
+   "note": "the maintainer first suggests a localhost exception ('I believe'), later says there is no way around HTTPS; neither cites the secure-context rule"
+  },
+  {
+   "id": "X2",
+   "topic": "How to show 2D GUI in XR: mesh texture vs fullscreen ADT",
+   "facts": [
+    "F10",
+    "F36"
+   ],
+   "note": "the docs' legacy example uses a mesh ADT that is interactive in XR; the PR allows a fullscreen ADT in XR only through Layers and with no interaction"
+  }
+ ]
+}

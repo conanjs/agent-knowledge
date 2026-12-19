@@ -1,0 +1,837 @@
+{
+  "profile": "practitioner",
+  "question": "How do Babylon.js 9.x (latest 9.40.0) users apply the performance tools in practice, with concrete code, real inputs and outputs? (a) Reducing memory footprint; (b) culling in practice: octrees, occlusion queries, level of detail; (c) worked examples: draw-call counts or FPS before/after, playground-style snippets with the values they use.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/scene/reducingMemoryUsage",
+      "cache": "cache/232df8eace1b.txt",
+      "fetched": "2026-12-16T08:41:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/scene/optimizeOctrees",
+      "cache": "cache/c014c08aa55f.txt",
+      "fetched": "2026-12-16T08:30:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/occlusionQueries",
+      "cache": "cache/83272187b13d.txt",
+      "fetched": "2026-12-16T08:41:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/LOD",
+      "cache": "cache/425d570dcbff.txt",
+      "fetched": "2026-12-16T08:30:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://doc.babylonjs.com/guidedLearning/createAGame/performance",
+      "cache": "cache/48ac82b7f296.txt",
+      "fetched": "2026-12-16T08:42:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official guided-learning tutorial)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Babylon.js/9.40.0/packages/dev/core/src/Culling/Octrees/octreeSceneComponent.pure.ts",
+      "cache": "cache/c4821fec172b.txt",
+      "fetched": "2026-12-16T08:43:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Babylon.js/9.40.0/packages/dev/core/src/Engines/AbstractEngine/abstractEngine.query.pure.ts",
+      "cache": "cache/da064bc4d45f.txt",
+      "fetched": "2026-12-16T08:44:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Assets are cached in IndexedDB by default to cut network calls; this uses memory and can be turned off on the engine with enableOfflineSupport = false.",
+      "quote": "By default, all assets are saved in the local IndexedDB to reduce network calls when loading the same files multiple times. This feature uses memory so you can turn it off at engine level with: engine.enableOfflineSupport = false;",
+      "loc": {
+        "heading": "Turning off IndexedDB",
+        "lines": [
+          70,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Automatic recreation of resources after a WebGL context loss costs a lot of memory; it can be disabled at engine creation with the doNotHandleContextLost option.",
+      "quote": "While handy, this feature consumes a lot of memory, so you may want to turn it off when creating the engine with: … var engine = new Engine(canvas, true, { doNotHandleContextLost: true });",
+      "loc": {
+        "heading": "Turning off support for context lost / context restore",
+        "lines": [
+          78,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "doNotHandleContextLost can also be set after engine creation, but only before any resources are created.",
+      "quote": "You can also turn it off after engine creation (but before creating any resources) with: engine.doNotHandleContextLost = true;",
+      "loc": {
+        "heading": "Turning off support for context lost / context restore",
+        "lines": [
+          86,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Vertex buffers keep a CPU copy for collisions, picking, geometry editing and physics; scene.clearCachedVertexData() frees it when those features are not needed.",
+      "quote": "All vertex buffers keep a copy of their data in CPU memory to support collisions, picking, geometry editing, or physics. If you don't need to use these features, you can call this function to free associated memory: scene.clearCachedVertexData();",
+      "loc": {
+        "heading": "Removing cached vertex data",
+        "lines": [
+          92,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Textures keep an internal buffer of their source (URL string or blob buffer) for serialization and rebuild; scene.cleanCachedTextureBuffer() frees it.",
+      "quote": "In order to be able to serialize or rebuild them, all textures keep an internal buffer of the original source (this could be a string if you used a URL, but it could also be a buffer if you used a blob). If you don't need to use these features, you can call this function to free associated memory: scene.cleanCachedTextureBuffer();",
+      "loc": {
+        "heading": "Removing cached texture buffers",
+        "lines": [
+          99,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "A scene-level selection octree speeds up finding camera-visible meshes in scenes with many meshes; it is created and refreshed with scene.createOrUpdateSelectionOctree(capacity, maxDepth).",
+      "quote": "If your scene has a lot of meshes, it can be useful to create an octree to speed up visible mesh selection (e.g. finding meshes the camera can see). To do so, just call this function: var octree = scene.createOrUpdateSelectionOctree(capacity, maxDepth) You can call the function each time you want to update your octree.",
+      "loc": {
+        "heading": "Optimizing Meshes Selection for Rendering",
+        "lines": [
+          75,
+          79
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "capacity is the maximum number of meshes per octree leaf; default 64.",
+      "quote": "capacity: defines the maximum number of meshes you want on your octree's leaves. The default value is 64.",
+      "loc": {
+        "heading": "Optimizing Meshes Selection for Rendering",
+        "lines": [
+          81,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "maxDepth defaults to 2 (8*8*8 = 512 blocks per the page) and takes precedence over capacity.",
+      "quote": "maxDepth: defines the maximum depth (sub-levels) for your octree. Default value is 2, which means 8 * 8 * 8 = 512 blocks :) (This parameter takes precedence over capacity.)",
+      "loc": {
+        "heading": "Optimizing Meshes Selection for Rendering",
+        "lines": [
+          83,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "The page warns octrees can hurt performance when the scene has too few meshes.",
+      "quote": "Warning: Octrees can be counterproductive if there are not enough meshes in your scene.",
+      "loc": {
+        "heading": "Optimizing Meshes Selection for Rendering",
+        "lines": [
+          85,
+          85
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "The octree is static and ignores mesh movement; a moving mesh is pushed into octree.dynamicContent and is then always selected.",
+      "quote": "The main problem with octrees is that your meshes must be static. Indeed, an octree is not dynamic, which means that it cannot take into account a mesh's movement. If you want to have dynamic meshes while keeping your octree, you can just register a mesh as dynamic like this: octree.dynamicContent.push(mesh) In this case, the octree will always select the dynamic mesh.",
+      "loc": {
+        "heading": "Optimizing Meshes Selection for Rendering",
+        "lines": [
+          87,
+          92
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "For collisions or picking on complex meshes (example given: over 10k vertices), split the mesh with mesh.subdivide(x) and build a submesh octree with mesh.createOrUpdateSubmeshesOctree(capacity, maxDepth).",
+      "quote": "Computing collisions or clicking on complex meshes (more than 10k vertices, for instance) can be really slow. You can speed things up by subdividing your mesh into submeshes using mesh.subdivide(x) where x is the number of submeshes you want. … mesh.createOrUpdateSubmeshesOctree(capacity, maxDepth)",
+      "loc": {
+        "heading": "Optimizing Collisions and Picking",
+        "lines": [
+          96,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Use of the submesh octree is switched per purpose with useOctreeForCollisions, useOctreeForPicking and useOctreeForRenderingSelection (submesh selection after the mesh is in the camera view).",
+      "quote": "mesh.useOctreeForRenderingSelection : An octree for submeshes can even be used during mesh selection based on the camera field of view. Once a mesh is selected by the camera, the camera has to select which submeshes are visible.",
+      "loc": {
+        "heading": "Optimizing Collisions and Picking",
+        "lines": [
+          102,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "GroundMesh.optimize(chunkSize) builds an internal octree over chunkSize submeshes for rendering, picking and collisions.",
+      "quote": "By calling groundMesh.optimize(chunkSize) where chunkSize defines the number of submeshes you want, the mesh will be optimized for rendering, picking, and collisions by creating an internal octree (be sure to select an appropriate chunkSize).",
+      "loc": {
+        "heading": "GroundMesh",
+        "lines": [
+          114,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "An octree can be queried manually with select(frustumPlanes, allowDuplicate), intersects(center, radius, allowDuplicate) and intersectsRay(ray), returning a SmartArray.",
+      "quote": "select(frustumPlanes: Plane[], allowDuplicate: boolean) intersects(sphereCenter: Vector3, sphereRadius: number, allowDuplicate: boolean) intersectsRay(ray: Ray) These functions return a SmartArray where duplicates are present or not according to the allowDuplicate parameter.",
+      "loc": {
+        "heading": "Using Octrees Manually",
+        "lines": [
+          122,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "Occlusion queries arrived in Babylon.js v3.1; they decide per mesh whether it is visible and should be drawn, and are exposed through AbstractMesh.occlusionType.",
+      "quote": "Babylon.js v3.1 introduced a new feature: Occlusion Queries. … Babylon.js provides an implementation of Occlusion Queries through the occlusionType property in the AbstractMesh class.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          64,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "Meshes using occlusion queries must render after their occluders, e.g. via a higher renderingGroupId, and setRenderingAutoClearDepthStencil should keep the depth buffer between groups.",
+      "quote": "Very important: The meshes you activate for occlusion requests must be rendered after their potential occluders! The easiest way to do this is to set their renderingGroupId property to a value greater than that of the occluding meshes (don't forget to call scene.setRenderingAutoClearDepthStencil() with the appropriate parameters, as you probably won't want to clear the depth buffer between rendering groups).",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The engine draws a bounding box for the mesh inside a query; results are asynchronous, so a mesh is drawn based on the previous frame's result.",
+      "quote": "Occlusion Queries are asynchronous, and the query result for the object is usually not available in the current frame. Because of this, the object is drawn based on the query result from the previous frame. Users generally will not notice the difference unless the FPS is very low.",
+      "loc": {
+        "heading": "How Occlusion Queries Work Behind the Scenes",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "With ES6 packages, occlusion queries need the side-effect imports engine.query and boundingBoxRenderer.",
+      "quote": "import '@babylonjs/core/Engines/Extensions/engine.query'; import '@babylonjs/core/Rendering/boundingBoxRenderer';",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          80,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "Example: a 16-segment sphere of diameter 2 with occlusionType set to OCCLUSION_TYPE_OPTIMISTIC.",
+      "quote": "const sphere = MeshBuilder.CreateSphere(\"sphere1\", { segments: 16, diameter: 2 }, scene); sphere.occlusionType = AbstractMesh.OCCLUSION_TYPE_OPTIMISTIC;",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          92,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Setting isOccluded = true on an object that starts behind an opaque object keeps it hidden until the first query result arrives.",
+      "quote": "If your object is behind an opaque object by default, you can set the isOccluded property to true so the Babylon.js engine will not decide whether to render it until the query result is retrieved from the WebGL engine.",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          98,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "When managing a query directly, check engine.isQueryResultAvailable(query) first, then engine.isOcclusionQueryVisible(query), which is true for any positive result on WebGL and WebGPU.",
+      "quote": "if (engine.isQueryResultAvailable(query)) { const isVisible = engine.isOcclusionQueryVisible(query); } This method returns true for any positive result and false for zero. It provides the same visibility check for WebGL and WebGPU.",
+      "loc": {
+        "heading": "Reading a Query Result",
+        "lines": [
+          106,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "getQueryResult(query) returns the raw backend value whose positive size varies by backend, so it must not be compared to a fixed positive number.",
+      "quote": "Use getQueryResult(query) only when you need the raw backend value. The size of a positive raw value is backend-specific and may be greater than 1, so do not compare it with a fixed positive value.",
+      "loc": {
+        "heading": "Reading a Query Result",
+        "lines": [
+          114,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Because results can take several frames, occlusionRetryCount sets how many frames to wait before the query is interrupted; occlusionType then decides what happens.",
+      "quote": "Because of this, the object may take several frames to appear while waiting for the query result. In this case, you can use the occlusionRetryCount property to set the number of waiting frames before the query is interrupted.",
+      "loc": {
+        "heading": "Advanced",
+        "lines": [
+          118,
+          118
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "On interruption, OPTIMISTIC renders the mesh; STRICT keeps its last visible or hidden state.",
+      "quote": "OCCLUSION_TYPE_OPTIMISTIC: this option will render the mesh if a break happens. OCCLUSION_TYPE_STRICT: this option will restore the last state of the object, whether visible remains visible or hidden remains hidden.",
+      "loc": {
+        "heading": "Advanced",
+        "lines": [
+          120,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Guidance: for an object that must appear, set occlusionRetryCount with OPTIMISTIC; for one that can wait, leave occlusionRetryCount unset or use STRICT.",
+      "quote": "In that case, you could set occlusionRetryCount and set occlusionType to optimistic so the object will be rendered if the query result is not available. If your object can wait until the query is available, do not set occlusionRetryCount, or use occlusionType set to strict",
+      "loc": {
+        "heading": "Advanced",
+        "lines": [
+          124,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Example values: occlusionRetryCount = 10 with OCCLUSION_TYPE_STRICT.",
+      "quote": "sphere.occlusionRetryCount = 10; sphere.occlusionType = AbstractMesh.OCCLUSION_TYPE_STRICT;",
+      "loc": {
+        "heading": "Advanced",
+        "lines": [
+          130,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "The WebGL query algorithm is chosen with occlusionQueryAlgorithmType.",
+      "quote": "In Babylon.js, you can also set the WebGL Occlusion Queries algorithm type using the occlusionQueryAlgorithmType property.",
+      "loc": {
+        "heading": "Advanced",
+        "lines": [
+          134,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "LOD picks a different mesh by distance from the viewer by default, or by screen coverage.",
+      "quote": "This feature allows you to specify different meshes based on distance from the viewer (by default), or screen coverage.",
+      "loc": {
+        "heading": "Levels of Detail (LOD)",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Worked example: torus knots with 128/32/24/16 radial segments added as LOD levels at distances 15, 30, 45, and a null level at 55.",
+      "quote": "knot00.addLODLevel(15, knot01); knot00.addLODLevel(30, knot02); knot00.addLODLevel(45, knot03); knot00.addLODLevel(55, null);",
+      "loc": {
+        "heading": "Levels of Detail (LOD)",
+        "lines": [
+          83,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The first addLODLevel argument is a camera distance beyond which that level is used.",
+      "quote": "The first parameter used with addLODLevel defines the distance to the camera. Beyond this distance, the specified level is used.",
+      "loc": {
+        "heading": "Levels of Detail (LOD)",
+        "lines": [
+          91,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "A null LOD level stops rendering the mesh beyond that distance; each level may have its own material.",
+      "quote": "Each level is independent and can have its own material. By defining a level of detail as null, you disable rendering of the current mesh when it is viewed beyond the indicated distance from the camera.",
+      "loc": {
+        "heading": "Levels of Detail (LOD)",
+        "lines": [
+          93,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "A mesh used as a LOD level is linked to its parent mesh and cannot be rendered directly.",
+      "quote": "When a mesh is used as a level of detail for another mesh, it is linked to it and cannot be rendered directly.",
+      "loc": {
+        "heading": "Levels of Detail (LOD)",
+        "lines": [
+          96,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "removeLODLevel takes the level mesh, or null to remove the null level.",
+      "quote": "You can remove a LOD level with removeLODLevel: knot00.removeLODLevel(knot02); knot00.removeLODLevel(null);",
+      "loc": {
+        "heading": "Levels of Detail (LOD)",
+        "lines": [
+          98,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "Screen coverage is the 0-1 ratio of the mesh's screen area to the whole screen and is scale-independent, unlike distance.",
+      "quote": "Screen coverage is computed as a ratio between 0 and 1 of the mesh's rendered screen surface area over the total screen surface area. This method has the notable advantage of being scale-independent compared to distance comparison",
+      "loc": {
+        "heading": "Levels of Detail (LOD)",
+        "lines": [
+          104,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "useLODScreenCoverage = true makes all cutoff values be read as screen coverages.",
+      "quote": "knot00.useLODScreenCoverage = true; Now, all LOD levels cutoff values will be interpreted as screen coverages.",
+      "loc": {
+        "heading": "Levels of Detail (LOD)",
+        "lines": [
+          108,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "With screen coverage, values must be in 0-1 and a bigger value means a more detailed level, the reverse of distance; example cutoffs 0.7, 0.1, 0.01.",
+      "quote": "Second, a bigger value means a bigger size on the screen, and thus a more detailed LOD. This is the opposite order from distance, where a greater distance means a smaller size and therefore a less detailed LOD: knot00.addLODLevel(0.7, knot01); knot00.addLODLevel(0.1, knot02); knot00.addLODLevel(0.01, knot03);",
+      "loc": {
+        "heading": "Levels of Detail (LOD)",
+        "lines": [
+          118,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Instances use the LOD levels of their root mesh with no extra setup; the example disables the root and creates instances in a grid.",
+      "quote": "By default, instances will use the LOD defined on the root mesh. You do not have to specify anything on the instances:",
+      "loc": {
+        "heading": "Using LOD and instances",
+        "lines": [
+          130,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "In the guided-learning game, the listed changes cut draw calls from a little over 1000 to about 460.",
+      "quote": "The purpose of this performance section is to specifically reduce the number of draw calls being made. In the current state of the game, it is a little over 1000. After the changes listed below are made, it drops to about 460.",
+      "loc": {
+        "heading": "Summary",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Before that, removing shadow casting from all meshes was the biggest gain: about 8000 draw calls at first, hurting mobile and web but not a local PC.",
+      "quote": "The most impactful was the removal of all meshes casting shadows. This added a ton of draw calls because of how many different meshes were actually in the scene. When first inspecting the draw calls, there were about 8000 being made. This wasn't noticeable on a local PC server, but it severely impacted mobile and web performance.",
+      "loc": {
+        "heading": "Summary",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "The author measured draw calls with spector.js.",
+      "quote": "You can check draw calls by using: spector.js.",
+      "loc": {
+        "heading": "Summary",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "A model with separate materials per colour was split into separate meshes on import; a colour-palette texture with UV mapping, and joining meshes in Blender, reduced the mesh count.",
+      "quote": "My character mesh, although a \"single mesh\" in Blender, was split into separate meshes when imported into Babylon because I used separate materials for different colors. What I did to reduce this was use a color palette texture material plus UV mapping.",
+      "loc": {
+        "heading": "Character",
+        "lines": [
+          74,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Restricting the glow layer to the lantern meshes with addIncludedOnlyMesh reduced draw calls.",
+      "quote": "limiting which meshes are affected by the glow layer will reduce the number of draw calls since it renders only the included meshes. … gl.addIncludedOnlyMesh(lantern.mesh);",
+      "loc": {
+        "heading": "Glow Layer",
+        "lines": [
+          84,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Creating lights at runtime caused a lag from shader updates; pre-creating all lights with intensity 0 made the cost constant.",
+      "quote": "This was due to the shaders updating since we were dynamically creating lights. The solution to this was to pre-create all lights with intensity 0 -- a constant cost.",
+      "loc": {
+        "heading": "Lights",
+        "lines": [
+          122,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "In 9.40.0 source, createOrUpdateSelectionOctree defaults are maxCapacity = 64 and maxDepth = 2.",
+      "quote": "Scene.prototype.createOrUpdateSelectionOctree = function (maxCapacity = 64, maxDepth = 2): Octree<AbstractMesh> {",
+      "loc": {
+        "heading": "export function RegisterOctreeSceneComponent(): void {",
+        "lines": [
+          160,
+          160
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "The selection octree is created once (later calls keep the first capacity and depth) and each call refits it to the scene's world extents over scene.meshes.",
+      "quote": "if (!this._selectionOctree) { … const worldExtends = this.getWorldExtends(); … this._selectionOctree.update(worldExtends.min, worldExtends.max, this.meshes);",
+      "loc": {
+        "heading": "export function RegisterOctreeSceneComponent(): void {",
+        "lines": [
+          167,
+          174
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "Active-mesh candidates come from the octree's frustum select when an octree exists, otherwise from the scene's default candidate list.",
+      "quote": "return this.scene._selectionOctree?.select(this.scene.frustumPlanes) || this.scene._getDefaultMeshCandidates();",
+      "loc": {
+        "heading": "export class OctreeSceneComponent {",
+        "lines": [
+          84,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "Meshes imported after creation are added to the scene octree via onMeshImportedObservable, and removed meshes are spliced out of dynamicContent.",
+      "quote": "this.scene.onMeshImportedObservable.add((mesh: AbstractMesh) => { const sceneOctree = this.scene.selectionOctree; if (sceneOctree !== undefined && sceneOctree !== null) { sceneOctree.addMesh(mesh); } });",
+      "loc": {
+        "heading": "export class OctreeSceneComponent {",
+        "lines": [
+          71,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "The submesh octree is used for rendering selection only when useOctreeForRenderingSelection is true.",
+      "quote": "if (mesh._submeshesOctree && mesh.useOctreeForRenderingSelection) { const intersections = mesh._submeshesOctree.select(this.scene.frustumPlanes);",
+      "loc": {
+        "heading": "export class OctreeSceneComponent {",
+        "lines": [
+          93,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "The createOrUpdateSubmeshesOctree doc comment says a decent number of submeshes is needed for a gain; defaults are 64 and 2.",
+      "quote": "Please note that you must have a decent number of submeshes to get performance improvements when using an octree",
+      "loc": {
+        "heading": "export function RegisterOctreeSceneComponent(): void {",
+        "lines": [
+          189,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "Per-mesh occlusion defaults in 9.40.0: occlusionRetryCount = -1, occlusionType = OCCLUSION_TYPE_NONE, occlusionQueryAlgorithmType = OCCLUSION_ALGORITHM_TYPE_CONSERVATIVE.",
+      "quote": "public occlusionRetryCount = -1; /** @internal */ public occlusionType = AbstractMesh.OCCLUSION_TYPE_NONE; /** @internal */ public occlusionQueryAlgorithmType = AbstractMesh.OCCLUSION_ALGORITHM_TYPE_CONSERVATIVE;",
+      "loc": {
+        "heading": "export class _OcclusionDataStorage {",
+        "lines": [
+          27,
+          33
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "The retry counter only interrupts a pending query when occlusionRetryCount is not -1 and the counter exceeds it; then OPTIMISTIC sets isOccluded false and STRICT keeps the last value.",
+      "quote": "if (dataStorage.occlusionRetryCount !== -1 && dataStorage.occlusionInternalRetryCounter > dataStorage.occlusionRetryCount) { … dataStorage.isOccluded = dataStorage.occlusionType === AbstractMesh.OCCLUSION_TYPE_OPTIMISTIC ? false : dataStorage.isOccluded;",
+      "loc": {
+        "heading": "AbstractMesh.prototype._checkOcclusionQuery = function (checkOnly: boolean) {",
+        "lines": [
+          205,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "While a query is still pending and under the retry limit, an OPTIMISTIC mesh is reported not occluded; any other type returns its last isOccluded value.",
+      "quote": "return dataStorage.occlusionType === AbstractMesh.OCCLUSION_TYPE_OPTIMISTIC ? false : dataStorage.isOccluded;",
+      "loc": {
+        "heading": "AbstractMesh.prototype._checkOcclusionQuery = function (checkOnly: boolean) {",
+        "lines": [
+          212,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "OCCLUSION_TYPE_NONE, a device without supportOcclusionQuery, or a missing query extension all force isOccluded = false.",
+      "quote": "if (dataStorage.occlusionType === AbstractMesh.OCCLUSION_TYPE_NONE) { dataStorage.isOccluded = false; return false; } const engine = this.getEngine(); if (!engine.getCaps().supportOcclusionQuery) { dataStorage.isOccluded = false;",
+      "loc": {
+        "heading": "AbstractMesh.prototype._checkOcclusionQuery = function (checkOnly: boolean) {",
+        "lines": [
+          178,
+          186
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "Base isOcclusionQueryVisible is getQueryResult(query) > 0; an available result sets isOccluded to its negation.",
+      "quote": "AbstractEngine.prototype.isOcclusionQueryVisible = function (query: OcclusionQuery): boolean { return this.getQueryResult(query) > 0; };",
+      "loc": {
+        "heading": "export class _OcclusionDataStorage {",
+        "lines": [
+          72,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "The query wraps a bounding-box draw from the scene's bounding box renderer, between beginOcclusionQuery and endOcclusionQuery with the mesh's algorithm type.",
+      "quote": "if (this._occlusionQuery && engine.beginOcclusionQuery(dataStorage.occlusionQueryAlgorithmType, this._occlusionQuery)) { occlusionBoundingBoxRenderer.renderOcclusionBoundingBox(this); engine.endOcclusionQuery(dataStorage.occlusionQueryAlgorithmType);",
+      "loc": {
+        "heading": "AbstractMesh.prototype._checkOcclusionQuery = function (checkOnly: boolean) {",
+        "lines": [
+          230,
+          232
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does a mesh stay hidden while its occlusion query is pending?",
+      "facts": [
+        "F23",
+        "F52"
+      ],
+      "note": "the doc says the object may take several frames to appear while waiting; the 9.40.0 code reports an OPTIMISTIC mesh as not occluded while pending, so the delay applies to STRICT (or isOccluded = true) only"
+    },
+    {
+      "id": "X2",
+      "topic": "is the selection octree fully static after creation?",
+      "facts": [
+        "F10",
+        "F47"
+      ],
+      "note": "the doc says the octree cannot follow mesh movement and needs dynamicContent; the code also adds meshes imported later through onMeshImportedObservable, a case the doc does not mention"
+    },
+    {
+      "id": "X3",
+      "topic": "what does occlusionRetryCount do when left unset?",
+      "facts": [
+        "F25",
+        "F51"
+      ],
+      "note": "the doc says leave occlusionRetryCount unset for objects that can wait; the code shows the default -1 means the query is never interrupted"
+    }
+  ]
+}

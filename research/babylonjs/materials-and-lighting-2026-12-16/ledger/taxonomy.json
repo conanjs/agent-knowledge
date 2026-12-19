@@ -1,0 +1,704 @@
+{
+  "profile": "taxonomy",
+  "question": "In Babylon.js 9 (9.0.0 published 2026-03-26; latest 9.40.0 published 2026-12-14), name the parts and the terms the official docs and API use for materials, textures, lights and shadows, with one definition per term: material classes (StandardMaterial, PBRMaterial, PBRMetallicRoughnessMaterial, PBRSpecularGlossinessMaterial, OpenPBRMaterial if 9.x ships it, NodeMaterial); the two PBR workflows (metallic-roughness, specular-glossiness); environment and image-based lighting terms (environmentTexture, .env files, CubeTexture, HDRCubeTexture, scene.createDefaultEnvironment, reflection probe); Node Material Editor (NME) terms (blocks, connection points, build, snippet); texture classes and formats (Texture, KTX2/Basis Universal, RenderTargetTexture, sampling modes, gammaSpace); the four light types (point, directional, spot, hemispheric); and the shadow classes (ShadowGenerator, CascadedShadowGenerator) and shadow filter names. Where a term was renamed or added in 9.x, give the 9.x name.",
+  "terms": [
+    "material",
+    "StandardMaterial",
+    "PBRMaterial",
+    "PBRMetallicRoughnessMaterial",
+    "PBRSpecularGlossinessMaterial",
+    "metallic roughness convention",
+    "specular glossiness convention",
+    "metallicRoughnessTexture",
+    "specularGlossinessTexture",
+    "environmentTexture",
+    "CubeTexture.CreateFromPrefilteredData",
+    "NodeMaterial",
+    "Node Material Editor (NME)",
+    "block",
+    "InputBlock",
+    "connection point",
+    "connectTo",
+    "build",
+    "snippet",
+    "ParseFromSnippetAsync",
+    "ShaderLanguage.WGSL",
+    "Light",
+    "LIGHTTYPEID_POINTLIGHT",
+    "LIGHTTYPEID_DIRECTIONALLIGHT",
+    "LIGHTTYPEID_SPOTLIGHT",
+    "LIGHTTYPEID_HEMISPHERICLIGHT",
+    "LIGHTTYPEID_RECT_AREALIGHT",
+    "falloffType",
+    "intensityMode",
+    "ShadowGenerator",
+    "shadow map (RenderTargetTexture)",
+    "FILTER_NONE",
+    "FILTER_EXPONENTIALSHADOWMAP",
+    "FILTER_POISSONSAMPLING",
+    "FILTER_BLUREXPONENTIALSHADOWMAP",
+    "FILTER_CLOSEEXPONENTIALSHADOWMAP",
+    "FILTER_BLURCLOSEEXPONENTIALSHADOWMAP",
+    "FILTER_PCF",
+    "FILTER_PCSS",
+    "filteringQuality",
+    "bias",
+    "normalBias"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials",
+      "cache": "cache/84213e3b0b96.txt",
+      "fetched": "2026-12-16T08:23:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/toolsAndResources/nme",
+      "cache": "cache/d191739b12b3.txt",
+      "fetched": "2026-12-16T08:23:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/using/introToPBR",
+      "cache": "cache/d0e8f32441b3.txt",
+      "fetched": "2026-12-16T08:24:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/node_material/nodeMaterial",
+      "cache": "cache/2603f77227b5.txt",
+      "fetched": "2026-12-16T08:24:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Lights/Shadows/shadowGenerator.ts",
+      "cache": "cache/81eb433525fa.txt",
+      "fetched": "2026-12-16T08:24:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Lights/light.ts",
+      "cache": "cache/7556b2aead61.txt",
+      "fetched": "2026-12-16T08:24:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The materials overview defines a material as what gives meshes color and texture; one material can be shared by many meshes, and several materials can go on one mesh.",
+      "quote": "Materials give your meshes color and texture. One material in Babylon.js can be used to cover as many meshes as you wish.",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          62,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The overview defines node materials as materials built on custom shaders without writing shader code.",
+      "quote": "Node materials allow you to create a material based on custom shaders but without having to deal with shader code.",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S2",
+      "summary": "The Node Material Editor is a visual editor, introduced in Babylon.js 4.1, in which the user connects blocks to make shaders.",
+      "quote": "Starting with Babylon.js 4.1, the Node Material Editor was introduced. This visual editor lets you connect blocks together to make shaders.",
+      "loc": {
+        "heading": "Creating Shaders The Easy Way",
+        "lines": [
+          60,
+          60
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "The NME page names two NME extension features: custom blocks and custom frames.",
+      "quote": "Learn all about how to create custom blocks in the super handy Node Material Editor.",
+      "loc": {
+        "heading": "Node Material Editor Custom Blocks",
+        "lines": [
+          92,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S3",
+      "summary": "PBR in Babylon.js is implemented by the PBRMaterial class, which holds all physically based rendering features.",
+      "quote": "In Babylon.js, PBR is implemented through PBRMaterial. This material contains all the features required by modern physically based rendering.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          80,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S3",
+      "summary": "PBRMetallicRoughnessMaterial and PBRSpecularGlossinessMaterial are two simplified materials, each following a glTF convention; metallic-roughness is the recommended one.",
+      "quote": "The two additional materials are PBRMetallicRoughnessMaterial and PBRSpecularGlossinessMaterial. They both implement a specific convention based on GLTF specifications: … Metallic roughness convention (This is the recommended convention) … Specular glossiness convention",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          86,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S3",
+      "summary": "In the metallic-roughness material, baseColor means the F0 reflectance for metals and the diffuse color for non-metals.",
+      "quote": "When the material is a metal, the base color is the specific measured reflectance value at normal incidence (F0). For a non-metal the base color represents the reflected diffuse color of the material.",
+      "loc": {
+        "heading": "PBRMetallicRoughnessMaterial",
+        "lines": [
+          96,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S3",
+      "summary": "metallicRoughnessTexture packs metallic in the B channel and roughness in the G channel, with optional ambient occlusion in R.",
+      "quote": "metallicRoughnessTexture: Texture containing both the metallic value in the B channel and the roughness value in the G channel to keep better precision. Ambient occlusion can also be saved in R channel.",
+      "loc": {
+        "heading": "PBRMetallicRoughnessMaterial",
+        "lines": [
+          102,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "Moving from StandardMaterial to PBR in the simplest setup only means instantiating PBRMetallicRoughnessMaterial instead.",
+      "quote": "your only change will be to instantiate a PBRMetallicRoughnessMaterial instead of a StandardMaterial.",
+      "loc": {
+        "heading": "PBRMetallicRoughnessMaterial",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "environmentTexture is the property that supplies what a reflective PBR surface reflects; the page sets it from a prefiltered DDS with CubeTexture.CreateFromPrefilteredData.",
+      "quote": "But in this case, we need something to reflect. To define this environment, just add this line: … pbr.environmentTexture = CubeTexture.CreateFromPrefilteredData(\"/textures/environment.dds\", scene);",
+      "loc": {
+        "heading": "PBRMetallicRoughnessMaterial",
+        "lines": [
+          146,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "The specular-glossiness material's inputs: specularColor (how reflective) and glossiness (how sharp the reflection is), packed per pixel in specularGlossinessTexture (RGB specular, A glossiness).",
+      "quote": "specularColor: Specifies the specular color of the material. This indicates how reflective the material is (none to mirror). … glossiness: Specifies the glossiness of the material. This indicates \"how sharp is the reflection\". … specularGlossinessTexture: Specifies both the specular color RGB and the glossiness A of the material per pixel.",
+      "loc": {
+        "heading": "PBRSpecularGlossinessMaterial",
+        "lines": [
+          204,
+          208
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "A PBR scene can be lit by the environment texture alone or by adding dynamic lights; by default light intensity falls off with inverse squared distance.",
+      "quote": "You can decide to have no light and only use the environment texture to light your scene or you can decide to add additional light sources to enhance your rendering. … By default, light intensities are computed using the inverse squared distance from the source.",
+      "loc": {
+        "heading": "Light setup",
+        "lines": [
+          258,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "The PBR page states the units of light intensity per light type: point and spot in luminous intensity, directional and hemispheric in illuminance, written as nit, cd/m2.",
+      "quote": "Point and Spot lights are defined in luminous intensity (candela, m/sr) … Directional and Hemispheric lights in illuminance (nit, cd/m2)",
+      "loc": {
+        "heading": "Light setup",
+        "lines": [
+          264,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S4",
+      "summary": "The Node Material replaces shader code either by the Node Material Editor UI or by creating and connecting node blocks in code.",
+      "quote": "The Node Material allows you to avoid writing complicated shader language code by replacing it with simpler workflows: either using a UI (the Node Material Editor) or creating and connecting node blocks in your scene code (the Node Material blocks).",
+      "loc": {
+        "heading": "Node Material",
+        "lines": [
+          74,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S4",
+      "summary": "NodeMaterial generates GLSL by default; the shaderLanguage option set to ShaderLanguage.WGSL makes it generate WebGPU shaders directly.",
+      "quote": "shaderLanguage: By default, the node material will generate GLSL shaders but if you set that parameter to BABYLON.ShaderLanguage.WGSL, it will generate shaders for WebGPU (without needing to cross-compile them from GLSL to WGSL)",
+      "loc": {
+        "heading": "Initial steps",
+        "lines": [
+          96,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S4",
+      "summary": "Blocks are added by instantiating block classes; input blocks hold a value or name its source (system value, attribute, uniform, constant).",
+      "quote": "Blocks can be added by just instantiating them:",
+      "loc": {
+        "heading": "Adding blocks",
+        "lines": [
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S4",
+      "summary": "An input block flagged isConstant is not updated dynamically, so no uniform is generated for it.",
+      "quote": "When you manually set the value of an InputNode, you can flag it as node.isConstant to indicate that the value will not be dynamically updated and thus the node material will be able to optimize the block by not generating a uniform for this value.",
+      "loc": {
+        "heading": "Adding blocks",
+        "lines": [
+          180,
+          180
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S4",
+      "summary": "block.connectTo(otherBlock) auto-picks an output of the first block and a free input of the second; a specific output and input (connection points) can also be wired directly.",
+      "quote": "By default, calling block.connectTo(otherBlock) will try to establish a connection by picking an output from the first block and connecting it to an available input in the second one:",
+      "loc": {
+        "heading": "Connecting blocks",
+        "lines": [
+          198,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S4",
+      "summary": "Connection points can be tested with canConnectTo; connecting incompatible connection points throws, and disconnectFrom removes a link.",
+      "quote": "The system will throw an exception if you try to connect two incompatible connection points. … When connected, two connection points can be disconnected with:",
+      "loc": {
+        "heading": "Connecting blocks",
+        "lines": [
+          234,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "Building compiles the node graph into vertex and fragment shaders via nodeMaterial.build(); passing true logs the final shaders.",
+      "quote": "Once set up, you can ask the Node Material to build its internal shaders (vertex and fragment) by calling nodeMaterial.build(true). You can set the boolean parameter to true to get a log of the final shaders in the console.",
+      "loc": {
+        "heading": "Building the Node Material",
+        "lines": [
+          270,
+          270
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "The editor opens with nodematerial.edit(), which must be called from a user interaction, or from the Inspector.",
+      "quote": "To invoke the editor you can call nodematerial.edit() but this code must be called inside a user interaction (like a click event).",
+      "loc": {
+        "heading": "Using the Node Material Editor",
+        "lines": [
+          376,
+          376
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "Shader promotion moves some fragment nodes to the vertex shader; a node's Target property (Neutral by default, or Fragment, Vertex) controls it.",
+      "quote": "You can change this behavior by setting the \"Target\" property of any given node to either \"Fragment\" or \"Vertex.\" By default, this property is set to \"Neutral,\" which allows the optimization to occur.",
+      "loc": {
+        "heading": "Shader Promotion Optimization",
+        "lines": [
+          525,
+          525
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "A snippet is an immutable unique URL that NME saves to; NodeMaterial.ParseFromSnippetAsync loads a node material from its snippet ID, and ParseFromFileAsync loads a saved file.",
+      "quote": "When using the Node Material Editor, you also have the option to save your work using a unique URL (like the Playground, for instance). You can then share these URLs (which are immutable).",
+      "loc": {
+        "heading": "Sharing unique URLs",
+        "lines": [
+          547,
+          547
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The snippet-loading call is NodeMaterial.ParseFromSnippetAsync(id, scene); the ID _BLANK starts a new node material.",
+      "quote": "NodeMaterial.ParseFromSnippetAsync(\"2F999G\", scene).then((nodeMaterial) => {",
+      "loc": {
+        "heading": "Loading from a snippet (unique URL)",
+        "lines": [
+          559,
+          559
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S5",
+      "summary": "At 9.40.0, ShadowGenerator is the default IShadowGenerator implementation and the main object that generates shadows.",
+      "quote": "Default implementation IShadowGenerator. This is the main object responsible of generating shadows in the framework.",
+      "loc": {
+        "heading": "export interface IShadowGenerator {",
+        "lines": [
+          163,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "Each shadow-casting light needs its own ShadowGenerator; the constructor takes the shadow map size and the light.",
+      "quote": "A ShadowGenerator is the required tool to use the shadows. Each light casting shadows needs to use its own ShadowGenerator.",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          1004,
+          1005
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "The shadow map is a RenderTargetTexture (RTT), usually storing depth seen from the light.",
+      "quote": "Gets the main RTT containing the shadow map (usually storing depth from the light point of view).",
+      "loc": {
+        "heading": "export interface IShadowGenerator {",
+        "lines": [
+          90,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "Filter constants 0-2: FILTER_NONE (no filtering), FILTER_EXPONENTIALSHADOWMAP (ESM), FILTER_POISSONSAMPLING (Poisson-sampled percentage closer filtering).",
+      "quote": "Shadow generator mode None: no filtering applied. … public static readonly FILTER_NONE = 0; … Shadow generator mode ESM: Exponential Shadow Mapping. … public static readonly FILTER_EXPONENTIALSHADOWMAP = 1; … Shadow generator mode Poisson Sampling: Percentage Closer Filtering.",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          182,
+          191
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "Filter constants 3-5: FILTER_BLUREXPONENTIALSHADOWMAP (blurred ESM), FILTER_CLOSEEXPONENTIALSHADOWMAP and FILTER_BLURCLOSEEXPONENTIALSHADOWMAP (ESM with inverse exponential against edge artifacts, unblurred and blurred).",
+      "quote": "public static readonly FILTER_BLUREXPONENTIALSHADOWMAP = 3; … Shadow generator mode ESM: Exponential Shadow Mapping using the inverse of the exponential preventing edge artifacts on steep falloff. … public static readonly FILTER_CLOSEEXPONENTIALSHADOWMAP = 4; … public static readonly FILTER_BLURCLOSEEXPONENTIALSHADOWMAP = 5;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          199,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "Filter constants 6-7: FILTER_PCF (percentage closer filtering) and FILTER_PCSS (percentage closer soft shadows, contact hardening); both use WebGL 2 shadow samplers and fall back to Poisson sampling on WebGL 1.",
+      "quote": "Shadow generator mode PCF: Percentage Closer Filtering benefits from Webgl 2 shadow samplers. Fallback to Poisson Sampling in Webgl 1 … public static readonly FILTER_PCF = 6; … Shadow generator mode PCSS: Percentage Closering Soft Shadow. benefits from Webgl 2 shadow samplers. Fallback to Poisson Sampling in Webgl 1 Contact Hardening … public static readonly FILTER_PCSS = 7;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          213,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "filteringQuality presets QUALITY_HIGH (0), QUALITY_MEDIUM (1), QUALITY_LOW (2) apply only to PCF and PCSS and set the kernel and tap counts.",
+      "quote": "Reserved for PCF and PCSS Highest Quality. Execute PCF on a 5*5 kernel improving a lot the shadow aliasing artifacts. Execute PCSS with 32 taps blocker search and 64 taps PCF. … public static readonly QUALITY_HIGH = 0;",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          226,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "Lights that need a cube shadow map (point lights) downgrade blurred ESM to unblurred ESM and PCF/PCSS to Poisson sampling, because blurring or PCF on a cubemap is too expensive.",
+      "quote": "// Blurring the cubemap is going to be too expensive. Reverting to unblurred version if (this._light.needCube()) {",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          462,
+          463
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "The filters are also set with boolean shortcuts: usePercentageCloserFiltering for PCF and useContactHardeningShadow for PCSS (likewise usePoissonSampling, useExponentialShadowMap and others).",
+      "quote": "Gets if the current filter is set to \"PCSS\" (contact hardening). … public get useContactHardeningShadow(): boolean {",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          634,
+          636
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "bias is a depth offset along the light direction against shadow acne (default 0.00005); normalBias offsets along the normal.",
+      "quote": "protected _bias = 0.00005; … Gets the bias: offset applied on the depth preventing acnea (in light direction).",
+      "loc": {
+        "heading": "export class ShadowGenerator implements IShadowGenerator {",
+        "lines": [
+          295,
+          297
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S6",
+      "summary": "Light is the abstract base class of all lights; meshes let light through unless shadow generation is on, and the default number of lights is four.",
+      "quote": "Base class of all the lights in Babylon. It groups all the generic information about lights. … All meshes allow light to pass through them unless shadow generation is activated. The default number of lights allowed is four but this can be increased.",
+      "loc": {
+        "heading": "import { SerializationHelper } from \"../Misc/decorators.serialization\";",
+        "lines": [
+          20,
+          22
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S6",
+      "summary": "At 9.40.0 the light type IDs are point, directional, spot and hemispheric, plus a fifth: the rect area light (LIGHTTYPEID_RECT_AREALIGHT).",
+      "quote": "Light type const id of the point light. … public static readonly LIGHTTYPEID_POINTLIGHT = LightConstants.LIGHTTYPEID_POINTLIGHT; … Light type const id of the directional light. … public static readonly LIGHTTYPEID_DIRECTIONALLIGHT = LightConstants.LIGHTTYPEID_DIRECTIONALLIGHT; … Light type const id of the spot light. … public static readonly LIGHTTYPEID_SPOTLIGHT = LightConstants.LIGHTTYPEID_SPOTLIGHT; … Light type const id of the hemispheric light. … public static readonly LIGHTTYPEID_HEMISPHERICLIGHT = LightConstants.LIGHTTYPEID_HEMISPHERICLIGHT;",
+      "loc": {
+        "heading": "export abstract class Light extends Node implements ISortableLight {",
+        "lines": [
+          95,
+          109
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "The fifth light type ID at 9.40.0 is the area light.",
+      "quote": "Light type const id of the area light. … public static readonly LIGHTTYPEID_RECT_AREALIGHT = LightConstants.LIGHTTYPEID_RECT_AREALIGHT;",
+      "loc": {
+        "heading": "export abstract class Light extends Node implements ISortableLight {",
+        "lines": [
+          112,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "The debug string of a light names types Point, Directional, Spot, Hemispheric and Clustered by type ID.",
+      "quote": "ret += \", type: \" + [\"Point\", \"Directional\", \"Spot\", \"Hemispheric\", \"Clustered\"][this.getTypeID()];",
+      "loc": {
+        "heading": "export abstract class Light extends Node implements ISortableLight {",
+        "lines": [
+          506,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "falloffType selects the falloff law: FALLOFF_DEFAULT (per material), FALLOFF_PHYSICAL (inverse square), FALLOFF_GLTF, FALLOFF_STANDARD; it only affects PBR materials for now.",
+      "quote": "Falloff Physical: light is falling off following the inverse squared distance law.",
+      "loc": {
+        "heading": "export abstract class Light extends Node implements ISortableLight {",
+        "lines": [
+          32,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "falloffType is only useful for PBR materials at the moment.",
+      "quote": "Note: This is only useful for PBR Materials at the moment. This could be extended if required to other types of materials.",
+      "loc": {
+        "heading": "export abstract class Light extends Node implements ISortableLight {",
+        "lines": [
+          134,
+          135
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "Intensity mode units in the source: INTENSITYMODE_AUTOMATIC uses luminous intensity for point/spot and illuminance for directional; illuminance is lux (lm/m^2) and luminance is nit (cd/m^2).",
+      "quote": "Each light type uses the default quantity according to its type: point/spot lights use luminous intensity directional lights use illuminance … lux (lm/m^2) … nit (cd/m^2)",
+      "loc": {
+        "heading": "export abstract class Light extends Node implements ISortableLight {",
+        "lines": [
+          71,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "Light.diffuse gives the basic color; Light.specular gives the highlight color and does not affect PBR materials.",
+      "quote": "Specular produces a highlight color on an object. Note: This is not affecting PBR materials.",
+      "loc": {
+        "heading": "export abstract class Light extends Node implements ISortableLight {",
+        "lines": [
+          123,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "shadowEnabled turns a light's shadows on or off without detaching its shadow generator.",
+      "quote": "Gets whether or not the shadows are enabled for this light. This can help turning off/on shadow without detaching the current shadow generator.",
+      "loc": {
+        "heading": "export abstract class Light extends Node implements ISortableLight {",
+        "lines": [
+          221,
+          222
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "unit of directional (and hemispheric) light intensity",
+      "facts": [
+        "F13",
+        "F41"
+      ],
+      "note": "introToPBR pairs illuminance with 'nit, cd/m2'; light.ts at 9.40.0 gives illuminance as lux (lm/m^2) and nit (cd/m^2) as luminance"
+    },
+    {
+      "id": "X2",
+      "topic": "how many light types Babylon.js has",
+      "facts": [
+        "F36",
+        "F37",
+        "F38"
+      ],
+      "note": "question assumes four types; light.ts at 9.40.0 adds LIGHTTYPEID_RECT_AREALIGHT, and its toString lists a fifth name 'Clustered'"
+    }
+  ]
+}
