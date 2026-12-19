@@ -71,7 +71,7 @@ Three actors take part:
 With Cache Components enabled, a `generateMetadata` that reads runtime data (`cookies()`, `headers()`, `params`, `searchParams`) or fetches uncached data defers to request time ✅[^gm]; the fixes are in `nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md`.
 
 ## Worked example
-A route `/about` with a root layout, a page that sets only a title, and a generated OG image file.
+**Source walkthrough, not a recorded run.** A route `/about` with a root layout, a page that sets only a title, and a generated OG image file; each result is derived from the cited reference pages, not read from a rendered page.
 
 | Step | File and value | Result in the `<head>` of `/about` |
 |---|---|---|

@@ -75,7 +75,7 @@ Three actors take part:
 11. **Switches.** New App Router apps created with the recommended `create-next-app` defaults already have Cache Components and Partial Prefetching enabled; an existing app adds `cacheComponents` and `partialPrefetching` to its Next config. `partialPrefetching` should be set explicitly, because leaving it unset logs a warning; both features will be enabled everywhere in the next major release, and the options will be removed ✅[^caching]. Next.js 16 removed the experimental PPR flag and the route-level `experimental_ppr`; PPR is opted into with `cacheComponents` ✅[^upgrade].
 
 ## Worked example
-The docs' blog page from the Mental model, with Cache Components enabled ✅[^caching]. `BlogPosts` starts with `'use cache'` and fetches the posts; `UserPreferences` reads the `theme` cookie with `(await cookies()).get('theme')?.value || 'light'`.
+**Source walkthrough, not a recorded run.** The docs' blog page from the Mental model, with Cache Components enabled; each row restates what the Caching page says happens ✅[^caching]. `BlogPosts` starts with `'use cache'` and fetches the posts; `UserPreferences` reads the `theme` cookie with `(await cookies()).get('theme')?.value || 'light'`.
 
 | Moment | What is rendered | Where it comes from |
 |---|---|---|
@@ -85,7 +85,7 @@ The docs' blog page from the Mental model, with Cache Components enabled ✅[^ca
 
 Reading `cookies()` in `UserPreferences` does not opt the whole route into dynamic rendering, the way the previous rendering model did ✅[^caching].
 
-A second run, for params: `app/shop/[slug]/layout.tsx` awaits `params` at the top and renders `<Sidebar />`, an `<h1>` with the slug, and `{children}`. If `slug` is not provided by `generateStaticParams`, the layout cannot be prerendered. When the layout instead passes the `params` promise into a `<Suspense>` boundary and the await happens inside it, `<Sidebar />`, `{children}` and the Suspense fallback are all part of the static shell, and only the heading streams in at request time ✅[^caching].
+A second source walkthrough, for params, from the same page: `app/shop/[slug]/layout.tsx` awaits `params` at the top and renders `<Sidebar />`, an `<h1>` with the slug, and `{children}`. If `slug` is not provided by `generateStaticParams`, the layout cannot be prerendered. When the layout instead passes the `params` promise into a `<Suspense>` boundary and the await happens inside it, `<Sidebar />`, `{children}` and the Suspense fallback are all part of the static shell, and only the heading streams in at request time ✅[^caching].
 
 ## Edge cases
 | Case | What happens | Why |
