@@ -14,7 +14,7 @@ Read cache files by searching them (for example `grep -n -i '<distinctive words>
 
 ## Steps
 
-1. **Map the headings to roles.** Every heading of the doc's body gets one role. For `schema: knowledge-doc/v1`, use the schema's section map below, not a role inferred from the content. This also applies to typed-doc excerpts identified by their doc metadata: ignore a doc-id prefix such as `[D1]` when matching the original section heading. A `###` or deeper heading inherits its enclosing section's role. Put the map in `section_map`.
+1. **Map the headings to roles.** Every heading of the doc's body gets one role. For `schema: knowledge-doc/v1`, use the schema's section map below, not a role inferred from the content. This also applies to an excerpt whose doc metadata line gives `type: concept`, `type: how-to`, `type: reference` or `type: case-study`, even when `stage1.json` reports schema `none`. Ignore any added document-identifier prefix when matching the original section heading. A typed doc's section heading absent from the map is mapped by what its content does. A `###` or deeper heading inherits its enclosing section's role. Put the map in `section_map`; use the string `"envelope"` for envelope headings, including excerpt wrapper and document-metadata headings, and a numeric role for body headings.
 
    The knowledge-doc map from `frameworks/knowledge/schemas/_system.md` §4.1 is included here so it is available without reading outside `INPUT`:
 
@@ -149,7 +149,7 @@ Write `OUTPUT` as one JSON object, and nothing else into that file:
   "verdict": "PASS | FAIL",
   "overall_score": 0.0,
   "judge": { "model": "<MODEL>", "prompt_sha": "<PROMPT_SHA>", "scope": "all | [headings]" },
-  "section_map": [ { "heading": "## …", "role": 3 } ],
+  "section_map": [ { "heading": "## …", "role": 3 }, { "heading": "## References", "role": "envelope" } ],
   "sources": [ { "ref": "[^1]", "url": "…", "cache": "cache/….txt", "tier": "A | B", "rank": 1, "rank_scope": "only when step 2 rule 1 or 2 set it", "rank_basis": "…" } ],
   "deterministic_checks": { "checked_by": "judge", "sections_present": true, "zero_orphan_citations": true, "rank_quarantine_intact": true, "core_claims_cited": true },
   "rubric_scores": { "citation_integrity": 5, "rank_compliance": 5, "factual_grounding": 5, "diataxis_rigor": 5 },

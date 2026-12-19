@@ -19,7 +19,7 @@ ranked-sources: true
 ## Goal & prerequisites
 Use Windows PowerShell. WSL means Windows Subsystem for Linux; WSL 2 stores a distribution's filesystem in a virtual hard disk (VHD), normally an `ext4.vhdx` file ✅[^space]. Think of the disk as a suitcase: deleting files empties it; compaction tries to fold the suitcase smaller.
 
-Plan downtime and a backup on a drive with enough free space. Do not compact a disk in use: Microsoft's compaction tools require it detached or attached read-only ✅[^compact][^optimize]. The Docker branch below is a procedure assembled from official disk-tool and Docker backup documentation; it was **not run** in the local lab. No Docker shrinkage is claimed.
+Plan downtime and a backup on a drive with enough free space. DiskPart's `compact vdisk` and `Optimize-VHD` require the disk detached or attached read-only ✅[^compact][^optimize]. The Docker branch below is a procedure assembled from official disk-tool and Docker backup documentation; it was **not run** in the local lab. No Docker shrinkage is claimed.
 
 ## Steps
 1. **Identify and measure the target.** Use the exact distribution name reported by `wsl --list --verbose`; `wsl --version` reports the installed WSL components ✅[^commands]. For example:
@@ -81,7 +81,7 @@ Plan downtime and a backup on a drive with enough free space. Do not compact a d
 
    Check `wsl --help` on your installation before using `--compact`. The command's evidence here is that one versioned lab, not a promise for older WSL releases. The official commands page directs readers to local help for the full command list ✅[^commands].
 
-5. **For Docker's data disk, stop Desktop and use one Windows disk tool.** Fully quit Docker Desktop, close WSL terminals and run `wsl --shutdown` again. Back up the disk if you did not already. Open **PowerShell as Administrator** for the following branch; DiskPart requires administrator membership and elevation ✅[^diskpart]. Reassign `$dockerDisk` to the confirmed path in this new shell.
+5. **For Docker's data disk, stop Desktop and use one Windows disk tool.** Fully quit Docker Desktop, close WSL terminals and run `wsl --shutdown` again. Back up the disk if you did not already. Open **PowerShell as Administrator** for the following branch. DiskPart requires membership in the local Administrators group or a group with similar permissions; Microsoft's WSL disk-space procedure opens it from Command Prompt with admin privileges ✅[^diskpart][^space]. Reassign `$dockerDisk` to the confirmed path in this new shell.
 
    **Option A: Hyper-V PowerShell module available.** Microsoft's `Optimize-VHD` requires an unattached or read-only disk. This documented command requests Full compaction; for a detached VHDX it falls back to Prezeroed mode, which may reclaim less space. A successful operation can leave the file size unchanged ✅[^optimize]. Adapt the documented example:
 
@@ -111,7 +111,7 @@ Plan downtime and a backup on a drive with enough free space. Do not compact a d
 |---|---|---|
 | `--compact` is unavailable | Only WSL 3.0.5.0 was tested here ✅[^lab] | Check local `wsl --help`; do not assume another version supports this option. |
 | Docker file is still large | In the lab it was 15.3 GB and not sparse; Docker reported about 11 GB of objects, and no compaction ran ✅[^lab] | Separate retained data from reclaimable data; compare before/after instead of promising the Ubuntu result. |
-| Disk is busy | Compaction requires detached or read-only state ✅[^compact][^optimize] | Quit Desktop, stop WSL, close disk tools, and retry only after finding the holder. |
+| Disk is busy | DiskPart's `compact vdisk` and `Optimize-VHD` require detached or read-only state ✅[^compact][^optimize] | Quit Desktop, stop WSL, close disk tools, and retry only after finding the holder. |
 | `Optimize-VHD` is unavailable | It belongs to the Hyper-V module ✅[^optimize] | Use DiskPart in an elevated shell, or stop and arrange the required tools. |
 | Tool succeeds but size stays the same | Microsoft explicitly permits success with no size reduction ✅[^optimize] | Retain the backup and check actual usage; do not delete more data merely to match the lab's numbers. |
 
@@ -130,7 +130,7 @@ For Docker recovery, follow its backup guide: after reinstalling Desktop, restor
 
 ## References
 - [Basic commands for WSL](https://learn.microsoft.com/en-us/windows/wsl/basic-commands) — Microsoft, living. Rank 1. Backs: list, version, terminate, shutdown, export, import and help. [^commands]
-- [How to manage WSL disk space](https://learn.microsoft.com/en-us/windows/wsl/disk-space) — Microsoft, living. Rank 1. Backs: filesystem capacity and registry disk lookup. [^space]
+- [How to manage WSL disk space](https://learn.microsoft.com/en-us/windows/wsl/disk-space) — Microsoft, living. Rank 1. Backs: filesystem capacity, registry disk lookup and admin Command Prompt for DiskPart. [^space]
 - [Docker Desktop WSL 2 backend on Windows](https://docs.docker.com/desktop/features/wsl/) — Docker, living. Rank 1. Backs: data location and settings. [^backend]
 - [docker system df](https://docs.docker.com/reference/cli/docker/system/df/) — Docker, living. Rank 1. Backs: detailed daemon disk usage. [^df]
 - [docker system prune](https://docs.docker.com/reference/cli/docker/system/prune/) — Docker, living. Rank 1. Backs: deletion scope, prompt and options. [^prune]
