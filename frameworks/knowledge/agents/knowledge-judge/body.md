@@ -14,7 +14,20 @@ Read cache files by searching them (for example `grep -n -i '<distinctive words>
 
 ## Steps
 
-1. **Map the headings to roles.** Every heading of the doc's body gets one role. Docs written by the research agent use the 7 headings below; other docs do not, so map each heading by what its content does. Put the map in `section_map`.
+1. **Map the headings to roles.** Every heading of the doc's body gets one role. For `schema: knowledge-doc/v1`, use the schema's section map below, not a role inferred from the content. This also applies to typed-doc excerpts identified by their doc metadata: ignore a doc-id prefix such as `[D1]` when matching the original section heading. A `###` or deeper heading inherits its enclosing section's role. Put the map in `section_map`.
+
+   The knowledge-doc map from `frameworks/knowledge/schemas/_system.md` §4.1 is included here so it is available without reading outside `INPUT`:
+
+   | Role | knowledge-doc headings | Allowed ranks |
+   |---|---|---|
+   | 1 | Summary, Problem, Mental model, Takeaways; reference Scope; how-to Goal & prerequisites; case-study Context, Generalized lesson | 1–5 |
+   | 3 | How it works; how-to Steps, Verify, Rollback; case-study Root cause, Fix | 1–4 |
+   | 4 | Worked example, Case studies; case-study Symptom, Timeline | 1–5 (6 is a SOFT_WARN) |
+   | 5 | reference Catalog | 1–4 |
+   | 6 | Edge cases, Trade-offs, Troubleshooting, Lookup notes | 1–6 |
+   | — | References, Related, Verification status, Used by | Envelope |
+
+   Summary claims still follow the strictest-role rule below. For research docs use the numbered headings below; for other docs without a schema heading map, map each heading by what its content does.
 
    | Role | Research heading | What it holds | Allowed ranks |
    |---|---|---|---|

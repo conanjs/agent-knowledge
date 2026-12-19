@@ -49,3 +49,4 @@ Contaminated baselines (writers read the design doc): the first LS-03 and SE-02 
 | run-g9t4 | mcp-known-errors, the same 15-claim sample as run-j2m6 | v10 `af565c2`, `knowledge-judge` agent |
 | run-m5r8 | the probe case, the same input as run-n8w1 | v10 `af565c2`, `knowledge-judge` agent |
 | run-x4c6 | the comments and criteria case, the same input as run-q2x8 (key in `planted.md`) | v10 `af565c2`, `knowledge-judge` agent |
+| run-l6q2 | new: typed reference with Rank 6 personal-blog fixtures and a same-rank open conflict in Lookup notes; key in `planted.md` | `a87244e` (SHA-256 of body.md, first 7); prepared, judge pending |
