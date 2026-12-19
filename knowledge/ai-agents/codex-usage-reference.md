@@ -3,10 +3,10 @@ schema: knowledge-doc/v1
 type: reference
 topic: ai-agents
 status: verified
-applies-to: ["Codex CLI 0.164.0-alpha.11.1 (bundled with the ChatGPT desktop app)", "Codex CLI 0.166.0-alpha.6 (instruction-file benchmark)", "Codex docs read 2026-10-30", "codex-cli 0.166.0-alpha.6 (harness probe 2026-12-06)", "@openai/codex-sdk 0.174.0 (local test 2026-12-07)"]
-last-verified: 2026-12-07
-last-updated: 2026-12-07
-tags: [codex, openai, tokens, usage, rate-limits, prompt-caching, compaction, opentelemetry, subagents, agents-md, harness, hooks]
+applies-to: ["Codex CLI 0.164.0-alpha.11.1 (bundled with the ChatGPT desktop app)", "Codex CLI 0.166.0-alpha.6 (instruction-file benchmark)", "Codex docs read 2026-10-30", "codex-cli 0.166.0-alpha.6 (harness probe 2026-12-06)", "@openai/codex-sdk 0.174.0 (local test 2026-12-07)", "codex-cli 0.166.0-alpha.6 (MCP and worker runs 2026-12-19)"]
+last-verified: 2026-12-19
+last-updated: 2026-12-19
+tags: [codex, openai, tokens, usage, rate-limits, prompt-caching, compaction, opentelemetry, subagents, agents-md, harness, hooks, mcp]
 ---
 
 # Codex usage, context and multi-agent controls
@@ -122,6 +122,10 @@ What a program needs to run Codex as a worker, one headless thread per task, the
 | The TypeScript SDK | `@openai/codex-sdk` 0.174.0 is a thin wrapper (about 550 lines of JavaScript): it spawns `codex exec --experimental-json`, writes the prompt to stdin, parses the JSON Lines events and puts `resume <id>` last. `npm install` pulled the CLI `@openai/codex` 0.174.0 with its darwin-arm64 binary, 354 MB in `node_modules`; the rollout recorded `cli_version` 0.174.0 and `originator` `codex_sdk_ts`. `codexPathOverride` set to the installed 0.166.0-alpha.6 binary also worked. Its `env` option replaces the whole environment, so `PATH` and `HOME` must be passed with `CODEX_HOME` | ✅[^17] |
 | SDK options against the CLI flags | `config: {features: {plugins: false, apps: false}}` gives nearly the same prompt as `--disable plugins --disable apps` (56,350 against 56,348 bytes in `codex debug prompt-input`); `config.developer_instructions` carried the role. A one-word reply with the symlinked home took 12,286 input tokens on 0.174.0 and 12,645 on 0.166. `config` turns nested objects into dotted paths, which breaks `hooks.state` (the key's `.config.toml` is split); a raw `configOverrides` string passed it through unchanged (arguments checked, hook not run) | ✅[^17] |
 | SDK results and failures | `run()` returns `{items, finalResponse, usage}` once the turn ends; an unknown model throws a plain `Error` with the server's message; aborting through `signal` throws `AbortError` and ends `codex`, but a `sleep 30` the agent had started stayed alive with parent PID 1, so a harness must kill the whole process group. A binary that exits 0 without `turn.completed` makes `run()` resolve with `usage: null` and no error. Commands the sandbox denied were missing from the SDK's items too (2 cases), only in the rollout; a non-zero exit shows as `status: "failed"`. `resumeThread(id)` keeps the context but not the thread options (model, sandbox), which must be passed again; usage stays cumulative (25,277 → 38,132 → 64,284 → 91,961) | ✅[^17] |
+| MCP servers for one run | With the temporary home above, `-c 'mcp_servers.<id>={command="…",args=[…],default_tools_approval_mode="approve"}'` added a stdio server for that run. Without the approval key the call failed: its `mcp_tool_call` item ended `status: "failed"` with "MCP tool call requires approval, but approval policy is never", and the turn went on and exited 0. With `approve` the call completed. The docs list `auto`, `prompt`, `writes` and `approve` for `mcp_servers.<id>.default_tools_approval_mode` and for the per-tool `mcp_servers.<id>.tools.<tool>.approval_mode` | ✅[^4][^18] |
+| Hook input for MCP and shell calls | `PreToolUse` got `tool_name: "mcp__<server>__<tool>"` (`mcp__echo__echo`) with the call's arguments as `tool_input`, and a shell call as `tool_name: "Bash"` with `tool_input.command: "ls"` while the `--json` event showed `/bin/zsh -lc ls`. The `--json` item for an MCP call is `mcp_tool_call` with `server`, `tool`, `arguments`, `result`, `error` and `status` | ✅[^18] |
+| Reads outside the working folder | Under `-s workspace-write`, `cat` of a file in another folder (outside the repository the run started in) succeeded (macOS, one file checked); the sandbox limits writes to the workspace, and did not block this read | ✅[^18] |
+| One worker turn, measured | `gpt-6-luna` at medium effort, a role in `developer_instructions` and a brief for one small story: 38 s, 15 completed items, `input_tokens` 77,632 of which `cached_input_tokens` 72,416, `output_tokens` 1,089, `reasoning_output_tokens` 200; 0.0448 credits at the Standard rates (computed by the script; Codex reports no cost) | ✅[^5][^18] |
 | zsh heredocs with `/tmp` excluded | With `exclude_slash_tmp=true`, zsh heredocs failed ("can't create temp file for here document"): zsh writes them under `TMPPREFIX` (default `/tmp/zsh`), not `TMPDIR`. With `TMPDIR` and `TMPPREFIX` set to a scratch folder and `exclude_tmpdir_env_var=false`, `codex sandbox` ran the heredoc while `/tmp` stayed blocked | ✅[^17] |
 
 **Gaps a harness must cover** ✅[^15]:
@@ -197,12 +201,13 @@ Codex has no import syntax for `AGENTS.md` (Claude Code has `@path` imports; Cop
 - For one thread, `/status`; for a script, `codex exec --json` and sum `turn.completed.usage`; for a fleet, `[otel]`.
 - Keep the tool set and model fixed during a thread; add MCP servers only when needed.
 - Use subagents for read-heavy parallel work and give them a cheaper `default_subagent_model`.
+- In `codex exec` (approval `never`), give each MCP server `default_tools_approval_mode = "approve"` and let a `PreToolUse` hook decide each `mcp__<server>__<tool>` call; without it every MCP call fails.
 
 ## Used by
 - _Not cited by any rule yet._
 
 ## Verification status
-- Verified: 110 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-07
+- Verified: 114 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
 - [Unrolling the Codex agent loop](https://openai.com/index/unrolling-the-codex-agent-loop/) — OpenAI (Michael Bolin), 2026. Backs: shared harness, cache-miss causes, appended config messages, `/responses/compact`. [^1]
@@ -224,6 +229,7 @@ Codex has no import syntax for `AGENTS.md` (Claude Code has `@path` imports; Cop
 - Local benchmark, 2026-11-07, re-checked 2026-11-09 — Codex CLI 0.166.0-alpha.6 (bundled in the ChatGPT app), `codex exec --ignore-user-config --ephemeral --json -m gpt-6.1-sol -c model_reasoning_effort="medium"`. Variant A: a copy of this repo's `codex/AGENTS.md` and the three `copilot/instructions/*.instructions.md` files, byte-identical to the repo on 2026-11-09. Variant B: a 7-line core with conditional reads. Five prompts, two runs each per variant. Event logs `~/Documents/Codex/2026-11-06/referenced-chatgpt-conversation-this-is-an/work/bench/out/codex-*.jsonl`, scored in `…/outputs/cli-instructions-benchmark.csv`; on 2026-11-09 the CSV totals were re-added and every run's commands were re-read, including those that exited non-zero. [^14]
 
 - Codex TypeScript SDK probe, local test, 2026-12-07: `@openai/codex-sdk` 0.174.0 (with `@openai/codex` 0.174.0) installed in a throwaway folder with V's approval, Node.js 24.22.1, `gpt-6-luna` at low effort, 7 billed turns plus one rejected unknown model, the symlinked temporary `CODEX_HOME`; the SDK's JavaScript read for its arguments; `codex sandbox` for the heredoc check; a fake binary for the missing `turn.completed` case. `~/.codex/auth.json` kept its modification time. [^17]
+- MCP and worker probe, local test, 2026-12-19: codex-cli 0.166.0-alpha.6, macOS arm64, Node.js 24.22.1, `gpt-6-luna`; two `codex exec` runs at low effort with a minimal stdio MCP server (one `echo` tool) and a `PreToolUse` hook that logged its input, the first without and the second with `default_tools_approval_mode="approve"`; three worker runs at medium effort started by a harness script (archkit `spawn`) in throwaway git repositories, with the temporary home, a per-run `PreToolUse` hook and the MCP server: one story (test first, then code, `node --test` passing) and twice a write probe. [^18]
 
 ## Related
 - `ai-agents/agent-token-accounting.md`
