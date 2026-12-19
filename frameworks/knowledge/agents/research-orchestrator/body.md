@@ -47,7 +47,21 @@ Write only inside `RUN`: `plan.md`, `doc.md`, and what the tools write (`cache/`
 
    Mark each claim `✅[^<label>]` right after it. The rank a section may cite: `## 1.`, `## 2.`, Summary: 1–5; `## 3.`, `## 5.`: 1–4; `## 4.`: 1–5 (6 only warns); `## 6.`: any. Keep the doc to at most 80 ✅ claims, so one judge can check them all.
 
-   **Probes.** When a claim is about what code does, and a runtime exists for it (`node24`, `python3`, `c`, `tsc`), add a tagged block that shows it, such as `` ```c verify id=probe-01 runtime=c expect=stdout:<text> ``; cite it as `[^probe-01]`, with a References entry `` `probes/probe-01.c` — verify, <runtime and version>, <what it prints>. [^probe-01] ``. A probe shows what one version did on one machine: word its claim as an observation with that version (the runtime image and the `kernel` that `harness.json` records), never as a rule, and never let it stand for a dropped condition or a SHOULD written as MUST.
+   **Probes.** When a claim is about what code does, and a runtime exists for it (table below), add a tagged block that shows it, such as `` ```c verify id=probe-01 runtime=c expect=stdout:<text> ``; cite it as `[^probe-01]`, with a References entry `` `probes/probe-01.c` — verify, <runtime and version>, <what it prints>. [^probe-01] ``. A probe shows what one version did on one machine: word its claim as an observation with that version (the runtime image and the `kernel` that `harness.json` records), never as a rule, and never let it stand for a dropped condition or a SHOULD written as MUST.
+
+   | Runtime | Use for | Time limit per probe run | Image |
+   |---|---|---|---|
+   | `node24` | JavaScript on Node.js 24 | 10 seconds | `node:24.22.1-alpine` |
+   | `python3` | Python code | 10 seconds | `linlab:1` |
+   | `c` | Compiling and running C | 10 seconds | `linlab:1` |
+   | `tsc` | TypeScript type checks (5.9.3, also checked on 7.0.2) | 10 seconds per compiler run | `kb-probe-tsc5:5.9.3`, `kb-probe-tsc7:7.0.2` |
+   | `next16` | Next.js 16.5.2 builds and HTTP requests with React 19.3.1 | 180 seconds | `kb-probe-next16:16.5.2` |
+   | `typeorm1` | TypeORM 1.1.4 with pg 8.23.1 against a local PostgreSQL 18.7 server started by the runtime | 30 seconds | `kb-probe-typeorm1:1.1.4-pg18.7` |
+   | `pnpm12` | pnpm 12.21.0 installs and build-script approval with the bundled local fixture | 60 seconds | `kb-probe-pnpm12:12.21.0` |
+   | `nestauth1` | NestJS authentication 1.0.0 on NestJS 12.6.3, with a web app in front of the API | 120 seconds | `kb-probe-nestauth1:1.0.0` |
+   | `browser1` | Chromium 161.0.8219.4 driven by Playwright 1.66.1, with next 16.5.2, react 19.3.1, @nestjs/authentication 1.0.0 and NestJS 12.6.3 on Node.js 24.22.1 (Debian 12); use for claims only a real browser can observe: cookies the browser stores, redirects and client navigation | 180 seconds | `kb-probe-browser1:1.66.1` |
+
+   Before step 6, build each required custom image once with network access from `T/run-code-harness/images/`: in Bash, `docker build -t <image> - < <runtime>.Dockerfile`, substituting the table's image and runtime (TypeScript uses `tsc5.Dockerfile` and `tsc7.Dockerfile`). Exception: `linlab:1` for `python3` and `c` is the local lab image and has no Dockerfile in `images/`; create and build it as described in `knowledge/linux/lab-setup.md`, steps 1–2 (`docker build -t linlab:1 linlab/`). Build `next16` before `nestauth1`, whose Dockerfile uses it as its base. Build `browser1` from `browser1.Dockerfile`; it uses Debian 12 rather than Alpine and does not build on `next16`. Its Dockerfile and harness support are on another branch; bring those changes into the checkout before using it. The app and browser runtimes take JavaScript probes that write their project under `/tmp`; their packages are already in the image, so the probe run needs no network. The harness's `RUNTIMES` table and `images/*.Dockerfile` are the runtime definitions; `harness.json` records the limits actually used.
 
 6. **Stage 1 and 1.5 (scripts, no tokens).** For round `n` (1 first):
    - `node T/run-code-harness/run-code-harness.mjs run RUN <n>`. A failed probe: fix the claim when the probe shows the doc was wrong, or fix the probe when it does not test the claim; never bend the `expect` to fit a claim. Exit 3 (no Docker): the claims backed only by probes become `⚠️ unverified`.

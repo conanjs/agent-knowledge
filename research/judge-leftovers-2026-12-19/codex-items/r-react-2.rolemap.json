@@ -1,0 +1,279 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "28c7de7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] React 19 APIs, minor releases and the Rules of React",
+      "role": "—",
+      "note": "doc metadata line (type: reference), no claims; envelope"
+    },
+    {
+      "heading": "## [D1] Lookup notes",
+      "role": 6,
+      "note": "knowledge-doc map: Lookup notes is role 6"
+    },
+    {
+      "heading": "## [D2] TanStack Query, SWR, RTK Query and Apollo Client compared",
+      "role": "—",
+      "note": "doc metadata line (type: reference); envelope"
+    },
+    {
+      "heading": "## [D2] Lookup notes",
+      "role": 6,
+      "note": "knowledge-doc map: Lookup notes is role 6"
+    },
+    {
+      "heading": "## [D3] React best practices",
+      "role": "—",
+      "note": "doc metadata line (type: reference); envelope"
+    },
+    {
+      "heading": "## [D3] Lookup notes",
+      "role": 6,
+      "note": "knowledge-doc map: Lookup notes is role 6"
+    },
+    {
+      "heading": "## [D4] React UI library families",
+      "role": "—",
+      "note": "doc metadata line (type: concept); envelope"
+    },
+    {
+      "heading": "## [D4] Trade-offs",
+      "role": 6,
+      "note": "knowledge-doc map: Trade-offs is role 6"
+    },
+    {
+      "heading": "## [D5] Approving dependency build scripts in pnpm with `allowBuilds`",
+      "role": "—",
+      "note": "doc metadata line (type: how-to); envelope"
+    },
+    {
+      "heading": "## [D5] Steps",
+      "role": 3,
+      "note": "knowledge-doc map: how-to Steps is role 3"
+    },
+    {
+      "heading": "## [D5] Verify",
+      "role": 3,
+      "note": "knowledge-doc map: how-to Verify is role 3"
+    },
+    {
+      "heading": "## References",
+      "role": "—",
+      "note": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-ref-index]",
+      "url": "https://react.dev/reference/react",
+      "cache": "cache/2d498f66722d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-blog-19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D2-rtk-refetching]",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/automated-refetching",
+      "cache": "cache/2e52b3c140eb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux-toolkit.js.org/"
+    },
+    {
+      "ref": "[^D3-tkdodo-practical]",
+      "url": "https://tkdodo.eu/blog/practical-react-query",
+      "cache": "cache/82307b318792.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: tkdodo.eu/blog/"
+    },
+    {
+      "ref": "[^D4-tw-utility]",
+      "url": "https://tailwindcss.com/docs/styling-with-utility-classes",
+      "cache": "cache/66f25cc82ff8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: tailwindcss.com/docs/"
+    },
+    {
+      "ref": "[^D5-pnpm-build]",
+      "url": "https://pnpm.io/settings/build",
+      "cache": "cache/39e04c365a7e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "pnpm",
+      "rank_basis": "tier B, step 2 rule 2 (the project's own home): the saved page is titled 'Build Settings | pnpm' on pnpm.io and documents pnpm's own settings; every claim citing it is about pnpm"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 5,
+    "checked_roles_1_5": 4,
+    "claims_role_6": 8,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "`use` can be called conditionally in render, unlike Hooks. It can only be called in render, similar to Hooks, and unlike Hooks it may be called conditionally",
+      "source": "[^D1-blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The use API can only be called in render, similar to hooks. Unlike hooks, use can be called conditionally.\" (line 429)",
+      "note": ""
+    },
+    {
+      "id": "D2-J1",
+      "section": "## [D2] Lookup notes",
+      "role": 6,
+      "claim": "A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a mutation invalidating `'Post'` without an ID still invalidates that query, refetching it if there is an active subscription or removing its data from the cache otherwise",
+      "source": "[^D2-rtk-refetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"From rule 2, { type: 'Post', id: 1 } does not invalidate a query that provides only 'Post'. A mutation that invalidates 'Post' without an ID still refetches it.\" (line 955); \"it will either refetch the providing query (if components are still using that data) or remove the data from the cache\" (line 133)",
+      "note": "Line 97 adds 're-fetch if there is an active subscription to the cached data'."
+    },
+    {
+      "id": "D2-J2",
+      "section": "## [D2] Lookup notes",
+      "role": 6,
+      "claim": "If mutations invalidate single items by ID, a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate",
+      "source": "[^D2-rtk-refetching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If your mutations invalidate single items by ID, a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as 'LIST' that mutations also invalidate.\" (line 955)",
+      "note": ""
+    },
+    {
+      "id": "D3-J1",
+      "section": "## [D3] Lookup notes",
+      "role": 6,
+      "claim": "TkDodo's blog compares the query key to an Effect's dependency array: when a parameter passed to the query function changes, the author says a refetch is almost always wanted and recalls no query-function variable they left out of the key",
+      "source": "[^D3-tkdodo-practical]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Treat the query key like a dependency array\" (line 242); \"we almost always want to fetch data when that value changes\" (line 251); \"I don’t think I have ever passed a variable to the queryFn that was not part of the queryKey, too.\" (line 328)",
+      "note": "Rank 6 source in a role 6 section: allowed. Its References entry also matches the page: 'Nov 16, 2020' (line 19) and 'Last Update: 2023-10-21' (line 23), and Rank 6 agrees with tier A."
+    },
+    {
+      "id": "D4-J1",
+      "section": "## [D4] Trade-offs",
+      "role": 6,
+      "claim": "By Tailwind's own account the approach contradicts a lot of traditional best practices; complex states and selectors move into the markup as class names (`group-hover` for a hovered parent, arbitrary variants such as `[&>[data-active]+span]:text-blue-600`); repeated class lists need a reuse strategy (loops, multi-cursor editing, components, template partials or custom CSS)",
+      "source": "[^D4-tw-utility]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Styling things this way contradicts a lot of traditional best practices\" (line 477); \"arbitrary variants which let you write any selector you want, directly in a class name\" (line 693); strategies under 'Managing duplication': loops, multi-cursor editing, components or template partials, custom CSS (lines 723-781)",
+      "note": "group-hover 'let you style an element when a specific parent is hovered' (line 681). The page adds that duplication 'isn't the problem you might be worried it is' (line 736); the cell does not say otherwise, it only lists the strategies the page names."
+    },
+    {
+      "id": "D5-J1",
+      "section": "## [D5] Steps",
+      "role": 3,
+      "claim": "Open `pnpm-workspace.yaml` if it exists; otherwise create it at the project root and add an `allowBuilds` map with the package keys from the error.",
+      "source": "[^D5-pnpm-build]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "\"If the build approval error shows a quoted key, copy it into allowBuilds.\" (line 505). The file's location: not found (searched 'project root', 'root', 'create', 'pnpm-workspace.yaml' on the one cited page)",
+      "note": "The page puts `allowBuilds` in pnpm-workspace.yaml (examples at lines 483-491) and supports copying the error's key, but it never says where pnpm-workspace.yaml lives: 'the project root' is a location the page lacks. Its only 'root' mentions are the workspace root for Node.js pins and skill directories (lines 519, 611, 615), not the file's place."
+    },
+    {
+      "id": "D5-J2",
+      "section": "## [D5] Steps",
+      "role": 3,
+      "claim": "The saved Build Settings page says that during install pnpm adds dependencies with ignored builds that are not yet listed in `allowBuilds` to `pnpm-workspace.yaml` with placeholder values for you to set to `true` or `false` (see the `crate:` exception in Summary)",
+      "source": "[^D5-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"During install, dependencies with ignored builds that are not yet listed in allowBuilds are automatically added to pnpm-workspace.yaml with a placeholder value, so you can manually set them to true or false.\" (line 515)",
+      "note": "Read past the hit: line 517 (crate keys are 'not added to allowBuilds for you') is the exception the claim points to; line 591 (permissions) is the exception the step states next."
+    },
+    {
+      "id": "D5-J3",
+      "section": "## [D5] Steps",
+      "role": 3,
+      "claim": "It does not specify whether install creates a missing file, so do not rely on a file or placeholder being present.",
+      "source": "[^D5-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "not found, as the claim says: searched 'create', 'missing', 'does not exist' and every 'pnpm-workspace.yaml' hit; line 515 says entries 'are automatically added to pnpm-workspace.yaml' with no word on a missing file",
+      "note": "A statement of what the page does not say; the search confirms the absence."
+    },
+    {
+      "id": "D5-J4",
+      "section": "## [D5] Verify",
+      "role": 3,
+      "claim": "Under `strictDepBuilds: true` (default), `pnpm install` exits non-zero if any dependencies have unreviewed build scripts, so setting every such package to `true` or `false` in `allowBuilds` (replacing any placeholder present, and using the exact key the error shows for a git-hosted or named-registry package) clears that failure and yields `0` unless another error occurs (for example, the `crate:` exception in Summary).",
+      "source": "[^D5-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Default: true\" (line 473); \"When strictDepBuilds is enabled, the installation will exit with a non-zero exit code if any dependencies have unreviewed build scripts\" (line 477); \"Packages not listed in allowBuilds are disallowed by default and are treated as unreviewed.\" (line 513)",
+      "note": "The conclusion follows from lines 477 and 513: a package listed true or false is reviewed. Exact keys: 'Approve a named-registry package by its exact key' (line 493) and 'If the build approval error shows a quoted key, copy it into allowBuilds' (line 505). The crate exception is line 517 ('whatever strictDepBuilds says')."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## [D5] Steps",
+      "rule": "grounding",
+      "evidence": "D5-J1 (doc.md line 40, step 2): 'otherwise create it at the project root' — the cited Build Settings page never says where pnpm-workspace.yaml lives."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D5] Steps",
+      "rule": "structure",
+      "evidence": "Step 2 narrates the source ('The saved Build Settings page says …', 'It does not specify whether …') inside a how-to step; the action is buried in commentary."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D5] Steps",
+      "action": "Step 2: either drop 'at the project root' (write 'otherwise create it'), or cite a saved pnpm page that states where pnpm-workspace.yaml must sit (for example pnpm's own pnpm-workspace.yaml page) for that location."
+    },
+    {
+      "section": "## [D5] Steps",
+      "action": "Optional, structure: move the sentences about what the Build Settings page says and does not say into a short note after the step, keeping the step as the action (open or create the file, add allowBuilds with the keys from the error, use permissions instead when the file already has it)."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 9,
+    "claims": 9,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -888,6 +888,9 @@ Feature: Knowledge validator
 
   # ---- traceability (TST-14) -------------------------------------------------------------------
 
+  Scenario: KB-15 the judge and schema knowledge-doc section maps stay in sync
+    Then the judge knowledge-doc section map agrees with the schema
+
   Scenario: Every rule code the validator prints has a scenario
     Then every rule code the tool prints is named by a scenario in this feature
 
