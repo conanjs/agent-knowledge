@@ -42,8 +42,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Pick from the map in knowledge/vue/learning-path.md (Template Syntax, Event Handling, Forms, Custom Directives, Plugins, Testing, Security, Web Components...) and run a research run per group
 - from: 2026-12-16
-
-### T-219 Vue: decide source-rank rules for Vue sites
-- status: open
-- next: V decides whether to add vuejs.org, blog.vuejs.org, router.vuejs.org, pinia.vuejs.org, nuxt.com/docs, volarjs.dev and github.com/vuejs as Rank 1 (svelte.dev/blog Rank 4) in source-ranks.json
-- from: 2026-12-16
