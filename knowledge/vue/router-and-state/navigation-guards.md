@@ -105,7 +105,7 @@ Terms:
 - [Route Meta Fields | Vue Router](https://router.vuejs.org/guide/advanced/meta.html) — Vue Router team, living. Rank 1. Backs: the meta-driven login guard. [^rt-meta]
 - [Extending Routes (docs source at tag v5.7.1)](https://github.com/vuejs/router/blob/v5.7.1/packages/docs/file-based-routing/extending-routes.md) — Vue Router team, v5.7.1. Rank 1. Backs: no `beforeEnter` in `definePage()`; use a global guard with meta. [^rt-extend]
 - [Release v5.0.0 · vuejs/router](https://github.com/vuejs/router/releases/tag/v5.0.0) — Vue Router team, v5.0.0 release notes. Rank 1. Backs: guards on `KeepAlive` reactivation. [^rt-v5]
-- [Using a store outside of a component | Pinia](https://pinia.vuejs.org/core-concepts/outside-component-usage.html) — Pinia team, living. Rank 3. Backs: Lookup notes, the guard example that still uses `next` (Rank 1 for Pinia's own API; Rank 3 for this claim about the router's API). [^pn-outside]
+- [Using a store outside of a component | Pinia](https://pinia.vuejs.org/core-concepts/outside-component-usage.html) — Pinia team, living. Rank 1. Backs: Lookup notes, the guard example that still uses `next` (Rank 1 for Pinia's own API; Rank 3 for this claim about the router's API). [^pn-outside]
 
 ## Related
 - `vue/router-and-state/vue-router.md` — routes, matching, history modes and file-based routing.

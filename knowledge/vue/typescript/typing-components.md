@@ -195,7 +195,7 @@ declare module 'vue' {
 - [compiler-sfc/src/script/resolveType.ts at v3.5.47](https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-sfc/src/script/resolveType.ts) — Vue team, 2026. Rank 1. Backs: the type resolution tables and every error text except the `defineProps`/`withDefaults` ones. [^rt]
 - [compiler-sfc/src/script/defineProps.ts at v3.5.47](https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-sfc/src/script/defineProps.ts) — Vue team, 2026. Rank 1. Backs: `defineProps` and `withDefaults` errors and warning, generated props in development and production. [^dp]
 - [runtime-core/src/component.ts at v3.5.47](https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/component.ts) — Vue team, 2026. Rank 1. Backs: `ComponentInstance`, `GlobalComponents`, `GlobalDirectives`, their `@vue/runtime-core` doc comments. [^comp]
-- [Nuxt 3.13](https://nuxt.com/blog/v3-13) — Nuxt team, 2024. Rank 4. Backs: Lookup notes, augmenting `vue` rather than `@vue/runtime-core`. [^nuxt]
+- [Nuxt 3.13](https://nuxt.com/blog/v3-13) — Nuxt team, 2024. Rank 1. Backs: Lookup notes, augmenting `vue` rather than `@vue/runtime-core`. [^nuxt]
 - [vuejs/core issue #8612](https://github.com/vuejs/core/issues/8612) — issue reporter and commenters, 2023. Rank 6. Backs: Lookup notes, a global type that was not imported. [^i8612]
 
 ## Related

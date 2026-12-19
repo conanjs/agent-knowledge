@@ -258,7 +258,7 @@ This is the guide's working form; the same block without `export {}` "does not w
 - [create-vue README](https://github.com/vuejs/create-vue) — Vue team, living. Rank 1. Backs: §4.6. [^cv]
 - [create-vue template/config/typescript/package.json at v3.20261210.0](https://github.com/vuejs/create-vue/blob/v3.20261210.0/template/config/typescript/package.json) — Vue team, 2026. Rank 1. Backs: §4.6, §6. [^cvpkg]
 - [create-vue template/tsconfig/base/tsconfig.app.json at v3.20261210.0](https://github.com/vuejs/create-vue/blob/v3.20261210.0/template/tsconfig/base/tsconfig.app.json) — Vue team, 2026. Rank 1. Backs: §4.6. [^cvapp]
-- [Nuxt 3.13](https://nuxt.com/blog/v3-13) — Nuxt team, 2024. Rank 4. Backs: §6 (augmenting `vue`). [^nuxt]
+- [Nuxt 3.13](https://nuxt.com/blog/v3-13) — Nuxt team, 2024. Rank 1. Backs: §6 (augmenting `vue`). [^nuxt]
 - [vuejs/core issue #8612](https://github.com/vuejs/core/issues/8612) — issue reporter and commenters, 2023. Rank 6. Backs: §6 (types outside the current file). [^i8612]
 - [vuejs/language-tools issue #5018](https://github.com/vuejs/language-tools/issues/5018) — issue reporter and commenters, 2024. Rank 6. Backs: §6 (TypeScript 5.7 crash). [^i5018]
 - [vitejs/vite discussion #2164](https://github.com/vitejs/vite/discussions/2164) — discussion participants, 2021. Rank 6. Backs: §6 (non-module augmentation). [^vite2164]
