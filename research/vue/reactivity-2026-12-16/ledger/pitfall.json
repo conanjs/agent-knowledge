@@ -1,0 +1,864 @@
+{
+  "profile": "pitfall",
+  "question": "What do developers commonly get wrong about Vue reactivity (Vue 3.5.47, current stable; 3.6.0-rc.19 is a release candidate), what breaks when they do, and what should they do instead?",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/essentials/reactivity-fundamentals.html",
+      "cache": "cache/3b5e9f057d32.txt",
+      "fetched": "2026-12-16T08:24:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/essentials/computed.html",
+      "cache": "cache/99c5fce52982.txt",
+      "fetched": "2026-12-16T08:34:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/guide/essentials/watchers.html",
+      "cache": "cache/a9fef6e9ac7b.txt",
+      "fetched": "2026-12-16T08:25:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vuejs/docs/issues/849",
+      "cache": "cache/161cd96f56f9.txt",
+      "fetched": "2026-12-16T08:38:59Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vuejs/core/issues/11901",
+      "cache": "cache/3b2424f39630.txt",
+      "fetched": "2026-12-16T08:39:01Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114063",
+      "cache": "cache/69275891e504.txt",
+      "fetched": "2026-12-16T08:41:08Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (a merge request in GitLab's own repository, community/unvetted class: pull requests)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://certificates.dev/blog/reactivity-best-practices-in-vue",
+      "cache": "cache/c53d56903bb5.txt",
+      "fetched": "2026-12-16T08:39:06Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (vendor blog post by an individual author; fits company blog (4) and unvetted blog (6), higher number taken)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "A reactive() proxy is not equal (===) to its original object, and only the proxy is reactive; mutating the raw object triggers no updates.",
+      "quote": "the returned value from reactive() is a Proxy of the original object, which is not equal to the original object",
+      "loc": {
+        "heading": "Reactive Proxy vs. Original",
+        "lines": [
+          602,
+          602
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Only the proxy is reactive; the guide says to use the proxied versions of state exclusively.",
+      "quote": "Only the proxy is reactive - mutating the original object will not trigger updates. Therefore, the best practice when working with Vue's reactivity system is to exclusively use the proxied versions of your state.",
+      "loc": {
+        "heading": "Reactive Proxy vs. Original",
+        "lines": [
+          611,
+          611
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Nested objects assigned into a reactive object are also proxies, so the read-back value is not === the raw object that was assigned.",
+      "quote": "nested objects inside a reactive object are also proxies",
+      "loc": {
+        "heading": "Reactive Proxy vs. Original",
+        "lines": [
+          622,
+          630
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Reassigning a variable holding a reactive object to a new reactive object loses the reactivity connection to the first reference.",
+      "quote": "Cannot replace entire object: since Vue's reactivity tracking works over property access, we must always keep the same reference to the reactive object. This means we can't easily \"replace\" a reactive object because the reactivity connection to the first reference is lost",
+      "loc": {
+        "heading": "Limitations of reactive()",
+        "lines": [
+          638,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Destructuring a primitive property of a reactive object, or passing it into a function, disconnects it from the reactive state.",
+      "quote": "Not destructure-friendly: when we destructure a reactive object's primitive type property into local variables, or when we pass that property into a function, we will lose the reactivity connection",
+      "loc": {
+        "heading": "Limitations of reactive()",
+        "lines": [
+          647,
+          647
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Because of these limitations of reactive(), the guide recommends ref() as the primary API for reactive state.",
+      "quote": "Due to these limitations, we recommend using ref() as the primary API for declaring reactive state.",
+      "loc": {
+        "heading": "Limitations of reactive()",
+        "lines": [
+          662,
+          662
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Refs are unwrapped only as properties of a deep reactive object, not of a shallow reactive object.",
+      "quote": "Ref unwrapping only happens when nested inside a deep reactive object. It does not apply when it is accessed as a property of a shallow reactive object.",
+      "loc": {
+        "heading": "As Reactive Object Property",
+        "lines": [
+          691,
+          691
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "A ref stored as an element of a reactive array or a Map is not unwrapped; .value is still needed.",
+      "quote": "Unlike reactive objects, there is no unwrapping performed when the ref is accessed as an element of a reactive array or a native collection type like Map",
+      "loc": {
+        "heading": "Caveat in Arrays and Collections",
+        "lines": [
+          695,
+          704
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "In templates, refs are unwrapped only when they are top-level properties of the render context; {{ object.id + 1 }} with a nested ref renders [object Object]1. The fix shown is to destructure the ref to a top-level binding.",
+      "quote": "Ref unwrapping in templates only applies if the ref is a top-level property in the template render context.",
+      "loc": {
+        "heading": "Caveat when Unwrapping in Templates",
+        "lines": [
+          708,
+          708
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The nested-ref expression renders [object Object]1 because the nested ref is not unwrapped; destructuring it to the top level fixes it.",
+      "quote": "The rendered result will be [object Object]1 because object.id is not unwrapped when evaluating the expression and remains a ref object. To fix this, we can destructure id into a top-level property",
+      "loc": {
+        "heading": "Caveat when Unwrapping in Templates",
+        "lines": [
+          726,
+          726
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A nested ref is still unwrapped when it is the final value of a text interpolation, as a convenience only.",
+      "quote": "a ref does get unwrapped if it is the final evaluated value of a text interpolation (i.e. a {{ }} tag)",
+      "loc": {
+        "heading": "Caveat when Unwrapping in Templates",
+        "lines": [
+          736,
+          741
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "DOM updates after a state change are not synchronous; Vue buffers them to the next tick, and code must await nextTick() to see the updated DOM.",
+      "quote": "the DOM updates are not applied synchronously. Instead, Vue buffers them until the \"next tick\" in the update cycle to ensure that each component updates only once no matter how many state changes you have made.",
+      "loc": {
+        "heading": "DOM Update Timing",
+        "lines": [
+          552,
+          554
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "A computed whose getter reads no reactive dependency (for example Date.now()) never updates, because it is cached on reactive dependencies.",
+      "quote": "This also means the following computed property will never update, because Date.now() is not a reactive dependency",
+      "loc": {
+        "heading": "Computed Caching vs. Methods",
+        "lines": [
+          369,
+          379
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Assigning to a getter-only computed gives a runtime warning; a writable computed needs both a getter and a setter.",
+      "quote": "Computed properties are by default getter-only. If you attempt to assign a new value to a computed property, you will receive a runtime warning.",
+      "loc": {
+        "heading": "Writable Computed",
+        "lines": [
+          387,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Computed getters must be pure: no mutating other state, no async requests, no DOM mutation; side effects belong in watchers.",
+      "quote": "computed getter functions should only perform pure computation and be free of side effects. For example, don't mutate other state, make async requests, or mutate the DOM inside a computed getter!",
+      "loc": {
+        "heading": "Getters should be side-effect free",
+        "lines": [
+          532,
+          532
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "A computed's return value is a snapshot and should be treated as read-only; update the source state instead of mutating it.",
+      "quote": "a computed return value should be treated as read-only and never be mutated - instead, update the source state it depends on to trigger new computations",
+      "loc": {
+        "heading": "Avoid mutating computed value",
+        "lines": [
+          536,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "Passing a reactive object's property (watch(obj.count, ...)) passes a plain number and does not work; a getter () => obj.count must be used.",
+      "quote": "Do note that you can't watch a property of a reactive object like this: … // this won't work because we are passing a number to watch()",
+      "loc": {
+        "heading": "Watch Source Types",
+        "lines": [
+          364,
+          382
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "Watching a reactive object directly creates an implicit deep watcher, and newValue equals oldValue because both point to the same object.",
+      "quote": "When you call watch() directly on a reactive object, it will implicitly create a deep watcher",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          403,
+          411
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "A getter returning a reactive object fires only when the getter returns a different object, not on nested mutation, unless deep is set.",
+      "quote": "This should be differentiated with a getter that returns a reactive object - in the latter case, the callback will only fire if the getter returns a different object",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          416,
+          416
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Since Vue 3.5 the deep option can be a number giving the max traversal depth.",
+      "quote": "In Vue 3.5+, the deep option can also be a number indicating the max traversal depth",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          438,
+          438
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Deep watching traverses all nested properties and can be expensive on large data structures.",
+      "quote": "Deep watch requires traversing all nested properties in the watched object, and can be expensive when used on large data structures. Use it only when necessary and beware of the performance implications.",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          442,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "watchEffect with an async callback tracks only properties read before the first await.",
+      "quote": "watchEffect only tracks dependencies during its synchronous execution. When using it with an async callback, only properties accessed before the first await tick will be tracked.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          544,
+          544
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "onWatcherCleanup needs Vue 3.5+ and must be called synchronously, not after an await; the onCleanup argument has no such constraint.",
+      "quote": "Note that onWatcherCleanup is only supported in Vue 3.5+ and must be called during the synchronous execution of a watchEffect effect function or watch callback function: you cannot call it after an await statement in an async function.",
+      "loc": {
+        "heading": "Side Effect Cleanup",
+        "lines": [
+          616,
+          616
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "By default (pre flush) a watcher callback runs before the owner component's DOM update, so reading its DOM there sees the pre-update state; flush: 'post' is needed to see the updated DOM.",
+      "quote": "By default, a watcher's callback is called after parent component updates (if any), and before the owner component's DOM updates. This means if you attempt to access the owner component's own DOM inside a watcher callback, the DOM will be in a pre-update state.",
+      "loc": {
+        "heading": "Callback Flush Timing",
+        "lines": [
+          655,
+          659
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Sync watchers are not batched and fire on every mutation; the guide warns against using them on sources mutated many times synchronously, such as arrays.",
+      "quote": "Sync watchers do not have batching and triggers every time a reactive mutation is detected. It's ok to use them to watch simple boolean values, but avoid using them on data sources that might be synchronously mutated many times, e.g. arrays.",
+      "loc": {
+        "heading": "Sync Watchers",
+        "lines": [
+          725,
+          725
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "A watcher created in an async callback is not bound to the owner component and must be stopped manually to avoid a memory leak.",
+      "quote": "if the watcher is created in an async callback, it won't be bound to the owner component and must be stopped manually to avoid memory leaks",
+      "loc": {
+        "heading": "Stopping a Watcher",
+        "lines": [
+          754,
+          756
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Creating watchers asynchronously should be rare; the guide prefers synchronous creation with conditional watch logic.",
+      "quote": "there should be very few cases where you need to create watchers asynchronously, and synchronous creation should be preferred whenever possible",
+      "loc": {
+        "heading": "Stopping a Watcher",
+        "lines": [
+          779,
+          779
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Assigning a new ref (or a plain value) to a local variable in setup does nothing for reactivity; the returned binding still points to the original ref.",
+      "quote": "Reassigning a local variable does nothing from a reactivity perspective",
+      "loc": {
+        "heading": "skirtles-code commented on Feb 8, 2021",
+        "lines": [
+          306,
+          306
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The misconception is that the variable itself is reactive rather than its value.",
+      "quote": "The misunderstanding seems to come from believing that the myValue variable itself is reactive, rather than its value.",
+      "loc": {
+        "heading": "skirtles-code commented on Feb 8, 2021",
+        "lines": [
+          325,
+          325
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Reading a prop into a local in setup (with or without destructuring) gives a non-reactive value because setup is not run inside an effect; computed is the suggested fix.",
+      "quote": "Arguably, the underlying problem here is that setup itself is not wrapped in an effect.",
+      "loc": {
+        "heading": "skirtles-code commented on Feb 8, 2021",
+        "lines": [
+          360,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "toRefs only creates refs for properties that exist at call time; a missing property silently fails reactivity when used via auto-unwrapping (an update notes props now include all declared props).",
+      "quote": "toRefs will only work for properties that currently exist. toRef, on the other hand, can cope with missing properties.",
+      "loc": {
+        "heading": "skirtles-code commented on Feb 8, 2021",
+        "lines": [
+          388,
+          390
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "A computed returning an object adds no reactivity to that object; it should not be mutated.",
+      "quote": "If a computed property returns an object, no reactivity will be added to that object. There doesn't need to be because it shouldn't be mutated.",
+      "loc": {
+        "heading": "skirtles-code commented on Feb 8, 2021",
+        "lines": [
+          480,
+          488
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "A later commenter says the \"don't mutate computed result\" claim is not always correct: a computed that returns an item from a reactive store returns a reactive object.",
+      "quote": "The statements above regarding this aren't always correct.",
+      "loc": {
+        "heading": "julie777 commented on Aug 21, 2021",
+        "lines": [
+          687,
+          694
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "A proxy does not === its raw object; includes, indexOf and lastIndexOf on reactive arrays are special-cased so both raw and proxy are found.",
+      "quote": "a proxy does not === the original object. Some interesting edges cases occur with the array methods includes, indexOf and lastIndexOf, which internally use ===.",
+      "loc": {
+        "heading": "skirtles-code commented on Feb 8, 2021",
+        "lines": [
+          506,
+          508
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Effects (such as a computed) created during setup are destroyed with the component, which breaks a computed meant to outlive it.",
+      "quote": "Any effect created during setup will be automatically destroyed when the corresponding component instance is destroyed. This can occasionally catch people out if they create a computed property that is supposed to live beyond the lifespan of that specific component.",
+      "loc": {
+        "heading": "skirtles-code commented on Feb 8, 2021",
+        "lines": [
+          602,
+          602
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "As written in Feb 2021: hasOwnProperty and Object.getOwnPropertyDescriptor did not register dependencies, and Object.defineProperty did not trigger.",
+      "quote": "However, hasOwnProperty and Object.getOwnPropertyDescriptor will not currently register a dependency on the relevant property. Adding a property using Object.defineProperty will not trigger any dependencies of that property.",
+      "loc": {
+        "heading": "skirtles-code commented on Feb 8, 2021",
+        "lines": [
+          638,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "watch(a.b, ...) does not track a.b because the property is read outside an effect; watch(() => a.b, ...) is needed.",
+      "quote": "The watch expression is a common source of this type of problem: watch(a.b, ...) … this won't work. Instead, it needs to be: watch(() => a.b, ...)",
+      "loc": {
+        "heading": "skirtles-code commented on Sep 5, 2021",
+        "lines": [
+          712,
+          718
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "Wrapping a ref in a getter without .value (watch(() => a, ...)) breaks the watch; the getter must read a.value.",
+      "quote": "Adding the wrapper function breaks it. It would need to be () => a.value, explicitly accessing the .value.",
+      "loc": {
+        "heading": "skirtles-code commented on Sep 5, 2021",
+        "lines": [
+          728,
+          728
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "With deep: true on a getter, only the returned value is traversed deeply; other properties read in the getter are tracked individually.",
+      "quote": "it is the value returned by the function that is watched deeply",
+      "loc": {
+        "heading": "skirtles-code commented on Sep 5, 2021",
+        "lines": [
+          736,
+          736
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "A getter returning a new array (() => [obj.a, obj.b]) triggers the callback on every run, even when a and b did not change.",
+      "quote": "So the second example will always trigger the callback, even if a and b haven't changed.",
+      "loc": {
+        "heading": "skirtles-code commented on Sep 5, 2021",
+        "lines": [
+          754,
+          754
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "Using triggerRef to force updates for non-reactive data only works within the current component; child components do not react.",
+      "quote": "These two examples try to use triggerRef to give the reactivity system a kick when something changes, but it only works within the current component.",
+      "loc": {
+        "heading": "skirtles-code commented on Jan 13, 2023",
+        "lines": [
+          772,
+          772
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "The reporter saw unbounded memory growth starting in Vue 3.5.x (including 3.5.4) and not in 3.4.38.",
+      "quote": "The problem started to appear in Vue 3.5.* (including version 3.5.4). There are no problems in version 3.4.38.",
+      "loc": {
+        "heading": "Steps to reproduce",
+        "lines": [
+          223,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The reporter's workaround was removing deep: true from all watch calls.",
+      "quote": "Solution: After I removed {deep: true} in all \"watch\" functions the problem disappeared.",
+      "loc": {
+        "heading": "ppyl-datBoi commented on Sep 12, 2024",
+        "lines": [
+          283,
+          283
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "The issue was closed by commit 8ea5d6d on Sep 13, 2024.",
+      "quote": "closed this as completedin 8ea5d6don Sep 13, 2024",
+      "loc": {
+        "heading": "yyx990803",
+        "lines": [
+          441,
+          441
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "A commenter reports 3.5.5 solved the leak but 3.5.6 brought back a leak, in dev mode only.",
+      "quote": "Version 3.5.5 had solved the problem, the new version 3.5.6 brought back the problem",
+      "loc": {
+        "heading": "rxdiscovery commented on Sep 17, 2024",
+        "lines": [
+          465,
+          467
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "A maintainer pointed to #11971 as a fix for a dev-only memory leak and later to v3.5.7 for further leak fixes; the commenter reported the problem persisted.",
+      "quote": "try v3.5.7 by the way. We fixed some memory leaks yesterday.",
+      "loc": {
+        "heading": "edison1105 commented on Sep 21, 2024",
+        "lines": [
+          849,
+          849
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "The maintainer's #11971 preview fixes a leak that happens in dev.",
+      "quote": "please also try the preview packages from #11971 to confirm if it can resolve your problem. It fix a memory leak which happens in dev.",
+      "loc": {
+        "heading": "edison1105 commented on Sep 19, 2024",
+        "lines": [
+          543,
+          543
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "GitLab's Vue 3 migration notes that wrapping in proxies is transparent except for strict equality checks.",
+      "quote": "Wrapping objects into proxies is usually transparent, except only one scenario - strict equality ===",
+      "loc": {
+        "heading": "What does this MR do and why?",
+        "lines": [
+          42,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "Making a monaco-editor instance reactive caused an infinite loop because the proxy fails the equality check; the fix was marking editor instances non-reactive (markRaw).",
+      "quote": "Usage of monaco-editor with Vue.js 3 results in infinite loop in this part: … In order to solve this problem we need to tell Vue.js that certain objects should not become reactive (editor instances)",
+      "loc": {
+        "heading": "What does this MR do and why?",
+        "lines": [
+          44,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "Reassigning a variable that holds a reactive() object breaks reactivity, as the proxy is lost.",
+      "quote": "reassigning the variable breaks reactivity entirely. The proxy is lost, and Vue stops tracking changes.",
+      "loc": {
+        "heading": "ref vs reactive",
+        "lines": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "Destructuring a reactive object is called the most common mistake; toRefs keeps each property connected, and storeToRefs does the same for Pinia stores.",
+      "quote": "When you destructure a reactive object, the resulting variables are plain values with no reactive connection.",
+      "loc": {
+        "heading": "Destructuring reactive objects kills reactivity",
+        "lines": [
+          174,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "For Pinia stores, storeToRefs should be used when destructuring store state.",
+      "quote": "Same thing applies to Pinia stores. Use storeToRefs when destructuring store state.",
+      "loc": {
+        "heading": "Destructuring reactive objects kills reactivity",
+        "lines": [
+          191,
+          191
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "watchEffect tracks dependencies dynamically, so a dependency behind a branch not taken on the first run is not tracked until that branch runs.",
+      "quote": "If a dependency is behind an if statement and that branch doesn't execute on the first run, it won't be tracked until the branch runs.",
+      "loc": {
+        "heading": "watchEffect",
+        "lines": [
+          161,
+          161
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "Deep reactivity of ref and reactive can be expensive for large objects; with shallowRef, nested mutation does not trigger updates, only .value assignment does.",
+      "quote": "By default, ref and reactive create deep reactive proxies. Every nested property is tracked. This is usually what you want, but for large objects it can be expensive.",
+      "loc": {
+        "heading": "Deep vs shallow reactivity",
+        "lines": [
+          205,
+          213
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "shallowRef suits data replaced wholesale (API responses) when nested mutations need no tracking.",
+      "quote": "Use shallowRef when you replace the whole object (like data from an API response) and don't need to track individual nested mutations.",
+      "loc": {
+        "heading": "Deep vs shallow reactivity",
+        "lines": [
+          218,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "Keeping derived state in sync with a watch that writes to another ref is extra work; a computed is preferred.",
+      "quote": "A watch that writes to another ref to keep derived state in sync is doing extra work and creating unnecessary reactive overhead.",
+      "loc": {
+        "heading": "Prefer computed over watchers for derived state",
+        "lines": [
+          224,
+          224
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "The post states triggerRef forces an update after mutating a shallowRef's internals, with no mention of a scope limit.",
+      "quote": "If you ever need to force a re-render after mutating a shallowRef's internals, use triggerRef",
+      "loc": {
+        "heading": "Use shallowRef for large datasets",
+        "lines": [
+          248,
+          254
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does triggerRef force updates everywhere after mutating non-reactive internals?",
+      "facts": [
+        "F41",
+        "F57"
+      ],
+      "note": "docs#849 says it only works within the current component; the blog states it without that limit"
+    },
+    {
+      "id": "X2",
+      "topic": "is the object a computed returns reactive / safe to mutate?",
+      "facts": [
+        "F32",
+        "F33",
+        "F16"
+      ],
+      "note": "docs#849 author and the official guide say treat as read-only; a later commenter says a computed returning a store item is reactive"
+    },
+    {
+      "id": "X3",
+      "topic": "cause of the 3.5.4 memory growth",
+      "facts": [
+        "F43",
+        "F42"
+      ],
+      "note": "reporter attributes it to deep watchers; the issue was closed by a core fix (8ea5d6d), and later 3.5.6/3.5.7 reports are dev-mode only"
+    }
+  ]
+}

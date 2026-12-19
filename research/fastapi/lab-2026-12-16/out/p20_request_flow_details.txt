@@ -1,0 +1,11 @@
+ResponseValidationError: 500 'Internal Server Error'
+response_model=Plane | Car: {'kind': 'car', 'wheels': 4} | Union[...]: {'kind': 'car', 'wheels': 4}
+JSON body, no Content-Type: 422 {"detail":[{"type":"model_attributes_type","loc":["body"],"msg":"Input should be a valid dictionary or object to extract fields from","input":"{\"name\": \"a\"}"}]}
+JSON body, Content-Type text/plain: 422 {"detail":[{"type":"model_attributes_type","loc":["body"],"msg":"Input should be a valid dictionary or object to extract fields from","input":"{\"name\": \"a\"}"}]}
+malformed JSON: 422 {"detail":[{"type":"json_invalid","loc":["body",9],"msg":"JSON decode error","input":{},"ctx":{"error":"Expecting value"}}]}
+422 item keys: ['input', 'loc', 'msg', 'type'] {'type': 'missing', 'loc': ['body', 'name'], 'msg': 'Field required', 'input': {}}
+OpenAPI default 200 description: 'Successful Response' | 422 entry: {"description": "Validation Error", "content": {"application/json": {"schema": {"$ref": "#/components/schemas/HTTPValida
+path param with a default, OpenAPI required: True | GET /p/ -> 404
+/late in /openapi.json after adding it at runtime: True | GET /late -> 200
+Form without python-multipart: exit 1 | stdout: 
+  stderr, non-traceback lines: ['Form data requires "python-multipart" to be installed. ', 'You can install "python-multipart" with: ', '', 'pip install python-multipart']

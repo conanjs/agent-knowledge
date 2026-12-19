@@ -1,0 +1,575 @@
+{
+  "profile": "practitioner",
+  "question": "How the path between an SSE server and the browser behaves in practice, from official vendor docs, with exact defaults, header names and versions: nginx proxy_buffering, X-Accel-Buffering, proxy_read_timeout, proxy_http_version; one cloud load balancer's idle timeout (default and range); one CDN's behaviour on long-lived or streamed responses; browser support for EventSource from MDN; runtime support in Node.js and Bun.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://nginx.org/en/docs/http/ngx_http_proxy_module.html",
+      "cache": "cache/f3430c5a0b22.txt",
+      "fetched": "2026-12-16T08:52:22Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "nginx.org/en/docs/",
+      "rank_basis": "tier A: nginx.org/en/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventSource",
+      "cache": "cache/63c188439029.txt",
+      "fetched": "2026-12-16T08:52:23Z",
+      "tier": "A",
+      "rank": 3,
+      "rule": "developer.mozilla.org/en-US/docs/",
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html",
+      "cache": "cache/b4ff7b3480ad.txt",
+      "fetched": "2026-12-16T08:56:22Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "docs.aws.amazon.com/",
+      "rank_basis": "tier A: docs.aws.amazon.com/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://developers.cloudflare.com/support/troubleshooting/http-status-codes/cloudflare-5xx-errors/error-524/",
+      "cache": "cache/bece450bbfaa.txt",
+      "fetched": "2026-12-16T08:56:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Cloudflare's own support docs, for facts about Cloudflare's proxy)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://nodejs.org/docs/latest-v26.x/api/globals.html",
+      "cache": "cache/514c6a9991ae.txt",
+      "fetched": "2026-12-16T08:56:23Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "nodejs.org/docs/",
+      "rank_basis": "tier A: nodejs.org/docs/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://bun.com/reference/bun/EventSource",
+      "cache": "cache/d75f6ea3a8b5.txt",
+      "fetched": "2026-12-16T08:57:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Bun API reference, for facts about Bun)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://bun.com/guides/http/sse",
+      "cache": "cache/bfdb766dc2d5.txt",
+      "fetched": "2026-12-16T08:56:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Bun official guide, for facts about Bun)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "nginx proxy_buffering takes on or off, defaults to on, and is valid in http, server and location contexts.",
+      "quote": "proxy_buffering on | off; | Default: | proxy_buffering on;",
+      "loc": {
+        "heading": "proxy_buffering",
+        "lines": [
+          303,
+          310
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "With buffering on, nginx reads the upstream response into buffers (and possibly a temp file on disk); with buffering off, it passes the response to the client synchronously as it arrives.",
+      "quote": "When buffering is enabled, nginx receives a response from the proxied server as soon as possible, saving it into the buffers set by the proxy_buffer_size and proxy_buffers directives. If the whole response does not fit into memory, a part of it can be saved to a temporary file on the disk.",
+      "loc": {
+        "heading": "proxy_buffering",
+        "lines": [
+          323,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "When proxy buffering is off, nginx forwards data immediately and reads at most proxy_buffer_size bytes from the upstream at a time.",
+      "quote": "When buffering is disabled, the response is passed to a client synchronously, immediately as it is received. nginx will not try to read the whole response from the proxied server. The maximum size of the data that nginx can receive from the server at a time is set by the proxy_buffer_size directive.",
+      "loc": {
+        "heading": "proxy_buffering",
+        "lines": [
+          332,
+          336
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The upstream can switch buffering per response with the X-Accel-Buffering response header (yes or no), unless proxy_ignore_headers disables that.",
+      "quote": "Buffering can also be enabled or disabled by passing “yes” or “no” in the “X-Accel-Buffering” response header field. This capability can be disabled using the proxy_ignore_headers directive.",
+      "loc": {
+        "heading": "proxy_buffering",
+        "lines": [
+          338,
+          342
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "X-Accel-Buffering is one of the headers proxy_ignore_headers can ignore; it has been listed there since nginx 1.1.6.",
+      "quote": "“X-Accel-Buffering” (1.1.6),",
+      "loc": {
+        "heading": "proxy_ignore_headers",
+        "lines": [
+          1515,
+          1515
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "proxy_read_timeout defaults to 60s and applies between two successive reads from the upstream, not to the whole response; the connection is closed if nothing arrives within it.",
+      "quote": "proxy_read_timeout 60s; | Context: | http, server, location | Defines a timeout for reading a response from the proxied server. The timeout is set only between two successive read operations, not for the transmission of the whole response. If the proxied server does not transmit anything within this time, the connection is closed.",
+      "loc": {
+        "heading": "proxy_read_timeout",
+        "lines": [
+          2122,
+          2137
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "proxy_http_version accepts 1.0, 1.1 or 2 and now defaults to 1.1; the default changed from 1.0 to 1.1 in nginx 1.29.7.",
+      "quote": "Default: | proxy_http_version 1.1; | Context: | http, server, location | This directive appeared in version 1.1.4. Sets the HTTP protocol version for proxying. Since 1.29.7, version 1.1 is used by default. Before 1.29.7, version 1.0 was used by default.",
+      "loc": {
+        "heading": "proxy_http_version",
+        "lines": [
+          1439,
+          1457
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "nginx recommends HTTP/1.1, or HTTP/2 (since 1.29.4, needs ngx_http_v2_module), for keepalive upstream connections.",
+      "quote": "Version 1.1 or 2 (1.29.4) is recommended for use with keepalive connections and NTLM authentication. Version 2 requires the ngx_http_v2_module module.",
+      "loc": {
+        "heading": "proxy_http_version",
+        "lines": [
+          1458,
+          1464
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "A config example on the page keeps an explicit proxy_http_version 1.1 line commented as needed only for nginx versions before 1.29.7.",
+      "quote": "# proxy_http_version 1.1; #for versions before 1.29.7",
+      "loc": {
+        "heading": "proxy_pass_trailers",
+        "lines": [
+          2101,
+          2101
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "MDN marks EventSource as Baseline Widely available, available across browsers since January 2020, with some parts varying in support.",
+      "quote": "This feature is well established and works across many devices and browser versions. It’s been available across browsers since January 2020.",
+      "loc": {
+        "heading": "EventSource",
+        "lines": [
+          282,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "MDN states EventSource is also available in Web Workers.",
+      "quote": "Note: This feature is available in Web Workers.",
+      "loc": {
+        "heading": "EventSource",
+        "lines": [
+          290,
+          290
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "MDN warns that over HTTP/1.x browsers cap SSE connections at 6 per browser and domain (marked Won't fix in Chrome and Firefox); over HTTP/2 the stream limit is negotiated and defaults to 100.",
+      "quote": "When not used over HTTP/2, SSE suffers from a limitation to the maximum number of open connections, which can be specially painful when opening various tabs as the limit is per browser and set to a very low number (6). The issue has been marked as \"Won't fix\" in Chrome and Firefox. This limit is per browser + domain … When using HTTP/2, the maximum number of simultaneous HTTP streams is negotiated between the server and the client (defaults to 100).",
+      "loc": {
+        "heading": "EventSource",
+        "lines": [
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "EventSource.withCredentials is read-only and false by default; it reports whether the object was created with CORS credentials.",
+      "quote": "A boolean value indicating whether the EventSource object was instantiated with cross-origin (CORS) credentials set (true), or not (false, the default).",
+      "loc": {
+        "heading": "Instance properties",
+        "lines": [
+          339,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "MDN's worked example listens for named events with addEventListener; the message listener catches events with no event field or event: message only.",
+      "quote": "The event \"message\" is a special case, as it … will capture events without an event field … as well as events that have the specific type … It will not trigger on any",
+      "loc": {
+        "heading": "Examples",
+        "lines": [
+          415,
+          419
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "The ALB connection idle timeout is how long a client or target connection may send or receive no data before the load balancer closes it.",
+      "quote": "The connection idle timeout is the period of time an existing client or target connection can remain inactive, with no data being sent or received, before the load balancer closes the connection.",
+      "loc": {
+        "heading": "Connection idle timeout",
+        "lines": [
+          33,
+          35
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "AWS advises sending at least 1 byte before each idle timeout period ends for long operations, and setting the application's idle timeout higher than the load balancer's to avoid 502 errors.",
+      "quote": "send at least 1 byte of data before each idle timeout period elapses and increase the length of the idle timeout period as needed. We also recommend that you configure the idle timeout of your application to be larger than the idle timeout configured for the load balancer.",
+      "loc": {
+        "heading": "Connection idle timeout",
+        "lines": [
+          37,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "If the application closes the connection ungracefully, the ALB may send a request on it and return HTTP 502 Bad Gateway to the client.",
+      "quote": "if the application closes the TCP connection to the load balancer ungracefully, the load balancer might send a request to the application before it receives the packet indicating that the connection is closed. If this is the case, then the load balancer sends an HTTP 502 Bad Gateway error to the client.",
+      "loc": {
+        "heading": "Connection idle timeout",
+        "lines": [
+          41,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "HTTP/2 PING frames do not reset the ALB idle timeout, since ALBs do not support them.",
+      "quote": "Application Load Balancers do not support HTTP/2 PING frames. These do not reset the connection idle timeout.",
+      "loc": {
+        "heading": "Connection idle timeout",
+        "lines": [
+          46,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The ALB idle timeout defaults to 60 seconds.",
+      "quote": "By default, Elastic Load Balancing sets the idle timeout value for your load balancer to 60 seconds.",
+      "loc": {
+        "heading": "Connection idle timeout",
+        "lines": [
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The attribute is idle_timeout.timeout_seconds, valid range 1 to 4000 seconds; the page shows a CLI example setting it to 120.",
+      "quote": "Use the modify-load-balancer-attributes command with the idle_timeout.timeout_seconds attribute. The valid range is 1 to 4000 seconds. aws elbv2 modify-load-balancer-attributes \\ --load-balancer-arn load-balancer-arn \\ --attributes \"Key=idle_timeout.timeout_seconds,Value=120\"",
+      "loc": {
+        "heading": "AWS CLI",
+        "lines": [
+          73,
+          79
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Separately, the ALB HTTP client keepalive duration defaults to 3600 seconds, minimum 60, maximum 604800 seconds (7 days), and does not reset on traffic.",
+      "quote": "By default, Application Load Balancer sets the HTTP client keepalive duration value for load balancers to 3600 seconds, or 1 hour. The HTTP client keepalive duration cannot be turned off or set below the minimum of 60 seconds, but you can increase the HTTP client keepalive duration, up to a maximum of 604800 seconds, or 7 days.",
+      "loc": {
+        "heading": "HTTP client keepalive duration",
+        "lines": [
+          121,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "When the keepalive duration elapses, the ALB accepts one more request and closes the connection gracefully: Connection: close for HTTP/1.x, a GOAWAY frame for HTTP/2.",
+      "quote": "After the configured HTTP client keepalive duration elapses, the Application Load Balancer accepts one more request and then returns a response that gracefully closes the connection.",
+      "loc": {
+        "heading": "HTTP client keepalive duration",
+        "lines": [
+          108,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "Cloudflare returns Error 524 when the origin connected but sent no HTTP response before the Proxy Read Timeout, whose default is 125 seconds.",
+      "quote": "Error 524 indicates that Cloudflare successfully connected to the origin web server, but the origin did not provide an HTTP response before the default 125 seconds Proxy Read Timeout.",
+      "loc": {
+        "heading": "Error 524: a timeout occurred",
+        "lines": [
+          37,
+          37
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "Cloudflare also has a 30-second Proxy Write Timeout (6.5 seconds for Cloudflare Images) that cannot be adjusted.",
+      "quote": "the write did not complete before the 30 seconds Proxy Write Timeout (or 6.5 seconds in the case of Cloudflare Images). This timeout cannot be adjusted.",
+      "loc": {
+        "heading": "Error 524: a timeout occurred",
+        "lines": [
+          44,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "For requests that regularly run past 125 seconds, Cloudflare suggests a DNS-only (not proxied) subdomain.",
+      "quote": "If you regularly run HTTP requests that take over 125 seconds to complete (for example, large data exports), move those processes behind a subdomain not proxied (DNS-only, grey clouded) in the Cloudflare DNS app.",
+      "loc": {
+        "heading": "Resolution on Cloudflare",
+        "lines": [
+          67,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "Only Enterprise customers can raise the timeout, up to 6,000 seconds, via a Cache Rule or the zone-wide proxy_read_timeout setting.",
+      "quote": "Enterprise customers can increase the 524 timeout up to 6,000 seconds:",
+      "loc": {
+        "heading": "Resolution on Cloudflare",
+        "lines": [
+          69,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The zone-wide setting is named proxy_read_timeout and is changed through the Edit zone setting API endpoint.",
+      "quote": "You can increase the proxy_read_timeout setting for the whole zone using the Edit zone setting API endpoint.",
+      "loc": {
+        "heading": "Resolution on Cloudflare",
+        "lines": [
+          73,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "The actual 524 may come about 1 second off the configured timeout because of Cloudflare's Pingora proxy; the page suggests setting one second more.",
+      "quote": "you may observe a 1 second difference between the timeout you have set and the actual time at which the Error 524 is returned.",
+      "loc": {
+        "heading": "Resolution on Cloudflare",
+        "lines": [
+          77,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "In Node.js v26.15.0 docs, the global EventSource class was added in v22.3.0 and v20.18.0, is Stability 1 - Experimental, and needs the --experimental-eventsource CLI flag.",
+      "quote": "Class: EventSource# Added in: v22.3.0, v20.18.0 Stability: 1 - Experimental. Enable this API with the --experimental-eventsource CLI flag. A browser-compatible implementation of <EventSource>.",
+      "loc": {
+        "heading": "Class: EventSource#",
+        "lines": [
+          1156,
+          1163
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "The saved Node.js globals page is the documentation for Node.js v26.15.0.",
+      "quote": "Global objects | Node.js v26.15.0 Documentation",
+      "loc": {
+        "heading": "Global objects | Node.js v26.15.0 Documentation",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S6",
+      "summary": "Bun's API reference documents an EventSource class (Bun module) with readyState values CONNECTING 0, OPEN 1, CLOSED 2.",
+      "quote": "Returns the state of this EventSource object's connection: CONNECTING (0), OPEN (1), or CLOSED (2).",
+      "loc": {
+        "heading": "class EventSource",
+        "lines": [
+          194,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S6",
+      "summary": "Bun's EventSource has a withCredentials property but marks it as not supported in Bun.",
+      "quote": "readonly withCredentials: boolean … Not supported in Bun",
+      "loc": {
+        "heading": "class EventSource",
+        "lines": [
+          204,
+          208
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S6",
+      "summary": "Bun adds ref() and unref() to EventSource to choose whether an open or reconnecting connection keeps the event loop alive; these are not in browsers.",
+      "quote": "ref(): void; Keep the event loop alive while the connection is open or reconnecting Not available in browsers",
+      "loc": {
+        "heading": "class EventSource",
+        "lines": [
+          308,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S7",
+      "summary": "Bun's SSE guide (site showing Bun v1.4.5) says an SSE endpoint returns a streaming Response with Content-Type text/event-stream.",
+      "quote": "To implement an SSE endpoint in Bun, return a Response whose body is a streaming source and set the Content-Type header to text/event-stream.",
+      "loc": {
+        "heading": "Server-Sent Events (SSE) with Bun",
+        "lines": [
+          506,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S7",
+      "summary": "Bun.serve closes idle connections after 10 seconds by default, and a quiet SSE stream counts as idle; the examples call server.timeout(req, 0) to disable it per request.",
+      "quote": "Bun.serve closes idle connections after 10 seconds by default. A quiet SSE stream counts as idle, so the examples below call server.timeout(req, 0) to disable the timeout for the stream.",
+      "loc": {
+        "heading": "Server-Sent Events (SSE) with Bun",
+        "lines": [
+          508,
+          510
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S7",
+      "summary": "The worked example sets response headers Content-Type: text/event-stream and Cache-Control: no-cache, and yields data: lines ending in a blank line every 5 seconds.",
+      "quote": "yield `data: tick ${Date.now()}\\n\\n`; } }, { headers: { \"Content-Type\": \"text/event-stream\", \"Cache-Control\": \"no-cache\", },",
+      "loc": {
+        "heading": "Using an async generator#",
+        "lines": [
+          537,
+          544
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S7",
+      "summary": "In Bun, each yield of an async generator body flushes a chunk to the client, and the generator's finally block runs on client disconnect.",
+      "quote": "Each yield flushes a chunk to the client. If the client disconnects, the generator's finally block runs so you can clean up.",
+      "loc": {
+        "heading": "Using an async generator#",
+        "lines": [
+          514,
+          514
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

@@ -1,0 +1,1089 @@
+{
+ "profile": "ground-truth",
+ "question": "From the PyTorch reference and notes pages (the current stable docs redirect to 2.15; take every version from the saved pages), the exact rules and values: torch.load's signature and defaults (weights_only, map_location, mmap, pickle_module), since which version weights_only=True is the default, what the restricted unpickler allows, the error it raises and how to allowlist (torch.serialization.add_safe_globals, safe_globals, get_unsafe_globals_in_checkpoint), environment variables that force or disable weights-only loading; the file format of torch.save (zip, pickle_protocol), storage and view sharing on save; torch.export.export's signature (strict default, dynamic_shapes, torch.export.Dim), torch.export.save / load, and its documented limitations; torch.onnx.export's parameters (the dynamo flag and its default, opset); the ExecuTorch lowering steps (to_edge / to_edge_transform_and_lower, to_executorch) and the .pte file as the ExecuTorch pages state them; the TorchScript deprecation or status notice word for word; the TorchServe status notice word for word.",
+ "terms": [
+  "state_dict",
+  "checkpoint",
+  "torch.save",
+  "torch.load",
+  "weights_only",
+  "weights_only Unpickler",
+  "torch.serialization.add_safe_globals",
+  "torch.serialization.safe_globals",
+  "torch.serialization.get_unsafe_globals_in_checkpoint",
+  "mmap",
+  "map_location",
+  "TORCH_FORCE_WEIGHTS_ONLY_LOAD",
+  "TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD",
+  "torch.export.export",
+  "ExportedProgram",
+  "strict",
+  "dynamic_shapes",
+  "torch.export.Dim",
+  "Dim.AUTO",
+  "Dim.DYNAMIC",
+  "torch.export.save",
+  "torch.export.load",
+  ".pt2",
+  "torch.onnx.export",
+  "dynamo=True",
+  "opset_version",
+  "ONNXProgram",
+  "ONNX Runtime",
+  "ExecuTorch",
+  "to_edge_transform_and_lower",
+  "to_executorch",
+  ".pte"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://docs.pytorch.org/docs/stable/notes/serialization.html",
+   "cache": "cache/ef6d37d37610.txt",
+   "fetched": "2026-12-16T09:00:23Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs), stable redirect stub",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://docs.pytorch.org/docs/stable/generated/torch.load.html",
+   "cache": "cache/1b4688fcf9ea.txt",
+   "fetched": "2026-12-16T09:00:23Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs), stable redirect stub",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://docs.pytorch.org/docs/stable/export.html",
+   "cache": "cache/13f2113f3008.txt",
+   "fetched": "2026-12-16T08:51:33Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs), stable redirect stub",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://docs.pytorch.org/docs/stable/onnx.html",
+   "cache": "cache/286ff296aab2.txt",
+   "fetched": "2026-12-16T08:51:34Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs), stable redirect stub",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://docs.pytorch.org/docs/2.15/notes/serialization.html",
+   "cache": "cache/c1715f6ab51c.txt",
+   "fetched": "2026-12-16T08:52:01Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs), 2.15 notes",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://docs.pytorch.org/docs/2.15/generated/torch.load.html",
+   "cache": "cache/e262151eb843.txt",
+   "fetched": "2026-12-16T08:54:05Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs), 2.15 API reference",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/export/api_reference.html",
+   "cache": "cache/6f13d239971f.txt",
+   "fetched": "2026-12-16T08:52:30Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs), 2.15 torch.export API reference",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://docs.pytorch.org/docs/2.15/onnx.html",
+   "cache": "cache/39686957facf.txt",
+   "fetched": "2026-12-16T08:52:00Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs), 2.15 torch.onnx reference",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S9",
+   "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html",
+   "cache": "cache/528297f0128c.txt",
+   "fetched": "2026-12-16T09:00:24Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (ExecuTorch official docs, 1.5)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The stable serialization notes URL is a redirect stub pointing to the 2.15 page.",
+   "quote": "Continue to ../../2.15/notes/serialization.html",
+   "loc": {
+    "heading": "Redirecting…",
+    "lines": [
+     7,
+     7
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S2",
+   "summary": "The stable torch.load URL is a redirect stub pointing to the 2.15 page.",
+   "quote": "Continue to ../../2.15/generated/torch.load.html",
+   "loc": {
+    "heading": "Redirecting…",
+    "lines": [
+     7,
+     7
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S3",
+   "summary": "The stable export URL is a redirect stub pointing to the 2.15 page.",
+   "quote": "Continue to ../2.15/export.html",
+   "loc": {
+    "heading": "Redirecting…",
+    "lines": [
+     7,
+     7
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S4",
+   "summary": "The stable onnx URL is a redirect stub pointing to the 2.15 page.",
+   "quote": "Continue to ../2.15/onnx.html",
+   "loc": {
+    "heading": "Redirecting…",
+    "lines": [
+     7,
+     7
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S5",
+   "summary": "The serialization notes page is the PyTorch 2.15 documentation.",
+   "quote": "Serialization semantics — PyTorch 2.15 documentation",
+   "loc": {
+    "heading": "Serialization semantics — PyTorch 2.15 documentation",
+    "lines": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S5",
+   "summary": "torch.save keeps view relationships between saved tensors; tensors sharing a storage are saved via that one storage.",
+   "quote": "Saving tensors preserves their view relationships:",
+   "loc": {
+    "heading": "Saving and loading tensors preserves views#",
+    "lines": [
+     945,
+     945
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S5",
+   "summary": "PyTorch saves storage objects and tensor metadata separately, which the page calls an implementation detail that may change.",
+   "quote": "When PyTorch saves tensors it saves their storage objects and tensor metadata separately. This is an implementation detail that may change in the future",
+   "loc": {
+    "heading": "Saving and loading tensors preserves views#",
+    "lines": [
+     959,
+     960
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S5",
+   "summary": "Saving a small view of a large tensor writes the whole shared storage (999 values in the example, not 5).",
+   "quote": "Instead of saving only the five values in the small tensor to ‘small.pt,’ the 999 values in the storage it shares with large were saved and loaded.",
+   "loc": {
+    "heading": "Saving and loading tensors preserves views#",
+    "lines": [
+     976,
+     977
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S5",
+   "summary": "Cloning before saving shrinks the file, but cloned tensors lose their view relationships.",
+   "quote": "the size of the saved file can be reduced by first cloning the tensors. … Since the cloned tensors are independent of each other, however, they have none of the view relationships the original tensors did.",
+   "loc": {
+    "heading": "Saving and loading tensors preserves views#",
+    "lines": [
+     979,
+     992
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S5",
+   "summary": "The page recommends saving a module's state dict instead of the module, for compatibility, and restoring with load_state_dict().",
+   "quote": "Instead of saving a module directly, for compatibility reasons it is recommended to instead save only its state dict. Python modules even have a function, load_state_dict(), to restore their states from a state dict:",
+   "loc": {
+    "heading": "Saving and loading torch.nn.Modules#",
+    "lines": [
+     1022,
+     1024
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S5",
+   "summary": "Since PyTorch 1.6.0, torch.save writes an uncompressed ZIP64 archive by default; _use_new_zipfile_serialization=False opts out.",
+   "quote": "Since PyTorch 1.6.0, torch.save defaults to returning an uncompressed ZIP64 archive unless the user sets _use_new_zipfile_serialization=False.",
+   "loc": {
+    "heading": "Serialized file format for torch.save#",
+    "lines": [
+     1066,
+     1067
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S5",
+   "summary": "Inside the archive, data.pkl holds the pickled object minus storages, data/ holds one file per storage, and version holds a version number; byteorder was added in 2.1.0.",
+   "quote": "data.pkl is the result of pickling the object passed to torch.save excluding torch.Storage objects that it contains … data/ contains all the storages in the object, where each storage is a separate file",
+   "loc": {
+    "heading": "Serialized file format for torch.save#",
+    "lines": [
+     1083,
+     1088
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S5",
+   "summary": "The byteorder entry in the torch.save archive was added in PyTorch 2.1.0.",
+   "quote": "byteorder # added in PyTorch 2.1.0",
+   "loc": {
+    "heading": "Serialized file format for torch.save#",
+    "lines": [
+     1073,
+     1073
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S5",
+   "summary": "Each file's local header in the archive is padded so file offsets are 64-byte aligned.",
+   "quote": "PyTorch will ensure that the local file header of each file is padded to an offset that is a multiple of 64 bytes, ensuring that the offset of each file is 64-byte aligned.",
+   "loc": {
+    "heading": "Serialized file format for torch.save#",
+    "lines": [
+     1092,
+     1094
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S5",
+   "summary": "torch.load's mmap argument enables lazy loading of tensor storages.",
+   "quote": "The mmap argument in torch.load() allows for lazy loading of tensor storages.",
+   "loc": {
+    "heading": "Layout Control#",
+    "lines": [
+     1104,
+     1104
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S5",
+   "summary": "From version 2.6, torch.load uses weights_only=True when pickle_module is not passed.",
+   "quote": "Starting in version 2.6, torch.load will use weights_only=True if the pickle_module argument is not passed.",
+   "loc": {
+    "heading": "torch.load with weights_only=True#",
+    "lines": [
+     1140,
+     1141
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S5",
+   "summary": "weights_only=True restricts the unpickler to functions/classes needed for state_dicts of plain tensors and some primitive types, and it may not import anything dynamically.",
+   "quote": "weights_only=True restricts the unpickler used in torch.load to only executing functions/building classes required for state_dicts of plain torch.Tensors as well as some other primitive types. Further, unlike the default Unpickler provided by the pickle module, the weights_only Unpickler is not allowed to dynamically import anything during unpickling.",
+   "loc": {
+    "heading": "weights_only security#",
+    "lines": [
+     1145,
+     1149
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S5",
+   "summary": "weights_only=True does not guard against denial of service, and memory corruption may still be possible.",
+   "quote": "weights_only=True narrows the surface of remote code execution attacks but has the following limitations: weights_only=True does not guard against denial of service attacks. We try to prevent memory corruptions during torch.load(weights_only=True) but they might still be possible.",
+   "loc": {
+    "heading": "weights_only security#",
+    "lines": [
+     1151,
+     1155
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S5",
+   "summary": "For an old checkpoint containing an nn.Module, the page recommends weights_only=False; tensor subclasses will likely need allowlisting.",
+   "quote": "If loading an old checkpoint that contains an nn.Module, we recommend weights_only=False. When loading a checkpoint that contains tensor subclasses, there will likely be functions/classes that need to be allowlisted",
+   "loc": {
+    "heading": "weights_only allowlist#",
+    "lines": [
+     1163,
+     1165
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S5",
+   "summary": "A non-allowlisted global makes torch.load raise _pickle.UnpicklingError with a message naming add_safe_globals and the safe_globals context manager.",
+   "quote": "_pickle.UnpicklingError: Weights only load failed. This file can still be loaded, to do so you have two options, do those steps only if you trust the source of the checkpoint. … Please use `torch.serialization.add_safe_globals([{__name__}])` or the `torch.serialization.safe_globals([{__name__}])` context manager to allowlist this global if you trust this class/function.",
+   "loc": {
+    "heading": "weights_only allowlist#",
+    "lines": [
+     1170,
+     1179
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S5",
+   "summary": "get_unsafe_globals_in_checkpoint() lists the checkpoint's not-yet-allowlisted globals as module.name strings; it works statically, so dynamically built types (e.g. numpy dtypes) are missed.",
+   "quote": "torch.serialization.get_unsafe_globals_in_checkpoint() which will return a list of strings of the form {__module__}.{__name__}. … A caveat is that torch.serialization.get_unsafe_globals_in_checkpoint() analyzes the checkpoint statically,",
+   "loc": {
+    "heading": "weights_only allowlist#",
+    "lines": [
+     1184,
+     1196
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S5",
+   "summary": "add_safe_globals marks globals as safe for weights_only load; safe_globals is the context-manager form.",
+   "quote": "Marks the given globals as safe for weights_only load. For example, functions added to this list can be called during unpickling, classes could be instantiated and have state set.",
+   "loc": {
+    "heading": "torch.serialization.add_safe_globals(safe_globals)[source]#",
+    "lines": [
+     1352,
+     1354
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S5",
+   "summary": "TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 forces weights_only=True at every torch.load call site.",
+   "quote": "TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 will override all torch.load callsites to use weights_only=True.",
+   "loc": {
+    "heading": "Environment Variables#",
+    "lines": [
+     1219,
+     1219
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S5",
+   "summary": "TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 makes torch.load use weights_only=False only where weights_only was not passed.",
+   "quote": "TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 will make torch.load callsites use weights_only=False only if weights_only was not passed as an argument.",
+   "loc": {
+    "heading": "Environment Variables#",
+    "lines": [
+     1221,
+     1222
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S5",
+   "summary": "Config defaults: storages aligned to 64 bytes on save; load mmap default False when not passed; mmap_flags default MAP_PRIVATE.",
+   "quote": "storage_alignment: alignment of storages in the checkpoint during torch.save in bytes. (Default 64) … mmap: See the documentation for mmap argument in torch.load(). This config will set the behavior of mmap for torch.load if it is not already explicitly passed to the torch.load call (Default : False).",
+   "loc": {
+    "heading": "Config#",
+    "lines": [
+     1491,
+     1497
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S6",
+   "summary": "The torch.load page is the PyTorch 2.15 documentation.",
+   "quote": "torch.load — PyTorch 2.15 documentation",
+   "loc": {
+    "heading": "torch.load — PyTorch 2.15 documentation",
+    "lines": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S6",
+   "summary": "torch.load's signature: map_location=None, pickle_module=pickle, keyword-only weights_only=True and mmap=None, plus **pickle_load_args.",
+   "quote": "torch.load(f, map_location=None, pickle_module=pickle, *, weights_only=True, mmap=None, **pickle_load_args)",
+   "loc": {
+    "heading": "torch.load#",
+    "lines": [
+     2119,
+     2119
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S6",
+   "summary": "The page warns that torch.load uses an unpickler and data from untrusted sources must never be loaded.",
+   "quote": "torch.load() uses an unpickler under the hood. Never load data from an untrusted source.",
+   "loc": {
+    "heading": "torch.load#",
+    "lines": [
+     2125,
+     2125
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S6",
+   "summary": "Storages are first deserialized on CPU then moved to their saved device; if that fails an exception is raised, and map_location can remap devices.",
+   "quote": "They are first deserialized on the CPU and are then moved to the device they were saved from. If this fails (e.g. because the run time system doesn’t have certain devices), an exception is raised. However, storages can be dynamically remapped to an alternative set of devices using the map_location argument.",
+   "loc": {
+    "heading": "torch.load#",
+    "lines": [
+     2130,
+     2134
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S6",
+   "summary": "map_location may be a callable (called per storage with storage and location tag), a torch.device or device string, or a dict remapping location tags.",
+   "quote": "If map_location is a callable, it will be called once for each serialized storage with two arguments: storage and location. … If map_location is a torch.device object or a string containing a device tag, it indicates the location where all tensors should be loaded. Otherwise, if map_location is a dict, it will be used to remap location tags appearing in the file (keys), to ones that specify where to put the storages (values).",
+   "loc": {
+    "heading": "torch.load#",
+    "lines": [
+     2136,
+     2153
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S6",
+   "summary": "pickle_module must match the module used to serialize the file.",
+   "quote": "pickle_module (Any) – module used for unpickling metadata and objects (has to match the pickle_module used to serialize file)",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     2168,
+     2169
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S6",
+   "summary": "weights_only restricts the unpickler to tensors, primitive types, dictionaries and types added via add_safe_globals(); with it, sparse tensor invariants are always validated (an O(nnz) scan).",
+   "quote": "weights_only (bool | None) – Indicates whether unpickler should be restricted to loading only tensors, primitive types, dictionaries and any types added via torch.serialization.add_safe_globals(). … When weights_only=True and the checkpoint contains sparse tensors, their invariants (e.g. index bounds) are always validated",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     2171,
+     2176
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S6",
+   "summary": "With mmap set, the file is memory-mapped instead of copying storages to CPU memory, and storages load lazily on access.",
+   "quote": "mmap (bool | None) – Indicates whether the file should be mapped rather than loading all the storages into memory. … When the mmap flag is set, instead of copying the tensor storages from disk to CPU memory in the first step, f is mapped, which means tensor storages will be lazily loaded when their data is accessed.",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     2180,
+     2185
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S6",
+   "summary": "Extra pickle_load_args only work when weights_only=False.",
+   "quote": "pickle_load_args (Any) – optional keyword arguments passed over to pickle_module.load() and pickle_module.Unpickler(), only works if weights_only=False",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     2187,
+     2189
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S6",
+   "summary": "GPU tensors load to GPU by default; map_location='cpu' then load_state_dict() avoids a GPU RAM surge.",
+   "quote": "When you call torch.load() on a file which contains GPU tensors, those tensors will be loaded to GPU by default. You can call torch.load(.., map_location='cpu') and then load_state_dict() to avoid GPU RAM surge when loading a model checkpoint.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     2197,
+     2199
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S7",
+   "summary": "The torch.export API reference page is the PyTorch 2.15 documentation.",
+   "quote": "torch.export API Reference — PyTorch 2.15 documentation",
+   "loc": {
+    "heading": "torch.export API Reference — PyTorch 2.15 documentation",
+    "lines": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S7",
+   "summary": "torch.export.export's signature: keyword-only dynamic_shapes=None and strict=False, among others.",
+   "quote": "torch.export.export(mod, args, kwargs=None, *, dynamic_shapes=None, strict=False, preserve_module_call_signature=(), prefer_deferred_runtime_asserts_over_guards=False)",
+   "loc": {
+    "heading": "torch.export API Reference#",
+    "lines": [
+     887,
+     887
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S7",
+   "summary": "The exported program is valid only while the shape assumptions recorded during tracing hold; dynamic-shape assumptions need Dim() via dynamic_shapes.",
+   "quote": "The output ExportedProgram is considered valid only when these assumptions hold true. … Assumptions on dynamic shape of input tensors require explicit specification by using the Dim() API to construct dynamic dimensions and by associating them with example inputs through the dynamic_shapes argument.",
+   "loc": {
+    "heading": "Soundness Guarantee",
+    "lines": [
+     902,
+     913
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S7",
+   "summary": "If an assumption cannot be validated, export raises a fatal error whose message suggests fixes.",
+   "quote": "If any assumption can not be validated, a fatal error will be raised. When that happens, the error message will include suggested fixes to the specification that are needed to validate the assumptions.",
+   "loc": {
+    "heading": "Soundness Guarantee",
+    "lines": [
+     915,
+     917
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S7",
+   "summary": "strict defaults to off (trace through the Python runtime, still validating shape safety); strict=True uses TorchDynamo, which has limited Python coverage; the IR and serialization are the same either way.",
+   "quote": "strict (bool) – When disabled (default), the export function will trace the program through Python runtime, which by itself will not validate some of the implicit assumptions baked into the graph. It will still validate most critical assumptions like shape safety. When enabled (by setting strict=True), the export function will trace the program through TorchDynamo which will ensure the soundness of the resulting graph. TorchDynamo has limited Python feature coverage, thus you may experience more errors.",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     1001,
+     1007
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S7",
+   "summary": "dynamic_shapes may also be a ShapesSpec (or ParamsSpec), which the page calls the recommended way to specify dynamic shapes for export going forward.",
+   "quote": "This is a newer unbacked unified API across compile, pre-compile, export, etc., and is the recommended way to specify dynamic shapes for export going forward.",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     956,
+     958
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S7",
+   "summary": "The page states that Dim.DYNAMIC and Dim.AUTO may silently specialize a dynamic dimension, giving a graph not valid for all inputs.",
+   "quote": "(By contrast, Dim.DYNAMIC / Dim.AUTO may silently specialize a dynamic dim, yielding a graph that is not valid for all the inputs).",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     979,
+     981
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S7",
+   "summary": "Dim can be used as hints (Dim.AUTO, Dim.DYNAMIC, Dim.STATIC) or as named Dims with min/max.",
+   "quote": "The API can be used in 2 ways: Dim hints (i.e. automatic dynamic shapes: Dim.AUTO, Dim.DYNAMIC, Dim.STATIC), or named Dims (i.e. Dim(\"name\", min=1, max=2)).",
+   "loc": {
+    "heading": "class torch.export.dynamic_shapes.Dim(name, *, min=None, max=None)[source]#",
+    "lines": [
+     1280,
+     1282
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S7",
+   "summary": "Dim.DYNAMIC raises if the model forces the dim static, where Dim.AUTO lets the compiler decide; named Dims raise when inferred constraints differ from the spec.",
+   "quote": "Here, export would raise an exception if we replaced all uses of Dim.AUTO with Dim.DYNAMIC, as x.shape[0] is constrained to be static by the model. … Named Dims provide a stricter way of specifying dynamism, where exceptions are raised if the compiler infers constraints that do not match the user specification.",
+   "loc": {
+    "heading": "class torch.export.dynamic_shapes.Dim(name, *, min=None, max=None)[source]#",
+    "lines": [
+     1306,
+     1317
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S7",
+   "summary": "torch.export.save's signature has pickle_protocol=2 by default, plus extra_files and opset_version.",
+   "quote": "torch.export.save(ep, f, *, extra_files=None, opset_version=None, pickle_protocol=2)",
+   "loc": {
+    "heading": "torch.export.save(ep, f, *, extra_files=None, opset_version=None, pickle_protocol=2)[source]#",
+    "lines": [
+     1425,
+     1425
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S7",
+   "summary": "torch.export.save/load carry a warning that saved files may not be usable in newer PyTorch versions.",
+   "quote": "Under active development, saved files may not be usable in newer versions of PyTorch.",
+   "loc": {
+    "heading": "Warning",
+    "lines": [
+     1429,
+     1430
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S7",
+   "summary": "The example saves an ExportedProgram to a .pt2 file.",
+   "quote": "torch.export.save(ep, \"exported_program.pt2\")",
+   "loc": {
+    "heading": "Example:",
+    "lines": [
+     1462,
+     1462
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S7",
+   "summary": "torch.export.load uses pickle and must not load untrusted data.",
+   "quote": "torch.export.load() uses pickle under the hood to load models. Never load data from an untrusted source.",
+   "loc": {
+    "heading": "Warning",
+    "lines": [
+     1481,
+     1481
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S8",
+   "summary": "The torch.onnx page is the PyTorch 2.15 documentation.",
+   "quote": "torch.onnx — PyTorch 2.15 documentation",
+   "loc": {
+    "heading": "torch.onnx — PyTorch 2.15 documentation",
+    "lines": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S8",
+   "summary": "Exported ONNX models can run on runtimes that support ONNX, including ONNX Runtime.",
+   "quote": "The exported model can be consumed by any of the many runtimes that support ONNX, including Microsoft’s ONNX Runtime.",
+   "loc": {
+    "heading": "Overview#",
+    "lines": [
+     7664,
+     7666
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S8",
+   "summary": "The torch.export-based ONNX exporter is the newest, for PyTorch 2.6 and newer.",
+   "quote": "The torch.export-based ONNX exporter is the newest exporter for PyTorch 2.6 and newer",
+   "loc": {
+    "heading": "torch.export-based ONNX Exporter#",
+    "lines": [
+     7694,
+     7694
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S8",
+   "summary": "torch.onnx.export's signature: opset_version=None, dynamo=True, external_data=True, dynamic_shapes=None, optimize=True, and legacy options such as dynamic_axes.",
+   "quote": "torch.onnx.export(model, args=(), f=None, *, kwargs=None, verbose=None, input_names=None, output_names=None, opset_version=None, dynamo=True, external_data=True, dynamic_shapes=None",
+   "loc": {
+    "heading": "Functions#",
+    "lines": [
+     7726,
+     7726
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S8",
+   "summary": "dynamo=True uses the ExportedProgram-based exporter and is the recommended and default way.",
+   "quote": "Setting dynamo=True enables the new ONNX export logic which is based on torch.export.ExportedProgram and a more modern set of translation logic. This is the recommended and default way to export models to ONNX.",
+   "loc": {
+    "heading": "Functions#",
+    "lines": [
+     7730,
+     7733
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S8",
+   "summary": "With dynamo=True the exporter uses an ExportedProgram as-is, else tries torch.export.export with strict=False, then strict=True.",
+   "quote": "If the model is already an ExportedProgram, it will be used as-is. Use torch.export.export() and set strict=False. Use torch.export.export() and set strict=True.",
+   "loc": {
+    "heading": "Functions#",
+    "lines": [
+     7739,
+     7743
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S8",
+   "summary": "The f argument is kept for backward compatibility; leave it None and serialize via the returned ONNXProgram.",
+   "quote": "This argument is kept for backward compatibility. It is recommended to leave unspecified (None) and use the returned torch.onnx.ONNXProgram to serialize the model to a file instead.",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     7753,
+     7756
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S8",
+   "summary": "opset_version targets the default (ai.onnx) opset; set it per the runtime's supported opsets or leave None for the recommended version.",
+   "quote": "You should set opset_version according to the supported opset versions of the runtime backend or compiler you want to run the exported model with. Leave as default (None) to use the recommended version",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     7771,
+     7773
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S8",
+   "summary": "external_data saves weights in a separate file, required for weights over the 2GB ONNX file limit.",
+   "quote": "external_data (bool) – Whether to save the model weights as an external data file. This is required for models with large weights that exceed the ONNX file size limit (2GB).",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     7778,
+     7779
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S8",
+   "summary": "dynamic_shapes is for dynamo=True, dynamic_axes for dynamo=False.",
+   "quote": "Note that dynamic_shapes is designed to be used when the model is exported with dynamo=True, while dynamic_axes is used when dynamo=False.",
+   "loc": {
+    "heading": "Parameters:",
+    "lines": [
+     7784,
+     7785
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S8",
+   "summary": "torch.onnx.export returns an ONNXProgram when dynamo is True, otherwise None.",
+   "quote": "torch.onnx.ONNXProgram if dynamo is True, otherwise None.",
+   "loc": {
+    "heading": "Returns:",
+    "lines": [
+     7929,
+     7929
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S8",
+   "summary": "Version history: optimize defaults True since 2.7, dynamo defaults True since 2.9, fallback removed in 2.11.",
+   "quote": "Changed in version 2.7: optimize is now True by default. Changed in version 2.9: dynamo is now True by default. Changed in version 2.11: fallback option has been removed.",
+   "loc": {
+    "heading": "Returns:",
+    "lines": [
+     7941,
+     7945
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S9",
+   "summary": "The ExecuTorch export page is the ExecuTorch 1.5 documentation.",
+   "quote": "Model Export and Lowering — ExecuTorch 1.5 documentation",
+   "loc": {
+    "heading": "Model Export and Lowering — ExecuTorch 1.5 documentation",
+    "lines": [
+     5,
+     5
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S9",
+   "summary": "Exporting for ExecuTorch yields a .pte file optimized for a backend, plus a .ptd weights file when using program-data separation.",
+   "quote": "This process yields a .pte file which is optimized for on-device execution using a particular backend. If using program-data separation, it also yields a corresponding .ptd file containing only the weights/constants from the model.",
+   "loc": {
+    "heading": "Model Export and Lowering#",
+    "lines": [
+     345,
+     345
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S9",
+   "summary": "Exporting requires the ExecuTorch Python libraries, typically via pip install executorch.",
+   "quote": "Exporting requires the ExecuTorch python libraries to be installed, typically by running pip install executorch.",
+   "loc": {
+    "heading": "Prerequisites#",
+    "lines": [
+     349,
+     349
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S9",
+   "summary": "The steps: select a backend, prepare model and inputs, torch.export.export, to_edge_transform_and_lower, then to_executorch and serialize to .pte.",
+   "quote": "Select a backend to target. Prepare the PyTorch model, including inputs and shape specification. Export the model using torch.export.export. Optimize the model for the target backend using to_edge_transform_and_lower. Create the .pte file by calling to_executorch and serializing the output.",
+   "loc": {
+    "heading": "The Export and Lowering Process#",
+    "lines": [
+     355,
+     363
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S9",
+   "summary": "A .pte is specialized to one backend; deploying to several backends commonly means one .pte per backend.",
+   "quote": "This means that the resulting .pte file is specialized for the specific hardware. In order to deploy to multiple backends, such as Core ML on iOS and Arm CPU on Android, it is common to generate a dedicated .pte file for each.",
+   "loc": {
+    "heading": "Hardware Backends#",
+    "lines": [
+     369,
+     369
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S9",
+   "summary": "Unsupported partitions run on the portable CPU fallback, which may hurt performance; partitioners can be listed in priority order.",
+   "quote": "Portions of the model that are not supported on the delegate, if any, are executed using the portable fallback implementation on CPU. This allows for partial model acceleration when not all model operators are supported on the backend, but may have negative performance implications.",
+   "loc": {
+    "heading": "Hardware Backends#",
+    "lines": [
+     373,
+     373
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S9",
+   "summary": "The backend is chosen by passing its partitioner class to to_edge_transform_and_lower.",
+   "quote": "To create a .pte file for a specific backend, pass the appropriate partitioner class to to_edge_transform_and_lower.",
+   "loc": {
+    "heading": "Available Backends#",
+    "lines": [
+     377,
+     377
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S9",
+   "summary": "Models should be exported in eval mode unless doing on-device training.",
+   "quote": "Models should always be exported in evaluation mode unless performing on-device training.",
+   "loc": {
+    "heading": "Model Preparation#",
+    "lines": [
+     428,
+     428
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S9",
+   "summary": "The example lowers with XnnpackPartitioner, calls to_executorch() and writes executorch_program.buffer to model.pte.",
+   "quote": "executorch_program = to_edge_transform_and_lower( exported_program, partitioner = [XnnpackPartitioner()] ).to_executorch() with open(\"model.pte\", \"wb\") as file: file.write(executorch_program.buffer)",
+   "loc": {
+    "heading": "Export and Lowering#",
+    "lines": [
+     467,
+     473
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S9",
+   "summary": "Multiple methods can be bundled in one .pte, each exported separately and passed as a dict; mutable buffers are not shared between methods.",
+   "quote": "Mutable buffers are not shared between multiple methods within a .pte.",
+   "loc": {
+    "heading": "Model Export and Lowering#",
+    "lines": [
+     574,
+     574
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "when is weights_only=True the default",
+   "facts": [
+    "F16",
+    "F27"
+   ],
+   "note": "the notes page conditions the 2.6+ default on pickle_module not being passed; the torch.load signature shows weights_only=True with no condition"
+  },
+  {
+   "id": "X2",
+   "topic": "mmap default for torch.load",
+   "facts": [
+    "F25",
+    "F27"
+   ],
+   "note": "the signature shows mmap=None; the serialization config says the load mmap config defaults to False when not passed"
+  },
+  {
+   "id": "X3",
+   "topic": "which Dim form to use for export dynamic shapes",
+   "facts": [
+    "F42",
+    "F43"
+   ],
+   "note": "the API reference warns Dim.AUTO/Dim.DYNAMIC may silently specialize (ShapesSpec does not), while the Dim class presents Dim hints as the lowest barrier to exportability"
+  }
+ ]
+}

@@ -1,0 +1,680 @@
+{
+  "profile": "practitioner",
+  "question": "How refs, custom Hooks and server rendering with hydration are used in practice in React 19 (19.0 to 19.3): when a ref and when state; managing a list of refs with a ref callback; focusing, scrolling and measuring; exposing a narrow imperative handle (useImperativeHandle) and when not to; when to extract a custom Hook, what to name it, passing event handlers to it, Hooks to avoid (lifecycle wrappers such as useMount); setting up streaming with a shell and Suspense boundaries, choosing a status code, rendering client-only content without a hydration mismatch.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://react.dev/learn/reusing-logic-with-custom-hooks",
+      "cache": "cache/843b8436ddc6.txt",
+      "fetched": "2026-12-16T13:48:03Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "react.dev/",
+      "rank_basis": "tier A: react.dev/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://react.dev/reference/react/useImperativeHandle",
+      "cache": "cache/e3a44becc279.txt",
+      "fetched": "2026-12-16T13:51:17Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "react.dev/",
+      "rank_basis": "tier A: react.dev/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://react.dev/learn/manipulating-the-dom-with-refs",
+      "cache": "cache/2472a2b152e1.txt",
+      "fetched": "2026-12-16T13:51:12Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "react.dev/",
+      "rank_basis": "tier A: react.dev/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://react.dev/reference/react-dom/server/renderToPipeableStream",
+      "cache": "cache/87026ec90e17.txt",
+      "fetched": "2026-12-16T13:48:04Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "react.dev/",
+      "rank_basis": "tier A: react.dev/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://react.dev/reference/react/Suspense",
+      "cache": "cache/f8f3016ad77e.txt",
+      "fetched": "2026-12-16T13:51:40Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "react.dev/",
+      "rank_basis": "tier A: react.dev/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://react.dev/reference/react/Fragment",
+      "cache": "cache/b462fbbac6a0.txt",
+      "fetched": "2026-12-16T13:51:41Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "react.dev/",
+      "rank_basis": "tier A: react.dev/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Hook names must start with `use` followed by a capital letter; the convention tells a reader which calls may hide state and Effects.",
+      "quote": "Hook names must start with use followed by a capital letter, like useState (built-in) or useOnlineStatus (custom, like earlier on the page). Hooks may return arbitrary values.",
+      "loc": {
+        "heading": "You must follow these naming conventions:",
+        "lines": [
+          361,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "A function that calls no Hooks should not get the `use` prefix; the page's example renames useSorted to getSorted.",
+      "quote": "If your function doesn’t call any Hooks, avoid the use prefix. Instead, write it as a regular function without the use prefix.",
+      "loc": {
+        "heading": "Should all functions called during rendering start with the use prefix?",
+        "lines": [
+          377,
+          377
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Each call to a custom Hook has its own independent state; to share state itself between components, lift it up and pass it down.",
+      "quote": "Custom Hooks let you share stateful logic but not state itself. Each call to a Hook is completely independent from every other call to the same Hook. … When you need to share the state itself between multiple components, lift it up and pass it down instead.",
+      "loc": {
+        "heading": "Custom Hooks let you share stateful logic, not state itself",
+        "lines": [
+          579,
+          581
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A custom Hook's code re-runs on every re-render of its component, so it must be pure like the component body.",
+      "quote": "The code inside your custom Hooks will re-run during every re-render of your component. This is why, like components, custom Hooks need to be pure.",
+      "loc": {
+        "heading": "Passing reactive values between Hooks",
+        "lines": [
+          585,
+          585
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "When a custom Hook receives an event handler, adding it to the Effect's dependencies reconnects on every re-render; the page wraps it in an Effect Event (useEffectEvent) instead.",
+      "quote": "Adding a dependency on onReceiveMessage is not ideal because it will cause the chat to re-connect every time the component re-renders. Wrap this event handler into an Effect Event to remove it from the dependencies:",
+      "loc": {
+        "heading": "Passing event handlers to custom Hooks",
+        "lines": [
+          848,
+          856
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Not every duplicated bit needs a custom Hook (a Hook wrapping one useState is probably unnecessary), but each Effect is a candidate for wrapping in a custom Hook to state its intent.",
+      "quote": "You don’t need to extract a custom Hook for every little duplicated bit of code. Some duplication is fine. … However, whenever you write an Effect, consider whether it would be clearer to also wrap it in a custom Hook.",
+      "loc": {
+        "heading": "When to use custom Hooks",
+        "lines": [
+          924,
+          926
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Struggling to name a custom Hook suggests the Effect is too coupled to be extracted yet; a good name lets a non-coder guess what it does, takes and returns (useData(url), useChatRoom(options)).",
+      "quote": "If you struggle to pick a clear name, it might mean that your Effect is too coupled to the rest of your component’s logic, and is not yet ready to be extracted.",
+      "loc": {
+        "heading": "Keep your custom Hooks focused on concrete high-level use cases",
+        "lines": [
+          1060,
+          1068
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The page says to avoid custom lifecycle Hooks that wrap useEffect, naming useMount, useEffectOnce and useUpdateEffect.",
+      "quote": "Avoid creating and using custom “lifecycle” Hooks that act as alternatives and convenience wrappers for the useEffect API itself:",
+      "loc": {
+        "heading": "Keep your custom Hooks focused on concrete high-level use cases",
+        "lines": [
+          1078,
+          1084
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "A useMount wrapper hides a missing dependency: the example does not react to roomId or serverUrl changes, and the linter does not warn because it only checks direct useEffect calls.",
+      "quote": "this code example has a mistake (it doesn’t “react” to roomId or serverUrl changes), but the linter won’t warn you about it because the linter only checks direct useEffect calls. It won’t know about your Hook.",
+      "loc": {
+        "heading": "Keep your custom Hooks focused on concrete high-level use cases",
+        "lines": [
+          1120,
+          1120
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "A good custom Hook constrains what the calling code can do; a very abstract Hook API is likely to cause more problems than it solves.",
+      "quote": "A good custom Hook makes the calling code more declarative by constraining what it does. … If your custom Hook API doesn’t constrain the use cases and is very abstract, in the long run it’s likely to introduce more problems than it solves.",
+      "loc": {
+        "heading": "Keep your custom Hooks focused on concrete high-level use cases",
+        "lines": [
+          1166,
+          1166
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "To expose only some DOM methods, keep the real DOM node in a separate inner ref and return a handle with just those methods from useImperativeHandle.",
+      "quote": "keep the real browser DOM in a separate ref. Then use useImperativeHandle to expose a handle with only the methods that you want the parent component to call:",
+      "loc": {
+        "heading": "Exposing a custom ref handle to the parent component",
+        "lines": [
+          393,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "With such a handle the parent can call focus and scrollIntoView but has no full access to the underlying input node.",
+      "quote": "Now, if the parent component gets a ref to MyInput, it will be able to call the focus and scrollIntoView methods on it. However, it will not have full access to the underlying <input> DOM node.",
+      "loc": {
+        "heading": "Exposing a custom ref handle to the parent component",
+        "lines": [
+          425,
+          425
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "A handle may expose methods that are not DOM methods, such as a scrollAndFocusAddComment method on a Post component.",
+      "quote": "The methods you expose via an imperative handle don’t have to match the DOM methods exactly.",
+      "loc": {
+        "heading": "Exposing your own imperative methods",
+        "lines": [
+          459,
+          459
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Refs are only for imperative behaviours that props cannot express (scrolling, focusing, animation, text selection); a Modal should take isOpen as a prop rather than expose { open, close }.",
+      "quote": "You should only use refs for imperative behaviors that you can’t express as props: for example, scrolling to a node, focusing a node, triggering an animation, selecting text, and so on. If you can express something as a prop, you should not use a ref.",
+      "loc": {
+        "heading": "Exposing your own imperative methods",
+        "lines": [
+          491,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Since React 19 a function component receives ref as a prop; React 18 and earlier needed forwardRef.",
+      "quote": "Starting with React 19, ref is available as a prop. In React 18 and earlier, it was necessary to get the ref from forwardRef.",
+      "loc": {
+        "heading": "Note",
+        "lines": [
+          353,
+          353
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "useRef cannot be called inside a loop or map() to get one ref per list item, because Hooks must be called at the top level.",
+      "quote": "This is because Hooks must only be called at the top-level of your component. You can’t call useRef in a loop, in a condition, or inside a map() call.",
+      "loc": {
+        "heading": "How to manage a list of refs using a ref callback",
+        "lines": [
+          317,
+          317
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "Finding children with querySelectorAll from one parent ref is described as brittle.",
+      "quote": "One possible way around this is to get a single ref to their parent element, and then use DOM manipulation methods like querySelectorAll to “find” the individual child nodes from it. However, this is brittle and can break if your DOM structure changes.",
+      "loc": {
+        "heading": "How to manage a list of refs using a ref callback",
+        "lines": [
+          319,
+          319
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "A ref callback is called with the node when the ref is set and its returned cleanup when it is cleared, letting the component keep its own array or Map of nodes by index or ID.",
+      "quote": "React will call your ref callback with the DOM node when it’s time to set the ref, and call the cleanup function returned from the callback when it’s time to clear it. This lets you maintain your own array or a Map, and access any ref by its index or some kind of ID.",
+      "loc": {
+        "heading": "How to manage a list of refs using a ref callback",
+        "lines": [
+          321,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "In the example, a single ref holds a Map from item ID to DOM node; each list item's ref callback adds its node to the Map and returns a cleanup that deletes it.",
+      "quote": "In this example, itemsRef doesn’t hold a single DOM node. Instead, it holds a Map from item ID to a DOM node. (Refs can hold any values!) The ref callback on every list item takes care to update the Map:",
+      "loc": {
+        "heading": "How to manage a list of refs using a ref callback",
+        "lines": [
+          407,
+          407
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "With Strict Mode on, ref callbacks run twice in development.",
+      "quote": "When Strict Mode is enabled, ref callbacks will run twice in development.",
+      "loc": {
+        "heading": "Note",
+        "lines": [
+          437,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Scrolling right after setState lags one item behind because the DOM is not yet updated; wrapping the update in flushSync makes the DOM update synchronously before the scroll.",
+      "quote": "setTodos does not immediately update the DOM. So the time you scroll the list to its last element, the todo has not yet been added. … To fix this issue, you can force React to update (“flush”) the DOM synchronously. To do this, import flushSync from react-dom and wrap the state update into a flushSync call:",
+      "loc": {
+        "heading": "Flushing state updates synchronously with flushSync",
+        "lines": [
+          628,
+          630
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Refs are usually read from event handlers; when there is no event, an Effect may be needed. React sets ref.current during commit, not render.",
+      "quote": "Usually, you will access refs from event handlers. If you want to do something with a ref, but there is no particular event to do it in, you might need an Effect.",
+      "loc": {
+        "heading": "When React attaches the refs",
+        "lines": [
+          558,
+          558
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Typical ref uses are non-destructive: focusing, scrolling and measuring DOM elements.",
+      "quote": "Usually, you will use refs for non-destructive actions like focusing, scrolling, or measuring DOM elements.",
+      "loc": {
+        "heading": "Recap",
+        "lines": [
+          754,
+          754
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Changing DOM nodes React manages can cause inconsistent results or crashes; manual changes are safe only in parts React has no reason to update, such as an always-empty div.",
+      "quote": "Avoid changing DOM nodes managed by React. Modifying, adding children to, or removing children from elements that are managed by React can lead to inconsistent visual results or crashes like above.",
+      "loc": {
+        "heading": "Best practices for DOM manipulation with refs",
+        "lines": [
+          744,
+          746
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Restricting a child's exposed functionality with useImperativeHandle is described as an uncommon need.",
+      "quote": "In uncommon cases, you may want to restrict the exposed functionality. You can do that with useImperativeHandle:",
+      "loc": {
+        "heading": "Exposing a subset of the API with an imperative handle",
+        "lines": [
+          506,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The shell is everything outside any Suspense boundary; a single root boundary makes the shell just a spinner, so boundaries should be placed so the shell is a minimal but complete page skeleton.",
+      "quote": "If you wrap the whole app into a <Suspense> boundary at the root, the shell will only contain that spinner. … This is why usually you’ll want to place the <Suspense> boundaries so that the shell feels minimal but complete—like a skeleton of the entire page layout.",
+      "loc": {
+        "heading": "Specifying what goes into the shell",
+        "lines": [
+          753,
+          753
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Streaming usually starts in onShellReady (set content-type, call pipe); nested Suspense content may still be loading then. bootstrapScripts lists the script that calls hydrateRoot.",
+      "quote": "The onShellReady callback fires when the entire shell has been rendered. Usually, you’ll start streaming then:",
+      "loc": {
+        "heading": "Specifying what goes into the shell",
+        "lines": [
+          755,
+          771
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Only data read from a source that activates Suspense (such as a Promise read with use) suspends during server rendering; data fetched in an Effect or event handler does not.",
+      "quote": "Only data read from a source that activates a Suspense boundary, such as a Promise read with use, will suspend during rendering. Suspense does not detect data fetched inside an Effect or event handler.",
+      "loc": {
+        "heading": "Note",
+        "lines": [
+          705,
+          705
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Once streaming starts the status code cannot be changed; a shell error goes to onShellError (set 500), otherwise the app may recover on the client so 200 can be sent.",
+      "quote": "once you start streaming, you can no longer set the response status code. … If the shell errors, you’ll get the onShellError callback which lets you set the error status code. Otherwise, you know that the app may recover on the client, so you can send “OK”.",
+      "loc": {
+        "heading": "Setting the status code",
+        "lines": [
+          899,
+          901
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "A didError flag set in onError lets onShellReady choose 500 or 200, but it only catches errors outside the shell that happened while the shell was being generated; critical content can be moved into the shell.",
+      "quote": "This will only catch errors outside the shell that happened while generating the initial shell content, so it’s not exhaustive. If knowing whether an error occurred for some content is critical, you can move it up into the shell.",
+      "loc": {
+        "heading": "Setting the status code",
+        "lines": [
+          979,
+          979
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Custom Error subclasses (for example a NotFoundError) can be checked with instanceof in onError, onShellReady and onShellError to pick the status code.",
+      "quote": "You can create your own Error subclasses and use the instanceof operator to check which error is thrown. For example, you can define a custom NotFoundError and throw it from your component.",
+      "loc": {
+        "heading": "Handling different errors in different ways",
+        "lines": [
+          983,
+          983
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "For crawlers or build-time generation the example pipes in onAllReady instead of onShellReady, at the cost of waiting for all data, including slow or failing parts.",
+      "quote": "A regular visitor will get a stream of progressively loaded content. A crawler will receive the final HTML output after all the data loads. However, this also means that the crawler will have to wait for all data, some of which might be slow to load or error.",
+      "loc": {
+        "heading": "Waiting for all content to load for crawlers and static generation",
+        "lines": [
+          1117,
+          1117
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "An error inside a Suspense boundary on the server emits that boundary's fallback and React retries on the client; if the retry succeeds, the user does not see the error but onError and onRecoverableError still fire.",
+      "quote": "If retrying rendering Posts on the client succeeds, the loading fallback from the server will be replaced with the client rendering output. The user will not know that there was a server error. However, the server onError callback and the client onRecoverableError callbacks will fire so that you can get notified about the error.",
+      "loc": {
+        "heading": "Recovering from errors outside the shell",
+        "lines": [
+          885,
+          895
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "If the shell fails, onShellError can send fallback HTML, which may be an alternative shell that renders the app on the client only.",
+      "quote": "Use onError for error reporting and use onShellError to send the fallback HTML document. Your fallback HTML does not have to be an error page. Instead, you may include an alternative shell that renders your app on the client only.",
+      "loc": {
+        "heading": "Recovering from errors inside the shell",
+        "lines": [
+          859,
+          859
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Calling abort() after a timeout (10000 ms in the example) makes React flush remaining fallbacks as HTML and render the rest on the client.",
+      "quote": "React will flush the remaining loading fallbacks as HTML, and will attempt to render the rest on the client.",
+      "loc": {
+        "heading": "Aborting server rendering",
+        "lines": [
+          1121,
+          1135
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "To keep a component out of server rendering, the page throws an error when typeof window is undefined and wraps the component in Suspense; the server HTML has the fallback, replaced by the component on the client.",
+      "quote": "You can use this to opt out some components from rendering on the server. To do this, throw an error in the server environment and then wrap them in a <Suspense> boundary to replace their HTML with fallbacks:",
+      "loc": {
+        "heading": "Providing a fallback for server errors and client-only content",
+        "lines": [
+          1057,
+          1057
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "With streaming server rendering, a server error does not abort the render; React puts the nearest Suspense fallback in the HTML and retries on the client, showing the Error Boundary only if the client also fails.",
+      "quote": "If a component throws an error on the server, React will not abort the server render. Instead, it will find the closest <Suspense> component above it and include its fallback (such as a spinner) into the generated server HTML.",
+      "loc": {
+        "heading": "Providing a fallback for server errors and client-only content",
+        "lines": [
+          1053,
+          1055
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "A browser-only component can call use(browser(...)) (browser from react-dom) inside a Suspense boundary; the server HTML holds the fallback and the browser replaces it, as in the localStorage draft example.",
+      "quote": "A Suspense boundary can provide a fallback for a browser-only component. Wrap the component in <Suspense> and call use(browser()) inside it.",
+      "loc": {
+        "heading": "Providing a fallback for browser-only content",
+        "lines": [
+          1081,
+          1095
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "In the browser() example the server HTML contains the fallback and the browser swaps in the saved draft.",
+      "quote": "During server rendering, React includes the Suspense boundary’s fallback in the HTML. In the browser, React replaces the fallback with the saved draft.",
+      "loc": {
+        "heading": "Providing a fallback for browser-only content",
+        "lines": [
+          1132,
+          1132
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "Nested Suspense boundaries create a loading sequence: each boundary's fallback is filled in as its level of content becomes available.",
+      "quote": "This lets you nest multiple Suspense components to create a loading sequence. Each Suspense boundary’s fallback will be filled in as the next level of content becomes available.",
+      "loc": {
+        "heading": "Revealing nested content as it loads",
+        "lines": [
+          612,
+          612
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "A Fragment accepts a ref object or ref callback and React provides a FragmentInstance for its DOM children; the <>...</> shorthand cannot take a ref.",
+      "quote": "If you want to pass ref to a Fragment, you can’t use the <>...</> syntax. You have to explicitly import Fragment from 'react' and render <Fragment ref={yourRef}>...</Fragment>.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          361,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "FragmentInstance methods: event listeners on first-level children, focus/focusLast/blur depth-first, observeUsing for IntersectionObserver or ResizeObserver.",
+      "quote": "addEventListener and removeEventListener manage event listeners across all first-level DOM children. … focus, focusLast, and blur manage focus across all nested children depth-first. … observeUsing and unobserveUsing attach and detach IntersectionObserver or ResizeObserver instances.",
+      "loc": {
+        "heading": "FragmentInstance",
+        "lines": [
+          367,
+          373
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "getClientRects on a Fragment ref returns the bounding rectangles of all first-level DOM children, for measuring without a wrapper.",
+      "quote": "Returns a flat array of DOMRect objects representing the bounding rectangles of all first-level DOM children.",
+      "loc": {
+        "heading": "getClientRects()",
+        "lines": [
+          503,
+          503
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "Fragment scrollIntoView takes only an alignToTop boolean; passing an options object throws.",
+      "quote": "scrollIntoView does not accept an options object. Passing one throws an error. Use the alignToTop boolean instead.",
+      "loc": {
+        "heading": "Caveats",
+        "lines": [
+          555,
+          555
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "observeUsing lets a component track visibility of a Fragment's children without the children exposing refs or adding a wrapper element.",
+      "quote": "Use observeUsing to attach an IntersectionObserver to all first-level DOM children of a Fragment. This lets you track visibility without requiring child components to expose refs or adding a wrapper element:",
+      "loc": {
+        "heading": "Observing visibility without a wrapper element",
+        "lines": [
+          980,
+          980
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "addEventListener on a Fragment ref applies to every first-level DOM child and follows children as they are added or removed.",
+      "quote": "The addEventListener call applies the listener to every first-level DOM child of the Fragment. When children are dynamically added or removed, the FragmentInstance automatically adds or removes the listener.",
+      "loc": {
+        "heading": "Adding event listeners without a wrapper element",
+        "lines": [
+          826,
+          826
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

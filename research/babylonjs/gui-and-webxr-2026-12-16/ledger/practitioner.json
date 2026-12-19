@@ -1,0 +1,1151 @@
+{
+  "profile": "practitioner",
+  "question": "How do people use Babylon.js 9 (latest 9.40.0) GUI and WebXR in real projects, with concrete code and what it produces? Worked examples: GUI Editor layout loaded in code (snippet ID or JSON URL, getControlByName, events); fullscreen GUI vs GUI on a mesh vs linkWithMesh; 3D GUI with GUI3DManager, NearMenu, HolographicButton in XR; minimal VR entry with createDefaultXRExperienceAsync and floor meshes; enabling features through the features manager; AR hit test plus anchors and plane detection; entering XR from a button and reacting to WebXRState changes.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/toolsAndResources/guiEditor",
+      "cache": "cache/60a8c0e6997c.txt",
+      "fetched": "2026-12-16T08:37:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, GUI Editor page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/webXR/webXRFeaturesManager",
+      "cache": "cache/878c29d07918.txt",
+      "fetched": "2026-12-16T08:37:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, WebXR Features Manager page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/gui/gui3D",
+      "cache": "cache/b7c876a5d8de.txt",
+      "fetched": "2026-12-16T08:37:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, 3D GUI page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/gui/gui",
+      "cache": "cache/14c1ac892a74.txt",
+      "fetched": "2026-12-16T08:27:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, 2D GUI page)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/webXR/webXRExperienceHelpers",
+      "cache": "cache/d2187a5b89c7.txt",
+      "fetched": "2026-12-16T08:27:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, WebXR Experience Helpers page)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/webXR/webXRARFeatures",
+      "cache": "cache/b65b32d7cb67.txt",
+      "fetched": "2026-12-16T08:37:55Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, WebXR AR Features page)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/webXR/WebXRSelectedFeatures/WebXTTeleportation",
+      "cache": "cache/effa58b1dcac.txt",
+      "fetched": "2026-12-16T08:39:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, WebXR Teleportation page)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The GUI Editor arrived in Babylon.js 5.0 and runs at gui.babylonjs.com; it can also open from the Inspector to edit a GUI inside a scene.",
+      "quote": "Introduced in Babylon.js 5.0, the GUI Editor is a visual editor for building complex and beautiful graphical user interfaces.",
+      "loc": {
+        "heading": "Creating GUIs With Ease",
+        "lines": [
+          60,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Saving locally downloads the GUI as a JSON file that can be hosted anywhere and loaded straight into a scene.",
+      "quote": "Saving locally will download a .JSON object of your GUI to your local machine. It can later be loaded back into the editor for future use, or hosted wherever you choose and loaded directly into your Babylon scene.",
+      "loc": {
+        "heading": "Saving Locally",
+        "lines": [
+          179,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Saving to the Snippet Server stores the JSON on a Babylon.js server and gives back a short hash used later to load the GUI; the browser URL changes to that snippet.",
+      "quote": "This saves the .json object to a Babylon.js server and returns a simple URL hash that you can reference later.",
+      "loc": {
+        "heading": "Saving To The Snippet Server",
+        "lines": [
+          185,
+          187
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Worked example: create a fullscreen texture, then load a hosted GUI JSON with parseFromURLAsync.",
+      "quote": "let advancedTexture = AdvancedDynamicTexture.CreateFullscreenUI(\"GUI\", true, scene); let loadedGUI = await advancedTexture.parseFromURLAsync(\"https://doc.babylonjs.com/examples/ColorPickerGui.json\");",
+      "loc": {
+        "heading": "Load From .JSON Object",
+        "lines": [
+          219,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Worked example: load a GUI from the Snippet Server with parseFromSnippetAsync and the snippet ID \"#MMWSUI\".",
+      "quote": "let advancedTexture = AdvancedDynamicTexture.CreateFullscreenUI(\"GUI\", true, scene); let loadedGUI = await advancedTexture.parseFromSnippetAsync(\"#MMWSUI\");",
+      "loc": {
+        "heading": "Load From Snippet Server",
+        "lines": [
+          233,
+          235
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Texture-mode example: a saved GUI is loaded onto a mesh's material with CreateForMeshTexture(mesh, 2048, 2048, true, false) and parseFromSnippetAsync(\"#WFL50L\").",
+      "quote": "let screenUI = AdvancedDynamicTexture.CreateForMeshTexture(device.screen, 2048, 2048, true, false); screenUI.parseFromSnippetAsync(\"#WFL50L\");",
+      "loc": {
+        "heading": "Load in Texture Mode",
+        "lines": [
+          263,
+          265
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "After loading, a control is found by the name given in the editor with getControlByName and its properties changed in code.",
+      "quote": "let backgroundBox = advancedTexture.getControlByName(\"BackgroundBox\"); backgroundBox.background = \"blue\";",
+      "loc": {
+        "heading": "Changing GUI Control Properties In Your Scene",
+        "lines": [
+          275,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Properties set in the editor can be changed later in scene code, both at creation time and at runtime.",
+      "quote": "While using the GUI Editor to create a GUI and modify its properties, these properties can later be changed in your Babylon.js scene code.",
+      "loc": {
+        "heading": "Control Properties Panel",
+        "lines": [
+          164,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The editor's responsive mode (switching between mobile and desktop resolutions) is editor-only and does not change the exported GUI.",
+      "quote": "Responsiveness is an editor-only concept; it does not affect the exported GUI.",
+      "loc": {
+        "heading": "Responsiveness and Resolution",
+        "lines": [
+          104,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "The base WebXR experience helper creates a features manager for you; otherwise you construct one from an XR session manager.",
+      "quote": "If you are using the base WebXR experience helper, a features manager will be created for you and will be available in xrBaseHelper.featuresManager.",
+      "loc": {
+        "heading": "Construct a new features manager",
+        "lines": [
+          78,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "GetAvailableFeatures returns feature-name strings such as \"xr-hit-test\" and \"xr-pointer-selection\"; WebXRFeatureName lists all possible features.",
+      "quote": "const availableFeatures = WebXRFeaturesManager.GetAvailableFeatures(); … availableFeatures = [\"xr-hit-test\", \"xr-pointer-selection\", ...]",
+      "loc": {
+        "heading": "What is available",
+        "lines": [
+          88,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Versions: \"stable\" is the latest stable version and \"latest\" is the highest version number; latest always exists but stable may not.",
+      "quote": "Two extra definitions are available: stable for the latest stable version of a feature, and latest, which is always updated to the plugin with the highest version number. Keep in mind that latest will always be available, but stable might not be for features that are not yet considered stable.",
+      "loc": {
+        "heading": "Versioning",
+        "lines": [
+          122,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Example: the hit test feature is enabled at \"latest\" with an options object that only tests transient input (screen touches) instead of every frame.",
+      "quote": "const xrHitTestLatest = fm.enableFeature(WebXRFeatureName.HIT_TEST, \"latest\", { enableTransientHitTest: true, disablePermanentHitTest: true });",
+      "loc": {
+        "heading": "Configuring the feature",
+        "lines": [
+          190,
+          196
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "An enabled feature attaches automatically when the XR session starts; passing attachIfPossible = false (4th argument, default true) keeps it enabled but detached.",
+      "quote": "Enabling a feature will attach it automatically when an XR session starts. If you want to only enable but not attach a feature (so you have full control of when it starts working), set the attachIfPossible argument to false (defaults to true):",
+      "loc": {
+        "heading": "Attach and detach a feature",
+        "lines": [
+          230,
+          230
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Enable, attach, detach, disable and dispose differ: for teleportation, enabling registers controller observers, attaching registers per-controller observers, disabling hides meshes, disposing releases everything.",
+      "quote": "As an example, enabling the teleportation feature will register the onControllerAdded and onControllerRemoved observers. Attaching this feature will register all observers required for each controller to work properly, while detaching it will remove such observers.",
+      "loc": {
+        "heading": "Enable and disable a feature",
+        "lines": [
+          136,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "With ES6 modules only teleportation and pointer selection are registered; enabling another feature without importing it throws \"feature not found\".",
+      "quote": "When using the ES6 module loader, you will notice that no features apart from teleportation and pointer selection are available. You'll have to import other features (and their versions) yourself.",
+      "loc": {
+        "heading": "ES6 passive loader",
+        "lines": [
+          246,
+          246
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The page's fix for the missing hit test feature imports WebXRHitTestLegacy from a path under Cameras/xr/features.",
+      "quote": "import { WebXRHitTestLegacy } from \"@babylonjs/core/Cameras/xr/features/WebXRHitTestLegacy\";",
+      "loc": {
+        "heading": "ES6 passive loader",
+        "lines": [
+          262,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "new GUI3DManager(scene) creates a utility layer, a child scene that hosts the controls' meshes so the main scene is not filled with them.",
+      "quote": "Once instantiated, the manager will create a utility layer which is a specific child scene that will host all the meshes used to render the controls. This way, your main scene won't get populated by the utility meshes.",
+      "loc": {
+        "heading": "GUI3DManager",
+        "lines": [
+          91,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "manager.useRealisticScaling scales all controls to a size comfortable for XR; manager.controlScaling sets a custom scale.",
+      "quote": "The manager also supports a scaling option, manager.useRealisticScaling, that scales all added controls to a size more comfortable for XR interactions.",
+      "loc": {
+        "heading": "GUI3DManager",
+        "lines": [
+          103,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "A 3D control can follow a scene node with linkToTransformNode; position and scaling then become local to that node, and the control must first be added to a container or the manager.",
+      "quote": "This way the control will always follow the linked node or mesh. Please note that in this case, the position and scaling properties are considered local to the new parent node or mesh. When linking a control to a transform node, please make sure that the control was first added to a container or to the root manager.",
+      "loc": {
+        "heading": "Controls",
+        "lines": [
+          297,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "HolographicButton mimics the Mixed Reality Toolkit (MRTK) holographic button and takes text and imageUrl.",
+      "quote": "The HolographicButton is a specialized button that mimics the Mixed Reality Toolkit holographic button.",
+      "loc": {
+        "heading": "HolographicButton",
+        "lines": [
+          406,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Custom content on a holographic button must be set after panel.addControl(button), or the default content overwrites it.",
+      "quote": "Please note that you can overwrite the default content but you need to do it after the call to addControl:",
+      "loc": {
+        "heading": "HolographicButton",
+        "lines": [
+          418,
+          418
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "TouchHolographicButton differs from HolographicButton by supporting near interactions such as touching it with tracked hands (HoloLens 2).",
+      "quote": "The main functional difference between the TouchHolographicButton and HolographicButton is that the TouchHolographicButton supports near interactions (such as touching the button directly with hand tracking).",
+      "loc": {
+        "heading": "TouchHolographicButton",
+        "lines": [
+          470,
+          470
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "NearMenu shows buttons close to the user and follows them by default (FollowBehavior); it is pinned by the pin button or by dragging the backplate.",
+      "quote": "The NearMenu is a small control that displays buttons close to the user. By default, it follows the user with FollowBehavior. It can be pinned in the world either by using the pin button, or whenever the user drags the backplate.",
+      "loc": {
+        "heading": "Near Menu",
+        "lines": [
+          520,
+          520
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Worked example: a NearMenu is added to the manager and filled with TouchHolographicButtons via near.addButton, giving a horizontal 3-button menu.",
+      "quote": "const near = new NearMenu(\"near\"); manager.addControl(near); const button0 = new TouchHolographicButton(\"button0\"); button0.imageUrl = \"./textures/IconFollowMe.png\"; button0.text = \"Button 0\"; near.addButton(button0);",
+      "loc": {
+        "heading": "Near Menu",
+        "lines": [
+          538,
+          548
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "NearMenu inherits VolumeBasedPanel, so setting near.rows = n makes a vertical menu of n buttons.",
+      "quote": "As NearMenu is a child class of VolumeBasedPanel, the direction of the layout can be changed by tweaking the parameters rows and columns.",
+      "loc": {
+        "heading": "Near Menu",
+        "lines": [
+          566,
+          570
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "HandMenu is a NearMenu with HandConstraintBehavior; by default it sits outside the left hand and activates only when the palm faces the user and the user looks at the hand.",
+      "quote": "By default, the HandMenu positions itself on the outer side of the user's left hand and only activates when the user both has their palm facing them and is looking at their hand.",
+      "loc": {
+        "heading": "Hand Menu",
+        "lines": [
+          576,
+          576
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Button3D renders its 2D content through a 512x512 AdvancedDynamicTexture by default (contentResolution 512, contentScaleRatio 2).",
+      "quote": "By default the Button3D control uses a 512x512 AdvancedDynamicTexture to render its content.",
+      "loc": {
+        "heading": "Button3D",
+        "lines": [
+          365,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Fullscreen mode covers the whole screen, rescales to the rendering resolution and intercepts clicks and touches; created with CreateFullscreenUI(\"myUI\").",
+      "quote": "In this mode, Babylon.GUI will cover the entire screen and will rescale to always adapt to your rendering resolution. It will also intercept clicks (including touches).",
+      "loc": {
+        "heading": "Fullscreen mode",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Only one fullscreen GUI is allowed per scene.",
+      "quote": "Please note that only one fullscreen mode GUI is allowed per scene.",
+      "loc": {
+        "heading": "Fullscreen mode",
+        "lines": [
+          136,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Fullscreen mode is pure 2D rendering and is not meant for VR; VR scenes must use texture mode.",
+      "quote": "The fullscreen mode is not intended to be used with WebVR, as it is pure 2D rendering. For WebVR scenarios, you will have to use the texture mode below.",
+      "loc": {
+        "heading": "Fullscreen mode",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Texture mode puts the GUI on a mesh at a resolution you choose, e.g. CreateForMesh(myPlane, 1024, 1024).",
+      "quote": "const advancedTexture2 = AdvancedDynamicTexture.CreateForMesh(myPlane, 1024, 1024);",
+      "loc": {
+        "heading": "Texture mode",
+        "lines": [
+          142,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Pointer-move handling on complex meshes can be costly; a 4th argument of false turns it off.",
+      "quote": "Please note that handling pointer move events could be costly on complex meshes, so you can turn off supporting pointer move events with a fourth parameter:",
+      "loc": {
+        "heading": "Texture mode",
+        "lines": [
+          154,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "control.linkWithMesh(mesh) makes a 2D control track a mesh, offset by linkOffsetX and linkOffsetY; the control must be at the root of the texture.",
+      "quote": "To do this, just call control.linkWithMesh(mesh). You can then offset the position with control.linkOffsetX and control.linkOffsetY.",
+      "loc": {
+        "heading": "Tracking positions",
+        "lines": [
+          338,
+          342
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Mesh tracking requires the control at root level and a fullscreen texture.",
+      "quote": "Please note that controls that want to track position of a mesh must be at root level (at AdvancedDynamicTexture level).",
+      "loc": {
+        "heading": "Tracking positions",
+        "lines": [
+          342,
+          350
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Tracking positions only works in fullscreen mode.",
+      "quote": "Tracking positions features only work when the AdvancedDynamicTexture is in fullscreen mode",
+      "loc": {
+        "heading": "Tracking positions",
+        "lines": [
+          350,
+          350
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Adaptive scaling: setting idealWidth (e.g. 600) or idealHeight (e.g. 400) makes pixel values relative to that resolution; idealWidth wins if both are set.",
+      "quote": "To define this resolution, just set myAdvancedDynamicTexture.idealWidth = 600 or myAdvancedDynamicTexture.idealHeight = 400. If both are set, the idealWidth will be used.",
+      "loc": {
+        "heading": "Adaptive scaling",
+        "lines": [
+          355,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "renderAtIdealSize = true forces the texture to render at the ideal size, mostly for performance.",
+      "quote": "To do so, call myAdvancedDynamicTexture.renderAtIdealSize = true.",
+      "loc": {
+        "heading": "Adaptive scaling",
+        "lines": [
+          363,
+          363
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "Controls need isPointerBlocker = true to handle all pointer events; buttons have it by default, images do not.",
+      "quote": "Please note that controls need to have control.isPointerBlocker = true to correctly handle all the pointer events.",
+      "loc": {
+        "heading": "Events",
+        "lines": [
+          176,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Pointer move, enter and out observables only fire in fullscreen mode; down, up and click fire in both modes.",
+      "quote": "Raised when the cursor enters the control. Only available on fullscreen mode",
+      "loc": {
+        "heading": "Events",
+        "lines": [
+          186,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "A text button is created with Button.CreateSimpleButton(name, text).",
+      "quote": "const button = Button.CreateSimpleButton(\"but\", \"Click Me\");",
+      "loc": {
+        "heading": "SimpleButton: A simple button with text only.",
+        "lines": [
+          870,
+          870
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "The default experience helper creates a basic helper, an HTML button to enter XR, the input source (controllers), and enables pointer selection and teleportation.",
+      "quote": "Create a Basic WebXR Experience Helper and initialize it; Create an HTML UI button to enter XR; Initialize the input source class, which will initialize controllers; Enable the pointer selection and teleportation features.",
+      "loc": {
+        "heading": "WebXR Default Experience Helper",
+        "lines": [
+          214,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "scene.createDefaultXRExperienceAsync() shows the Enter-XR button at the bottom right when XR is supported, and no button otherwise; check baseExperience to detect support.",
+      "quote": "After calling this, and assuming the browser supports XR, you will see the Enter-XR GUI on the bottom right of the screen. If the browser does not support XR, the GUI will not be displayed.",
+      "loc": {
+        "heading": "How to use the Default Experience Helper",
+        "lines": [
+          232,
+          232
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "The page's WebXRDefaultExperienceOptions listing starts with floorMeshes (meshes used for teleporting); every option and the object itself are optional.",
+      "quote": "Everything, including the options object itself, is optional:",
+      "loc": {
+        "heading": "Configuration options",
+        "lines": [
+          248,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "Floor meshes passed in the options are added to teleportation when it is created; otherwise add them later or disable teleportation.",
+      "quote": "If floor meshes are provided in the options, teleportation will include them when it is created. If not, you can add meshes later or disable it.",
+      "loc": {
+        "heading": "Pointer selection and teleportation",
+        "lines": [
+          306,
+          306
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "Teleportation and pointer selection are toggled at runtime with detach() and attach() on the default experience.",
+      "quote": "defaultXRExperience.teleportation.detach(); defaultXRExperience.pointerSelection.detach(); … defaultXRExperience.teleportation.attach(); defaultXRExperience.pointerSelection.attach();",
+      "loc": {
+        "heading": "Pointer selection and teleportation",
+        "lines": [
+          316,
+          324
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "The enter/exit GUI is the recommended way into XR and defaults to an immersive VR session in local-floor reference space.",
+      "quote": "The GUI is the recommended way to enter and exit the XR experience. Otherwise, you can directly use the method offered by the Basic Experience Helper to enter and exit XR, as mentioned above. It defaults to a VR immersive session in local-floor reference space.",
+      "loc": {
+        "heading": "Configuring the GUI",
+        "lines": [
+          328,
+          328
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "Setting uiOptions.sessionMode to 'immersive-ar' makes the default helper start an AR session instead of VR.",
+      "quote": "var defaultXRExperience = await scene.createDefaultXRExperienceAsync({ uiOptions: { sessionMode: 'immersive-ar' } });",
+      "loc": {
+        "heading": "Configuring the GUI",
+        "lines": [
+          332,
+          340
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "Entering XR in code: enterXRAsync(\"immersive-vr\", \"local-floor\") on the basic helper resolves to the session manager; exitXRAsync() leaves.",
+      "quote": "const sessionManager = await xrHelper.enterXRAsync(\"immersive-vr\", \"local-floor\" /*, optionalRenderTarget */ );",
+      "loc": {
+        "heading": "Entering XR",
+        "lines": [
+          130,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "With a WebGPU engine, enable the LAYERS feature before enterXRAsync, and the engine must have been created with xrCompatible: true.",
+      "quote": "When the scene uses a WebGPU engine, enable WebXR Layers before calling enterXRAsync:",
+      "loc": {
+        "heading": "Entering XR",
+        "lines": [
+          132,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "The WebGPU engine must already be XR-compatible; Babylon cannot switch an existing WebGPU engine to WebGL after XR entry fails.",
+      "quote": "The WebGPU engine must already have been created with { xrCompatible: true }. Babylon cannot change an existing WebGPU engine or scene to WebGL after entry fails.",
+      "loc": {
+        "heading": "Entering XR",
+        "lines": [
+          154,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "onStateChangedObservable reports WebXRState IN_XR (first frame submitted), ENTERING_XR (enter requested), EXITING_XR (exit requested, not done) and NOT_IN_XR.",
+      "quote": "xrHelper.onStateChangedObservable.add((state) => { switch (state) { case WebXRState.IN_XR: … XR is initialized and already submitted one frame … case WebXRState.ENTERING_XR: … xr is being initialized, enter XR request was made",
+      "loc": {
+        "heading": "The state observable",
+        "lines": [
+          172,
+          182
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "WebXRExperienceHelper.CreateAsync throws when the browser has no XR support, so the call should be wrapped in try/catch.",
+      "quote": "If the browser does not support XR, an exception will be thrown and you will need to catch it:",
+      "loc": {
+        "heading": "How to use (Basic) Experience Helper",
+        "lines": [
+          102,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "onInitialXRPoseSetObservable fires after the camera pose is set and before the first frame, e.g. to raise the XR camera when the floor is at y = 2.",
+      "quote": "The onInitialXRPoseSetObservable will trigger all observers when the pose of the camera was set and before the first frame was rendered.",
+      "loc": {
+        "heading": "Pose initialized observable",
+        "lines": [
+          198,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "Minimal AR: a VR-style scene with createDefaultXRExperienceAsync and uiOptions.sessionMode \"immersive-ar\"; no skybox or ground is needed.",
+      "quote": "const xr = await scene.createDefaultXRExperienceAsync({ … uiOptions: { sessionMode: \"immersive-ar\", }, });",
+      "loc": {
+        "heading": "Simple scene in immersive AR",
+        "lines": [
+          122,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "AR does not need an environment; a background remover feature can hide a desktop ground when entering AR.",
+      "quote": "As opposed to immersive VR sessions, AR doesn't require a skybox or ground.",
+      "loc": {
+        "heading": "Simple scene in immersive AR",
+        "lines": [
+          140,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "Native WebXR session features are requested through optionalFeatures (true for all supported, or an array such as [\"hit-test\", \"anchors\"]).",
+      "quote": "const xr = await scene.createDefaultXRExperienceAsync({ uiOptions: { sessionMode: \"immersive-ar\", }, optionalFeatures: [\"hit-test\", \"anchors\"], });",
+      "loc": {
+        "heading": "Features",
+        "lines": [
+          162,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "optionalFeatures strings are native WebXR descriptors, distinct from Babylon WebXRFeatureName values used with the features manager.",
+      "quote": "The strings in optionalFeatures, such as \"anchors\", \"plane-detection\", and \"mesh-detection\", are native WebXR session feature descriptors. They are different from Babylon feature names such as WebXRFeatureName.ANCHOR_SYSTEM, WebXRFeatureName.PLANE_DETECTION, and WebXRFeatureName.MESH_DETECTION",
+      "loc": {
+        "heading": "Features",
+        "lines": [
+          174,
+          174
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "Hit test is enabled after XR init by importing WebXRHitTest from core/XR/features and enabling it at \"latest\"; by default it casts one ray from the display centre each frame.",
+      "quote": "import { WebXRHitTest } from \"@babylonjs/core/XR/features/WebXRHitTest\"; … const hitTest = featuresManager.enableFeature(WebXRHitTest, \"latest\");",
+      "loc": {
+        "heading": "Hit Test",
+        "lines": [
+          184,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "Default hit-test behaviour: a single ray from the centre of the display, every frame.",
+      "quote": "This will enable the default behavior of hit-testing which is sending a single hit-test ray from the center of the display forward on each frame.",
+      "loc": {
+        "heading": "Hit Test",
+        "lines": [
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "Worked example: onHitTestResultObservable decomposes results[0].transformationMatrix into a small sphere's transform; the dot shows only when the hit test succeeds.",
+      "quote": "results[0].transformationMatrix.decompose(dot.scaling, dot.rotationQuaternion, dot.position);",
+      "loc": {
+        "heading": "Hit Test",
+        "lines": [
+          268,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "Stated result: on an Android AR device pointed at a textured plane, the marker appears at the right location once the plane is scanned.",
+      "quote": "Open this with your AR device (probably your Android smartphone) and point the device at a textured plane (like your floor or door). The marker will be shown at the right location if/when the system scanned the plane correctly.",
+      "loc": {
+        "heading": "Hit Test",
+        "lines": [
+          288,
+          288
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "Anchors are enabled with enableFeature(WebXRAnchorSystem.Name, \"latest\").",
+      "quote": "const anchorSystem = featuresManager.enableFeature(WebXRAnchorSystem.Name, \"latest\");",
+      "loc": {
+        "heading": "Anchors",
+        "lines": [
+          302,
+          302
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "Anchors are session-scoped and removed on exit (meshes stay); doNotRemoveAnchorsOnSessionEnded keeps only Babylon's references.",
+      "quote": "Anchors are session-scoped by default and are removed when exiting the XR session (the anchors are removed, not the meshes attached to them).",
+      "loc": {
+        "heading": "Anchors",
+        "lines": [
+          338,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "An anchor is placed at a hit-test result with addAnchorPointUsingHitTestResultAsync.",
+      "quote": "The Anchor system works perfectly with the Hit Test feature if you want to add an anchor at a hit-test position. To do that, use the addAnchorPointUsingHitTestResultAsync function:",
+      "loc": {
+        "heading": "Anchors",
+        "lines": [
+          348,
+          352
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "Setting anchor.attachedNode = mesh in onAnchorAddedObservable keeps the mesh at the tracked point and updates it with the anchor.",
+      "quote": "To attach an anchor to a node (for example, a mesh that you want to always stay in this location in the scene), use the attachedNode variable. This will also update the mesh's transformation when the anchor is updated:",
+      "loc": {
+        "heading": "Anchors",
+        "lines": [
+          426,
+          426
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "Anchors beat placing a mesh at the raw hit-test pose because the system keeps updating the anchor as its understanding of space improves.",
+      "quote": "Using the anchor system keeps the transformation updated as the system updates its understanding of the space.",
+      "loc": {
+        "heading": "Anchors",
+        "lines": [
+          438,
+          438
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "Plane detection is an experimental module enabled with enableFeature(WebXRPlaneDetector.Name, \"latest\").",
+      "quote": "Babylon has an experimental plane detection module that works with the underlying system. To enable it:",
+      "loc": {
+        "heading": "Plane detection",
+        "lines": [
+          588,
+          596
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "The plane detector works automatically and exposes onPlaneAddedObservable, onPlaneRemovedObservable and onPlaneUpdatedObservable.",
+      "quote": "The plane detector works automatically and offers three observables for you to use:",
+      "loc": {
+        "heading": "Plane detection",
+        "lines": [
+          624,
+          630
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "Teleportation is on by default in the default helper; floorMeshes and teleportationOptions are passed to createDefaultXRExperienceAsync.",
+      "quote": "const xrHelper = await scene.createDefaultXRExperienceAsync({ floorMeshes: [ground] /* Array of meshes to be used as landing points */, teleportationOptions: {",
+      "loc": {
+        "heading": "Enabling teleportation",
+        "lines": [
+          86,
+          92
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "disableTeleportation: true turns teleportation off while allowing it to be re-enabled later.",
+      "quote": "const xrHelper = await scene.createDefaultXRExperienceAsync({ disableTeleportation: true, });",
+      "loc": {
+        "heading": "Enabling teleportation",
+        "lines": [
+          100,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "Re-enabling through the features manager: enableFeature(WebXRFeatureName.TELEPORTATION, \"stable\", { xrInput, floorMeshes }).",
+      "quote": "featuresManager.enableFeature(WebXRFeatureName.TELEPORTATION, \"stable\" /* or latest */, { xrInput: xr.input, … floorMeshes: [ground, secondFloor, thirdFloor], });",
+      "loc": {
+        "heading": "Enabling teleportation",
+        "lines": [
+          112,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "Some teleportation settings are constructor-only; changing them means re-enabling the feature, which disposes the old instance.",
+      "quote": "// needs a reconfigure - re-enable the feature (will discard the old one and create a new one!)",
+      "loc": {
+        "heading": "Enabling teleportation",
+        "lines": [
+          136,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "The page's own reconfigure example passes xrInput: xrHelper.input inside the createDefaultXRExperienceAsync call that creates xrHelper.",
+      "quote": "const xrHelper = await scene.createDefaultXRExperienceAsync({ xrInput: xrHelper.input, floorMeshes: [ground] /* Array of meshes to be used as landing points */, });",
+      "loc": {
+        "heading": "Enabling teleportation",
+        "lines": [
+          126,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "xrInput (the controllers) is the only required teleportation option.",
+      "quote": "Notice that the only obligatory option for the teleportation feature is xrInput, which is the controllers it will use to teleport the user.",
+      "loc": {
+        "heading": "Enabling teleportation",
+        "lines": [
+          148,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "Floor meshes can be added or removed after enabling with addFloorMesh and removeFloorMesh.",
+      "quote": "If you want to add a mesh after the teleportation feature is enabled, you can use the addFloorMesh function:",
+      "loc": {
+        "heading": "Setting floor meshes",
+        "lines": [
+          176,
+          182
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "In the WebXR emulator teleportation only works with useMainComponentOnly enabled, recommended for development only.",
+      "quote": "To get teleportation working, you will need to enable useMainComponentOnly (described below) to disable thumbstick teleportation. It is recommended to enable this only during development, unless this is the required behavior.",
+      "loc": {
+        "heading": "WebXR Teleportation feature",
+        "lines": [
+          82,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "With a trigger-only controller, holding the main component teleports after timeToTeleport milliseconds, default 3 seconds.",
+      "quote": "When using the main component, which is usually a button, you can define a certain amount of time in milliseconds after which the user will teleport, if still holding the trigger. The default is 3 seconds.",
+      "loc": {
+        "heading": "Different input sources",
+        "lines": [
+          220,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "Direct teleportation is always on; the parabolic ray is on by default and turned off with parabolicRayEnabled = false.",
+      "quote": "Direct teleportation is always enabled. Indirect teleportation is enabled by default, but it is possible to disable it using a flag:",
+      "loc": {
+        "heading": "Direct and indirect landing zones",
+        "lines": [
+          198,
+          202
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Import path of the ES6 hit-test feature modules",
+      "facts": [
+        "F17",
+        "F59"
+      ],
+      "note": "S2 imports WebXRHitTestLegacy from @babylonjs/core/Cameras/xr/features/, S6 imports WebXRHitTest from @babylonjs/core/XR/features/; check the 9.40.0 tree for which path exists."
+    },
+    {
+      "id": "X2",
+      "topic": "Which options createDefaultXRExperienceAsync accepts",
+      "facts": [
+        "F44",
+        "F70",
+        "F57",
+        "F74"
+      ],
+      "note": "S5's WebXRDefaultExperienceOptions listing omits teleportationOptions and optionalFeatures that S7 and S6 pass, and S7 also passes xrInput (referencing xrHelper before it exists); webXRDefaultExperience.ts at 9.40.0 should settle it."
+    },
+    {
+      "id": "X3",
+      "topic": "Which method loads an editor GUI onto a mesh",
+      "facts": [
+        "F6",
+        "F32"
+      ],
+      "note": "S1 uses CreateForMeshTexture(mesh, 2048, 2048, true, false) for texture mode while S4 uses CreateForMesh(mesh, 1024, 1024); they may be different methods (texture only vs material assigned)."
+    }
+  ]
+}

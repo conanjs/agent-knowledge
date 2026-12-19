@@ -1,0 +1,559 @@
+{
+  "profile": "ground-truth",
+  "question": "Exact behaviour at FastAPI 0.168.1: Header underscore-to-hyphen conversion and duplicate headers (convert_underscores, list[str]); cookie and header parameter models with model_config = {\"extra\": \"forbid\"}; setting headers, cookies and status through a Response parameter versus returning a Response directly; UploadFile attributes and methods and the spooled file.",
+  "terms": [
+    "Header",
+    "convert_underscores",
+    "Header Parameter Models",
+    "Cookie Parameter Models",
+    "extra_forbidden",
+    "Response",
+    "JSONResponse",
+    "UploadFile"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://fastapi.tiangolo.com/advanced/response-cookies/",
+      "cache": "cache/2a59ed71c6db.txt",
+      "fetched": "2026-12-16T16:57:33Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "fastapi.tiangolo.com/",
+      "rank_basis": "tier A: fastapi.tiangolo.com/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://fastapi.tiangolo.com/tutorial/header-param-models/",
+      "cache": "cache/2266492854e7.txt",
+      "fetched": "2026-12-16T16:57:33Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "fastapi.tiangolo.com/",
+      "rank_basis": "tier A: fastapi.tiangolo.com/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://raw.githubusercontent.com/fastapi/fastapi/0.168.1/fastapi/datastructures.py",
+      "cache": "cache/7090b3936428.txt",
+      "fetched": "2026-12-16T16:57:33Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "raw.githubusercontent.com/fastapi/",
+      "rank_basis": "tier A: raw.githubusercontent.com/fastapi/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://fastapi.tiangolo.com/tutorial/header-params/",
+      "cache": "cache/4033bc35b99a.txt",
+      "fetched": "2026-12-16T16:57:43Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "fastapi.tiangolo.com/",
+      "rank_basis": "tier A: fastapi.tiangolo.com/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://fastapi.tiangolo.com/advanced/response-headers/",
+      "cache": "cache/18f508b7bda9.txt",
+      "fetched": "2026-12-16T16:57:43Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "fastapi.tiangolo.com/",
+      "rank_basis": "tier A: fastapi.tiangolo.com/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://raw.githubusercontent.com/fastapi/fastapi/0.168.1/docs/en/docs/tutorial/cookie-param-models.md",
+      "cache": "cache/9a70e489c02b.txt",
+      "fetched": "2026-12-16T16:58:09Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "raw.githubusercontent.com/fastapi/",
+      "rank_basis": "tier A: raw.githubusercontent.com/fastapi/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "A path operation can declare a parameter of type Response and set cookies on that temporary response object.",
+      "quote": "You can declare a parameter of type Response in your path operation function. And then you can set cookies in that temporary response object.",
+      "loc": {
+        "heading": "Use a Response parameter&para;",
+        "lines": [
+          427,
+          429
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "With the Response parameter, the function still returns any object, and a declared response_model still filters and converts it.",
+      "quote": "And then you can return any object you need, as you normally would (a dict, a database model, etc). And if you declared a response_model, it will still be used to filter and convert the object you returned.",
+      "loc": {
+        "heading": "Use a Response parameter&para;",
+        "lines": [
+          440,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "FastAPI copies cookies, headers and status code from the temporary response into the final response that carries the returned value.",
+      "quote": "FastAPI will use that temporary response to extract the cookies (also headers and status code), and will put them in the final response that contains the value you returned, filtered by any response_model.",
+      "loc": {
+        "heading": "Use a Response parameter&para;",
+        "lines": [
+          444,
+          444
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The Response parameter may also be declared in dependencies to set cookies and headers there.",
+      "quote": "You can also declare the Response parameter in dependencies, and set cookies (and headers) in them.",
+      "loc": {
+        "heading": "Use a Response parameter&para;",
+        "lines": [
+          446,
+          446
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Cookies can also be set on a Response created and returned directly, for example JSONResponse(...).set_cookie(...).",
+      "quote": "response = JSONResponse(content=content) response.set_cookie(key=\"fakesession\", value=\"fake-cookie-session-value\") return response",
+      "loc": {
+        "heading": "Return a Response directly&para;",
+        "lines": [
+          464,
+          466
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "A Response returned directly is sent as is: the developer must ensure the data type fits (JSON-compatible for JSONResponse) and that response_model filtering is not relied on.",
+      "quote": "Keep in mind that if you return a response directly instead of using the Response parameter, FastAPI will return it directly. So, you will have to make sure your data is of the correct type. E.g. it is compatible with JSON, if you are returning a JSONResponse. And also that you are not sending any data that should have been filtered by a response_model.",
+      "loc": {
+        "heading": "Return a Response directly&para;",
+        "lines": [
+          470,
+          474
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "fastapi.responses re-exports Starlette responses; Response is also available as fastapi.Response.",
+      "quote": "FastAPI provides the same starlette.responses as fastapi.responses just as a convenience for you, the developer. But most of the available responses come directly from Starlette.",
+      "loc": {
+        "heading": "More info&para;",
+        "lines": [
+          482,
+          484
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S5",
+      "summary": "Headers can be set on the temporary Response parameter with response.headers[...] = ...; FastAPI extracts headers, cookies and status code from it.",
+      "quote": "FastAPI will use that temporary response to extract the headers (also cookies and status code), and will put them in the final response that contains the value you returned, filtered by any response_model.",
+      "loc": {
+        "heading": "Use a Response parameter&para;",
+        "lines": [
+          437,
+          444
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S5",
+      "summary": "When returning a Response directly, headers are passed as the headers argument of the response class.",
+      "quote": "Create a response as described in Return a Response Directly and pass the headers as an additional parameter:",
+      "loc": {
+        "heading": "Return a Response directly&para;",
+        "lines": [
+          452,
+          452
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S5",
+      "summary": "Custom headers that browser clients must read need to be listed in the CORS expose_headers parameter.",
+      "quote": "But if you have custom headers that you want a client in a browser to be able to see, you need to add them to your CORS configurations (read more in CORS (Cross-Origin Resource Sharing)), using the parameter expose_headers documented in Starlette's CORS docs.",
+      "loc": {
+        "heading": "Custom Headers&para;",
+        "lines": [
+          477,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S4",
+      "summary": "Header parameters must be declared with Header; without it they are read as query parameters.",
+      "quote": "To declare headers, you need to use Header, because otherwise the parameters would be interpreted as query parameters.",
+      "loc": {
+        "heading": "Declare Header parameters&para;",
+        "lines": [
+          505,
+          505
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S4",
+      "summary": "By default Header converts underscores in parameter names to hyphens, both for reading the request and for documentation; headers are case-insensitive so snake_case names work.",
+      "quote": "So, by default, Header will convert the parameter names characters from underscore (_) to hyphen (-) to extract and document the headers. Also, HTTP headers are case-insensitive, so, you can declare them with standard Python style (also known as \"snake_case\").",
+      "loc": {
+        "heading": "Automatic conversion&para;",
+        "lines": [
+          515,
+          517
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S4",
+      "summary": "The conversion is disabled with Header(convert_underscores=False).",
+      "quote": "If for some reason you need to disable automatic conversion of underscores to hyphens, set the parameter convert_underscores of Header to False:",
+      "loc": {
+        "heading": "Automatic conversion&para;",
+        "lines": [
+          521,
+          531
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S4",
+      "summary": "The docs warn that some proxies and servers reject headers containing underscores, so convert_underscores=False carries a risk.",
+      "quote": "Before setting convert_underscores to False, bear in mind that some HTTP proxies and servers disallow the usage of headers with underscores.",
+      "loc": {
+        "heading": "Automatic conversion&para;",
+        "lines": [
+          555,
+          555
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S4",
+      "summary": "A header sent several times is received as a Python list when the parameter type is a list, e.g. list[str] | None with Header().",
+      "quote": "You can define those cases using a list in the type declaration. You will receive all the values from the duplicate header as a Python list.",
+      "loc": {
+        "heading": "Duplicate headers&para;",
+        "lines": [
+          561,
+          574
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S4",
+      "summary": "The documented example sends X-Token: foo then X-Token: bar and shows the response list as [\"bar\", \"foo\"].",
+      "quote": "X-Token: foo X-Token: bar … \"X-Token values\": [ \"bar\", \"foo\" ]",
+      "loc": {
+        "heading": "Duplicate headers&para;",
+        "lines": [
+          595,
+          604
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Header parameter models (a Pydantic model declared with Header()) are supported since FastAPI 0.115.0.",
+      "quote": "This is supported since FastAPI version 0.115.0.",
+      "loc": {
+        "heading": "Header Parameter Models&para;",
+        "lines": [
+          447,
+          447
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "model_config = {\"extra\": \"forbid\"} on a header model makes extra headers return an error with type extra_forbidden and loc [\"header\", <name>].",
+      "quote": "If a client tries to send some extra headers, they will receive an error response. … \"type\": \"extra_forbidden\", \"loc\": [\"header\", \"tool\"], \"msg\": \"Extra inputs are not permitted\",",
+      "loc": {
+        "heading": "Forbid Extra Headers&para;",
+        "lines": [
+          553,
+          562
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Underscore conversion also applies to header models (save_data expects save-data) and can be disabled with Header(convert_underscores=False) on the model parameter.",
+      "quote": "For example, if you have a header parameter save_data in the code, the expected HTTP header will be save-data, and it will show up like that in the docs. If for some reason you need to disable this automatic conversion, you can do it as well for Pydantic models for header parameters.",
+      "loc": {
+        "heading": "Disable Convert Underscores&para;",
+        "lines": [
+          572,
+          574
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "A model's extra setting applies to all header parameters of the request, including ones declared elsewhere: with forbid, any header outside that model is rejected.",
+      "quote": "Each model's extra configuration applies to all header parameters, including those declared in other models or dependencies. With extra=\"forbid\", any header outside that model is rejected. With extra=\"allow\", those headers are included as model extras.",
+      "loc": {
+        "heading": "Combine Parameter Models&para;",
+        "lines": [
+          628,
+          628
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Each header model uses its own convert_underscores setting for reading and for OpenAPI; explicit field aliases stay literal header names.",
+      "quote": "Each model uses its own Header(convert_underscores=...) setting, both when reading the request and when generating OpenAPI. Explicit field aliases remain literal header names.",
+      "loc": {
+        "heading": "Combine Parameter Models&para;",
+        "lines": [
+          630,
+          630
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "An optional header model (| None = None) is None when none of its fields is sent; if any is sent, all required fields are validated. Headers such as Host follow the extra setting too.",
+      "quote": "If neither x-client-name nor x-client-version is sent, client is None. If either is sent, FastAPI validates the model and requires both fields.",
+      "loc": {
+        "heading": "Optional Header Parameter Models&para;",
+        "lines": [
+          672,
+          672
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Standard headers like Host follow the model's extra configuration, and with extra=\"allow\" they make an optional model present.",
+      "quote": "Headers such as Host also follow the model's extra configuration. With extra=\"allow\", they make the model present even if neither declared field is supplied.",
+      "loc": {
+        "heading": "Optional Header Parameter Models&para;",
+        "lines": [
+          676,
+          676
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S6",
+      "summary": "Cookie parameter models are supported since 0.115.0; with extra forbid an extra cookie yields an extra_forbidden error with loc [\"cookie\", <name>].",
+      "quote": "If a client tries to send some **extra cookies**, they will receive an **error** response.",
+      "loc": {
+        "heading": "## Forbid Extra Cookies { #forbid-extra-cookies }",
+        "lines": [
+          59,
+          59
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S6",
+      "summary": "The documented error body for a forbidden extra cookie.",
+      "quote": "\"type\": \"extra_forbidden\", \"loc\": [\"cookie\", \"santa_tracker\"], \"msg\": \"Extra inputs are not permitted\",",
+      "loc": {
+        "heading": "## Forbid Extra Cookies { #forbid-extra-cookies }",
+        "lines": [
+          69,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S6",
+      "summary": "A cookie model's extra setting applies to all cookie parameters of the request, including those declared in other models or dependencies.",
+      "quote": "Each model's `extra` configuration applies to all cookie parameters, including those declared in other models or dependencies. With `extra=\"forbid\"`, any cookie outside that model is rejected.",
+      "loc": {
+        "heading": "## Combine Parameter Models { #combine-parameter-models }",
+        "lines": [
+          82,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S6",
+      "summary": "The /docs UI cannot send cookies because it runs in browser JavaScript, so trying a cookie endpoint there shows an error as if no value were given.",
+      "quote": "But even if you **fill the data** and click \"Execute\", because the docs UI works with **JavaScript**, the cookies won't be sent, and you will see an **error** message as if you didn't write any values.",
+      "loc": {
+        "heading": "## Check the Docs { #check-the-docs }",
+        "lines": [
+          45,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "At tag 0.168.1, fastapi.UploadFile subclasses Starlette's UploadFile.",
+      "quote": "from starlette.datastructures import UploadFile as StarletteUploadFile … class UploadFile(StarletteUploadFile):",
+      "loc": {
+        "heading": "from typing import (",
+        "lines": [
+          22,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "In a regular def function, upload_file.file gives the raw blocking Python file object.",
+      "quote": "If you are using a regular `def` function, you can use the `upload_file.file` attribute to access the raw standard Python file (blocking, not async), useful and needed for non-async code.",
+      "loc": {
+        "heading": "class UploadFile(StarletteUploadFile):",
+        "lines": [
+          31,
+          33
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "UploadFile attributes: file (BinaryIO), filename (str | None), size (int | None, bytes), headers (Headers), content_type (str | None).",
+      "quote": "file: Annotated[ BinaryIO, Doc(\"The standard Python file object (non-async).\"), ] filename: Annotated[str | None, Doc(\"The original file name.\")] size: Annotated[int | None, Doc(\"The size of the file in bytes.\")]",
+      "loc": {
+        "heading": "class UploadFile(StarletteUploadFile):",
+        "lines": [
+          59,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "content_type is str | None, taken from the request headers.",
+      "quote": "content_type: Annotated[ str | None, Doc(\"The content type of the request, from the headers.\") ]",
+      "loc": {
+        "heading": "class UploadFile(StarletteUploadFile):",
+        "lines": [
+          66,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "write(data) is async and runs in a threadpool; the docstring says it is not normally used on a request file.",
+      "quote": "You normally wouldn't use this from a file you read in a request. To be awaitable, compatible with async, this is run in threadpool.",
+      "loc": {
+        "heading": "async def write(",
+        "lines": [
+          84,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "read(size=-1) is async, returns bytes and runs in a threadpool; the default -1 reads everything.",
+      "quote": "] = -1, ) -> bytes: \"\"\" Read some bytes from the file.",
+      "loc": {
+        "heading": "async def read(",
+        "lines": [
+          99,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "seek(offset) is async; the next read or write starts at that position.",
+      "quote": "Move to a position in the file. Any next read or write will be done from that position.",
+      "loc": {
+        "heading": "async def seek(",
+        "lines": [
+          120,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "close() is async and runs in a threadpool.",
+      "quote": "async def close(self) -> None: \"\"\" Close the file. To be awaitable, compatible with async, this is run in threadpool.",
+      "loc": {
+        "heading": "async def close(self) -> None:",
+        "lines": [
+          128,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "In the JSON schema an UploadFile is a string with format binary and contentMediaType application/octet-stream.",
+      "quote": "\"type\": \"string\", … \"format\": \"binary\", \"contentMediaType\": \"application/octet-stream\",",
+      "loc": {
+        "heading": "def __get_pydantic_json_schema__(",
+        "lines": [
+          147,
+          150
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

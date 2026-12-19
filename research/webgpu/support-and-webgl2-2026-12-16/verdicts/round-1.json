@@ -1,0 +1,1326 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 3.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "Summary (strictest summarized role: 5)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^w3c-webgpu]",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^w3c-wgsl]",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^w3c-process]",
+      "url": "https://www.w3.org/policies/process/",
+      "cache": "cache/f8953fe234e6.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the W3C Process (maturity stages)",
+      "rank_basis": "rule 2: W3C's own Process Document (18 August 2025 version), and the WebGPU spec says it is governed by it; claims are about W3C process"
+    },
+    {
+      "ref": "[^impl-status]",
+      "url": "https://github.com/gpuweb/gpuweb/wiki/Implementation-Status",
+      "cache": "cache/ec7db0ea19d4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "WebGPU implementation status as tracked by the gpuweb project",
+      "rank_basis": "rule 2: wiki of the gpuweb repository (the WebGPU spec project); page edited 2 Oct 2026 by Kai Ninomiya, whom the cached WebGPU spec lists as editor"
+    },
+    {
+      "ref": "[^chrome-113]",
+      "url": "https://developer.chrome.com/blog/new-in-webgpu-113?hl=en",
+      "cache": "cache/b16c4e64adec.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Chrome's WebGPU releases",
+      "rank_basis": "rule 2: Chrome's own 'What's New in WebGPU' release post; claim is about Chrome"
+    },
+    {
+      "ref": "[^chrome-144]",
+      "url": "https://developer.chrome.com/blog/new-in-webgpu-144?hl=en",
+      "cache": "cache/1a77ee0191db.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Chrome's WebGPU releases",
+      "rank_basis": "rule 2: Chrome's own release post; claim is about Chrome's Linux rollout"
+    },
+    {
+      "ref": "[^ff-141]",
+      "url": "https://www.firefox.com/en-US/firefox/141.0/releasenotes/",
+      "cache": "cache/b9834850886d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Firefox",
+      "rank_basis": "rule 2: Firefox's official release notes"
+    },
+    {
+      "ref": "[^ff-147]",
+      "url": "https://www.firefox.com/en-US/firefox/147.0/releasenotes/",
+      "cache": "cache/36bba56d3d79.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Firefox",
+      "rank_basis": "rule 2: Firefox's official release notes"
+    },
+    {
+      "ref": "[^safari-26]",
+      "url": "https://webkit.org/blog/17333/webkit-features-in-safari-26-0/",
+      "cache": "cache/5fc3646597aa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Safari / WebKit",
+      "rank_basis": "rule 2: WebKit project's own release-features post for Safari 26.0"
+    },
+    {
+      "ref": "[^node-webgpu]",
+      "url": "https://github.com/dawn-gpu/node-webgpu",
+      "cache": "cache/1cf4e24cf54f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the npm webgpu package (dawn.node)",
+      "rank_basis": "rule 2: the package's own repository README"
+    },
+    {
+      "ref": "[^deno-gpu]",
+      "url": "https://docs.deno.com/api/web/gpu",
+      "cache": "cache/1a88c472c404.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Deno",
+      "rank_basis": "rule 2: Deno's own API reference"
+    },
+    {
+      "ref": "[^deno-flags]",
+      "url": "https://docs.deno.com/runtime/reference/cli/unstable_flags/",
+      "cache": "cache/31b169b3d306.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Deno",
+      "rank_basis": "rule 2: Deno's own CLI reference"
+    },
+    {
+      "ref": "[^deno-2rc]",
+      "url": "https://deno.com/blog/v2.0-release-candidate",
+      "cache": "cache/a800d66b042f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Deno",
+      "rank_basis": "rule 2: Deno's own release post"
+    },
+    {
+      "ref": "[^wgpu]",
+      "url": "https://github.com/gfx-rs/wgpu/blob/v30.0.2/README.md",
+      "cache": "cache/83301517f326.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "wgpu",
+      "rank_basis": "rule 2: wgpu's own README at tag v30.0.2. Outside that scope (its 'Working Draft' remark on W3C status) the class rule (blob at a tag) still gives Rank 1, but the Rank 1 W3C pages are the authority for their own status and the doc arbitrates in their favour"
+    },
+    {
+      "ref": "[^threejs]",
+      "url": "https://threejs.org/manual/pages/webgpurenderer",
+      "cache": "cache/207633f213f2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "rule 2: three.js's own manual"
+    },
+    {
+      "ref": "[^mdn-webgpu]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+      "cache": "cache/57c5e67d5d96.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^mdn-lost]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/lost",
+      "cache": "cache/7a9f6a78296e.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^chrome-webgl]",
+      "url": "https://developer.chrome.com/docs/web-platform/webgpu/from-webgl-to-webgpu?hl=en",
+      "cache": "cache/538636e92bdc.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "class: vendor engineering article (Chrome for Developers); claims are about the WebGPU and WebGL APIs in general, not about Chrome, so rule 2 does not apply"
+    },
+    {
+      "ref": "[^chrome-scenes]",
+      "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/performance/large-scene-rendering",
+      "cache": "cache/68f2b56f884f.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "class: vendor engineering guide (Chrome for Developers); claims are about WebGPU usage in general"
+    },
+    {
+      "ref": "[^webdev]",
+      "url": "https://web.dev/blog/webgpu-supported-major-browsers",
+      "cache": "cache/feca7791ad49.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "class: vendor engineering blog (web.dev, Chrome team); covers several browsers, so not any one project's own release notes"
+    },
+    {
+      "ref": "[^moz-gfx]",
+      "url": "https://mozillagfx.wordpress.com/2025/07/15/shipping-webgpu-on-windows-in-firefox-141/",
+      "cache": "cache/26f1ab65c89c.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "class: Mozilla Gfx Team Blog, a company engineering blog; reader comments from line 80 are Rank 6 and no claim rests on them"
+    },
+    {
+      "ref": "[^webgpufund]",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-from-webgl.html",
+      "cache": "cache/848b4061aa0f.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "class: independent tutorial site with no author role shown; Rank 3 (curated reference) or 6 both arguable, the higher number taken"
+    },
+    {
+      "ref": "[^toji]",
+      "url": "https://toji.dev/webgpu-best-practices/device-loss",
+      "cache": "cache/68d817783392.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "class: personal blog; the saved page does not show the author's role, so rules 1-3 do not apply"
+    },
+    {
+      "ref": "[^bun-pr]",
+      "url": "https://github.com/oven-sh/bun/pull/42768",
+      "cache": "cache/3aa38a996994.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/pull/"
+    },
+    {
+      "ref": "[^node-issue]",
+      "url": "https://github.com/nodejs/node/issues/42896",
+      "cache": "cache/9284a090acf8.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 3,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 60,
+    "checked_roles_1_5": 60,
+    "claims_role_6": 20,
+    "checked_role_6": 20,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "WebGPU is on by default in Chromium from 113 on Mac, Windows x86/x64 and ChromeOS, later per GPU on Android and Linux; in Firefox from 141 on Windows and 145 or 147 on Apple-silicon Macs; and in Safari 26",
+      "source": "[^impl-status]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Mac, Windows (x86/x64), ChromeOS | ... ✅ 113 ... ✅ 141 (blog post) | ✅ 145 on macOS 26+ ✅ 147 on all macOS versions",
+      "note": "Safari: 'In macOS Tahoe 26, iOS 26, iPadOS 26, and visionOS 26, WebGPU is supported and enabled by default.'"
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "Both specifications are W3C Candidate Recommendation Drafts, not Recommendations: WebGPU of 16 November 2026 and WGSL of 28 November 2026",
+      "source": "[^w3c-webgpu][^w3c-wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "W3C Candidate Recommendation Draft, 16 November 2026 (WebGPU); W3C Candidate Recommendation Draft, 28 November 2026 (WGSL)",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "A page draws with WebGL 2 when 'gpu' in navigator is false, requestAdapter() resolves to null, or GPU setup or rendering fails",
+      "source": "[^chrome-scenes]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "When 'gpu' in navigator is false, requestAdapter() resolves to null, or GPU setup or rendering fails, draw the scene with WebGL 2.",
+      "note": "The guide gives an instruction (a recommended fallback design); the doc states it as plain behaviour of 'a page', which reads as if fallback to WebGL 2 happens on its own."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "WebKit says WebGL needed significant translation overhead because it derives from OpenGL ... WebGPU maps better to Metal ... supersedes WebGL on macOS, iOS, iPadOS and visionOS, and is preferred for new sites",
+      "source": "[^safari-26]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGPU supersedes WebGL on macOS, iOS, iPadOS, and visionOS and is preferred for new sites and web apps. It maps better to Metal, and the underlying hardware.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Chrome's guide calls WebGPU the successor to WebGL; WebGL has vertex and fragment shaders, WebGPU adds compute; WGSL instead of GLSL",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGL supports vertex and fragment shaders, while WebGPU also supports compute shaders. WebGL uses the OpenGL Shading Language (GLSL) while WebGPU uses the WebGPU Shading Language (WGSL).",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "In WebGL bound textures and buffers are global state that stays until changed; in WebGPU a pipeline holds rendering state, is immutable, and a different setting needs another pipeline",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A pipeline contains information such as which blending, topology, and attributes to use. A pipeline is immutable. If you want to change some settings, you need to create another pipeline.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "MDN labels WebGPU 'Limited availability', not Baseline, because it does not work in some of the most widely used browsers",
+      "source": "[^mdn-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Limited availability. This feature is not Baseline because it does not work in some of the most widely-used browsers.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "navigator.gpu exposes the GPU object in Window and worker contexts; the attribute is marked [SecureContext]",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[SameObject, SecureContext] readonly attribute GPU gpu; Navigator includes NavigatorGPU; WorkerNavigator includes NavigatorGPU;",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "GPU is the entry point; it has requestAdapter(options) returning Promise<GPUAdapter?> and getPreferredCanvasFormat()",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "GPU is the entry point to WebGPU. ... Promise<GPUAdapter?> requestAdapter(optional GPURequestAdapterOptions options = {}); GPUTextureFormat getPreferredCanvasFormat();",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "An adapter identifies an implementation of WebGPU on the system; each adapter can create only one device; adapters may expire at any time",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each adapter object can only be used to create one device ... Additionally, adapter objects may expire at any time.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A device is the logical instantiation of an adapter; when lost or destroyed it and all objects created on it become unusable",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when the device becomes invalid (is lost or destroyed), it and all objects created on it ... become implicitly unusable.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Dawn (C++) is used by Chromium and by the npm webgpu package, which builds and publishes Dawn's Node.js plugin",
+      "source": "[^impl-status][^node-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Implementation based on the Dawn C++ project. / It includes a node plugin and this repo builds that plugin and publishes it on npm.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "wgpu (Rust) calls itself the core of the WebGPU integration in Firefox, Servo and Deno",
+      "source": "[^wgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It serves as the core of the WebGPU integration in Firefox, Servo, and Deno.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Working Draft: published for review; it need not represent the Working Group's consensus and implies no W3C endorsement",
+      "source": "[^w3c-process]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "do not imply any endorsement by W3C or its members beyond agreement to work on a general area of technology.",
+      "note": "Dropped qualifier: the Process says no endorsement 'beyond agreement to work on a general area of technology', not none at all."
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "CR satisfies technical requirements, had wide review, complete and fit for purpose; CR Snapshot is a Patent Review Draft triggering a Call for Exclusions; CR Draft solicits review of changes since the last Snapshot and counts as a Working Draft for the Patent Policy",
+      "source": "[^w3c-process]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A Candidate Recommendation Draft does not provide an exclusion opportunity; instead, it is considered a Working Draft for the purpose of the W3C Patent Policy",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "REC is endorsed by W3C and its Members after extensive consensus-building; W3C recommends its wide deployment",
+      "source": "[^w3c-process]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "after extensive consensus-building, has received the endorsement of W3C and its Members. W3C recommends the wide deployment of its Recommendations as standards for the Web.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "navigator.gpu, GPU and GPUCanvasContext are all marked [SecureContext]; the spec's example checks 'gpu' in navigator first",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[Exposed=(Window, Worker), SecureContext] interface GPUCanvasContext ... if (!('gpu' in navigator)) {",
+      "note": "GPU and navigator.gpu also [SecureContext] (lines 2925, 2940)."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The UA chooses whether to return an adapter; when unable, or by implementation-defined choice, the promise resolves with null; featureLevel defaults to 'core' and if the system does not support all capabilities requestAdapter() returns null",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "null, if the user agent is unable to return an adapter, or makes an implementation-defined choice not to return an adapter. ... featureLevel, of type DOMString, defaulting to \"core\"",
+      "note": "Also: 'does not support all of the capabilities in the requested feature level, requestAdapter() will return null.'"
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "'compatibility' asks for a restricted subset that can run on older graphics APIs such as OpenGL ES 3.1 and Direct3D 11",
+      "source": "[^mdn-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a restricted subset of the WebGPU API capable of running in older graphics APIs such as OpenGL ES 3.1 and Direct3D 11.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "requestDevice() never returns null and rejects only when the request exceeds the adapter's capabilities; a valid request that cannot be fulfilled may resolve to an already-lost device; after a successful call the adapter becomes 'consumed'",
+      "source": "[^mdn-lost][^w3c-webgpu]",
+      "verdict": "contradicted",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "w3c-webgpu: 'adapter.[[state]] must not be \"consumed\". ... If any are unmet ... Reject promise with an OperationError.' mdn-lost: 'it will reject only if the request is invalid, i.e., it exceeds the capabilities'",
+      "note": "MDN (Rank 3) supports the 'only', but the cited Rank 1 spec also rejects (OperationError) when the adapter is already consumed, which is not a capability excess. The doc states the lower-ranked, narrower rule as fact in role 3 (KB-17)."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "canvas.getContext('webgpu') returns a GPUCanvasContext, configured with the device, a format from getPreferredCanvasFormat() and an alphaMode",
+      "source": "[^mdn-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "passing it an options object containing the GPUDevice ..., the format the textures will have, and the alpha mode",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Commands are recorded in a command encoder; finish() produces a GPUCommandBuffer; device.queue.submit() takes an array of them",
+      "source": "[^mdn-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "an array of GPUCommandBuffer instances can be added to the queue via a GPUQueue.submit() call.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "gl.getError() needs a synchronous IPC round trip; WebGPU's error model is asynchronous, creating a texture appears to succeed even if it is an error, discovered later",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when you create a texture, the operation appears to succeed immediately, even if the texture is actually an error. You can only discover the error asynchronously.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Calls are validated in the GPU process; objects built from invalid ones are invalid ('contagious'); pushErrorScope() captures one type; popErrorScope() resolves to the first error or null",
+      "source": "[^mdn-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "describing the first error captured in the scope, or null if no errors were captured.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Most calls do not throw ... return objects that are silently invalid; writeBuffer() throws an OperationError when the byte count is not a multiple of 4",
+      "source": "[^chrome-scenes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "One exception: device.queue.writeBuffer() throws an OperationError when the number of bytes to write isn't a multiple of 4",
+      "note": "Consistent with the spec's writeBuffer steps."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "GPUDevice.lost stays pending for the device's lifetime and resolves when lost, reason 'unknown' or 'destroyed'; MDN says retry unless destroyed; resources re-created; unavailable adapter returns only already-lost devices",
+      "source": "[^w3c-webgpu][^mdn-lost]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the adapter can no longer return valid devices, and will always return already-lost devices.",
+      "note": "Spec: 'remains pending for the lifetime of the device, then resolves when the device is lost'; enum has \"unknown\", \"destroyed\"."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Chrome's guide treats a null adapter and a rejected requestDevice() alike: 'use the fallback'",
+      "source": "[^chrome-scenes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "requestDevice() can reject ... Treat both cases as \"use the fallback\".",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "It gets the WebGPU context only after pipelines, buffers and bind groups succeed, because a canvas with a WebGPU context returns null from getContext('webgl2') and getContext('2d'); it replaces the canvas with a new element",
+      "source": "[^chrome-scenes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A canvas that already has a WebGPU context returns null from getContext('webgl2') and getContext('2d'), so the fallback renderer can't use it",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Each row applies the Implementation Status wiki, edited 2 October 2026 (four machines table)",
+      "source": "[^impl-status]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Kai Ninomiya edited this page Oct 2, 2026 ... 👷 Samsung Xclipse, Android 12+: TBD ... ✅ NVIDIA (driver 535.183.01+) Wayland: 147",
+      "note": "All four rows match the table, including the Linux flag command line."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The Chrome guide's detection function returns null when 'gpu' is not in navigator or no adapter comes back",
+      "source": "[^chrome-scenes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Returns null when the GPU path isn't available; use the fallback then. ... if (!('gpu' in navigator)) return null;",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The Chrome guide pushes two scopes around a buffer creation and pops them in reverse order",
+      "source": "[^chrome-scenes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const validationError = await device.popErrorScope(); // Scopes pop in reverse order",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "MDN's handler logs the message and re-initializes unless the reason is 'destroyed'",
+      "source": "[^mdn-lost]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "console.error(`WebGPU device was lost: ${info.message}`); device = null; if (info.reason !== \"destroyed\") { init();",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The README installs the package and builds navigator from create(); node does not exit while a reference is alive",
+      "source": "[^node-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "node will not exit because it's still running GPU code in the background. You can fix that by removing the reference. delete globalThis.navigator.gpu",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Deno's API reference names GPU the entry point via global navigator.gpu; its example exits when navigator.gpu is missing or no adapter",
+      "source": "[^deno-gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The entry point to WebGPU in Deno, accessed via the global navigator.gpu property.",
+      "note": "Example calls Deno.exit(1) in both cases."
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Chromium row: 113; Android 121/139/TBD; Linux 144 Intel Gen12+, 147 NVIDIA Wayland, others flag; Windows ARM64 behind a flag",
+      "source": "[^impl-status]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Requires chrome://flags/#enable-unsafe-webgpu or the --enable-unsafe-webgpu command line flag.",
+      "note": "Every value matches the wiki table."
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Firefox row: Windows 141; Apple silicon 145 on macOS 26+, 147 all; Mac other and Linux Nightly only, Linux expected 2026; Android disabled, Beta/Nightly with gfx.webgpu.ignore-blocklist",
+      "source": "[^impl-status]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Enabled by default in Nightly, but not Stable/Beta. Mozilla expects to ship on Linux in 2026.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Safari 26 on macOS, iOS, iPadOS and visionOS; WebKit's post is dated 15 September 2025",
+      "source": "[^safari-26]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is now shipping in Safari 26.0 for macOS, iOS, iPadOS, and visionOS. (post dated Sep 15, 2025)",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Chrome 113 post announces first default-on WebGPU on ChromeOS, macOS and Windows; last updated 2023-04-26",
+      "source": "[^chrome-113]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the first release of WebGPU is now available by default in Chrome on ChromeOS, macOS, and Windows. ... Last updated 2023-04-26 UTC.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "web.dev lists Chrome, Edge and other Chromium-based browsers together, from Chrome and Edge 113",
+      "source": "[^webdev]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Chrome, Edge, and other Chromium-based browsers: WebGPU is available on Windows (with Direct3D 12), macOS, and ChromeOS starting with Chrome and Edge version 113.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The Chrome 144 post, published 7 January 2026, starts the Linux rollout with Intel Gen12+, WebGPU on Vulkan while Chromium stays on OpenGL",
+      "source": "[^chrome-144]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "rolling out WebGPU for Linux, starting with support for Intel Gen12+ GPUs ... WebGPU uses Vulkan and the rest of Chromium stays on OpenGL",
+      "note": "Published: January 7, 2026."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Firefox 141.0 reached Release on 22 July 2025 and enabled WebGPU on Windows",
+      "source": "[^ff-141]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Version 141.0, first offered to Release channel users on July 22, 2025 ... Enabled the WebGPU API (spec; MDN) on Windows.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Firefox 147.0 reached Release on 13 January 2026 and enabled WebGPU on Apple-silicon Macs on all supported macOS versions",
+      "source": "[^ff-147]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGPU support is now enabled for devices with Apple Silicon processors on all supported macOS versions.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "npm webgpu gives no web-platform integration (no HTMLCanvasElement rendering, no video/image import); builds target win64, macOS Intel, macOS ARM and Linux",
+      "source": "[^node-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This builds for the local OS (win64,macOS-intel,macOS-arm,linux)",
+      "note": "Also: 'does not not provide integration with the web platform'."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WebGPU: CRD 16 November 2026, CRD-webgpu-20261116, previous CRD-webgpu-20260915",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "https://www.w3.org/TR/2026/CRD-webgpu-20261116/ ... Previous Versions: https://www.w3.org/TR/2026/CRD-webgpu-20260915/",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WGSL: CRD 28 November 2026, CRD-WGSL-20261128, previous CRD-WGSL-20261126",
+      "source": "[^w3c-wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "https://www.w3.org/TR/2026/CRD-WGSL-20261128/ ... Previous Versions: https://www.w3.org/TR/2026/CRD-WGSL-20261126/",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Both published by the GPU for the Web WG on the Recommendation track; each 'will remain a Candidate Recommendation at least until 28 February 2025'",
+      "source": "[^w3c-webgpu][^w3c-wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "published by the GPU for the Web Working Group as a Candidate Recommendation Draft using the Recommendation track. This document will remain a Candidate Recommendation at least until 28 February 2025.",
+      "note": "Same sentence in both specs."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The group expects each feature in at least two deployed browsers on modern GPU system APIs; CR publication does not imply endorsement",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The group expects to demonstrate implementation of each feature in at least two deployed browsers on top of modern GPU system APIs.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "getPreferredCanvasFormat() returns the optimal format for 8-bit SDR display and 'Must only return' rgba8unorm or bgra8unorm",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Returns an optimal GPUTextureFormat for displaying 8-bit depth, standard dynamic range content on this system. Must only return \"rgba8unorm\" or \"bgra8unorm\".",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Only supported capabilities may be requested; unsupported results in failure; apps 'should generally only request limits better than the defaults if they may actually require them'",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only supported capabilities may be requested in requestDevice(); requesting unsupported capabilities results in failure.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Because adapters may expire, calling requestAdapter() again is always necessary before requestDevice()",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "make developers more aware that calling requestAdapter() again is always necessary before calling requestDevice().",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Feature detection: typeof InterfaceName !== 'undefined'; 'itemName' in InterfaceName.prototype",
+      "source": "[^w3c-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Interface support can be detected with typeof InterfaceName !== 'undefined'. Method and attribute support can be detected with 'itemName' in InterfaceName.prototype.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "By default requestDevice() returns lowest-common-denominator limits; defaults include maxStorageBufferBindingSize 128 MiB and maxBufferSize 256 MiB",
+      "source": "[^chrome-webgl][^chrome-scenes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default maxStorageBufferBindingSize (128 MiB) and maxBufferSize (256 MiB) are enough for most apps.",
+      "note": "chrome-webgl: 'a reasonable and lowest common denominator of all GPUs'."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Shader stages: WebGL 2 vertex and fragment, GLSL; WebGPU adds compute, WGSL",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGL supports vertex and fragment shaders, while WebGPU also supports compute shaders.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "State: WebGL global state; WebGPU no global state, immutable pipelines",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGPU is a stateless API, and does not maintain a global state. ... A pipeline is immutable.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Binding: WebGL by name via getUniformLocation; WebGPU by byte offset or index, app keeps WGSL and JS in sync",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "in WebGPU, everything is entirely connected by byte offset or index (often called location). It is your responsibility to keep the locations ... in sync.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Large shader data: WebGL 2 uniform buffers, bindings up to 64KB per the spec; WebGPU also storage buffers, writable, some atomics, bindings at least 128MB",
+      "source": "[^chrome-webgl]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "While the spec says uniform buffers bindings can be up to 64KB in size (see maxUniformBufferBindingSize), the maximum size of a storage buffer binding is at least 128MB in WebGPU",
+      "note": "The 64KB is WebGPU's maxUniformBufferBindingSize (the cached WebGPU spec gives its default as 65536 bytes); the page gives no WebGL 2 uniform-binding limit. The doc puts the number in the WebGL 2 column. The WebGPU-column part is supported."
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Resources: WebGL can resize with bufferData/texImage2D and has generateMipmap; WebGPU buffers and textures cannot change size, usage or format; no built-in mipmap function, webgpu-utils",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you cannot change their size, usage, or format after they have been created. ... There is no built-in function to do this.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Coordinates: WebGL clip Z -1..1, Y up; WebGPU clip Z 0..1, Y down in framebuffer, viewport and fragment coordinates, up in clip space",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Y axis direction is down in framebuffer coordinate, viewport coordinate and fragment/pixel coordinate. In clip space, the Y axis direction is still up as in WebGL.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Canvas: WebGL managed by the browser from context attributes, one context per canvas; WebGPU managed by the app, one GPUDevice to many canvases",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This manual management allows you to output to as many canvases as you want from a single GPUDevice object. In contrast, WebGL can only create one context per canvas.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GPU culling and GPU-updated instances: WebGL 2 has no compute or indirect draws, uses transform feedback, texture copies or per-frame uploads; WebGPU compute plus drawIndexedIndirect(), instance data in a storage buffer",
+      "source": "[^chrome-scenes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGL 2 needs workarounds, such as transform feedback or copying data between textures, or updates the data in JavaScript and uploads it every frame.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A page failing to get an adapter 'is not necessarily unusual' ... Toji.dev advises against telling users to restart; fall back or tell the user",
+      "source": "[^toji]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A page failing to get a GPUAdapter is not necessarily unusual ... it's best to either fall back to a non-WebGPU path or notify the user",
+      "note": "Rank 6 source in role 6: allowed."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "An invalid submit() is dropped and mapAsync() can resolve with stale or zeroed data; the guide wraps creation and each run in error scopes and listens for uncapturederror",
+      "source": "[^chrome-scenes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An invalid submit is dropped, and mapAsync() can still resolve with stale or zeroed data.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Driver crashes, resource pressure, long shaders, driver updates can lose the device; canvas goes black or freezes, compute page stops with no feedback",
+      "source": "[^toji]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The canvas goes black. The canvas on their page freezes on the last frame that was rendered.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Attach a then callback rather than await; in Chrome a second GPU-process crash within two minutes stops that page getting a new adapter, three block all pages until two minutes or restart",
+      "source": "[^toji]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "your page won't be able to get a new adapter. This limit is reset if the page is refreshed.",
+      "note": "Dropped condition: the page-level block lifts on refresh."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A viewport or scissor of 0,0,1,1 references lower-left in WebGL, upper-left in WebGPU; @builtin(position) has 0,0 top left",
+      "source": "[^webgpufund]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "0, 0, 1, 1 references the lower left corner in WebGL but the upper left corner in WebGPU.",
+      "note": "Rank 6 in role 6."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A device enforces exactly the limits it was created with, so exceeding a default limit fails on every device; request larger limits only when needed and no more than the adapter supports",
+      "source": "[^chrome-scenes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Request larger limits only when your data needs them, and no more than the adapter supports.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In November 2025 Chromium's Android support covered only Android 12+ with Qualcomm or ARM GPUs and Linux was in progress; Firefox 141 Windows, 145 macOS Tahoe ARM64; web.dev points to the Implementation Status page",
+      "source": "[^webdev]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Support for Android was added in Chrome version 121 for devices running at least Android 12, and with Qualcomm/ARM GPUs.",
+      "note": "web.dev does not say 'only'; the Rank 1 wiki lists ARM/Qualcomm/Intel at 121, so the added 'only' conflicts with it."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A CR Draft counts as a Working Draft for the Patent Policy and gives no exclusion opportunity, only a Recommendation carries W3C's endorsement, and even a CR may gain features in a later revision",
+      "source": "[^w3c-process]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "has received the endorsement of W3C and its Members. ... however, additional features might be expected in a later revision.",
+      "note": "The Process gives REC endorsement and denies it to WDs, but does not say 'only' a REC carries it; the CR non-endorsement statement is in the WebGPU spec, which this sentence does not cite."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A Bun PR, closed unmerged as stale on 4 December 2026, states Bun has no navigator.gpu and the test file fails at the first line with released Bun",
+      "source": "[^bun-pr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Closing as stale: this PR conflicts with main ... With the released Bun the file fails at its first line, because navigator.gpu is undefined.",
+      "note": "Rank 6 in role 6."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Node.js issue 'Expose WebGPU?' closed as not planned on 1 May 2023; commenters point to dawn.node",
+      "source": "[^node-issue]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "benjamingr closed this as not plannedon May 1, 2023",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "three.js WebGPURenderer falls back to a WebGL 2 backend; ShaderMaterial, RawShaderMaterial, onBeforeCompile() not supported",
+      "source": "[^threejs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGPURenderer uses a WebGPU backend by default and a WebGL 2 backend as a fallback.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Mozilla listed unbuffered IPC overhead, fixed in Firefox 142 (Bug 1968122), and no importExternalTexture (Bug 1827116)",
+      "source": "[^moz-gfx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We addressed this in Bug 1968122, which improved performance significantly. The fix will appear in Firefox 142.",
+      "note": "Article body, above the comments line."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The wgpu README at v30.0.2 says WebGPU and WGSL are still in the 'Working Draft' phase",
+      "source": "[^wgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "are both still in the \"Working Draft\" phase,",
+      "note": "Disagreement recorded; W3C pages govern."
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "MDN's banner says secure contexts only 'in some or all supporting browsers'",
+      "source": "[^mdn-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This feature is available only in secure contexts (HTTPS), in some or all supporting browsers.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "WebGPU Fundamentals calls getPreferredFormat(adapter) where the spec names getPreferredCanvasFormat(); the lesson says almost no global state, render passes keep state local, where the Chrome guide calls it stateless",
+      "source": "[^webgpufund]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "const presentationFormat = navigator.gpu.getPreferredFormat(adapter); ... In WebGPU there is almost no global state.",
+      "note": "The lesson parts are supported; the 'Chrome guide calls it stateless' part is true per [^chrome-webgl] but that page is not cited in this sentence."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Mozilla's July 2025 post planned Mac and Linux 'in the coming months', then Android",
+      "source": "[^moz-gfx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we plan to ship WebGPU on Mac and Linux in the coming months, and finally on Android.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict, side 1: the status wiki says WebGPU is supported and enabled by default 'In macOS Tahoe 26, iOS 26, iPadOS 26, and visionOS 26'",
+      "source": "[^impl-status]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In macOS Tahoe 26, iOS 26, iPadOS 26, and visionOS 26, WebGPU is supported and enabled by default.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict, side 2: WebKit's post says WebGPU ships in Safari 26.0 for macOS with no OS condition and Safari 26.0 is available on Sequoia and Sonoma",
+      "source": "[^safari-26]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Safari 26.0 is available on iOS 26, iPadOS 26, macOS Tahoe, macOS Sequoia, macOS Sonoma, and in visionOS 26.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict, side 1: Deno 2.0 RC post (19 September 2024) says WebGPU APIs no longer require --unstable-webgpu",
+      "source": "[^deno-2rc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGPU APIs no longer require --unstable-webgpu flag",
+      "note": "Post dated September 19, 2024."
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict, side 2: Deno's unstable-flags reference (last updated 2 July 2026) lists --unstable-webgpu as enabling WebGPU in the global scope",
+      "source": "[^deno-flags]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "--unstable-webgpu ... Enable the WebGPU API in the global scope, as in the browser. ... Last updated on July 2, 2026",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "When requestDevice() rejects",
+      "winner": "[^w3c-webgpu] rank 1 (also rejects with OperationError on a consumed adapter, TypeError on unsupported features)",
+      "loser": "[^mdn-lost] rank 3 ('reject only if ... it exceeds the capabilities')",
+      "where_loser_is": "## 3. How it works (3.1 step 3)",
+      "ok": false
+    },
+    {
+      "topic": "W3C stage of WebGPU and WGSL",
+      "winner": "[^w3c-webgpu][^w3c-wgsl] rank 1",
+      "loser": "[^wgpu] rank 1 (wgpu scope; out of date)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Secure context requirement",
+      "winner": "[^w3c-webgpu] rank 1",
+      "loser": "[^mdn-webgpu] rank 3 banner",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Global state / 'stateless' and the canvas-format method name",
+      "winner": "[^chrome-webgl] rank 4 and [^w3c-webgpu] rank 1",
+      "loser": "[^webgpufund] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Safari 26 WebGPU on macOS Sequoia and Sonoma",
+      "winner": "open conflict: [^impl-status] rank 1 vs [^safari-26] rank 1",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (marked ⚖️ open conflict; §5.1 defers to it)",
+      "ok": true
+    },
+    {
+      "topic": "Deno --unstable-webgpu still needed",
+      "winner": "open conflict: [^deno-2rc] rank 1 vs [^deno-flags] rank 1",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (marked ⚖️ open conflict; §4.6 and §5.2 defer to it)",
+      "ok": true
+    },
+    {
+      "topic": "Chrome Android 121 GPU vendors",
+      "winner": "[^impl-status] rank 1 (ARM/Qualcomm/Intel)",
+      "loser": "[^webdev] rank 4 (Qualcomm/ARM; doc adds 'only')",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C20: 'rejects only when the request exceeds the adapter's capabilities' is contradicted by the cited spec, which also rejects with OperationError when adapter.[[state]] is \"consumed\"."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 3. How it works",
+      "rule": "KB-17",
+      "evidence": "C20 states MDN's (Rank 3) narrower rejection rule as fact in role 3 although the Rank 1 spec, also cited, gives a further rejection case; the conflict is not arbitrated."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C56: '64KB per the spec' is placed in the WebGL 2 column; the cited page ties 64KB to maxUniformBufferBindingSize, a WebGPU limit (spec default 65536 bytes), and gives no WebGL 2 limit."
+    },
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "C3: the guide's instruction 'draw the scene with WebGL 2' is written as plain behaviour 'A page draws with WebGL 2 when ...'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C14: 'implies no W3C endorsement' drops the Process qualifier 'beyond agreement to work on a general area of technology'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C64: second-crash block omits 'This limit is reset if the page is refreshed'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C67: 'covered only ... Qualcomm or ARM GPUs' adds 'only'; web.dev does not say it and the wiki lists Intel at 121."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C68: 'only a Recommendation carries W3C's endorsement' is not stated by the Process Document."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C75: 'where the Chrome guide calls it stateless' cites only [^webgpufund]."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.2-4.6 are code excerpts from sources with no run and no observed output; only 4.1 walks real inputs to outputs."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.1 step 3, replace 'rejects only when the request exceeds the adapter's capabilities' with: 'rejects with a TypeError when a required feature is not in the adapter's features, and with an OperationError when a required limit is unknown or better than the adapter's, or when the adapter is already \"consumed\"' ✅[^w3c-webgpu]. If MDN's wording is kept, move it to §6 as a narrower Rank 3 summary that the spec governs."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In 5.5 row 'Large shader data', remove 'bindings up to 64KB per the spec' from the WebGL 2 cell. If the number is wanted, put it in the WebGPU cell as 'uniform buffer bindings: default maxUniformBufferBindingSize 65536 bytes' ✅[^w3c-webgpu] (the spec's limits table)."
+    },
+    {
+      "section": "## Summary",
+      "action": "Reword the last sentence as guidance: 'Chrome's guide says to draw with WebGL 2 when `'gpu' in navigator` is false, `requestAdapter()` resolves to `null`, or GPU setup or rendering fails' ✅[^chrome-scenes]."
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In the Working Draft bullet, write 'implies no W3C endorsement beyond agreement to work on a general area of technology' ✅[^w3c-process]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 'Device loss can be ignored', add after the second-crash rule: '(the limit resets when the page is refreshed)' ✅[^toji]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 'A browser's support covers every OS and GPU', drop 'only' from the web.dev sentence, or note that the wiki lists ARM/Qualcomm/Intel at 121 ✅[^impl-status]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In the CR Draft misconception, replace 'only a Recommendation carries W3C's endorsement' with 'a Recommendation has received the endorsement of W3C and its Members' ✅[^w3c-process], and cite 'Publication as a Candidate Recommendation does not imply endorsement' to [^w3c-webgpu]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 'Canvas format call and \"stateless\"', add [^chrome-webgl] after 'the Chrome guide calls it stateless' and [^w3c-webgpu] after the getPreferredCanvasFormat() method name."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional for structure: turn at least one of 4.2-4.6 into a real run with its observed output (for example the Node.js `webgpu` package printing the adapter info, or Deno's example), recorded as a probe with its runtime version."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

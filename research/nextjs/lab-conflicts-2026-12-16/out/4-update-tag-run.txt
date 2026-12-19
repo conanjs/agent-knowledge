@@ -1,0 +1,46 @@
+$ node scripts/update-tag-run.mjs http://127.0.0.1:34141
+baseline, no updateTag call:
+  GET / (1): HTTP 200, stamp 2026-12-16T16:58:26.708Z a2kc61
+  GET / (2, 1 s later): HTTP 200, stamp 2026-12-16T16:58:26.708Z a2kc61
+browser: chromium 159.0.4402.55 (channel msedge)
+
+(a) Server Action bound to <form action>
+  GET / before: HTTP 200, stamp 2026-12-16T16:58:26.708Z a2kc61
+  [console.error] Failed to load resource: the server responded with a status of 404 (Not Found)
+  in the browser, before click: #stamp=2026-12-16T16:58:26.708Z a2kc61
+  in the browser, 2 s after click: #stamp=2026-12-16T16:58:59.487Z 31coju
+  in the browser, #msg=(empty)
+  POST http://127.0.0.1:34141/ -> HTTP 200
+  GET / after (1): HTTP 200, stamp 2026-12-16T16:58:59.487Z 31coju
+  GET / after (2, 1 s later): HTTP 200, stamp 2026-12-16T16:58:59.487Z 31coju
+
+(b) Server Function called directly from onClick
+  GET / before: HTTP 200, stamp 2026-12-16T16:58:59.487Z 31coju
+  in the browser, before click: #stamp=2026-12-16T16:58:59.487Z 31coju
+  in the browser, 2 s after click: #stamp=2026-12-16T16:59:03.436Z 48tqso
+  in the browser, #msg=(b) direct call from onClick: no throw
+  POST http://127.0.0.1:34141/ -> HTTP 200
+  GET / after (1): HTTP 200, stamp 2026-12-16T16:59:03.436Z 48tqso
+  GET / after (2, 1 s later): HTTP 200, stamp 2026-12-16T16:59:03.436Z 48tqso
+
+(c) the same call inside startTransition
+  GET / before: HTTP 200, stamp 2026-12-16T16:59:03.436Z 48tqso
+  in the browser, before click: #stamp=2026-12-16T16:59:03.436Z 48tqso
+  in the browser, 2 s after click: #stamp=2026-12-16T16:59:07.282Z 7jt3k3
+  in the browser, #msg=(c) call inside startTransition: no throw
+  POST http://127.0.0.1:34141/ -> HTTP 200
+  GET / after (1): HTTP 200, stamp 2026-12-16T16:59:07.282Z 7jt3k3
+  GET / after (2, 1 s later): HTTP 200, stamp 2026-12-16T16:59:07.282Z 7jt3k3
+
+(d) Route Handler: POST /api/bump
+  GET / before: HTTP 200, stamp 2026-12-16T16:59:07.282Z 7jt3k3
+  POST /api/bump -> HTTP 200, body {"result":"threw","message":"updateTag can only be called from within a Server Action. To invalidate cache tags in Route Handlers or other contexts, use revalidateTag instead. See more info here: https://nextjs.org/docs/app/api-reference/functions/updateTag"}
+  GET / after (1): HTTP 200, stamp 2026-12-16T16:59:07.282Z 7jt3k3
+  GET / after (2, 1 s later): HTTP 200, stamp 2026-12-16T16:59:07.282Z 7jt3k3
+
+(e) Server Component render: GET /render-call
+  GET / before: HTTP 200, stamp 2026-12-16T16:59:07.282Z 7jt3k3
+  GET /render-call -> HTTP 200, #render-result: threw: Route &quot;/render-call&quot;: `updateTag(&quot;stamp&quot;)` can&#x27;t be called during render. Call it from a Server Action or Route Handler instead.
+Learn more: https://nextjs.org/docs/messages/revalidate-in-use-cache
+  GET / after (1): HTTP 200, stamp 2026-12-16T16:59:07.282Z 7jt3k3
+  GET / after (2, 1 s later): HTTP 200, stamp 2026-12-16T16:59:07.282Z 7jt3k3

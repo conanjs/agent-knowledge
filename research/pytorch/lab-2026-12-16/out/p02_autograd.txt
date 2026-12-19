@@ -1,0 +1,31 @@
+torch 2.15.0+cpu
+== leaf, grad_fn, non-leaf .grad ==
+w.is_leaf True y.is_leaf False y.grad_fn MulBackward0
+y.grad: None | warning: The .grad attribute of a Tensor that is not a leaf Tensor is being acc
+== gradients accumulate ==
+after 3 backward calls w.grad = [9.0, 9.0]
+after reset w.grad = [3.0, 3.0]
+== second backward on a freed graph ==
+RuntimeError: Trying to backward through the graph a second time (or directly access saved tensors after they
+== backward on non-scalar ==
+RuntimeError: grad can be implicitly created only for scalar outputs
+== detach and .item() cut the graph ==
+d/dw of detach(w*w)*w at 2 = 4.0 (full w^3 would give 12)
+detach shares memory: True
+== no_grad vs inference_mode ==
+no_grad result requires_grad: False | inference result is_inference: True
+no_grad tensor used later in autograd: ok
+inference tensor later RuntimeError: Inference tensors cannot be saved for backward. Please do not use Tensors created in inference mode in computa
+in-place on inference tensor outside the mode RuntimeError: Inplace update to inference tensor outside InferenceMode is not allowed.You can make a clo
+== in-place on a leaf that requires grad ==
+RuntimeError: a leaf Variable that requires grad is being used in an in-place operation.
+inside no_grad it works: [2.0, 2.0]
+== in-place change of a value needed for backward ==
+RuntimeError: one of the variables needed for gradient computation has been modified by an inplace operation: [torch.FloatTensor [2]], which is output 0 o
+== kept graphs: summing loss tensors vs floats ==
+total as tensor: requires_grad True | chain of AddBackward nodes walked: 53
+total as float: float
+== retain_grad ==
+h.grad with retain_grad: [1.0, 1.0]
+== custom Function ==
+gradcheck: True

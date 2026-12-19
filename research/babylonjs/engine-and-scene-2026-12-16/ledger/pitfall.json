@@ -1,0 +1,588 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong with Babylon.js 9 engine creation, the render loop, observers, scene readiness and package imports, and what do people wrongly believe? Missing side-effect imports with tree shaking; mixing the babylonjs UMD package with @babylonjs/* or two copies of core; observers never removed; using a WebGPUEngine before its async initialization; rendering before the scene is ready; render loop not stopped or engine not disposed; order of before- and after-render observables.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/es6Support/treeShaking/troubleshooting",
+      "cache": "cache/9709d073a07d.txt",
+      "fetched": "2026-12-16T08:33:28Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, facts about Babylon.js)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://forum.babylonjs.com/t/regression-in-8-54-1-releaserenderpassid-is-not-a-function-during-render-breaks-shadows-lighting-and-dispose/62714",
+      "cache": "cache/92bf1a15722a.txt",
+      "fetched": "2026-12-16T08:35:49Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://forum.babylonjs.com/t/engine-runrenderloop-still-called-after-stopping-disposing-it-resulting-in-an-attempt-to-read-a-null-property/26693",
+      "cache": "cache/663b62cf63f9.txt",
+      "fetched": "2026-12-16T08:35:50Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/BabylonJS/Babylon.js/pull/19046",
+      "cache": "cache/32cb7a861461.txt",
+      "fetched": "2026-12-16T08:35:55Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/pull/",
+      "rank_basis": "tier A: github.com/*/*/pull/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/BabylonJS/Babylon.js/issues/19061",
+      "cache": "cache/69856f148378.txt",
+      "fetched": "2026-12-16T08:36:00Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The 'X needs to be imported before as it contains a side-effect required by your code' error means code reached a feature whose registration function was never called.",
+      "quote": "This means your code reached a feature that requires registration, but the matching registration function has not been called.",
+      "loc": {
+        "heading": "\"X needs to be imported before as it contains a side-effect required by your code\"",
+        "lines": [
+          72,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Example error text for StandardMaterial, and the fix: import RegisterStandardMaterial from @babylonjs/core/pure and call it.",
+      "quote": "Uncaught StandardMaterial needs to be imported before as it contains a side-effect required by your code. Import and call the corresponding registration function: import { RegisterStandardMaterial } from \"@babylonjs/core/pure\"; RegisterStandardMaterial();",
+      "loc": {
+        "heading": "\"X needs to be imported before as it contains a side-effect required by your code\"",
+        "lines": [
+          78,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "With pure imports, the engine starts with minimal functionality; texture loading, alpha blending and render targets are optional engine extensions that must be registered (RegisterStandardEngineExtensions, or RegisterFullEngineExtensions for compute shaders, cube textures, multiview).",
+      "quote": "When using pure imports, the engine starts with minimal functionality. Texture loading, alpha blending, render targets, and other engine capabilities are optional extensions. Register engine extensions using one of the tiered helpers: import { RegisterStandardEngineExtensions } from \"@babylonjs/core/pure\"; RegisterStandardEngineExtensions(); For advanced features such as compute shaders, cube textures, or multiview, use RegisterFullEngineExtensions() instead.",
+      "loc": {
+        "heading": "Engine methods missing or textures not loading",
+        "lines": [
+          132,
+          142
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A 'TypeError: scene.enablePhysics is not a function' means the physics component was not registered; the method only exists after registration.",
+      "quote": "TypeError: scene.enablePhysics is not a function The physics component has not been registered. The enablePhysics method only becomes available after registration:",
+      "loc": {
+        "heading": "TypeError: scene.enablePhysics is not a function",
+        "lines": [
+          122,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "A runtime registration does not give TypeScript the augmented types; a separate .types import is needed for methods added to classes.",
+      "quote": "The runtime feature may be registered, but TypeScript still needs the type augmentation: import \"@babylonjs/core/Physics/joinedPhysicsEngineComponent.types\"; Use .types imports for features that augment classes with additional methods or properties.",
+      "loc": {
+        "heading": "TypeScript error: Property 'enablePhysics' does not exist on type 'Scene'",
+        "lines": [
+          154,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Missing registrations can cascade: fixing one reveals the next; the page advises CheckMissingImports() during development.",
+      "quote": "Some features have dependencies. You might fix one missing registration and then see another error when a dependent feature is reached. To resolve this: Use CheckMissingImports() during development to discover unregistered stubs.",
+      "loc": {
+        "heading": "Cascading Errors (Fix One, Hit the Next)",
+        "lines": [
+          160,
+          166
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Unregistered material classes make loaded materials appear black or default, because deserialization cannot recreate them.",
+      "quote": "The material class was not registered, so deserialization could not recreate it correctly. Register the material type used by your content:",
+      "loc": {
+        "heading": "Materials Appear Black or Default After Loading",
+        "lines": [
+          186,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "A shader compilation error 'include \"X\" not found' means a shader include is not registered in the shader store; register the material or effect that owns it.",
+      "quote": "Shader compilation error: include \"X\" not found A shader include has not been registered in the shader store. Register the material or effect that owns the shader dependency:",
+      "loc": {
+        "heading": "Shader compilation error: include \"X\" not found",
+        "lines": [
+          194,
+          196
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Unregistered augmented methods are silent stubs that return undefined and do not log by default, so a missing registration can look like a feature being absent rather than an error.",
+      "quote": "When pure imports are used, augmented prototype methods can be represented by lightweight stubs until registration occurs. … Return undefined, so feature-detection code like if (scene.getPhysicsEngine()) works correctly. Do not log warnings by default, because internal engine code may probe optional features frequently. Produce a clear TypeError if you try to use the return value as an object.",
+      "loc": {
+        "heading": "Side-Effect Warning Stubs",
+        "lines": [
+          240,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "SetMissingSideEffectWarningsEnabled(true) from @babylonjs/core/Misc/devTools makes each missing stub log once during development.",
+      "quote": "import { SetMissingSideEffectWarningsEnabled } from \"@babylonjs/core/Misc/devTools\"; SetMissingSideEffectWarningsEnabled(true); With this enabled, each missing side-effect stub logs at most once:",
+      "loc": {
+        "heading": "Side-Effect Warning Stubs",
+        "lines": [
+          254,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Side effects must be registered before use; the page suggests grouping registrations at the top of the entry point.",
+      "quote": "Register side effects before you use them. A common pattern is to group application registrations near the top of your entry point:",
+      "loc": {
+        "heading": "Registration Timing",
+        "lines": [
+          276,
+          278
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Approximate bundle sizes: all of @babylonjs/core about 6+ MB minified, a typical pure app about 1.5-3 MB, a minimal pure scene about 1-1.5 MB.",
+      "quote": "@babylonjs/core (everything) | ~6+ MB minified | @babylonjs/core/pure (typical app) | ~1.5-3 MB minified | Minimal scene (pure, few registrations) | ~1-1.5 MB minified |",
+      "loc": {
+        "heading": "Bundle Size Impact",
+        "lines": [
+          294,
+          304
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Migration to pure imports: replace each bare side-effect import with its RegisterXxx call, add .types imports, run CheckMissingImports() in development and remove it from production.",
+      "quote": "Identify bare side-effect imports such as import \"@babylonjs/core/...\". Replace each side-effect import with the matching RegisterXxx import and call. Add .types imports for type augmentations you use. Run CheckMissingImports() during development. … Remove CheckMissingImports() from production code.",
+      "loc": {
+        "heading": "Migration Checklist",
+        "lines": [
+          312,
+          322
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The reporter first believed an upgrade from 8.53.1 to 8.54.1 was a Babylon.js regression, because rolling back made the error go away.",
+      "quote": "After upgrading from Babylon.js 8.53.1 to 8.54.1, we see a regression that breaks rendering and cleanup. Rolling back to 8.53.1 fixes it.",
+      "loc": {
+        "heading": "Regression in 8.54.1: _releaseRenderPassId is not a function during render — breaks shadows, lighting, and dispose",
+        "lines": [
+          26,
+          26
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The symptom was 'TypeError: _releaseRenderPassId is not a function' thrown during the normal render loop, with shadows, post-processes and disposal breaking and leaking.",
+      "quote": "TypeError: i2._releaseRenderPassId is not a function",
+      "loc": {
+        "heading": "Regression in 8.54.1: _releaseRenderPassId is not a function during render — breaks shadows, lighting, and dispose",
+        "lines": [
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Harm reported: disposal paths throw, so cleanup is incomplete and leaks or follow-up errors appear.",
+      "quote": "Dispose of meshes, materials, and render targets is unreliable: disposal paths that go through _releaseRenderPassId throw, so cleanup is incomplete and we see leaks or follow-up errors.",
+      "loc": {
+        "heading": "Regression in 8.54.1: _releaseRenderPassId is not a function during render — breaks shadows, lighting, and dispose",
+        "lines": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The setup bundled both the babylonjs package and @babylonjs/core with Vite.",
+      "quote": "Babylon.js 8.54.1 (bundled with Vite; we use both the babylonjs package and @babylonjs/core).",
+      "loc": {
+        "heading": "Regression in 8.54.1: _releaseRenderPassId is not a function during render — breaks shadows, lighting, and dispose",
+        "lines": [
+          54,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The reporter later found it was not a Babylon.js bug but a bundling issue from conflicting dependencies; earlier versions only worked by luck.",
+      "quote": "IT IS NOT A BABYLONJS BUG. The problem was definitely rooted in the update, but the real culprit was my package.json , which contained conflicting dependencies . I just got lucky in the past that they happened to work the same way.",
+      "loc": {
+        "heading": "Regression in 8.54.1: _releaseRenderPassId is not a function during render — breaks shadows, lighting, and dispose",
+        "lines": [
+          118,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "A single type import (Sound) from @babylonjs/core next to babylonjs pulled two independent copies of Babylon into the Vite bundle; objects from the two copies mixed and the render-pass code failed.",
+      "quote": "A single type import Sound was coming from @babylonjs/core/Audio. With Vite this ended up pulling two independent copies of Babylon into the same bundle. Internal render‑pass code (renderPassIds / _releaseRenderPassId) assumed that all objects live in the same world, but in practice some objects came from the babylonjs instance and others from the @babylonjs/core instance.",
+      "loc": {
+        "heading": "Regression in 8.54.1: _releaseRenderPassId is not a function during render — breaks shadows, lighting, and dispose",
+        "lines": [
+          128,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "The error could not be reproduced in the Playground because the Playground always uses a single global Babylon instance.",
+      "quote": "This also explains why we could not reproduce the error in the Playground: the Playground always uses a single global Babylon instance, so this clash never happens there.",
+      "loc": {
+        "heading": "Regression in 8.54.1: _releaseRenderPassId is not a function during render — breaks shadows, lighting, and dispose",
+        "lines": [
+          134,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "The fix: remove all runtime use of @babylonjs/core (import the type from babylonjs), keep only the UMD packages, and add a Vite resolve.dedupe for babylonjs.",
+      "quote": "Remove all runtime usage of @babylonjs/core (we only had one type import – we switched Sound to import type { Sound } from 'babylonjs'). Remove @babylonjs/core from dependencies, keeping only the UMD packages: … Keep a Vite resolve.dedupe only for babylonjs:",
+      "loc": {
+        "heading": "Regression in 8.54.1: _releaseRenderPassId is not a function during render — breaks shadows, lighting, and dispose",
+        "lines": [
+          138,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "After disposing a scene to switch scenes, the render loop still called Scene.render on the disposed scene, throwing a null-property error on cameraRigMode.",
+      "quote": "When I’m switching from one scene to another (i.e. when currentScene isn’t null), immediately after any of the dispose() functions are called, I get the following error: Uncaught TypeError: Cannot read properties of null (reading 'cameraRigMode') at Scene.render (scene.js:3430:1)",
+      "loc": {
+        "heading": "The Problem",
+        "lines": [
+          248,
+          251
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "A Babylon.js team member (RaananW) replied that a render loop keeps running when only the rendered scene is disposed; it stops if the engine itself is disposed.",
+      "quote": "engine.runRenderLoop will only stop running if you dispose the engine itself and not the scene it is rendering.",
+      "loc": {
+        "heading": "`engine.runRenderLoop()` still called after stopping & disposing it—resulting in an attempt to read a null property",
+        "lines": [
+          274,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Advice given: keep one engine and one render loop that renders a currentScene reference, swap the reference, and check the scene is still available before render().",
+      "quote": "To change scenes you will need to change the reference to the scene that the engine is currently rendering. I would separate the engine creation and the scene creation and keep a reference of currentScene. The renderloop should render currentScene, which can be changed at any given moment. To stay safe, make sure the currentScene object is still available before you run render(), and you are good to go",
+      "loc": {
+        "heading": "`engine.runRenderLoop()` still called after stopping & disposing it—resulting in an attempt to read a null property",
+        "lines": [
+          276,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The same responder said the code was adding a new render loop without removing the old one that still referenced the old scene.",
+      "quote": "There is no need to create a new render loop. there is no need to stop the render loop. Keep the same render loop, rendering a reference outside of the scope of the update function, and update this variable with the new scene. What you are doing is adding a new render loop while not removing the old render loop that references the old scene.",
+      "loc": {
+        "heading": "`engine.runRenderLoop()` still called after stopping & disposing it—resulting in an attempt to read a null property",
+        "lines": [
+          471,
+          473
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "The reporter found the failure happened only when the scene switch (and dispose) was fired from the camera onCollide callback, i.e. from inside the old scene's frame; the same switch from a key press worked.",
+      "quote": "This is my makeshift solution for trigger colliders. There’s nothing wrong with it in and of itself—even if I leave it be, I can still transition to another scene by pressing the spacebar, which I bound to SetScene() for debugging purposes, just fine. But if I do it by walking into a door, which is what this snippet checks, we get our error.",
+      "loc": {
+        "heading": "`engine.runRenderLoop()` still called after stopping & disposing it—resulting in an attempt to read a null property",
+        "lines": [
+          519,
+          531
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "A delay before disposing the old scene was judged a stopgap; the reporter noted the Engine has no 'rendering stopped' observable to wait on.",
+      "quote": "this only a stopgap, not a solution: what happens if the program hangs unexpectedly and takes longer than a second to stop its render loops? … The Engine class unfortunately doesn’t come with an “on rendering stopped” observable",
+      "loc": {
+        "heading": "`engine.runRenderLoop()` still called after stopping & disposing it—resulting in an attempt to read a null property",
+        "lines": [
+          453,
+          455
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Final workaround in the thread: create the new scene first and dispose the old scene only once the new one is ready (the code uses the new scene's onReadyObservable); the reporter is unsure it fixes the root cause.",
+      "quote": "Ultimately, I think I may have found a working solution: I load the new scene first, and only once its ready do I dispose of the old one. I’m not entirely sure this fixes the root cause and won’t create bugs in the future",
+      "loc": {
+        "heading": "`engine.runRenderLoop()` still called after stopping & disposing it—resulting in an attempt to read a null property",
+        "lines": [
+          583,
+          583
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Before this PR, WebGPUEngine.dispose() threw a TypeError if the engine never finished initAsync().",
+      "quote": "WebGPUEngine.dispose() throws if the engine never finished initAsync(): TypeError: Cannot read properties of undefined (reading 'dispose')",
+      "loc": {
+        "heading": "Issue",
+        "lines": [
+          228,
+          230
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "A common trigger is a WebGPU-to-WebGL fallback where initAsync() rejects and the app disposes the WebGPU engine before creating a WebGL Engine; disposing before calling initAsync() also triggers it.",
+      "quote": "A common way to hit this is a WebGPU-to-WebGL fallback. The app creates a WebGPUEngine, initAsync() rejects (no adapter, or requestDevice() fails), and the app calls dispose() before creating a WebGL Engine. It also happens if an engine is disposed before initAsync() is called at all.",
+      "loc": {
+        "heading": "Issue",
+        "lines": [
+          232,
+          232
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Harm: the throw skips the remaining cleanup, so the failed engine stays in EngineStore.Instances and its canvas, window and document listeners stay attached.",
+      "quote": "The throw also skips the rest of cleanup. _CommonDispose() and AbstractEngine.dispose() never run, so: the failed engine stays in EngineStore.Instances; its canvas, window and document listeners stay attached.",
+      "loc": {
+        "heading": "Issue",
+        "lines": [
+          234,
+          238
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Cause: the device, buffer manager, texture helper and timestamp query are only created inside the initAsync() promise chain.",
+      "quote": "_timestampQuery, _textureHelper, _bufferManager and _device are only assigned inside the initAsync() promise chain. dispose() calls methods on them unconditionally.",
+      "loc": {
+        "heading": "Cause",
+        "lines": [
+          242,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "Still not covered by the fix: dispose() while initAsync() is pending lets the pending chain create a device on the disposed engine afterwards.",
+      "quote": "Out of scope: if dispose() is called while initAsync() is still pending, the pending chain still finishes afterwards and creates a device on the disposed engine. This PR only makes dispose() itself safe.",
+      "loc": {
+        "heading": "Fix",
+        "lines": [
+          248,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "The bug was reproduced with @babylonjs/core 9.32.0.",
+      "quote": "Reproduced with @babylonjs/core 9.32.0 using an injected GPU adapter whose requestDevice() rejects, and also with a failure after device acquisition.",
+      "loc": {
+        "heading": "Verification",
+        "lines": [
+          262,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "The PR was merged into master on Oct 27, 2026 (the page names no release version containing it).",
+      "quote": "deltakosh merged 2 commits into BabylonJS:masterBabylonJS/Babylon.js:masterfrom … Oct 27, 2026",
+      "loc": {
+        "heading": "Allow WebGPUEngine.dispose() when initialization did not complete - #19046",
+        "lines": [
+          186,
+          190
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "Scene.whenReadyAsync()/executeWhenReady() checks isReady() once and then retries on a fixed, non-configurable 100 ms setTimeout.",
+      "quote": "Scene.whenReadyAsync() → executeWhenReady() → Scene._checkIsReady() checks isReady() once and, if the scene isn't ready, retries on a fixed setTimeout(..., 100) (packages/dev/core/src/scene.pure.ts, _checkIsReady). The interval is not configurable.",
+      "loc": {
+        "heading": "Repro",
+        "lines": [
+          215,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "For a freshly loaded glTF with PBR materials, isReady(true) usually becomes true only on the 2nd or 3rd check, because material shader modules initialize asynchronously; whenReadyAsync can resolve 100-200 ms late.",
+      "quote": "For a freshly loaded glTF with PBR materials, isReady(true) typically turns true on the 2nd or 3rd check: the first check creates the effects, and the material shader modules are initialized asynchronously, so they become ready shortly after. With the fixed interval, whenReadyAsync resolves up to 100–200 ms after the scene is actually ready.",
+      "loc": {
+        "heading": "Repro",
+        "lines": [
+          217,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Rendering a single frame before the scene is ready skips meshes whose materials are not ready, so the frame misses geometry; this matters for render-on-demand apps.",
+      "quote": "This matters for apps that render on demand (no continuous render loop) and must wait for readiness before rendering a single frame. If they render too early, meshes whose materials aren't ready are skipped, so that frame misses geometry.",
+      "loc": {
+        "heading": "Repro",
+        "lines": [
+          219,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "Observed on 8.30.5, same logic on master; workaround is a manual loop over scene.isReady(true) with setTimeout(0). The issue is open and marked stale.",
+      "quote": "Observed with Babylon.js 8.30.5; the same _checkIsReady logic is in current master. The workaround is a manual loop that checks scene.isReady(true) and retries with setTimeout(0).",
+      "loc": {
+        "heading": "Additional context",
+        "lines": [
+          259,
+          259
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does a scene's own render loop stop when the scene is disposed?",
+      "facts": [
+        "F23",
+        "F25",
+        "F26"
+      ],
+      "note": "F23 says only disposing the engine stops runRenderLoop; F25 blames a second loop left running; F26 shows the failure only when dispose ran from inside the old scene's frame (onCollide). Forum-only (rank 6); needs the 9.40.0 source of stopRenderLoop and Scene.dispose to settle."
+    }
+  ]
+}

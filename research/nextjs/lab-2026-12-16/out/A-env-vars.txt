@@ -1,0 +1,29 @@
+build: docker build --build-arg NEXT_PUBLIC_LAB=build-time-value ...   (no LAB_SERVER_VALUE at build time)
+run:   docker run -e NEXT_PUBLIC_LAB=run-time-value -e LAB_SERVER_VALUE=run-time-server-value ...
+
+$ docker exec <id> sh -c "echo $NEXT_PUBLIC_LAB; echo $LAB_SERVER_VALUE"   (the container process environment)
+run-time-value
+run-time-server-value
+
+$ curl -s http://127.0.0.1:34120/env | grep -o '<p id=[^<]*<'   (server-rendered HTML of a dynamic page)
+<p id="server-env">server LAB_SERVER_VALUE=run-time-server-value<
+<p id="server-public">server NEXT_PUBLIC_LAB=build-time-value<
+<p id="client-env">client NEXT_PUBLIC_LAB=build-time-value<
+
+$ curl -s http://127.0.0.1:34120/api/env   (route handler, read at request time)
+{"LAB_SERVER_VALUE":"run-time-server-value","NEXT_PUBLIC_LAB":"build-time-value"}
+
+$ docker exec <id> sh -c "grep -rl build-time-value /app/.next/static | wc -l; grep -rl run-time-value /app/.next/static | wc -l"   (client bundle files containing each value)
+1
+0
+$ docker exec <id> sh -c "grep -rho \"NEXT_PUBLIC_LAB=.\{0,30\}\" /app/.next/static | head -3"
+NEXT_PUBLIC_LAB=","build-time-value"]})}])}]);
+$ docker exec <id> sh -c "grep -rl build-time-value /app/.next/server | wc -l; grep -rl LAB_SERVER_VALUE /app/.next/server | wc -l; grep -rl run-time-server-value /app | wc -l"
+3
+2
+0
+
+$ node scripts/browser.mjs http://127.0.0.1:34120 /env "#client-env"   (real browser, after hydration)
+browser: chromium 159.0.4402.55 (channel msedge)
+page: /env -> HTTP 200
+text of #client-env after hydration: client NEXT_PUBLIC_LAB=build-time-value

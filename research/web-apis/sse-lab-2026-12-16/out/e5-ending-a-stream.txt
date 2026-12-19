@@ -1,0 +1,9 @@
+# E5 which responses end reconnection for good, Chrome 156.0.8078.129 (built-in browser), 2026-12-16
+# Each EventSource was watched for 7 s; server-log.jsonl counts how many times each URL was requested.
+/sse/status?code=204 : 5ms error rs=2, still rs=2 at 7015ms; requested 1 time
+/sse/status?code=500 : 6ms error rs=2, still rs=2 at 7014ms; requested 1 time
+/sse/status?code=503 : 6ms error rs=2, still rs=2 at 7006ms; requested 1 time
+/sse/wrongtype (200, Content-Type: text/plain) : 6ms error rs=2, still rs=2; requested 1 time
+/sse/unterminated (200, "retry: 60000", "data: complete" + blank line, "data: no blank line" with no blank line, then end):
+  5ms open, 6ms message "complete", 65ms error rs=0 (reconnecting); the unterminated event was never dispatched
+control: a 200 text/event-stream response that ends normally reconnects (E1)

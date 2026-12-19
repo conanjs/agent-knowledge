@@ -1,0 +1,1300 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": null
+    },
+    {
+      "heading": "## Related",
+      "role": null
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^guide-fund]",
+      "url": "https://vuejs.org/guide/essentials/reactivity-fundamentals.html",
+      "cache": "cache/3b5e9f057d32.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: the project's own docs site (vuejs.org guide), claims about Vue"
+    },
+    {
+      "ref": "[^guide-depth]",
+      "url": "https://vuejs.org/guide/extras/reactivity-in-depth.html",
+      "cache": "cache/a739f10cfc1f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^guide-computed]",
+      "url": "https://vuejs.org/guide/essentials/computed.html",
+      "cache": "cache/99c5fce52982.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^guide-watchers]",
+      "url": "https://vuejs.org/guide/essentials/watchers.html",
+      "cache": "cache/a9fef6e9ac7b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: the project's own docs site"
+    },
+    {
+      "ref": "[^api-core]",
+      "url": "https://vuejs.org/api/reactivity-core.html",
+      "cache": "cache/efd887c8196d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: the project's own API reference"
+    },
+    {
+      "ref": "[^api-adv]",
+      "url": "https://vuejs.org/api/reactivity-advanced.html",
+      "cache": "cache/b83716844644.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: the project's own API reference"
+    },
+    {
+      "ref": "[^api-general]",
+      "url": "https://vuejs.org/api/general.html#nexttick",
+      "cache": "cache/74478c02bbdc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: the project's own API reference"
+    },
+    {
+      "ref": "[^src-dep]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/dep.ts",
+      "cache": "cache/9ad7085b7302.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own repository, source code at tag v3.5.47"
+    },
+    {
+      "ref": "[^src-effect]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/effect.ts",
+      "cache": "cache/9441aac5ea07.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: source code at tag v3.5.47"
+    },
+    {
+      "ref": "[^src-computed]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/computed.ts",
+      "cache": "cache/60cf6e091a16.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: source code at tag v3.5.47"
+    },
+    {
+      "ref": "[^src-handlers]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/baseHandlers.ts",
+      "cache": "cache/d28806c1c54f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: source code at tag v3.5.47"
+    },
+    {
+      "ref": "[^src-watch]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/reactivity/src/watch.ts",
+      "cache": "cache/bcdf45a6b48d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: source code at tag v3.5.47"
+    },
+    {
+      "ref": "[^src-scheduler]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/scheduler.ts",
+      "cache": "cache/4c59480def5d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: source code at tag v3.5.47"
+    },
+    {
+      "ref": "[^src36-system]",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/reactivity/src/system.ts",
+      "cache": "cache/d954da79d596.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: source code at tag v3.6.0-rc.19"
+    },
+    {
+      "ref": "[^src36-computed]",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/reactivity/src/computed.ts",
+      "cache": "cache/195b2bf08d6e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: source code at tag v3.6.0-rc.19"
+    },
+    {
+      "ref": "[^src36-effect]",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/reactivity/src/effect.ts",
+      "cache": "cache/83c7af938d3b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: source code at tag v3.6.0-rc.19"
+    },
+    {
+      "ref": "[^changelog36]",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/CHANGELOG.md",
+      "cache": "cache/0c3c0d3c8cab.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own release notes in its repository"
+    },
+    {
+      "ref": "[^blog35]",
+      "url": "https://blog.vuejs.org/posts/vue-3-5",
+      "cache": "cache/361722899f0e.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, rule 4 (class): the project's official blog (The Vue Point) release announcement; it fits Rank 1 (official release notes) and Rank 4 (project's blog), so the higher number is taken. Allowed in role 3 either way."
+    },
+    {
+      "ref": "[^alien]",
+      "url": "https://github.com/stackblitz/alien-signals",
+      "cache": "cache/3a5830de6ca4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "alien-signals",
+      "rank_basis": "tier B, rule 2: the project's own repository README; the only claim citing it (§3.7.2) is about alien-signals itself"
+    },
+    {
+      "ref": "[^docs849]",
+      "url": "https://github.com/vuejs/docs/issues/849",
+      "cache": "cache/161cd96f56f9.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^issue11901]",
+      "url": "https://github.com/vuejs/core/issues/11901",
+      "cache": "cache/3b2424f39630.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^certdev]",
+      "url": "https://certificates.dev/blog/reactivity-best-practices-in-vue",
+      "cache": "cache/c53d56903bb5.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 (class): a training vendor's blog post by an individual author, not a project or engineering blog; rated as community/unvetted"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe run by the harness (node:24.22.1-alpine)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 4,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 49,
+    "checked_roles_1_5": 49,
+    "claims_role_6": 31,
+    "checked_role_6": 31,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Vue records which reactive values a running effect reads and re-runs the effect when one of them changes; component renders, computed and watchEffect are all built on such effects",
+      "source": "[^guide-depth]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we have created an effect that automatically tracks its dependencies, and re-runs whenever a dependency changes ... Internally, computed manages its invalidation and re-computation using a reactive effect.",
+      "note": "Line 453 also: each component instance creates a reactive effect to render; watchEffect creates reactive effects."
+    },
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Plain JS variables are not reactive (A2 stays at old value); the update function is a side effect, A0 and A1 its dependencies, the effect a subscriber",
+      "source": "[^guide-depth]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A0 and A1 are considered dependencies of the effect, as their values are used to perform the effect. The effect is said to be a subscriber to its dependencies.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "When a component renders for the first time Vue tracks every ref used during the render, and when a ref is later mutated it triggers a re-render of the components that track it",
+      "source": "[^guide-fund]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When a component is rendered for the first time, Vue tracks every ref that was used during the render. Later on, when a ref is mutated, it will trigger a re-render",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Tracking and triggering happen at run time, which works without a build step but is bound by JavaScript's syntax, hence value containers such as refs",
+      "source": "[^guide-depth]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the tracking and triggering are all performed while the code is running ... it can work without a build step ... constrained by the syntax limitations of JavaScript, leading to the need of value containers",
+      "note": "'works without a build step' read as 'does not require one', same meaning as 'can work without'."
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ref() returns a mutable reactive object with a single .value; reads tracked, writes trigger effects; an object assigned is made deeply reactive with reactive()",
+      "source": "[^api-core]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "any read operations to .value are tracked, and write operations will trigger associated effects. If an object is assigned as a ref's value, the object is made deeply reactive with reactive().",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "reactive() works only for object types (objects, arrays, Map, Set), returns a proxy not equal to the original, and only the proxy is reactive",
+      "source": "[^guide-fund]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it only works for object types (objects, arrays, and collection types such as Map and Set) ... Only the proxy is reactive - mutating the original object will not trigger updates.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "shallowRef() keeps its inner value as-is, only .value access reactive; shallowReactive() makes only root-level properties reactive and does not unwrap refs",
+      "source": "[^api-adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "only root-level properties are reactive for a shallow reactive object ... properties with ref values will not be automatically unwrapped.",
+      "note": "shallowRef: 'stored and exposed as-is ... Only the .value access is reactive.'"
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "readonly(): writing to the readonly copy fails with a warning, while mutating the original still triggers watchers that read the copy",
+      "source": "[^api-core]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// mutating original will trigger watchers relying on the copy ... // mutating the copy will fail and result in a warning",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "computed() takes a getter and returns a readonly ref, or get and set and returns a writable ref; the getter receives the previous value",
+      "source": "[^api-core]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Takes a getter function and returns a readonly reactive ref object ... It can also take an object with get and set functions ... getter: (oldValue: T | undefined) => T",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "effectScope() captures effects (computeds and watchers) created in it so they can be disposed together; each component's setup() runs in an effect scope",
+      "source": "[^api-adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can capture the reactive effects (i.e. computed and watchers) created within it so that these effects can be disposed together ... each Vue component's setup() function is also invoked in an effect scope.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "DOM updates after a state change are buffered until the next tick so each component updates once; nextTick() waits for that flush",
+      "source": "[^api-general]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vue buffers them until the \"next tick\" to ensure that each component updates only once no matter how many state changes you have made.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Vue 3 uses Proxies for reactive objects and getter/setters for refs; the simplified model calls track in get and trigger in set, same in ref's value getter/setter; snippets omit details and ignore edge cases",
+      "source": "[^guide-depth]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In Vue 3, Proxies are used for reactive objects and getter / setters are used for refs ... many details are omitted, and edge cases ignored.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "3.5.47 traps: get tracks unless readonly; shallow returns raw; ref unwrapped except integer key of array; nested object proxied on read; set triggers ADD / SET only on change; has tracks; ownKeys tracks length or iteration key; get hands out its own hasOwnProperty which tracks the key",
+      "source": "[^src-handlers]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "if (!isReadonly) { ... if (key === 'hasOwnProperty') { return hasOwnProperty } }",
+      "note": "The tracking hasOwnProperty is handed out only for non-readonly proxies; the claim drops that condition. The other trap details match lines 103-225."
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A WeakMap maps target to Map of key to Dep; a Link joins one Dep and one subscriber and sits in two doubly-linked lists",
+      "source": "[^src-dep]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Represents a link between a source (Dep) and a subscriber (Effect or Computed). ... A Link is also a node in two doubly-linked lists",
+      "note": "Line 238: 'The main WeakMap that stores {target -> key -> dep} connections.'"
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Before each effect run link versions reset to -1, synced on read, links still at -1 cleaned up",
+      "source": "[^src-dep]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Before each effect run, all previous dep links' version are reset to -1 ... After the run, links with version -1 (that were never used) are cleaned",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Dep.trigger() increments dep version and globalVersion, notifies subscribers in a batch; a computed subscriber returns true and the dep notifies the computed's own dep",
+      "source": "[^src-dep]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this.version++ globalVersion++ this.notify(debugInfo) ... if notify() returns `true`, this is a computed. Also call notify on its dep",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "endBatch() does nothing until outermost batch ends; triggers every batched active effect, continues on throw, rethrows first error; triggered effect queued if paused, calls scheduler if any, else re-runs only if dirty",
+      "source": "[^src-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (--batchDepth > 0) { return } ... catch (err) { if (!error) error = err } ... if (error) throw error",
+      "note": "trigger(): PAUSED -> pausedQueueEffects.add; scheduler -> scheduler(); else runIfDirty()."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A new computed starts DIRTY; when notified it only sets DIRTY and batches itself; reading .value tracks, refreshes, syncs reader's link version",
+      "source": "[^src-computed]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "flags: EffectFlags = EffectFlags.DIRTY ... this.dep.track() refreshComputed(this) // sync version after evaluation if (link) { link.version = this.dep.version }",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "refreshComputed: globalVersion fast path; dirty when a dep version differs; getter called with previous value; own dep version bumped only on first evaluation or when hasChanged reports a new value; SSR relies on globalVersion fast path alone",
+      "source": "[^src-effect]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "if (dep.version === 0 || hasChanged(value, computed._value)) { ... dep.version++ } } catch (err) { dep.version++ throw err }",
+      "note": "The dep version is also bumped when the getter throws, so 'only' drops a case. The fast path, previous-value call and SSR comment match."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The Vue 3.5 release post describes the refactor as better performance and 56% less memory use with no behaviour changes, resolving stale computed values and SSR hanging-computed memory issues",
+      "source": "[^blog35]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "achieves better performance and significantly improved memory usage (-56%) with no behavior changes. The refactor also resolves stale computed values and memory issues caused by hanging computeds during SSR.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Ref source -> getter of .value, reactive source -> traversing getter; shallow ref or reactive source forces callback; deep: true infinite depth, number is depth; traversal stops at depth 0, non-objects, and objects carrying the skip flag that markRaw() sets",
+      "source": "[^src-watch]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "if (depth <= 0 || !isObject(value) || (value as any)[ReactiveFlags.SKIP]) { return value }",
+      "note": "Searched all cached pages for 'markRaw', '__v_skip', 'ReactiveFlags.SKIP': watch.ts never names markRaw, and no cited page says markRaw sets the SKIP flag (name gap). The rest of the claim matches lines 151-227."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Callback fires on immediate first run, with deep or forced trigger, or on hasChanged; cleanups run first; old value undefined on first change; immediate runs job at once, else getter runs to record old value; handle stops effect and removes from scope; pause/resume are the effect's own",
+      "source": "[^src-watch]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "oldValue === INITIAL_WATCHER_VALUE ? undefined : isMultiSource && oldValue[0] === INITIAL_WATCHER_VALUE ? [] : oldValue",
+      "note": "For multiple sources the first old value is an empty array, not undefined; the claim drops that case. Other parts match lines 228-355."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Queuing a job schedules flushJobs once, as a microtask on a resolved promise",
+      "source": "[^src-scheduler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (!currentFlushPromise) { currentFlushPromise = resolvedPromise.then(flushJobs) }",
+      "note": "A .then on a resolved promise is a microtask by definition."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Queue sorted by increasing job id so parents update before children; a pre watcher has its component's update id and is inserted just before that update job",
+      "source": "[^src-scheduler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "sorted in increasing order of the job ids ... Components are updated from parent to child ... A pre watcher will have the same id as its component's update job.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "After the main queue post-flush callbacks run and the loop repeats while either queue has jobs; nextTick() returns the current flush promise or a resolved one with the callback chained",
+      "source": "[^src-scheduler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "flushPostFlushCbs(seen) ... if (queue.length || pendingPostFlushCbs.length) { flushJobs(seen) } ... const p = currentFlushPromise || resolvedPromise return fn ? p.then(",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "By default a job cannot trigger itself, component updates and watch callbacks allowed; in dev a job counted more than 100 times raises 'Maximum recursive updates exceeded'",
+      "source": "[^src-scheduler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, a job cannot trigger itself ... The allowed cases are component update functions and watch callbacks.",
+      "note": "RECURSION_LIMIT = 100; count > RECURSION_LIMIT; check only under __DEV__."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "scope.run(fn) returns undefined when inactive, stop() disposes captured effects; onScopeDispose registers a callback for scope stop and can replace onUnmounted in reusable composables",
+      "source": "[^api-adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "run<T>(fn: () => T): T | undefined // undefined if scope is inactive ... non-component-coupled replacement of onUnmounted in reusable composition functions",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "3.6.0-rc.1 note: major refactor of @vue/reactivity based on alien-signals improving performance and memory; listed under 3.6.0-alpha.1 as 'refactor reactivity core by porting alien-signals (#12349)'; no figure",
+      "source": "[^changelog36]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "3.6 also includes a major refactor of `@vue/reactivity` based on alien-signals, which significantly improves the reactivity system's performance and memory usage.",
+      "note": "Line 1752 has the alpha.1 entry with #12349."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "alien-signals README describes a push-pull algorithm related to Vue 3 propagation, Preact's doubly-linked list, Svelte's inner effect scheduling, Reactively's graph colouring",
+      "source": "[^alien]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This project explores a push-pull based signal algorithm. ... Propagation algorithm of Vue 3 ... Preact's double-linked-list approach ... Inner effects scheduling of Svelte ... Graph-coloring approach of Reactively",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "system.ts says it is ported from alien-signals and defines ReactiveNode (deps, subs, flags) that a Link connects to a computed, effect or scope",
+      "source": "[^src36-system]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Ported from alien-signals. ... dep: ReactiveNode | Computed | Effect | EffectScope sub: ReactiveNode | Computed | Effect | EffectScope",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "propagate() appends Watching nodes to an array buffer and walks into a Mutable node's subscribers; globalVersion bumped at start of each tracking run",
+      "source": "[^src36-system]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (flags & ReactiveFlags.Watching) { notifyBuffer[notifyBufferLength++] = sub as Effect ... if (flags & ReactiveFlags.Mutable) { const subSubs = sub.subs",
+      "note": "startTracking: ++globalVersion."
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Reading a 3.6 computed re-evaluates it when Dirty, or Pending and checkDirty() finds a change",
+      "source": "[^src36-computed]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "flags & SystemReactiveFlags.Dirty || (flags & SystemReactiveFlags.Pending && checkDirty(this.deps!, this))",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "computed's effect property deprecated because 'computed no longer uses effect'; effect and dep getters return the computed itself 'for backwards compat'",
+      "source": "[^src36-computed]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@deprecated computed no longer uses effect ... // for backwards compat get effect(): this { return this } // for backwards compat get dep(): ReactiveNode { return this }",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The ReactiveEffect class remains, now a ReactiveNode, and its options list scheduler and onStop but no longer allowRecurse",
+      "source": "[^src36-effect]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "export interface ReactiveEffectOptions extends DebuggerOptions { scheduler?: EffectScheduler onStop?: () => void }",
+      "note": "The 3.6 page shows the current options only. 'No longer' says 3.5 had allowRecurse; that is true per uncited [^src-effect] (line 34, allowRecurse?: boolean), not per the cited page."
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "API reference shows ref(0) logging 0 then 1; readonly plusOne logs 2; writable computed leaves count.value 0 after plusOne.value = 1",
+      "source": "[^api-core]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "console.log(plusOne.value) // 2 plusOne.value++ // error ... plusOne.value = 1 console.log(count.value) // 0",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "count = ref(1), obj = reactive({ count }): count.value++ makes both log 2; obj.count++ makes both log 3",
+      "source": "[^api-core]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "count.value++ console.log(count.value) // 2 console.log(obj.count) // 2 ... obj.count++ console.log(obj.count) // 3 console.log(count.value) // 3",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "watchEffect logs 0 then 1 after count.value++; handle destructured as { stop, pause, resume }",
+      "source": "[^api-core]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "watchEffect(() => console.log(count.value)) // -> logs 0 count.value++ // -> logs 1 ... const { stop, pause, resume } = watchEffect(() => {})",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "(3.4+) alwaysSmall returns count while at most 3, else keeps the last value that met the condition",
+      "source": "[^guide-computed]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This computed will return the value of count when it's less or equal to 3. When count is >=4, the last value that fulfilled our condition will be returned",
+      "note": "Line 438: 'Only supported in 3.4+'."
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "(3.5+) onWatcherCleanup cleanup is called when the watcher is invalidated and about to re-run, aborting the stale request",
+      "source": "[^guide-watchers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "register a cleanup function that will be called when the watcher is invalidated and is about to re-run",
+      "note": "Line 616: 'only supported in Vue 3.5+'."
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Reference example logs 0 before await nextTick() and 1 after",
+      "source": "[^api-general]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "console.log(document.getElementById('counter').textContent) // 0 await nextTick() console.log(document.getElementById('counter').textContent) // 1",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "state = shallowRef({ count: 1 }): state.value.count = 2 does not trigger, state.value = { count: 2 } does",
+      "source": "[^api-adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// does NOT trigger change state.value.count = 2 // does trigger change state.value = { count: 2 }",
+      "note": "The next sentence (useImmer) carries no citation; see patch_instructions."
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Run once in node:24.22.1-alpine on 2026-12-16, the model printed render count=0, sync: runs=1, render count=3, after flush: runs=2",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "render count=0\nsync: runs=1\nrender count=3\nafter flush: runs=2",
+      "note": "harness.json status pass. The probe can fail (unbatched triggers would print runs=4), does not swallow errors, and is worded as an observation of the plain-JS model with its runtime."
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "watch() table: sources; immediate false with undefined old value; deep boolean|number default false, number is max depth in 3.5+; flush pre|post|sync default pre; once (3.4+); WatchHandle callable plus pause/resume/stop; onWatcherCleanup(cleanupFn, failSilently?); watchPostEffect/watchSyncEffect",
+      "source": "[^api-core]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "deep?: boolean | number // default: false ... In 3.5+, this can also be a number indicating the max traversal depth ... once?: boolean // default: false (3.4+)",
+      "note": "All rows checked against lines 530-612 and 522-528, 729-740."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "nextTick(callback?) returns Promise<void>",
+      "source": "[^api-general]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "function nextTick(callback?: () => void): Promise<void>",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "effectScope(detached?: boolean); markRaw returns the same object, never converted to a proxy; onScopeDispose without active scope warns, since 3.5 true as second argument suppresses it",
+      "source": "[^api-adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A warning will be thrown if this function is called without an active effect scope. In 3.5+, this warning can be suppressed by passing true as the second argument.",
+      "note": "markRaw: 'will never be converted to a proxy. Returns the object itself.'"
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Recommended to work exclusively with the reactive proxy; flush: 'sync' for rare cases, 'should be used with caution'",
+      "source": "[^api-core]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this setting should be used with caution, as it can lead to problems with performance and data consistency if multiple properties are being updated at the same time.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Shallow structures 'should only be used for root level state', never nested in deep reactive object; not recommended to hold persistent toRaw reference; customRef track in get, trigger in set in general",
+      "source": "[^api-adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Shallow data structures should only be used for root level state in a component. Avoid nesting it inside a deep reactive object",
+      "note": "'never nested' sits under the leading 'should', so it stays at SHOULD level, matching 'Avoid'."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Computed getter should only perform pure computation, free of side effects; returned value treated as read-only and never mutated",
+      "source": "[^guide-computed]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "computed getter functions should only perform pure computation and be free of side effects. For example, don't mutate other state, make async requests, or mutate the DOM",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "onWatcherCleanup must be called during synchronous execution; async-created watcher must be stopped manually; deep: use only when necessary",
+      "source": "[^guide-watchers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if the watcher is created in an async callback, it won't be bound to the owner component and must be stopped manually to avoid memory leaks.",
+      "note": ""
+    },
+    {
+      "id": "R1",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.1 proxy not === original, only proxy reactive, raw object assigned into reactive reads back as a proxy",
+      "source": "[^guide-fund]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "proxy.nested = raw console.log(proxy.nested === raw) // false",
+      "note": ""
+    },
+    {
+      "id": "R2",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.2 after state = reactive({ count: 1 }) the first reference is no longer tracked; guide recommends ref() as primary API",
+      "source": "[^guide-fund]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Due to these limitations, we recommend using ref() as the primary API for declaring reactive state.",
+      "note": ""
+    },
+    {
+      "id": "R3",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.3 a destructured variable is a plain value with no reactive connection; fix is toRefs",
+      "source": "[^certdev]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When you destructure a reactive object, the resulting variables are plain values with no reactive connection.",
+      "note": "Entailed by the Rank 6 page, but Rank 1 [^guide-fund] limits this to primitive-type properties; see conflicts."
+    },
+    {
+      "id": "R4",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.4 reassigning a local variable does nothing; const text = props.text not reactive; author traces it to setup() not in an effect",
+      "source": "[^docs849]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Arguably, the underlying problem here is that setup itself is not wrapped in an effect.",
+      "note": ""
+    },
+    {
+      "id": "R5",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.5 toRefs only for existing properties, auto-unwrapping fails silently, toRef copes; author later noted props now includes all declared props",
+      "source": "[^docs849]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Update: props does now include all props, even if they aren't passed. ... toRefs will only work for properties that currently exist. toRef, on the other hand, can cope with missing properties.",
+      "note": ""
+    },
+    {
+      "id": "R6",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.6 refs in reactive arrays/Map not unwrapped, nor in shallow reactive objects; in templates only top-level refs are, so {{ object.id + 1 }} renders [object Object]1",
+      "source": "[^guide-fund]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "a ref does get unwrapped if it is the final evaluated value of a text interpolation (i.e. a {{ }} tag), so the following will render 1",
+      "note": "The same page adds an exception further down: a nested ref that is the final value of an interpolation is unwrapped. 'Only top-level refs' drops it."
+    },
+    {
+      "id": "R7",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.8 computed over Date.now() never updates; use a method which runs on every re-render",
+      "source": "[^guide-computed]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the following computed property will never update, because Date.now() is not a reactive dependency",
+      "note": ""
+    },
+    {
+      "id": "R8",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.9 a watcher writing another ref to sync derived state does extra work where a lazy cached computed would do",
+      "source": "[^certdev]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A computed is lazily evaluated and cached. A watch that writes to another ref to keep derived state in sync is doing extra work",
+      "note": ""
+    },
+    {
+      "id": "R9",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.10 author: computed adds no reactivity to a returned object; later commenter: computed returning an item of a reactive store returns a reactive object",
+      "source": "[^docs849]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a computed property returns an object, no reactivity will be added to that object. ... the item returned from the computed function is a reactive object.",
+      "note": "Arbitrated in the doc with the Rank 1 guide's 'snapshot' wording (guide-computed line 536)."
+    },
+    {
+      "id": "R10",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.11 watch(obj.count, cb) passes a number and does not work; a getter does",
+      "source": "[^guide-watchers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// this won't work because we are passing a number to watch()",
+      "note": ""
+    },
+    {
+      "id": "R11",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.11 watch(() => a, cb) on a ref must read a.value in the getter",
+      "source": "[^docs849]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Adding the wrapper function breaks it. It would need to be () => a.value, explicitly accessing the .value.",
+      "note": ""
+    },
+    {
+      "id": "R12",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.12 () => state.someObject fires only when the getter returns a different object, unless deep is set",
+      "source": "[^guide-watchers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "in the latter case, the callback will only fire if the getter returns a different object",
+      "note": ""
+    },
+    {
+      "id": "R13",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.12 with deep: true only the returned value is traversed; () => [obj.a, obj.b] always triggers; an array of getters compares each value",
+      "source": "[^docs849]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it is the value returned by the function that is watched deeply ... the new array won't === the previous array. So the second example will always trigger the callback",
+      "note": ""
+    },
+    {
+      "id": "R14",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.13 in 3.5.47 deep left unset traverses all levels for a reactive source, explicit false or 0 only root level",
+      "source": "[^src-watch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// for `deep: false | 0` or shallow reactive, only traverse root-level properties ... // for `deep: undefined` on a reactive object, deeply traverse all properties",
+      "note": ""
+    },
+    {
+      "id": "R15",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.14 a user reported memory growth from 3.5.x (absent in 3.4.38) that disappeared after removing deep: true",
+      "source": "[^issue11901]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The problem started to appear in Vue 3.5.* (including version 3.5.4). There are no problems in version 3.4.38. ... After I removed {deep: true} in all \"watch\" functions the problem disappeared.",
+      "note": ""
+    },
+    {
+      "id": "R16",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.14 closed by commit 8ea5d6d on 2024-09-13; commenter reported dev-mode leak in 3.5.6; maintainer pointed to 3.5.7 fixes",
+      "source": "[^issue11901]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "closed this as completedin 8ea5d6don Sep 13, 2024 ... this happens in dev mode ... try v3.5.7 by the way. We fixed some memory leaks yesterday.",
+      "note": "edison1105 is shown as Member."
+    },
+    {
+      "id": "R17",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.15 watchEffect tracks only during synchronous run; with async callback only reads before first await count",
+      "source": "[^guide-watchers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "watchEffect only tracks dependencies during its synchronous execution. When using it with an async callback, only properties accessed before the first await tick will be tracked.",
+      "note": ""
+    },
+    {
+      "id": "R18",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.15 a dependency behind a branch not taken on the first run is not tracked until that branch runs",
+      "source": "[^certdev]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a dependency is behind an if statement and that branch doesn't execute on the first run, it won't be tracked until the branch runs.",
+      "note": ""
+    },
+    {
+      "id": "R19",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.16 the onCleanup argument is bound to the watcher and has no synchronous constraint",
+      "source": "[^guide-watchers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "onCleanup passed via function argument is bound to the watcher instance so it is not subject to the synchronous constraint of onWatcherCleanup.",
+      "note": ""
+    },
+    {
+      "id": "R20",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.17 default callback runs after parent updates and before owner's DOM update; flush: 'post' gives updated DOM",
+      "source": "[^guide-watchers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, a watcher's callback is called after parent component updates (if any), and before the owner component's DOM updates.",
+      "note": ""
+    },
+    {
+      "id": "R21",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.17 the API page says only 'just prior to component rendering'",
+      "source": "[^api-core]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, watchers will run just prior to component rendering.",
+      "note": ""
+    },
+    {
+      "id": "R22",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.18 sync watchers have no batching and fire on every mutation; avoid on data mutated many times, e.g. arrays",
+      "source": "[^guide-watchers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Sync watchers do not have batching and triggers every time a reactive mutation is detected. ... avoid using them on data sources that might be synchronously mutated many times, e.g. arrays.",
+      "note": ""
+    },
+    {
+      "id": "R23",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.19 only watchers created synchronously in setup() stop with the component; one created in setTimeout leaks unless stopped",
+      "source": "[^guide-watchers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Watchers declared synchronously inside setup() or <script setup> are bound to the owner component instance, and will be automatically stopped when the owner component is unmounted.",
+      "note": ""
+    },
+    {
+      "id": "R24",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.20 any effect created during setup() is destroyed with the component, breaking a computed meant to outlive it",
+      "source": "[^docs849]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any effect created during setup will be automatically destroyed when the corresponding component instance is destroyed.",
+      "note": ""
+    },
+    {
+      "id": "R25",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.21 markRaw opt-out is root-level only; a nested unmarked object comes back proxied; foo.nested === bar.nested is false",
+      "source": "[^api-adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the raw opt-out is only at the root level, so if you set a nested, non-marked raw object into a reactive object and then access it again, you get the proxied version back.",
+      "note": ""
+    },
+    {
+      "id": "R26",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.22 one blog says to use triggerRef to force a re-render after mutating a shallowRef's internals, no limit stated",
+      "source": "[^certdev]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you ever need to force a re-render after mutating a shallowRef's internals, use triggerRef",
+      "note": ""
+    },
+    {
+      "id": "R27",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.22 used as a 'kick', triggerRef only works within the current component; examples show a child not reacting",
+      "source": "[^docs849]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "try to use triggerRef to give the reactivity system a kick when something changes, but it only works within the current component.",
+      "note": ""
+    },
+    {
+      "id": "R28",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.23 a 2021 comment: hasOwnProperty and getOwnPropertyDescriptor register no dependency, defineProperty triggers nothing",
+      "source": "[^docs849]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "hasOwnProperty and Object.getOwnPropertyDescriptor will not currently register a dependency on the relevant property. Adding a property using Object.defineProperty will not trigger",
+      "note": "Comment dated Feb 8, 2021."
+    },
+    {
+      "id": "R29",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.23 in 3.5.47 get hands out a tracking hasOwnProperty; handlers define only get, set, deleteProperty, has, ownKeys, none for defineProperty or getOwnPropertyDescriptor",
+      "source": "[^src-handlers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "function hasOwnProperty(this: object, key: unknown) { ... track(obj, TrackOpTypes.HAS, key)",
+      "note": "Searched for defineProperty and getOwnPropertyDescriptor: no trap. The claim is about reactive (non-readonly) objects, where the tracking hasOwnProperty applies."
+    },
+    {
+      "id": "R30",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.24 the guide stores subscriptions in a WeakMap<target, Map<key, Set<effect>>>",
+      "source": "[^guide-depth]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Effect subscriptions are stored in a global WeakMap<target, Map<key, Set<effect>>> data structure.",
+      "note": ""
+    },
+    {
+      "id": "R31",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.24 @vue/reactivity's WatchSource is only a ref, computed ref or getter, with reactive objects accepted through a separate parameter type",
+      "source": "[^src-watch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export type WatchSource<T = any> = Ref<T, any> | ComputedRef<T> | (() => T) ... source: WatchSource | WatchSource[] | WatchEffect | object",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "deep: false vs deep unset on a reactive source (6.13)",
+      "winner": "[^src-watch] rank 1 (3.5.47 source)",
+      "loser": "[^api-core] rank 1 (default false, simplified)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "whether a computed's returned object is reactive (6.10)",
+      "winner": "[^guide-computed] rank 1 (treat as read-only snapshot)",
+      "loser": "[^docs849] rank 6 (author vs commenter)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "cause of 3.5.x memory growth with deep watchers (6.14)",
+      "winner": "none: open conflict, both [^issue11901] rank 6",
+      "loser": "[^issue11901] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "limits of triggerRef (6.22)",
+      "winner": "none: open conflict, [^certdev] rank 6 vs [^docs849] rank 6; [^api-adv] rank 1 supports the general use after deep mutations but not the cross-component point",
+      "loser": "[^certdev] / [^docs849] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "hasOwnProperty / defineProperty tracking (6.23)",
+      "winner": "[^src-handlers] rank 1 (3.5.47)",
+      "loser": "[^docs849] rank 6 (2021)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "guide's simplified subscription model vs 3.5.47 Dep/Link (6.24)",
+      "winner": "[^src-dep] rank 1",
+      "loser": "[^guide-depth] rank 1 (declared simplified)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "destructuring a reactive object (6.3)",
+      "winner": "[^guide-fund] rank 1: only primitive-type properties lose the connection",
+      "loser": "[^certdev] rank 6: every destructured variable is a plain value",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": false
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C20 (§3.4 item 1): 'objects carrying the skip flag that markRaw() sets' — [^src-watch] checks ReactiveFlags.SKIP but never names markRaw; no cached page says markRaw sets that flag."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C33 (§3.7 item 5): 'no longer allowRecurse' compares with 3.5.47, which only the uncited [^src-effect] (line 34, allowRecurse?: boolean) shows; [^src36-effect] alone cannot support 'no longer'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C12 (§3.1 item 1): the tracking hasOwnProperty is handed out only when the proxy is not readonly ('if (!isReadonly) { ... return hasOwnProperty }'); the condition is dropped."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C18 (§3.3 item 2): 'bumped only on the first evaluation or when hasChanged reports a new value' omits the catch branch, where dep.version++ also runs when the getter throws."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C21 (§3.4 item 2): 'the old value is undefined on the first change' omits the multi-source case, where it is an empty array."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "R6 (6.6): 'in templates only top-level refs are [unwrapped]' drops the guide's exception that a ref that is the final value of a text interpolation is unwrapped ({{ object.id }} renders 1)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "KB-17",
+      "evidence": "6.3 states the Rank 6 [^certdev] wording ('a destructured variable is a plain value') as fact; Rank 1 [^guide-fund] limits it to primitive-type properties. The doc does not say when the Rank 6 claim holds."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.1-4.7 restate examples from the docs rather than runs; only 4.8 is a real run. 4.7's second sentence (guide's useImmer) has no inline citation. 6.22's cross-reference '(…, §2)' for triggerRef points to a section that does not mention triggerRef."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "§3.4 item 1: replace 'objects carrying the skip flag that markRaw() sets' with 'objects carrying the `ReactiveFlags.SKIP` flag' (per [^src-watch] line 368), or drop the markRaw attribution; no cached source says markRaw sets that flag."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.7 item 5: add [^src-effect] for the 3.5.47 comparison ('ReactiveEffectOptions ... allowRecurse?: boolean', effect.ts line 34 at v3.5.47), so 'no longer allowRecurse' cites both versions; or reword as 'its options list scheduler and onStop only'."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.1 item 1: change 'and `get` hands out its own `hasOwnProperty`' to 'and, for a non-readonly proxy, `get` hands out its own `hasOwnProperty`' ([^src-handlers] lines 92-100)."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.3 item 2: change 'bumped only on the first evaluation or when `hasChanged` reports a new value' to '…, or when the getter throws' ([^src-effect] refreshComputed catch branch)."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.4 item 2: change 'the old value is `undefined` on the first change' to '… (`[]` for an array of sources)' ([^src-watch] lines 284-289)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "6.6: add the exception from [^guide-fund]: a ref that is the final evaluated value of a text interpolation is unwrapped, so `{{ object.id }}` renders 1."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "6.3: qualify with [^guide-fund]: destructuring a primitive-type property loses the connection; an object-valued property comes back as a reactive proxy. Name [^certdev] as Rank 6."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "4.7: add [^guide-depth] to the sentence about holding external state in a shallowRef and the useImmer composable. 6.22: replace '(…, §2)' with a citation to [^api-adv] ('Force trigger effects that depend on a shallow ref')."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

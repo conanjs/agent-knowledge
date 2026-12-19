@@ -1,0 +1,1087 @@
+{
+  "profile": "ground-truth",
+  "question": "The exact facts from Rank 1 (project-owned) sources for TensorFlow 2.22 (tensorflow 2.22.0 on PyPI, uploaded 2026-11-30): system requirements per platform for 2.22 (Python range, OS versions, glibc if stated), the step-by-step pip install for each platform (Linux, macOS, Windows native, WSL2), what tensorflow[and-cuda] pulls in, the tested build configurations table rows for 2.22 and the recent releases (Python, compiler, Bazel, CUDA, cuDNN), the 2.22.0 release notes (breaking changes, platform or Python changes, deprecations), the semantic-versioning and compatibility guarantees of the versions guide, and SECURITY.md's statement on which versions get security patches.",
+  "terms": [
+    "tensorflow",
+    "tensorflow[and-cuda]",
+    "tensorflow-cpu",
+    "tf-nightly",
+    "tensorflow-cpu-aws",
+    "tensorflow-intel",
+    "tensorflow-macos",
+    "tensorflow_cuda13",
+    "tensorflow_gpu",
+    "tested build configurations",
+    "tf-keras",
+    "TF_USE_LEGACY_KERAS",
+    "LiteRT",
+    "Semantic Versioning 2.0",
+    "public API",
+    "tf.compat",
+    "experimental symbols",
+    "SavedModel",
+    "supported SavedModel",
+    "GraphDef version",
+    "checkpoint"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.tensorflow.org/install/pip?hl=en",
+      "cache": "cache/121bfe00a47f.txt",
+      "fetched": "2026-12-16T08:25:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official install docs, tensorflow.org); seed https://www.tensorflow.org/install/pip reused as the ?hl=en cache, since the bare URL serves a non-English locale",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.tensorflow.org/install/source?hl=en",
+      "cache": "cache/71caccd277dc.txt",
+      "fetched": "2026-12-16T08:25:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official build-from-source docs); seed https://www.tensorflow.org/install/source reused as the ?hl=en cache",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/RELEASE.md",
+      "cache": "cache/72eed18527dc.txt",
+      "fetched": "2026-12-16T08:46:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (release notes in the tensorflow repo at tag v2.22.0)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/SECURITY.md",
+      "cache": "cache/b364bfcf3cad.txt",
+      "fetched": "2026-12-16T08:46:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (security policy in the tensorflow repo at tag v2.22.0)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://www.tensorflow.org/guide/versions",
+      "cache": "cache/b4860eddbd8e.txt",
+      "fetched": "2026-12-16T08:25:16Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official version compatibility guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://pypi.org/pypi/tensorflow/2.22.0/json",
+      "cache": "cache/a5780b4ba291.txt",
+      "fetched": "2026-12-16T08:41:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (the release metadata the project uploaded to PyPI, which S1 calls the only official release channel)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/README.md",
+      "cache": "cache/5e597d2ee058.txt",
+      "fetched": "2026-12-16T08:46:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (tensorflow repo README at tag v2.22.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/tensorflow/models/security/policy",
+      "cache": "cache/ec4b93eafc32.txt",
+      "fetched": "2026-12-16T08:43:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: class, official docs (the 'Using TensorFlow Securely' policy published in the TensorFlow organization's models repo; an older text than S4, not at a tag)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The pip guide's 'Software requirements' list gives Python 3.9–3.12.",
+      "quote": "Software requirements Python 3.9–3.12",
+      "loc": {
+        "heading": "Software requirements",
+        "lines": [
+          400,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "pip 19.0 or higher is needed on Linux (manylinux2014 support) and Windows; pip 20.3 or higher on macOS.",
+      "quote": "pip version 19.0 or higher for Linux (requires manylinux2014 support) and Windows. pip version 20.3 or higher for macOS.",
+      "loc": {
+        "heading": "Software requirements",
+        "lines": [
+          404,
+          405
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "System requirements per platform: Ubuntu 16.04+ 64-bit; macOS 12.0 Monterey+ (no GPU); Windows native 7+ (no GPU after TF 2.10); WSL2 on Windows 10 19044+.",
+      "quote": "Ubuntu 16.04 or higher (64-bit) macOS 12.0 (Monterey) or higher (64-bit) (no GPU support) Windows Native - Windows 7 or higher (64-bit) (no GPU support after TF 2.10) Windows WSL2 - Windows 10 19044 or higher (64-bit)",
+      "loc": {
+        "heading": "System requirements",
+        "lines": [
+          390,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A warning above the wheel table says Python 3.9 is unsupported as of TF 2.21 and names 3.10-3.14 as supported versions.",
+      "quote": "Warning: As of TensorFlow 2.21, Python 3.9 is no longer supported. Please use a supported Python version (e.g., 3.10-3.14).",
+      "loc": {
+        "heading": "Python version support",
+        "lines": [
+          744,
+          744
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "NVIDIA software is needed only for GPU: driver >= 525.60.13 on Linux, >= 528.33 for WSL; the page lists CUDA Toolkit 12.3 and cuDNN SDK 8.9.7.",
+      "quote": "The following NVIDIA® software are only required for GPU support. NVIDIA® GPU drivers … 525.60.13 for Linux … 528.33 for WSL on Windows CUDA® Toolkit 12.3. cuDNN SDK 8.9.7.",
+      "loc": {
+        "heading": "Software requirements",
+        "lines": [
+          410,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Linux steps: only Ubuntu is officially supported; create and activate a venv named tf.",
+      "quote": "TensorFlow only officially supports Ubuntu. However, the following instructions may also work for other Linux distros.",
+      "loc": {
+        "heading": "1. System requirements",
+        "lines": [
+          434,
+          435
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Linux step 3 creates a virtual environment with venv and activates it.",
+      "quote": "python3 -m venv tf … source tf/bin/activate",
+      "loc": {
+        "heading": "3. Create a virtual environment with venv",
+        "lines": [
+          466,
+          470
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Linux step 4: upgrade pip, then pip install tensorflow[and-cuda] for GPU or tensorflow for CPU; the page says not to install with conda since TensorFlow is only officially released to PyPI.",
+      "quote": "pip install --upgrade pip … For GPU users pip install tensorflow[and-cuda] For CPU users pip install tensorflow Note: Do not install TensorFlow with conda. It may not have the latest stable version. pip is recommended since TensorFlow is only officially released to PyPI.",
+      "loc": {
+        "heading": "4. Install TensorFlow",
+        "lines": [
+          479,
+          488
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "If the GPU check fails on Linux, the page has the user symlink the NVIDIA shared libraries from the pip packages into the tensorflow package directory, and link ptxas.",
+      "quote": "If the GPU test in the last section was unsuccessful, the most likely cause is that components aren't being detected, and/or conflict with the existing system CUDA installation. So you need to add some symbolic links to fix this.",
+      "loc": {
+        "heading": "6. [GPU only] Virtual environment configuration",
+        "lines": [
+          507,
+          508
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "On Linux ARM64 the tensorflow package installs AWS's tensorflow-cpu-aws, a third-party build provided as-is since TF 2.10.",
+      "quote": "Starting with TensorFlow 2.10, Linux CPU-builds for Aarch64/ARM64 processors are built, maintained, tested and released by a third party: AWS. Installing the tensorflow package on an ARM machine installs AWS's tensorflow-cpu-aws package.",
+      "loc": {
+        "heading": "1. System requirements",
+        "lines": [
+          437,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The macOS step-by-step section gives macOS 10.12.6 Sierra as the requirement and says Python 3.9–3.11; there is no official macOS GPU support.",
+      "quote": "macOS 10.12.6 (Sierra) or higher (64-bit) … Currently there is no official GPU support for running TensorFlow on MacOS. … Note: Requires Python 3.9–3.11, and pip >= 20.3 for MacOS.",
+      "loc": {
+        "heading": "1. System requirements",
+        "lines": [
+          529,
+          545
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "macOS install is pip install --upgrade pip then pip install tensorflow.",
+      "quote": "pip install --upgrade pip Then, install TensorFlow with pip. pip install tensorflow",
+      "loc": {
+        "heading": "3. Install TensorFlow",
+        "lines": [
+          555,
+          559
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "TF 2.10 was the last release with GPU on native Windows; from 2.11 use WSL2 or tensorflow-cpu with the optional DirectML plugin.",
+      "quote": "Caution: TensorFlow 2.10 was the last TensorFlow release that supported GPU on native-Windows. Starting with TensorFlow 2.11, you will need to install TensorFlow in WSL2, or install tensorflow-cpu and, optionally, try the TensorFlow-DirectML-Plugin",
+      "loc": {
+        "heading": "Windows Native",
+        "lines": [
+          569,
+          574
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "On native Windows, tensorflow or tensorflow-cpu installs Intel's tensorflow-intel package, a third-party build since TF 2.10.",
+      "quote": "Starting with TensorFlow 2.10, Windows CPU-builds for x86/x64 processors are built, maintained, tested and released by a third party: Intel. Installing the windows-native tensorflow or tensorflow-cpu package installs Intel's tensorflow-intel package.",
+      "loc": {
+        "heading": "1. System requirements",
+        "lines": [
+          580,
+          587
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Windows native needs the Microsoft Visual C++ Redistributable for VS 2015/2017/2019 (msvcp140_1.dll since TF 2.1.0) and long paths enabled.",
+      "quote": "Install the Microsoft Visual C++ Redistributable for Visual Studio 2015, 2017, and 2019. Starting with the TensorFlow 2.1.0 version, the msvcp140_1.dll file is required from this package",
+      "loc": {
+        "heading": "2. Install Microsoft Visual C++ Redistributable",
+        "lines": [
+          596,
+          598
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "The Windows native GPU path still on the page uses conda with Python 3.9, cudatoolkit 11.2 and cuDNN 8.1.0, and pins tensorflow below 2.11.",
+      "quote": "conda install -c conda-forge cudatoolkit=11.2 cudnn=8.1.0 … # Anything above 2.10 is not supported on the GPU on Windows Native pip install \"tensorflow<2.11\"",
+      "loc": {
+        "heading": "5. GPU setup",
+        "lines": [
+          649,
+          665
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "WSL2 requires Windows 10 19044 (version 21H2) or higher; install is the same as Linux: tensorflow[and-cuda] for GPU, tensorflow for CPU.",
+      "quote": "Windows 10 19044 or higher (64-bit). This corresponds to Windows 10 version 21H2, the November 2021 update.",
+      "loc": {
+        "heading": "1. System requirements",
+        "lines": [
+          686,
+          687
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "WSL2 install commands.",
+      "quote": "For GPU users pip install tensorflow[and-cuda] For CPU users pip install tensorflow",
+      "loc": {
+        "heading": "3. Install TensorFlow",
+        "lines": [
+          717,
+          720
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "The 2.22.0 Linux x86 wheels are tagged manylinux_2_27 (the page does not name a glibc version in words).",
+      "quote": "tensorflow-2.22.0-cp310-cp310-manylinux_2_27_x86_64.whl",
+      "loc": {
+        "heading": "Python version support",
+        "lines": [
+          750,
+          751
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "A separate CUDA 13 wheel, tensorflow_cuda13 2.22.0, exists for Linux x86, starting at Python 3.11.",
+      "quote": "Python 3.11 GPU support (CUDA 13) | https://storage.googleapis.com/tensorflow/versions/%222.22.0%22/tensorflow_cuda13-2.22.0-cp311-cp311-manylinux_2_27_x86_64.whl",
+      "loc": {
+        "heading": "Python version support",
+        "lines": [
+          780,
+          783
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "TF 2.16 was the last release for macOS x86; 2.22.0 macOS wheels are Arm64 only (macosx_12_0_arm64).",
+      "quote": "Caution: TensorFlow 2.16 was the last TensorFlow release that supported macOS x86",
+      "loc": {
+        "heading": "Python version support",
+        "lines": [
+          813,
+          813
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "Binaries use AVX; supported NVIDIA GPUs have CUDA architectures 3.5, 5.0, 6.0, 7.0, 7.5, 8.0 and higher.",
+      "quote": "Note: TensorFlow binaries use AVX instructions which may not run on older CPUs. … NVIDIA® GPU card with CUDA® architectures 3.5, 5.0, 6.0, 7.0, 7.5, 8.0 and higher.",
+      "loc": {
+        "heading": "Hardware requirements",
+        "lines": [
+          364,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "The guide covers the latest stable version; tf-nightly is the preview build and tensorflow-cpu the CPU-only build.",
+      "quote": "For the preview build (nightly), use the pip package named tf-nightly. Refer to these tables for older TensorFlow version requirements. For the CPU-only build, use the pip package named tensorflow-cpu.",
+      "loc": {
+        "heading": "Install TensorFlow with pip",
+        "lines": [
+          271,
+          275
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Tested Linux CPU rows: 2.22.0 Python 3.10-3.14, Clang 18.1.8, Bazel 7.7.0; 2.21.0 3.10-3.13, Clang 18.1.8, Bazel 7.4.1; 2.20.0 3.9-3.13, Clang 18.1.8, Bazel 7.4.1.",
+      "quote": "tensorflow-2.22.0 | 3.10-3.14 | Clang 18.1.8 | Bazel 7.7.0 | tensorflow-2.21.0 | 3.10-3.13 | Clang 18.1.8 | Bazel 7.4.1 | tensorflow-2.20.0 | 3.9-3.13 | Clang 18.1.8 | Bazel 7.4.1 |",
+      "loc": {
+        "heading": "CPU",
+        "lines": [
+          662,
+          666
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Tested Linux GPU rows: 2.22.0 with cuDNN 9.10 and CUDA 12.5; tensorflow-cuda13-2.22.0 Python 3.11-3.14, cuDNN 9.12, CUDA 13.0; 2.21.0, 2.20.0 and 2.19.0 with cuDNN 9.3 and CUDA 12.5.",
+      "quote": "tensorflow-2.22.0 | 3.10-3.14 | Clang 18.1.8 | Bazel 7.7.0 | 9.10 | 12.5 | tensorflow-cuda13-2.22.0 | 3.11-3.14 | Clang 18.1.8 | Bazel 7.7.0 | 9.12 | 13.0 | tensorflow-2.21.0 | 3.10-3.13 | Clang 18.1.8 | Bazel 7.4.1 | 9.3 | 12.5 | tensorflow-2.20.0 | 3.9-3.13 | Clang 18.1.8 | Bazel 7.4.1 | 9.3 | 12.5 | tensorflow-2.19.0 | 3.9-3.12 | Clang 18.1.8 | Bazel 6.5.0 | 9.3 | 12.5 |",
+      "loc": {
+        "heading": "GPU",
+        "lines": [
+          742,
+          752
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Older tested GPU rows: 2.18.0 cuDNN 9.3/CUDA 12.5 with Clang 17.0.6 and Bazel 6.5.0; 2.17.0 and 2.16.1 cuDNN 8.9/CUDA 12.3; 2.15.0 cuDNN 8.9/CUDA 12.2.",
+      "quote": "tensorflow-2.18.0 | 3.9-3.12 | Clang 17.0.6 | Bazel 6.5.0 | 9.3 | 12.5 | tensorflow-2.17.0 | 3.9-3.12 | Clang 17.0.6 | Bazel 6.5.0 | 8.9 | 12.3 | tensorflow-2.16.1 | 3.9-3.12 | Clang 17.0.6 | Bazel 6.5.0 | 8.9 | 12.3 | tensorflow-2.15.0 | 3.9-3.11 | Clang 16.0.0 | Bazel 6.1.0 | 8.9 | 12.2 |",
+      "loc": {
+        "heading": "GPU",
+        "lines": [
+          754,
+          760
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "TensorFlow 1.x GPU wheels were named tensorflow_gpu in the tested table.",
+      "quote": "tensorflow_gpu-1.15.0 | 2.7, 3.3-3.7 | GCC 7.3.1 | Bazel 0.26.1 | 7.4 | 10.0 |",
+      "loc": {
+        "heading": "GPU",
+        "lines": [
+          792,
+          792
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "The newest macOS CPU row in the tested table is 2.16.1.",
+      "quote": "tensorflow-2.16.1 | 3.9-3.12 | Clang from Xcode 13.6 | Bazel 6.5.0 |",
+      "loc": {
+        "heading": "CPU",
+        "lines": [
+          828,
+          830
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "The build page says Clang is the default compiler from TF 2.13 and names LLVM/Clang 17 as the current supported version.",
+      "quote": "It is the default compiler to build TensorFlow starting with TensorFlow 2.13. The current supported version is LLVM/Clang 17.",
+      "loc": {
+        "heading": "Install Clang (recommended, Linux only)",
+        "lines": [
+          321,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "Official packages are built with a Clang toolchain meeting the manylinux2014 standard.",
+      "quote": "The official TensorFlow packages are built with a Clang toolchain that complies with the manylinux2014 package standard.",
+      "loc": {
+        "heading": "Bazel build options",
+        "lines": [
+          506,
+          507
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "From 2.18.0 the wheels can be built on a machine with no GPU and no NVIDIA driver.",
+      "quote": "Note: Starting from Tensorflow v.2.18.0 the wheels can be built from source on a machine without GPUs and without NVIDIA driver installed.",
+      "loc": {
+        "heading": "GPU support",
+        "lines": [
+          613,
+          614
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "2.22.0 breaking change: TensorBoard is no longer a default dependency; tf.summary or the Keras TensorBoard callback need pip install tensorboard, otherwise ImportError.",
+      "quote": "The TensorBoard dependency is no longer included by default. If you use `tf.summary.*` APIs or `tf.keras.callbacks.TensorBoard`, please install the `tensorboard` package separately (`pip install tensorboard`). Otherwise, TensorFlow will raise an ImportError.",
+      "loc": {
+        "heading": "### Breaking Changes",
+        "lines": [
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "2.22.0 breaking change: TF_TransactionToken and related APIs removed from the C experimental filesystem interface.",
+      "quote": "In `tensorflow/c/experimental/filesystem/filesystem_interface.h`, removed `TF_TransactionToken` and associated APIs.",
+      "loc": {
+        "heading": "### Breaking Changes",
+        "lines": [
+          15,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "2.22.0 adds Python 3.14 support.",
+      "quote": "Support for Python 3.14 has been added.",
+      "loc": {
+        "heading": "### Major Features and Improvements",
+        "lines": [
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "The 2.22.0 notes at the tag still carry unfilled template placeholders in the blurb and Known Caveats sections.",
+      "quote": "<INSERT SMALL BLURB ABOUT RELEASE FOCUS AREA AND POTENTIAL TOOLCHAIN CHANGES> … * <KNOWN LACK OF SUPPORT ON SOME PLATFORM, SHOULD GO HERE>",
+      "loc": {
+        "heading": "## TensorFlow",
+        "lines": [
+          9,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "2.21.0 removed Python 3.9 support and the TensorBoard dependency.",
+      "quote": "Support for Python 3.9 has been removed starting with TF 2.21. The TensorBoard (TB) dependency has been removed starting with TF 2.21.",
+      "loc": {
+        "heading": "### Breaking Changes",
+        "lines": [
+          103,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "2.20.0 made tensorflow-io-gcs-filesystem optional, installable via the gcs-filesystem extra.",
+      "quote": "The `tensorflow-io-gcs-filesystem` package is now optional, due its uncertain, and limited support. To install it alongside `tensorflow`, run `pip install \"tensorflow[gcs-filesystem]\"`.",
+      "loc": {
+        "heading": "### Breaking Changes",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "2.20.0 notes say LiteRT will decouple from the TensorFlow repo and tf.lite will be removed from a future TensorFlow Python package; users should migrate to LiteRT.",
+      "quote": "LiteRT code base will decouple from TensorFlow repository, and `tf.lite` will be removed in future TensorFlow Python package. More details to follow in future release notes.",
+      "loc": {
+        "heading": "### Major Features and Improvements",
+        "lines": [
+          146,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "2.19.0: tf.lite.Interpreter warns and points to ai_edge_litert.interpreter, with deletion announced for TF 2.20.",
+      "quote": "`tf.lite.Interpreter` gives deprecation warning redirecting to its new location at `ai_edge_litert.interpreter`, as the API `tf.lite.Interpreter` will be deleted in TF 2.20.",
+      "loc": {
+        "heading": "### Breaking Changes",
+        "lines": [
+          176,
+          178
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "2.16: Keras 3 becomes the default; to keep Keras 2 install tf-keras~=2.16 and set TF_USE_LEGACY_KERAS=1, which applies to all packages in the Python runtime.",
+      "quote": "Keras 3.0 will be the default Keras version. … Install tf-keras via pip install tf-keras~=2.16 … To switch tf.keras to use Keras 2 (tf-keras), set the environment variable TF_USE_LEGACY_KERAS=1 directly or in your python program by import os;os.environ[\"TF_USE_LEGACY_KERAS\"]=1. Please note that this will set it for all packages in your Python runtime program",
+      "loc": {
+        "heading": "### Breaking Changes",
+        "lines": [
+          343,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "2.16: Apple Silicon users switch from tensorflow-macos to tensorflow; Mac x86 pip packages end after 2.16 (no release from 2.17).",
+      "quote": "If you previously installed TensorFlow using `pip install tensorflow-macos`, please update your installation method. Use `pip install tensorflow` from now on. **Mac x86 users:** Mac x86 builds are being deprecated and will no longer be released as a Pip package from TF 2.17 onwards.",
+      "loc": {
+        "heading": "### Breaking Changes",
+        "lines": [
+          361,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "2.16 added Python 3.12 and built the pip packages with CUDA 12.3 and cuDNN 8.9.7.",
+      "quote": "Support for Python 3.12 has been added. … TensorFlow pip packages are now built with CUDA 12.3 and cuDNN 8.9.7",
+      "loc": {
+        "heading": "### Major Features and Improvements",
+        "lines": [
+          374,
+          377
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "2.15.0.post1 removed tensorrt from the and-cuda extra; pinning tensorflow[and-cuda]==2.15.0 does not get the fix.",
+      "quote": "`tensorflow[and-cuda]==2.15.0` will not install this fixed version. Please use `==2.15.0.post1` to specify this exact version on Linux platforms, or a fuzzy version specification, such as `==2.15.*`",
+      "loc": {
+        "heading": "### Bug Fixes and Other Changes",
+        "lines": [
+          497,
+          500
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "2.14 introduced tensorflow[and-cuda] for Linux: it installs NVIDIA CUDA libraries through pip, provided the NVIDIA driver is already installed.",
+      "quote": "The `tensorflow` pip package has a new, optional installation method for Linux that installs necessary Nvidia CUDA libraries through pip. As long as the Nvidia driver is already installed on the system, you may now run `pip install tensorflow[and-cuda]`",
+      "loc": {
+        "heading": "### Major Features and Improvements",
+        "lines": [
+          638,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "2.12 removed tensorflow-gpu and tf-nightly-gpu (replaced with redirect packages); since 2.1 the only difference was the name.",
+      "quote": "Removed redundant packages `tensorflow-gpu` and `tf-nightly-gpu`. These packages were removed and replaced with packages that direct users to switch to `tensorflow` or `tf-nightly` respectively. Since TensorFlow 2.1, the only difference between these two sets of packages was their names",
+      "loc": {
+        "heading": "### Breaking Changes",
+        "lines": [
+          829,
+          829
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "From 2.12.0 TensorFlow stopped updating TFSAs and points to GitHub security advisories tied to CVEs.",
+      "quote": "Moving forward, TensorFlow will no longer update [TFSAs](https://github.com/tensorflow/tensorflow/tree/master/tensorflow/security). Please refer instead to our [GitHub security advisories]",
+      "loc": {
+        "heading": "## Security",
+        "lines": [
+          930,
+          930
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "The 2.11.1 notes say security fixes will no longer be patched to that version; users should update to the latest or patch it themselves.",
+      "quote": "Security vulnerability fixes will no longer be patched to this Tensorflow version. The latest Tensorflow version includes the security vulnerability fixes. You can update to the latest version (recommended) or patch security vulnerabilities yourself",
+      "loc": {
+        "heading": "# Release 2.11.1",
+        "lines": [
+          962,
+          962
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "1.15.0 was the last 1.x release, with vulnerability patch releases promised for at least one year.",
+      "quote": "This is the last 1.x release for TensorFlow. We do not expect to update the 1.x branch with features, although we will issue patch releases to fix vulnerabilities for at least one year.",
+      "loc": {
+        "heading": "# Release 1.15.0",
+        "lines": [
+          7906,
+          7908
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "SECURITY.md at v2.22.0 says fixes are generally batched into a quarterly release; it names no list or window of versions that receive patches.",
+      "quote": "We will try to fix the problems as soon as possible. Vulnerabilities will, in general, be batched to be fixed at the same time as a quarterly release.",
+      "loc": {
+        "heading": "### Reporting process",
+        "lines": [
+          187,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "Users are told to keep TensorFlow up to date with the latest security patches.",
+      "quote": "It is important to keep TensorFlow up to date with the latest security patches and follow the sandboxing guideline above",
+      "loc": {
+        "heading": "## Untrusted inputs during training and prediction",
+        "lines": [
+          80,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "Running untrusted models or graphs is treated as running untrusted code; such models should be sandboxed.",
+      "quote": "Since models are practically programs that TensorFlow executes, using untrusted models or graphs is equivalent to running untrusted code.",
+      "loc": {
+        "heading": "## TensorFlow models are programs",
+        "lines": [
+          23,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "Issues that matter only when TensorFlow is used in a discouraged way are not treated as vulnerabilities.",
+      "quote": "issues that have a security impact only when TensorFlow is used in a discouraged way (e.g. running untrusted models or checkpoints, data parsing outside of the safe formats, etc.) are not treated as vulnerabilities.",
+      "loc": {
+        "heading": "### Vulnerabilities in TensorFlow",
+        "lines": [
+          162,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "TensorFlow mostly follows Semantic Versioning 2.0 for its public API, with versions MAJOR.MINOR.PATCH.",
+      "quote": "TensorFlow mostly follows Semantic Versioning 2.0 (semver) for its public API. Each release version of TensorFlow has the form MAJOR.MINOR.PATCH.",
+      "loc": {
+        "heading": "Semantic versioning 2.0",
+        "lines": [
+          419,
+          421
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "MINOR releases keep code working that depends only on the non-experimental public API, but TensorFlow sometimes makes minor-impact breaking changes in minor releases.",
+      "quote": "Code and data that worked with a previous minor release and which depends only on the non-experimental public API will continue to work unchanged. … Note that TensorFlow sometimes makes breaking changes in new minor releases, where the impact is expected to be minor.",
+      "loc": {
+        "heading": "Semantic versioning 2.0",
+        "lines": [
+          432,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "MAJOR may break code and data; PATCH is backwards compatible bug fixes.",
+      "quote": "MAJOR: Potentially backwards incompatible changes. Code and data that worked with a previous major release will not necessarily work with the new release.",
+      "loc": {
+        "heading": "Semantic versioning 2.0",
+        "lines": [
+          425,
+          427
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "Only the public API is compatible across minor and patch versions: documented Python functions and classes in tensorflow and its submodules, except private (_) and experimental/tf.contrib symbols; undocumented symbols are not public API.",
+      "quote": "Only the public APIs of TensorFlow are backwards compatible across minor and patch versions. The public APIs consist of All the documented Python functions and classes in the tensorflow module and its submodules, except for",
+      "loc": {
+        "heading": "What is covered",
+        "lines": [
+          449,
+          454
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "tf.compat symbols are deprecated and unsupported (only vulnerability fixes) but still fall under the compatibility guarantee.",
+      "quote": "These API symbols are deprecated and not supported (i.e., we will not add any features, and we will not fix bugs other than to fix vulnerabilities), but they do fall under our compatibility guarantees.",
+      "loc": {
+        "heading": "What is covered",
+        "lines": [
+          471,
+          474
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "Any symbol whose name contains experimental (or sits inside an experimental module), and anything in tf.contrib, has no compatibility guarantee.",
+      "quote": "any symbol (module, function, argument, property, class, constant, type, package, etc.) whose name contains experimental or Experimental; or",
+      "loc": {
+        "heading": "What is not covered",
+        "lines": [
+          650,
+          651
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "Running two TensorFlow versions in one cluster is unsupported; the wire protocol has no compatibility guarantee.",
+      "quote": "Running two different versions of TensorFlow in a single cluster is unsupported. There are no guarantees about backwards compatibility of the wire protocol.",
+      "loc": {
+        "heading": "What is not covered",
+        "lines": [
+          697,
+          698
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "SavedModels load in later versions of the same major release; a supported SavedModel (only non-deprecated, non-experimental, non-compat APIs) of major N loads in N+1, unmodified.",
+      "quote": "SavedModels written with one version of TensorFlow can be loaded and evaluated with a later version of TensorFlow with the same major release. … Any SavedModel supported in TensorFlow major version N can be loaded and executed with TensorFlow major version N+1.",
+      "loc": {
+        "heading": "Compatibility of SavedModels, graphs and checkpoints",
+        "lines": [
+          733,
+          740
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "Each TensorFlow version supports an interval of GraphDef versions, constant across patches, growing across minors, dropped only at a major release.",
+      "quote": "Each version of TensorFlow supports an interval of GraphDef versions. This interval will be constant across patch releases, and will only grow across minor releases. Dropping support for a GraphDef version will only occur for a major release of TensorFlow",
+      "loc": {
+        "heading": "GraphDef compatibility",
+        "lines": [
+          754,
+          757
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "PyPI metadata for tensorflow 2.22.0 sets requires_python >=3.10.",
+      "quote": "\"requires_python\":\">=3.10\"",
+      "loc": {
+        "heading": "SOURCE: https://pypi.org/pypi/tensorflow/2.22.0/json",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "The and-cuda extra of 2.22.0 pulls NVIDIA CUDA 12 pip packages: cublas, cuda-cupti, cuda-nvcc, cuda-nvrtc, cuda-runtime (>=12.5.x, <13), cudnn (>=9.10.2.21, <10), cufft, curand, cusolver, cusparse, nccl (>=2.30.7, <3), nvjitlink and nvshmem.",
+      "quote": "nvidia-cublas-cu12<13.0,>=12.5.3.2; extra == … nvidia-cudnn-cu12<10.0,>=9.10.2.21; extra == … nvidia-nccl-cu12<3.0,>=2.30.7; extra == … nvidia-nvshmem-cu12>=3.2.5; extra ==",
+      "loc": {
+        "heading": "SOURCE: https://pypi.org/pypi/tensorflow/2.22.0/json",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "Base dependencies of 2.22.0 include keras>=3.12.0 and numpy>=1.26.0, and no tensorboard.",
+      "quote": "\"keras>=3.12.0\",\"numpy>=1.26.0\"",
+      "loc": {
+        "heading": "SOURCE: https://pypi.org/pypi/tensorflow/2.22.0/json",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "2.22.0 wheels were uploaded on 2026-11-30 for cp310 to cp314 on macOS arm64, manylinux_2_27 aarch64 and x86_64, and win_amd64.",
+      "quote": "\"upload_time\":\"2026-11-30T17:40:57\"",
+      "loc": {
+        "heading": "SOURCE: https://pypi.org/pypi/tensorflow/2.22.0/json",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "The Linux x86_64 wheel file name for 2.22.0 carries the manylinux_2_27 tag.",
+      "quote": "tensorflow-2.22.0-cp314-cp314-manylinux_2_27_x86_64.whl",
+      "loc": {
+        "heading": "SOURCE: https://pypi.org/pypi/tensorflow/2.22.0/json",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "The README at v2.22.0 says pip install tensorflow installs the current release with CUDA GPU support on Ubuntu and Windows, and tensorflow-cpu is a smaller CPU-only package.",
+      "quote": "To install the current release, which includes support for [CUDA-enabled GPU cards](https://www.tensorflow.org/install/gpu) *(Ubuntu and Windows)*:",
+      "loc": {
+        "heading": "## Install",
+        "lines": [
+          54,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "Patching guidelines: to patch a version yourself, switch to its release branch (e.g. r2.8), cherry-pick, test, build from source.",
+      "quote": "Clone the TensorFlow repository and switch to the appropriate branch for your desired version—for example, `r2.8` for version 2.8.",
+      "loc": {
+        "heading": "## Patching guidelines",
+        "lines": [
+          117,
+          118
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S8",
+      "summary": "The TensorFlow security policy published in the models repo says fixes are prepared for releases at most one year old, and each version is supported for only one year after release.",
+      "quote": "Wherever possible, the fix is also prepared for the branches corresponding to all releases of TensorFlow at most one year old. … Note that we mostly do patch releases for security reasons and each version of TensorFlow is supported for only 1 year after the release.",
+      "loc": {
+        "heading": "Using TensorFlow Securely",
+        "lines": [
+          404,
+          412
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Python range for TensorFlow 2.22",
+      "facts": [
+        "F1",
+        "F4",
+        "F24",
+        "F36",
+        "F34",
+        "F62"
+      ],
+      "note": "pip guide 'Software requirements' says 3.9–3.12; its own warning, the tested table, the 2.21/2.22 release notes and PyPI requires_python say 3.10–3.14"
+    },
+    {
+      "id": "X2",
+      "topic": "macOS minimum version and Python range",
+      "facts": [
+        "F3",
+        "F11"
+      ],
+      "note": "pip guide summary says macOS 12.0 Monterey; its macOS step-by-step says 10.12.6 Sierra and Python 3.9–3.11"
+    },
+    {
+      "id": "X3",
+      "topic": "CUDA and cuDNN versions for the current release",
+      "facts": [
+        "F5",
+        "F25",
+        "F63",
+        "F42"
+      ],
+      "note": "pip guide lists CUDA 12.3 / cuDNN 8.9.7 (the 2.16 build values); tested table and PyPI and-cuda pins give CUDA 12.5 / cuDNN 9.10 for 2.22.0"
+    },
+    {
+      "id": "X4",
+      "topic": "GPU support of pip install tensorflow on native Windows",
+      "facts": [
+        "F67",
+        "F13"
+      ],
+      "note": "README at v2.22.0 says the release includes CUDA GPU support on Windows; the pip guide says no native-Windows GPU after 2.10"
+    },
+    {
+      "id": "X5",
+      "topic": "supported Clang version for builds",
+      "facts": [
+        "F29",
+        "F24"
+      ],
+      "note": "build page says LLVM/Clang 17 is the current supported version; tested table lists Clang 18.1.8 for 2.19–2.22"
+    },
+    {
+      "id": "X6",
+      "topic": "which versions get security patches",
+      "facts": [
+        "F49",
+        "F69",
+        "F47"
+      ],
+      "note": "SECURITY.md at v2.22.0 only says fixes batch into a quarterly release; the older policy text in tensorflow/models says releases at most one year old are patched"
+    }
+  ]
+}

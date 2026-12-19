@@ -1,0 +1,1209 @@
+{
+ "profile": "ground-truth",
+ "question": "What exactly do Babylon.js 9.x (9.0.0 to 9.40.0) asset loading and animation APIs do, with their signatures, options and limits (module-level load functions, glTF loader behaviour and options, __root__ and handedness, glTF spec coordinate system/skinning/morph targets, Draco/meshopt, Animation keys/types/loop modes, beginAnimation, AnimationGroup, bones and morph target limits, GLTF2Export)?",
+ "terms": [
+  "ImportMeshAsync",
+  "LoadAssetContainerAsync",
+  "AppendSceneAsync",
+  "LoadSceneAsync",
+  "ImportAnimationsAsync",
+  "ISceneLoaderAsyncResult",
+  "SceneLoader",
+  "registerBuiltInLoaders",
+  "RegisterSceneLoaderPlugin",
+  "pluginOptions",
+  "pluginExtension",
+  "extensionOptions",
+  "GLTFFileLoader",
+  "GLTFLoaderCoordinateSystemMode",
+  "GLTFLoaderAnimationStartMode",
+  "GLTFLoaderDefaultOptions",
+  "customRootNode",
+  "__root__",
+  "DracoDecoder",
+  "MeshoptCompression",
+  "Animation",
+  "Animatable",
+  "beginAnimation",
+  "beginDirectAnimation",
+  "inverseBindMatrices",
+  "JOINTS_0",
+  "WEIGHTS_0",
+  "morph target"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/importers/loadingFileTypes",
+   "cache": "cache/60a005211cfc.txt",
+   "fetched": "2026-12-16T08:25:12Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/importers/glTF",
+   "cache": "cache/4a03db068f17.txt",
+   "fetched": "2026-12-16T08:45:22Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/animation/animation_introduction",
+   "cache": "cache/d5cb21e6f28e.txt",
+   "fetched": "2026-12-16T08:47:03Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Loading/sceneLoader.ts",
+   "cache": "cache/f920259e9023.txt",
+   "fetched": "2026-12-16T08:25:14Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/loaders/src/glTF/glTFFileLoader.pure.ts",
+   "cache": "cache/c41ece7ac29f.txt",
+   "fetched": "2026-12-16T08:39:27Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js loaders source at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html",
+   "cache": "cache/19dad275ad22.txt",
+   "fetched": "2026-12-16T08:38:59Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: class (the Khronos glTF 2.0 specification, a spec)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/animation/animation_method",
+   "cache": "cache/8706c22a737a.txt",
+   "fetched": "2026-12-16T08:38:56Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "The glTF plugin handles both .gltf and the binary .glb format.",
+   "quote": ".gltf (also used for binary version .glb)",
+   "loc": {
+    "heading": "Basic Usage",
+    "lines": [
+     74,
+     74
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "registerBuiltInLoaders from @babylonjs/loaders/dynamic registers every loader but downloads each importer only when a model of that type is first loaded.",
+   "quote": "This will register all supported loaders, but internally uses dynamic imports to only download/load a specific importer (e.g. glTF, splat, etc.) when a model of that type is first loaded.",
+   "loc": {
+    "heading": "NPM",
+    "lines": [
+     113,
+     119
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "Loaders must be registered (dynamically or statically) before any scene loader function can be used; the UMD package does not support dynamic loading.",
+   "quote": "If you are using the UMD package, dynamic loading is not supported. … Importers must be registered with one of these approaches before the scene loader functions can be used.",
+   "loc": {
+    "heading": "NPM",
+    "lines": [
+     128,
+     130
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "LoadAssetContainerAsync loads all assets but does not add them to the scene; it returns them in an AssetContainer.",
+   "quote": "Loads all Babylon assets from the file and does not append them to the scene. Instead, they are returned in an AssetContainer object.",
+   "loc": {
+    "heading": "LoadAssetContainerAsync",
+    "lines": [
+     134,
+     134
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "AppendSceneAsync loads all assets from the file and adds them to the given scene.",
+   "quote": "Loads all Babylon assets from the file and appends them to the scene.",
+   "loc": {
+    "heading": "AppendSceneAsync",
+    "lines": [
+     146,
+     146
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "LoadSceneAsync loads all assets into a new scene created from the given engine.",
+   "quote": "Loads all Babylon assets from the file and creates a new scene.",
+   "loc": {
+    "heading": "LoadSceneAsync",
+    "lines": [
+     158,
+     164
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "ImportAnimationsAsync loads only the animations from a file and merges them into the scene.",
+   "quote": "Loads the animations from the file and merges them into the scene.",
+   "loc": {
+    "heading": "ImportAnimationsAsync",
+    "lines": [
+     168,
+     168
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "ImportMeshAsync loads the meshes from the file and adds them to the scene.",
+   "quote": "Loads the meshes from the file and appends them to the scene.",
+   "loc": {
+    "heading": "ImportMeshAsync",
+    "lines": [
+     181,
+     181
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "A data string that is not glTF needs the pluginExtension option to pick the loader; a base64 GLB data string may use the application/octet-stream or model/gltf-binary mime type.",
+   "quote": "When loading from a string that is not glTF data, you must specify the pluginExtension option to tell Babylon which loader to use.",
+   "loc": {
+    "heading": "String encoded model sources",
+    "lines": [
+     221,
+     221
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "Loader-specific options go under pluginOptions.gltf, and per-extension options under its extensionOptions (example: MSFT_lod maxLODsToLoad 1, skipMaterials false).",
+   "quote": "pluginOptions: { gltf: { skipMaterials: false, extensionOptions: { MSFT_lod: { maxLODsToLoad: 1,",
+   "loc": {
+    "heading": "Advanced usage",
+    "lines": [
+     253,
+     263
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "The SceneLoader class is legacy: the module-level functions replace it because they tree-shake better and accept loader options.",
+   "quote": "it has effectively been replaced by module-level scene loader functions, as they result in better tree shaking (smaller bundles) and offer a simple solution for passing in loader options.",
+   "loc": {
+    "heading": "SceneLoader class (legacy)",
+    "lines": [
+     279,
+     279
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "glTF 1.0 is deprecated; the page covers glTF 2.0.",
+   "quote": "glTF 1.0 is deprecated. This page is primarily focused on glTF 2.0.",
+   "loc": {
+    "heading": "Overview",
+    "lines": [
+     70,
+     70
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "The preferred way to register the glTF importer is registerBuiltInLoaders; the static import of @babylonjs/loaders/glTF/2.0 is not recommended.",
+   "quote": "it is preferable to register the glTF file importer via the top-level dynamic loader registration function registerBuiltInLoaders. If you want to import the glTF file importer statically (not recommended), you can do so via: import \"@babylonjs/loaders/glTF/2.0\";",
+   "loc": {
+    "heading": "Usage",
+    "lines": [
+     93,
+     97
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "Draco compression (KHR_mesh_draco_compression) is handled by DracoDecoder and meshopt compression (EXT_meshopt_compression) by MeshoptCompression; KTX2/Basis (KHR_texture_basisu) by KhronosTextureContainer2.",
+   "quote": "Draco compression | KHR_mesh_draco_compression | DracoDecoder | Meshopt compression | EXT_meshopt_compression | MeshoptCompression |",
+   "loc": {
+    "heading": "Loading Codecs Locally",
+    "lines": [
+     107,
+     117
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "By default the decoders are downloaded from the Babylon CDN and run in web workers when available; the page recommends self-hosting (GDPR, CSP).",
+   "quote": "Download the required decoder files from the Babylon CDN. Use web workers (if available) to execute the code. This behavior can lead to issues like GDPR compliance concerns or CSP violations, so we recommend hosting these resources yourself.",
+   "loc": {
+    "heading": "Loading Codecs Locally",
+    "lines": [
+     127,
+     131
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "Decoders can be self-hosted by URL configuration or by injecting decoder modules; meshopt does not support injection yet.",
+   "quote": "Follow the steps in the ESM/NPM Support docs to set this up with the KTX2 and Draco decoders. (Note: Meshopt compression does not yet support injection.)",
+   "loc": {
+    "heading": "Via Resource Injection",
+    "lines": [
+     142,
+     143
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "Any scene loader function takes an options object that customizes the glTF loader plugin; an extension is disabled by setting enabled: false under extensionOptions.",
+   "quote": "Each of the scene loader functions accepts an options object, where you can customize the behavior of the glTF loader plugin.",
+   "loc": {
+    "heading": "Options",
+    "lines": [
+     168,
+     168
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "To disable a glTF extension for one load, set its enabled option to false.",
+   "quote": "To disable an extension on load, set its enabled option:",
+   "loc": {
+    "heading": "Disabling Extensions",
+    "lines": [
+     172,
+     184
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "The loader adds a __root__ node holding every glTF/GLB model; in a default left-handed scene it applies the right-to-left-handed conversion on that root, and in a right-handed scene no conversion is applied.",
+   "quote": "A __root__ node is added to hold every glTF and GLB model. glTF uses a right-handed coordinate system. In Babylon.js's default left-handed scenes, the loader applies the coordinate conversion to this root; in a right-handed scene, no handedness conversion is needed.",
+   "loc": {
+    "heading": "The __root__ node",
+    "lines": [
+     206,
+     206
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "scene.useRightHandedSystem must be set before loading; loadedMeshes[0] is the __root__ node and loadedMeshes[1] the first loaded mesh.",
+   "quote": "Set the scene mode before loading. Do not mirror the imported meshes a second time. loadedMeshes[0] points to the added __root__ node and loadedMeshes[1] points to the first loaded mesh.",
+   "loc": {
+    "heading": "The __root__ node",
+    "lines": [
+     208,
+     210
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S2",
+   "summary": "With the default AUTO mode in a left-handed scene, __root__ has rotationQuaternion [0, 1, 0, 0] and scaling [1, 1, -1]; in a right-handed scene its rotationQuaternion stays null.",
+   "quote": "With the default AUTO coordinate-system mode, its rotationQuaternion is [0, 1, 0, 0] and its scaling is [1, 1, -1] in a left-handed scene. In a right-handed scene, no conversion is needed: rotationQuaternion remains null and the Euler rotation is zero.",
+   "loc": {
+    "heading": "The __root__ node",
+    "lines": [
+     212,
+     212
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S2",
+   "summary": "The doc presents GLTFFileLoader.IncrementalLoading (default true) as a glTF 1.0-only static property that can be set to false.",
+   "quote": "Set this property to false to disable incremental loading, which delays the loader from calling the success callback until after loading the meshes and shaders. Textures always load asynchronously.",
+   "loc": {
+    "heading": "IncrementalLoading",
+    "lines": [
+     242,
+     248
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "In Babylon.js an Animation object describes a transformation, timing and looping applied to a mesh, camera or light, with values at key frames from which in-between frames are computed.",
+   "quote": "an Animation is also a specific object that details a transformation, timing and looping that can then be applied to any mesh, camera or light. To this data is added values at key frames from which Babylon.js calculates the transformations to take place for the in between frames.",
+   "loc": {
+    "heading": "An Introduction to Animation",
+    "lines": [
+     76,
+     76
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "An animation frame is not a rendered frame, and one Animation changes only one property of its target.",
+   "quote": "Frame - an animation frame not a rendered frame of the scene. Animation - similar to a play or film script but applies to just one property of a performer.",
+   "loc": {
+    "heading": "Terminology Used in the Animation Documentation",
+    "lines": [
+     84,
+     86
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "The running performance of an animated target is the Animatable object.",
+   "quote": "Performance - The scripted performer and the actions done by the performer following the script. In Babylon.js this is the animatable object.",
+   "loc": {
+    "heading": "Terminology Used in the Animation Documentation",
+    "lines": [
+     100,
+     100
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "ImportMeshAsync resolves to an ISceneLoaderAsyncResult that starts with a readonly meshes array.",
+   "quote": "export interface ISceneLoaderAsyncResult { … readonly meshes: AbstractMesh[];",
+   "loc": {
+    "heading": "Interface used for the result of ImportMeshAsync",
+    "lines": [
+     48,
+     52
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "ISceneLoaderAsyncResult also carries skeletons, animationGroups, transformNodes and geometries arrays (lights and spriteManagers follow in the same interface).",
+   "quote": "readonly skeletons: Skeleton[]; … readonly animationGroups: AnimationGroup[]; … readonly transformNodes: TransformNode[]; … readonly geometries: Geometry[];",
+   "loc": {
+    "heading": "Interface used for the result of ImportMeshAsync",
+    "lines": [
+     62,
+     77
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "The source argument of every load function can be a URL or data string, a File, or an ArrayBufferView.",
+   "quote": "type SceneSource = string | File | ArrayBufferView;",
+   "loc": {
+    "heading": "export type PluginOptions = ISceneLoaderOptions[\"pluginOptions\"];",
+    "lines": [
+     403,
+     403
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "Common load options: rootUrl (root URL or root URL plus file name), onProgress, pluginExtension, name (file name for binary data), pluginOptions keyed by plugin name with an implicit enabled flag.",
+   "quote": "A string that defines the root url for the scene and resources or the concatenation of rootURL and filename (e.g. http://example.com/test.glb)",
+   "loc": {
+    "heading": "interface ISceneLoaderOptions {",
+    "lines": [
+     410,
+     412
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S4",
+   "summary": "ImportMeshOptions.meshNames filters which meshes are imported; an empty string imports all meshes.",
+   "quote": "An array of mesh names, a single mesh name, or empty string for all meshes that filter what meshes are imported",
+   "loc": {
+    "heading": "export interface ImportMeshOptions extends ISceneLoaderOptions {",
+    "lines": [
+     447,
+     449
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S4",
+   "summary": "ImportAnimationsOptions adds overwriteAnimations, animationGroupLoadingMode and targetConverter (default: find target node by name).",
+   "quote": "When true, animations are cleaned before importing new ones. Animations are appended otherwise",
+   "loc": {
+    "heading": "export interface ImportAnimationsOptions extends ISceneLoaderOptions {",
+    "lines": [
+     472,
+     484
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S4",
+   "summary": "Signature of module-level ImportMeshAsync: (source, scene, options?) resolving to ISceneLoaderAsyncResult.",
+   "quote": "export async function ImportMeshAsync(source: SceneSource, scene: Scene, options?: ImportMeshOptions): Promise<ISceneLoaderAsyncResult> {",
+   "loc": {
+    "heading": "Import meshes into a scene",
+    "lines": [
+     969,
+     969
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S4",
+   "summary": "LoadSceneAsync takes an engine (not a scene) and resolves to the new Scene.",
+   "quote": "export async function LoadSceneAsync(source: SceneSource, engine: AbstractEngine, options?: LoadOptions): Promise<Scene> {",
+   "loc": {
+    "heading": "Load a scene",
+    "lines": [
+     1054,
+     1054
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S4",
+   "summary": "If loading fails, LoadSceneAsync disposes the scene it created.",
+   "quote": "The scene was created here, so dispose it on failure to avoid leaking the partially loaded scene.",
+   "loc": {
+    "heading": "// This is the core implementation of load scene",
+    "lines": [
+     1040,
+     1041
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S4",
+   "summary": "AppendSceneAsync resolves to void (nothing is returned).",
+   "quote": "export async function AppendSceneAsync(source: SceneSource, scene: Scene, options?: AppendOptions): Promise<void> {",
+   "loc": {
+    "heading": "Append a scene",
+    "lines": [
+     1128,
+     1128
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S4",
+   "summary": "LoadAssetContainerAsync resolves to an AssetContainer.",
+   "quote": "export async function LoadAssetContainerAsync(source: SceneSource, scene: Scene, options?: LoadAssetContainerOptions): Promise<AssetContainer> {",
+   "loc": {
+    "heading": "Load a scene into an asset container",
+    "lines": [
+     1201,
+     1201
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S4",
+   "summary": "ImportAnimationsAsync loads the file into an asset container, merges its animations into the scene, then disposes the container; it resolves to void.",
+   "quote": "container.mergeAnimationsTo(scene, scene.animatables.slice(startingIndexForNewAnimatables), targetConverter); container.dispose();",
+   "loc": {
+    "heading": "// Reset, stop and dispose all animations before loading new ones",
+    "lines": [
+     1282,
+     1283
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S4",
+   "summary": "With overwriteAnimations true, existing animatables are reset, all animations stopped, all animation groups disposed and node animations cleared before import.",
+   "quote": "if (overwriteAnimations) { … Reset, stop and dispose all animations before loading new ones",
+   "loc": {
+    "heading": "No scene available to load animations to",
+    "lines": [
+     1235,
+     1236
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "The SceneLoader class is @deprecated in 9.40.0 but stays available; the module-level functions are preferred.",
+   "quote": "@deprecated The module level functions are more efficient for bundler tree shaking and allow plugin options to be passed through. Future improvements to scene loading will primarily be in the module level functions. The SceneLoader class will remain available",
+   "loc": {
+    "heading": "Class used to load scene from various file formats using registered plugins",
+    "lines": [
+     1314,
+     1314
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S4",
+   "summary": "Lower-case registerSceneLoaderPlugin is deprecated in favour of RegisterSceneLoaderPlugin.",
+   "quote": "@deprecated Please use {@link RegisterSceneLoaderPlugin} instead.",
+   "loc": {
+    "heading": "export function RegisterSceneLoaderPlugin(plugin: ISceneLoaderPlugin | ISceneLoaderPluginAsync | ISceneLoaderPluginFactory): void {",
+    "lines": [
+     924,
+     924
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S4",
+   "summary": "When no plugin is registered for a file extension, the loader logs a warning and falls back to the .babylon plugin.",
+   "quote": "\"Unable to find a plugin to load \" + … \" files. Trying to use .babylon default plugin.",
+   "loc": {
+    "heading": "function getPluginForExtension(extension: string, returnDefault: boolean): IRegisteredPlugin | undefined {",
+    "lines": [
+     514,
+     517
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S4",
+   "summary": "Setting enabled: false for a plugin in pluginOptions makes the load throw an error.",
+   "quote": "if (pluginOptions?.[registeredPlugin.plugin.name]?.enabled === false) { throw new Error(`The '${registeredPlugin.plugin.name}' plugin is disabled via the loader options passed to the loading operation.`);",
+   "loc": {
+    "heading": "throw new Error(`No plugin or fallback for ${pluginExtension ?? fileInfo.url}`);",
+    "lines": [
+     711,
+     712
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S4",
+   "summary": "Options are passed only to plugins that provide a factory; a factory plugin is instantiated once per load operation.",
+   "quote": "For plugin factories, the plugin is instantiated on each SceneLoader operation. … Given this, options are only supported for plugins that provide a factory function.",
+   "loc": {
+    "heading": "throw new Error(\"Loading from ArrayBufferView can not be used with plugins that don't support binary loading.\");",
+    "lines": [
+     719,
+     721
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S5",
+   "summary": "GLTFLoaderCoordinateSystemMode has AUTO (convert to the scene's current handedness) and FORCE_RIGHT_HANDED (sets useRightHandedSystem on the scene).",
+   "quote": "Automatically convert the glTF right-handed data to the appropriate system based on the current coordinate system mode of the scene. … Sets the useRightHandedSystem flag on the scene.",
+   "loc": {
+    "heading": "Mode that determines the coordinate system to use.",
+    "lines": [
+     81,
+     86
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S5",
+   "summary": "GLTFLoaderAnimationStartMode is NONE, FIRST or ALL; the loader option animationStartMode defaults to FIRST, so the first animation starts on load.",
+   "quote": "The animation start mode. Defaults to FIRST. … public animationStartMode = GLTFLoaderAnimationStartMode.FIRST;",
+   "loc": {
+    "heading": "class GLTFLoaderBaseOptions {",
+    "lines": [
+     214,
+     216
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S5",
+   "summary": "coordinateSystemMode defaults to AUTO; createInstances defaults to true (instances when several glTF nodes use the same mesh).",
+   "quote": "The coordinate system mode. Defaults to AUTO. … Defines if the loader should create instances when multiple glTF nodes point to the same glTF mesh. Defaults to true.",
+   "loc": {
+    "heading": "class GLTFLoaderBaseOptions {",
+    "lines": [
+     229,
+     236
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S5",
+   "summary": "loadMorphTargets defaults to true; useMaxMorphTargetInfluencers (default true) sets numMaxInfluencers = numTargets and optimizeInfluencers = false so the morph shader compiles once.",
+   "quote": "When loading a mesh with morph targets, configure its MorphTargetManager so the morph shader is compiled once for all targets (`numMaxInfluencers = numTargets`, `optimizeInfluencers = false`).",
+   "loc": {
+    "heading": "class GLTFLoaderBaseOptions {",
+    "lines": [
+     249,
+     250
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S5",
+   "summary": "Disabling useMaxMorphTargetInfluencers drives the shader with only non-zero influencers, cheaper for very many targets but recompiling during animation.",
+   "quote": "That is cheaper per frame for meshes with very large morph target counts, but recompiles the shader during animation. Defaults to true.",
+   "loc": {
+    "heading": "class GLTFLoaderBaseOptions {",
+    "lines": [
+     254,
+     257
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S5",
+   "summary": "loadNodeAnimations and loadSkins default to true; a joint's animation still loads when loadSkins is true even if loadNodeAnimations is false.",
+   "quote": "Defines if the loader should load node animations. Defaults to true. … NOTE: The animation of this node will still load if the node is also a joint of a skin and `loadSkins` is true.",
+   "loc": {
+    "heading": "class GLTFLoaderBaseOptions {",
+    "lines": [
+     260,
+     263
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S5",
+   "summary": "glTF animations are in seconds; the loader converts them to frames at targetFps, default 60.",
+   "quote": "When loading glTF animations, which are defined in seconds, target them to this FPS. Defaults to 60.",
+   "loc": {
+    "heading": "class GLTFLoaderBaseOptions {",
+    "lines": [
+     281,
+     283
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S5",
+   "summary": "useRangeRequests (default false) loads binary glTF with HTTP range requests and disables offline support and the validator.",
+   "quote": "Defines if the loader should use range requests when load binary glTF files from HTTP. … Enabling will disable offline support and glTF validator.",
+   "loc": {
+    "heading": "class GLTFLoaderBaseOptions {",
+    "lines": [
+     304,
+     305
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S5",
+   "summary": "GLTFLoaderDefaultOptions can be mutated to change loader defaults globally; per-call options go to the load function.",
+   "quote": "Override the properties of this object to globally change the default loader options. … To specify options for a specific load call, pass those options into the associated load function.",
+   "loc": {
+    "heading": "The default GLTF loader options.",
+    "lines": [
+     334,
+     337
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S5",
+   "summary": "customRootNode replaces the auto-created root; passing null creates no root node.",
+   "quote": "If not defined, a root node will be automatically created. … You can also pass null if you don't want a root node to be created.",
+   "loc": {
+    "heading": "Defines if the loader should capture performance counters.",
+    "lines": [
+     403,
+     406
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S5",
+   "summary": "extensionOptions holds per-extension options, each with an implicit enabled flag.",
+   "quote": "Defines options for glTF extensions. … 1. Adding an implicit 'enabled' property to the options for each extension.",
+   "loc": {
+    "heading": "Defines if the loader should capture performance counters.",
+    "lines": [
+     409,
+     413
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S5",
+   "summary": "Setting preprocessUrlAsync allows parent-relative asset URIs and makes the callback responsible for URI safety.",
+   "quote": "Setting this function allows parent-relative asset URIs and makes the callback responsible for URI safety.",
+   "loc": {
+    "heading": "Function called before loading a URL referenced by the asset.",
+    "lines": [
+     459,
+     459
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S5",
+   "summary": "IncrementalLoading and HomogeneousCoordinates are glTF 1.0 (V1) static options marked @internal in the 9.40.0 source.",
+   "quote": "Begin V1 options … public static IncrementalLoading = true;",
+   "loc": {
+    "heading": "// Begin V1 options",
+    "lines": [
+     519,
+     528
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S5",
+   "summary": "The glTF plugin factory builds a GLTFFileLoader from the options under its plugin name (gltf) for each load.",
+   "quote": "public createPlugin(options: SceneLoaderPluginOptions): ISceneLoaderPluginAsync { return new GLTFFileLoader(options[GLTFFileLoaderMetadata.name]);",
+   "loc": {
+    "heading": "public createPlugin(options: SceneLoaderPluginOptions): ISceneLoaderPluginAsync {",
+    "lines": [
+     1082,
+     1083
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S5",
+   "summary": "RegisterGLTFFileLoader registers the plugin once; later calls do nothing. glTFFileLoader.ts calls it as an import side effect, glTFFileLoader.pure.ts does not.",
+   "quote": "Registers the GLTFFileLoader scene loader plugin. … Safe to call multiple times; only the first call has an effect.",
+   "loc": {
+    "heading": "let _Registered = false;",
+    "lines": [
+     1472,
+     1473
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S6",
+   "summary": "glTF is right-handed with +Y up, +Z forward and -X right; an asset's front faces +Z.",
+   "quote": "glTF uses a right-handed coordinate system. glTF defines +Y as up, +Z as forward, and -X as right; the front of a glTF asset faces +Z.",
+   "loc": {
+    "heading": "3.4. Coordinate System and Units",
+    "lines": [
+     1346,
+     1346
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S6",
+   "summary": "glTF linear distances are meters, angles radians, positive rotation counterclockwise.",
+   "quote": "The units for all linear distances are meters. All angles are in radians. Positive rotation is counterclockwise.",
+   "loc": {
+    "heading": "3.4. Coordinate System and Units",
+    "lines": [
+     1350,
+     1354
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S6",
+   "summary": "A skin has a required joints list of node indices and optional inverseBindMatrices that bring skinned coordinates into each joint's space; joint order must match the matrix order.",
+   "quote": "Each skin is defined by a REQUIRED joints property that lists the indices of nodes used as joints to pose the skin and an OPTIONAL inverseBindMatrices property that points to an accessor with inverse bind matrices data used to bring coordinates being skinned into the same space as each joint.",
+   "loc": {
+    "heading": "3.7.3.1. Overview",
+    "lines": [
+     2388,
+     2390
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S6",
+   "summary": "inverseBindMatrices must be float MAT4, with at least as many elements as joints, and a fourth row of [0, 0, 0, 1].",
+   "quote": "An accessor referenced by inverseBindMatrices MUST have floating-point components of \"MAT4\" type. The number of elements of the accessor referenced by inverseBindMatrices MUST greater than or equal to the number of joints elements.",
+   "loc": {
+    "heading": "3.7.3.1. Overview",
+    "lines": [
+     2400,
+     2400
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S6",
+   "summary": "Skinning is linear blend skinning; inverse bind matrices, when present, must be applied before the base node transforms.",
+   "quote": "the per-vertex transformation matrices are computed as weighted linear sums of the joint transformation matrices. Note that per-joint inverse bind matrices (when present) MUST be applied before the base node transforms.",
+   "loc": {
+    "heading": "3.7.3.3. Skinned Mesh Attributes",
+    "lines": [
+     2476,
+     2476
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S6",
+   "summary": "At most 4 joints influence a vertex per JOINTS_n/WEIGHTS_n set; JOINTS_n are unsigned byte/short VEC4, WEIGHTS_n float or normalized unsigned byte/short.",
+   "quote": "The number of joints that influence one vertex is limited to 4 per set, so the referenced accessors MUST have VEC4 type and following component types:",
+   "loc": {
+    "heading": "3.7.3.3. Skinned Mesh Attributes",
+    "lines": [
+     2502,
+     2506
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S6",
+   "summary": "Joint weights must not be negative and float weights should sum as close as possible to 1.0 per vertex; normalized integer weights must sum to 255 or 65535.",
+   "quote": "The joint weights for each vertex MUST NOT be negative. … When the weights are stored using float component type, their linear sum SHOULD be as close as reasonably possible to 1.0 for a given vertex.",
+   "loc": {
+    "heading": "3.7.3.3. Skinned Mesh Attributes",
+    "lines": [
+     2508,
+     2514
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S6",
+   "summary": "A morph target adds a weighted sum of target attributes to the base attributes.",
+   "quote": "A morph target is a morphable Mesh where the primitives' attributes are obtained by adding the original attributes to a weighted sum of the target",
+   "loc": {
+    "heading": "3.7.2.2. Morph Targets",
+    "lines": [
+     2210,
+     2210
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S6",
+   "summary": "Clients should support morphing POSITION, NORMAL and TANGENT, and may support TEXCOORD_n and COLOR_n; all primitives must have the same number of targets in the same order.",
+   "quote": "Client implementations SHOULD support at least three attributes — POSITION, NORMAL, and TANGENT — for morphing. Client implementations MAY optionally support morphed TEXCOORD_n and/or COLOR_n attributes.",
+   "loc": {
+    "heading": "3.7.2.2. Morph Targets",
+    "lines": [
+     2233,
+     2237
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S6",
+   "summary": "The spec sets no limit on the number of morph targets; clients should support at least eight morphed attributes.",
+   "quote": "The number of morph targets is not limited. Client implementations SHOULD support at least eight morphed attributes.",
+   "loc": {
+    "heading": "3.7.2.2. Morph Targets",
+    "lines": [
+     2370,
+     2370
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S6",
+   "summary": "Morph weights come from node.weights, else mesh.weights, else all zero.",
+   "quote": "When an instantiated mesh has morph targets, it MUST use morph weights specified with the node.weights property. When the latter is undefined, mesh.weights property MUST be used instead.",
+   "loc": {
+    "heading": "3.7.4. Instantiation",
+    "lines": [
+     2570,
+     2570
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S6",
+   "summary": "glTF 2.0 animation can target only node transforms and morph target weights.",
+   "quote": "glTF 2.0 only supports animating node transforms and morph target weights.",
+   "loc": {
+    "heading": "3.11. Animations",
+    "lines": [
+     3212,
+     3212
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S6",
+   "summary": "Animation sampler inputs are times in seconds; interpolation is LINEAR, STEP or CUBICSPLINE.",
+   "quote": "a set of floating-point scalar values representing linear time in seconds; … Supported interpolation values include LINEAR, STEP, and CUBICSPLINE.",
+   "loc": {
+    "heading": "3.11. Animations",
+    "lines": [
+     3388,
+     3388
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S6",
+   "summary": "A node with a skin requires JOINTS_0 and WEIGHTS_0 on every primitive; TRS compose as T * R * S, and an animated node must not use matrix.",
+   "quote": "When the node contains skin, all mesh.primitives MUST contain JOINTS_0 and WEIGHTS_0 attributes.",
+   "loc": {
+    "heading": "5.25. Node",
+    "lines": [
+     7242,
+     7242
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S7",
+   "summary": "Animation constructor: new Animation(name, property, frames_per_second, property_type, loop_mode).",
+   "quote": "const myAnim = new Animation(name, property, frames_per_second, property_type, loop_mode);",
+   "loc": {
+    "heading": "Creating the animation",
+    "lines": [
+     72,
+     72
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S7",
+   "summary": "Animation frames per second is independent of the render frame rate.",
+   "quote": "frames per second - number, the number of animation frames per second (independent of the scene rendering frames per second)",
+   "loc": {
+    "heading": "Creating the animation",
+    "lines": [
+     78,
+     78
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S7",
+   "summary": "The doc lists property types COLOR3, FLOAT, MATRIX, QUATERNION, VECTOR2 and VECTOR3.",
+   "quote": "BABYLON.Animation.ANIMATIONTYPE_COLOR3 BABYLON.Animation.ANIMATIONTYPE_FLOAT BABYLON.Animation.ANIMATIONTYPE_MATRIX BABYLON.Animation.ANIMATIONTYPE_QUATERNION BABYLON.Animation.ANIMATIONTYPE_VECTOR2 BABYLON.Animation.ANIMATIONTYPE_VECTOR3",
+   "loc": {
+    "heading": "Creating the animation",
+    "lines": [
+     82,
+     92
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S7",
+   "summary": "Loop modes: CYCLE restarts, CONSTANT holds the final value, RELATIVE repeats adding key gradients, RELATIVE_FROM_CURRENT adds to the current value, YOYO reverses direction.",
+   "quote": "BABYLON.Animation.ANIMATIONLOOPMODE_CYCLE - Restart the animation from initial value BABYLON.Animation.ANIMATIONLOOPMODE_CONSTANT - Pause the animation at the final value",
+   "loc": {
+    "heading": "Creating the animation",
+    "lines": [
+     96,
+     98
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S7",
+   "summary": "YOYO loop mode reverses direction at the end instead of restarting.",
+   "quote": "BABYLON.Animation.ANIMATIONLOOPMODE_YOYO - The animation will reverse its direction when it reaches the end instead of restarting from the beginning",
+   "loc": {
+    "heading": "Creating the animation",
+    "lines": [
+     100,
+     102
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S7",
+   "summary": "Keys are an array of { frame, value } objects set with setKeys.",
+   "quote": "The key frames of an animation are held in an array of objects, each containing the following two properties: frame - the frame number value - for the property being changed",
+   "loc": {
+    "heading": "Set Key Frames",
+    "lines": [
+     106,
+     110
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S7",
+   "summary": "scene.beginAnimation(target, from, to) starts every animation in target.animations; a fourth argument true makes it loop.",
+   "quote": "Note that when beginAnimation is called, every animation stored in the target.animations array will start.",
+   "loc": {
+    "heading": "beginAnimation",
+    "lines": [
+     154,
+     154
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S7",
+   "summary": "The fourth beginAnimation parameter set to true makes the animation loop.",
+   "quote": "If a looping animation is desired, set the fourth parameter to true.",
+   "loc": {
+    "heading": "beginAnimation",
+    "lines": [
+     164,
+     166
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S7",
+   "summary": "beginDirectAnimation(target, animations, from, to, loop) applies animations without storing them; they are not registered in scene.animations.",
+   "quote": "Be aware that animations applied with scene.beginDirectAnimation do not belong to any object or the scene, so the scene is not aware of them and they do not register in scene.animations.",
+   "loc": {
+    "heading": "beginDirectAnimation",
+    "lines": [
+     188,
+     188
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S7",
+   "summary": "beginAnimation and beginDirectAnimation return an Animatable with pause, restart, stop and reset.",
+   "quote": "Both scene.beginAnimation and scene.beginDirectAnimation return an Animatable object that can be referenced when needed to change the state of the animation.",
+   "loc": {
+    "heading": "Animatable",
+    "lines": [
+     194,
+     194
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "is a __root__ node always added to a loaded glTF?",
+   "facts": [
+    "F19",
+    "F20",
+    "F53"
+   ],
+   "note": "the glTF doc says a __root__ is added for every model and loadedMeshes[0] is it; the 9.40.0 source adds the condition that customRootNode replaces it and null creates no root"
+  },
+  {
+   "id": "X2",
+   "topic": "is GLTFFileLoader.IncrementalLoading a public setting?",
+   "facts": [
+    "F22",
+    "F56"
+   ],
+   "note": "the glTF doc shows it as a settable glTF 1.0 property; the 9.40.0 source marks it @internal among the V1 options"
+  }
+ ]
+}

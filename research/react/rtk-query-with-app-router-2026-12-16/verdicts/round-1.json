@@ -1,0 +1,1078 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3,
+      "note": "envelope; its claims take the strictest role of what it summarizes (roles 1-3, 5), so ranks 1-4"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": null
+    },
+    {
+      "heading": "## Related",
+      "role": null
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^rdx-next]",
+      "url": "https://redux.js.org/usage/nextjs",
+      "cache": "cache/d66cc5715c71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux.js.org/"
+    },
+    {
+      "ref": "[^rtkq-ssr]",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/server-side-rendering",
+      "cache": "cache/59cb8a19ac69.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux-toolkit.js.org/"
+    },
+    {
+      "ref": "[^rtkq-refetch]",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/automated-refetching",
+      "cache": "cache/2e52b3c140eb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux-toolkit.js.org/"
+    },
+    {
+      "ref": "[^next-mutating]",
+      "url": "https://nextjs.org/docs/app/getting-started/mutating-data",
+      "cache": "cache/71e1d57d6ade.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^gh-4251]",
+      "url": "https://github.com/reduxjs/redux-toolkit/discussions/4251",
+      "cache": "cache/2f4cc7ec2c3a.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^gh-3508]",
+      "url": "https://github.com/reduxjs/redux-toolkit/issues/3508",
+      "cache": "cache/a2bb72405a11.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^gh-4181]",
+      "url": "https://github.com/reduxjs/redux-toolkit/issues/4181",
+      "cache": "cache/58031b8256cb.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^gh-5489]",
+      "url": "https://github.com/reduxjs/redux-toolkit/issues/5489",
+      "cache": "cache/8f032f469da4.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 55,
+    "checked_roles_1_5": 55,
+    "claims_role_6": 24,
+    "checked_role_6": 24,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Redux's own guide creates the store per request with a makeStore function, provides it from a StoreProvider Client Component that holds it in a useState lazy initializer, and lets only Client Components touch it",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only interact with the Redux store in client components because only client components have access to React context",
+      "note": "makeStore (l.168), useState(makeStore) in a 'use client' StoreProvider (l.251-271) also confirmed."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "It recommends RTK Query for data fetching on the client only, and fetch in async Server Components for data fetching on the server",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We recommend using RTK Query for data fetching on the client only. Data fetching on the server should use fetch requests from async RSCs.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "RTK Query's tag invalidation refetches or removes RTK Query's own cached data",
+      "source": "[^rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If cache data is being invalidated, it will either refetch the providing query (if components are still using that data) or remove the data from the cache.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "the Next.js cache is revalidated by revalidatePath or revalidateTag in a Server Function",
+      "source": "[^next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can revalidate the Next.js cache and show the updated data by calling revalidatePath or revalidateTag within the Server Function",
+      "note": "States which calls revalidate, not that one must be made; reads as mechanism, not a raised modal."
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A Next.js server can handle multiple requests simultaneously, so the Redux store should be created per request and not shared across requests",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A Next.js server can handle multiple requests simultaneously. This means that the Redux store should be created per request and that the store should not be shared across requests.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Next.js applications are rendered twice ... the store has to be initialized on the server and re-initialized on the client with the same data to avoid a hydration error",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "So the Redux store will have to be initialized on the server and then re-initialized on the client with the same data in order to avoid hydration issues.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "any component that creates, provides, reads or writes the store needs to be a Client Component, because accessing the store requires React context, which only Client Components have",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any component that interacts with the Redux store (creating it, providing it, reading from it, or writing to it) needs to be a client component.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "RTK Query follows the same line and stays on the client; server data comes from fetch in async Server Components",
+      "source": "[^rdx-next]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "We recommend using RTK Query for data fetching on the client only. Data fetching on the server should use fetch requests from async RSCs.",
+      "note": "The guide gives a recommendation (recommend / should); the thesis writes it as a plain statement of behaviour. It also ties RTK Query to 'the same line' (the context reasoning), a link the guide does not draw."
+    },
+    {
+      "id": "C9",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "In the guide's words, a global store variable is shared across requests, so the store \"could be contaminated with data from other requests\"",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you define global variables (like the Redux store) they will be shared across requests. This is a problem because the Redux store could be contaminated with data from other requests.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "These recommendations are specific to the App Router; SPAs don't execute on the server and can define the store as a global variable",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These recommendations are specific to applications written with the Next.js App Router. Single Page Applications (SPAs) don't execute on the server and therefore can define stores as global variables.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "makeStore: a function that returns a new store for each request, replacing a global or module-singleton store variable",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "move from defining store as a global or module-singleton variable, to defining a makeStore function that returns a new store for each request",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "StoreProvider: a Client Component that creates the store and shares it with the React-Redux Provider; it sits above where the store is used, in a layout if all routes under it need the store, or in one route if only that route does",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can locate the store in the layout component if all the routes using that layout need the store. Or if the store is only used in a specific route you can create and provide the store in that route handler.",
+      "note": "Both options keep their conditions."
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "RSCs render only on the server and can be async functions that fetch data while rendering; they cannot use hooks or context, so they should not read or write the Redux store",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RSCs should not read or write the Redux store - RSCs cannot use hooks or context.",
+      "note": "l.118 covers 'only renders on the server' and async functions."
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "a tag is a label attached to cached data, read after a mutation to decide whether the mutation affects that data; tag types are declared in tagTypes on createApi, queries attach tags with providesTags, and mutations name tags with invalidatesTags",
+      "source": "[^rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It can be considered as a 'label' attached to cached data that is read after a mutation, to decide whether the data should be affected by the mutation.",
+      "note": "tagTypes in createApi at l.109; providesTags l.117-119; invalidatesTags l.125-127."
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "a Server Function is an asynchronous function that runs on the server and is called from the client over a network request; within it, revalidatePath or revalidateTag revalidates the Next.js cache after a mutation",
+      "source": "[^next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A Server Function is an asynchronous function that runs on the server. You can call them from the client through a network request, which is why they must be asynchronous.",
+      "note": "Revalidation half at l.471."
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "a parent component passes initial data to StoreProvider as a prop, and Client Components below the provider use the store through the React-Redux hooks",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "define that data as a prop on the client StoreProvider component ... In all client components further down the tree, you can use the store exactly as you would normally using the hooks",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "lib/store.ts exports makeStore = () => configureStore({ reducer: {} }) instead of a store instance",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export const makeStore = () => { return configureStore({ reducer: {} }) }",
+      "note": "Also 'We don't have a store variable exported' (l.209)."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "app/StoreProvider.tsx starts with 'use client', calls const [store] = useState<AppStore>(makeStore) and renders <Provider store={store}>{children}</Provider>",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const [store] = useState<AppStore>(makeStore) return <Provider store={store}>{children}</Provider>",
+      "note": "'use client' at l.251."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The guide (last updated 2026-11-14) uses this useState lazy initializer for the store; its only useRef is in the per-route ProductName example",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Last updated on Nov 14, 2026",
+      "note": "Searched 'useRef' on the page: hits only at l.401, 421, 453, 471, all in ProductName."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The lazy initializer runs only on the first render, so the store is created exactly once; the component renders once per request on the server, but may re-render several times on the client when stateful Client Components sit above it or it holds other mutable state",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The lazy initializer passed to useState runs only on the first render, so the store is created exactly once. This component will only be rendered once per request on the server, but might be re-rendered multiple times",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Client Components further down use the store through the React-Redux hooks, for which the guide exports pre-typed useAppDispatch, useAppSelector and useAppStore",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export const useAppDispatch = useDispatch.withTypes<AppDispatch>() export const useAppSelector = useSelector.withTypes<RootState>() export const useAppStore = useStore.withTypes<AppStore>()",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "define that data as a prop on StoreProvider and set it with a slice action: the lazy initializer calls makeStore(), dispatches initializeCount(count) on the new store, and returns it",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const newStore = makeStore() newStore.dispatch(initializeCount(count)) return newStore",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With client-side navigation through next/navigation, only the route component re-renders, so a store provided in the layout is preserved across route changes, and per-route data in it must be reset when the route changes",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you are using the store for per-route data then you will need to reset the route-specific data in the store when the route changes.",
+      "note": "'will need to' and 'must' are the same level."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "ProductName dispatches initializeProduct(product) behind const initialized = useRef(false), so the store is initialized once per route change",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The initialized ref is used to ensure that the store is only initialized once per route change.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When a subscription is added for a query endpoint, a request is sent only if no cache data exists; otherwise the cached data is served",
+      "source": "[^rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when a subscription is added for a query endpoint, a request will be sent only if the cache data does not already exist. If it exists, the existing data will be served instead.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A query's providesTags determines which tags are attached to its cached data",
+      "source": "[^rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A query can have its cached data provide tags. Doing so determines which 'tag' is attached to the cached data returned by the query.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When a mutation invalidates tags that a query cache provided, that cached data is either refetched (if components still use it) or removed from the cache",
+      "source": "[^rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it will either refetch the providing query (if components are still using that data) or remove the data from the cache.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Server Functions cannot be defined in Client Components, but Client Components can invoke them by importing them from a file with the \"use server\" directive",
+      "source": "[^next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's not possible to define Server Functions in Client Components. However, you can invoke them in Client Components by importing them from a file that has the \"use server\" directive",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Within the Server Function, revalidatePath or revalidateTag revalidates the Next.js cache and shows the updated data",
+      "source": "[^next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can revalidate the Next.js cache and show the updated data by calling revalidatePath or revalidateTag within the Server Function",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "refresh() refreshes the client router but does not revalidate tagged data; that takes updateTag or revalidateTag",
+      "source": "[^next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This refreshes the client router ... The refresh() function does not revalidate tagged data. To revalidate tagged data, use updateTag or revalidateTag instead.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "RTK Query supports SSR with Next.js through rehydration combined with next-redux-wrapper: in getStaticProps or getServerSideProps, dispatch each query's initiate action, wait with await Promise.all(dispatch(api.util.getRunningQueriesThunk())), and configure extractRehydrationInfo in createApi",
+      "source": "[^rtkq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RTK Query supports Server Side Rendering (SSR) with Next.js via rehydration in combination with next-redux-wrapper.",
+      "note": "Workflow steps l.~85-95 match."
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The Redux guide names next-redux-wrapper and getServerSideProps as the Pages Router's way to set up Redux",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you're using the Pages Router, Redux setup is primarily handled by using the next-redux-wrapper library, which integrates a Redux store with the Pages Router data fetching methods like getServerSideProps.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The SSR page does not mention the App Router or Server Components",
+      "source": "[^rtkq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "not found: searched 'app router', 'server component', 'rsc', 'app dir' in cache/59cb8a19ac69.txt",
+      "note": "Absence claim; confirmed by search."
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "for the App Router, the Redux guide calls receiving server-fetched data through Server Components \"a future capability\" that will require changes to both React and RTK Query",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In the future, RTK Query may be able to receive data fetched on the server via React Server Components, but that is a future capability that will require changes to both React and RTK Query.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "the new store starts with count set through initializeCount, and later re-renders of the provider keep that store, since the lazy initializer runs only on the first render",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The lazy initializer passed to useState runs only on the first render, so the store is created exactly once.",
+      "note": "Code matches the guide's l.338-346."
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "only the route component re-renders, the store is the same instance, and product 2's page renders product 1's name until the store is initialized for the new route",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The store provided in the layout is the same instance as before, so it still holds the name of product 1, and product 2's page would render that stale value until the store is initialized",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "With ProductName dispatching initializeProduct(product) on its first render, the store gets product 2's data",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we need to set the value in the store any time the ProductName component is initially rendered, which happens on any route change to the product detail route.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "on completion RTK Query registers the 'Post' tag as invalidated and removes the previously provided 'Post' tags; because the component is still subscribed, the /posts request fires again and registers new tags",
+      "source": "[^rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Upon completion, RTK Query internally registers that the 'Post' tag is now invalidated, and removes the previously provided 'Post' tags from the cache",
+      "note": "Refire and new tags at l.751."
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "the Next.js cache for /posts is revalidated before the redirect; the order matters, because redirect throws a control-flow exception and no code after it runs",
+      "source": "[^next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Calling redirect throws a framework handled control-flow exception. Any code after it won't execute. If you need fresh data, call revalidatePath or revalidateTag beforehand.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The RTK Query mutation of §4.3 does not replace this call: the Redux guide says that after a mutation you should also invalidate the cache with revalidatePath or revalidateTag",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After a mutation you should also invalidate the cache by calling revalidatePath or revalidateTag as appropriate.",
+      "note": "The guide's rule covers any mutation; applying it to an RTK Query mutation is a direct instance."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The Redux store should be created per request and should not be shared across requests",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Redux store should be created per request and that the store should not be shared across requests.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "No global stores: the store should not be defined as a global variable",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "No global stores - Because the Redux store is shared across requests, it should not be defined as a global variable.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Server Components should not read or write the Redux store; doing so violates the App Router's architecture",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Having an RSC read or write values from a global store violates the architecture of the Next.js App Router.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The store should only contain mutable data, used sparingly for data meant to be global and mutable",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The store should only contain mutable data - We recommend that you use your Redux sparingly for data intended to be global and mutable.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Any component that creates, provides, reads or writes the store needs to be a Client Component",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any component that interacts with the Redux store (creating it, providing it, reading from it, or writing to it) needs to be a client component.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Per-route data in a layout store will need to be reset on route navigation",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "with a singleton store defined in the layout, route-specific data will need to be selectively reset on route navigation",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "In an app with login, routes that render different data per user will need the route cache disabled with export const dynamic = 'force-dynamic'",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "routes ... that render different data based on the user you will need to disable the route cache by using the dynamic export from the route handler",
+      "note": "Value 'force-dynamic' at l.510."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "After a mutation you should also invalidate the cache with revalidatePath or revalidateTag",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After a mutation you should also invalidate the cache by calling revalidatePath or revalidateTag as appropriate.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "RTK Query is recommended for data fetching on the client only; data fetching on the server should use fetch from async Server Components",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We recommend using RTK Query for data fetching on the client only. Data fetching on the server should use fetch requests from async RSCs.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "For App Router apps, the guide recommends you should use Redux only for globally shared, mutable data, and Next.js state (search params, route parameters, form state), React context and hooks for the rest",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For App Router applications we recommend that you should: only use Redux for globally shared, mutable data",
+      "note": "Second item at l.542."
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Server Functions must be asynchronous, because the client calls them through a network request",
+      "source": "[^next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can call them from the client through a network request, which is why they must be asynchronous.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Tag forms: a plain string ('Post') or { type: string, id?: string | number }; providesTags and invalidatesTags take an array of these or a callback that receives the result, the error and the original argument",
+      "source": "[^rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "That function will be passed the result as the first argument, the response error as the second argument, and the argument originally passed into the query method as the third argument.",
+      "note": "Tag shape at l.111."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "a type-only tag invalidates every provided tag of that type, with or without an ID; a type plus ID invalidates only provided tags with that exact type and ID",
+      "source": "[^rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A tag with a type and an ID, like { type: 'Post', id: 1 }, invalidates only provided tags with that exact type and ID.",
+      "note": "Type-only rule at l.938."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "once the render is sent and the store is removed from memory, you may call store.dispatch(api.util.resetApiState()) so no rogue timers are left running",
+      "source": "[^rtkq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you may wish to also call store.dispatch(api.util.resetApiState()) to ensure that no rogue timers are left running.",
+      "note": "'may' kept. The 'Pages Router' label of the bullet is the doc's scoping; the page's Next.js section is the getStaticProps/getServerSideProps workflow."
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "with Static Site Generation you may set refetchOnMountOrArgChange to a value such as 900 seconds to avoid stale data",
+      "source": "[^rtkq-ssr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In order to avoid providing stale data with Static Site Generation (SSG), you may wish to set refetchOnMountOrArgChange to a reasonable value such as 900 (seconds)",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In the App Router a global store variable is shared across requests",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you define global variables (like the Redux store) they will be shared across requests.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the store is created per request with makeStore and is not shared",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "defining a makeStore function that returns a new store for each request",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Harm: the store could be contaminated with data from other requests",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Redux store could be contaminated with data from other requests.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "in an SPA, which does not execute on the server, a global store is fine",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Single Page Applications (SPAs) don't execute on the server and therefore can define stores as global variables.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Redux guide recommends RTK Query for data fetching on the client only, and fetch from async Server Components on the server",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We recommend using RTK Query for data fetching on the client only. Data fetching on the server should use fetch requests from async RSCs.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A Redux Toolkit maintainer gives the reasons: no context in RSC, so hooks won't work; single render run in RSC and SSR, so only loading states; no good way to carry data from RSC through SSR into the browser without a lot of injection code",
+      "source": "[^gh-4251]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there is no context in RSC, so your hooks won't work / there is only a single render run in RSC and SSR, so you'd only render \"loading\" states",
+      "note": "Author phryneas is badged Maintainer; third reason also present. Rank 6, role 6 only."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In 2023 a maintainer summed up the state then: in Client Components RTK Query effectively works, but not for SSR, and in RSC it is \"probably not a particularly useful/good idea\"",
+      "source": "[^gh-3508]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In client components, it effectively already works, but not for SSR. In RSC, it's probably not a particularly useful/good idea.",
+      "note": "Issue opened Jun 7, 2023 by markerikson quoting Lenz."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "RTK Query's invalidation decides which of its own cached data is refetched or removed",
+      "source": "[^rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A mutation can invalidate specific cached data based on the tags. Doing so determines which cached data will be either refetched or removed from the cache.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the Next.js cache is revalidated by revalidatePath or revalidateTag within a Server Function",
+      "source": "[^next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can revalidate the Next.js cache and show the updated data by calling revalidatePath or revalidateTag within the Server Function",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the Redux guide says to also make that call after a mutation",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After a mutation you should also invalidate the cache by calling revalidatePath or revalidateTag as appropriate.",
+      "note": "In the guide 'also' follows the route-cache advice, not RTK Query; the doc's italic 'also' leans toward 'in addition to RTK Query', but the literal claim holds."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Harm: Next.js gives the call as the way to get fresh data after a mutation",
+      "source": "[^next-mutating]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "After a mutation, you may want to refresh the current page to show the latest data. You can do this by calling refresh",
+      "note": "The page gives revalidatePath/revalidateTag as one way ('you can'), and also refresh() and updateTag; 'the way' is stronger than the page."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the guide's Mutations check: perform a mutation, navigate away and back, and ensure the data is updated",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Mutations - Check that the store is compatible with the Next.js App Router caches by performing a mutation and then navigating away from the route and back to the original route to ensure that the data is updated.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "refresh() alone does not revalidate tagged data",
+      "source": "[^next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The refresh() function does not revalidate tagged data.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Setting route data in useEffect would not work: useEffect runs only on the client, so the server render would not match the client render, giving hydration errors or flicker",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "initializing the store with a useEffect would not work because useEffect only runs on the client. This would result in hydration errors or flicker",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The guide says the App Router has \"four separate caches\" and names the route cache as the most likely to cause issues, for routes that render different data per logged-in user",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The App Router has four separate caches including fetch request and route caches. The most likely cache to cause issues is the route cache.",
+      "note": "Attributed to the guide, not stated as Next.js 16 fact; the doc points to its own caching docs for Next 16."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Asked whether a Client Component could seed the cache with apiSlice.util.upsertQueryData('getPosts', undefined, initialPosts) from Server Component props, a maintainer answered that such a manual approach can probably work but requires quite a lot of work, and that React doesn't allow a library to inject anything into the stream",
+      "source": "[^gh-4251]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "So yes, you can probably do a manual approach as you are using here, but it requires quite a lot of work. ... React doesn't allow us to inject anything into the stream",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A maintainer's tracking issue opened on 2026-11-01 says there is no supported way to seed the RTK Query cache with server-fetched data, and that extractRehydrationInfo copies raw state, so hydrated entries never run onCacheEntryAdded",
+      "source": "[^gh-5489]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There's no supported way to seed the RTKQ cache with data fetched on the server. extractRehydrationInfo copies raw state, so hydrated entries never run onCacheEntryAdded",
+      "note": "Opened by markerikson on Nov 1, 2026."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "It plans a versioned api.util.dehydrate() / api.util.hydrate() pair for 2.17, reviving PrefetchEndpoints and HydrateEndpoints for RSC prefetching in a later 2.x, and deprecating extractRehydrationInfo in 3.0",
+      "source": "[^gh-5489]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "2.17 Add versioned dehydrate/hydrate, including pending entries ... Later 2.x Revive PrefetchEndpoints and HydrateEndpoints on top of hydrate ... 3.0 ... Deprecate extractRehydrationInfo",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Rank 1 position today is the guide's: receiving server data through Server Components is a future capability",
+      "source": "[^rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "that is a future capability that will require changes to both React and RTK Query.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In 2023 the maintainers looked at changing RTK Query and React-Redux so they would not throw errors related to calling createContext in an RSC environment, and pointed to React-Redux 8.1.2, which \"has fixes to avoid errors in an RSC environment\"",
+      "source": "[^gh-3508]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Make sure you're using React-Redux 8.1.2, which has fixes to avoid errors in an RSC environment",
+      "note": "createContext sentence in the Jun 7, 2023 issue body."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Their only App Router advice then was to render <Provider> in a Client Component, and hydrating Redux state from server data had \"no actual answer\" yet",
+      "source": "[^gh-3508]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "we generally don't have any specific support for the App Router + Redux stuff atm, beyond \"if you intend to use Redux on the client side, make sure to render <Provider> in a client component\".",
+      "note": "'Only advice' is too strong: in 2023 the same thread also pointed to Next's third-party provider guidelines and the with-redux example (Aug 16) and to the new official Next.js setup docs (Dec 6, 2023). The quote limits 'specific support', not all advice."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A user on the App Router reported (2024-02-10) that after await someMutation() followed by router.push(...), queries that invalidatesTags should refetch did not, and navigating back showed old data",
+      "source": "[^gh-4181]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "whenever we fire a mutation, then use router.push(...) from next/navigation, the mutation will succeed, but queries that would normally be invalidated from invalidatesTags are not re-fetching.",
+      "note": "Opened Feb 10, 2024."
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A contributor could not reproduce it and asked the reporter to make sure the page uses no static generation, pointing at Next.js caching on the page",
+      "source": "[^gh-4181]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I have not been able to reproduce this behaviour ... make sure you aren't using any static generation for the page or you are revalidating any Next.js caching on the page",
+      "note": "riqts is badged Contributor."
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The issue was closed as not planned on 2025-05-06, states no RTK Query or Next.js version, and has no finding",
+      "source": "[^gh-4181]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "markerikson closed this as not plannedon May 6, 2025",
+      "note": "No version string found in the issue body or comments."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "RTK Query server rendering with Next.js: SSR page's next-redux-wrapper workflow vs the guide's 'RTK Query on the client only'",
+      "winner": "[^rdx-next] rank 1 (App Router)",
+      "loser": "[^rtkq-ssr] rank 1 (Pages Router scope)",
+      "where_loser_is": "## 3. How it works (§3.6) and ## 6 (§6.6)",
+      "ok": true,
+      "note": "Same rank; the doc separates them by router (getStaticProps/getServerSideProps are Pages Router per [^rdx-next] l.104), so neither is stated as an App Router fact."
+    },
+    {
+      "topic": "Stale RTK Query data after mutation plus router.push (issue #4181)",
+      "winner": "none (marked open conflict)",
+      "loser": "[^gh-4181] reporter vs contributor, both rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.9)",
+      "ok": true,
+      "note": "Marked ⚖️ open conflict in role 6, each side attributed."
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "C8: 'RTK Query follows the same line and stays on the client; server data comes from fetch in async Server Components' states as plain behaviour what [^rdx-next] gives as a recommendation ('We recommend ... client only'; 'should use fetch')."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C66 (§6.3): 'Next.js gives the call as the way to get fresh data' — [^next-mutating] says 'you can' and also offers refresh() and updateTag."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C76 (§6.8): 'Their only App Router advice then' — [^gh-3508] also gives the Aug 16, 2023 notes (Next provider guidelines, with-redux example) and the Dec 6, 2023 pointer to the official Next.js setup docs."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "The four examples restate the docs' own scenarios with described outputs; none is an executed run with observed output (no probes, harness has no runs). §4.4's output is asserted, not observed."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 1. Mental model",
+      "action": "Replace 'RTK Query follows the same line and stays on the client; server data comes from `fetch` in async Server Components' with 'For RTK Query, the guide recommends data fetching on the client only, and says data fetching on the server should use `fetch` from async Server Components' ✅[^rdx-next] (l.518)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.3: change 'Next.js gives the call as the way to get fresh data after a mutation' to 'Next.js gives the call as a way to revalidate the cache and show updated data after a mutation (refresh() only refreshes the client router)' ✅[^next-mutating] (l.442-471)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.8: replace 'Their only App Router advice then was to render `<Provider>` in a Client Component' with 'In September 2023 a maintainer said they had no specific App Router support beyond rendering `<Provider>` in a Client Component' ✅[^gh-3508], optionally adding that in December 2023 they pointed to the new official setup docs."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optionally add one executed run (for example a probe that renders StoreProvider twice and logs that makeStore ran once, with the runtime version) so role 4 holds an observed input/output rather than only doc-derived scenarios."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,934 @@
+{
+  "profile": "practitioner",
+  "question": "How does the TensorFlow project tell users to run TensorFlow 2.22 in practice: the official Docker images and tags (latest, latest-gpu, -jupyter, version tags), the NVIDIA Container Toolkit requirement, Windows native vs WSL2 (the last native-Windows GPU release, what the docs prescribe instead), building from source on Windows only where it bears on install choice, and the READMEs of tf-keras (keras-team/tf-keras) and LiteRT (google-ai-edge/LiteRT): how to keep using Keras 2 (TF_USE_LEGACY_KERAS), how to install and import LiteRT (ai-edge-litert), and what each README says about its own status.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.tensorflow.org/install/docker",
+      "cache": "cache/ade934404681.txt",
+      "fetched": "2026-12-16T08:32:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official install docs, for facts about TensorFlow)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.tensorflow.org/install/source_windows",
+      "cache": "cache/0307bd0acbf8.txt",
+      "fetched": "2026-12-16T08:32:56Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official docs; the server returned the Hindi translation, see S6 for English)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/keras-team/tf-keras",
+      "cache": "cache/0886f4cdcf3a.txt",
+      "fetched": "2026-12-16T08:33:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (tf-keras repository README, for facts about tf-keras)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/google-ai-edge/LiteRT",
+      "cache": "cache/6f594d846823.txt",
+      "fetched": "2026-12-16T08:33:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (LiteRT repository README, for facts about LiteRT)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://www.tensorflow.org/install/pip?hl=en",
+      "cache": "cache/121bfe00a47f.txt",
+      "fetched": "2026-12-16T08:25:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official pip install guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://www.tensorflow.org/install/source_windows?hl=en",
+      "cache": "cache/2a9a742418b1.txt",
+      "fetched": "2026-12-16T08:34:41Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official Windows build-from-source guide, English)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://raw.githubusercontent.com/tensorflow/tensorflow/v2.22.0/RELEASE.md",
+      "cache": "cache/1c18c453addf.txt",
+      "fetched": "2026-12-16T08:35:36Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow release notes at release tag v2.22.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://ai.google.dev/edge/litert/migration?hl=en",
+      "cache": "cache/e67a3587f366.txt",
+      "fetched": "2026-12-16T08:26:56Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (LiteRT official docs on ai.google.dev, for facts about LiteRT)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The TensorFlow Docker images are tested for each release.",
+      "quote": "TensorFlow Docker images are tested for each release.",
+      "loc": {
+        "heading": "Docker",
+        "lines": [
+          276,
+          277
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "For GPU on Linux, Docker needs only the NVIDIA GPU driver on the host; the CUDA Toolkit need not be installed.",
+      "quote": "Docker is the easiest way to enable TensorFlow GPU support on Linux since only the NVIDIA® GPU driver is required on the host machine (the NVIDIA® CUDA® Toolkit does not need to be installed).",
+      "loc": {
+        "heading": "Docker",
+        "lines": [
+          279,
+          282
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Docker versions before 19.03 need nvidia-docker2 and --runtime=nvidia; 19.03 and later use the nvidia-container-toolkit package and --gpus all.",
+      "quote": "Versions earlier than 19.03 require nvidia-docker2 and the --runtime=nvidia flag. On versions including and after 19.03, you will use the nvidia-container-toolkit package and the --gpus all flag.",
+      "loc": {
+        "heading": "TensorFlow Docker requirements",
+        "lines": [
+          291,
+          291
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Official images live in the tensorflow/tensorflow Docker Hub repository.",
+      "quote": "The official TensorFlow Docker images are located in the tensorflow/tensorflow Docker Hub repository.",
+      "loc": {
+        "heading": "Download a TensorFlow Docker image",
+        "lines": [
+          299,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Base tags: latest is the default latest-release CPU image; nightly is unstable nightly builds; a version tag pins a release (example given is 2.8.3).",
+      "quote": "The latest release of TensorFlow CPU binary image. Default. … Nightly builds of the TensorFlow image. (Unstable.) … Specify the version of the TensorFlow binary image, for example: 2.8.3",
+      "loc": {
+        "heading": "Download a TensorFlow Docker image",
+        "lines": [
+          307,
+          314
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Each base tag has a -gpu variant (GPU support) and a -jupyter variant (Jupyter plus tutorial notebooks), and variants can be combined, e.g. latest-gpu-jupyter.",
+      "quote": "The specified tag release with GPU support. (See below) … The specified tag release with Jupyter (includes TensorFlow tutorial notebooks) … You can use multiple variants at once.",
+      "loc": {
+        "heading": "Download a TensorFlow Docker image",
+        "lines": [
+          322,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The pull examples include a devel-gpu tag described as a nightly dev release with GPU, and latest-gpu-jupyter.",
+      "quote": "docker pull tensorflow/tensorflow:devel-gpu # nightly dev release w/ GPU support docker pull tensorflow/tensorflow:latest-gpu-jupyter # latest release w/ GPU support and Jupyter",
+      "loc": {
+        "heading": "Download a TensorFlow Docker image",
+        "lines": [
+          331,
+          332
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The page gives the general docker run command form for TensorFlow containers.",
+      "quote": "docker run [-it] [--rm] [-p hostPort:containerPort] tensorflow/tensorflow[:tag] [command]",
+      "loc": {
+        "heading": "Start a TensorFlow Docker container",
+        "lines": [
+          338,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "To run a host script, mount the host directory and set the working directory; the page warns of permission issues with files created in the container and advises editing on the host.",
+      "quote": "docker run -it --rm -v $PWD:/tmp -w /tmp tensorflow/tensorflow python ./script.py … Permission issues can arise when files created within a container are exposed to the host. It's usually best to edit files on the host system.",
+      "loc": {
+        "heading": "Examples using CPU-only images",
+        "lines": [
+          363,
+          366
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Jupyter example: publish port 8888 from the nightly-jupyter image and open the tokenized URL in the host browser.",
+      "quote": "docker run -it -p 8888:8888 tensorflow/tensorflow:nightly-jupyter",
+      "loc": {
+        "heading": "Examples using CPU-only images",
+        "lines": [
+          371,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "GPU in Docker requires installing the NVIDIA Container Toolkit; nvidia-container-runtime is Linux-only.",
+      "quote": "Install the Nvidia Container Toolkit to add NVIDIA® GPU support to Docker. nvidia-container-runtime is only available for Linux.",
+      "loc": {
+        "heading": "GPU support",
+        "lines": [
+          382,
+          384
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The page's verification command uses both --runtime=nvidia and --gpus all, and notes nvidia-docker v2 uses --runtime=nvidia while v1 uses the nvidia-docker alias.",
+      "quote": "docker run --rm --runtime=nvidia --gpus all ubuntu nvidia-smi … nvidia-docker v2 uses --runtime=nvidia instead of --gpus all. nvidia-docker v1 uses the nvidia-docker alias,",
+      "loc": {
+        "heading": "GPU support",
+        "lines": [
+          394,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "GPU run example uses --gpus all with the latest-gpu image; set-up can be slow, and docker exec can reuse a container.",
+      "quote": "docker run --gpus all -it --rm tensorflow/tensorflow:latest-gpu … It can take a while to set up the GPU-enabled image. If repeatedly running GPU-based scripts, you can use docker exec to reuse a container.",
+      "loc": {
+        "heading": "Examples using GPU-enabled images",
+        "lines": [
+          403,
+          407
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "The Docker page was last updated on 2025-06-14.",
+      "quote": "Last updated 2025-06-14 UTC.",
+      "loc": {
+        "heading": "Examples using GPU-enabled images",
+        "lines": [
+          418,
+          418
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The configure script's sample output (English even in the Hindi page) says CUDA builds are unsupported on Windows from TF 2.11 and directs GPU users to WSL2.",
+      "quote": "Starting in TF 2.11, CUDA build is not supported for Windows. To use TensorFlow GPU on Windows, you will need to build/install TensorFlow in WSL2.",
+      "loc": {
+        "heading": "वैकल्पिक: बिल्ड को कॉन्फ़िगर करें",
+        "lines": [
+          396,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "The repository describes tf-keras as the TensorFlow-specific Keras implementation that was the default Keras from 2019 to 2023.",
+      "quote": "The TensorFlow-specific implementation of the Keras API, which was the default Keras from 2019 to 2023.",
+      "loc": {
+        "heading": "About",
+        "lines": [
+          194,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The README says the repo develops TF-Keras, a pure TensorFlow Keras based on the legacy tf.keras codebase.",
+      "quote": "This repository hosts the development of the TF-Keras library. It is a pure TensorFlow implementation of Keras, based on the legacy tf.keras codebase.",
+      "loc": {
+        "heading": "TF-Keras: the pure-TensorFlow implementation of Keras",
+        "lines": [
+          557,
+          558
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The README states the main Keras is now Keras 3, multi-backend (JAX, PyTorch, TensorFlow), developed at keras-team/keras.",
+      "quote": "Note that the \"main\" version of Keras is now Keras 3 (formerly Keras Core), which is a multi-backend implementation of Keras, supporting JAX, PyTorch, and TensorFlow. Keras 3 is being developed at keras-team/keras.",
+      "loc": {
+        "heading": "TF-Keras: the pure-TensorFlow implementation of Keras",
+        "lines": [
+          560,
+          563
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "GitHub issues on tf-keras accept only bug reports and feature requests; questions go to the TensorFlow forum or the Keras mailing list.",
+      "quote": "You can also post bug reports and feature requests (only) in GitHub issues.",
+      "loc": {
+        "heading": "Opening an issue",
+        "lines": [
+          575,
+          576
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "The LiteRT README describes LiteRT as Google's on-device runtime for ML and GenAI on edge platforms.",
+      "quote": "Google's on-device runtime for high-performance ML & GenAI deployment on edge platforms.",
+      "loc": {
+        "heading": "LiteRT",
+        "lines": [
+          879,
+          879
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "LiteRT ships nightly builds and targets stable releases every 6 to 8 weeks.",
+      "quote": "LiteRT provides nightly builds and targets stable releases on a 6-8 week cadence.",
+      "loc": {
+        "heading": "Release Cadence",
+        "lines": [
+          896,
+          896
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "The README positions LiteRT as the continuation of TensorFlow Lite.",
+      "quote": "LiteRT continues the legacy of TensorFlow Lite as the trusted, high-performance runtime for on-device AI.",
+      "loc": {
+        "heading": "📖 LiteRT",
+        "lines": [
+          900,
+          900
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "For users coming from TensorFlow Lite or LiteRT 1.x, the README points to the LiteRT Migration Guide to move to LiteRT 2.x.",
+      "quote": "Upgrade from TensorFlow Lite/ LiteRT V1.x | Use LiteRT Migration Guide to upgrade to LiteRT V2.x",
+      "loc": {
+        "heading": "🗺 Choose Your Adventure",
+        "lines": [
+          959,
+          960
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The README's Installation section gives no pip command; it links to the LiteRT Integration Overview.",
+      "quote": "For a comprehensive guide on integrating LiteRT into your specific platform, see the LiteRT Integration Overview.",
+      "loc": {
+        "heading": "🏁 Installation",
+        "lines": [
+          1074,
+          1074
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "The README's only install command is for the LiteRT CLI (litert-cli-nightly), in a Python 3.13 virtual environment via uv.",
+      "quote": "# 1. Create a virtual environment with Python 3.13. … uv pip install litert-cli-nightly",
+      "loc": {
+        "heading": "🚀 What's New",
+        "lines": [
+          914,
+          921
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "The pip guide covers the latest stable TensorFlow; tf-nightly is the preview build and tensorflow-cpu the CPU-only build.",
+      "quote": "This guide is for the latest stable version of TensorFlow. For the preview build (nightly), use the pip package named tf-nightly. … For the CPU-only build, use the pip package named tensorflow-cpu.",
+      "loc": {
+        "heading": "Install TensorFlow with pip",
+        "lines": [
+          271,
+          275
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "Linux GPU install is pip install 'tensorflow[and-cuda]'.",
+      "quote": "python3 -m pip install 'tensorflow[and-cuda]'",
+      "loc": {
+        "heading": "Linux",
+        "lines": [
+          294,
+          294
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "Quick-install box: TF 2.10 was the last release with GPU on native Windows; from 2.11 use WSL2, or install tensorflow or tensorflow-cpu and optionally the DirectML plugin.",
+      "quote": "Caution: TensorFlow 2.10 was the last TensorFlow release that supported GPU on native-Windows. Starting with TensorFlow 2.11, you will need to install TensorFlow in WSL2, or install tensorflow or tensorflow-cpu and, optionally, try the TensorFlow-DirectML-Plugin",
+      "loc": {
+        "heading": "Windows Native",
+        "lines": [
+          307,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "For native-Windows GPU, the page pins tensorflow below 2.11 with conda-installed CUDA 11.2 and cuDNN 8.1.0.",
+      "quote": "conda install -c conda-forge cudatoolkit=11.2 cudnn=8.1.0 … Anything above 2.10 is not supported on the GPU on Windows Native … python -m pip install \"tensorflow<2.11\"",
+      "loc": {
+        "heading": "Windows Native",
+        "lines": [
+          314,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "GPU under WSL2 needs Windows 10 build 19044 (21H2) or higher, and installs with pip install tensorflow[and-cuda].",
+      "quote": "TensorFlow with GPU access is supported for WSL2 on Windows 10 19044 or higher. This corresponds to Windows 10 version 21H2, the November 2021 update. … python3 -m pip install tensorflow[and-cuda]",
+      "loc": {
+        "heading": "Windows WSL2",
+        "lines": [
+          322,
+          332
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "Since TF 2.10, Windows x86/x64 CPU builds are made by Intel; installing tensorflow or tensorflow-cpu on native Windows installs tensorflow-intel, provided as-is.",
+      "quote": "Starting with TensorFlow 2.10, Windows CPU-builds for x86/x64 processors are built, maintained, tested and released by a third party: Intel. Installing the Windows-native tensorflow or tensorflow-cpu package installs Intel's tensorflow-intel package. These packages are provided as-is.",
+      "loc": {
+        "heading": "CPU",
+        "lines": [
+          338,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "The pip page lists Python 3.9–3.12 as the software requirement.",
+      "quote": "Python 3.9–3.12",
+      "loc": {
+        "heading": "Software requirements",
+        "lines": [
+          402,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "GPU requirements on the pip page: driver >= 525.60.13 on Linux, >= 528.33 for WSL, CUDA Toolkit 12.3, cuDNN SDK 8.9.7.",
+      "quote": ">= 525.60.13 for Linux … >= 528.33 for WSL on Windows … CUDA® Toolkit 12.3. … cuDNN SDK 8.9.7.",
+      "loc": {
+        "heading": "Software requirements",
+        "lines": [
+          414,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "The step-by-step Windows Native section says from 2.11 install in WSL2 or install tensorflow-cpu (optionally with DirectML plugin).",
+      "quote": "Starting with TensorFlow 2.11, you will need to install TensorFlow in WSL2, or install tensorflow-cpu and, optionally, try the TensorFlow-DirectML-Plugin",
+      "loc": {
+        "heading": "Windows Native",
+        "lines": [
+          571,
+          574
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "The guide says not to install TensorFlow with conda, because it is only officially released to PyPI.",
+      "quote": "Note: Do not install TensorFlow with conda. It may not have the latest stable version. pip is recommended since TensorFlow is only officially released to PyPI.",
+      "loc": {
+        "heading": "6. Install TensorFlow",
+        "lines": [
+          660,
+          662
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "Inside WSL2, GPU users install tensorflow[and-cuda] and CPU users install tensorflow.",
+      "quote": "For GPU users … pip install tensorflow[and-cuda] … For CPU users … pip install tensorflow",
+      "loc": {
+        "heading": "3. Install TensorFlow",
+        "lines": [
+          717,
+          720
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "The Windows source-build page notes that pre-built Windows packages are already provided.",
+      "quote": "Note: We already provide well-tested, pre-built TensorFlow packages for Windows systems.",
+      "loc": {
+        "heading": "Build from source on Windows",
+        "lines": [
+          273,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "Native-Windows GPU support exists only for 2.10 or earlier; from 2.11 CUDA builds are unsupported on Windows; use WSL2 or tensorflow-cpu with the DirectML plugin.",
+      "quote": "Note: GPU support on native-Windows is only available for 2.10 or earlier versions, starting in TF 2.11, CUDA build is not supported for Windows. For using TensorFlow GPU on Windows, you will need to build/install TensorFlow in WSL2 or use tensorflow-cpu with TensorFlow-DirectML-Plugin",
+      "loc": {
+        "heading": "Install GPU support (optional)",
+        "lines": [
+          354,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "The setup text says Clang is the preferred compiler for Windows CPU wheels from TF 2.16.1, with LLVM/clang 17.0.6 as the currently supported version.",
+      "quote": "Note: Clang will be the preferred compiler to build TensorFlow CPU wheels on the Windows Platform starting with TF 2.16.1 The currently supported version is LLVM/clang 17.0.6.",
+      "loc": {
+        "heading": "Install MSYS2",
+        "lines": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "The CLANG build command uses --config=win_clang and WHEEL_NAME=tensorflow_cpu.",
+      "quote": "bazel build --config=win_clang --repo_env=TF_PYTHON_VERSION=3.11 //tensorflow/tools/pip_package:wheel --repo_env=WHEEL_NAME=tensorflow_cpu",
+      "loc": {
+        "heading": "Build with CLANG",
+        "lines": [
+          479,
+          479
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "Tested Windows CPU build configuration for 2.22.0: Python 3.10-3.14, CLANG 18.1.4, Bazel 7.7.0.",
+      "quote": "tensorflow-2.22.0 | 3.10-3.14 | CLANG 18.1.4 | Bazel 7.7.0 |",
+      "loc": {
+        "heading": "Tested build configurations",
+        "lines": [
+          577,
+          577
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "The last tested Windows GPU configuration is tensorflow_gpu-2.10.0 (Python 3.7-3.10, MSVC 2019, Bazel 5.1.1, cuDNN 8.1, CUDA 11.2).",
+      "quote": "tensorflow_gpu-2.10.0 | 3.7-3.10 | MSVC 2019 | Bazel 5.1.1 | 8.1 | 11.2 |",
+      "loc": {
+        "heading": "Tested build configurations",
+        "lines": [
+          659,
+          659
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S7",
+      "summary": "TF 2.22.0 breaking change: TensorBoard is no longer a default dependency; users of tf.summary or the TensorBoard callback must pip install tensorboard or get an ImportError.",
+      "quote": "The TensorBoard dependency is no longer included by default. If you use `tf.summary.*` APIs or `tf.keras.callbacks.TensorBoard`, please install the `tensorboard` package separately (`pip install tensorboard`). Otherwise, TensorFlow will raise an ImportError.",
+      "loc": {
+        "heading": "### Breaking Changes",
+        "lines": [
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S7",
+      "summary": "TF 2.22.0 adds Python 3.14 support.",
+      "quote": "Support for Python 3.14 has been added.",
+      "loc": {
+        "heading": "### Major Features and Improvements",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S7",
+      "summary": "From TF 2.16.1 Keras 3 is the default; to keep Keras 2, install tf-keras~=2.16 and set TF_USE_LEGACY_KERAS=1, which applies to all packages in the Python runtime.",
+      "quote": "Keras 3.0 will be the default Keras version. … Install tf-keras via pip install tf-keras~=2.16 … To switch tf.keras to use Keras 2 (tf-keras), set the environment variable TF_USE_LEGACY_KERAS=1 directly or in your python program by import os;os.environ[\"TF_USE_LEGACY_KERAS\"]=1. Please note that this will set it for all packages in your Python runtime program",
+      "loc": {
+        "heading": "# Release 2.16.1",
+        "lines": [
+          343,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S7",
+      "summary": "The 2.16.1 notes also tell users to import tf_keras as keras in place of tensorflow.keras or keras.",
+      "quote": "import tensorflow.keras as keras and import keras to import tf_keras as keras",
+      "loc": {
+        "heading": "# Release 2.16.1",
+        "lines": [
+          359,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S7",
+      "summary": "TF 2.16.1 made Clang the default compiler for Windows CPU wheels (LLVM/clang 17), with MSVC builds still possible.",
+      "quote": "Clang is now the default compiler to build TensorFlow CPU wheels on the Windows Platform starting with this release. The currently supported version is LLVM/clang 17.",
+      "loc": {
+        "heading": "# Release 2.16.1",
+        "lines": [
+          320,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S7",
+      "summary": "TF 2.19.0 notes: tf.lite.Interpreter warns and redirects to ai_edge_litert.interpreter, and was to be deleted in TF 2.20.",
+      "quote": "`tf.lite.Interpreter` gives deprecation warning redirecting to its new location at `ai_edge_litert.interpreter`, as the API `tf.lite.Interpreter` will be deleted in TF 2.20.",
+      "loc": {
+        "heading": "# Release 2.19.0",
+        "lines": [
+          176,
+          178
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "TF 2.20.0 notes: LiteRT will decouple from the TensorFlow repo, tf.lite will be removed in a future TF Python package, and users should migrate to LiteRT.",
+      "quote": "Additionally, LiteRT code base will decouple from TensorFlow repository, and `tf.lite` will be removed in future TensorFlow Python package. More details to follow in future release notes. … Migrate to LiteRT for continued updates; the new repo can be found at https://github.com/google-ai-edge/LiteRT.",
+      "loc": {
+        "heading": "# Release 2.20.0",
+        "lines": [
+          146,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "The 2.22.0 notes still list tf.lite changes (new operator data-type support).",
+      "quote": "Adds support for FLOAT8_E4M3FN and FLOAT8_E5M2 data types.",
+      "loc": {
+        "heading": "### Major Features and Improvements",
+        "lines": [
+          31,
+          31
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "The 2.11.1 notes state 2.10 was the last native-Windows GPU release; from 2.11 use WSL2 or tensorflow-cpu plus optional DirectML plugin.",
+      "quote": "**Note**: TensorFlow 2.10 was the last TensorFlow release that supported GPU on native-Windows. Starting with TensorFlow 2.11, you will need to install TensorFlow in WSL2, or install tensorflow-cpu and, optionally, try the TensorFlow-DirectML-Plugin.",
+      "loc": {
+        "heading": "# Release 2.11.1",
+        "lines": [
+          960,
+          960
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S8",
+      "summary": "TensorFlow Lite is now LiteRT; existing .tflite models and Interpreter code keep working after swapping the package.",
+      "quote": "TensorFlow Lite is now LiteRT. … Your existing .tflite models run on LiteRT without changes. Because LiteRT fully supports the TensorFlow Lite Interpreter API on the CPU, your Interpreter code keeps working after you replace the package",
+      "loc": {
+        "heading": "Migrate to LiteRT from TensorFlow Lite",
+        "lines": [
+          553,
+          557
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S8",
+      "summary": "TensorFlow Lite packages are in maintenance mode, getting only critical security and stability updates; new work goes to LiteRT.",
+      "quote": "The TensorFlow Lite packages are in maintenance mode and receive only critical security and stability updates. New features and performance work go to LiteRT and its CompiledModel API.",
+      "loc": {
+        "heading": "Migrate to LiteRT from TensorFlow Lite",
+        "lines": [
+          560,
+          563
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S8",
+      "summary": "Two paths: swap the package and keep Interpreter code (CPU), or move to the recommended CompiledModel API.",
+      "quote": "Keep your code (fastest migration): The Interpreter API is supported on the CPU in LiteRT 2.x, so you only swap your TensorFlow Lite package for the matching LiteRT package. No code changes are required.",
+      "loc": {
+        "heading": "Choose your migration path",
+        "lines": [
+          567,
+          569
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S8",
+      "summary": "Python packages map tflite-runtime, ai-edge-torch, ai-edge-quantizer to ai-edge-litert, litert-torch, litert-quantizer.",
+      "quote": "Python (tflite-runtime, ai-edge-torch, ai-edge-quantizer) | ai-edge-litert, litert-torch, litert-quantizer | Replace the pip packages and the imports.",
+      "loc": {
+        "heading": "Find your LiteRT replacement",
+        "lines": [
+          613,
+          615
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S8",
+      "summary": "TensorFlow Lite Micro is not part of the LiteRT move; it stays at tensorflow/tflite-micro.",
+      "quote": "TensorFlow Lite Micro stays at tensorflow/tflite-micro.",
+      "loc": {
+        "heading": "Find your LiteRT replacement",
+        "lines": [
+          637,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S8",
+      "summary": "Python migration: replace tflite-runtime with ai-edge-litert via pip, then import Interpreter from ai_edge_litert.interpreter.",
+      "quote": "replace the pip package from tflite-runtime to ai-edge-litert. … $ python3 -m pip install ai-edge-litert … from ai_edge_litert.interpreter import Interpreter interpreter = Interpreter(model_path=args.model_file)",
+      "loc": {
+        "heading": "Migrate with Python",
+        "lines": [
+          802,
+          812
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S8",
+      "summary": "The CompiledModel API is imported from the same package.",
+      "quote": "from ai_edge_litert.compiled_model import CompiledModel",
+      "loc": {
+        "heading": "Migrate with Python",
+        "lines": [
+          817,
+          817
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S8",
+      "summary": "ai-edge-litert and related packages need Python 3.11 or later; they are dropping Python 3.10.",
+      "quote": "Note: Use Python 3.11 or later with ai-edge-litert, litert-torch, litert-quantizer, and the LiteRT CLI. These packages are dropping Python 3.10, which reached its end of life.",
+      "loc": {
+        "heading": "Migrate with Python",
+        "lines": [
+          819,
+          821
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what native-Windows users install from TF 2.11 instead of GPU builds",
+      "facts": [
+        "F28",
+        "F34",
+        "F38",
+        "F51",
+        "F15"
+      ],
+      "note": "the pip quick box allows tensorflow or tensorflow-cpu; the step-by-step, release notes and source page say tensorflow-cpu; the configure output names only WSL2"
+    },
+    {
+      "id": "X2",
+      "topic": "supported Python versions for TF 2.22",
+      "facts": [
+        "F32",
+        "F41",
+        "F44"
+      ],
+      "note": "pip page says Python 3.9–3.12; the tested build table gives 3.10-3.14 for 2.22.0 and the 2.22.0 notes add 3.14"
+    },
+    {
+      "id": "X3",
+      "topic": "Clang version for Windows builds",
+      "facts": [
+        "F39",
+        "F47",
+        "F41"
+      ],
+      "note": "setup text and 2.16.1 notes say LLVM/clang 17(.0.6); the tested table lists CLANG 18.1.4 for 2.22.0"
+    },
+    {
+      "id": "X4",
+      "topic": "when tf.lite is removed from the TensorFlow package",
+      "facts": [
+        "F48",
+        "F49",
+        "F50"
+      ],
+      "note": "2.19 notes say tf.lite.Interpreter deleted in TF 2.20; 2.20 notes say removal in a future package; 2.22 notes still list tf.lite changes"
+    },
+    {
+      "id": "X5",
+      "topic": "which GPU flag to pass to docker run",
+      "facts": [
+        "F3",
+        "F12"
+      ],
+      "note": "requirements say --runtime=nvidia for Docker before 19.03 and --gpus all after; the verify command passes both flags together"
+    },
+    {
+      "id": "X6",
+      "topic": "Docker tag list vs examples",
+      "facts": [
+        "F5",
+        "F7"
+      ],
+      "note": "the tag table lists latest, nightly, version; the example pulls a devel-gpu tag not in the table, and the version example is 2.8.3 on a page last updated 2025-06-14"
+    }
+  ]
+}

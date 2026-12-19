@@ -1,0 +1,494 @@
+{
+  "profile": "practitioner",
+  "question": "Which official PyTorch tutorials, recipes or pytorch.org blog posts (current stable, 2.15) show working torch.utils.data loaders, with concrete code and its inputs and outputs: a custom map-style Dataset (__len__/__getitem__); a custom collate_fn (for example padding variable-length sequences); sharding an IterableDataset across workers with get_worker_info; seeding workers with worker_init_fn plus a seeded torch.Generator passed as generator; pin_memory=True with tensor.to(device, non_blocking=True) copies; choosing num_workers, persistent_workers and prefetch_factor (official performance tuning guidance). Must find: concrete code with inputs and outputs, and the version each page shows.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/intermediate_data_loading_tutorial.html",
+      "cache": "cache/5f5e5d8d506b.txt",
+      "fetched": "2026-12-16T08:39:33Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials on docs.pytorch.org, facts about PyTorch DataLoader)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html",
+      "cache": "cache/d86a891b512d.txt",
+      "fetched": "2026-12-16T08:39:33Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials on docs.pytorch.org, facts about pin_memory and non_blocking)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html",
+      "cache": "cache/d839198bb613.txt",
+      "fetched": "2026-12-16T08:31:45Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, Reproducibility note)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html",
+      "cache": "cache/a863b5790185.txt",
+      "fetched": "2026-12-16T08:26:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch beginner tutorial on docs.pytorch.org)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The Data Loading Optimization tutorial page is built for PyTorch Tutorials 2.15.0+cu132.",
+      "quote": "Data Loading Optimization in PyTorch — PyTorch Tutorials 2.15.0+cu132 documentation",
+      "loc": {
+        "heading": "Data Loading Optimization in PyTorch — PyTorch Tutorials 2.15.0+cu132 documentation",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The tutorial defines a map-style SyntheticDataset subclassing Dataset whose __len__ returns the configured size and whose __getitem__ generates a random 3xDxD tensor and an int label, optionally sleeping to simulate transform cost.",
+      "quote": "def __len__(self): return self.size def __getitem__(self, idx): … data = torch.randn(3, self.feature_dim, self.feature_dim) label = torch.randint(0, 10, (1,)).item()",
+      "loc": {
+        "heading": "Creating a Sample Dataset#",
+        "lines": [
+          680,
+          686
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Baseline loader (batch_size=32, shuffle=True, num_workers=0, pin_memory=False) over a 512-sample dataset with 5 ms delay took 32.3839 s in the page's recorded run.",
+      "quote": "Baseline (num_workers=0, pin_memory=False): Time: 32.3839s | Loss: 2.3171",
+      "loc": {
+        "heading": "Baseline Training Loop#",
+        "lines": [
+          848,
+          849
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The tutorial states that each worker keeps a queue of batches sized by prefetch_factor, and that with the default in_order=True batches come back in order.",
+      "quote": "Each worker maintains a queue of batches (controlled by prefetch_factor) … If in_order=True (default), batches are returned in order",
+      "loc": {
+        "heading": "Number of Workers (num_workers)#",
+        "lines": [
+          918,
+          922
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Official tuning advice: raise num_workers until throughput plateaus; too many workers waste CPU memory and can exhaust /dev/shm; start at 2-4 workers per GPU and profile.",
+      "quote": "Finding the optimal num_workers requires tuning: increase workers until throughput plateaus. Too many workers waste CPU memory (each worker holds its own copy of the dataset object and prefetched batches) and can cause /dev/shm exhaustion. A good starting point is 2-4 workers per GPU; profile with different values to find the sweet spot for your workload.",
+      "loc": {
+        "heading": "Number of Workers (num_workers)#",
+        "lines": [
+          943,
+          948
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "num_workers=0 may be faster when transforms are cheap, data is already in memory, or inter-process communication overhead exceeds the gain.",
+      "quote": "When ``num_workers=0`` might be faster: When transforms are cheap (simple tensor operations) When data is already in memory The overhead of inter-process communication (IPC) exceeds the parallelization benefits",
+      "loc": {
+        "heading": "Number of Workers (num_workers)#",
+        "lines": [
+          932,
+          939
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "With num_workers=4 and prefetch_factor=2 the recorded run took 9.6254 s, a 3.36x speedup over the baseline.",
+      "quote": "+ num_workers=4, prefetch_factor=2: Time: 9.6254s | Loss: 2.3169 Speedup vs baseline: 3.36x | vs previous: 3.36x",
+      "loc": {
+        "heading": "Number of Workers (num_workers)#",
+        "lines": [
+          970,
+          972
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The tutorial recommends DataLoader(pin_memory=True) plus .to(device, non_blocking=True), and advises against manual tensor.pin_memory() before a non_blocking copy because pin_memory() blocks.",
+      "quote": "Use pin_memory=True in the DataLoader (recommended approach) Combine with non_blocking=True when moving data to GPU Avoid manually calling tensor.pin_memory() followed by .to(device, non_blocking=True) - this is slower because pin_memory() is blocking",
+      "loc": {
+        "heading": "Understanding pin_memory#",
+        "lines": [
+          989,
+          995
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The safe pattern code: a DataLoader with pin_memory=True, then data and labels moved with to(device, non_blocking=True) inside the loop.",
+      "quote": "# Recommended: Let DataLoader handle pinning loader = DataLoader(dataset, pin_memory=True) for data, labels in loader: data = data.to(device, non_blocking=True) labels = labels.to(device, non_blocking=True)",
+      "loc": {
+        "heading": "Understanding pin_memory#",
+        "lines": [
+          999,
+          1003
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Adding pin_memory=True gave 1.00x over the previous step in the recorded run; the page attributes this to CPU transform time dominating host-to-device transfer.",
+      "quote": "+ pin_memory=True: Time: 9.6244s | Loss: 2.3208 Speedup vs baseline: 3.36x | vs previous: 1.00x (pin_memory benefit is modest here because CPU transform time dominates H2D transfer)",
+      "loc": {
+        "heading": "Understanding pin_memory#",
+        "lines": [
+          1036,
+          1039
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "persistent_workers=True keeps workers alive across epochs; over 10 epochs the recorded run went from 9.6157 s to 8.8189 s (1.09x vs previous).",
+      "quote": "+ persistent_workers=True (10 epochs): Without persistent_workers: 9.6157s With persistent_workers: 8.8189s Speedup vs baseline: 3.67x | vs previous: 1.09x",
+      "loc": {
+        "heading": "Persistent Workers#",
+        "lines": [
+          1090,
+          1093
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The page's final summary table lists persistent_workers=True at about 3.7x vs baseline and about 1.3x vs the previous row.",
+      "quote": "+ persistent_workers=True | ~3.7x | ~1.3x |",
+      "loc": {
+        "heading": "Final Summary#",
+        "lines": [
+          1440,
+          1447
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Adding a __getitems__ batched fetch to the dataset gave 2.1622 s, 14.98x vs baseline in the recorded run.",
+      "quote": "+ __getitems__ (batched dataset fetching): Time: 2.1622s | Loss: 2.3205 Speedup vs baseline: 14.98x | vs previous: 4.05x",
+      "loc": {
+        "heading": "Dataset-Level Optimization: __getitems__#",
+        "lines": [
+          1232,
+          1234
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "For /dev/shm exhaustion the tutorial suggests fewer workers and a lower prefetch_factor, e.g. prefetch_factor=1 instead of 2.",
+      "quote": "DataLoader(dataset, num_workers=2) # Instead of 8+ … DataLoader(dataset, num_workers=4, prefetch_factor=1) # Instead of 2",
+      "loc": {
+        "heading": "Handling Insufficient Shared Memory (/dev/shm)#",
+        "lines": [
+          1371,
+          1375
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The non_blocking / pin_memory guide page is built for PyTorch Tutorials 2.15.0+cu132; it was created Jul 31, 2024, last updated Apr 01, 2026, last verified Nov 05, 2024.",
+      "quote": "Created On: Jul 31, 2024 | Last Updated: Apr 01, 2026 | Last Verified: Nov 05, 2024",
+      "loc": {
+        "heading": "A guide on good usage of non_blocking and pin_memory() in PyTorch#",
+        "lines": [
+          618,
+          618
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The guide's headline findings: pin_memory() then to(device, non_blocking=True) can be up to twice as slow as plain to(device), while to(device, non_blocking=True) generally speeds transfers.",
+      "quote": "Using tensor.pin_memory().to(device, non_blocking=True) can be up to twice as slow as a straightforward tensor.to(device). Generally, tensor.to(device, non_blocking=True) is an effective choice for enhancing transfer speed.",
+      "loc": {
+        "heading": "What you will learn#",
+        "lines": [
+          634,
+          636
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "A non_blocking copy from CUDA to CPU read without synchronizing gives wrong results, whereas CPU to CUDA executes correctly.",
+      "quote": "While cpu_tensor.to(\"cuda\", non_blocking=True).mean() executes correctly, attempting cuda_tensor.to(\"cpu\", non_blocking=True).mean() will result in erroneous outputs.",
+      "loc": {
+        "heading": "What you will learn#",
+        "lines": [
+          638,
+          639
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Recorded benchmark on 1000 tensors of 1,000,000 elements: pageable blocking copy 387.3 ms, pageable non_blocking 307.9 ms, pinned non_blocking 301.4 ms, pin-then-blocking-copy 540.1 ms, pin-then-non_blocking 301.4 ms.",
+      "quote": "copy_to_device(*tensors): 387.3048 ms copy_to_device_nonblocking(*tensors): 307.8833 ms copy_to_device(*tensors_pinned): 336.9126 ms copy_to_device_nonblocking(*tensors_pinned): 301.3520 ms pin_copy_to_device(*tensors): 540.1317 ms pin_copy_to_device_nonblocking(*tensors): 301.4043 ms",
+      "loc": {
+        "heading": "Synergies#",
+        "lines": [
+          1078,
+          1083
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "CPU-to-GPU copies with non_blocking=True are safe; in any other direction the user must run a device synchronization before reading the data.",
+      "quote": "In summary, copying data from CPU to GPU is safe when using non_blocking=True, but for any other direction, non_blocking=True can still be used but the user must make sure that a device synchronization is executed before the data is accessed.",
+      "loc": {
+        "heading": "Other copy directions (GPU -> CPU, CPU -> MPS)#",
+        "lines": [
+          1176,
+          1178
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Practical recommendation: non_blocking=True gives good throughput whether or not the source is pinned; pinning manually from the Python main thread blocks the host and removes much of the benefit.",
+      "quote": "In general, non_blocking=True will provide good throughput, regardless of whether the original tensor is or isn’t in pinned memory. If the tensor is already in pinned memory, the transfer can be accelerated, but sending it to pin memory manually from python main thread is a blocking operation on the host",
+      "loc": {
+        "heading": "Practical recommendations#",
+        "lines": [
+          1184,
+          1187
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "The DataLoader avoids blocking on pinning by moving data from pageable to pinned memory in a separate thread.",
+      "quote": "The key lies in the DataLoader’s use of a separate thread to handle the transfer of data from pageable to pinned memory, thus preventing any blockage in the main thread.",
+      "loc": {
+        "heading": "Additional considerations#",
+        "lines": [
+          1200,
+          1201
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The Reproducibility note saved is the PyTorch 2.15 documentation version.",
+      "quote": "Reproducibility — PyTorch 2.15 documentation",
+      "loc": {
+        "heading": "Reproducibility — PyTorch 2.15 documentation",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Full reproducibility is not guaranteed across releases, commits, platforms, or between CPU and GPU even with identical seeds.",
+      "quote": "Completely reproducible results are not guaranteed across PyTorch releases, individual commits, or different platforms. Furthermore, results may not be reproducible between CPU and GPU executions, even when using identical seeds.",
+      "loc": {
+        "heading": "Reproducibility#",
+        "lines": [
+          887,
+          889
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "DataLoader reseeds workers itself; the note says to use worker_init_fn and generator to keep loading reproducible.",
+      "quote": "DataLoader will reseed workers following the Randomness in multi-process data loading algorithm. Use worker_init_fn() and generator to preserve reproducibility:",
+      "loc": {
+        "heading": "DataLoader#",
+        "lines": [
+          1157,
+          1158
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The seed_worker example derives a 32-bit seed from torch.initial_seed() and seeds NumPy and Python random with it in each worker.",
+      "quote": "def seed_worker(worker_id): worker_seed = torch.initial_seed() % 2**32 numpy.random.seed(worker_seed) random.seed(worker_seed)",
+      "loc": {
+        "heading": "DataLoader#",
+        "lines": [
+          1160,
+          1163
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "The example creates torch.Generator(), seeds it with manual_seed(0), and passes worker_init_fn=seed_worker and generator=g to DataLoader.",
+      "quote": "g = torch.Generator() g.manual_seed(0) DataLoader( train_dataset, batch_size=batch_size, num_workers=num_workers, worker_init_fn=seed_worker, generator=g, )",
+      "loc": {
+        "heading": "DataLoader#",
+        "lines": [
+          1165,
+          1174
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The Datasets & DataLoaders beginner tutorial is built for PyTorch Tutorials 2.15.0+cu132; last updated May 07, 2026, last verified Nov 05, 2024.",
+      "quote": "Created On: Feb 09, 2021 | Last Updated: May 07, 2026 | Last Verified: Nov 05, 2024",
+      "loc": {
+        "heading": "Datasets & DataLoaders#",
+        "lines": [
+          628,
+          628
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "The tutorial states a custom Dataset must implement __init__, __len__ and __getitem__.",
+      "quote": "A custom Dataset class must implement three functions: __init__, __len__, and __getitem__.",
+      "loc": {
+        "heading": "Creating a Custom Dataset for your files#",
+        "lines": [
+          746,
+          746
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "CustomImageDataset reads labels from a CSV with pandas; __len__ returns the label count and __getitem__ decodes the image at the row's path and returns (image, label) after optional transforms.",
+      "quote": "def __len__(self): return len(self.img_labels) def __getitem__(self, idx): img_path = os.path.join(self.img_dir, self.img_labels.iloc[idx, 0]) image = decode_image(img_path) label = self.img_labels.iloc[idx, 1]",
+      "loc": {
+        "heading": "Creating a Custom Dataset for your files#",
+        "lines": [
+          763,
+          769
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Input shown for the custom dataset: a labels.csv whose rows pair an image file name with an integer class.",
+      "quote": "The labels.csv file looks like: tshirt1.jpg, 0 tshirt2.jpg, 0 ...... ankleboot999.jpg, 9",
+      "loc": {
+        "heading": "__init__#",
+        "lines": [
+          782,
+          787
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The tutorial wraps FashionMNIST in DataLoader(batch_size=64, shuffle=True) for train and test.",
+      "quote": "train_dataloader = DataLoader(training_data, batch_size=64, shuffle=True) test_dataloader = DataLoader(test_data, batch_size=64, shuffle=True)",
+      "loc": {
+        "heading": "Preparing your data for training with DataLoaders#",
+        "lines": [
+          831,
+          832
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Output of one next(iter(train_dataloader)): features of shape [64, 1, 28, 28] and labels of shape [64].",
+      "quote": "Feature batch shape: torch.Size([64, 1, 28, 28]) Labels batch shape: torch.Size([64]) Label: 2",
+      "loc": {
+        "heading": "Iterate through the DataLoader#",
+        "lines": [
+          851,
+          853
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "speedup from persistent_workers=True in the Data Loading Optimization tutorial",
+      "facts": [
+        "F11",
+        "F12"
+      ],
+      "note": "same page: recorded run output says 1.09x vs previous, the final summary table says ~1.3x"
+    },
+    {
+      "id": "X2",
+      "topic": "is pin_memory() followed by to(device, non_blocking=True) slower than a plain to(device)?",
+      "facts": [
+        "F16",
+        "F18",
+        "F8"
+      ],
+      "note": "S2 headline says up to twice as slow and S1 says slower, but S2's own recorded benchmark shows 301.4 ms for pin-then-non_blocking vs 387.3 ms for plain blocking copy on 1000 large tensors"
+    }
+  ]
+}

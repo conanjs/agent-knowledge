@@ -1,0 +1,1755 @@
+{
+  "profile": "taxonomy",
+  "question": "What are the WGSL specification's own terms and categories (W3C WGSL Candidate Recommendation Draft, 28 November 2026): type families and type properties, address spaces and access modes, shader stages, entry points and their attributes, error and evaluation categories, diagnostics and uniformity analysis, enable-extensions and language extensions in that draft?",
+  "terms": [
+    "WGSL module",
+    "shader",
+    "shader lifecycle",
+    "shader module creation",
+    "pipeline creation",
+    "shader execution start",
+    "shader execution end",
+    "program error",
+    "uncategorized error",
+    "shader-creation error",
+    "pipeline-creation error",
+    "dynamic error",
+    "diagnostic",
+    "triggering rule",
+    "triggering location",
+    "severity",
+    "error",
+    "warning",
+    "info",
+    "off",
+    "derivative_uniformity",
+    "subgroup_uniformity",
+    "diagnostic filter",
+    "affected range",
+    "range diagnostic filter",
+    "global diagnostic filter",
+    "@diagnostic",
+    "directive",
+    "enable directive",
+    "requires-directive",
+    "diagnostic directive",
+    "extension",
+    "enable-extension",
+    "language extension",
+    "wgslLanguageFeatures",
+    "GPUFeatureName",
+    "f16",
+    "clip_distances",
+    "dual_source_blending",
+    "subgroups",
+    "primitive_index",
+    "subgroup_size_control",
+    "atomic_vec2u_min_max",
+    "readonly_and_readwrite_storage_textures",
+    "packed_4x8_integer_dot_product",
+    "unrestricted_pointer_parameters",
+    "pointer_composite_access",
+    "uniform_buffer_standard_layout",
+    "subgroup_id",
+    "texture_and_sampler_let",
+    "texture_formats_tier1",
+    "linear_indexing",
+    "immediate_address_space",
+    "fragment_depth",
+    "buffer_view",
+    "swizzle_assignment",
+    "plain type",
+    "scalar type",
+    "numeric scalar type",
+    "integer scalar type",
+    "bool",
+    "i32",
+    "u32",
+    "f32",
+    "f16 type",
+    "AbstractInt",
+    "AbstractFloat",
+    "abstract numeric type",
+    "abstract",
+    "concrete",
+    "vector",
+    "vecN<T>",
+    "matrix",
+    "matCxR<T>",
+    "atomic type",
+    "atomic<T>",
+    "array",
+    "fixed-size array",
+    "runtime-sized array",
+    "element count",
+    "structure",
+    "composite type",
+    "nesting depth",
+    "constructible",
+    "creation-fixed footprint",
+    "fixed footprint",
+    "buffer type",
+    "buffer<N>",
+    "storable",
+    "host-shareable",
+    "memory view",
+    "store type",
+    "reference type",
+    "pointer type",
+    "ref<AS,T,AM>",
+    "ptr<AS,T,AM>",
+    "swizzle view",
+    "access mode",
+    "read",
+    "write",
+    "read_write",
+    "address space",
+    "function",
+    "private",
+    "workgroup",
+    "uniform",
+    "storage",
+    "immediate",
+    "handle",
+    "shader stage",
+    "compute",
+    "vertex",
+    "fragment",
+    "entry point",
+    "shader stage attributes",
+    "@vertex",
+    "@fragment",
+    "@compute",
+    "@workgroup_size",
+    "@subgroup_size",
+    "@builtin",
+    "built-in value",
+    "@location",
+    "@interpolate",
+    "interpolation type",
+    "interpolation sampling",
+    "@group",
+    "@binding",
+    "@id",
+    "@blend_src",
+    "@invariant",
+    "@must_use",
+    "@align",
+    "@size",
+    "@const",
+    "shader stage input",
+    "shader stage output",
+    "resource",
+    "resource interface",
+    "resource variable",
+    "pipeline-overridable constant",
+    "override-declaration",
+    "const-declaration",
+    "let-declaration",
+    "const-expression",
+    "override-expression",
+    "runtime expression",
+    "early evaluation expressions",
+    "collective operation",
+    "uniform control flow",
+    "uniformity analysis",
+    "uniformity failure",
+    "uniformity scope",
+    "uniform value",
+    "potential-trigger-set"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "fetched": "2026-12-16T08:24:49Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+      "cache": "cache/57c5e67d5d96.txt",
+      "fetched": "2026-12-16T08:24:50Z",
+      "tier": "A",
+      "rank": 3,
+      "rule": "developer.mozilla.org/en-US/docs/",
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "fetched": "2026-12-16T08:27:14Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The saved WGSL spec is the W3C Candidate Recommendation Draft dated 28 November 2026.",
+      "quote": "W3C Candidate Recommendation Draft, 28 November 2026",
+      "loc": {
+        "heading": "WebGPU Shading Language",
+        "lines": [
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "A shader is the part of a WGSL program that executes one shader stage: an entry point function plus every function it transitively calls.",
+      "quote": "A shader is the portion of a WGSL program that executes a shader stage in a pipeline. A shader comprises: An entry point function. The transitive closure of all called functions, starting with the entry point.",
+      "loc": {
+        "heading": "1.1. Overview",
+        "lines": [
+          1097,
+          1102
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "A WGSL program is a single WGSL module: optional directives followed by module-scope declarations and assertions.",
+      "quote": "A WGSL program is composed of a single WGSL module. A module is a sequence of optional directives followed by module scope declarations and assertions.",
+      "loc": {
+        "heading": "2. WGSL Module",
+        "lines": [
+          1368,
+          1370
+        ]
+      }
+    },
+    {
+      "id": "F117",
+      "source": "S1",
+      "summary": "The spec names four key events in the lifecycle of a WGSL program.",
+      "quote": "There are four key events in the lifecycle of a WGSL program and the shaders it may contain.",
+      "loc": {
+        "heading": "2.1. Shader Lifecycle",
+        "lines": [
+          1419,
+          1419
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The first two of the four lifecycle events are shader module creation (createShaderModule) and pipeline creation (createComputePipeline / createRenderPipeline).",
+      "quote": "Shader module creation … This occurs when the WebGPU createShaderModule() method is called. … Pipeline creation … This occurs when the WebGPU createComputePipeline() method or the WebGPU createRenderPipeline() method is invoked.",
+      "loc": {
+        "heading": "2.1. Shader Lifecycle",
+        "lines": [
+          1426,
+          1439
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The last two lifecycle events are named shader execution start and shader execution end.",
+      "quote": "Shader execution start … This occurs when a draw or dispatch command is issued to the GPU, begins executing the pipeline, and invokes the shader stage entry point function. … Shader execution end",
+      "loc": {
+        "heading": "2.1. Shader Lifecycle",
+        "lines": [
+          1450,
+          1456
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Two reasons a shader can fail: a program error (requirements not met) and an uncategorized error (can happen even when all requirements are met).",
+      "quote": "A program error occurs if the shader does not satisfy the requirements of the WGSL or WebGPU specifications. An uncategorized error may occur even when all WGSL and WebGPU requirements have been satisfied.",
+      "loc": {
+        "heading": "2.2. Errors",
+        "lines": [
+          1476,
+          1479
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Shader-creation error: detectable at shader module creation time, from the module source text and what createShaderModule has.",
+      "quote": "A shader-creation error is an error feasibly detectable at shader module creation time. Detection relies only on the WGSL module source text and other information available to the createShaderModule API method.",
+      "loc": {
+        "heading": "2.2. Errors",
+        "lines": [
+          1490,
+          1493
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Pipeline-creation error: detectable at pipeline creation time, and only for code in the shader of the entry point being compiled.",
+      "quote": "A pipeline-creation error is an error detectable at pipeline creation time. … These errors are only triggered for code present in the shader of the entry point being compiled for the GPUProgrammableStage.",
+      "loc": {
+        "heading": "2.2. Errors",
+        "lines": [
+          1497,
+          1502
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Dynamic error: an error during shader execution, which may or may not be detectable.",
+      "quote": "A dynamic error is an error occurring during shader execution. These errors may or may not be detectable.",
+      "loc": {
+        "heading": "2.2. Errors",
+        "lines": [
+          1504,
+          1505
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Each requirement is checked at the earliest opportunity: shader-creation time if detectable there, otherwise pipeline-creation time.",
+      "quote": "Each requirement will be checked at the earliest opportunity. That is: A shader-creation error results when failing to meet a requirement detectable at shader-creation time. A pipeline-creation error results when failing to meet a requirement detectable at pipeline-creation time, but not detectable earlier.",
+      "loc": {
+        "heading": "2.2. Errors",
+        "lines": [
+          1509,
+          1515
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A diagnostic is a message for the application author, triggered by a triggering rule at a triggering location.",
+      "quote": "A diagnostic is a message produced by the implementation for the benefit of the application author. A diagnostic is created, or triggered, when a particular condition is met, known as the triggering rule. The place in the source text where the condition is met, expressed as a point or range in the source text, is known as the triggering location.",
+      "loc": {
+        "heading": "2.3. Diagnostics",
+        "lines": [
+          1546,
+          1551
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Diagnostic severities, from greatest to least, are error, warning, info and off; error corresponds to a shader-creation or pipeline-creation error, off disables the diagnostic.",
+      "quote": "The severity of a diagnostic is one of the following, ordered from greatest to least: error The diagnostic is an error. This corresponds to a shader-creation error or to a pipeline-creation error. warning … info … off The diagnostic is disabled.",
+      "loc": {
+        "heading": "2.3. Diagnostics",
+        "lines": [
+          1561,
+          1578
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "derivative_uniformity is a standard filterable triggering rule with default severity error.",
+      "quote": "derivative_uniformity error",
+      "loc": {
+        "heading": "2.3.2. Filterable Triggering Rules",
+        "lines": [
+          1648,
+          1650
+        ]
+      }
+    },
+    {
+      "id": "F115",
+      "source": "S1",
+      "summary": "subgroup_uniformity is the other standard filterable triggering rule, also default severity error.",
+      "quote": "subgroup_uniformity error",
+      "loc": {
+        "heading": "2.3.2. Filterable Triggering Rules",
+        "lines": [
+          1668,
+          1670
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "The pre-defined diagnostic rule names are listed as derivative_uniformity and subgroup_uniformity.",
+      "quote": "The pre-defined diagnostic rule names are: 'derivative_uniformity' 'subgroup_uniformity'",
+      "loc": {
+        "heading": "3.8.3. Diagnostic Rule Names",
+        "lines": [
+          2547,
+          2551
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Implementations may add their own triggering rules only in the multi-token (dotted) form of diagnostic_rule_name.",
+      "quote": "An implementation may support triggering rules not specified here, provided they are spelled using the multiple-token form of diagnostic_rule_name.",
+      "loc": {
+        "heading": "2.3.2. Filterable Triggering Rules",
+        "lines": [
+          1686,
+          1687
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "A diagnostic filter has three parameters: an affected range, a new severity and a triggering rule.",
+      "quote": "A diagnostic filter DF has three parameters: AR: a range of source text known as the affected range NS: a new severity TR: a triggering rule",
+      "loc": {
+        "heading": "2.3.3. Diagnostic Filtering",
+        "lines": [
+          1699,
+          1705
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "A range diagnostic filter is written as a @diagnostic attribute at the start of the affected range, and nowhere else.",
+      "quote": "A range diagnostic filter is specified as a @diagnostic attribute at the start of the affected source range, as specified in the following table. A @diagnostic attribute must not appear anywhere else.",
+      "loc": {
+        "heading": "2.3.3. Diagnostic Filtering",
+        "lines": [
+          1716,
+          1718
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "A global diagnostic filter covers the whole module; it is a directive spelled like the attribute without @ and with a semicolon.",
+      "quote": "A global diagnostic filter is a diagnostic filter whose affected range is the whole WGSL module. It is a directive, thus appearing before any module-scope declarations. It is spelled like the attribute form, but without the leading @ (U+0040) code point, and with a terminating semicolon.",
+      "loc": {
+        "heading": "4.2. Global Diagnostic Filter",
+        "lines": [
+          3369,
+          3371
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "Diagnostic filters must not conflict (same affected range and rule, different severity).",
+      "quote": "Diagnostic filters must not conflict.",
+      "loc": {
+        "heading": "2.3.3. Diagnostic Filtering",
+        "lines": [
+          1802,
+          1802
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "There are three directive kinds: diagnostic, enable and requires; all directives must come before declarations and const assertions.",
+      "quote": "If present, all directives must appear before any declarations or const assertions. global_directive : diagnostic_directive | enable_directive | requires_directive",
+      "loc": {
+        "heading": "4. Directives",
+        "lines": [
+          3028,
+          3036
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "The spec defines two kinds of extensions: enable-extensions and language extensions.",
+      "quote": "There are two kinds of extensions: enable-extensions and language extensions.",
+      "loc": {
+        "heading": "4.1. Extensions",
+        "lines": [
+          3073,
+          3073
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "An enable-extension works only if the implementation supports it, the shader requests it with enable, and the matching GPUFeatureName was required at device creation.",
+      "quote": "An enable-extension is an extension whose functionality is available only if: The implementation supports it, and The shader explicitly requests it via an enable directive, and The corresponding WebGPU GPUFeatureName was one of the required features requested when creating the GPUDevice.",
+      "loc": {
+        "heading": "4.1.1. Enable Extensions",
+        "lines": [
+          3077,
+          3083
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "An enable directive turns on enable-extensions; listing one the implementation does not support is a shader-creation error.",
+      "quote": "An enable directive is a directive that turns on support for one or more enable-extensions. A shader-creation error results if the implementation does not support all the listed enable-extensions.",
+      "loc": {
+        "heading": "4.1.1. Enable Extensions",
+        "lines": [
+          3087,
+          3088
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "The names list gives six enable-extensions: f16, clip_distances, dual_source_blending, subgroups, primitive_index, subgroup_size_control.",
+      "quote": "The enable-extension names are: 'f16' 'clip_distances' 'dual_source_blending' 'subgroups' 'primitive_index' 'subgroup_size_control'",
+      "loc": {
+        "heading": "3.8.5. Extension Names",
+        "lines": [
+          2579,
+          2591
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "The enable-extensions table pairs each WGSL name with a GPUFeatureName, e.g. f16 with \"shader-f16\".",
+      "quote": "f16 \"shader-f16\" The f16 type is valid to use in the WGSL module.",
+      "loc": {
+        "heading": "4.1.1. Enable Extensions",
+        "lines": [
+          3111,
+          3115
+        ]
+      }
+    },
+    {
+      "id": "F116",
+      "source": "S1",
+      "summary": "The subgroups enable-extension (GPUFeatureName \"subgroups\") allows subgroup built-in values, subgroup built-in functions and quad built-in functions.",
+      "quote": "subgroups \"subgroups\" It is valid to use subgroup built-in values, subgroup built-in functions, and quad built-in functions in a WGSL module.",
+      "loc": {
+        "heading": "4.1.1. Enable Extensions",
+        "lines": [
+          3132,
+          3138
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "The enable-extensions table also lists atomic_vec2u_min_max (GPUFeatureName \"atomic-vec2u-min-max\") for atomicStoreMin/atomicStoreMax on atomic<vec2<u32>> in storage.",
+      "quote": "atomic_vec2u_min_max \"atomic-vec2u-min-max\" The built-in functions atomicStoreMin and atomicStoreMax are valid to use on atomic<vec2<u32>> types in the storage address space.",
+      "loc": {
+        "heading": "4.1.1. Enable Extensions",
+        "lines": [
+          3158,
+          3164
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "A language extension is available automatically when the implementation supports it; the program need not request it.",
+      "quote": "A language extension is an extension which is automatically available if the implementation supports it. The program does not have to explicitly request it.",
+      "loc": {
+        "heading": "4.1.2. Language Extensions",
+        "lines": [
+          3190,
+          3191
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "The WebGPU GPU object's wgslLanguageFeatures member lists the supported language extensions.",
+      "quote": "The wgslLanguageFeatures member of the WebGPU GPU object lists the set of language extensions supported by the implementation.",
+      "loc": {
+        "heading": "4.1.2. Language Extensions",
+        "lines": [
+          3198,
+          3199
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "A requires-directive documents use of language extensions without changing functionality; an unsupported one is a shader-creation error.",
+      "quote": "A requires-directive is a directive that documents the program’s use of one or more language extensions. It does not change the functionality exposed by the implementation. A shader-creation error results if the implementation does not support one of the required extensions.",
+      "loc": {
+        "heading": "4.1.2. Language Extensions",
+        "lines": [
+          3201,
+          3203
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "First part of the language extension names list: readonly_and_readwrite_storage_textures through texture_formats_tier1.",
+      "quote": "The language extension names are: 'readonly_and_readwrite_storage_textures' 'packed_4x8_integer_dot_product' 'unrestricted_pointer_parameters' 'pointer_composite_access' 'uniform_buffer_standard_layout' 'subgroup_id' 'subgroup_uniformity' 'texture_and_sampler_let' 'texture_formats_tier1'",
+      "loc": {
+        "heading": "3.8.5. Extension Names",
+        "lines": [
+          2599,
+          2617
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "Rest of the language extension names list: linear_indexing, immediate_address_space, fragment_depth, buffer_view, swizzle_assignment.",
+      "quote": "'linear_indexing' 'immediate_address_space' 'fragment_depth' 'buffer_view' 'swizzle_assignment'",
+      "loc": {
+        "heading": "3.8.5. Extension Names",
+        "lines": [
+          2619,
+          2627
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S1",
+      "summary": "The language extensions table also has an atomic_vec2u_min_max row, though that name is absent from the language extension names list.",
+      "quote": "atomic_vec2u_min_max Supports the atomicStoreMin and atomicStoreMax built-in functions on atomic<vec2<u32>> objects.",
+      "loc": {
+        "heading": "4.1.2. Language Extensions",
+        "lines": [
+          3357,
+          3361
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S1",
+      "summary": "immediate_address_space enables the immediate address space, declared with var<immediate>, for small data passed from the command encoder.",
+      "quote": "immediate_address_space Enables the immediate address space, allowing variables to be declared with var<immediate> and bound to small amounts of frequently updated data passed directly from the command encoder via the WebGPU API.",
+      "loc": {
+        "heading": "4.1.2. Language Extensions",
+        "lines": [
+          3320,
+          3324
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S1",
+      "summary": "buffer_view enables buffer types and the buffer_view built-in functions; swizzle_assignment enables swizzle view types and swizzle assignments.",
+      "quote": "buffer_view Enables the use of buffer types and the buffer_view built-in functions. … swizzle_assignment Supports swizzle view types.",
+      "loc": {
+        "heading": "4.1.2. Language Extensions",
+        "lines": [
+          3334,
+          3344
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S1",
+      "summary": "The buffer types section words the requirement as a 'language feature' (buffer_view) rather than 'language extension'.",
+      "quote": "These types require the buffer_view language feature.",
+      "loc": {
+        "heading": "6.3. Buffer Types",
+        "lines": [
+          5072,
+          5072
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S1",
+      "summary": "The spec suggests language extensions can be seen as a sort of language version, serving as shorthand in requires-directives.",
+      "quote": "In a requires-directive, these serve as a shorthand for listing all those common features. They represent progressively increasing sets of functionality, and can be thought of as language versions, of a sort.",
+      "loc": {
+        "heading": "4.1.2. Language Extensions",
+        "lines": [
+          3364,
+          3365
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "A plain type is a scalar type, an atomic type or a composite type.",
+      "quote": "A plain type is either a scalar type, an atomic type, or a composite type.",
+      "loc": {
+        "heading": "6.2. Plain Types",
+        "lines": [
+          4137,
+          4138
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S1",
+      "summary": "The two abstract numeric types are AbstractInt (64-bit two's complement integers) and AbstractFloat (finite IEEE-754 binary64 values); they cannot be spelled in source.",
+      "quote": "These types cannot be spelled in WGSL source. They are only used by type checking. … WGSL defines two abstract numeric types for these evaluations: The AbstractInt type is the set of integers representable in the 64-bit two’s complement format",
+      "loc": {
+        "heading": "6.2.1. Abstract Numeric Types",
+        "lines": [
+          4145,
+          4153
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S1",
+      "summary": "AbstractFloat is the set of finite IEEE-754 binary64 values.",
+      "quote": "The AbstractFloat type is the set of finite floating point numbers representable in the IEEE-754 binary64 (double precision) format.",
+      "loc": {
+        "heading": "6.2.1. Abstract Numeric Types",
+        "lines": [
+          4155,
+          4156
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S1",
+      "summary": "A type is abstract if it is or contains an abstract numeric type; otherwise it is concrete. Unsuffixed literals are abstract.",
+      "quote": "A type is abstract if it is an abstract numeric type or contains an abstract numeric type. A type is concrete if it is not abstract.",
+      "loc": {
+        "heading": "6.2.1. Abstract Numeric Types",
+        "lines": [
+          4160,
+          4162
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S1",
+      "summary": "Scalar types are bool, AbstractInt, AbstractFloat, i32, u32, f32 and f16; the spec also names numeric scalar and integer scalar subsets.",
+      "quote": "The scalar types are bool, AbstractInt, AbstractFloat, i32, u32, f32, and f16. The numeric scalar types are AbstractInt, AbstractFloat, i32, u32, f32, and f16. The integer scalar types are AbstractInt, i32, and u32.",
+      "loc": {
+        "heading": "6.2.5. Scalar Types",
+        "lines": [
+          4441,
+          4448
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S1",
+      "summary": "u32 is 32-bit unsigned, i32 is 32-bit signed two's complement.",
+      "quote": "The u32 type is the set of 32-bit unsigned integers. The i32 type is the set of 32-bit signed integers.",
+      "loc": {
+        "heading": "6.2.3. Integer Types",
+        "lines": [
+          4366,
+          4368
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S1",
+      "summary": "f32 is IEEE-754 binary32; f16 is IEEE-754 binary16 and using it without 'enable f16;' is a shader-creation error.",
+      "quote": "The f32 type is the set of 32-bit floating point values of the IEEE-754 binary32 (single precision) format. … The f16 type is the set of 16-bit floating point values of the IEEE-754 binary16 (half precision) format. It is a shader-creation error if the f16 type is used unless the program contains the enable f16; directive",
+      "loc": {
+        "heading": "6.2.4. Floating Point Types",
+        "lines": [
+          4397,
+          4403
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S1",
+      "summary": "Vector type vecN<T>: N is 2, 3 or 4 and T a scalar type (the component type).",
+      "quote": "vecN<T> Vector of N components of type T. N must be in {2, 3, 4} and T must be one of the scalar types. We say T is the component type of the vector.",
+      "loc": {
+        "heading": "6.2.6. Vector Types",
+        "lines": [
+          4467,
+          4470
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S1",
+      "summary": "Matrix type matCxR<T>: C columns and R rows, each 2 to 4, with T being f32, f16 or AbstractFloat.",
+      "quote": "matCxR<T> Matrix of C columns and R rows of type T, where C and R are both in {2, 3, 4}, and T must be f32, f16, or AbstractFloat.",
+      "loc": {
+        "heading": "6.2.7. Matrix Types",
+        "lines": [
+          4563,
+          4565
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S1",
+      "summary": "Atomic types are atomic<T> with T u32 or i32, plus atomic<vec2<u32>> denoting a 64-bit unsigned value.",
+      "quote": "atomic<T> Atomic of type T. T must be either u32 or i32. atomic<vec2<u32>> Atomic of type vec2<u32>. A value of this type denotes an unsigned 64-bit integer type",
+      "loc": {
+        "heading": "6.2.8. Atomic Types",
+        "lines": [
+          4660,
+          4667
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S1",
+      "summary": "Arrays are array<E,N> (fixed-size, N is the element count) or array<E> (runtime-sized, only in specific contexts).",
+      "quote": "array<E,N> A fixed-size array with N elements of type E. N is called the element count of the array. array<E> A runtime-sized array of elements of type E. These may only appear in specific contexts.",
+      "loc": {
+        "heading": "6.2.9. Array Types",
+        "lines": [
+          4707,
+          4716
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S1",
+      "summary": "A runtime-sized array's element count comes from the size of the buffer binding of its storage buffer variable.",
+      "quote": "The number of elements in a runtime-sized array is determined by the size of buffer binding associated with the corresponding storage buffer variable.",
+      "loc": {
+        "heading": "6.2.9. Array Types",
+        "lines": [
+          4742,
+          4743
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S1",
+      "summary": "A structure is a named grouping of named members.",
+      "quote": "A structure is a named grouping of named member values.",
+      "loc": {
+        "heading": "6.2.10. Structure Types",
+        "lines": [
+          4830,
+          4830
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S1",
+      "summary": "Composite types are vector, matrix, array and structure types.",
+      "quote": "The composite types are: vector type matrix type array type structure type",
+      "loc": {
+        "heading": "6.2.11. Composite Types",
+        "lines": [
+          4966,
+          4974
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S1",
+      "summary": "Constructible types: scalars, vectors, matrices, fixed-size arrays with creation-fixed footprint and constructible element, structures with constructible members; atomics and runtime-sized arrays are not.",
+      "quote": "A type is constructible if it is one of: a scalar type a vector type a matrix type a fixed-size array type, if it has creation-fixed footprint and its element type is constructible. a structure type, if all its members are constructible.",
+      "loc": {
+        "heading": "6.2.12. Constructible Types",
+        "lines": [
+          4993,
+          5003
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S1",
+      "summary": "Atomic types and runtime-sized arrays, and composites containing them, are not constructible.",
+      "quote": "Note: Atomic types and runtime-sized array types are not constructible. Composite types containing atomics and runtime-sized arrays are not constructible.",
+      "loc": {
+        "heading": "6.2.12. Constructible Types",
+        "lines": [
+          5007,
+          5008
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S1",
+      "summary": "Creation-fixed footprint means size known at shader creation; fixed footprint means size known at pipeline creation.",
+      "quote": "A type has a creation-fixed footprint if its concretization has a size that is fully determined at shader creation time. A type has a fixed footprint if its size is fully determined at pipeline creation time.",
+      "loc": {
+        "heading": "6.2.13. Fixed-Footprint Types",
+        "lines": [
+          5020,
+          5023
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S1",
+      "summary": "Buffer types are buffer<N> (fixed-size, N bytes) and buffer (runtime-sized).",
+      "quote": "buffer<N> A fixed-size buffer with N bytes of storage. N must be an override-expression. buffer A runtime-sized buffer.",
+      "loc": {
+        "heading": "6.3. Buffer Types",
+        "lines": [
+          5088,
+          5096
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S1",
+      "summary": "A memory view is a set of memory locations in an address space, a memory model reference, a store type and an access mode.",
+      "quote": "A memory view comprises: a set of memory locations in a particular address space, a memory model reference, an interpretation of the contents of those locations as a WGSL type, known as the store type, and an access mode.",
+      "loc": {
+        "heading": "6.5. Memory Views",
+        "lines": [
+          5298,
+          5306
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S1",
+      "summary": "Storable types are the concrete plain types plus texture, sampler and buffer types.",
+      "quote": "Note: That is, the storable types are the concrete plain types, texture types, sampler types, and buffer types.",
+      "loc": {
+        "heading": "6.5.1. Storable Types",
+        "lines": [
+          5337,
+          5338
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S1",
+      "summary": "Host-shareable types describe buffer contents shared with the host; uniform and storage buffer variables must use a host-shareable store type.",
+      "quote": "Host-shareable types are used to describe the contents of buffers which are shared between the host and the GPU, or copied between host and GPU without format translation. … the store type of uniform buffer and storage buffer variables must be host-shareable.",
+      "loc": {
+        "heading": "6.5.2. Host-shareable Types",
+        "lines": [
+          5342,
+          5346
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S1",
+      "summary": "Host-shareable needs concrete plus: numeric scalar, numeric vector, matrix, atomic, certain arrays, structures of host-shareable members, or a buffer type.",
+      "quote": "A type is host-shareable if it is both concrete and one of: a numeric scalar type a numeric vector type a matrix type an atomic type",
+      "loc": {
+        "heading": "6.5.2. Host-shareable Types",
+        "lines": [
+          5348,
+          5356
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S1",
+      "summary": "Memory views are typed by reference types ref<AS,T,AM> (never written in source) and pointer types ptr<AS,T,AM> (may be written).",
+      "quote": "WGSL has two kinds of types for representing memory views: reference types and pointer types.",
+      "loc": {
+        "heading": "6.5.3. Reference and Pointer Types",
+        "lines": [
+          5376,
+          5377
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S1",
+      "summary": "In source text, reference types must not appear while pointer types may.",
+      "quote": "However, in WGSL source text: Reference types must not appear. Pointer types may appear.",
+      "loc": {
+        "heading": "6.5.3. Reference and Pointer Types",
+        "lines": [
+          5418,
+          5422
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S1",
+      "summary": "Swizzle views access a subset of a vector's components in memory and are enabled by the swizzle_assignment language extension.",
+      "quote": "Swizzle views can be used to access a subset of the components of a vector in memory, permuting them when reading, and scattering them when writing. Swizzle views are enabled by the swizzle_assignment language extension.",
+      "loc": {
+        "heading": "6.5.4. Swizzle View Types",
+        "lines": [
+          5472,
+          5475
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S1",
+      "summary": "Access modes are read, write and read_write, and WGSL predeclares enumerants for them.",
+      "quote": "read Supports read accesses, but not writes. write Supports write accesses, but not reads. read_write Supports both read and write accesses. WGSL predeclares the enumerants read, write, and read_write.",
+      "loc": {
+        "heading": "14.2. Memory Access Mode",
+        "lines": [
+          14917,
+          14929
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S1",
+      "summary": "Only the storage address space supports two access modes (read and read_write); all others support one.",
+      "quote": "The storage address space supports both read and read_write access modes. Each other address space supports only one access mode.",
+      "loc": {
+        "heading": "14.3. Address Spaces",
+        "lines": [
+          14941,
+          14943
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S1",
+      "summary": "function and private are per-invocation with read_write; workgroup is shared in a compute workgroup with read_write.",
+      "quote": "function Same invocation only read_write private Same invocation only read_write workgroup Invocations in the same compute shader workgroup read_write",
+      "loc": {
+        "heading": "14.3. Address Spaces",
+        "lines": [
+          14957,
+          14973
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S1",
+      "summary": "uniform (uniform buffers) and storage (storage buffers) are shared within a shader stage, default access mode read.",
+      "quote": "uniform Invocations in the same shader stage read For uniform buffer variables storage Invocations in the same shader stage read For storage buffer variables",
+      "loc": {
+        "heading": "14.3. Address Spaces",
+        "lines": [
+          14977,
+          14991
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S1",
+      "summary": "This draft's address space table also has immediate (immediate data variables, at most one per entry point) besides handle.",
+      "quote": "immediate Invocations in the same shader stage read For immediate data variables. Each entry point can statically access at most one immediate variable.",
+      "loc": {
+        "heading": "14.3. Address Spaces",
+        "lines": [
+          14993,
+          15001
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S1",
+      "summary": "handle is the address space for sampler and texture variables and is the only one without a predeclared enumerant.",
+      "quote": "handle Invocations in the same shader stage read For sampler and texture variables. WGSL predeclares an enumerant for each address space, except for the handle address space.",
+      "loc": {
+        "heading": "14.3. Address Spaces",
+        "lines": [
+          15003,
+          15011
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S1",
+      "summary": "In source, the access mode may be written only for storage (default read); for other address spaces it must not be written.",
+      "quote": "For the storage address space, the access mode is optional, and defaults to read. For other address spaces, the access mode must not be written.",
+      "loc": {
+        "heading": "14.3. Address Spaces",
+        "lines": [
+          15026,
+          15028
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S1",
+      "summary": "WGSL defines three shader stages: compute, vertex and fragment.",
+      "quote": "WGSL defines three shader stages, corresponding to the programmable parts of pipelines: compute vertex fragment",
+      "loc": {
+        "heading": "13.1. Shader Stages",
+        "lines": [
+          13295,
+          13302
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S1",
+      "summary": "An entry point is a user-defined function doing the work of a shader stage, created by adding a shader stage attribute.",
+      "quote": "An entry point is a user-defined function that performs the work for a particular shader stage.",
+      "loc": {
+        "heading": "13. Entry Points",
+        "lines": [
+          13248,
+          13249
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S1",
+      "summary": "Shader stage attributes designate an entry point; only on functions, at most one per function, no parameters.",
+      "quote": "The shader stage attributes below designate a function as an entry point for a particular shader stage. These attributes must only be applied to function declarations, and at most one may be present on a given function.",
+      "loc": {
+        "heading": "12.16. Shader Stage Attributes",
+        "lines": [
+          13213,
+          13216
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S1",
+      "summary": "@vertex and @fragment mark render pipeline stages; @compute marks the compute pipeline stage.",
+      "quote": "The vertex attribute declares the function to be an entry point for the vertex shader stage of a render pipeline.",
+      "loc": {
+        "heading": "12.16.1. vertex",
+        "lines": [
+          13225,
+          13226
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S1",
+      "summary": "@compute declares a compute shader stage entry point of a compute pipeline.",
+      "quote": "The compute attribute declares the function to be an entry point for the compute shader stage of a compute pipeline.",
+      "loc": {
+        "heading": "12.16.3. compute",
+        "lines": [
+          13243,
+          13244
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S1",
+      "summary": "Entry-point function attributes are the stage attributes plus workgroup_size and subgroup_size.",
+      "quote": "WGSL defines the following attributes that can be applied to entry point declarations: the shader stage attributes: vertex, fragment, and compute workgroup_size subgroup_size",
+      "loc": {
+        "heading": "13.2.1. Function Attributes for Entry Points",
+        "lines": [
+          13356,
+          13362
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S1",
+      "summary": "Entry point parameters are shader stage inputs and its return type gives shader stage outputs.",
+      "quote": "The entry point’s formal parameters denote the stage’s shader stage inputs.",
+      "loc": {
+        "heading": "13.2. Entry Point Declaration",
+        "lines": [
+          13314,
+          13314
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S1",
+      "summary": "@workgroup_size gives the x, y, z dimensions of the compute workgroup grid; y and z default to 1; only on compute entry points.",
+      "quote": "Specifies the x, y, and z dimensions of the workgroup grid for the compute shader. The first parameter specifies the x dimension. The second parameter, if provided, specifies the y dimension, otherwise is assumed to be 1.",
+      "loc": {
+        "heading": "12.15. workgroup_size",
+        "lines": [
+          13187,
+          13190
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S1",
+      "summary": "@workgroup_size parameters must be const- or override-expressions of one type, i32 or u32.",
+      "quote": "Each parameter must be a const-expression or an override-expression. All parameters must be the same type, either i32 or u32.",
+      "loc": {
+        "heading": "12.15. workgroup_size",
+        "lines": [
+          13200,
+          13201
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S1",
+      "summary": "@subgroup_size sets the subgroup size of a compute entry point and needs the subgroup_size_control extension.",
+      "quote": "Specifies the subgroup size for a compute shader invocation. Must only be applied to a compute shader entry point function. Requires Must only be used when the subgroup_size_control extension is enabled.",
+      "loc": {
+        "heading": "12.14. subgroup_size",
+        "lines": [
+          13145,
+          13151
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S1",
+      "summary": "@builtin marks a built-in value; allowed on entry point parameters, return type or structure members.",
+      "quote": "Specifies that the associated object is a built-in value, as denoted by the specified token. … Must only be applied to an entry point function parameter, entry point return type, or member of a structure.",
+      "loc": {
+        "heading": "12.4. builtin",
+        "lines": [
+          12895,
+          12899
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S1",
+      "summary": "First half of the built-in value names: vertex_index through local_invocation_index.",
+      "quote": "The built-in value names are: 'vertex_index' 'instance_index' 'position' 'front_facing' 'frag_depth' 'sample_index' 'sample_mask' 'local_invocation_id' 'local_invocation_index'",
+      "loc": {
+        "heading": "3.8.2. Built-in Value Names",
+        "lines": [
+          2497,
+          2515
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S1",
+      "summary": "Second half of the built-in value names: global_invocation_id through num_subgroups.",
+      "quote": "'global_invocation_id' 'global_invocation_index' 'workgroup_id' 'workgroup_index' 'num_workgroups' 'subgroup_invocation_id' 'subgroup_size' 'primitive_index' 'subgroup_id' 'num_subgroups'",
+      "loc": {
+        "heading": "3.8.2. Built-in Value Names",
+        "lines": [
+          2517,
+          2535
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S1",
+      "summary": "@location specifies user-defined IO of an entry point; numeric scalar or vector only; not on compute inputs.",
+      "quote": "Specifies a part of the user-defined IO of an entry point. … Must only be applied to declarations of objects with numeric scalar or numeric vector type. Must not be included in compute shader stage inputs.",
+      "loc": {
+        "heading": "12.11. location",
+        "lines": [
+          13066,
+          13073
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S1",
+      "summary": "@interpolate sets how user-defined IO is interpolated; needs @location; matters only on vertex outputs and fragment inputs.",
+      "quote": "Specifies how the user-defined IO must be interpolated. … Must only be applied to a declaration that has a location attribute applied. When present, the attribute is only significant on user-defined vertex outputs and fragment inputs.",
+      "loc": {
+        "heading": "12.9. interpolate",
+        "lines": [
+          13012,
+          13019
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S1",
+      "summary": "Interpolation type names are perspective, linear, flat.",
+      "quote": "The interpolation type names are: 'perspective' 'linear' 'flat'",
+      "loc": {
+        "heading": "3.8.6. Interpolation Type Names",
+        "lines": [
+          2636,
+          2642
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S1",
+      "summary": "Interpolation sampling names are center, centroid, sample, first, either.",
+      "quote": "The interpolation sampling names are: 'center' 'centroid' 'sample' 'first' 'either'",
+      "loc": {
+        "heading": "3.8.7. Interpolation Sampling Names",
+        "lines": [
+          2654,
+          2664
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S1",
+      "summary": "@group specifies the binding group of a resource variable.",
+      "quote": "Specifies the binding group of the resource. See § 13.3.2 Resource Interface. Must only be applied to a resource variable.",
+      "loc": {
+        "heading": "12.7. group",
+        "lines": [
+          12964,
+          12967
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S1",
+      "summary": "@binding specifies the binding number of a resource in a bind group.",
+      "quote": "Specifies the binding number of the resource in a bind group. See § 13.3.2 Resource Interface. Must only be applied to a resource variable.",
+      "loc": {
+        "heading": "12.2. binding",
+        "lines": [
+          12848,
+          12851
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S1",
+      "summary": "@id gives a numeric identifier as alternate name for a pipeline-overridable constant; only on scalar override-declarations.",
+      "quote": "Specifies a numeric identifier as an alternate name for a pipeline-overridable constant. Must only be applied to an override-declaration of scalar type.",
+      "loc": {
+        "heading": "12.8. id",
+        "lines": [
+          12985,
+          12988
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S1",
+      "summary": "@blend_src specifies part of the fragment output when dual_source_blending is enabled.",
+      "quote": "Specifies a part of the fragment output when the feature dual_source_blending is enabled.",
+      "loc": {
+        "heading": "12.3. blend_src",
+        "lines": [
+          12869,
+          12870
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S1",
+      "summary": "Resources are uniform buffers, storage buffers, texture resources and sampler resources; overrides, immediate data and stage IO are not resources.",
+      "quote": "A resource is an object which provides access to data external to a shader stage, and which is not an override-declaration, not an immediate data variable, and not a shader stage input or output. … There are four kinds of resources: Uniform buffers Storage buffers Texture resources Sampler resources",
+      "loc": {
+        "heading": "13.3.2. Resource Interface",
+        "lines": [
+          14619,
+          14631
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S1",
+      "summary": "Every resource variable needs both @group and @binding; immediate data variables use neither.",
+      "quote": "Each resource variable must be declared with both group and binding attributes. … Immediate data variables do not use group or binding attributes.",
+      "loc": {
+        "heading": "13.3.2. Resource Interface",
+        "lines": [
+          14637,
+          14643
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S1",
+      "summary": "Value declaration kinds and when fixed: const (shader creation), override (pipeline creation), let (when executed), formal parameters.",
+      "quote": "const-declarations, at shader-creation time override-declarations, at pipeline-creation time let-declarations, when they are executed",
+      "loc": {
+        "heading": "7.2. Value Declarations",
+        "lines": [
+          7709,
+          7713
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S1",
+      "summary": "An override-declaration names a pipeline-overridable constant, module scope only, fixed at pipeline creation.",
+      "quote": "An override-declaration specifies a name for a pipeline-overridable constant value. An override-declaration must only be declared at module scope.",
+      "loc": {
+        "heading": "7.2.2. override Declarations",
+        "lines": [
+          7752,
+          7755
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S1",
+      "summary": "Early evaluation expressions are const-expressions (shader-creation time) and override-expressions (pipeline-creation time).",
+      "quote": "WGSL defines two types of expressions that can be evaluated before runtime: const-expressions, at shader-creation time override-expressions, at pipeline-creation time",
+      "loc": {
+        "heading": "8.1. Early Evaluation Expressions",
+        "lines": [
+          8112,
+          8116
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S1",
+      "summary": "A runtime expression is neither a const- nor an override-expression and is computed on the GPU during execution.",
+      "quote": "A runtime expression is an expression that is neither a const-expression nor an override-expression. A runtime expression is computed on the GPU during shader execution.",
+      "loc": {
+        "heading": "8. Expressions",
+        "lines": [
+          8104,
+          8106
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S1",
+      "summary": "All const-expressions are also override-expressions.",
+      "quote": "Note: All const-expressions are also override-expressions.",
+      "loc": {
+        "heading": "8.1.2. override Expressions",
+        "lines": [
+          8246,
+          8246
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S1",
+      "summary": "A collective operation (barrier, derivative, implicit-derivative texture op) is correct and portable only in uniform control flow.",
+      "quote": "A collective operation (e.g. barrier, derivative, or a texture operation relying on an implicitly computed derivative) requires coordination among different invocations running concurrently on the GPU. The operation executes correctly and portably when all invocations execute it concurrently, i.e. in uniform control flow.",
+      "loc": {
+        "heading": "15.2. Uniformity",
+        "lines": [
+          15963,
+          15967
+        ]
+      }
+    },
+    {
+      "id": "F98",
+      "source": "S1",
+      "summary": "Implementations run a static uniformity analysis; when it cannot prove uniform control flow, a uniformity failure is triggered.",
+      "quote": "To ensure correct and portable behavior, a WGSL implementation will perform a static uniformity analysis, attempting to prove that each collective operation executes in uniform control flow. … A uniformity failure will be triggered when uniformity analysis cannot prove that a particular collective operation executes in uniform control flow.",
+      "loc": {
+        "heading": "15.2. Uniformity",
+        "lines": [
+          15994,
+          16000
+        ]
+      }
+    },
+    {
+      "id": "F99",
+      "source": "S1",
+      "summary": "A uniformity failure for a synchronization builtin is an error diagnostic and a shader-creation error (not filterable).",
+      "quote": "If a uniformity failure is triggered for a synchronization builtin, an error diagnostic is triggered, which results in a shader-creation error.",
+      "loc": {
+        "heading": "15.2. Uniformity",
+        "lines": [
+          16010,
+          16012
+        ]
+      }
+    },
+    {
+      "id": "F100",
+      "source": "S1",
+      "summary": "Uniformity scopes: workgroup (compute), draw (other stages), and subgroup (when subgroup_uniformity is supported).",
+      "quote": "Workgroup uniformity scope: For a compute shader stage, the uniformity scope is all invocations in the same workgroup. Draw uniformity scope: For other shader stages, the uniformity scope is all invocations for that entry point in the same draw command. Subgroup uniformity scope:",
+      "loc": {
+        "heading": "15.2.1. Terminology and Concepts",
+        "lines": [
+          16038,
+          16044
+        ]
+      }
+    },
+    {
+      "id": "F101",
+      "source": "S1",
+      "summary": "Defines uniform value and uniform variable.",
+      "quote": "If an expression is executed in uniform control flow, and all invocations compute the same value, it is said to be a uniform value.",
+      "loc": {
+        "heading": "15.2.1. Terminology and Concepts",
+        "lines": [
+          16050,
+          16051
+        ]
+      }
+    },
+    {
+      "id": "F102",
+      "source": "S1",
+      "summary": "The analysis tracks a potential-trigger-set per call: derivative_uniformity, subgroup_uniformity, or an unnamed (unfilterable) rule.",
+      "quote": "We call this the potential-trigger-set for the call.",
+      "loc": {
+        "heading": "15.2.2. Uniformity Analysis Overview",
+        "lines": [
+          16099,
+          16099
+        ]
+      }
+    },
+    {
+      "id": "F103",
+      "source": "S1",
+      "summary": "Minimum limits include 1023 members per structure and nesting depth 15 for composite types.",
+      "quote": "Maximum number of members in a structure type 1023 Maximum nesting depth of a composite type 15",
+      "loc": {
+        "heading": "2.4. Limits",
+        "lines": [
+          1839,
+          1843
+        ]
+      }
+    },
+    {
+      "id": "F104",
+      "source": "S2",
+      "summary": "MDN describes two pipeline types: render (vertex and fragment stages) and compute (single compute stage, work spread across workgroups).",
+      "quote": "A pipeline is a logical structure containing programmable stages that are completed to get your program's work done. WebGPU is currently able to handle two types of pipeline:",
+      "loc": {
+        "heading": "Pipelines and shaders: WebGPU app structure",
+        "lines": [
+          408,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F105",
+      "source": "S2",
+      "summary": "MDN: a compute pipeline has one compute stage that processes data in parallel across a number of workgroups.",
+      "quote": "A compute pipeline is for general computation. A compute pipeline contains a single compute stage in which a compute shader takes general data, processes it in parallel across a specified number of workgroups",
+      "loc": {
+        "heading": "Pipelines and shaders: WebGPU app structure",
+        "lines": [
+          416,
+          416
+        ]
+      }
+    },
+    {
+      "id": "F106",
+      "source": "S2",
+      "summary": "MDN names the language: WebGPU shaders are written in WGSL, the WebGPU Shading Language.",
+      "quote": "WebGPU shaders are written in a low-level Rust-like language called WebGPU Shading Language (WGSL).",
+      "loc": {
+        "heading": "Pipelines and shaders: WebGPU app structure",
+        "lines": [
+          418,
+          418
+        ]
+      }
+    },
+    {
+      "id": "F107",
+      "source": "S2",
+      "summary": "MDN gives text/wgsl as the MIME type for WGSL and createShaderModule() as how code becomes a GPUShaderModule.",
+      "quote": "The correct mime type to use for WGSL is text/wgsl.",
+      "loc": {
+        "heading": "Create shader modules",
+        "lines": [
+          478,
+          478
+        ]
+      }
+    },
+    {
+      "id": "F108",
+      "source": "S3",
+      "summary": "The WebGPU API spec saved is the Candidate Recommendation Draft of 16 November 2026.",
+      "quote": "W3C Candidate Recommendation Draft, 16 November 2026",
+      "loc": {
+        "heading": "WebGPU",
+        "lines": [
+          8,
+          9
+        ]
+      }
+    },
+    {
+      "id": "F109",
+      "source": "S3",
+      "summary": "A GPUFeatureName names optional API functionality; some of them (shader-f16, subgroups, atomic-vec2u-min-max, ...) gate WGSL enable-extensions.",
+      "quote": "Each GPUFeatureName identifies a set of functionality which, if available, allows additional usages of WebGPU that would have otherwise been invalid.",
+      "loc": {
+        "heading": "3.6.1.1. GPUFeatureName",
+        "lines": [
+          1923,
+          1924
+        ]
+      }
+    },
+    {
+      "id": "F110",
+      "source": "S3",
+      "summary": "The GPUFeatureName enum in this draft includes shader-f16, clip-distances, dual-source-blending, subgroups, primitive-index, subgroup-size-control and atomic-vec2u-min-max.",
+      "quote": "\"shader-f16\", … \"clip-distances\", \"dual-source-blending\", \"subgroups\", … \"primitive-index\", … \"subgroup-size-control\", … \"atomic-vec2u-min-max\",",
+      "loc": {
+        "heading": "3.6.1.1. GPUFeatureName",
+        "lines": [
+          1937,
+          1951
+        ]
+      }
+    },
+    {
+      "id": "F111",
+      "source": "S3",
+      "summary": "navigator.gpu.wgslLanguageFeatures is a setlike of the names of the WGSL language extensions the implementation supports, independent of adapter or device.",
+      "quote": "WGSLLanguageFeatures is the setlike interface of navigator.gpu.wgslLanguageFeatures. Its set entries are the string names of the WGSL language extensions supported by the implementation (regardless of the adapter or device).",
+      "loc": {
+        "heading": "3.6.2.3. WGSLLanguageFeatures",
+        "lines": [
+          2489,
+          2492
+        ]
+      }
+    },
+    {
+      "id": "F112",
+      "source": "S3",
+      "summary": "Supported language extensions are enabled automatically.",
+      "quote": "The names of supported WGSL language extensions. Supported language extensions are automatically enabled.",
+      "loc": {
+        "heading": "GPU has the following attributes:",
+        "lines": [
+          3069,
+          3070
+        ]
+      }
+    },
+    {
+      "id": "F113",
+      "source": "S3",
+      "summary": "The \"shader-f16\" feature allows f16 in WGSL and brings the WGSL extension f16.",
+      "quote": "Allows the use of the half-precision floating-point type f16 in WGSL. New WGSL extensions: f16",
+      "loc": {
+        "heading": "25.11. \"shader-f16\"",
+        "lines": [
+          19586,
+          19590
+        ]
+      }
+    },
+    {
+      "id": "F114",
+      "source": "S3",
+      "summary": "The \"atomic-vec2u-min-max\" feature lists atomic_vec2u_min_max as a new WGSL extension tied to an API feature.",
+      "quote": "Allows the use of 64-bit atomic minimum and maximum operations on atomic<vec2u> in WGSL. New WGSL extensions: atomic_vec2u_min_max",
+      "loc": {
+        "heading": "25.25. \"atomic-vec2u-min-max\"",
+        "lines": [
+          19841,
+          19845
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Is atomic_vec2u_min_max an enable-extension or a language extension?",
+      "facts": [
+        "F26",
+        "F32",
+        "F114"
+      ],
+      "note": "The WGSL draft lists it in both the enable-extensions table (with a GPUFeatureName) and the language extensions table; the WebGPU spec ties it to a GPUFeatureName."
+    },
+    {
+      "id": "X2",
+      "topic": "Extension name lists versus extension tables",
+      "facts": [
+        "F24",
+        "F31",
+        "F26",
+        "F32"
+      ],
+      "note": "The section 3.8.5 name lists omit atomic_vec2u_min_max, while both section 4.1 tables include it."
+    },
+    {
+      "id": "X3",
+      "topic": "'language feature' versus 'language extension' wording",
+      "facts": [
+        "F35",
+        "F27",
+        "F111"
+      ],
+      "note": "Section 6.3 says 'buffer_view language feature'; section 4.1.2 and the WebGPU API define the term as 'language extension' (the API names the set wgslLanguageFeatures)."
+    }
+  ]
+}

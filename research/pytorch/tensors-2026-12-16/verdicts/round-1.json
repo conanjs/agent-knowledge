@@ -1,0 +1,1242 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^tensor]",
+      "url": "https://docs.pytorch.org/docs/2.15/tensors.html",
+      "cache": "cache/b6d2369f0259.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site (PyTorch 2.15 docs), claims are about PyTorch"
+    },
+    {
+      "ref": "[^attrs]",
+      "url": "https://docs.pytorch.org/docs/2.15/tensor_attributes.html",
+      "cache": "cache/48203523807f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^storage]",
+      "url": "https://docs.pytorch.org/docs/2.15/storage.html",
+      "cache": "cache/6b7585d11e7c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^views]",
+      "url": "https://docs.pytorch.org/docs/2.15/tensor_view.html",
+      "cache": "cache/89e6203d5555.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^bcast]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/broadcasting.html",
+      "cache": "cache/274d21e7c1e4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^setdd]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.set_default_dtype.html",
+      "cache": "cache/d4ce27937b87.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^out]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/out.html",
+      "cache": "cache/4a0aa1b78de3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^view]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.view.html",
+      "cache": "cache/6470a666f5b3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^expand]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.expand.html",
+      "cache": "cache/19c5d0901e63.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^fromnp]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.from_numpy.html",
+      "cache": "cache/fccbdcc71940.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own documentation site"
+    },
+    {
+      "ref": "[^torchdocs]",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.15.0/torch/_torch_docs.py",
+      "cache": "cache/1b4e7a36ee29.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own repository, source at tag v2.15.0"
+    },
+    {
+      "ref": "[^tensordocs]",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.15.0/torch/_tensor_docs.py",
+      "cache": "cache/99686f49013e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: the project's own repository, source at tag v2.15.0"
+    },
+    {
+      "ref": "[^tut-basics]",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/tensorqs_tutorial.html",
+      "cache": "cache/97354b8e63ef.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: official tutorials on the project's own docs site (page title 'PyTorch Tutorials 2.15.0+cu132 documentation'). Rank 3 (courseware) would not change any quarantine result"
+    },
+    {
+      "ref": "[^tut-deeper]",
+      "url": "https://docs.pytorch.org/tutorials/beginner/introyt/tensors_deeper_tutorial.html",
+      "cache": "cache/2bf9092fb4c7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: official tutorials on the project's own docs site"
+    },
+    {
+      "ref": "[^tut-memfmt]",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/memory_format_tutorial.html",
+      "cache": "cache/bbfd5d65a2b7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "tier B, rule 2: official tutorials on the project's own docs site (page title 'PyTorch Tutorials 2.15.0+cu132 documentation')"
+    },
+    {
+      "ref": "[^blog-memfmt]",
+      "url": "https://pytorch.org/blog/tensor-memory-format-matters/",
+      "cache": "cache/8eb157aa1973.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, rule 4 (class): the project's own engineering blog post, not its docs or release notes"
+    },
+    {
+      "ref": "[^forum-mse]",
+      "url": "https://discuss.pytorch.org/t/multihead-architecture-for-reg-and-clf-task-using-a-target-size-torch-size-400-that-is-different-to-the-input-size-torch-size-400-1/155419",
+      "cache": "cache/7aaa4bb22143.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 (class): community forum thread; the page does not show the replier's project role"
+    },
+    {
+      "ref": "[^forum-f64]",
+      "url": "https://discuss.pytorch.org/t/runtimeerror-expected-object-of-scalar-type-float-but-got-scalar-type-double-for-argument-2-weight-in-call-to-thnn-conv2d-forward/78661",
+      "cache": "cache/0be590f3f893.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 (class): community forum thread"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.py",
+      "cache": "probes/probe-01.py",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json status pass, image linlab:1"
+    },
+    {
+      "ref": "[^probe-02]",
+      "url": "probes/probe-02.py",
+      "cache": "probes/probe-02.py",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe; harness.json status pass, image linlab:1"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 55,
+    "checked_roles_1_5": 55,
+    "claims_role_6": 25,
+    "checked_role_6": 25,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "a view tensor shares the underlying data with its base tensor, which \"avoids explicit data copy\" and allows \"fast and memory efficient reshaping, slicing and element-wise operations\"",
+      "source": "[^views]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "View tensor shares the same underlying data with its base tensor. Supporting View avoids explicit data copy, thus allows us to do fast and memory efficient reshaping, slicing and element-wise operations.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A regular tensor is defined by five components: storage (contiguous 1-D array of bytes), dtype, shape, stride, offset (usually 0 for a new tensor)",
+      "source": "[^storage]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Storage: The actual data of the tensor, stored as a contiguous, one-dimensional array of bytes. ... Offset: ... This will usually be 0 for newly created tensors.",
+      "note": "All five components listed on the page."
+    },
+    {
+      "id": "C3",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A torch.Tensor is \"a multi-dimensional matrix containing elements of a single data type\"",
+      "source": "[^tensor]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A torch.Tensor is a multi-dimensional matrix containing elements of a single data type.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "UntypedStorage is a contiguous 1-D array whose length is the number of bytes, the underlying data container; untyped_storage() returns a torch.UntypedStorage",
+      "source": "[^storage]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Its length is equal to the number of bytes of the tensor. The storage serves as the underlying data container for tensors.",
+      "note": "untyped_storage() return type also on the page."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "For torch.strided, the k-th stride is the jump in memory to go from one element to the next in the k-th dimension",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Strides are a list of integers: the k-th stride represents the jump in the memory necessary to go from one element to the next one in the k-th dimension",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "storage_offset() returns the offset \"in terms of number of storage elements (not bytes)\"",
+      "source": "[^tensordocs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Returns :attr:`self` tensor's offset in the underlying storage in terms of number of storage elements (not bytes).",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A view shares the same underlying data with its base tensor; editing data in the view is reflected in the base tensor",
+      "source": "[^views]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you edit the data in the view, it will be reflected in the base tensor as well.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "memory_format definitions: contiguous_format, channels_last (strides[0] > strides[2] > strides[3] > strides[1] == 1), channels_last_3d, preserve_format",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "strides[0] > strides[2] > strides[3] > strides[1] == 1 aka NHWC order. ... Otherwise output strides will follow torch.contiguous_format",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "For type promotion, dtype categories are ordered complex > floating > integral > boolean",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(where complex > floating > integral > boolean)",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Default float dtype is float32 at init; set_default_dtype accepts only floating dtypes; complex default follows (float16->complex32, float32->complex64, float64->complex128; bfloat16 raises)",
+      "source": "[^setdd]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When PyTorch is initialized its default floating point dtype is torch.float32 ... For bfloat16, an exception will be raised",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A torch.device holds a device type (cpu, cuda, also mps, xpu, xla, meta) and an optional ordinal, shown as index",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "device type (most commonly “cpu” or “cuda”, but also potentially “mps”, “xpu”, “xla” or “meta”) and optional device ordinal",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Two tensors are broadcastable when, from the trailing dimension, sizes are equal, one is 1, or one does not exist",
+      "source": "[^bcast]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the dimension sizes must either be equal, one of them is 1, or one of them does not exist.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Mutating methods carry an underscore suffix: abs_() in place, abs() returns a new tensor",
+      "source": "[^tensor]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Methods which mutate a tensor are marked with an underscore suffix.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A strided tensor is a strided view of a storage; x.stride() is (5, 1) and x.t().stride() is (1, 5)",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ">>> x.stride() (5, 1) >>> x.t().stride() (1, 5)",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "torch.as_strided(input, size, stride, storage_offset) creates a view with the given size, stride and storage offset. ... A standard-library script ... reproduces both as_strided outputs the docstring prints",
+      "source": "[^probe-02]",
+      "verdict": "unsupported",
+      "probe": "probe-02",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "probe-02 stdout: as_strided0=[[0.9039, 1.0795], [0.6291, 0.1586]] as_strided1=[[0.6291, 0.1586], [1.0795, 2.1939]]. Uncited [^torchdocs] says: Create a view of an existing `torch.Tensor` :attr:`input` with specified :attr:`size`, :attr:`stride` and :attr:`storage_offset`.",
+      "note": "The probe is valid (it computes the values and can fail) and backs the arithmetic observation. But the claim's statements about PyTorch (what as_strided does, and what its docstring prints) cite only the probe, which never runs torch and cannot show either. Both are true per _torch_docs.py, which this claim does not cite: unsupported by its citations. Also, the 'Python 3.12.13' version is not in harness.json (only image linlab:1)."
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "No data movement occurs when creating a view; a view of a contiguous tensor can be non-contiguous (transpose()); contiguity \"might have implicit performance impact\"",
+      "source": "[^views]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "No data movement occurs when creating a view ... Taking a view of contiguous tensor could potentially produce a non-contiguous tensor. ... contiguity might have implicit performance impact.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "view(*shape) stride condition stride[i] = stride[i+1] x size[i+1]; otherwise copy needed; use reshape() when unclear",
+      "source": "[^view]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When it is unclear whether a view() can be performed, it is advisable to use reshape(), which returns a view if the shapes are compatible, and copies",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "expand() allocates no new memory; creates a view with size-1 dimension expanded by setting its stride to 0. Several elements then refer to one memory location",
+      "source": "[^expand]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Expanding a tensor does not allocate new memory, but only creates a new view on the existing tensor where a dimension of size one is expanded to a larger size by setting the stride to 0.",
+      "note": "The Warning says elements 'may' share a location; under the claim's own condition (size 1 expanded to a larger size with stride 0) sharing follows from the stride definition, so no modal is raised."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When an operation supports broadcasting, its tensor arguments are automatically expanded to equal sizes \"without making copies of the data\"",
+      "source": "[^bcast]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "if a PyTorch operation supports broadcast, then its Tensor arguments can be automatically expanded to be of equal sizes (without making copies of the data).",
+      "note": "The page says 'can be automatically expanded'; the claim writes it as a plain statement ('are')."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Result size: prepend 1 to the shorter shape, then each dimension is the max of the two sizes",
+      "source": "[^bcast]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the number of dimensions of x and y are not equal, prepend 1 ... the resulting dimension size is the max of the sizes of x and y along that dimension.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In-place operations do not allow the in-place tensor to change shape as a result of the broadcast",
+      "source": "[^bcast]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "in-place operations do not allow the in-place tensor to change shape as a result of the broadcast.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Mixed-dtype arithmetic (add, sub, div, mul) promotes to the minimum dtype satisfying three rules (scalar, zero-dim, dimensioned)",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the dtypes of inputs to an arithmetic operation (add, sub, div, mul) differ, we promote by finding the minimum dtype that satisfies the following rules",
+      "note": "All three rules match the page."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A Python float scalar has dtype get_default_dtype(), a non-boolean Python int has int64, and \"unlike numpy, we do not inspect values\"",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A floating point scalar operand has dtype torch.get_default_dtype() and an integral non-boolean scalar operand has dtype torch.int64. Unlike numpy, we do not inspect values",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With a specified output tensor, casting is allowed except integral<-float, boolean<-non-boolean, non-complex<-complex",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An integral output tensor cannot accept a floating point tensor. A boolean output tensor cannot accept a non-boolean tensor. A non-complex output tensor cannot accept a complex tensor",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Out Notes 'safe copy': non-promoting ops need matching device and dtype; promoting ops cannot copy to a lower type kind; four kinds boolean, integer, float, complex",
+      "source": "[^out]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the destination of the copy cannot be a lower “type kind” than the source. PyTorch has four type kinds: boolean, integer, float, and complex",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A device without an ordinal always means the current device, even after set_device(); 'cuda' equals 'cuda:X' with X = current_device()",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this object will always represent the current device for the device type, even after torch.cuda.set_device() is called",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Tensors are never moved automatically; zero-dim tensors are the only exception (CPU to GPU); GPU scalar + CPU non-scalar fails",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tensors are never moved automatically between devices and require an explicit call from the user. Scalar Tensors (with tensor.dim()==0) are the only exception",
+      "note": "Fail example for GPU scalar + CPU vector is on the page."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "torch.tensor(data) builds a leaf tensor by copying data; torch.tensor(t) equals t.detach().clone()",
+      "source": "[^torchdocs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Constructs a tensor with no autograd history (also known as a \"leaf tensor\" ...) by copying :attr:`data`.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "torch.as_tensor shares data and keeps history if possible; same dtype/device tensor returned itself; else copied as data.to(...); NumPy array same dtype/device via from_numpy",
+      "source": "[^torchdocs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If :attr:`data` is already a tensor with the requested dtype and device then :attr:`data` itself is returned",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "from_numpy shares memory both ways; the tensor is not resizable",
+      "source": "[^fromnp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The returned tensor and ndarray share the same memory. Modifications to the tensor will be reflected in the ndarray and vice versa. The returned tensor is not resizable.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Tensor.numpy() with force=False converts only CPU, no-grad, no-conj, NumPy-supported tensors; then storage is shared",
+      "source": "[^tensordocs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the conversion is performed only if the tensor is on the CPU, does not require grad, does not have its conjugate bit set, and is a dtype and layout that NumPy supports.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Tensor.to() returns self when the tensor already has the requested dtype and device; otherwise a copy",
+      "source": "[^tensordocs]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "When :attr:`copy` is set, a new Tensor is created even when the Tensor already matches the desired conversion.",
+      "note": "The note near the top supports the claim, but further down the same docstring the copy argument narrows it: with copy=True a new tensor is returned even when nothing changes. The claim drops the copy=False condition."
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The Tensor Views page prints True for base and False for the transposed view",
+      "source": "[^views]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ">>> base.is_contiguous() True >>> t = base.transpose(0, 1) ... >>> t.is_contiguous() False",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Four broadcasting rows (sizes and both RuntimeError messages) are the page's own examples",
+      "source": "[^bcast]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RuntimeError: The expanded size of the tensor (1) must match the existing size (7) at non-singleton dimension 2.",
+      "note": "All four rows and messages match."
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The Broadcasting page shows torch.add(torch.ones(4, 1), torch.randn(4)) now producing torch.Size([4, 4])",
+      "source": "[^bcast]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "would previously produce a Tensor with size: torch.Size([4,1]), but now produces a Tensor with size: torch.Size([4,4]).",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Run in the harness, this standard-library implementation of the stated rule prints shape=(4, 4) mean=2.5 fixed=0.0",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "shape=(4, 4) mean=2.5 fixed=0.0",
+      "note": "Probe computes the shape and means from the rule; nothing hard-codes the output; status pass. Worded as an observation of the script, not of torch."
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The tutorial uses unsqueeze(1) to turn a 3-element vector into shape (3, 1) so it broadcasts",
+      "source": "[^tut-deeper]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "c = b.unsqueeze(1) # change to a 2-dimensional tensor, adding new dim at the end ... torch.Size([3, 1])",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "int_tensor + 5 -> int32; int_tensor + long_zerodim -> int32; add(long, float) -> float32; int_tensor *= float_tensor RuntimeError",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# 5 is an int64, but does not have higher category than int_tensor so is not considered. >>> (int_tensor + 5).dtype torch.int32",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The tutorial calls device string constants 'pretty fragile', creates one device handle, and shows CPU + cuda tensor throws a runtime error",
+      "source": "[^tut-deeper]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "specifying our devices everywhere with string constants is pretty fragile. ... The following code will throw a runtime error",
+      "note": "Code block matches the tutorial."
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "NumPy bridge: t.add_(1) shows 2s in t and n; np.add(n, 1, out=n) makes the tensor print tensor([2., 2., 2., 2., 2.], dtype=torch.float64)",
+      "source": "[^tut-basics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "t: tensor([2., 2., 2., 2., 2.], dtype=torch.float64)",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "torch.empty(10, 3, 32, 32) strides (3072, 1024, 32, 1); after to(channels_last) shape unchanged and strides (3072, 1, 96, 3)",
+      "source": "[^tut-memfmt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.Size([10, 3, 32, 32]) (3072, 1, 96, 3)",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Run in the harness, this script prints the two stride tuples the tutorial prints and the two as_strided results of the docstring",
+      "source": "[^probe-02]",
+      "verdict": "unsupported",
+      "probe": "probe-02",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "probe-02 stdout: contiguous=(3072, 1024, 32, 1) channels_last=(3072, 1, 96, 3) as_strided0=... as_strided1=...; docstring values only in uncited _torch_docs.py",
+      "note": "What the script prints is observed (valid probe, status pass). The statement that these are 'the as_strided results of the docstring' rests on _torch_docs.py, which is cited neither here nor in §3.1. The stride half is anaphoric to the previous sentence's [^tut-memfmt]."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "View ops list (abridged)",
+      "source": "[^views]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For reference, here’s a full list of view ops in PyTorch:",
+      "note": "Every listed op appears on the page."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Basic indexing returns views, advanced indexing a copy, assignment through either is in-place",
+      "source": "[^views]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "basic indexing returns views, while advanced indexing returns a copy. Assignment via either basic or advanced indexing is in-place.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "reshape(), reshape_as(), flatten() can return a view or new tensor; user code shouldn't rely on which",
+      "source": "[^views]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "reshape(), reshape_as() and flatten() can return either a view or new tensor, user code shouldn’t rely on whether it’s view or not.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "contiguous(memory_format) returns self when already in that format, else a contiguous tensor with the same data",
+      "source": "[^tensordocs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If :attr:`self` tensor is already in the specified memory format, this function returns the :attr:`self` tensor.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "result_type, promote_types, can_cast descriptions and docstring examples",
+      "source": "[^torchdocs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Returns the :class:`torch.dtype` with the smallest size and scalar kind that is not smaller nor of lower kind than either `type1` or `type2`.",
+      "note": "All six example results match."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Empty out tensor resized; wrong-shape out either errors or is resized, resizing deprecated",
+      "source": "[^out]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(This resizing behavior is deprecated and PyTorch is updating its operators to consistently throw an error.)",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Correctly shaped out = compute then safe copy, strides/memory format preserved; out with grad not supported; many ops do not implement the contract",
+      "source": "[^out]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "passing out= tensors with grad needed is not supported. ... many operations in PyTorch do not correctly implement the contract",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "torch.device from string, type+ordinal, or ordinal alone (current accelerator; RuntimeError if none)",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A device ordinal, where the current accelerator type will be used. ... This method will raise a RuntimeError if no accelerator is currently detected.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Float-to-integer to() truncates; out-of-range truncated value is undefined and may vary across platforms",
+      "source": "[^tensordocs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "converting floating point value to integer type will truncate the fractional part. If the truncated value cannot fit ... the behavior is undefined",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Typed storage deprecated and 'should be avoided'; all but UntypedStorage will be removed",
+      "source": "[^storage]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "now deprecated and should be avoided. ... All storage classes except for torch.UntypedStorage will be removed in the future",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "from_numpy accepted dtypes list; writing to a tensor from a read-only array is undefined behavior",
+      "source": "[^fromnp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Writing to a tensor created from a read-only NumPy array is not supported and will result in undefined behavior.",
+      "note": "Page says 'currently accepts'; the doc is scoped to 2.15, so the list is accurate for that version."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The tutorial suggests sticking with to when explicitly converting memory format",
+      "source": "[^tut-memfmt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We suggest to stick with to when explicitly converting memory format of tensor.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Convert the model once after initialization or loading; convert every input",
+      "source": "[^tut-memfmt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Need to be done once, after model initialization (or load) ... # Need to be done for every input",
+      "note": ""
+    },
+    {
+      "id": "R1",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In a forum thread, nn.MSELoss with target [400] and input [400, 1] emitted a UserWarning ...",
+      "source": "[^forum-mse]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "The warning is most likely riased by nn.MSELoss",
+      "note": "The asker quotes the warning; the reply says it is 'most likely' raised by nn.MSELoss. The doc states it as fact."
+    },
+    {
+      "id": "R2",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A reply shows reduction='none' giving a 4x4 pairwise matrix and the mean 2.5 where it 'should be 0.'",
+      "source": "[^forum-mse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# tensor(2.5000) # should be 0.",
+      "note": ""
+    },
+    {
+      "id": "R3",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The probe in §4.3 reproduces the 2.5 from the broadcasting rule alone",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "shape=(4, 4) mean=2.5 fixed=0.0",
+      "note": ""
+    },
+    {
+      "id": "R4",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Fix is y.unsqueeze(1); CrossEntropyLoss expects [batch_size] class indices, so do not unsqueeze that target",
+      "source": "[^forum-mse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "nn.CrossEntropyLoss expects a target in the shape [batch_size] containing class indices ... so you should not unsqueeze the target in this case.",
+      "note": ""
+    },
+    {
+      "id": "R5",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Older versions viewed same-numel tensors as 1-D; torch.add(ones(4,1), randn(4)) now gives [4,4]",
+      "source": "[^bcast]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The pointwise operation would then be carried out by viewing each tensor as 1-dimensional.",
+      "note": ""
+    },
+    {
+      "id": "R6",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Deprecated 1-D behavior warns only when not broadcastable but same numel; set broadcast_warning.enabled to True to find broadcastable cases",
+      "source": "[^bcast]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you may set torch.utils.backcompat.broadcast_warning.enabled to True, which will generate a python warning in such cases.",
+      "note": ""
+    },
+    {
+      "id": "R7",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tutorial shows numpy_array[1, 1] = 23 appearing in the tensor and pytorch_rand[1, 1] = 17 appearing in the array",
+      "source": "[^tut-deeper]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "these converted objects are using the same underlying memory as their source objects, meaning that changes to one are reflected in the other",
+      "note": ""
+    },
+    {
+      "id": "R8",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "When reshape() returns a view, changes to the source are reflected unless you clone() it",
+      "source": "[^tut-deeper]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "any change made to the source tensor will be reflected in the view on that tensor, unless you clone() it.",
+      "note": ""
+    },
+    {
+      "id": "R9",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Expanded elements may share memory; in-place ops may misbehave; clone first",
+      "source": "[^expand]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you need to write to the tensors, please clone them first.",
+      "note": ""
+    },
+    {
+      "id": "R10",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Ops on an expanded view may allocate to materialize; dtype change after expand() can allocate full shape",
+      "source": "[^expand]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "changing dtype after expand() can allocate memory for the full expanded shape.",
+      "note": ""
+    },
+    {
+      "id": "R11",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "int_tensor *= float_tensor, bool_tensor *= int_tensor, float_tensor *= complex_float_tensor raise RuntimeError",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# disallowed (RuntimeError: result type can't be cast to the desired output type):",
+      "note": ""
+    },
+    {
+      "id": "R12",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "add throws a runtime error with float inputs and an integer out= tensor",
+      "source": "[^out]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "will throw a runtime error if given float inputs but an integer out= tensor.",
+      "note": ""
+    },
+    {
+      "id": "R13",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "from_numpy keeps NumPy's 64-bit float: from_numpy(np.ones((2, 3))) prints dtype=torch.float64",
+      "source": "[^tut-deeper]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "going so far as to keep NumPy’s default 64-bit float data type.",
+      "note": ""
+    },
+    {
+      "id": "R14",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Forum: float64 weights from from_numpy met a float32 conv; reply: NumPy float64 default, from_numpy 'will respect the dtype', fix .float()",
+      "source": "[^forum-f64]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Numpy uses float64 as the default data type. If you load or create an array without changing this dtype, torch.from_numpy() will respect the dtype",
+      "note": ""
+    },
+    {
+      "id": "R15",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "storage_offset() counts elements: x[3:].storage_offset() is 3",
+      "source": "[^tensordocs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ">>> x[3:].storage_offset() 3",
+      "note": ""
+    },
+    {
+      "id": "R16",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "C == 1 or H == W == 1 is ambiguous; torch.empty(4, 1, 4, 4) True for both; contiguous is a no-op, to restrides",
+      "source": "[^tut-memfmt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "contiguous call becomes a no-op and would not update the stride. On the contrary, to would restride tensor",
+      "note": ""
+    },
+    {
+      "id": "R17",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "view(torch.bool) reinterprets bytes; only 0 and 1 allowed; otherwise undefined; use bool() or self != 0",
+      "source": "[^view]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Viewing a tensor as torch.bool reinterprets its bytes without converting them.",
+      "note": ""
+    },
+    {
+      "id": "R18",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In-place ops 'save some memory, but can be problematic ... Hence, their use is discouraged.'",
+      "source": "[^tut-basics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In-place operations save some memory, but can be problematic when computing derivatives because of an immediate loss of history. Hence, their use is discouraged.",
+      "note": ""
+    },
+    {
+      "id": "R19",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Introduction tutorial presents in-place ops for element-wise computations where intermediates can be discarded",
+      "source": "[^tut-deeper]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you’re doing an element-wise computation where you can discard intermediate values.",
+      "note": ""
+    },
+    {
+      "id": "R20",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "8%-35% gains on Volta, 26%-76% on Intel Xeon Ice Lake (or newer)",
+      "source": "[^tut-memfmt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "showing 26%-76% performance gains on Intel(R) Xeon(R) Ice Lake (or newer) CPUs",
+      "note": ""
+    },
+    {
+      "id": "R21",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Blog: Intel Core i9, 20 runs resnet34: 1.671 s vs 1.668 s TorchScripted; 0.571 s vs 0.461 s XNNPACK",
+      "source": "[^blog-memfmt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "## Outputs (on an Intel Core i9 CPU): ... # Contiguous: 0.5712863490000473 # Channels-Last: 0.46113000699995155",
+      "note": ""
+    },
+    {
+      "id": "R22",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The tutorial says channels last 'is implemented for 4D NCHW Tensors only'",
+      "source": "[^tut-memfmt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Channels last memory format is implemented for 4D NCHW Tensors only.",
+      "note": "Records a same-rank disagreement with [^attrs] (channels_last_3d), settled in role 6 by the Rank 1 attrs page."
+    },
+    {
+      "id": "R23",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The torch.Tensor reference says Tensor.storage returns the underlying TypedStorage",
+      "source": "[^tensor]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Returns the underlying TypedStorage.",
+      "note": ""
+    },
+    {
+      "id": "R24",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tensor Attributes says 'Complex types are not yet supported.'",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike numpy, we do not inspect values when determining the minimum dtypes of an operand. Complex types are not yet supported.",
+      "note": ""
+    },
+    {
+      "id": "R25",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "(complex_float_tensor + complex_double_tensor).dtype gives torch.complex128",
+      "source": "[^attrs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ">>> (complex_float_tensor + complex_double_tensor).dtype torch.complex128",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "channels last limited to 4D NCHW vs channels_last_3d",
+      "winner": "[^attrs] rank 1",
+      "loser": "[^tut-memfmt] rank 1 (same rank, narrowed by the Rank 1 reference page)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.14)",
+      "ok": true
+    },
+    {
+      "topic": "Tensor.storage returns TypedStorage vs typed storage deprecated",
+      "winner": "[^storage] rank 1",
+      "loser": "[^tensor] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.15)",
+      "ok": true
+    },
+    {
+      "topic": "complex dtypes in type promotion",
+      "winner": "open conflict, both [^attrs] rank 1",
+      "loser": "open conflict",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.16, marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "in-place operations discouraged vs recommended for discardable intermediates",
+      "winner": "both rank 1, scoped by condition",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.13)",
+      "ok": true
+    },
+    {
+      "topic": "tutorial: all tensors must be on the same device vs scalar CPU tensors auto-transferred",
+      "winner": "[^attrs] rank 1",
+      "loser": "[^tut-deeper] rank 1 absolute wording",
+      "where_loser_is": "not stated in roles 1-5; §4.5 uses non-scalar tensors only. §6.9 (unmarked) says mixing devices throws, which ignores the zero-dim exception it states one sentence earlier",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C15 (§3.1 step 2): the as_strided definition and the docstring's printed outputs cite only [^probe-02], which never runs torch; the supporting text is in _torch_docs.py ([^torchdocs]), not cited here."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 4. Worked examples",
+      "rule": "grounding",
+      "evidence": "C42 (§4.7 last sentence): 'the two as_strided results of the docstring' rests on _torch_docs.py, cited neither here nor in §3.1; only [^probe-02] is cited."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C19 (§3.3 step 1): page says arguments 'can be automatically expanded'; doc says they 'are'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C32 (§3.6 step 5): Tensor.to() returns self only when copy=False; the docstring says with copy set a new tensor is created even when already matching."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "R1 (§6.1): reply says the warning is 'most likely' raised by nn.MSELoss; doc states it as fact."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "Role 6 has concrete misconceptions but no decision table; §4.5 shows a pattern with no printed output, so it is weaker as a worked run."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "§3.1 step 2: cite [^torchdocs] for 'torch.as_strided(...) creates a view with the given size, stride and storage offset' and for the two outputs the docstring prints (_torch_docs.py at v2.15.0: 'Create a view of an existing torch.Tensor input with specified size, stride and storage_offset' and its Example). Keep [^probe-02] only on the sentence about what the script computes. Replace 'Python 3.12.13' with the runtime recorded in harness.json (image linlab:1) or record the Python version in the harness output."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "§4.7 last sentence: add [^tut-memfmt] for the tutorial's stride tuples and [^torchdocs] for the as_strided docstring results, next to [^probe-02]."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.3 step 1: write 'its tensor arguments can be automatically expanded to equal sizes \"without making copies of the data\"' to match [^bcast]."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.6 step 5: add the condition from [^tensordocs]: 'Tensor.to() returns self when the tensor already has the requested dtype and device and copy=False; with copy=True a new tensor is created even then.' Carry the same condition into §6.3's 'can return the input itself'."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.1: write 'a user reported a UserWarning ...; the reply says it is \"most likely\" raised by nn.MSELoss' per [^forum-mse]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Optional: add a decision table (situation -> safe choice) summarizing 6.1-6.14, and in §6.9 qualify 'Mixing devices ... throws' to non-scalar tensors per [^attrs]."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

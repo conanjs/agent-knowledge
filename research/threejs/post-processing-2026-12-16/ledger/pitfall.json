@@ -1,0 +1,686 @@
+{
+ "profile": "pitfall",
+ "question": "What goes wrong in Three.js post-processing at r187 (npm three 0.187.0) and the false beliefs behind it: missing OutputPass (washed-out or double-converted colors), tone mapping applied twice, renderer.antialias having no effect on composer render targets, pixel ratio and resize mismatches, depth texture and MSAA limits, mixing three's EffectComposer with pmndrs postprocessing passes, the PostProcessing to RenderPipeline rename (r183) and other migration-guide breaking changes that touch post-processing up to r187. Must find: each misconception with the source that refutes it and the harm it causes.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://github.com/mrdoob/three.js/wiki/Migration-Guide",
+   "cache": "cache/af1467f1ef69.txt",
+   "fetched": "2026-12-16T09:33:50Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js repository wiki, Migration Guide)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://github.com/mrdoob/three.js/blob/r187/examples/jsm/postprocessing/EffectComposer.js",
+   "cache": "cache/381b8d3d9fc0.txt",
+   "fetched": "2026-12-16T09:33:50Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js source at release tag r187)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/postprocessing/OutputPass.js",
+   "cache": "cache/09212741fac6.txt",
+   "fetched": "2026-12-16T09:30:42Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js source at release tag r187)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/renderers/WebGLRenderer.js",
+   "cache": "cache/59bb81c04114.txt",
+   "fetched": "2026-12-16T09:32:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js source at release tag r187)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://github.com/pmndrs/postprocessing",
+   "cache": "cache/c65e12038907.txt",
+   "fetched": "2026-12-16T09:29:22Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (pmndrs postprocessing repository README, facts about that library only)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://github.com/pmndrs/postprocessing/wiki/Antialiasing",
+   "cache": "cache/fb56fd542995.txt",
+   "fetched": "2026-12-16T09:30:43Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (pmndrs postprocessing repository wiki, facts about that library only)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "In the r182 to r183 upgrade notes, the WebGPU post-processing class PostProcessing was renamed to RenderPipeline.",
+   "quote": "PostProcessing has been renamed to RenderPipeline.",
+   "loc": {
+    "heading": "182 → 183",
+    "lines": [
+     315,
+     315
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "Since r155, WebGLRenderer.toneMapping (inline tone mapping) only applies when rendering to the screen; with post-processing, OutputPass must apply tone mapping and color space conversion.",
+   "quote": "The inline tone mapping controlled via WebGLRenderer.toneMapping only works when rendering to screen now (similar to WebGLRenderer.outputColorSpace). In context of post processing, use OutputPass to apply tone mapping and color space conversion.",
+   "loc": {
+    "heading": "154 → 155",
+    "lines": [
+     633,
+     633
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "Since r155 OutputPass takes no constructor parameters; it reads color space and tone mapping from the renderer.",
+   "quote": "The constructor of OutputPass has no parameters anymore. Color space and tone mapping settings are now extracted from the renderer.",
+   "loc": {
+    "heading": "154 → 155",
+    "lines": [
+     635,
+     635
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Since r153 the default render target texture type used by EffectComposer is HalfFloatType.",
+   "quote": "The default render target texture type in context of post-processing (EffectComposer) is now THREE.HalfFloatType.",
+   "loc": {
+    "heading": "152 → 153",
+    "lines": [
+     647,
+     647
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "AdaptiveToneMappingPass was removed in r153; the guide points to OutputPass for tone mapping and color space conversion.",
+   "quote": "AdaptiveToneMappingPass has been removed. Consider to use the new OutputPass for tone mapping and color space conversion.",
+   "loc": {
+    "heading": "152 → 153",
+    "lines": [
+     649,
+     649
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "In r187, WebGLRenderer.setViewport() and setScissor() stop scaling by the pixel ratio while a render target is bound.",
+   "quote": "WebGLRenderer.setViewport() and WebGLRenderer.setScissor() no longer scale by pixel ratio when a render target is bound, see #34460.",
+   "loc": {
+    "heading": "186 → 187",
+    "lines": [
+     229,
+     229
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "Since r105 EffectComposer.setSize() respects the pixel ratio, so the composer is resized with the same logical width and height as WebGLRenderer.",
+   "quote": "EffectComposer.setSize() now respects the pixel ratio. An instance of EffectComposer can now be resized with the same width and height values like WebGLRenderer.",
+   "loc": {
+    "heading": "r104 → r105",
+    "lines": [
+     1342,
+     1342
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "WebGLMultisampleRenderTarget was removed in r138; multisampling now means a WebGLRenderTarget with samples greater than 0.",
+   "quote": "WebGLMultisampleRenderTarget has been removed. To use multisampling as before, use WebGLRenderTarget and set the new samples property to a value greater 0.",
+   "loc": {
+    "heading": "137 → 138",
+    "lines": [
+     821,
+     821
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "WebGLMultipleRenderTargets was removed in r162; MRT uses the count property of the render target classes.",
+   "quote": "WebGLMultipleRenderTargets has been removed. Use the new count property of the render target classes for MRT usage.",
+   "loc": {
+    "heading": "r161 → r162",
+    "lines": [
+     575,
+     575
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "In r168 TSL chaining for effects was removed for tree-shaking: outputPass.fxaa() became fxaa( outputPass ).",
+   "quote": "certain chaining features of TSL have been removed. For example instead of doing outputPass.fxaa() it is now fxaa( outputPass ).",
+   "loc": {
+    "heading": "167 → r168",
+    "lines": [
+     517,
+     517
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "In r179 TRAAPassNode became TRAANode and needs a new setup.",
+   "quote": "TRAAPassNode node is now TRAANode and requires a new setup.",
+   "loc": {
+    "heading": "178 → 179",
+    "lines": [
+     385,
+     385
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "In r181 PassNode.setResolution()/getResolution() were renamed to setResolutionScale()/getResolutionScale().",
+   "quote": "The methods setResolution() and getResolution() of PassNode have been renamed to setResolutionScale() and getResolutionScale().",
+   "loc": {
+    "heading": "180 → 181",
+    "lines": [
+     357,
+     357
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "In r172 PostProcessingUtils was renamed to RendererUtils.",
+   "quote": "PostProcessingUtils has been renamed to RendererUtils.",
+   "loc": {
+    "heading": "171 → 172",
+    "lines": [
+     461,
+     461
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "In r175 the SMAAPass constructor lost its width and height parameters.",
+   "quote": "The constructor of SMAAPass has changed. The width and height property has been removed since they were redundant.",
+   "loc": {
+    "heading": "174 → 175",
+    "lines": [
+     425,
+     425
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S1",
+   "summary": "In r185 SSAAPassNode lost clearColor and clearAlpha; clear colors are set on the renderer.",
+   "quote": "The clearColor and clearAlpha properties of SSAAPassNode have been removed, see #33478. Clear colors must be set over the renderer.",
+   "loc": {
+    "heading": "184 → 185",
+    "lines": [
+     263,
+     263
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S1",
+   "summary": "In r182 the WebGPURenderer parameter colorBufferType was renamed to outputBufferType (and getColorBufferType() to getOutputBufferType()).",
+   "quote": "The colorBufferType parameter of WebGPURenderer has been renamed to outputBufferType. getColorBufferType() has been renamed to getOutputBufferType().",
+   "loc": {
+    "heading": "181 → 182",
+    "lines": [
+     335,
+     335
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "EffectComposer runs passes in insertion order, renders the last pass to screen automatically, and works only with WebGLRenderer.",
+   "quote": "Post-processing passes are executed in order of their addition/insertion. … The last pass is automatically rendered to screen. … This module can only be used with {@link WebGLRenderer}.",
+   "loc": {
+    "heading": "import { ClearMaskPass, MaskPass } from './MaskPass.js';",
+    "lines": [
+     19,
+     22
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "When no render target is given, the composer creates its internal buffer as a WebGLRenderTarget sized by the renderer size times pixel ratio, with only type HalfFloatType set (no samples option).",
+   "quote": "renderTarget = new WebGLRenderTarget( this._width * this._pixelRatio, this._height * this._pixelRatio, { type: HalfFloatType } );",
+   "loc": {
+    "heading": "constructor( renderer, renderTarget ) {",
+    "lines": [
+     73,
+     73
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "A caller-supplied render target and its clone become the composer's read and write buffers, replacing the automatic buffers.",
+   "quote": "This render target and a clone will … be used as the internal read and write buffers. If not given, the composer creates … the buffers automatically.",
+   "loc": {
+    "heading": "Constructs a new effect composer.",
+    "lines": [
+     52,
+     54
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "The composer copies the renderer's pixel ratio once, in its constructor, into its own _pixelRatio field.",
+   "quote": "this._pixelRatio = renderer.getPixelRatio();",
+   "loc": {
+    "heading": "constructor( renderer, renderTarget ) {",
+    "lines": [
+     65,
+     65
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S2",
+   "summary": "setSize() takes logical pixels and multiplies them by the composer's stored pixel ratio to size both buffers and every pass.",
+   "quote": "const effectiveWidth = this._width * this._pixelRatio; const effectiveHeight = this._height * this._pixelRatio; this.renderTarget1.setSize( effectiveWidth, effectiveHeight ); this.renderTarget2.setSize( effectiveWidth, effectiveHeight );",
+   "loc": {
+    "heading": "setSize( width, height ) {",
+    "lines": [
+     326,
+     330
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S2",
+   "summary": "The composer has its own setPixelRatio() which stores the ratio and resizes the composer.",
+   "quote": "Sets device pixel ratio. This is usually used for HiDPI device to prevent blurring output. … Setting the pixel ratio will automatically resize the composer.",
+   "loc": {
+    "heading": "setSize( width, height ) {",
+    "lines": [
+     341,
+     342
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S2",
+   "summary": "On each render the composer sets renderToScreen only on the last enabled pass, so disabling the final pass moves screen output to the previous enabled pass.",
+   "quote": "pass.renderToScreen = ( this.renderToScreen && this.isLastEnabledPass( i ) );",
+   "loc": {
+    "heading": "render( deltaTime ) {",
+    "lines": [
+     240,
+     240
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "OutputPass adds tone mapping and color space conversion to the chain, should normally be last, and any pass needing sRGB input such as FXAA must come after it.",
+   "quote": "This pass is responsible for including tone mapping and color space conversion … into your pass chain. In most cases, this pass should be included at the end … of each pass chain. If a pass requires sRGB input (e.g. like FXAA), the pass … must follow `OutputPass` in the pass chain.",
+   "loc": {
+    "heading": "import { OutputShader } from '../shaders/OutputShader.js';",
+    "lines": [
+     22,
+     25
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "OutputPass takes its tone mapping and color space settings from the renderer.",
+   "quote": "The tone mapping and color space settings are extracted from the renderer.",
+   "loc": {
+    "heading": "import { OutputShader } from '../shaders/OutputShader.js';",
+    "lines": [
+     27,
+     27
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "OutputPass rebuilds its shader defines whenever renderer.outputColorSpace or renderer.toneMapping changes.",
+   "quote": "if ( this._outputColorSpace !== renderer.outputColorSpace || this._toneMapping !== renderer.toneMapping ) {",
+   "loc": {
+    "heading": "render( renderer, writeBuffer, readBuffer/*, deltaTime, maskActive */ ) {",
+    "lines": [
+     101,
+     101
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "The sRGB transfer define is set only when the renderer output color space uses the sRGB transfer function.",
+   "quote": "if ( ColorManagement.getTransfer( this._outputColorSpace ) === SRGBTransfer ) this.material.defines.SRGB_TRANSFER = '';",
+   "loc": {
+    "heading": "render( renderer, writeBuffer, readBuffer/*, deltaTime, maskActive */ ) {",
+    "lines": [
+     108,
+     108
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "OutputPass copies renderer.toneMappingExposure into its uniform each frame.",
+   "quote": "this.uniforms[ 'toneMappingExposure' ].value = renderer.toneMappingExposure;",
+   "loc": {
+    "heading": "render( renderer, writeBuffer, readBuffer/*, deltaTime, maskActive */ ) {",
+    "lines": [
+     97,
+     97
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "WebGLRenderer applies a material's tone mapping only when no render target is bound (or an XR target is); rendering into a composer target gets NoToneMapping.",
+   "quote": "let toneMapping = NoToneMapping; if ( material.toneMapped ) { if ( _currentRenderTarget === null || _currentRenderTarget.isXRRenderTarget === true ) { toneMapping = _this.toneMapping;",
+   "loc": {
+    "heading": "function setProgram( camera, scene, geometry, material, object ) {",
+    "lines": [
+     2418,
+     2424
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S4",
+   "summary": "When a normal render target is bound, the shader output color space is the working color space, not renderer.outputColorSpace.",
+   "quote": "const colorSpace = ( _currentRenderTarget === null ) ? _this.outputColorSpace : ( _currentRenderTarget.isXRRenderTarget === true ? _currentRenderTarget.texture.colorSpace : ColorManagement.workingColorSpace );",
+   "loc": {
+    "heading": "function setProgram( camera, scene, geometry, material, object ) {",
+    "lines": [
+     2409,
+     2409
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S4",
+   "summary": "The renderer's antialias option is passed as a WebGL context attribute, i.e. it configures the canvas drawing buffer.",
+   "quote": "const contextAttributes = { alpha: true, depth, stencil, antialias,",
+   "loc": {
+    "heading": "try {",
+    "lines": [
+     394,
+     398
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S4",
+   "summary": "WebGLRenderer option defaults at r187: antialias false, outputBufferType UnsignedByteType; HalfFloatType is the documented choice for HDR with tone mapping and post-processing.",
+   "quote": "@property {boolean} [antialias=false] Whether to use the default MSAA or not.",
+   "loc": {
+    "heading": "WebGLRenderer options.",
+    "lines": [
+     3729,
+     3729
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S4",
+   "summary": "outputBufferType defaults to UnsignedByteType; the doc comment recommends HalfFloatType for HDR rendering with tone mapping and post-processing.",
+   "quote": "@property {number} [outputBufferType=UnsignedByteType] Defines the type of the output buffer. Use `HalfFloatType` for HDR rendering with tone mapping and post-processing support.",
+   "loc": {
+    "heading": "WebGLRenderer options.",
+    "lines": [
+     3740,
+     3740
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S4",
+   "summary": "When outputBufferType is not UnsignedByteType, the renderer creates an internal WebGLOutput target and passes its antialias flag to it.",
+   "quote": "if ( _outputBufferType !== UnsignedByteType ) { output = new WebGLOutput( _outputBufferType, canvas.width, canvas.height, antialias, depth, stencil );",
+   "loc": {
+    "heading": "// initialize internal render target for non-UnsignedByteType color buffer",
+    "lines": [
+     571,
+     573
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S4",
+   "summary": "WebGLRenderer.setEffects() logs an error and does nothing unless outputBufferType is HalfFloatType or FloatType.",
+   "quote": "error( 'WebGLRenderer: setEffects() requires outputBufferType set to HalfFloatType or FloatType.' ); return;",
+   "loc": {
+    "heading": "Sets the post-processing effects to be applied after rendering.",
+    "lines": [
+     757,
+     758
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S4",
+   "summary": "setEffects() warns when an OutputPass is in the effect list, because that path applies tone mapping and color space conversion automatically.",
+   "quote": "warn( 'WebGLRenderer: OutputPass is not needed in setEffects(). Tone mapping and color space conversion are applied automatically.' );",
+   "loc": {
+    "heading": "Sets the post-processing effects to be applied after rendering.",
+    "lines": [
+     768,
+     768
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S4",
+   "summary": "The renderer's target pixel ratio is its pixel ratio only for the canvas; with a render target bound it is 1.",
+   "quote": "return _currentRenderTarget === null ? _pixelRatio : 1;",
+   "loc": {
+    "heading": "function getTargetPixelRatio() {",
+    "lines": [
+     370,
+     370
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S5",
+   "summary": "The pmndrs postprocessing README recommends creating WebGLRenderer with antialias, stencil and depth all false for its workflow.",
+   "quote": "const renderer = new WebGLRenderer({ powerPreference: \"high-performance\", antialias: false, stencil: false, depth: false });",
+   "loc": {
+    "heading": "Usage",
+    "lines": [
+     509,
+     514
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S5",
+   "summary": "pmndrs postprocessing has its own EffectComposer, RenderPass and EffectPass imported from the postprocessing package, with effects wrapped in an EffectPass.",
+   "quote": "import { BloomEffect, EffectComposer, EffectPass, RenderPass } from \"postprocessing\";",
+   "loc": {
+    "heading": "Usage",
+    "lines": [
+     518,
+     518
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "pmndrs postprocessing follows renderer.outputColorSpace; the README says to set it to SRGBColorSpace.",
+   "quote": "Simply set WebGLRenderer.outputColorSpace to SRGBColorSpace and postprocessing will follow suit.",
+   "loc": {
+    "heading": "Output Color Space",
+    "lines": [
+     533,
+     533
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S5",
+   "summary": "pmndrs postprocessing defaults to 8-bit sRGB intermediate buffers that clamp colors to [0, 1] and band in dark scenes; HalfFloatType frame buffers avoid this.",
+   "quote": "Postprocessing uses UnsignedByteType sRGB frame buffers to store intermediate results. … With low precision sRGB buffers, colors will be clamped to [0.0, 1.0] and information loss will shift to the darker spectrum which leads to noticable banding in dark scenes.",
+   "loc": {
+    "heading": "Output Color Space",
+    "lines": [
+     535,
+     535
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S5",
+   "summary": "With pmndrs postprocessing, renderer.toneMapping should stay NoToneMapping with high-precision buffers, otherwise colors are clamped at the start of the pipeline; tone mapping goes in a ToneMappingEffect at the end.",
+   "quote": "When using postprocessing, the toneMapping setting on the renderer should be set to NoToneMapping (default) and high precision frame buffers should be enabled. Otherwise, colors will be mapped to [0.0, 1.0] at the start of the pipeline. To enable tone mapping, use a ToneMappingEffect at the end of the pipeline.",
+   "loc": {
+    "heading": "Tone Mapping",
+    "lines": [
+     545,
+     545
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S6",
+   "summary": "The pmndrs wiki states that WebGL's default antialiasing only applies to the canvas, so it has no effect in post-processing pipelines, and recommends antialias false.",
+   "quote": "The default WebGL antialiasing solution has no effect in post processing pipelines because it only applies to the canvas. It's recommended to set the antialias flag to false when creating a WebGLRenderer for a post processing setup.",
+   "loc": {
+    "heading": "Multisample Antialiasing",
+    "lines": [
+     195,
+     195
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S6",
+   "summary": "In pmndrs postprocessing, MSAA is enabled through the EffectComposer multisampling option (WebGL 2), and may cause artifacts with depth-based effects such as SSAO.",
+   "quote": "If WebGL 2 is available, MSAA may be enabled via the multisampling constructor option of the EffectComposer. Although MSAA provides high quality antialiasing at low computational cost, it may produce visual artifacts when used with depth-based effects such as SSAO.",
+   "loc": {
+    "heading": "Multisample Antialiasing",
+    "lines": [
+     197,
+     197
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "does EffectComposer.setSize() follow the renderer's pixel ratio?",
+   "facts": [
+    "F7",
+    "F20",
+    "F21",
+    "F22"
+   ],
+   "note": "the r105 migration note says setSize respects the pixel ratio; the r187 source uses a ratio copied at construction, so a later renderer.setPixelRatio() is not seen unless composer.setPixelRatio() is called"
+  },
+  {
+   "id": "X2",
+   "topic": "does the renderer's antialias flag ever reach post-processing?",
+   "facts": [
+    "F43",
+    "F31",
+    "F34"
+   ],
+   "note": "the pmndrs wiki (2022) says it only applies to the canvas; r187 WebGLRenderer also passes it to its internal WebGLOutput target when outputBufferType is not UnsignedByteType (setEffects path)"
+  },
+  {
+   "id": "X3",
+   "topic": "where tone mapping belongs when post-processing",
+   "facts": [
+    "F42",
+    "F25",
+    "F2"
+   ],
+   "note": "pmndrs wants renderer.toneMapping = NoToneMapping and a ToneMappingEffect; three's OutputPass reads renderer.toneMapping, so the same renderer setting means opposite things in the two libraries"
+  }
+ ]
+}

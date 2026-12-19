@@ -1,0 +1,13 @@
+# Report: webgl-and-webgpu-2026-12-16
+
+Saved by the calling session from the research-orchestrator's final reply (2026-12-16). The plan was approved by the calling session under V's request of 2026-12-16 (`research/babylonjs/research-plan.md`).
+
+- **Verdict:** round 1 PASS, 4.5 overall (citations 5, ranks 5, facts 4, structure 4). 70 of 70 claims checkable: 65 entail, 5 overstate, none critical. `status: verified`, `last-verified: 2026-12-16`. No patch round.
+- **WARNs left in the doc (no edits after a PASS):** "the backend is chosen once" generalises a rule the docs give only for WebGPU engines meant for WebXR; a reason for non-compatibility mode being "the expected way" that the internals page does not give; the porting-rules table extends "duplicate attribute fails" from `ShaderMaterial` to `CustomMaterial` and `PBRCustomMaterial`, and drops the "if you see z-fighting" condition on reverse depth; "addUniform must create the layout" leaves out the page's single-property exception; a forum "if" became "only if". The judge also noted worked examples 4.3 and 4.5 show no output, and 4.2 walks through source rather than a run.
+- **Tokens:** taxonomy 90,519; ground-truth 103,511; practitioner 93,553; pitfall 98,683; judge 191,325; total 577,591. Orchestrator itself (task result): 216,613 + 33,932 for the plan step.
+- **Tier B sources:** 17 pages from doc.babylonjs.com, the BabylonJS repositories at tag 9.40.0 and the docs repository at commit c64b40b, all rated Rank 1 by the judge; two forum.babylonjs.com threads rated Rank 6.
+- **Proposed `source-ranks.json` rules (none added; V decides):** `doc.babylonjs.com/` → 1; `github.com/BabylonJS/` → 1 (org rule). No rule for forum.babylonjs.com.
+- **Terms:** none dropped or renamed. There is no `setMaximumLongTaskThreshold` option in `WebGPUEngineOptions` at 9.40.0; the real fields include `featureLevel` and `maxWriteTextureUploadSize`.
+- **Open conflict:** which class `WebGPUEngine` extends: the internals page says `Engine`, the 9.40.0 source says `ThinWebGPUEngine` (both Rank 1).
+- **Left out for want of a saved source:** the default `snapshotRenderingMode`; the `ShaderLanguage` enum itself; the `StorageBuffer` constructor and its flags; the size of the glslang/twgsl download (the 8.0 blog's "over 3MB" was never saved); a measured gain for non-compatibility mode; what happens if `initAsync` is skipped; how the Sandbox picks its engine; whether fix PRs #18444 and #18977 are in 9.40.0.
+- **Not covered:** WebGPU in WebXR (the gui-and-webxr run), the "Miscellaneous optimizations" page (not fetched: source cap), render-loop basics, the raw WebGPU API (`webgpu/`).

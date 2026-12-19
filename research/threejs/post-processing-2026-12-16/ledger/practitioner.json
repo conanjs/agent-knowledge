@@ -1,0 +1,723 @@
+{
+  "profile": "practitioner",
+  "question": "How people build real Three.js post-processing pipelines at r187 (npm three 0.187.0): a minimal EffectComposer setup with OutputPass; a minimal WebGPURenderer pipeline with bloom (RenderPipeline, pass(), bloom); choosing an anti-aliasing option (renderer antialias vs render-target samples vs FXAA/SMAA/TAA passes or nodes); resizing; and when and how to use pmndrs postprocessing 6.39.6 (EffectComposer, EffectPass, merged effects, its own tone mapping and color handling, the WebGLRenderer setup it expects).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://github.com/pmndrs/postprocessing",
+      "cache": "cache/c65e12038907.txt",
+      "fetched": "2026-12-16T09:29:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (pmndrs postprocessing repository README, for claims about that library)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/color-management.html",
+      "cache": "cache/3b86ed0227b2.txt",
+      "fetched": "2026-12-16T09:29:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/webgpu_postprocessing_bloom.html",
+      "cache": "cache/5d0b42b86c0b.txt",
+      "fetched": "2026-12-16T09:30:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository example at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/webgl_postprocessing_fxaa.html",
+      "cache": "cache/29b7512833d7.txt",
+      "fetched": "2026-12-16T09:30:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository example at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://pmndrs.github.io/postprocessing/public/docs/class/src/core/EffectComposer.js~EffectComposer.html",
+      "cache": "cache/ab35de9a5be1.txt",
+      "fetched": "2026-12-16T09:30:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (pmndrs postprocessing API docs, for claims about that library)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://threejs.org/manual/pages/webgpu-postprocessing.html",
+      "cache": "cache/6bbbb870cf97.txt",
+      "fetched": "2026-12-16T09:29:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "pmndrs postprocessing needs three as a peer dependency; both are installed from npm together.",
+      "quote": "This library requires the peer dependency three. … npm install three postprocessing",
+      "loc": {
+        "heading": "Installation",
+        "lines": [
+          499,
+          501
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The README recommends creating the WebGLRenderer with powerPreference high-performance and antialias, stencil and depth all false for post-processing.",
+      "quote": "The following WebGL attributes should be used for an optimal post processing workflow: … const renderer = new WebGLRenderer({ powerPreference: \"high-performance\", antialias: false, stencil: false, depth: false });",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          505,
+          514
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "In pmndrs postprocessing a RenderPass usually comes first (clears buffers, renders the scene) and fullscreen effects run through an EffectPass.",
+      "quote": "It is common practice to use a RenderPass as the first pass to automatically clear the buffers and render a scene for further processing. Fullscreen image effects are rendered via the EffectPass.",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          516,
+          516
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The minimal pmndrs setup: an EffectComposer on the renderer, a RenderPass, an EffectPass with a BloomEffect, and composer.render() called every frame.",
+      "quote": "import { BloomEffect, EffectComposer, EffectPass, RenderPass } from \"postprocessing\"; … const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new EffectPass(camera, new BloomEffect())); … composer.render();",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          518,
+          527
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The library follows a linear workflow automatically: setting WebGLRenderer.outputColorSpace to SRGBColorSpace is enough for it to output sRGB.",
+      "quote": "New applications should follow a linear workflow for color management and postprocessing supports this automatically. Simply set WebGLRenderer.outputColorSpace to SRGBColorSpace and postprocessing will follow suit.",
+      "loc": {
+        "heading": "Output Color Space",
+        "lines": [
+          533,
+          533
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "By default intermediate results are stored in UnsignedByteType sRGB frame buffers, which clamp to [0,1] and can band in dark scenes; HalfFloatType buffers are preferred for HDR-like workflows on desktop.",
+      "quote": "Postprocessing uses UnsignedByteType sRGB frame buffers to store intermediate results. … With low precision sRGB buffers, colors will be clamped to [0.0, 1.0] and information loss will shift to the darker spectrum which leads to noticable banding in dark scenes. Linear, high precision HalfFloatType buffers don't have these issues and are the preferred option for HDR-like workflows on desktop devices.",
+      "loc": {
+        "heading": "Output Color Space",
+        "lines": [
+          535,
+          535
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "High-precision buffers are enabled by passing frameBufferType: HalfFloatType to the EffectComposer constructor.",
+      "quote": "const composer = new EffectComposer(renderer, { frameBufferType: HalfFloatType });",
+      "loc": {
+        "heading": "Output Color Space",
+        "lines": [
+          539,
+          541
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "With pmndrs postprocessing the renderer's toneMapping should stay NoToneMapping with high-precision buffers on; tone mapping is done by a ToneMappingEffect at the end of the pipeline, otherwise colors are clamped at the start.",
+      "quote": "When using postprocessing, the toneMapping setting on the renderer should be set to NoToneMapping (default) and high precision frame buffers should be enabled. Otherwise, colors will be mapped to [0.0, 1.0] at the start of the pipeline. To enable tone mapping, use a ToneMappingEffect at the end of the pipeline.",
+      "loc": {
+        "heading": "Tone Mapping",
+        "lines": [
+          545,
+          545
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The README says renderer-only tone mapping skips the clear color, while post-processing tone maps the whole image, so a clear-color background looks different (and, per the README, correct) with post-processing.",
+      "quote": "Note that tone mapping is not applied to the clear color when using only the renderer because clearing doesn't involve shaders. Postprocessing applies to the full input image which means that tone mapping will also be applied uniformly.",
+      "loc": {
+        "heading": "Tone Mapping",
+        "lines": [
+          547,
+          547
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "EffectPass merges any combination of effects into fewer render operations, avoiding the cost of chaining one pass per effect; each effect can pick its own blend function.",
+      "quote": "This library provides an EffectPass which automatically organizes and merges any given combination of effects. This minimizes the amount of render operations and makes it possible to combine many effects without the performance penalties of traditional pass chaining. Additionally, every effect can choose its own blend function.",
+      "loc": {
+        "heading": "Performance",
+        "lines": [
+          551,
+          551
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "All fullscreen operations in the library draw a single screen-filling triangle instead of a quad.",
+      "quote": "All fullscreen render operations also use a single triangle that fills the screen.",
+      "loc": {
+        "heading": "Performance",
+        "lines": [
+          553,
+          553
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The three.js manual says the output color space conversion is set by WebGLRenderer.outputColorSpace and that with post-processing it requires an OutputPass.",
+      "quote": "The conversion is defined by (`WebGLRenderer.outputColorSpace`). When using post-processing, this requires OutputPass.",
+      "loc": {
+        "heading": "Output color space",
+        "lines": [
+          122,
+          123
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "A misconfigured output color space makes the whole scene darker (missing sRGB conversion) or lighter (sRGB conversion applied twice with post-processing).",
+      "quote": "When the renderer's output color space is misconfigured, the entire scene may appear darker (e.g. missing conversion to sRGB) or lighter (e.g. a double conversion to sRGB with post-processing).",
+      "loc": {
+        "heading": "Common mistakes",
+        "lines": [
+          182,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Render targets may hold sRGB or Linear-sRGB; 8 bits often suffice for sRGB but Linear-sRGB may need half float (12 bits or more).",
+      "quote": "Render targets may use either sRGB or Linear-sRGB. sRGB makes better use of limited precision. In the closed domain, 8 bits often suffice for sRGB whereas ≥12 bits (half float) may be required for Linear-sRGB.",
+      "loc": {
+        "heading": "Output color space",
+        "lines": [
+          134,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Custom ShaderMaterial and RawShaderMaterial must do their own output color space conversion; for ShaderMaterial the colorspace_fragment chunk is enough.",
+      "quote": "Custom materials based on `ShaderMaterial` and `RawShaderMaterial` have to implement their own output color space conversion. For instances of `ShaderMaterial`, adding the `colorspace_fragment` shader chunk to the fragment shader's `main()` function should be sufficient.",
+      "loc": {
+        "heading": "Output color space",
+        "lines": [
+          140,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "The r187 WebGPU bloom example imports three/webgpu, pass from three/tsl and bloom from the BloomNode addon.",
+      "quote": "import * as THREE from 'three/webgpu'; import { pass } from 'three/tsl'; import { bloom } from 'three/addons/tsl/display/BloomNode.js';",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          46,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The example creates WebGPURenderer with antialias true, sets pixel ratio and size, and sets renderer.toneMapping to ReinhardToneMapping.",
+      "quote": "renderer = new THREE.WebGPURenderer( { antialias: true } ); renderer.setPixelRatio( window.devicePixelRatio ); renderer.setSize( window.innerWidth, window.innerHeight ); renderer.setAnimationLoop( animate ); renderer.toneMapping = THREE.ReinhardToneMapping;",
+      "loc": {
+        "heading": "async function init() {",
+        "lines": [
+          96,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The pipeline is a RenderPipeline on the renderer; the example passes an optional pass() config that, only when MSAA is on, stores no multisampled buffers and resolves only color.",
+      "quote": "renderPipeline = new THREE.RenderPipeline( renderer ); … below optimized config is only relevant when using MSAA and also optional. store no multisampled data and only resolve color … resolveColorBuffer: true, resolveDepthBuffer: false,",
+      "loc": {
+        "heading": "async function init() {",
+        "lines": [
+          106,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The scene pass's 'output' texture node feeds bloom(), and the output node is the scene color plus the bloom result.",
+      "quote": "const scenePass = pass( scene, camera, config ); const scenePassColor = scenePass.getTextureNode( 'output' ).toInspector( 'Color' ); … const bloomPass = bloom( scenePassColor ).toInspector( 'Bloom' ); … renderPipeline.outputNode = scenePassColor.add( bloomPass );",
+      "loc": {
+        "heading": "async function init() {",
+        "lines": [
+          120,
+          125
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The example's starting values are threshold 0, strength 1, radius 0 and exposure 1.",
+      "quote": "threshold: 0, strength: 1, radius: 0, exposure: 1",
+      "loc": {
+        "heading": "let renderPipeline, renderer, mixer, timer;",
+        "lines": [
+          60,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Bloom parameters are changed at run time through the node's uniform .value fields: threshold, strength and radius.",
+      "quote": "bloomPass.threshold.value = value; … bloomPass.strength.value = value; … bloomPass.radius.value = value;",
+      "loc": {
+        "heading": "const bloomFolder = gui.addFolder( 'bloom' );",
+        "lines": [
+          142,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "The example maps its exposure control to renderer.toneMappingExposure as the fourth power of the slider value (0.1 to 2).",
+      "quote": "toneMappingFolder.add( params, 'exposure', 0.1, 2 ).onChange( function ( value ) { renderer.toneMappingExposure = Math.pow( value, 4.0 );",
+      "loc": {
+        "heading": "const toneMappingFolder = gui.addFolder( 'tone mapping' );",
+        "lines": [
+          160,
+          162
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "On resize the WebGPU example only updates the camera aspect and calls renderer.setSize; it calls nothing on the RenderPipeline.",
+      "quote": "camera.aspect = width / height; camera.updateProjectionMatrix(); renderer.setSize( width, height );",
+      "loc": {
+        "heading": "function onWindowResize() {",
+        "lines": [
+          175,
+          178
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Each frame the example calls renderPipeline.render() instead of renderer.render().",
+      "quote": "mixer.update( delta ); renderPipeline.render();",
+      "loc": {
+        "heading": "function animate() {",
+        "lines": [
+          188,
+          190
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The r187 WebGL FXAA example renders 100 instanced flat-shaded tetrahedrons, left half without FXAA and right half with FXAA.",
+      "quote": "Left: No FXAA, Right: FXAA",
+      "loc": {
+        "heading": "<div id=\"info\">",
+        "lines": [
+          39,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "It imports EffectComposer, RenderPass, OutputPass and FXAAPass from three/addons/postprocessing.",
+      "quote": "import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'; import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'; import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'; import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          57,
+          60
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The WebGLRenderer is created without the antialias option, with autoClear turned off.",
+      "quote": "renderer = new THREE.WebGLRenderer(); renderer.setPixelRatio( window.devicePixelRatio ); renderer.setSize( container.offsetWidth, container.offsetHeight ); renderer.setAnimationLoop( animate ); renderer.autoClear = false;",
+      "loc": {
+        "heading": "function init() {",
+        "lines": [
+          117,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The minimal composer is RenderPass then OutputPass; the FXAA composer adds FXAAPass after OutputPass.",
+      "quote": "composer1 = new EffectComposer( renderer ); composer1.addPass( renderPass ); composer1.addPass( outputPass ); … composer2.addPass( outputPass ); … composer2.addPass( fxaaPass );",
+      "loc": {
+        "heading": "function init() {",
+        "lines": [
+          137,
+          149
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "The example's comment says FXAA is meant to run near the end, after conversion to low dynamic range and to sRGB.",
+      "quote": "FXAA is engineered to be applied towards the end of engine post processing after conversion to low dynamic range and conversion to the sRGB color space for display.",
+      "loc": {
+        "heading": "function init() {",
+        "lines": [
+          147,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "On resize the WebGL example updates the camera, then calls setSize on the renderer and on each EffectComposer.",
+      "quote": "renderer.setSize( container.offsetWidth, container.offsetHeight ); composer1.setSize( container.offsetWidth, container.offsetHeight ); composer2.setSize( container.offsetWidth, container.offsetHeight );",
+      "loc": {
+        "heading": "function onWindowResize() {",
+        "lines": [
+          162,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Each frame it uses a scissor test to render composer1 into the left half and composer2 into the right half.",
+      "quote": "renderer.setScissorTest( true ); renderer.setScissor( 0, 0, halfWidth - 1, container.offsetHeight ); composer1.render(); renderer.setScissor( halfWidth, 0, halfWidth, container.offsetHeight ); composer2.render();",
+      "loc": {
+        "heading": "function animate() {",
+        "lines": [
+          174,
+          180
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "The pmndrs EffectComposer is used in place of the WebGLRenderer for drawing and turns the renderer's autoClear off.",
+      "quote": "The EffectComposer may be used in place of a normal WebGLRenderer. … The auto clear behaviour of the provided renderer will be disabled to prevent unnecessary clear operations.",
+      "loc": {
+        "heading": "EffectComposer",
+        "lines": [
+          263,
+          265
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "Constructor options: depthBuffer defaults to true and stencilBuffer to false for the main render targets.",
+      "quote": "options.depthBuffer | Boolean | … default: true … Whether the main render targets should have a depth buffer. … options.stencilBuffer | Boolean | … default: false",
+      "loc": {
+        "heading": "Public Constructors",
+        "lines": [
+          525,
+          543
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "The multisampling option (MSAA sample count) defaults to 0 and requires WebGL 2.",
+      "quote": "options.multisampling | Number | … default: 0 … The number of samples used for multisample antialiasing. Requires WebGL 2.",
+      "loc": {
+        "heading": "Public Constructors",
+        "lines": [
+          551,
+          560
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "The frameBufferType option defaults to UnsignedByteType, and the docs recommend HalfFloatType when possible.",
+      "quote": "options.frameBufferType | TextureDataType | … default: UnsignedByteType … The type of the internal frame buffers. It's recommended to use HalfFloatType if possible.",
+      "loc": {
+        "heading": "Public Constructors",
+        "lines": [
+          564,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "multisampling can also be set after construction; 0 disables it.",
+      "quote": "Sets the amount of MSAA samples. … Requires WebGL 2. Set to zero to disable multisampling.",
+      "loc": {
+        "heading": "Public Members",
+        "lines": [
+          605,
+          607
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "setSize(width, height, updateStyle) resizes the composer's buffers, its passes and the renderer itself.",
+      "quote": "setSize(width: Number, height: Number, updateStyle: Boolean) … Sets the size of the buffers, passes and the renderer.",
+      "loc": {
+        "heading": "Public Methods",
+        "lines": [
+          847,
+          851
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "render(deltaTime) runs the enabled passes in the order they were added; deltaTime is optional, in seconds.",
+      "quote": "Renders all enabled passes in the order in which they were added. … The time since the last frame in seconds.",
+      "loc": {
+        "heading": "Public Methods",
+        "lines": [
+          716,
+          729
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "autoRenderToScreen decides whether the last pass renders to the screen automatically.",
+      "quote": "Determines whether the last pass automatically renders to screen.",
+      "loc": {
+        "heading": "Public Members",
+        "lines": [
+          585,
+          585
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "The manual says RenderPipeline replaces EffectComposer for WebGPURenderer, and the loop calls renderPipeline.render() instead of renderer.render().",
+      "quote": "const renderPipeline = new THREE.RenderPipeline( renderer ); … The instance of `RenderPipeline` replaces the previous instance of `EffectComposer`. To make sure you actually use the output of the module, you have to update your animation loop like so: … renderer.render( scene, camera ); renderPipeline.render();",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          33,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "The WebGPU stack has built-in MRT and combines effects where possible to cut the number of render passes.",
+      "quote": "`WebGPURenderer` comes with full, built-in MRT support. … The system combines effects if possible which reduces the overall number of render passes.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          20,
+          22
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "Effects are composed by passing one node to the next (pass, then dotScreen, then rgbShift), and the last node is assigned to outputNode.",
+      "quote": "const scenePass = pass( scene, camera ); … const dotScreenPass = dotScreen( scenePass ); const rgbShiftPass = rgbShift( dotScreenPass ); … renderPipeline.outputNode = rgbShiftPass;",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          60,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "With RenderPipeline, tone mapping and color space conversion are applied automatically at the end of the effect chain.",
+      "quote": "When using post-processing, tone mapping and color space conversion are automatically applied at the end of your effect chain.",
+      "loc": {
+        "heading": "Tone Mapping and Color Spaces",
+        "lines": [
+          71,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "For FXAA (or LUT grading) you set outputColorTransform = false, apply renderOutput() yourself, then run fxaa() on the result because FXAA must work in sRGB.",
+      "quote": "renderPipeline.outputColorTransform = false; // disable default output color transform … const outputPass = renderOutput( scenePass ); // apply tone mapping and color space conversion here … // FXAA must be computed in sRGB color space … const fxaaPass = fxaa( outputPass ); renderPipeline.outputNode = fxaaPass;",
+      "loc": {
+        "heading": "Tone Mapping and Color Spaces",
+        "lines": [
+          82,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "For TRAA the scene pass sets an MRT with output and velocity; depth comes free from the default pass and need not be an MRT output.",
+      "quote": "scenePass.setMRT( mrt( { output: output, velocity: velocity } ) ); … If you also require the scene's depth, there is no need to configure it as a MRT output. You get it for free in your default output pass if you request it in your app.",
+      "loc": {
+        "heading": "MRT",
+        "lines": [
+          106,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "TRAA takes the color, depth and velocity texture nodes plus the camera, and its result becomes the output node.",
+      "quote": "const scenePassColor = scenePass.getTextureNode( 'output' ); const scenePassDepth = scenePass.getTextureNode( 'depth' ); const scenePassVelocity = scenePass.getTextureNode( 'velocity' ); … const traaPass = traa( scenePassColor, scenePassDepth, scenePassVelocity, camera ); renderPipeline.outputNode = traaPass;",
+      "loc": {
+        "heading": "MRT",
+        "lines": [
+          120,
+          125
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "MRT attachments default to RGBA16 half float; an attachment's texture type can be set to UnsignedByteType to halve memory and bandwidth.",
+      "quote": "By default all attachments are RGBA16 (Half-Float) in precision which is not necessary for all types of data. … const diffuseTexture = scenePass.getTexture( 'diffuseColor' ); diffuseTexture.type = THREE.UnsignedByteType;",
+      "loc": {
+        "heading": "MRT",
+        "lines": [
+          129,
+          134
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "where tone mapping is configured in a pipeline",
+      "facts": [
+        "F8",
+        "F17",
+        "F42"
+      ],
+      "note": "pmndrs postprocessing wants renderer.toneMapping = NoToneMapping plus a ToneMappingEffect; three's RenderPipeline example sets renderer.toneMapping and the manual says the pipeline applies it at the end. These are different libraries, not one rule."
+    },
+    {
+      "id": "X2",
+      "topic": "is OutputPass needed for the output color conversion with post-processing",
+      "facts": [
+        "F12",
+        "F42"
+      ],
+      "note": "The color-management manual says post-processing requires OutputPass without naming the renderer; the WebGPU manual says RenderPipeline converts automatically. The OutputPass rule seems to apply to WebGLRenderer + EffectComposer only."
+    },
+    {
+      "id": "X3",
+      "topic": "renderer antialias with post-processing",
+      "facts": [
+        "F2",
+        "F17",
+        "F26"
+      ],
+      "note": "pmndrs recommends antialias: false on WebGLRenderer; the r187 WebGPU bloom example uses antialias: true (MSAA for the pass); the WebGL FXAA example leaves antialias unset. Each holds for its own renderer and library."
+    }
+  ]
+}

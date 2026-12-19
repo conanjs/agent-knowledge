@@ -1,0 +1,1443 @@
+{
+  "profile": "ground-truth",
+  "question": "What rules do PyTorch 2.15 reference and notes pages state (modal verbs, conditions, numbers) for views vs copies, view()/reshape(), strides and storage offset, broadcasting and in-place shape, type promotion and casting (result_type, can_cast, promote_types, out= and in-place), devices, memory sharing of torch.tensor/as_tensor/from_numpy/Tensor.numpy(), and when Tensor.to() returns self?",
+  "terms": [
+    "torch.Tensor",
+    "storage",
+    "torch.UntypedStorage",
+    "torch.TypedStorage",
+    "torch.Storage",
+    "storage offset",
+    "stride",
+    "view",
+    "base tensor",
+    "view ops",
+    "contiguous",
+    "torch.memory_format",
+    "torch.contiguous_format",
+    "torch.channels_last",
+    "torch.channels_last_3d",
+    "torch.preserve_format",
+    "torch.layout",
+    "torch.strided",
+    "torch.dtype",
+    "category",
+    "type kind",
+    "type promotion",
+    "default floating point dtype",
+    "torch.device",
+    "device ordinal",
+    "broadcastable",
+    "in-place operation",
+    "out=",
+    "safe copy"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/docs/2.15/tensor_view.html",
+      "cache": "cache/89e6203d5555.txt",
+      "fetched": "2026-12-16T08:25:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, Tensor Views page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/broadcasting.html",
+      "cache": "cache/274d21e7c1e4.txt",
+      "fetched": "2026-12-16T08:25:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, Broadcasting semantics note)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.pytorch.org/docs/2.15/tensor_attributes.html",
+      "cache": "cache/48203523807f.txt",
+      "fetched": "2026-12-16T08:25:21Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, Tensor Attributes page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.pytorch.org/docs/2.15/storage.html",
+      "cache": "cache/6b7585d11e7c.txt",
+      "fetched": "2026-12-16T08:25:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, torch.Storage page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.view.html",
+      "cache": "cache/6470a666f5b3.txt",
+      "fetched": "2026-12-16T08:33:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 API reference, Tensor.view)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/out.html",
+      "cache": "cache/4a0aa1b78de3.txt",
+      "fetched": "2026-12-16T08:27:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 docs, Out Notes)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.15.0/torch/_torch_docs.py",
+      "cache": "cache/1b4e7a36ee29.txt",
+      "fetched": "2026-12-16T08:33:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch source at release tag v2.15.0; docstrings the torch.* reference pages are built from)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.15.0/torch/_tensor_docs.py",
+      "cache": "cache/99686f49013e.txt",
+      "fetched": "2026-12-16T08:33:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch source at release tag v2.15.0; docstrings the torch.Tensor.* reference pages are built from)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "A view tensor shares the underlying data with its base tensor, so no explicit data copy is made.",
+      "quote": "View tensor shares the same underlying data with its base tensor. Supporting View avoids explicit data copy",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7657,
+          7659
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Editing data through a view is reflected in the base tensor.",
+      "quote": "if you edit the data in the view, it will be reflected in the base tensor as well",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7672,
+          7673
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Most ops return a new tensor; view ops return views of their inputs, and creating a view moves no data.",
+      "quote": "Typically a PyTorch op returns a new tensor as output, e.g. add(). But in case of view ops, outputs are views of input tensors to avoid unnecessary data copy. No data movement occurs when creating a view",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7675,
+          7678
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A view of a contiguous tensor may be non-contiguous (transpose() is the example), which can affect performance.",
+      "quote": "Taking a view of contiguous tensor could potentially produce a non-contiguous tensor. Users should pay additional attention as contiguity might have implicit performance impact. transpose() is a common example.",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7678,
+          7680
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The page gives a full list of view ops; basic slicing and indexing returns a view of the base tensor.",
+      "quote": "Basic slicing and indexing op, e.g. tensor[0, 2:, 1:7:2] returns a view of base tensor",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7693,
+          7695
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The view-op list includes expand(), expand_as(), movedim(), narrow(), permute(), select(), squeeze(), transpose() and t().",
+      "quote": "expand() expand_as() movedim() narrow() permute() select() squeeze() transpose() t()",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7705,
+          7721
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The view-op list also includes unflatten(), unfold(), unsqueeze(), view(), view_as(), unbind(), split(), hsplit(), vsplit() and tensor_split() (and, further down, split_with_sizes(), swapaxes(), swapdims(), chunk()).",
+      "quote": "unflatten() unfold() unsqueeze() view() view_as() unbind() split() hsplit() vsplit() tensor_split()",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7737,
+          7755
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Following NumPy, basic indexing returns a view and advanced indexing returns a copy; assignment through either kind is in-place.",
+      "quote": "PyTorch follows Numpy behaviors that basic indexing returns views, while advanced indexing returns a copy. Assignment via either basic or advanced indexing is in-place.",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7771,
+          7773
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "reshape(), reshape_as() and flatten() can return a view or a new tensor, and code should not rely on which.",
+      "quote": "reshape(), reshape_as() and flatten() can return either a view or new tensor",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7778,
+          7779
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "contiguous() returns the input itself when it is already contiguous, otherwise a new contiguous tensor made by copying.",
+      "quote": "contiguous() returns itself if input tensor is already contiguous, otherwise it returns a new contiguous tensor by copying data.",
+      "loc": {
+        "heading": "Tensor Views#",
+        "lines": [
+          7781,
+          7781
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "When an op supports broadcasting, its tensor arguments are expanded automatically to equal sizes without copying data.",
+      "quote": "if a PyTorch operation supports broadcast, then its Tensor arguments can be automatically expanded to be of equal sizes (without making copies of the data).",
+      "loc": {
+        "heading": "Broadcasting semantics#",
+        "lines": [
+          890,
+          891
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Two tensors are broadcastable when, iterating from the trailing dimension, each pair of sizes is equal, or one is 1, or one does not exist.",
+      "quote": "Two tensors are “broadcastable” if the following rules hold: When iterating over the dimension sizes, starting at the trailing dimension, the dimension sizes must either be equal, one of them is 1, or one of them does not exist.",
+      "loc": {
+        "heading": "General semantics#",
+        "lines": [
+          895,
+          899
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "A tensor of shape (0,) is not broadcastable with a (2, 2) tensor, because size 0 does not match size 2.",
+      "quote": "x and y are not broadcastable, because the 0-sized dimension of x does not match the 2-sized dimension of y.",
+      "loc": {
+        "heading": "General semantics#",
+        "lines": [
+          907,
+          910
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Resulting size, step 1: if the dimension counts differ, 1s are prepended to the shorter shape.",
+      "quote": "If the number of dimensions of x and y are not equal, prepend 1 to the dimensions of the tensor with fewer dimensions to make them equal length.",
+      "loc": {
+        "heading": "General semantics#",
+        "lines": [
+          926,
+          930
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Resulting size, step 2: each result dimension is the max of the two sizes in that dimension.",
+      "quote": "for each dimension size, the resulting dimension size is the max of the sizes of x and y along that dimension.",
+      "loc": {
+        "heading": "General semantics#",
+        "lines": [
+          932,
+          933
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Example: shapes (5,1,4,1) and (3,1,1) broadcast to torch.Size([5, 3, 4, 1]).",
+      "quote": "x=torch.empty(5,1,4,1) y=torch.empty( 3,1,1) (x+y).size() torch.Size([5, 3, 4, 1])",
+      "loc": {
+        "heading": "General semantics#",
+        "lines": [
+          938,
+          941
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Shapes (5,2,4,1) and (3,1,1) fail with a RuntimeError naming the non-singleton dimension.",
+      "quote": "RuntimeError: The size of tensor a (2) must match the size of tensor b (3) at non-singleton dimension 1",
+      "loc": {
+        "heading": "General semantics#",
+        "lines": [
+          949,
+          952
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "In-place operations do not allow the in-place tensor to change shape because of broadcasting.",
+      "quote": "in-place operations do not allow the in-place tensor to change shape as a result of the broadcast.",
+      "loc": {
+        "heading": "In-place semantics#",
+        "lines": [
+          956,
+          957
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Example: x of shape (1,3,1) add_ y of shape (3,1,7) raises a RuntimeError, while (5,3,4,1).add_((3,1,1)) keeps size [5,3,4,1].",
+      "quote": "RuntimeError: The expanded size of the tensor (1) must match the existing size (7) at non-singleton dimension 2.",
+      "loc": {
+        "heading": "In-place semantics#",
+        "lines": [
+          967,
+          970
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "The old behaviour of treating equal-element-count tensors as 1-D in pointwise ops is deprecated and gives a Python warning when the tensors are not broadcastable but have the same number of elements.",
+      "quote": "the “1-dimensional” pointwise behavior is considered deprecated and will generate a Python warning in cases where tensors are not broadcastable, but have the same number of elements.",
+      "loc": {
+        "heading": "Backwards compatibility#",
+        "lines": [
+          974,
+          978
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "torch.add of a (4,1) tensor and a (4,) tensor now produces size [4,4] (previously [4,1]).",
+      "quote": "would previously produce a Tensor with size: torch.Size([4,1]), but now produces a Tensor with size: torch.Size([4,4]).",
+      "loc": {
+        "heading": "Backwards compatibility#",
+        "lines": [
+          984,
+          986
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Setting torch.utils.backcompat.broadcast_warning.enabled to True makes PyTorch warn in such backward-incompatible broadcasting cases.",
+      "quote": "you may set torch.utils.backcompat.broadcast_warning.enabled to True, which will generate a python warning in such cases.",
+      "loc": {
+        "heading": "Backwards compatibility#",
+        "lines": [
+          987,
+          989
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Every tensor has a dtype, a device and a layout.",
+      "quote": "Each torch.Tensor has a torch.dtype, torch.device, and torch.layout.",
+      "loc": {
+        "heading": "Tensor Attributes#",
+        "lines": [
+          7657,
+          7657
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "When input dtypes of an arithmetic op (add, sub, div, mul) differ, the result is the minimum dtype satisfying the promotion rules.",
+      "quote": "When the dtypes of inputs to an arithmetic operation (add, sub, div, mul) differ, we promote by finding the minimum dtype that satisfies the following rules:",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7867,
+          7868
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Rule 1: if a scalar operand is of a higher category than the tensor operands (complex > floating > integral > boolean), promote to a type big enough for all scalars of that category.",
+      "quote": "If the type of a scalar operand is of a higher category than tensor operands (where complex > floating > integral > boolean), we promote to a type with sufficient size to hold all scalar operands of that category.",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7870,
+          7872
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Rule 2: if a zero-dim tensor operand has a higher category than the dimensioned operands, promote to hold all zero-dim operands of that category.",
+      "quote": "If a zero-dimension tensor operand has a higher category than dimensioned operands, we promote to a type with sufficient size and category to hold all zero-dim tensor operands of that category.",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7874,
+          7876
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Rule 3: with no higher-category zero-dim operands, promote to hold all dimensioned operands.",
+      "quote": "If there are no higher-category zero-dim operands, we promote to a type with sufficient size and category to hold all dimensioned operands.",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7878,
+          7879
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "A Python float scalar counts as torch.get_default_dtype(), a non-boolean integer scalar as torch.int64, and values are not inspected (unlike NumPy).",
+      "quote": "A floating point scalar operand has dtype torch.get_default_dtype() and an integral non-boolean scalar operand has dtype torch.int64. Unlike numpy, we do not inspect values when determining the minimum dtypes of an operand.",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7881,
+          7883
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "The page states complex types are not yet supported (in the scalar-operand rule context) and that promotion for shell dtypes is not defined.",
+      "quote": "Complex types are not yet supported. Promotion for shell dtypes is not defined.",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7883,
+          7884
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "Examples: torch.add(5, 5) is int64; int32 tensor + 5 stays int32; int32 tensor + int64 zero-dim tensor stays int32.",
+      "quote": "torch.add(5, 5).dtype torch.int64 5 is an int64, but does not have higher category than int_tensor so is not considered. (int_tensor + 5).dtype torch.int32 (int_tensor + long_zerodim).dtype torch.int32",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7900,
+          7906
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Examples: float32 + float64 tensors give float64; complex64 + complex128 tensors give complex128.",
+      "quote": "(float_tensor + double_tensor).dtype torch.float64 (complex_float_tensor + complex_double_tensor).dtype torch.complex128",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7913,
+          7916
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Since long and float are different kinds, int64 tensor + float32 tensor gives float32.",
+      "quote": "Since long is a different kind than float, result dtype only needs to be large enough to hold the float. torch.add(long_tensor, float_tensor).dtype torch.float32",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7919,
+          7922
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "When an output tensor is given, casting to its dtype is allowed except: integral output cannot take floating point, boolean output cannot take non-boolean, non-complex output cannot take complex.",
+      "quote": "When the output tensor of an arithmetic operation is specified, we allow casting to its dtype except that: An integral output tensor cannot accept a floating point tensor. A boolean output tensor cannot accept a non-boolean tensor. A non-complex output tensor cannot accept a complex tensor",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7924,
+          7930
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Disallowed in-place casts such as int_tensor *= float_tensor raise RuntimeError: result type can't be cast to the desired output type.",
+      "quote": "disallowed (RuntimeError: result type can't be cast to the desired output type): int_tensor *= float_tensor bool_tensor *= int_tensor",
+      "loc": {
+        "heading": "torch.dtype#",
+        "lines": [
+          7944,
+          7948
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "A torch.device holds a device type and an optional ordinal; without an ordinal it always means the current device for that type, so 'cuda' equals 'cuda:X' with X = torch.cuda.current_device().",
+      "quote": "If the device ordinal is not present, this object will always represent the current device for the device type, even after torch.cuda.set_device() is called; e.g., a torch.Tensor constructed with device 'cuda' is equivalent to 'cuda:X' where X is the result of torch.cuda.current_device().",
+      "loc": {
+        "heading": "torch.device#",
+        "lines": [
+          7957,
+          7963
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "A torch.device can be built from a device string, from a type plus ordinal, or from an ordinal alone (using the current accelerator type).",
+      "quote": "A torch.device can be constructed using: A device string, which is a string representation of the device type and optionally the device ordinal. A device type and a device ordinal. A device ordinal, where the current accelerator type will be used.",
+      "loc": {
+        "heading": "torch.device#",
+        "lines": [
+          7967,
+          7973
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "Building a device from an ordinal alone raises RuntimeError when no accelerator is detected.",
+      "quote": "This method will raise a RuntimeError if no accelerator is currently detected.",
+      "loc": {
+        "heading": "torch.device#",
+        "lines": [
+          8002,
+          8004
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "A torch.device can be used as a context manager to change the default allocation device; it has no effect when a factory function gets an explicit non-None device.",
+      "quote": "The device object can also be used as a context manager to change the default device tensors are allocated on: … This context manager has no effect if a factory function is passed an explicit, non-None device argument.",
+      "loc": {
+        "heading": "torch.device#",
+        "lines": [
+          8017,
+          8027
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "Methods taking a device generally accept a torch.device, a string, or an integer ordinal; device=1 equals 'cuda:1' if the current accelerator is CUDA.",
+      "quote": "Methods which take a device will generally accept a (properly formatted) string or an integer device ordinal",
+      "loc": {
+        "heading": "torch.device#",
+        "lines": [
+          8050,
+          8055
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "Tensors are never moved between devices automatically; the only exception is zero-dim (scalar) tensors, auto-transferred from CPU to GPU.",
+      "quote": "Tensors are never moved automatically between devices and require an explicit call from the user. Scalar Tensors (with tensor.dim()==0) are the only exception to this rule and they are automatically transferred from CPU to GPU when needed",
+      "loc": {
+        "heading": "torch.device#",
+        "lines": [
+          8059,
+          8059
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "A GPU scalar plus a CPU non-scalar tensor fails: scalars are not moved GPU to CPU and non-scalars are not moved CPU to GPU.",
+      "quote": "torch.ones(()).cuda() + torch.ones(1) # Fail, scalar not auto-transferred from GPU to CPU and non-scalar not auto-transferred from CPU to GPU",
+      "loc": {
+        "heading": "torch.device#",
+        "lines": [
+          8070,
+          8072
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "A torch.strided tensor has an associated storage and is a strided view of it; the k-th stride is the memory jump from one element to the next in the k-th dimension.",
+      "quote": "Each strided tensor has an associated torch.Storage, which holds its data. These tensors provide multi-dimensional, strided view of a storage. Strides are a list of integers: the k-th stride represents the jump in the memory necessary to go from one element to the next one in the k-th dimension of the Tensor.",
+      "loc": {
+        "heading": "torch.layout#",
+        "lines": [
+          8086,
+          8093
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "Example: a 2x5 tensor has strides (5, 1) and its transpose t() has strides (1, 5).",
+      "quote": "x = torch.tensor([[1, 2, 3, 4, 5], [6, 7, 8, 9, 10]]) x.stride() (5, 1) x.t().stride() (1, 5)",
+      "loc": {
+        "heading": "torch.layout#",
+        "lines": [
+          8097,
+          8102
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "torch.contiguous_format means dense non-overlapping memory with strides in decreasing order; torch.channels_last means strides[0] > strides[2] > strides[3] > strides[1] == 1 (NHWC).",
+      "quote": "torch.contiguous_format: Tensor is or will be allocated in dense non-overlapping memory. Strides represented by values in decreasing order. torch.channels_last: Tensor is or will be allocated in dense non-overlapping memory. Strides represented by values in strides[0] > strides[2] > strides[3] > strides[1] == 1 aka NHWC order.",
+      "loc": {
+        "heading": "torch.memory_format#",
+        "lines": [
+          8115,
+          8120
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "torch.channels_last_3d means strides[0] > strides[2] > strides[3] > strides[4] > strides[1] == 1 (NDHWC).",
+      "quote": "strides[0] > strides[2] > strides[3] > strides[4] > strides[1] == 1 aka NDHWC order.",
+      "loc": {
+        "heading": "torch.memory_format#",
+        "lines": [
+          8122,
+          8124
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "torch.preserve_format copies the input's strides when the input is dense and non-overlapping, and otherwise follows torch.contiguous_format.",
+      "quote": "If input tensor is allocated in dense non-overlapping memory, the output tensor strides will be copied from the input. Otherwise output strides will follow torch.contiguous_format",
+      "loc": {
+        "heading": "torch.memory_format#",
+        "lines": [
+          8126,
+          8129
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "A regular tensor is defined by its storage (contiguous 1-D byte array), dtype, shape, stride and offset; the offset is where its data starts in the storage and is usually 0 for new tensors.",
+      "quote": "Storage: The actual data of the tensor, stored as a contiguous, one-dimensional array of bytes. … Offset: The starting point in the storage from which the tensor data begins. This will usually be 0 for newly created tensors.",
+      "loc": {
+        "heading": "torch.Storage#",
+        "lines": [
+          7657,
+          7668
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "A torch.UntypedStorage is a contiguous 1-D array whose length equals the number of bytes of the tensor.",
+      "quote": "A torch.UntypedStorage is a contiguous, one-dimensional array of elements. Its length is equal to the number of bytes of the tensor.",
+      "loc": {
+        "heading": "Untyped Storage API#",
+        "lines": [
+          7675,
+          7676
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "A storage may be shared by several tensors: any view, from view() or some but not all kinds of indexing (integers, slices), points to the same storage.",
+      "quote": "a storage is allowed to be shared by multiple tensors. For instance, any view of a tensor (obtained through view() or some, but not all, kinds of indexing like integers and slices) will point to the same underlying storage as the original tensor.",
+      "loc": {
+        "heading": "Untyped Storage API#",
+        "lines": [
+          7681,
+          7683
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "untyped_storage() returns a torch.UntypedStorage; tensor.data_ptr() and the storage's data_ptr() are not guaranteed to match.",
+      "quote": "A tensor storage can be accessed through the untyped_storage() method. This will return an object of type torch.UntypedStorage. … In general, there is no guarantee that a torch.Tensor.data_ptr() and torch.UntypedStorage.data_ptr() match and this should not be assumed to be true.",
+      "loc": {
+        "heading": "Untyped Storage API#",
+        "lines": [
+          7688,
+          7694
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "Tensors with different dtypes or shapes can point to the same untyped storage.",
+      "quote": "tensors with different dtypes or shape can point to the same storage.",
+      "loc": {
+        "heading": "Untyped Storage API#",
+        "lines": [
+          7696,
+          7697
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "Typed storage classes are deprecated and should be avoided; all storage classes except torch.UntypedStorage will be removed.",
+      "quote": "PyTorch previously used typed storage classes, which are now deprecated and should be avoided. … All storage classes except for torch.UntypedStorage will be removed in the future, and torch.UntypedStorage will be used in all cases.",
+      "loc": {
+        "heading": "Legacy Typed Storage#",
+        "lines": [
+          8044,
+          8048
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "torch.Storage is an alias for the storage class of the default dtype (torch.FloatStorage when the default is torch.float).",
+      "quote": "torch.Storage is an alias for the storage class that corresponds with the default data type (torch.get_default_dtype()).",
+      "loc": {
+        "heading": "Legacy Typed Storage#",
+        "lines": [
+          8050,
+          8053
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "view() returns a tensor sharing the same data with the same number of elements; the new shape must be compatible with the original size and stride: each new dimension is a subspace of an old one or spans old dimensions that meet a contiguity-like condition.",
+      "quote": "The returned tensor shares the same data and must have the same number of elements, but may have a different size. For a tensor to be viewed, the new view size must be compatible with its original size and stride, i.e., each new view dimension must either be a subspace of an original dimension, or only span across original dimensions",
+      "loc": {
+        "heading": "torch.Tensor.view#",
+        "lines": [
+          1786,
+          1791
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "The contiguity-like condition for spanned dimensions d..d+k is stride[i] = stride[i+1] x size[i+1] for every i from d to d+k-1.",
+      "quote": "contiguity-like condition that … stride[i]=stride[i+1]×size[i+1]",
+      "loc": {
+        "heading": "torch.Tensor.view#",
+        "lines": [
+          1791,
+          1793
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "If the condition fails, the tensor cannot be viewed as that shape without copying; when unsure, reshape() is advised, which returns a view if compatible and otherwise copies (like contiguous()).",
+      "quote": "Otherwise, it will not be possible to view self tensor as shape without copying it (e.g., via contiguous()). When it is unclear whether a view() can be performed, it is advisable to use reshape(), which returns a view if the shapes are compatible, and copies (equivalent to calling contiguous()) otherwise.",
+      "loc": {
+        "heading": "torch.Tensor.view#",
+        "lines": [
+          1795,
+          1799
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "A size of -1 in view() is inferred from the other dimensions: a 4x4 tensor viewed as (-1, 8) has size [2, 8].",
+      "quote": "z = x.view(-1, 8) # the size -1 is inferred from other dimensions z.size() torch.Size([2, 8])",
+      "loc": {
+        "heading": "torch.Tensor.view#",
+        "lines": [
+          1813,
+          1815
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "transpose(1, 2) and view(1, 3, 2, 4) on a (1,2,3,4) tensor give the same size but different tensors, because view does not change the memory layout.",
+      "quote": "c = a.view(1, 3, 2, 4) # Does not change tensor layout in memory c.size() torch.Size([1, 3, 2, 4]) torch.equal(b, c) False",
+      "loc": {
+        "heading": "torch.Tensor.view#",
+        "lines": [
+          1820,
+          1827
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "view(dtype) rescales the last dimension when element sizes differ, and requires self.dim() > 0 and self.stride(-1) == 1.",
+      "quote": "If the element size of dtype is different than that of self.dtype, then the size of the last dimension of the output will be scaled proportionally. … For this to be possible, the following conditions must be true: self.dim() must be greater than 0. self.stride(-1) must be 1.",
+      "loc": {
+        "heading": "torch.Tensor.view#",
+        "lines": [
+          1834,
+          1847
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "When the new dtype's element size is larger, size(-1), storage_offset() and all strides but the last must be divisible by the size ratio; otherwise an error is thrown.",
+      "quote": "if the element size of dtype is greater than that of self.dtype, the following conditions must be true as well: self.size(-1) must be divisible by the ratio between the element sizes of the dtypes. self.storage_offset() must be divisible by the ratio between the element sizes of the dtypes.",
+      "loc": {
+        "heading": "torch.Tensor.view#",
+        "lines": [
+          1849,
+          1861
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "Viewing a tensor as torch.bool reinterprets bytes without conversion; bytes other than 0 and 1 give undefined behaviour; use bool() or self != 0 to convert.",
+      "quote": "A torch.bool tensor must only contain the byte values 0 (False) and 1 (True). If any byte of the viewed data has another value, the behavior of operations on the returned tensor is undefined",
+      "loc": {
+        "heading": "torch.Tensor.view#",
+        "lines": [
+          1870,
+          1877
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "An out= tensor with no elements is resized to the shape, stride and memory format of the result.",
+      "quote": "if an out tensor has no elements it will be resized to the shape, stride, and memory format of the output of the computation.",
+      "loc": {
+        "heading": "Out Notes#",
+        "lines": [
+          887,
+          889
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "An out= tensor of a different shape either raises an error or is resized; that resizing is deprecated and operators are moving to always raise.",
+      "quote": "if an out tensor has a different shape than the result of the computation an error is thrown OR the out tensor is resized to the same shape, stride, and memory format of the output computation, just like a tensor with no elements. (This resizing behavior is deprecated and PyTorch is updating its operators to consistently throw an error.)",
+      "loc": {
+        "heading": "Out Notes#",
+        "lines": [
+          891,
+          891
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "A correctly shaped out= tensor is numerically equivalent to computing and then safe-copying into it, preserving its strides and memory format; out= tensors that need grad are not supported.",
+      "quote": "passing out= tensors with the correct shape is numerically equivalent to performing the operation and “safe copying” its results to the (possibly resized) out tensor. In this case strides and memory format are preserved. passing out= tensors with grad needed is not supported.",
+      "loc": {
+        "heading": "Out Notes#",
+        "lines": [
+          893,
+          895
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "A safe copy needs matching device and dtype for ops without type promotion; for promoting ops the destination may differ in dtype but cannot be a lower type kind (boolean, integer, float, complex), so add with float inputs and an integer out= raises.",
+      "quote": "For operations that do not participate in type promotion the device and dtype of the source and destination tensors must match. For operations that do participate in type promotion the copy can be to a different dtype, but the destination of the copy cannot be a lower “type kind” than the source. PyTorch has four type kinds: boolean, integer, float, and complex, in that order.",
+      "loc": {
+        "heading": "Out Notes#",
+        "lines": [
+          899,
+          899
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "Many PyTorch operations do not correctly implement the out= contract yet.",
+      "quote": "while PyTorch’s “out= contract” is specified above, many operations in PyTorch do not correctly implement the contract and need to be updated.",
+      "loc": {
+        "heading": "Out Notes#",
+        "lines": [
+          901,
+          901
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "as_strided creates a view with given size, stride and storage_offset; the view must stay inside the storage or a runtime error is thrown, and in-place ops on an overlapped view are undefined.",
+      "quote": "The constructed view must only refer to elements within the Tensor's storage or a runtime error will be thrown. If the generated view is \"overlapped\" (with multiple indices referring to the same element in memory), the behavior of inplace operations on this view is undefined (and might not throw runtime errors).",
+      "loc": {
+        "heading": "as_strided(input, size, stride, storage_offset=None) -> Tensor",
+        "lines": [
+          1028,
+          1040
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "If storage_offset is None, as_strided keeps the input's storage offset.",
+      "quote": "If ``None``, the storage_offset of the output tensor will match the input tensor.",
+      "loc": {
+        "heading": "as_strided(input, size, stride, storage_offset=None) -> Tensor",
+        "lines": [
+          1046,
+          1047
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S7",
+      "summary": "Example: on a 3x3 tensor, as_strided(x, (2, 2), (1, 2), 1) starts one element into the storage and returns [[0.6291, 0.1586], [1.0795, 2.1939]].",
+      "quote": "t = torch.as_strided(x, (2, 2), (1, 2), 1) tensor([[0.6291, 0.1586], [1.0795, 2.1939]])",
+      "loc": {
+        "heading": "as_strided(input, size, stride, storage_offset=None) -> Tensor",
+        "lines": [
+          1051,
+          1062
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "torch.as_tensor shares data and keeps autograd history if possible: a tensor already of the requested dtype and device is returned itself, otherwise copied as with data.to(dtype=..., device=...).",
+      "quote": "Converts :attr:`data` into a tensor, sharing data and preserving autograd history if possible. If :attr:`data` is already a tensor with the requested dtype and device then :attr:`data` itself is returned, but if :attr:`data` is a tensor with a different dtype or device then it's copied as if using `data.to(dtype=dtype, device=device)`.",
+      "loc": {
+        "heading": "as_tensor(data: Any, *, dtype: Optional[dtype] = None, device: Optional[DeviceLikeType]) -> Tensor",
+        "lines": [
+          1089,
+          1095
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "A NumPy array with the same dtype and device goes through torch.from_numpy; torch.tensor never shares its data.",
+      "quote": "If :attr:`data` is a NumPy array (an ndarray) with the same dtype and device then a tensor is constructed using :func:`torch.from_numpy`. … :func:`torch.tensor` never shares its data and creates a new \"leaf tensor\"",
+      "loc": {
+        "heading": "as_tensor(data: Any, *, dtype: Optional[dtype] = None, device: Optional[DeviceLikeType]) -> Tensor",
+        "lines": [
+          1097,
+          1106
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "Example: as_tensor of a NumPy array with device='cuda' does not share memory: writing t[0] leaves the array unchanged.",
+      "quote": "t = torch.as_tensor(a, device=torch.device('cuda')) t tensor([ 1,  2,  3]) t[0] = -1 a array([1,  2,  3])",
+      "loc": {
+        "heading": "as_tensor(data: Any, *, dtype: Optional[dtype] = None, device: Optional[DeviceLikeType]) -> Tensor",
+        "lines": [
+          1127,
+          1133
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "torch.can_cast says whether a dtype conversion is allowed under the type promotion casting rules: double to float is True, float to int is False.",
+      "quote": "Determines if a type conversion is allowed under PyTorch casting rules described in the type promotion :ref:`documentation <type-promotion-doc>`. … torch.can_cast(torch.double, torch.float) True torch.can_cast(torch.float, torch.int) False",
+      "loc": {
+        "heading": "can_cast(from_, to) -> bool",
+        "lines": [
+          2393,
+          2405
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "torch.from_numpy returns a tensor sharing memory with the ndarray in both directions, and the tensor is not resizable.",
+      "quote": "The returned tensor and :attr:`ndarray` share the same memory. Modifications to the tensor will be reflected in the :attr:`ndarray` and vice versa. The returned tensor is not resizable.",
+      "loc": {
+        "heading": "from_numpy(ndarray) -> Tensor",
+        "lines": [
+          4611,
+          4613
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "from_numpy accepts float64, float32, float16, complex64, complex128, int64, int32, int16, int8, uint8 and bool arrays.",
+      "quote": "It currently accepts :attr:`ndarray` with dtypes of ``numpy.float64``, ``numpy.float32``, ``numpy.float16``, ``numpy.complex64``, ``numpy.complex128``, ``numpy.int64``, ``numpy.int32``, ``numpy.int16``, ``numpy.int8``, ``numpy.uint8``, and ``bool``.",
+      "loc": {
+        "heading": "from_numpy(ndarray) -> Tensor",
+        "lines": [
+          4615,
+          4618
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "Writing to a tensor made from a read-only NumPy array is unsupported and undefined behaviour.",
+      "quote": "Writing to a tensor created from a read-only NumPy array is not supported and will result in undefined behavior.",
+      "loc": {
+        "heading": "from_numpy(ndarray) -> Tensor",
+        "lines": [
+          4620,
+          4621
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "torch.flatten may return the input itself (no dimensions flattened), a view (when the input can be viewed as the flattened shape), or a copy only when it cannot be viewed.",
+      "quote": "this function may return the original object, a view, or copy. If no dimensions are flattened, then the original object :attr:`input` is returned. Otherwise, if input can be viewed as the flattened shape, then that view is returned. Finally, only if the input cannot be viewed as the flattened shape is input's data copied.",
+      "loc": {
+        "heading": "flatten(input, start_dim=0, end_dim=-1) -> Tensor",
+        "lines": [
+          4758,
+          4761
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "Flattening a zero-dimensional tensor returns a one-dimensional view.",
+      "quote": "Flattening a zero-dimensional tensor will return a one-dimensional view.",
+      "loc": {
+        "heading": "flatten(input, start_dim=0, end_dim=-1) -> Tensor",
+        "lines": [
+          4763,
+          4764
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "torch.get_default_dtype() returns the current default floating point dtype, initially torch.float32.",
+      "quote": "Get the current default floating point :class:`torch.dtype`. … torch.get_default_dtype()  # initial default for floating point is torch.float32 torch.float32",
+      "loc": {
+        "heading": "get_default_dtype() -> torch.dtype",
+        "lines": [
+          5207,
+          5212
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S7",
+      "summary": "torch.promote_types returns the smallest-size dtype whose kind is not lower than either input: int32 with float32 gives float32; uint8 with long gives long.",
+      "quote": "Returns the :class:`torch.dtype` with the smallest size and scalar kind that is not smaller nor of lower kind than either `type1` or `type2`. … torch.promote_types(torch.int32, torch.float32) torch.float32 torch.promote_types(torch.uint8, torch.long) torch.long",
+      "loc": {
+        "heading": "promote_types(type1, type2) -> dtype",
+        "lines": [
+          9213,
+          9227
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S7",
+      "summary": "torch.tensor constructs a leaf tensor with no autograd history by copying data.",
+      "quote": "Constructs a tensor with no autograd history (also known as a \"leaf tensor\", see :doc:`/notes/autograd`) by copying :attr:`data`.",
+      "loc": {
+        "heading": "tensor(data, *, dtype=None, device=None, requires_grad=False, pin_memory=False) -> Tensor",
+        "lines": [
+          9592,
+          9592
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S7",
+      "summary": "For tensor inputs, torch.tensor(t) equals t.detach().clone(); clone(), detach() and requires_grad_() are preferred for readability.",
+      "quote": "When working with tensors prefer using :func:`torch.Tensor.clone`, :func:`torch.Tensor.detach`, and :func:`torch.Tensor.requires_grad_` for readability. Letting `t` be a tensor, ``torch.tensor(t)`` is equivalent to ``t.detach().clone()``",
+      "loc": {
+        "heading": "tensor(data, *, dtype=None, device=None, requires_grad=False, pin_memory=False) -> Tensor",
+        "lines": [
+          9594,
+          9600
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S7",
+      "summary": "With device=None, torch.tensor uses the data's device if data is a tensor, else the current device.",
+      "quote": "If None and data is a tensor then the device of data is used. If None and data is not a tensor then the result tensor is constructed on the current device.",
+      "loc": {
+        "heading": "tensor(data, *, dtype=None, device=None, requires_grad=False, pin_memory=False) -> Tensor",
+        "lines": [
+          9612,
+          9614
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S7",
+      "summary": "torch.reshape returns a view when possible and a copy otherwise; contiguous inputs and inputs with compatible strides reshape without copying, but code should not depend on view vs copy; one dimension may be -1.",
+      "quote": "When possible, the returned tensor will be a view of :attr:`input`. Otherwise, it will be a copy. Contiguous inputs and inputs with compatible strides can be reshaped without copying, but you should not depend on the copying vs. viewing behavior.",
+      "loc": {
+        "heading": "reshape(input, shape) -> Tensor",
+        "lines": [
+          9843,
+          9852
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S7",
+      "summary": "torch.result_type returns the dtype an arithmetic op on its inputs would produce: an int32 tensor with 1.0 gives float32; a uint8 tensor with a zero-dim int64 tensor gives uint8.",
+      "quote": "Returns the :class:`torch.dtype` that would result from performing an arithmetic operation on the provided input tensors. … torch.result_type(torch.tensor([1, 2], dtype=torch.int), 1.0) torch.float32 torch.result_type(torch.tensor([1, 2], dtype=torch.uint8), torch.tensor(1)) torch.uint8",
+      "loc": {
+        "heading": "result_type(tensor1, tensor2) -> dtype",
+        "lines": [
+          9876,
+          9889
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S8",
+      "summary": "Tensor.contiguous returns a contiguous tensor with the same data; it returns self when self is already in the specified memory format (default torch.contiguous_format).",
+      "quote": "Returns a contiguous in memory tensor containing the same data as :attr:`self` tensor. If :attr:`self` tensor is already in the specified memory format, this function returns the :attr:`self` tensor.",
+      "loc": {
+        "heading": "contiguous(memory_format=torch.contiguous_format) -> Tensor",
+        "lines": [
+          1140,
+          1146
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S8",
+      "summary": "is_contiguous checks contiguity in the order given by memory_format, default torch.contiguous_format.",
+      "quote": "Returns True if :attr:`self` tensor is contiguous in memory in the order specified by memory format.",
+      "loc": {
+        "heading": "is_contiguous(memory_format=torch.contiguous_format) -> bool",
+        "lines": [
+          2709,
+          2712
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S8",
+      "summary": "With force=False (default), Tensor.numpy() works only for a CPU tensor without grad, without the conjugate bit, of a NumPy-supported dtype and layout, and the ndarray shares storage with the tensor.",
+      "quote": "If :attr:`force` is ``False`` (the default), the conversion is performed only if the tensor is on the CPU, does not require grad, does not have its conjugate bit set, and is a dtype and layout that NumPy supports. The returned ndarray and the tensor will share their storage, so changes to the tensor will be reflected in the ndarray and vice versa.",
+      "loc": {
+        "heading": "numpy(*, force=False) -> numpy.ndarray",
+        "lines": [
+          3642,
+          3647
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S8",
+      "summary": "With force=True, numpy() equals t.detach().cpu().resolve_conj().resolve_neg().numpy(), and does not share storage if the tensor is not on CPU or has the conjugate or negative bit.",
+      "quote": "If :attr:`force` is ``True`` this is equivalent to calling ``t.detach().cpu().resolve_conj().resolve_neg().numpy()``. If the tensor isn't on the CPU or the conjugate or negative bit is set, the tensor won't share its storage with the returned ndarray.",
+      "loc": {
+        "heading": "numpy(*, force=False) -> numpy.ndarray",
+        "lines": [
+          3649,
+          3652
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S8",
+      "summary": "storage_offset() is the tensor's offset in its storage counted in storage elements, not bytes; x[3:] of a 5-element tensor has offset 3.",
+      "quote": "Returns :attr:`self` tensor's offset in the underlying storage in terms of number of storage elements (not bytes). … x[3:].storage_offset() 3",
+      "loc": {
+        "heading": "storage_offset() -> int",
+        "lines": [
+          4944,
+          4953
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S8",
+      "summary": "Stride is the jump from one element to the next in a dimension; stride() returns a tuple of all strides, stride(dim) an int.",
+      "quote": "Stride is the jump necessary to go from one element to the next one in the specified dimension :attr:`dim`. A tuple of all strides is returned when no argument is passed in.",
+      "loc": {
+        "heading": "stride(dim) -> tuple or int",
+        "lines": [
+          4974,
+          4977
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S8",
+      "summary": "Tensor.to returns self when the tensor already has the requested dtype and device; otherwise it returns a copy with the desired dtype and device.",
+      "quote": "If the ``self`` Tensor already has the correct :class:`torch.dtype` and :class:`torch.device`, then ``self`` is returned. Otherwise, the returned tensor is a copy of ``self`` with the desired :class:`torch.dtype` and :class:`torch.device`.",
+      "loc": {
+        "heading": "to(*args, **kwargs) -> Tensor",
+        "lines": [
+          5131,
+          5134
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S8",
+      "summary": "Converting a tensor that requires grad to an integer dtype gives a tensor with requires_grad=False.",
+      "quote": "If ``self`` requires gradients (``requires_grad=True``) but the target ``dtype`` specified is an integer type, the returned tensor will implicitly set ``requires_grad=False``.",
+      "loc": {
+        "heading": "to(*args, **kwargs) -> Tensor",
+        "lines": [
+          5138,
+          5141
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S8",
+      "summary": "Float-to-integer conversion truncates the fraction; if the truncated value does not fit (e.g. torch.inf to torch.long), behaviour is undefined and platform-dependent.",
+      "quote": "converting floating point value to integer type will truncate the fractional part. If the truncated value cannot fit into the target type (e.g., casting ``torch.inf`` to ``torch.long``), the behavior is undefined and the result may vary across platforms.",
+      "loc": {
+        "heading": "to(*args, **kwargs) -> Tensor",
+        "lines": [
+          5155,
+          5158
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S8",
+      "summary": "With copy=True, to() creates a new tensor even when the tensor already matches.",
+      "quote": "When :attr:`copy` is set, a new Tensor is created even when the Tensor already matches the desired conversion.",
+      "loc": {
+        "heading": "to(*args, **kwargs) -> Tensor",
+        "lines": [
+          5170,
+          5171
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S8",
+      "summary": "expand() allocates no memory: it creates a view where a size-1 dimension is expanded by setting its stride to 0.",
+      "quote": "Expanding a tensor does not allocate new memory, but only creates a new view on the existing tensor where a dimension of size one is expanded to a larger size by setting the ``stride`` to 0.",
+      "loc": {
+        "heading": "expand(*size) -> Tensor",
+        "lines": [
+          6228,
+          6232
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S8",
+      "summary": "Operations on an expanded view may still allocate memory to materialize the values, e.g. changing dtype after expand.",
+      "quote": "Operations on an expanded view may still allocate memory if they need to materialize the expanded values.",
+      "loc": {
+        "heading": "expand(*size) -> Tensor",
+        "lines": [
+          6236,
+          6238
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "when does contiguous() return self?",
+      "facts": [
+        "F10",
+        "F86"
+      ],
+      "note": "Tensor Views page says 'if already contiguous'; the Tensor.contiguous docstring conditions it on the requested memory_format (default torch.contiguous_format)"
+    },
+    {
+      "id": "X2",
+      "topic": "what flatten() can return",
+      "facts": [
+        "F9",
+        "F77"
+      ],
+      "note": "Tensor Views page says view or new tensor; the torch.flatten docstring adds the original object itself when no dimensions are flattened, and copies only when a view is impossible"
+    },
+    {
+      "id": "X3",
+      "topic": "dtype rule for out= / in-place results",
+      "facts": [
+        "F33",
+        "F65"
+      ],
+      "note": "Tensor Attributes lists three forbidden casts for arithmetic outputs; Out Notes adds that ops without type promotion need matching device and dtype"
+    },
+    {
+      "id": "X4",
+      "topic": "are complex types covered by promotion?",
+      "facts": [
+        "F29",
+        "F31"
+      ],
+      "note": "same page states 'Complex types are not yet supported' yet shows complex64 + complex128 -> complex128"
+    },
+    {
+      "id": "X5",
+      "topic": "unit of the storage offset",
+      "facts": [
+        "F48",
+        "F90"
+      ],
+      "note": "storage page sizes UntypedStorage in bytes; storage_offset() counts 'storage elements (not bytes)', which its example shows as tensor elements"
+    }
+  ]
+}

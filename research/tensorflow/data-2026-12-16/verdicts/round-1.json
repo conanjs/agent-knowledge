@@ -1,0 +1,1212 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (claims judged at role 3, the strictest of the sections summarized)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^ds]",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/data/Dataset?hl=en",
+      "cache": "cache/41cd626868a8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (tf.data API)",
+      "rank_basis": "rule 2, project's own home: tensorflow.org API reference page for tf.data.Dataset, page title 'tf.data.Dataset | TensorFlow v2.22.0', with View source links; claims are about TensorFlow"
+    },
+    {
+      "ref": "[^opts]",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/data/Options?hl=en",
+      "cache": "cache/1fc4474172cb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (tf.data API)",
+      "rank_basis": "rule 2, project's own home: TensorFlow API reference, v2.22.0"
+    },
+    {
+      "ref": "[^autotune]",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/data/experimental/AutotuneOptions?hl=en",
+      "cache": "cache/002b62b4af1a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (tf.data API)",
+      "rank_basis": "rule 2, project's own home: TensorFlow API reference, v2.22.0"
+    },
+    {
+      "ref": "[^guide]",
+      "url": "https://www.tensorflow.org/guide/data?hl=en",
+      "cache": "cache/3026dd752888.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (tf.data)",
+      "rank_basis": "rule 2, project's own home: TensorFlow Core guide on tensorflow.org (v2.22.0 selector, last updated 2026-11-11)"
+    },
+    {
+      "ref": "[^perf]",
+      "url": "https://www.tensorflow.org/guide/data_performance?hl=en",
+      "cache": "cache/162e7bf3a470.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (tf.data)",
+      "rank_basis": "rule 2, project's own home: TensorFlow Core guide (last updated 2026-11-05)"
+    },
+    {
+      "ref": "[^analysis]",
+      "url": "https://www.tensorflow.org/guide/data_performance_analysis?hl=en",
+      "cache": "cache/37ea0fcbb8bc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (tf.data, TF Profiler)",
+      "rank_basis": "rule 2, project's own home: TensorFlow Core guide (last updated 2022-11-16)"
+    },
+    {
+      "ref": "[^profiler]",
+      "url": "https://www.tensorflow.org/guide/profiler?hl=en",
+      "cache": "cache/dcfb229f7836.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (TF Profiler)",
+      "rank_basis": "rule 2, project's own home: TensorFlow Core guide (last updated 2024-07-25)"
+    },
+    {
+      "ref": "[^tfrecord]",
+      "url": "https://www.tensorflow.org/tutorials/load_data/tfrecord?hl=en",
+      "cache": "cache/6def9512eafa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (TFRecord, tf.train.Example)",
+      "rank_basis": "rule 2, project's own home: TensorFlow tutorial (last updated 2026-12-02)"
+    },
+    {
+      "ref": "[^tfds]",
+      "url": "https://www.tensorflow.org/datasets/performances?hl=en",
+      "cache": "cache/4099a83b3c69.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow, including TensorFlow Datasets and the tf.data pipelines it documents",
+      "rank_basis": "rule 2, project's own home: TensorFlow Datasets guide under tensorflow.org (site nav TensorFlow > Resources > Datasets); the page says TFDS provides tf.data.Dataset objects and the tf.data advice still applies. Even outside that scope, the class rule (official docs) gives Rank 1"
+    },
+    {
+      "ref": "[^gh27128]",
+      "url": "https://github.com/tensorflow/tensorflow/issues/27128",
+      "cache": "cache/66c0747a51e2.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 62,
+    "checked_roles_1_5": 62,
+    "claims_role_6": 24,
+    "checked_role_6": 24,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "The order the official docs build is: read files in parallel with `interleave`",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Parallelize the data reading transformation using the interleave transformation",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "then the fixed (non-random) `map`, `cache`, `shuffle`, `batch`, random maps after `cache` and `batch`, and `prefetch` at the end",
+      "source": "[^tfds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Random transformations (e.g. images augmentations) should be applied after both `ds.cache()` (to avoid caching randomness) and `ds.batch()`",
+      "note": "The MNIST pipeline on the page is map, cache, shuffle, batch, prefetch."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "In a naive synchronous pipeline the model sits idle while the pipeline fetches data and vice versa, so the step time is the sum of opening, reading and training times; prefetching reduces it to the maximum of the training time and the data-extraction time",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The training step time is thus the sum of opening, reading and training times. ... reduces the step time to the maximum (as opposed to the sum) of the training and the time it takes to extract the data.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The `tf.data` API builds complex input pipelines from simple, reusable pieces",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The tf.data API enables you to build complex input pipelines from simple, reusable pieces.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "`tf.data.Dataset`: a sequence of elements, each made of one or more components; `Dataset.element_spec` returns a nested structure of `tf.TypeSpec` objects matching the element's structure",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "represents a sequence of elements, in which each element consists of one or more components. ... The property returns a nested structure of tf.TypeSpec objects, matching the structure of the element",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "An element is a single output of `next()` on a dataset iterator; a component is a leaf of the element's nested structure (in `(1, (3, \"apple\"))` the components are 1, 3 and \"apple\")",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Element: A single output from calling next() on a dataset iterator. ... The components are 1, 3, and \"apple\". Component: The leaf in the nested structure of an element.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A data source builds a dataset from data in memory or in one or more files; a data transformation builds a dataset from one or more datasets, either per element (`Dataset.map`) or across elements (`Dataset.batch`)",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A data source constructs a Dataset from data stored in memory or in one or more files. A data transformation constructs a dataset from one or more tf.data.Dataset objects.",
+      "note": "Per-element/multi-element wording at line 464: 'per-element transformations such as Dataset.map, and multi-element transformations such as Dataset.batch'."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "`tf.data.Options` controls which static optimizations apply to the pipeline graph and whether performance modeling tunes the parallelism of `map` or `interleave`; set for the entire dataset with `with_options`, and carried over to datasets derived from it",
+      "source": "[^opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The options are set for the entire dataset and are carried over to datasets created through tf.data transformations.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "TFRecord is a simple format for storing a sequence of binary records; a `tf.train.Example` is a `{\"string\": tf.train.Feature}` mapping",
+      "source": "[^tfrecord]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The TFRecord format is a simple format for storing a sequence of binary records. ... Fundamentally, a tf.train.Example is a {\"string\": tf.train.Feature} mapping.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Sources: `from_tensors()` / `from_tensor_slices()`; `TFRecordDataset` streams over one or more TFRecord files; `from_generator` takes a callable, not an iterator, so it can restart the generator at its end",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The constructor takes a callable as input, not an iterator. This allows it to restart the generator when it reaches the end.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "`tf.data.AUTOTUNE` given to `prefetch`, `interleave` or `map` hands the choice of buffer size or parallelism to the `tf.data` runtime",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the map transformation supports tf.data.AUTOTUNE which will delegate the decision about what level of parallelism to use to the tf.data runtime.",
+      "note": "Same statement for prefetch (tune the value dynamically) and interleave."
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works / 3.1",
+      "role": 3,
+      "claim": "`shuffle` fills a buffer with `buffer_size` elements, randomly samples, replaces each selected element; a perfect shuffle requires a buffer at least as large as the dataset; `reshuffle_each_iteration` True by default reshuffles every iteration",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This dataset fills a buffer with buffer_size elements, then randomly samples elements from this buffer ... For perfect shuffling, a buffer size greater than or equal to the full size of the dataset is required.",
+      "note": "Reshuffle default: 'pseudorandomly reshuffled each time it is iterated over. (Defaults to True.)'"
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works / 3.1",
+      "role": 3,
+      "claim": "`shuffle` does not signal the end of an epoch until its buffer is empty",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dataset.shuffle doesn't signal the end of an epoch until the shuffle buffer is empty.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works / 3.2",
+      "role": 3,
+      "claim": "`batch` follows `tf.stack` constraints; default result has unknown batch dimension since the last batch may not be full; `drop_remainder=True` gives full shape propagation; `padded_batch` pads named dimensions, padding value defaults to 0",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the default settings of Dataset.batch result in an unknown batch size because the last batch may not be full. ... override the padding value, which defaults to 0.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works / 3.3",
+      "role": 3,
+      "claim": "`repeat` concatenates its input without signalling the end of one epoch and the start of the next, so a `batch` after it yields batches that straddle epoch boundaries",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "concatenates its arguments without signaling the end of one epoch and the beginning of the next epoch. Because of this a Dataset.batch applied after Dataset.repeat will yield batches that straddle epoch boundaries",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works / 3.4",
+      "role": 3,
+      "claim": "On the first iteration elements are cached in the file or in memory, later iterations read the cache; `cache` produces exactly the same elements each iteration, so call `shuffle` after `cache` to randomize",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache will produce exactly the same elements during each iteration through the dataset. If you wish to randomize the iteration order, make sure to call shuffle after calling cache.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works / 3.4",
+      "role": 3,
+      "claim": "The transformations before `cache` (such as opening and reading files) run only during the first epoch",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the transformations before the cache one (like the file opening and data reading) are executed only during the first epoch.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works / 3.5",
+      "role": 3,
+      "claim": "`prefetch` uses a background thread and an internal buffer to prepare elements ahead of the time they are requested",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the transformation uses a background thread and an internal buffer to prefetch elements from the input dataset ahead of the time they are requested.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works / 3.5",
+      "role": 3,
+      "claim": "Like other dataset methods `prefetch` works on elements and has no concept of examples versus batches: `examples.prefetch(2)` buffers 2 examples, `examples.batch(20).prefetch(2)` buffers 2 batches of 20",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Like other Dataset methods, prefetch operates on the elements of the input dataset. It has no concept of examples vs. batches.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works / 3.6",
+      "role": 3,
+      "claim": "`map` returns results in input order; `num_parallel_calls` is the number of elements processed asynchronously in parallel, AUTOTUNE sets it from available CPU; `tf.numpy_function`/`tf.py_function` in general preclude parallel execution because of the GIL",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "in general precludes the possibility of executing user-defined transformations in parallel (because of Python GIL).",
+      "note": "Order: 'in the same order as they appeared in the input'; the deterministic=False exception is covered by the doc's own section 3.7."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works / 3.6",
+      "role": 3,
+      "claim": "`interleave` applies `map_func` to `cycle_length` input elements, cycles taking `block_length` consecutive elements; with `num_parallel_calls` it fetches on a threadpool, by default synchronously with no parallelism",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default behavior is to fetch inputs from cycle elements synchronously with no parallelism.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works / 3.7",
+      "role": 3,
+      "claim": "For `map`, `interleave` and `batch`, `deterministic` applies when `num_parallel_calls` is specified; False allows out-of-order; unset defers to `Options.deterministic` (True by default); stateful `map_func` with `num_parallel_calls > 1` may give non-deterministic values regardless of the flag",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If map_func contains stateful operations and num_parallel_calls > 1, the order in which that state is accessed is undefined, so the values of output elements may not be deterministic regardless of the deterministic flag value.",
+      "note": "The deterministic arg text is identical under map, interleave and batch."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works / 3.8",
+      "role": 3,
+      "claim": "The outermost transformation of most host pipelines is `Iterator::Model`, which the runtime inserts to instrument and autotune the pipeline",
+      "source": "[^analysis]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the final (outermost) transformation in most host input pipelines is the Iterator::Model event. The Model transformation is introduced automatically by the tf.data runtime",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works / 3.9",
+      "role": 3,
+      "claim": "Parallelize reading with `interleave`: remote storage can take orders of magnitude longer for a file's first byte, and one file may use only a small fraction of the bandwidth",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reading the first byte of a file from remote storage can take orders of magnitude longer than from local storage.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works / 3.9",
+      "role": 3,
+      "claim": "Apply `cache` after an expensive `map` as long as the result fits in memory or local storage; if the function grows the data beyond cache capacity, apply it after `cache` or preprocess before training",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "apply the cache transformation after the map transformation as long as the resulting dataset can still fit into memory or local storage.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works / 3.9",
+      "role": 3,
+      "claim": "`batch` after `shuffle` to get unique batches at each epoch; random transformations go after both `cache` and `batch`",
+      "source": "[^tfds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Batch after shuffling to get unique batches at each epoch.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works / 3.9",
+      "role": 3,
+      "claim": "Calling a user function from `map` has a scheduling overhead; vectorize it and apply `batch` before `map`",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vectorize the user-defined function (that is, have it operate over a batch of inputs at once) and apply the batch transformation before the map transformation.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works / 3.9",
+      "role": 3,
+      "claim": "`shuffle` before `repeat` so every element of one epoch is shown before the next; for clear epoch separation, `batch` also goes before `repeat`",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you need clear epoch separation, put Dataset.batch before the repeat",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works / 3.9",
+      "role": 3,
+      "claim": "Most input pipelines should end with `prefetch`, which lets later elements be prepared while the current one is processed, at the cost of extra memory",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Most dataset input pipelines should end with a call to prefetch. This allows later elements to be prepared while the current element is being processed.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works / 3.10",
+      "role": 3,
+      "claim": "Workflow: `IteratorGetNext::DoCompute` in 50 us or less means input is not the bottleneck; `Iterator::Prefetch` on the same thread; check CPU utilization; walk from outermost transformation; slow transformation has long events but short input events",
+      "source": "[^analysis]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the calls return quickly (<= 50 us), this means that your data is available when it is requested. The input pipeline is not your bottleneck",
+      "note": "Steps 2-4 also found on the page (Iterator::Prefetch slice, CPU utilization, walk from outermost)."
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works / 3.10",
+      "role": 3,
+      "claim": "The input pipeline analyzer Summary reports the percentage of device time waiting for input; bottleneck analysis finds the most input-bound host, its slowest pipeline run, rebuilds the graph, names the slowest transformation on the critical path",
+      "source": "[^profiler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Find the most input bound host. Find the slowest execution of a tf.data input pipeline. Reconstruct the input pipeline graph ... Identify the slowest transformation on the critical path as a bottleneck.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works / 3.10",
+      "role": 3,
+      "claim": "Slow source: shard across files, `interleave` with AUTOTUNE, plus `deterministic=False` if determinism not important; slow sequential transformation such as Filter, Unbatch or Batch: outer parallelism",
+      "source": "[^analysis]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Other transformations, such as Filter, Unbatch, and Batch are inherently sequential; you can parallelize them by introducing “outer parallelism”.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples / 4.1",
+      "role": 4,
+      "claim": "`ArtificialDataset` is a `from_generator` source of 3 samples sleeping 0.03 s once and 0.015 s per sample; the benchmark iterates 2 epochs and sleeps 0.01 s per sample",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Generates num_samples samples (default is 3) ... time.sleep(0.03) ... time.sleep(0.015) ... def benchmark(dataset, num_epochs=2): ... time.sleep(0.01)",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples / 4.1",
+      "role": 4,
+      "claim": "naive → `.prefetch(tf.data.AUTOTUNE)`: 0.323 s → 0.307 s",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Execution time: 0.32297856399964076 ... Execution time: 0.30692474600073183",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples / 4.1",
+      "role": 4,
+      "claim": "interleave over 2 datasets default → AUTOTUNE: 0.503 → 0.421 s; map (0.03 s py_function) sequential → AUTOTUNE: 0.517 → 0.395 s",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Execution time: 0.5031276180015993 ... 0.4207317330001388 ... 0.5173776820010971 ... 0.3951358150006854",
+      "note": "'sequential' is the guide's own heading ('Sequential mapping'); see conflicts."
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples / 4.1",
+      "role": 4,
+      "claim": "`Dataset.range(10000)`, no training step: `map(increment).batch(256)` → `batch(256).map(increment)`: 0.203 s → 0.060 s",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Execution time: 0.20340575299997 ... Execution time: 0.059638222999637946",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples / 4.1",
+      "role": 4,
+      "claim": "5 epochs: map then cache 0.411 s; figure pipelines naive (flat_map, map, batch, unbatch) 13.69 s → optimized (parallel interleave, batch, parallel map, cache, parallel map, prefetch, unbatch) 7.13 s",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Execution time: 0.4108134379966941 ... Execution time: 13.68723273499927 ... Execution time: 7.132911634998891",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples / 4.2",
+      "role": 4,
+      "claim": "With `shuffle(buffer_size=100)` then `batch(20)`, the first batch contains no element with an index over 120; printed batch `[14 19 6 64 88 ... 12 18]`",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since the buffer_size is 100, and the batch size is 20, the first batch contains no elements with an index over 120.",
+      "note": "Printed array matches the page."
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples / 4.3",
+      "role": 4,
+      "claim": "`Dataset.range(8).batch(3)` gives [0,1,2],[3,4,5],[6,7]; with `drop_remainder=True` the short last batch is dropped",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[array([0, 1, 2]), array([3, 4, 5]), array([6, 7])] ... dataset.batch(3, drop_remainder=True) ... [array([0, 1, 2]), array([3, 4, 5])]",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples / 4.4",
+      "role": 4,
+      "claim": "`Dataset.range(1, 6).interleave(lambda x: from_tensors(x).repeat(6), cycle_length=2, block_length=4)` yields 1,1,1,1, 2,2,2,2, 1,1, 2,2, 3,3,3,3, 4,4,4,4, 3,3, 4,4, 5,5,5,5, 5,5",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[1, 1, 1, 1, 2, 2, 2, 2, 1, 1, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4, 3, 3, 4, 4, 5, 5, 5, 5, 5, 5]",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples / 4.5",
+      "role": 4,
+      "claim": "A cache file persists across runs; changing the pipeline before `.cache()` has no effect until the file is removed or renamed; range(5) then range(10) on the same file both yield [0,1,2,3,4]",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When caching to a file, the cached data will persist across runs. ... Changing the input pipeline before the call to .cache() will have no effect until the cache file is removed or the filename is changed.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 4. Worked examples / 4.6",
+      "role": 4,
+      "claim": "TFRecord round trip: `_int64_feature`/`_bytes_feature`/`_float_feature`, `tf.train.Example(features=tf.train.Features(...))`, `SerializeToString()`, `TFRecordWriter` writes 10,000 observations, 984K; `TFRecordDataset` element_spec string scalar; `feature_description` needed because datasets use graph execution; `parse_single_example`",
+      "source": "[^tfrecord]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the feature_description is necessary here because tf.data.Datasets use graph-execution, and need this description to build their shape and type signature",
+      "note": "The ✅ closes step 2; step 1 carries no mark of its own, but its facts (10,000 observations, '984K test.tfrecord') are on the same page."
+    },
+    {
+      "id": "C43",
+      "section": "## 4. Worked examples / 4.7",
+      "role": 4,
+      "claim": "`TFRecordDataset(filename).map(parse_record).batch(32).repeat()`: long `Iterator::Map` with short `Iterator::FlatMap` input means sequential Map is the bottleneck; with `num_parallel_calls=2`, ParallelMap is the bottleneck",
+      "source": "[^analysis]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "observe that (1) Iterator::Map events are long, but (2) its input events (Iterator::FlatMap) return quickly. This suggests that the sequential Map transformation is the bottleneck.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 4. Worked examples / 4.8",
+      "role": 4,
+      "claim": "MNIST pipeline map/cache/shuffle(full size)/batch(128)/prefetch; normalization before cache to reuse it; full-size shuffle buffer 'for true randomness'; batching after shuffling",
+      "source": "[^tfds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# For true randomness, we set the shuffle buffer to the full dataset size.",
+      "note": "Code block matches the page line for line."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "`shuffle(buffer_size, seed=None, reshuffle_each_iteration=True)`: buffer_size is how many elements are sampled from; `buffer_size=dataset.cardinality()` shuffles uniformly",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "representing the number of elements from this dataset from which the new dataset will sample. To uniformly shuffle the entire dataset, use buffer_size=dataset.cardinality().",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "`batch(batch_size, drop_remainder=False, num_parallel_calls=None, deterministic=None)`: unset num_parallel_calls computes sequentially; AUTOTUNE set dynamically",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If not specified, batches will be computed sequentially. If the value tf.data.AUTOTUNE is used, then the number of parallel calls is set dynamically based on available resources.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "`repeat(count=None)`: None or -1 repeats indefinitely",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default behavior (if count is None or -1) is for the dataset be repeated indefinitely.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "`cache(filename='')`: filename names a directory on the filesystem; with no filename the dataset is cached in memory",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "representing the name of a directory on the filesystem to use for caching elements in this Dataset. If a filename is not provided, the dataset will be cached in memory.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "`prefetch(buffer_size)`: maximum number of elements buffered; AUTOTUNE tuned dynamically",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "representing the maximum number of elements that will be buffered when prefetching. If the value tf.data.AUTOTUNE is used, then the buffer size is dynamically tuned.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "`interleave(...)`: unset cycle_length decided by runtime from available CPU; with AUTOTUNE it is the maximum parallelism; unset block_length is 1",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If not set, the tf.data runtime decides what it should be based on available CPU. If num_parallel_calls is set to tf.data.AUTOTUNE, the cycle_length argument identifies the maximum degree of parallelism.",
+      "note": "block_length: 'If not set, defaults to 1.'"
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "`list_files`: all files matching glob patterns, by default in non-deterministic random shuffled order; pass a seed or `shuffle=False` for deterministic order",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default behavior of this method is to return filenames in a non-deterministic random shuffled order. Pass a seed or shuffle=False to get results in a deterministic order.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "`Options.deterministic` defaults to True when None; `experimental_warm_start` defaults to False, True starts background threads at iterator creation, cutting first-`next()` latency at the cost of more memory",
+      "source": "[^opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Whether the outputs need to be produced in deterministic order. If None, defaults to True.",
+      "note": "warm_start: 'Defaults to False. This improves the latency of the initial next() calls at the expense of requiring more memory'."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants / 5.1",
+      "role": 5,
+      "claim": "AutotuneOptions: `enabled` True; `cpu_budget` defaults to schedulable cores, more may cause contention; `ram_budget` half of available RAM, more may OOM; `initial_parallelism` 16, may exceed ram_budget, memory-sensitive datasets should consider 1",
+      "source": "[^autotune]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "may cause the ram_budget to temporarily be exceeded. Memory-sensitive datasets should consider setting this to 1 to avoid running out of memory. Defaults to 16.",
+      "note": "Other defaults match the attribute table."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "If a program depends on same outer dimension, you should set `drop_remainder=True`; a program needing a statically known shape (e.g. XLA) should use `drop_remainder=True`",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your program requires data to have a statically known shape (e.g., when using XLA), you should use drop_remainder=True.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "To guarantee the cache is finalized, the input must be iterated in its entirety, until StopIteration; otherwise later iterations may not use the cached data",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To guarantee that the cache gets finalized, the input dataset must be iterated through in its entirety, until it raises StopIteration.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "A full shuffle loads the whole dataset into memory and causes OOM if too large, so it should only be used for datasets known to fit in memory",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This will cause a memory overflow (OOM) error if the dataset is too large, so full-shuffle should only be used for datasets that are known to fit in the memory",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "Avoid `shuffle(reshuffle_each_iteration=True)` then `take`/`skip` to split train and test: re-shuffled and re-split each epoch, leaks data; use `tf.keras.utils.split_dataset`",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you should avoid using shuffle(reshuffle_each_iteration=True), then take and skip to split a dataset into training and test sets, which would lead to data leakage",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "To shuffle several datasets and keep their elements paired, shuffle after `zip`",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you need to shuffle multiple datasets while preserving the correspondence between their elements, you should shuffle after zipping",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "The number of elements to prefetch should be equal to, or possibly greater than, the number of batches one training step consumes, tuned by hand or AUTOTUNE",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The number of elements to prefetch should be equal to (or possibly greater than) the number of batches consumed by a single training step.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "`from_generator`: recommended call uses `output_signature`; scope should be limited to logic tf.data cannot express (tf.data ops inside are an anti-pattern, may grow memory); ops must sit in the same process, precluding tf.data service; body not serialized in a GraphDef",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it requires the dataset and iterator related operations to be placed on a device in the same process as the Python program that called Dataset.from_generator().",
+      "note": "Also: 'The recommended way to call from_generator is to use the output_signature argument'; 'anti-pattern and may result in incremental memory growth'."
+    },
+    {
+      "id": "C61",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "`tf.data.Options` are not preserved across `tf.function` boundaries; set them inside the same `tf.function`",
+      "source": "[^opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the options are not preserved across tf.function boundaries. In particular, to set options for a dataset that is iterated within a tf.function, the options need to be set within the same tf.function.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 5. Reference & invariants / 5.2",
+      "role": 5,
+      "claim": "In general you should shard data across multiple files: at least 10 times as many files as hosts, each at least 10 MB and ideally 100 MB",
+      "source": "[^tfrecord]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The rule of thumb is to have at least 10 times as many files as there will be hosts reading data. ... (at least 10 MB+ and ideally 100 MB+)",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M1",
+      "role": 6,
+      "claim": "dataset methods work on elements and have no concept of examples versus batches",
+      "source": "[^ds]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Like other Dataset methods, prefetch operates on the elements of the input dataset. It has no concept of examples vs. batches.",
+      "note": "Wider scope: the page says 'no concept of examples vs. batches' of prefetch only; the doc states it of all dataset methods. Searched [^ds] for 'no concept of': one hit."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M1",
+      "role": 6,
+      "claim": "the TFDS guide batches after shuffling 'to get unique batches at each epoch', and warns that poorly shuffled data can result in lower training accuracy",
+      "source": "[^tfds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "poorly shuffled data can result in lower training accuracy.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M2",
+      "role": 6,
+      "claim": "a perfect shuffle requires a buffer at least as large as the dataset; with 10,000 elements and buffer_size=1000, the first element is picked only from the first 1,000",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if your dataset contains 10,000 elements but buffer_size is set to 1,000, then shuffle will initially select a random element from only the first 1,000 elements in the buffer.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M2",
+      "role": 6,
+      "claim": "Harm: lower training accuracy of poorly shuffled data; for sharded data epochs read the shards in the same order unless the files are shuffled (`shuffle_files=True` in TFDS)",
+      "source": "[^tfds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Otherwise, epochs will read the shards in the same order, and so data won't be truly randomized.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M2",
+      "role": 6,
+      "claim": "large buffers shuffle more thoroughly but can take a lot of memory and significant time to fill; the guide suggests `interleave` across files",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While large buffer_sizes shuffle more thoroughly, they can take a lot of memory, and significant time to fill. Consider using Dataset.interleave across files if this becomes a problem.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M3",
+      "role": 6,
+      "claim": "`cache` produces exactly the same elements during each iteration",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "cache will produce exactly the same elements during each iteration through the dataset.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M3",
+      "role": 6,
+      "claim": "random transformations go after `cache` 'to avoid caching randomness'",
+      "source": "[^tfds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "should be applied after both `ds.cache()` (to avoid caching randomness) and `ds.batch()`",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M4",
+      "role": 6,
+      "claim": "`shuffle` before `repeat` shows every element of one epoch first; `repeat` before `shuffle` mixes epochs; in `repeat(2).shuffle(buffer_size=100).batch(10)` batches near the boundary mix IDs above 600 with IDs below 50",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But a repeat before a shuffle mixes the epoch boundaries together ... [492 617 621 438 312 6 541 583 459 613]",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M4",
+      "role": 6,
+      "claim": "create epochs by iterating the dataset in Python, which TF 2 allows because datasets are Python iterables",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In TF 2.0, tf.data.Dataset objects are Python iterables which makes it possible to also create epochs through Python iteration",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M5",
+      "role": 6,
+      "claim": "most pipelines should end with `prefetch`, which improves latency and throughput at the cost of additional memory for the prefetched elements",
+      "source": "[^ds]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "This often improves latency and throughput, at the cost of using additional memory to store prefetched elements.",
+      "note": "Dropped qualifier 'often'."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M5",
+      "role": 6,
+      "claim": "`interleave`, `prefetch` and `shuffle` keep internal buffers, so when a `map` changes element size, its order relative to them changes memory use",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the user-defined function passed into the map transformation changes the size of the elements, then the ordering of the map transformation and the transformations that buffer elements affects the memory usage.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / M6",
+      "role": 6,
+      "claim": "TFDS disables `options.deterministic` when `shuffle_files=True`, for a slight performance boost, and deterministic shuffling needs `read_config.shuffle_seed` or an override of `read_config.options.deterministic`",
+      "source": "[^tfds]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "when shuffle_files=True, TFDS disables options.deterministic, which may give a slight performance boost. To get deterministic shuffling, it is possible to opt-out",
+      "note": "'may give' written as a stated purpose ('for a slight performance boost'); 'it is possible to opt-out' written as 'needs'."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.2",
+      "role": 6,
+      "claim": "Large datasets are sharded and typically do not fit in memory, so they should not be cached; for limited RAM, TFDS turns off autotune, auto-sharding and prefetch injection through `tf.data.Options`",
+      "source": "[^tfds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Large datasets are sharded (split in multiple files) and typically do not fit in memory, so they should not be cached.",
+      "note": "Options snippet sets autotune.enabled=False, auto_shard_policy OFF, inject_prefetch=False."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "The data guide says `output_types` is required because tf.data builds a graph whose edges need a dtype",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The output_types argument is required because tf.data builds a tf.Graph internally, and graph edges require a tf.dtype.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "The 2.22 API reference marks `output_types` and `output_shapes` deprecated in favour of `output_signature`",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Deprecated: SOME ARGUMENTS ARE DEPRECATED: (output_shapes, output_types). They will be removed in a future version. Instructions for updating: Use output_signature instead",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "the performance guide's own notebook logs that calling `from_generator` with `output_types` is deprecated",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "calling DatasetV2.from_generator (from tensorflow.python.data.ops.dataset_ops) with output_types is deprecated and will be removed in a future version.",
+      "note": "Logged by the TimeMeasuredDataset cell."
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "API reference: if `num_parallel_calls` is not specified, `map_parallelization` (True by default) controls whether `map` runs as with AUTOTUNE or sequentially",
+      "source": "[^ds]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If not specified, the tf.data.Options.experimental_optimization.map_parallelization option (True by default) controls whether the map will run as with tf.data.AUTOTUNE or run sequentially.",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "The performance guide uses `map` without `num_parallel_calls` as its baseline 'without parallelism'",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Start by using the map transformation without parallelism as a baseline example.",
+      "note": ""
+    },
+    {
+      "id": "C81",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "The data guide calls TFRecord the 'recommended' format",
+      "source": "[^guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if your input data is stored in a file in the recommended TFRecord format, you can use tf.data.TFRecordDataset().",
+      "note": ""
+    },
+    {
+      "id": "C82",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "The TFRecord tutorial says there is no need to convert existing code unless you use tf.data and reading data is still the bottleneck",
+      "source": "[^tfrecord]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There is no need to convert existing code to use TFRecords, unless you are using tf.data and reading data is still the bottleneck to training.",
+      "note": ""
+    },
+    {
+      "id": "C83",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "The performance guide's benchmark loop simulates a training step for every sample",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "for sample in dataset: # Performing a training step time.sleep(0.01)",
+      "note": ""
+    },
+    {
+      "id": "C84",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "The Profiler guide says that while optimizing the input pipeline you benchmark only the data loader, without training and backpropagation",
+      "source": "[^profiler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While optimizing the input data pipeline, benchmark only the data loader without the training and backpropagation steps",
+      "note": ""
+    },
+    {
+      "id": "C85",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "The issue reporter says `cache()` without a filename stores data in memory and memory grows until it runs out; a later user reports ~1 GB filling 22 GB",
+      "source": "[^gh27128]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Just use cache when load data and memory will increase until ran out of memory.Because it will store data in memory without provide filename. ... my dataset is about 1Gb, but it fills out 22Gb",
+      "note": "Rank 6 source in role 6: allowed."
+    },
+    {
+      "id": "C86",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "A TensorFlow contributor replied that OOM with `cache()` means the data does not fit, intended behaviour not a leak, and the API is not meant to cache only a subset",
+      "source": "[^gh27128]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is not an indication of a memory leak but the intended behavior of your workload. The API is not intended to be using for caching only a subset of your dataset in memory.",
+      "note": "Author jsimsa carries the 'Contributor' badge on the page."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "from_generator output_types required vs deprecated",
+      "winner": "[^ds] rank 1 (API reference v2.22.0) with [^perf] rank 1 runtime warning",
+      "loser": "[^guide] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "ok": true
+    },
+    {
+      "topic": "Does map without num_parallel_calls run in parallel by default",
+      "winner": "open conflict: [^ds] rank 1 vs [^perf] rank 1",
+      "loser": "open conflict",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3), marked open conflict",
+      "ok": true
+    },
+    {
+      "topic": "Is TFRecord the recommended format",
+      "winner": "open conflict: [^guide] rank 1 vs [^tfrecord] rank 1",
+      "loser": "open conflict",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3), marked open conflict",
+      "ok": true
+    },
+    {
+      "topic": "Should a benchmark include the training step",
+      "winner": "open conflict: [^perf] rank 1 vs [^profiler] rank 1",
+      "loser": "open conflict",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3), marked open conflict",
+      "ok": true
+    },
+    {
+      "topic": "Is cache() OOM a memory leak",
+      "winner": "open conflict: both sides [^gh27128] rank 6",
+      "loser": "open conflict",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3), marked open conflict",
+      "ok": true
+    },
+    {
+      "topic": "TFDS full-size shuffle buffer vs full shuffle only for data that fits in memory",
+      "winner": "[^ds] rank 1",
+      "loser": "[^tfds] rank 1 (holds for data that fits)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3); role 4 only reports the TFDS example",
+      "ok": true
+    },
+    {
+      "topic": "TFDS disables deterministic vs Options.deterministic default True",
+      "winner": "[^opts] rank 1 (default)",
+      "loser": "[^tfds] rank 1 (holds inside tfds)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3, M6)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C63 (M1): the page says 'no concept of examples vs. batches' of prefetch only; the doc generalizes it to all dataset methods."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C72 (M5): 'which improves latency and throughput' drops the page's 'often'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C74 (M6): page 'may give a slight performance boost' and 'it is possible to opt-out' written as 'for a slight performance boost' and 'needs'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "Role 6 has no decision table, and section 6.2 repeats items from 4.5 and 5.2 as cross-references only ('Stopping early', 'A stale file cache'); diataxis_rigor scored 4."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions (M1)",
+      "action": "Replace 'dataset methods work on elements and have no concept of examples versus batches ✅[^ds]' with 'dataset methods work on elements; the API reference says of `prefetch` that it has no concept of examples versus batches ✅[^ds]', or attribute the generalization as an inference."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions (M5)",
+      "action": "Change 'which improves latency and throughput' to 'which often improves latency and throughput' per [^ds] (prefetch: 'This often improves latency and throughput')."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions (M6)",
+      "action": "Write 'which may give a slight performance boost' and 'to get deterministic shuffling you can opt out by setting `read_config.shuffle_seed` or overriding `read_config.options.deterministic`' per [^tfds]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Add a short decision table (symptom or goal -> order or option -> cost) for shuffle/cache/prefetch/deterministic choices, and fold the cross-reference-only bullets of 6.2 into it. Optional, not a violation: in 4.1 write 'the guide's \"sequential\" baseline (no `num_parallel_calls`)' so role 4 does not appear to settle the open map_parallelization conflict of 6.3."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 86,
+    "claims": 86,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

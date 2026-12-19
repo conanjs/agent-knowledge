@@ -1,0 +1,692 @@
+{
+  "profile": "practitioner",
+  "question": "How do users upgrade and depend on Three.js (r187, npm three 0.187.0) in practice: stepwise upgrades with the Migration Guide and deprecation warnings; pinning with ^0.187.0 / ~0.187.0 per node-semver; keeping three and @types/three in step; the threejs.org libraries-and-plugins page; drei as R3F's helper library; R3F scaling-performance advice (frameloop=\"demand\", invalidate, avoiding re-renders, reusing objects).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/libraries-and-plugins.html",
+      "cache": "cache/c5e7ba0dadf9.txt",
+      "fetched": "2026-12-16T10:06:32Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://r3f.docs.pmnd.rs/advanced/scaling-performance",
+      "cache": "cache/69dffa14b27a.txt",
+      "fetched": "2026-12-16T10:06:32Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (React Three Fiber official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/pmndrs/drei",
+      "cache": "cache/c87940e30529.txt",
+      "fetched": "2026-12-16T10:06:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (drei repository README)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/mrdoob/three.js/wiki/Migration-Guide",
+      "cache": "cache/af1467f1ef69.txt",
+      "fetched": "2026-12-16T10:03:28Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository wiki)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://raw.githubusercontent.com/npm/node-semver/v7.7.3/README.md",
+      "cache": "cache/9ddcca556cec.txt",
+      "fetched": "2026-12-16T10:08:36Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (node-semver README at tag v7.7.3, the range parser npm uses)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://raw.githubusercontent.com/DefinitelyTyped/DefinitelyTyped/08e6867b99808cb8730702aa549eac3796a0544e/README.md",
+      "cache": "cache/8d0a2adea668.txt",
+      "fetched": "2026-12-16T10:08:25Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (DefinitelyTyped README at a commit; DefinitelyTyped publishes the @types packages)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://r3f.docs.pmnd.rs/advanced/pitfalls",
+      "cache": "cache/93a70b3afc4f.txt",
+      "fetched": "2026-12-16T10:08:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (React Three Fiber official docs)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The threejs.org libraries-and-plugins page lists externally developed libraries; the community maintains the list and it is not guaranteed to be up to date.",
+      "quote": "Listed here are externally developed compatible libraries and plugins for three.js. This list and the associated packages are maintained by the community and not guaranteed to be up to date.",
+      "loc": {
+        "heading": "Libraries and Plugins",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The page lists external postprocessing libraries (e.g. postprocessing) as additions to the official three.js postprocessing effects.",
+      "quote": "support for some additional effects and frameworks are available through external libraries.",
+      "loc": {
+        "heading": "Postprocessing",
+        "lines": [
+          29,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "three-mesh-bvh is listed for intersection and raycast performance.",
+      "quote": "[link:https://github.com/gkjohnson/three-mesh-bvh three-mesh-bvh]",
+      "loc": {
+        "heading": "Intersection and Raycast Performance",
+        "lines": [
+          34,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "react-three-fiber is listed under Wrappers and Frameworks as React components for 3D graphics built on three.js; Threlte (Svelte) and tresjs (Vue) are listed as counterparts.",
+      "quote": "react-three-fiber] - React components for 3D graphics built on Three.",
+      "loc": {
+        "heading": "Wrappers and Frameworks",
+        "lines": [
+          93,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Threlte gives Svelte components and tresjs gives Vue components for three.js.",
+      "quote": "[link:https://threlte.xyz/ Threlte] - Svelte components for 3D graphics built on Three.",
+      "loc": {
+        "heading": "Wrappers and Frameworks",
+        "lines": [
+          99,
+          99
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "three.js apps, including R3F, usually render in a loop 60 times a second, which drains batteries when nothing moves.",
+      "quote": "three.js apps usually run in a game-loop that executes 60 times a second, React Three Fiber is no different.",
+      "loc": {
+        "heading": "On-demand rendering",
+        "lines": [
+          36,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "On-demand rendering is enabled by setting the Canvas frameloop prop to demand; R3F then renders when it detects prop changes in the component tree.",
+      "quote": "All you need to do is set the canvas frameloop prop to demand. It will render frames whenever it detects prop changes throughout the component tree. <Canvas frameloop=\"demand\">",
+      "loc": {
+        "heading": "On-demand rendering",
+        "lines": [
+          42,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "When something mutates props outside React (e.g. camera controls), the display goes stale under on-demand rendering; invalidate triggers frames manually.",
+      "quote": "One major caveat is that if anything in the tree mutates props, then React cannot be aware of it and the display would be stale. For instance, camera controls just grab into the camera and mutate its values. Here you can use React Three Fiber's invalidate function to trigger frames manually.",
+      "loc": {
+        "heading": "Triggering manual frames",
+        "lines": [
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "Drei's controls call invalidate automatically.",
+      "quote": "Drei's controls do this automatically for you.",
+      "loc": {
+        "heading": "Triggering manual frames",
+        "lines": [
+          59,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "invalidate() only requests a frame; it does not render immediately, and several calls do not cause several renders.",
+      "quote": "Calling invalidate() will not render immediately, it merely requests a new frame to be rendered out. Calling invalidate multiple times will not render multiple times.",
+      "loc": {
+        "heading": "Triggering manual frames",
+        "lines": [
+          67,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "For synchronous animations under on-demand rendering, the page advises scheduling a render first and starting the animation in the next frame, to avoid a visible jump.",
+      "quote": "In such cases you should pre-emptively schedule a render and then start the animation in the next frame.",
+      "loc": {
+        "heading": "Sync animations with on-demand-rendering and invalidate",
+        "lines": [
+          75,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Each geometry and material adds GPU overhead; repeated resources should be re-used, for example as global instances.",
+      "quote": "Each geometry and material means additional overhead for the GPU. You should try to re-use resources if you know they will repeat.",
+      "loc": {
+        "heading": "Re-using geometries and materials",
+        "lines": [
+          87,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "For materials or colors created outside the Canvas, the page says to enable ColorManagement, giving the r150 form (ColorManagement.enabled = true) and the r139-r149 form (legacyMode = false).",
+      "quote": "If you create a material or color in global space - outside of React Three Fiber's Canvas context - you should enable ColorManagement in three.js.",
+      "loc": {
+        "heading": "Re-using geometries and materials",
+        "lines": [
+          100,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Resources loaded with useLoader are cached automatically, so the same URL yields the same asset throughout the tree.",
+      "quote": "Every resource that is loaded with useLoader is cached automatically!",
+      "loc": {
+        "heading": "Caching with useLoader",
+        "lines": [
+          112,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Each mesh is a draw call; the page gives 1000 as the very maximum and a few hundred or less as optimal, and recommends instancing.",
+      "quote": "Each mesh is a draw call, you should be mindful of how many of these you employ: no more than 1000 as the very maximum, and optimally a few hundred or less.",
+      "loc": {
+        "heading": "Instancing",
+        "lines": [
+          132,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Drei's PerformanceMonitor collects average fps and fires onIncline and onDecline when averages cross a threshold, so the app can adapt quality.",
+      "quote": "Drei has a new component PerformanceMonitor that allows you to monitor, and adapt to, device performance.",
+      "loc": {
+        "heading": "Performance monitoring",
+        "lines": [
+          210,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Calling regress() alone changes nothing; the app must opt in by reading performance.current and scaling down when it is below 1.",
+      "quote": "Mere calls to regress() will not change or affect anything! Your app has to opt into performance scaling by listening to the performance current!",
+      "loc": {
+        "heading": "This is how you can respond to it",
+        "lines": [
+          288,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The docs page carries a build label for R3F v9.8.2 (plus commits on master), which dates the advice.",
+      "quote": "v9.8.2-18-gd23a8b4bmaster",
+      "loc": {
+        "heading": "Scaling performance - React Three Fiber",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "drei is a collection of helpers and ready-made abstractions for @react-three/fiber.",
+      "quote": "A growing collection of useful helpers and fully functional, ready-made abstractions for @react-three/fiber.",
+      "loc": {
+        "heading": "README",
+        "lines": [
+          585,
+          585
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "drei is installed from npm as @react-three/drei.",
+      "quote": "npm install @react-three/drei",
+      "loc": {
+        "heading": "README",
+        "lines": [
+          589,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "drei depends on the stand-alone three-stdlib rather than importing three/examples/jsm.",
+      "quote": "this package is using the stand-alone three-stdlib instead of three/examples/jsm.",
+      "loc": {
+        "heading": "Important",
+        "lines": [
+          591,
+          593
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Components are imported from '@react-three/drei'; a '@react-three/drei/native' entry exists for React Native, which does not export Html or Loader.",
+      "quote": "The native route of the library does not export Html or Loader. The default export of the library is web which does export Html and Loader.",
+      "loc": {
+        "heading": "React-native",
+        "lines": [
+          601,
+          603
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "drei's documentation now lives at pmndrs.github.io/drei; README anchors are kept only as an archive.",
+      "quote": "https://pmndrs.github.io/drei",
+      "loc": {
+        "heading": "Documentation",
+        "lines": [
+          605,
+          607
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The Migration Guide recommends updating old projects in increments of 10 releases.",
+      "quote": "When updating old projects, it's recommended to update the library in increments of 10",
+      "loc": {
+        "heading": "Migration Guide",
+        "lines": [
+          191,
+          191
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "Stepwise updating is advised because deprecation warnings last for 10 releases.",
+      "quote": "Updating in steps helps manage API changes, as deprecation warnings last for 10 releases",
+      "loc": {
+        "heading": "Migration Guide",
+        "lines": [
+          193,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The guide is organised in per-release sections such as '187 → 188', each listing removals, renames and deprecations with PR numbers.",
+      "quote": "187 → 188 Float16BufferAttribute now relies on Float16Array, see #35507.",
+      "loc": {
+        "heading": "Migration Guide",
+        "lines": [
+          195,
+          197
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Since r141, legacy code is removed from core after ten releases; the guide advises against large jumps (not r70 to r140) and gives r70 -> r80 -> r90 as the incremental path.",
+      "quote": "Legacy code is going to be removed from the core after ten releases now. If you plan to upgrade three.js in an existing project, try to avoid too large upgrade steps. For example don't upgrade from r70 to r140 but do it in a more incremental fashion instead (r70 -> r80 -> r90 etc.).",
+      "loc": {
+        "heading": "140 → 141",
+        "lines": [
+          799,
+          799
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "The wiki page was last edited on Dec 15, 2026 (894 revisions) when saved.",
+      "quote": "Michael Herzog edited this page Dec 15, 2026",
+      "loc": {
+        "heading": "Migration Guide",
+        "lines": [
+          187,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "A tilde range allows patch-level changes when a minor version is given.",
+      "quote": "Allows patch-level changes if a minor version is specified on the comparator.  Allows minor-level changes if not.",
+      "loc": {
+        "heading": "#### Tilde Ranges `~1.2.3` `~1.2` `~1`",
+        "lines": [
+          329,
+          330
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "For a 0.x version, ~0.2.3 desugars to >=0.2.3 <0.3.0-0 (so ~0.187.0 admits 0.187.x only).",
+      "quote": "* `~0.2.3` := `>=0.2.3 <0.(2+1).0` := `>=0.2.3 <0.3.0-0`",
+      "loc": {
+        "heading": "#### Tilde Ranges `~1.2.3` `~1.2` `~1`",
+        "lines": [
+          335,
+          335
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "A caret range allows changes that keep the left-most non-zero element; for 0.X >= 0.1.0 that means patch updates only.",
+      "quote": "Allows changes that do not modify the left-most non-zero element in the `[major, minor, patch]` tuple.  In other words, this allows patch and minor updates for versions `1.0.0` and above, patch updates for versions `0.X >=0.1.0`, and *no* updates for versions `0.0.X`.",
+      "loc": {
+        "heading": "#### Caret Ranges `^1.2.3` `^0.2.5` `^0.0.4`",
+        "lines": [
+          346,
+          349
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "^0.2.3 desugars to >=0.2.3 <0.3.0-0, the same upper bound as ~0.2.3.",
+      "quote": "* `^0.2.3` := `>=0.2.3 <0.3.0-0`",
+      "loc": {
+        "heading": "#### Caret Ranges `^1.2.3` `^0.2.5` `^0.0.4`",
+        "lines": [
+          361,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "node-semver notes many authors treat the x in 0.x as the breaking-change indicator.",
+      "quote": "Many authors treat a `0.x` version as if the `x` were the major \"breaking-change\" indicator.",
+      "loc": {
+        "heading": "#### Caret Ranges `^1.2.3` `^0.2.5` `^0.0.4`",
+        "lines": [
+          351,
+          352
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Caret ranges presume no breaking changes between patch releases such as 0.2.4 and 0.2.5.",
+      "quote": "However, it presumes that there will *not* be breaking changes between `0.2.4` and `0.2.5`.",
+      "loc": {
+        "heading": "#### Caret Ranges `^1.2.3` `^0.2.5` `^0.0.4`",
+        "lines": [
+          356,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S6",
+      "summary": "DefinitelyTyped's publisher sets an @types package's npm version from the major.minor.9999 number in its package.json.",
+      "quote": "will set the declaration package's version by using the `major.minor.9999` version number listed in `package.json`.",
+      "loc": {
+        "heading": "#### How do Definitely Typed package versions relate to versions of the corresponding library?",
+        "lines": [
+          700,
+          701
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S6",
+      "summary": "Only the major and minor numbers are aligned between a library and its @types package.",
+      "quote": "This is because only the major and minor release numbers are aligned between library packages and type declaration packages.",
+      "loc": {
+        "heading": "#### How do Definitely Typed package versions relate to versions of the corresponding library?",
+        "lines": [
+          714,
+          714
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "The @types patch number starts at zero and rises with each publish for the same library major/minor; it is unrelated to the library's patch.",
+      "quote": "the patch version of the type declaration package is unrelated to the library patch version.",
+      "loc": {
+        "heading": "#### How do Definitely Typed package versions relate to versions of the corresponding library?",
+        "lines": [
+          715,
+          722
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "If users keep JavaScript packages and their @types packages at corresponding versions, npm update should typically just work.",
+      "quote": "If users make sure versions correspond between JavaScript packages and their respective `@types` packages, then `npm update` should typically just work.",
+      "loc": {
+        "heading": "#### How do Definitely Typed package versions relate to versions of the corresponding library?",
+        "lines": [
+          724,
+          724
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "@types updates often lag library releases by days, weeks or months.",
+      "quote": "So, there may be a lag of days, weeks or even months before a helpful community member sends a PR to update the type declaration package for a new library release.",
+      "loc": {
+        "heading": "#### How do Definitely Typed package versions relate to versions of the corresponding library?",
+        "lines": [
+          725,
+          726
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S7",
+      "summary": "Creating three.js objects is expensive (materials and lights compile, geometries are processed); share materials and geometries globally or locally, e.g. with useMemo.",
+      "quote": "The most important gotcha in three.js is that creating objects can be expensive, think twice before you mount/unmount things! Every material or light that you put into the scene has to compile, every geometry you create will be processed. Share materials and geometries if you can, either in global scope or locally:",
+      "loc": {
+        "heading": "Tips and Tricks",
+        "lines": [
+          36,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S7",
+      "summary": "Fast updates belong in useFrame by mutation, not setState, which routes each update through React's scheduler and re-renders the component.",
+      "quote": "TLDR, don't, mutate inside useFrame! … You might be tempted to setState inside useFrame but there is no reason to. You would only complicate something as simple as an update by routing it through React's scheduler, triggering component render etc.",
+      "loc": {
+        "heading": "Avoid setState in loops",
+        "lines": [
+          46,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S7",
+      "summary": "Mutating props is considered safe only while the component is the sole mutator; use frame deltas so the app runs at the same speed on any refresh rate.",
+      "quote": "Consider mutating props safe as long as the component is the only entity that mutates. Use deltas instead of fixed values so that your app is refresh-rate independent and runs at the same speed everywhere!",
+      "loc": {
+        "heading": "Avoid setState in loops",
+        "lines": [
+          73,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S7",
+      "summary": "Rapidly changing store state should not be bound reactively; read it directly in useFrame (e.g. Zustand getState).",
+      "quote": "Using state-managers and selective state is fine, but not for updates that happen rapidly for the same reason as above.",
+      "loc": {
+        "heading": "Do not bind to fast state reactively",
+        "lines": [
+          115,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S7",
+      "summary": "Avoid re-mounting because buffers and materials are re-initialized/compiled; toggle visibility instead.",
+      "quote": "In threejs it is very common to not re-mount at all, see the \"disposing of things\" section in discover-three. This is because buffers and materials get re-initialized/compiled, which can be expensive.",
+      "loc": {
+        "heading": "Don't mount indiscriminately",
+        "lines": [
+          134,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S7",
+      "summary": "Creating a new Vector3 in useFrame allocates 60 times a second and eventually forces garbage collection; re-pool objects instead.",
+      "quote": "This creates a new vector 60 times a second, which allocates memory and forces the GC to eventually kick in.",
+      "loc": {
+        "heading": "Don't re-create objects in loops",
+        "lines": [
+          189,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S7",
+      "summary": "Objects re-used across frames should be set up in global or local space so the GC stays silent.",
+      "quote": "Set up re-used objects in global or local space, now the GC will be silent.",
+      "loc": {
+        "heading": "Don't re-create objects in loops",
+        "lines": [
+          199,
+          201
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

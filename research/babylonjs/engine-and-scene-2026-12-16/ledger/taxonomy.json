@@ -1,0 +1,790 @@
+{
+  "profile": "taxonomy",
+  "question": "What are the parts of the Babylon.js 9 engine and scene model, and what are their official names? Engine classes (Engine, WebGPUEngine, NullEngine, AbstractEngine, ThinEngine), Scene, the render loop (runRenderLoop), Observable/Observer/EventState and masks, active meshes and render targets, package names (@babylonjs/core and siblings, UMD babylonjs, CDN builds), version terms (major, minor, preview), tools (Inspector v2, Playground, Sandbox).",
+  "terms": [
+    "Scene",
+    "AbstractEngine",
+    "ThinEngine",
+    "Engine",
+    "WebGPUEngine",
+    "NullEngine",
+    "NativeEngine",
+    "runRenderLoop",
+    "stopRenderLoop",
+    "onBeginFrameObservable",
+    "onEndFrameObservable",
+    "Observable",
+    "Observer",
+    "EventState",
+    "mask",
+    "skipNextObservers",
+    "addOnce",
+    "removeCallback",
+    "notifyObservers",
+    "render target",
+    "@babylonjs/core",
+    "@babylonjs/inspector",
+    "babylonjs (UMD package)",
+    "UMD packages",
+    "ES6 packages",
+    "preview version",
+    "stable version",
+    "minor version",
+    "patch version",
+    "major version",
+    "preview npm tag (@preview)",
+    "cdn.babylonjs.com",
+    "preview.babylonjs.com",
+    "Inspector",
+    "Playground",
+    "pure files (*.pure.ts)"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/scene",
+      "cache": "cache/0c719f0a18cb.txt",
+      "fetched": "2026-12-16T08:23:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/frameworkVers",
+      "cache": "cache/8e9f22c2d6f4.txt",
+      "fetched": "2026-12-16T08:23:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/npmSupport",
+      "cache": "cache/946a827191e5.txt",
+      "fetched": "2026-12-16T08:25:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/setup/support/webGPU/webGPUInternals/webGPUOverview/",
+      "cache": "cache/fd123971cd65.txt",
+      "fetched": "2026-12-16T08:25:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/abstractEngine.pure.ts",
+      "cache": "cache/3d8be9d1702d.txt",
+      "fetched": "2026-12-16T08:25:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js repository source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Misc/observable.pure.ts",
+      "cache": "cache/bff650e77d40.txt",
+      "fetched": "2026-12-16T08:25:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js repository source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The docs liken the Scene to a stage on which meshes, cameras and lights are placed so they can be viewed.",
+      "quote": "The scene is somewhat like the stage on which all the meshes, cameras, and lights are placed so they can be viewed.",
+      "loc": {
+        "heading": "Scene",
+        "lines": [
+          62,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "A scene may also hold a user interface and special effects, and two or more scenes can be overlapped.",
+      "quote": "a good scene includes more than meshes, cameras, and lights; for example, it may also include a user interface. There are also special effects that can make the environment more realistic. If you want to overlap two or more scenes, that is possible as well.",
+      "loc": {
+        "heading": "Scene",
+        "lines": [
+          62,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S2",
+      "summary": "Babylon.js is published in two versions, a preview version and a stable version.",
+      "quote": "Babylon.js comes in two versions: the preview version and the stable version.",
+      "loc": {
+        "heading": "General",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "The preview version is a work-in-progress build that sometimes includes breaking changes; the stable version is the latest build from the master branch; both are called production-usable.",
+      "quote": "The preview version is a work-in-progress version of the engine. Even though we do our best never to introduce backward-compatibility issues, it sometimes includes breaking changes. … The stable version is our latest build from the master branch. … Both versions are considered stable and can be used in production.",
+      "loc": {
+        "heading": "General",
+        "lines": [
+          66,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "The preview version is served from preview.babylonjs.com and the stable version from cdn.babylonjs.com.",
+      "quote": "The preview version is available on preview.babylonjs.com and the stable version is available on cdn.babylonjs.com.",
+      "loc": {
+        "heading": "General",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "The page warns that the Babylon CDN should not be used in production; it is meant for learning and small experiments.",
+      "quote": "The CDN should not be used in production environments. The purpose of our CDN is to serve Babylon packages to users learning how to use the platform or running small experiments.",
+      "loc": {
+        "heading": "General",
+        "lines": [
+          75,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "All public framework packages share one version number and are bumped together; users should keep all Babylon dependencies on the same version, especially the same major.",
+      "quote": "Every time we release a new version, all of our public framework packages (which can be found on npmjs.com: https://www.npmjs.com/~babylonjs) receive a version update as well, even if some packages have not changed. As a rule of thumb, stick with the same version for all of your dependencies. This is especially important for the major version",
+      "loc": {
+        "heading": "General",
+        "lines": [
+          77,
+          77
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "Since 5.0 a new minor version ships each Thursday from master, with patch versions in between when a bug fix is needed; older minors are not updated.",
+      "quote": "Starting with Babylon 5.0, we took a different approach to versioning. We release a new minor version each Thursday from our master branch, containing the latest features and bug fixes. During the week, if a bug fix is required, we release a patch version of the framework.",
+      "loc": {
+        "heading": "Stable",
+        "lines": [
+          85,
+          85
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "The docs recommend a caret (^) range in package.json to stay on the latest release within a major version.",
+      "quote": "We recommend using the caret (^) when setting the framework version in your package.json. This way, you will always get the latest release within that major version.",
+      "loc": {
+        "heading": "Stable",
+        "lines": [
+          85,
+          85
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Babylon.js guarantees no public API breaking changes between minor versions; breaking changes come with major versions, except when a browser API change forces one.",
+      "quote": "We guarantee no breaking changes in our public API between minor versions. Breaking changes are introduced between major versions. The only time we might introduce breaking changes between minor versions is when browsers introduce a change in their API that forces us to change ours.",
+      "loc": {
+        "heading": "Stable",
+        "lines": [
+          87,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "The preview CDN is rebuilt nightly, and the Playground runs on the preview CDN.",
+      "quote": "Our preview CDN is updated every night with the latest features and bug fixes, even when there was no package version update. Our playground is using the preview CDN so you can always use the playground to test out the upcoming features.",
+      "loc": {
+        "heading": "Nightlies",
+        "lines": [
+          95,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "npm releases come in two flavors, UMD packages and ES6 packages; the docs recommend ES6 packages because they allow tree shaking.",
+      "quote": "We have two flavors of releases: UMD packages ES6 packages … We recommend using the ES6 packages, which allow you to reduce the final release size through tree shaking.",
+      "loc": {
+        "heading": "NPM releases",
+        "lines": [
+          99,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "The core CDN build is babylon.js (minified) with babylon.max.js as the readable version.",
+      "quote": "Babylon.js Core Minimum Version - https://cdn.babylonjs.com/babylon.js Readable Version - https://cdn.babylonjs.com/babylon.max.js",
+      "loc": {
+        "heading": "View Packages",
+        "lines": [
+          157,
+          161
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The Inspector has its own CDN bundle, babylon.inspector.bundle.js.",
+      "quote": "Babylon.js Inspector Minimum Version - https://cdn.babylonjs.com/inspector/babylon.inspector.bundle.js",
+      "loc": {
+        "heading": "View Packages",
+        "lines": [
+          199,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "The legacy (UMD) npm packages are babylonjs for the core plus babylonjs-materials, -loaders, -post-process, -procedural-textures, -serializers, -gui and -viewer.",
+      "quote": "We offer the babylon.js core and its modules as npm packages. The following are available: babylonjs - Babylon's core.",
+      "loc": {
+        "heading": "Available packages",
+        "lines": [
+          72,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "The UMD files in the npm packages can also be used with AMD or a plain script tag.",
+      "quote": "since we use UMD, the same files used in our npm packages can also be used with AMD imports or simply included in an HTML script tag.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The ES6 packages, for tree shaking, live under the @babylonjs scope, with @babylonjs/core as the core.",
+      "quote": "If you want to benefit from tree shaking and other details, you can use our Babylon.js ES6 packages: @babylonjs/core - Babylon's core.",
+      "loc": {
+        "heading": "ES6",
+        "lines": [
+          237,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The other ES6 packages listed are @babylonjs/materials, loaders, post-processes, procedural-textures, serializers, gui and inspector.",
+      "quote": "@babylonjs/gui - Babylon.js GUI module. @babylonjs/inspector - The Babylon.js Inspector for ES6.",
+      "loc": {
+        "heading": "ES6",
+        "lines": [
+          251,
+          253
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The ES6 packages and the legacy UMD packages cannot be mixed.",
+      "quote": "Please note that you cannot mix ES6 and our legacy packages.",
+      "loc": {
+        "heading": "ES6",
+        "lines": [
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The preview version is installed from npm through the preview tag (babylonjs@preview).",
+      "quote": "To install the latest preview version, use the preview stream: npm install --save babylonjs@preview babylonjs-loaders@preview babylonjs-gui@preview",
+      "loc": {
+        "heading": "Adding Babylon support",
+        "lines": [
+          497,
+          499
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The page's example renders a scene by passing a function that calls scene.render() to engine.runRenderLoop.",
+      "quote": "engine.runRenderLoop(() => { scene.render(); });",
+      "loc": {
+        "heading": "Writing some code",
+        "lines": [
+          527,
+          531
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "With the legacy UMD package, tree shaking is described as not very effective, so a bundle is at least the size of minified Babylon.js.",
+      "quote": "Due to the way Babylon.js is built, tree shaking is currently not very effective. Babylon's internal objects have deep connections with one another for performance reasons. That means your built JS file will be at least the size of Babylon.js minified.",
+      "loc": {
+        "heading": "Questions and Troubleshooting",
+        "lines": [
+          325,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "The WebGPU internals page names four engine types: Null, Native, WebGPU and Engine, the last implementing WebGL plus components such as audio.",
+      "quote": "There are currently four types of engines: Null, Native, WebGPU, and Engine, which implements WebGL as well as additional components like audio.",
+      "loc": {
+        "heading": "WebGPU Internals - Overview",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The same page says Null, Native and WebGPU extend Engine, and Engine extends ThinEngine, a low-level graphics-only API.",
+      "quote": "The first three extend Engine, and Engine extends ThinEngine, which is a low-level, graphics-only API for engines.",
+      "loc": {
+        "heading": "WebGPU Internals - Overview",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "The page describes WebGPUEngine as the main entry point of the WebGPU implementation and says it extends Engine.",
+      "quote": "This class is the main entry point for the WebGPU implementation. It extends Engine and implements all the APIs needed by the higher layers to work with WebGPU.",
+      "loc": {
+        "heading": "WebGPUEngine",
+        "lines": [
+          84,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S5",
+      "summary": "In the 9.40.0 source, AbstractEngine is an abstract class described as the parent class of the specialized WebGL and WebGPU engines.",
+      "quote": "The parent class for specialized engines (WebGL, WebGPU) … export abstract class AbstractEngine {",
+      "loc": {
+        "heading": "This file must only contain pure code and pure imports",
+        "lines": [
+          246,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "Source files in 9.40.0 come as *.pure.ts files that must contain only pure code and pure imports (abstractEngine.ts re-exports abstractEngine.pure).",
+      "quote": "/** This file must only contain pure code and pure imports */",
+      "loc": {
+        "heading": "SOURCE: https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/abstractEngine.pure.ts",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "runRenderLoop registers a render function and starts the loop; an engine can hold more than one render function.",
+      "quote": "Register and execute a render loop. The engine can have more than one render function",
+      "loc": {
+        "heading": "export abstract class AbstractEngine",
+        "lines": [
+          1204,
+          1204
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "The render loop starts (a new frame is queued) when the first render function is added.",
+      "quote": "// On the first added function, start the render loop.",
+      "loc": {
+        "heading": "export abstract class AbstractEngine",
+        "lines": [
+          1214,
+          1214
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "stopRenderLoop removes one render function, or all of them when none is given.",
+      "quote": "stop executing a render loop function and remove it from the execution array … @param renderFunction defines the function to be removed. If not provided all functions will be removed.",
+      "loc": {
+        "heading": "export abstract class AbstractEngine",
+        "lines": [
+          998,
+          999
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "The engine raises onBeginFrameObservable when a frame begins and onEndFrameObservable when it ends; the latter requires a render loop.",
+      "quote": "Observable raised when the engine begins a new frame … public onBeginFrameObservable = new Observable<AbstractEngine>(); … Observable raised when the engine ends the current frame (requires a render loop, e.g. 'engine.runRenderLoop(...)')",
+      "loc": {
+        "heading": "export abstract class AbstractEngine",
+        "lines": [
+          1313,
+          1318
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "An engine keeps the list of scenes created on it, and disposing the engine disposes those scenes.",
+      "quote": "Gets the list of created scenes … public scenes: Scene[] = [];",
+      "loc": {
+        "heading": "export abstract class AbstractEngine",
+        "lines": [
+          817,
+          819
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "Engine dispose releases its scenes by disposing each one.",
+      "quote": "// Release scenes while (this.scenes.length) { this.scenes[0].dispose();",
+      "loc": {
+        "heading": "export abstract class AbstractEngine",
+        "lines": [
+          3183,
+          3185
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "At tag 9.40.0 the static NpmPackage getter returns babylonjs@9.40.0 and Version returns 9.40.0.",
+      "quote": "public static get NpmPackage(): string { return \"babylonjs@9.40.0\"; … public static get Version(): string { return \"9.40.0\";",
+      "loc": {
+        "heading": "export abstract class AbstractEngine",
+        "lines": [
+          2256,
+          2264
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "Render targets named in the source include shadow maps, mirrors and effect layers, which a camera renders before its own target; the same comment names Engine, WebGPUEngine and ThinEngine as engine classes.",
+      "quote": "When the camera renders render targets first (shadow maps, mirrors, effect layers), its target is cleared after them … Engine and WebGPUEngine import the lazy clear (AbstractEngine/abstractEngine.lazyClear, thinEngine.lazyClear for WebGL): a ThinEngine without them issues every clear at once.",
+      "loc": {
+        "heading": "export abstract class AbstractEngine",
+        "lines": [
+          1598,
+          1607
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "AbstractEngine exposes isWebGPU to tell whether the engine runs on WebGPU.",
+      "quote": "Gets a boolean indicating if the engine runs in WebGPU or not.",
+      "loc": {
+        "heading": "export abstract class AbstractEngine",
+        "lines": [
+          382,
+          382
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "EventState is the object passed between an observable and its observers.",
+      "quote": "A class serves as a medium between the observable and its observers … export class EventState {",
+      "loc": {
+        "heading": "This file must only contain pure code and pure imports",
+        "lines": [
+          14,
+          16
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "An observer can set EventState.skipNextObservers to true to stop later observers from being notified.",
+      "quote": "An Observer can set this property to true to prevent subsequent observers of being notified … public skipNextObservers: boolean;",
+      "loc": {
+        "heading": "export class EventState",
+        "lines": [
+          45,
+          47
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "EventState.mask holds the mask value that triggered the event.",
+      "quote": "Get the mask value that were used to trigger the event corresponding to this EventState object … public mask: number;",
+      "loc": {
+        "heading": "export class EventState",
+        "lines": [
+          50,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "An Observer represents a registration on an Observable and carries a callback and a mask used to filter notifications.",
+      "quote": "Represent an observer registered to a given Observable object. … export class Observer<T> implements IObserver {",
+      "loc": {
+        "heading": "export interface IObserver",
+        "lines": [
+          88,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "The Observer's mask filters which notifications it receives.",
+      "quote": "Defines the mask of the observer (used to filter notifications) … public mask: number,",
+      "loc": {
+        "heading": "export class Observer<T>",
+        "lines": [
+          117,
+          119
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "Observable is described as a simple implementation of the Observable pattern whose notifications can carry a mask, so only observers registered with a matching mask are notified.",
+      "quote": "The Observable class is a simple implementation of the Observable pattern. … There's one slight particularity though: a given Observable can notify its observer using a particular mask value, only the Observers registered with this mask value will be notified.",
+      "loc": {
+        "heading": "export interface IReadonlyObservable",
+        "lines": [
+          162,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "The source gives a mask example: Move 0x01, Stop 0x02, Turn Right 0x04, Turn Left 0x08; an observer registered with 0x03 hears only Move and Stop.",
+      "quote": "For instance you may have a given Observable that have four different types of notifications: Move (mask = 0x01), Stop (mask = 0x02), Turn Right (mask = 0X04), Turn Left (mask = 0X08). … A given observer can register itself with only Move and Stop (mask = 0x03), then it will only be notified when one of these two occurs and will never be for Turn Left/Right.",
+      "loc": {
+        "heading": "export interface IReadonlyObservable",
+        "lines": [
+          166,
+          167
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "Observable.add takes an optional mask that defaults to -1, and an insertFirst flag that defaults to false.",
+      "quote": "mask: number = -1, insertFirst = false,",
+      "loc": {
+        "heading": "export class Observable<T>",
+        "lines": [
+          256,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "addOnce creates an observer that is unregistered after the next notification.",
+      "quote": "Create a new Observer with the specified callback and unregisters after the next notification",
+      "loc": {
+        "heading": "export class Observable<T>",
+        "lines": [
+          296,
+          296
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "Observable.remove unregisters an observer given its Observer instance.",
+      "quote": "Remove an Observer from the Observable object … @param observer the instance of the Observer to remove",
+      "loc": {
+        "heading": "export class Observable<T>",
+        "lines": [
+          308,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "Observable.removeCallback unregisters an observer by its callback, optionally limited to a scope.",
+      "quote": "Remove a callback from the Observable object … @param callback the callback to remove … @param scope optional scope. If used only the callbacks with this scope will be removed",
+      "loc": {
+        "heading": "export class Observable<T>",
+        "lines": [
+          329,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "notifyObservers skips observers whose mask is incompatible (mask & observer.mask === 0) and returns false when an observer set skipNextObservers.",
+      "quote": "Will return true if all observers were executed, false if an observer set skipNextObservers to true, then prevent the subsequent ones to execute … @param mask defines the mask of the current notification (observers with incompatible mask (ie mask & observer.mask === 0) will not be notified)",
+      "loc": {
+        "heading": "export class Observable<T>",
+        "lines": [
+          404,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "With notifyIfTriggered set, an observable that already fired notifies observers added later; the source names the scene onReady and dispose observables as uses.",
+      "quote": "[false] If set to true the observable will notify when an observer was added if the observable was already triggered. … This is helpful to single-state observables like the scene onReady or the dispose observable.",
+      "loc": {
+        "heading": "export class Observable<T>",
+        "lines": [
+          224,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "Removed observers may still appear in the observers list until the next JavaScript tick.",
+      "quote": "Note that observers that were recently deleted may still be present in the list because they are only really deleted on the next javascript tick!",
+      "loc": {
+        "heading": "export class Observable<T>",
+        "lines": [
+          210,
+          210
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what WebGPUEngine and the other engines derive from",
+      "facts": [
+        "F24",
+        "F25",
+        "F26"
+      ],
+      "note": "the WebGPU internals docs page says WebGPUEngine extends Engine; the 9.40.0 source describes AbstractEngine as the parent of the WebGL and WebGPU engines"
+    },
+    {
+      "id": "X2",
+      "topic": "is tree shaking effective",
+      "facts": [
+        "F12",
+        "F17",
+        "F22"
+      ],
+      "note": "npmSupport says tree shaking is not very effective (UMD context); frameworkVers and the ES6 section say the ES6 packages allow tree shaking"
+    }
+  ]
+}

@@ -1,0 +1,1183 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works (3.1-3.5)",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples (4.1-4.8)",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants (5.1-5.5)",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions (6.1-6.14)",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": null
+    },
+    {
+      "heading": "## Related",
+      "role": null
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^mech]",
+      "url": "https://vuejs.org/guide/extras/rendering-mechanism.html",
+      "cache": "cache/0ca570d2be1a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: vuejs.org is Vue's own docs site; claims are about Vue"
+    },
+    {
+      "ref": "[^rfn]",
+      "url": "https://vuejs.org/guide/extras/render-function.html",
+      "cache": "cache/02ea5fcd5160.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: Vue's own docs site"
+    },
+    {
+      "ref": "[^perf]",
+      "url": "https://vuejs.org/guide/best-practices/performance.html",
+      "cache": "cache/aceb021f196f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: Vue's own docs site"
+    },
+    {
+      "ref": "[^dirs]",
+      "url": "https://vuejs.org/api/built-in-directives.html",
+      "cache": "cache/0bbce5775649.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: Vue's own API reference"
+    },
+    {
+      "ref": "[^list]",
+      "url": "https://vuejs.org/guide/essentials/list.html",
+      "cache": "cache/14b161dc1f9b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: Vue's own docs site"
+    },
+    {
+      "ref": "[^gloss]",
+      "url": "https://vuejs.org/glossary/",
+      "cache": "cache/6372825d5000.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue",
+      "rank_basis": "tier B, rule 2: Vue's own docs site"
+    },
+    {
+      "ref": "[^clog]",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/CHANGELOG.md",
+      "cache": "cache/0c3c0d3c8cab.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own release notes in its repository at a tag"
+    },
+    {
+      "ref": "[^pf]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/shared/src/patchFlags.ts",
+      "cache": "cache/9e3e5c0dd984.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own source code at tag v3.5.47"
+    },
+    {
+      "ref": "[^sf]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/shared/src/shapeFlags.ts",
+      "cache": "cache/1336f7bbdcf9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own source code at a tag"
+    },
+    {
+      "ref": "[^rend]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/renderer.ts",
+      "cache": "cache/89af575ae6bd.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own source code at a tag"
+    },
+    {
+      "ref": "[^vnode]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/vnode.ts",
+      "cache": "cache/218f7421afd6.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own source code at a tag"
+    },
+    {
+      "ref": "[^cache]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-core/src/transforms/cacheStatic.ts",
+      "cache": "cache/f4ac3732db3e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own source code at a tag"
+    },
+    {
+      "ref": "[^tel]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-core/src/transforms/transformElement.ts",
+      "cache": "cache/c00ac80ffcc1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own source code at a tag"
+    },
+    {
+      "ref": "[^comp]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-core/src/compile.ts",
+      "cache": "cache/c63323383dbb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own source code at a tag"
+    },
+    {
+      "ref": "[^csnap]",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-core/__tests__/transforms/__snapshots__/cacheStatic.spec.ts.snap",
+      "cache": "cache/82ca1ee1f286.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own test snapshots at a tag"
+    },
+    {
+      "ref": "[^vsnap]",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/compiler-vapor/__tests__/__snapshots__/compile.spec.ts.snap",
+      "cache": "cache/fb19249b059e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vue (vuejs/core)",
+      "rank_basis": "tier B, rule 2: the project's own test snapshots at a tag"
+    },
+    {
+      "ref": "[^svelte]",
+      "url": "https://svelte.dev/blog/virtual-dom-is-pure-overhead",
+      "cache": "cache/08120f070e1d.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, rule 4 (class): a project's own blog (Svelte); rule 2 does not apply because the cited claims are about the virtual DOM in general, not Svelte; rule 1 not shown by the input; used only in role 6"
+    },
+    {
+      "ref": "[^i4262]",
+      "url": "https://github.com/vuejs/core/issues/4262",
+      "cache": "cache/b5fda55fe257.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^i12708]",
+      "url": "https://github.com/vuejs/core/issues/12708",
+      "cache": "cache/baf4e2fbdb1d.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^aksr]",
+      "url": "https://aksr.dev/blog/vue-patterns/v-for-key-stability",
+      "cache": "cache/ff23ea789577.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 (class): personal blog; used only in role 6"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 2,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 58,
+    "checked_roles_1_5": 58,
+    "claims_role_6": 22,
+    "checked_role_6": 14,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Vue compiles a template into a render function ... mounts it ... inside a reactive effect ... re-runs the effect, builds a new tree, compares ... compiler leaves hints (patch flags, blocks, cached static nodes)",
+      "source": "[^mech]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Patch: When a dependency used during mount changes, the effect re-runs. This time, a new, updated Virtual DOM tree is created.",
+      "note": "Render Pipeline section plus Compiler-Informed Virtual DOM section cover every part."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Vapor Mode, shipped only in the Vue 3.6 release candidates, compiles a component to code that clones an HTML template and updates DOM nodes from render effects (_template, _renderEffect, _setText)",
+      "source": "[^vsnap][^clog]",
+      "verdict": "contradicted",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "clog line 1496 (3.6.0-beta.1, 2025-12-23): \"Vue 3.6 is now entering beta phase as we have completed the intended feature set for Vapor Mode\"",
+      "note": "The changelog lists Vapor Mode as a feature of 3.6.0-alpha.1 (2025-07-12) and in every 3.6 beta, so it did not ship only in the release candidates. It shipped only in 3.6 pre-releases, never in a stable release. The cloning part is supported by clog ('never clone a hydrated static template node as the CSR prototype')."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "VDOM is a pattern, pioneered by React ... a purely runtime VDOM such as React's cannot assume anything about the incoming tree, so it must fully traverse it and diff the props of every vnode, and it creates new vnodes even for parts that never change",
+      "source": "[^mech]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the reconciliation algorithm cannot make any assumptions about the incoming virtual DOM tree, so it has to fully traverse the tree and diff the props of every vnode",
+      "note": "Also: 'The concept was pioneered by React'; 'new vnodes are always created for them on each re-render'."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Because Vue controls both the compiler and the runtime, its compiler statically analyzes the template and leaves hints ... 'Compiler-Informed Virtual DOM'",
+      "source": "[^mech]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The compiler can statically analyze the template and leave hints in the generated code so that the runtime can take shortcuts whenever possible.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "the newest release in the changelog at that tag is 3.6.0-rc.19, dated 2026-12-11, so Vapor Mode ships only in a release candidate",
+      "source": "[^clog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# [3.6.0-rc.19](https://github.com/vuejs/core/compare/v3.6.0-rc.18...v3.6.0-rc.19) (2026-12-11)",
+      "note": "Top entry of the changelog; the claim is about the current newest release, which is an RC."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A render function is the part of a component that generates the VNodes used during rendering, and templates are compiled down into render functions",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A render function is the part of a component that generates the VNodes used during rendering. Templates are compiled down into render functions.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A vnode is a plain JavaScript object describing one element ... h() creates vnodes (short for hyperscript), and a vnode is already-created render output, not a component definition",
+      "source": "[^mech][^rfn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "rfn: \"A vnode represents an already created render output, not a component definition.\"; \"h() is short for hyperscript\"",
+      "note": "mech: vnode is a plain JavaScript object representing a <div>, root of a virtual DOM tree."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "baseCompile parses with baseParse, runs transform with node transforms (transformOnce, transformIf, transformMemo, transformFor) and directive transforms, and returns generate(ast, ...) from ./codegen",
+      "source": "[^comp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const ast = isString(source) ? baseParse(source, resolvedOptions) : source ... return generate(ast, resolvedOptions)",
+      "note": "getBaseTransformPreset lists transformOnce, transformIf, transformMemo, transformFor; generate imported from './codegen'."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Building a real DOM tree from a virtual one is called mount, and walking two trees ... is called patch, also known as diffing or reconciliation",
+      "source": "[^mech]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This process is called patch, also known as \"diffing\" or \"reconciliation\".",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A patch flag is a number the compiler passes as the last argument of a vnode creation call (2 /* CLASS */); several flags merge into one number tested with bitwise operations",
+      "source": "[^mech]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The last argument, 2, is a patch flag. An element can have multiple patch flags, which will be merged into a single number.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "createVNode encodes the vnode's type into a bitmap: string ELEMENT, object STATEFUL_COMPONENT, function FUNCTIONAL_COMPONENT, Suspense and Teleport checked in between",
+      "source": "[^vnode]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// encode the vnode type information into a bitmap const shapeFlag = isString(type) ? ShapeFlags.ELEMENT",
+      "note": "isSuspense and isTeleport are tested before isObject and isFunction."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A block is a part of the template with stable inner structure that tracks every descendant with a patch flag ... v-if and v-for create new blocks, each tracked in its parent block's array of dynamic descendants",
+      "source": "[^mech]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each block tracks any descendant nodes (not just direct children) that have patch flags.",
+      "note": "Also 'v-if and v-for directives will create new block nodes' and 'A child block is tracked inside the parent block's array of dynamic descendants.'"
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Static vnodes are created at the first render, cached, reused and not diffed ... consecutive static elements condensed into one static vnode mounted with innerHTML, while hoisting is static values moved out of the component's scope",
+      "source": "[^mech][^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "mech: \"These static vnodes are mounted by directly setting innerHTML.\"; gloss: \"static values are moved out of the component's scope\"",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Fragment: a VNode that parents other VNodes without rendering an element, also used by the compiler to wrap v-for and v-if nodes and pass hints to the patching algorithm",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Fragments are also used by the template compiler as a way to wrap multiple dynamic nodes, e.g. those created via v-for or v-if.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Vapor Mode is a new, 100% opt-in compilation mode for SFCs that supports a subset of Vue APIs, without features that depend on VNodes or the component public instance proxy; release notes call the existing renderer VDOM Mode",
+      "source": "[^clog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is 100% opt-in and supports a subset of existing Vue APIs with mostly identical behavior. Features that depend on VNodes or the component public instance proxy are not available",
+      "note": "'VDOM Mode' used in the rc.1 notes."
+    },
+    {
+      "id": "C16",
+      "section": "### 3.1 Compile",
+      "role": 3,
+      "claim": "transformElement runs on exit, after the element's child expressions are processed, and builds a codegenNode implementing the VNodeCall interface",
+      "source": "[^tel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// The goal of the transform is to create a codegenNode implementing the // VNodeCall interface.",
+      "note": "Also 'perform the work on exit, after all child expressions have been processed and merged'."
+    },
+    {
+      "id": "C17",
+      "section": "### 3.1 Compile",
+      "role": 3,
+      "claim": "Dynamic prop keys give FULL_PROPS; otherwise CLASS, STYLE, PROPS, NEED_HYDRATION ... NEED_PATCH when not a block; a non-constant interpolation child sets TEXT",
+      "source": "[^tel]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "} else if (node.children.length === 1 && vnodeTag !== TELEPORT) { ... patchFlag |= PatchFlags.TEXT",
+      "note": "TEXT is set only when the interpolation or compound expression is the element's only child (and the element is not built as slots); the claim drops that condition. The other flag rules match the patchFlag analysis block."
+    },
+    {
+      "id": "C18",
+      "section": "### 3.1 Compile",
+      "role": 3,
+      "claim": "<svg>, <foreignObject>, <math>, dynamic components, Teleport, Suspense, elements with a :key binding, and elements with children and a custom directive are compiled as blocks",
+      "source": "[^tel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// custom dirs may use beforeUpdate so they need to force blocks // to ensure before-update gets called before children update",
+      "note": "isBlockRequired for svg/foreignObject/math; shouldUseBlock for dynamic component, TELEPORT, SUSPENSE, and v-bind key (#938)."
+    },
+    {
+      "id": "C19",
+      "section": "### 3.1 Compile",
+      "role": 3,
+      "claim": "Only plain elements and text calls can be cached ... CACHED ... constant props hoisted ... single-element root never hoisted ... v-for/v-if single child not hoisted ... whole children array cached",
+      "source": "[^cache]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Do not hoist v-for single child because it has to be a block",
+      "note": "Also 'only plain elements & text calls are eligible for caching' and 'Root node is unfortunately non-hoistable due to potential parent fallthrough attributes.'"
+    },
+    {
+      "id": "C20",
+      "section": "### 3.2 Runtime",
+      "role": 3,
+      "claim": "openBlock() must be called before createBlock ... openBlock(true) disables tracking for a v-for fragment block, which always diffs its children",
+      "source": "[^vnode]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This must be called before `createBlock`. It cannot be part of `createBlock` because the children of the block are evaluated before `createBlock` itself",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "### 3.2 Runtime",
+      "role": 3,
+      "claim": "A new vnode is pushed into the current block when it has a positive patch flag or is a component, unless its only flag is NEED_HYDRATION; block tracking is off while a v-once tree is cached",
+      "source": "[^vnode]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(vnode.patchFlag > 0 || shapeFlag & ShapeFlags.COMPONENT) && ... vnode.patchFlag !== PatchFlags.NEED_HYDRATION",
+      "note": "setBlockTracking comment covers v-once."
+    },
+    {
+      "id": "C22",
+      "section": "### 3.2 Runtime",
+      "role": 3,
+      "claim": "setupBlock stores the collected array as dynamicChildren, closes the block, and pushes the block vnode into its parent block, because a block is always patched",
+      "source": "[^vnode]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// a block is always going to be patched, so track it as a child of its // parent block",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "### 3.3 Patch",
+      "role": 3,
+      "claim": "patch() returns at once when old and new are the same vnode object, and when not the same type (same type and key) unmounts the old tree and mounts the new one",
+      "source": "[^rend][^vnode]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (n1 === n2) { return } // patching & not same type, unmount old tree",
+      "note": "isSameVNodeType returns n1.type === n2.type && n1.key === n2.key."
+    },
+    {
+      "id": "C24",
+      "section": "### 3.3 Patch",
+      "role": 3,
+      "claim": "patch() switches on type (Text, Comment, Static, Fragment; Static patched only in dev) then by shape flag ELEMENT to processElement, COMPONENT to processComponent",
+      "source": "[^rend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "case Static: if (n1 == null) { mountStaticNode(n2, container, anchor, namespace) } else if (__DEV__) { patchStaticNode",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "### 3.3 Patch",
+      "role": 3,
+      "claim": "A positive patch flag means compiler-generated code with same shape; full props diff only for FULL_PROPS; CLASS when changed; STYLE always; PROPS dynamicProps keys whose value changed, value always; TEXT when differs",
+      "source": "[^rend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "in this path old node and new node are guaranteed to have the same shape",
+      "note": "if (next !== prev || key === 'value') for PROPS."
+    },
+    {
+      "id": "C26",
+      "section": "### 3.3 Patch",
+      "role": 3,
+      "claim": "With dynamicChildren, patchElement patches only the dynamic children, paired by index in patchBlockChildren, and forces a full diff when the old vnode has none or a different number",
+      "source": "[^rend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "(!n1.dynamicChildren || n1.dynamicChildren.length !== dynamicChildren.length))",
+      "note": "patchBlockChildren loops oldChildren[i] / newChildren[i]."
+    },
+    {
+      "id": "C27",
+      "section": "### 3.4 Children diff",
+      "role": 3,
+      "claim": "KEYED_FRAGMENT to patchKeyedChildren, UNKEYED_FRAGMENT to patchUnkeyedChildren, two child arrays with no fragment flag through patchKeyedChildren as a full diff",
+      "source": "[^rend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// two arrays, cannot assume anything, do full diff",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "### 3.4 Children diff",
+      "role": 3,
+      "claim": "patchUnkeyedChildren patches index by index up to the shorter length, then unmounts extra old or mounts extra new",
+      "source": "[^rend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const commonLength = Math.min(oldLength, newLength)",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "### 3.4 Children diff",
+      "role": 3,
+      "claim": "Keyed steps 1-4: sync from start, sync from end, mount remaining new, or unmount remaining old",
+      "source": "[^rend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// 3. common sequence + mount ... // 4. common sequence + unmount",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "### 3.4 Children diff",
+      "role": 3,
+      "claim": "Step 5: key map (dev warns on duplicates), patch matches, unmount unmatched, key-less match same type; moved when new index lower than max so far; getSequence only then; backwards loop mounts and moves outside the subsequence",
+      "source": "[^rend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// generate longest stable subsequence only when nodes have moved",
+      "note": "getSequence carries the Wikipedia Longest_increasing_subsequence link."
+    },
+    {
+      "id": "C31",
+      "section": "### 3.5 Vapor Mode",
+      "role": 3,
+      "claim": "A static template becomes one module-level _template(\"<div><p>hello</p><input><span>\", 3) call that render() clones with t0() and returns; reactive interpolation -> _renderEffect + _setText on _txt() node; constants set once; _on(n0, \"click\", ...)",
+      "source": "[^vsnap]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "const t0 = _template(\"<div><p>hello</p><input><span>\", 3) export function render(_ctx) { const n0 = t0() return n0 }",
+      "note": "Searched vsnap for 'clon': 0 hits. The snapshot shows t0() being called, not that it clones; cloning is only implied by uncited [^clog] entries (e.g. 'never clone a hydrated static template node as the CSR prototype'). The other parts (_txt, _renderEffect/_setText, constant _setText, _on) are entailed."
+    },
+    {
+      "id": "C32",
+      "section": "### 3.5 Vapor Mode",
+      "role": 3,
+      "claim": "Keyed v-for compiles to _createFor(source, renderItem, keyFunction, 8 /* IS_SINGLE_NODE */) and v-if to _createIf with a condition getter and a branch function",
+      "source": "[^vsnap]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "}, (row) => (row.id), 8 /* IS_SINGLE_NODE */)",
+      "note": "_createIf(() => (_ctx.ok), () => { ... })."
+    },
+    {
+      "id": "C33",
+      "section": "### 4.1 Patch flags",
+      "role": 4,
+      "claim": "<div :class=\"{ active }\"> compiles to createElementVNode(... 2 /* CLASS */), and a template with several root nodes compiles to (... 64 /* STABLE_FRAGMENT */), so the runtime can skip child-order reconciliation",
+      "source": "[^mech]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "In most cases, we know for sure that the order of these root nodes will never change, so this information can also be provided to the runtime as a patch flag",
+      "note": "The page qualifies the STABLE_FRAGMENT case with 'In most cases'; the claim states it for every multi-root template. The CLASS example matches exactly."
+    },
+    {
+      "id": "C34",
+      "section": "### 4.2 Compiler output",
+      "role": 4,
+      "claim": "cache single children array -> _cache[0] holding span -1 /* CACHED */; hoisted _hoisted_1 = { id: \"foo\" } with 1 /* TEXT */; dynamic id 8 /* PROPS */ with [\"id\"]; dynamic ref 512 /* NEED_PATCH */",
+      "source": "[^csnap]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "_createElementVNode(\"span\", { class: \"inline\" }, \"hello\", -1 /* CACHED */)",
+      "note": "Lines 366-373 give 8 /* PROPS */ with _hoisted_1 = [\"id\"]; 'should NOT cache element with dynamic ref' gives 512 /* NEED_PATCH */."
+    },
+    {
+      "id": "C35",
+      "section": "### 4.2 Compiler output",
+      "role": 4,
+      "claim": "v-if branch compiles to ok ? (_openBlock(), _createElementBlock(\"div\", _hoisted_1, ...)) : _createCommentVNode(\"v-if\", true) with key: 0; v-for to (_openBlock(true), ... 256 /* UNKEYED_FRAGMENT */)",
+      "source": "[^csnap]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "}), 256 /* UNKEYED_FRAGMENT */))",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "### 4.3 Keyed diff examples",
+      "role": 4,
+      "claim": "old (a b) c / new (a b) d e share head; a (b c) / d e (b c) share tail; (a b) -> (a b) c mounts c; (a b) c -> (a b) unmounts c",
+      "source": "[^rend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// 1. sync from start // (a b) c // (a b) d e",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "### 4.4 Render functions and JSX",
+      "role": 4,
+      "claim": "v-if/v-else becomes a ternary h('div', [ok.value ? ... ]) or JSX, keyed v-for becomes items.value.map(({ id, text }) => h('li', { key: id }, text))",
+      "source": "[^rfn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "h('div', [ok.value ? h('div', 'yes') : h('span', 'no')])",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "### 4.4 Render functions and JSX",
+      "role": 4,
+      "claim": "onX props are listeners; components passed to h() with no registration; children are a slot function or object of slot functions, null props for named slots; v-model expands to modelValue + onUpdate:modelValue",
+      "source": "[^rfn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Remember to pass null so the slots will not be treated as props.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "### 4.5 v-memo",
+      "role": 4,
+      "claim": "With v-memo=\"[item.id === selected]\", an item re-renders only when its selected state flips; others reuse their VNode and skip diffing; item.id inferred from :key",
+      "source": "[^dirs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note we don't need to include item.id in the memo dependency array here since Vue automatically infers it from the item's :key.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "### 4.6 Props stability",
+      "role": 4,
+      "claim": ":active-id makes every ListItem update when activeId changes, while :active=\"item.id === activeId\" leaves most items unchanged",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Now, for most components the active prop will remain the same when activeId changes, so they no longer need to update.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "### 4.7 shallowRef",
+      "role": 4,
+      "claim": "shallowArray.value.push(newObject) does not trigger an update, while assigning a new array does",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// this won't trigger updates... shallowArray.value.push(newObject) // this does: shallowArray.value = [...shallowArray.value, newObject]",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "### 4.8 Vapor opt-in",
+      "role": 4,
+      "claim": "Opt in with <script setup vapor>, <script vapor>, or <template vapor>; createVaporApp(App).mount('#app') avoids the VDOM runtime; createApp(App).use(vaporInteropPlugin).mount('#app')",
+      "source": "[^clog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Apps created this way avoid pulling in the Virtual DOM runtime code and allow the baseline bundle size to be drastically reduced.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "### 4.8 Vapor opt-in",
+      "role": 4,
+      "claim": "A <div> with dynamic id and text compiles to one cloned template and a single _renderEffect calling _setProp(n0, \"id\", _ctx.foo) and _setText(x0, _toDisplayString(_ctx.bar))",
+      "source": "[^vsnap]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "_renderEffect(() => { _setProp(n0, \"id\", _ctx.foo) _setText(x0, _toDisplayString(_ctx.bar))",
+      "note": "The effect matches 'execution order > basic'. 'cloned template' is not in vsnap (searched 'clon': 0 hits); the snapshot only shows const n0 = t0()."
+    },
+    {
+      "id": "C44",
+      "section": "### 5.1 PatchFlags",
+      "role": 5,
+      "claim": "TEXT..NEED_HYDRATION = 1 .. 1 << 5 with their meanings",
+      "source": "[^pf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This flag is mutually exclusive with CLASS, STYLE and PROPS.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### 5.1 PatchFlags",
+      "role": 5,
+      "claim": "STABLE_FRAGMENT..DEV_ROOT_FRAGMENT = 1 << 6 .. 1 << 11 with their meanings",
+      "source": "[^pf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Components with this flag are always force updated.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "### 5.1 PatchFlags",
+      "role": 5,
+      "claim": "CACHED -1, BAIL -2: negative, mutually exclusive, checked with ===; CACHED skips hydration subtree; BAIL for hand-written slots or manual cloneVNode",
+      "source": "[^pf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Special flags are negative integers. They are never matched against using bitwise operators",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### 5.2 ShapeFlags",
+      "role": 5,
+      "claim": "ELEMENT = 1 ... COMPONENT_KEPT_ALIVE = 1 << 9, COMPONENT = STATEFUL_COMPONENT | FUNCTIONAL_COMPONENT",
+      "source": "[^sf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "COMPONENT = ShapeFlags.STATEFUL_COMPONENT | ShapeFlags.FUNCTIONAL_COMPONENT,",
+      "note": "All values match."
+    },
+    {
+      "id": "C48",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "All vnodes must be unique ... and a factory function is the valid way to repeat an element",
+      "source": "[^rfn]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "If you really want to duplicate the same element/component many times, you can do so with a factory function.",
+      "note": "The page calls a factory function 'a perfectly valid way'; 'the valid way' makes it exclusive (the same page also creates several h('div') calls directly)."
+    },
+    {
+      "id": "C49",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "Vue recommends templates in the vast majority of cases; React's JSX transform cannot be used in Vue; TSX needs \"jsx\": \"preserve\"",
+      "source": "[^rfn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vue JSX transform is different from React's JSX transform, so you can't use React's JSX transform in Vue applications.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "v-if has higher priority than v-for on the same element, and using the two together is not recommended",
+      "source": "[^dirs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When used together, v-if has a higher priority than v-for. We don't recommend using these two directives together on one element",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "Unkeyed v-for uses in-place patch, only suitable when ...; a key is recommended whenever possible, and keys expect primitive values, never objects",
+      "source": "[^list]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "It is recommended to provide a key attribute with v-for whenever possible, unless the iterated DOM content is simple (i.e. contains no components or stateful DOM elements)",
+      "note": "Drops the 'unless' exceptions (simple content, or deliberately relying on the default for performance)."
+    },
+    {
+      "id": "C52",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "v-memo takes a fixed-length dependency array and skips updates and VNode creation ...; with v-for on the same element; should be rarely needed, most commonly for lists > 1000",
+      "source": "[^dirs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "v-memo is provided solely for micro optimizations in performance-critical scenarios and should be rarely needed.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "### 5.4 Performance guide",
+      "role": 5,
+      "claim": "Avoid a pure client-side SPA for page-load-sensitive cases; build step saves 14kb; unused APIs such as <Transition> are tree-shaken; lazy loading of route components strongly recommended",
+      "source": "[^perf]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Many of Vue's APIs are \"tree-shakable\" if bundled via a modern build tool.",
+      "note": "Drops the condition 'if bundled via a modern build tool' for tree-shaking; the lazy-loading recommendation is scoped by the page to applications using Vue Router."
+    },
+    {
+      "id": "C54",
+      "section": "### 5.4 Performance guide",
+      "role": 5,
+      "claim": "A child component updates only when at least one received prop changed, so props are kept stable; since 3.4 a computed triggers effects only when its value changes",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In Vue, a child component only updates when at least one of its received props has changed.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "### 5.4 Performance guide",
+      "role": 5,
+      "claim": "List virtualization (vue-virtual-scroller, vue-virtual-scroll-grid, vueuc/VVirtualList); 100,000+ deeply reactive properties -> shallowRef()/shallowReactive() root-only reactivity",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "where a single render needs to access 100,000+ properties, so it should only affect very specific use cases.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "### 5.5 Vapor Mode limits",
+      "role": 5,
+      "claim": "Unsupported or not applicable: Options API, app.config.globalProperties, @vue:xxx per-element lifecycle events and v-memo; getCurrentInstance() returns null; template refs do not expose $el...$refs",
+      "source": "[^clog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The following features are currently unsupported or do not apply to Vapor Mode:",
+      "note": "Later entries (rc.11 'warn when v-memo is ignored', rc.16 '@vue:xxx lifecycle events on components') do not contradict the per-element wording."
+    },
+    {
+      "id": "C57",
+      "section": "### 5.5 Vapor Mode limits",
+      "role": 5,
+      "claim": "... and render-function or JSX components remain VDOM components that need interop",
+      "source": "[^clog]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Components authored with render functions or JSX remain VDOM components and also require interop when used in a Vapor application.",
+      "note": "Drops the condition 'when used in a Vapor application'. The first two parts of the bullet are entailed."
+    },
+    {
+      "id": "C58",
+      "section": "### 5.5 Vapor Mode limits",
+      "role": 5,
+      "claim": "Since 3.6.0-rc.2, listeners attach directly by default, delegation opt-in with Vapor-only .delegate, compilerOptions.eventDelegation removed",
+      "source": "[^clog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The `compilerOptions.eventDelegation` option has been removed.",
+      "note": "Under the 3.6.0-rc.2 BREAKING CHANGES heading."
+    },
+    {
+      "id": "C59",
+      "section": "### 6.1",
+      "role": 6,
+      "claim": "virtual DOM operations come in addition to the eventual real DOM operations, so the VDOM can only look faster against a less efficient framework or a straw man, and diffing is not free",
+      "source": "[^svelte]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The virtual DOM operations are in addition to the eventual operations on the real DOM.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "### 6.2",
+      "role": 6,
+      "claim": "slots from hand-written render functions carry BAIL and are always fully diffed, and two child arrays with no fragment flag go through the full keyed diff",
+      "source": "[^pf][^rend]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "rend: \"if (n2.patchFlag === PatchFlags.BAIL) { optimized = false\"",
+      "note": "pf: BAIL on renderSlot() block fragments for non-compiler slots."
+    },
+    {
+      "id": "C61",
+      "section": "### 6.3",
+      "role": 6,
+      "claim": "after a reorder or splice with index keys, content follows the new item but internal state stays with the position (personal blog, Rank 6)",
+      "source": "[^aksr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "So the content updates to the new item, but any internal state (input value, focus, expanded/collapsed) stays attached to the position, not the item.",
+      "note": "Rank 6 source in role 6, labelled as such."
+    },
+    {
+      "id": "C62",
+      "section": "### 6.4",
+      "role": 6,
+      "claim": "when both are on one element v-if has the higher priority, and Vue does not recommend using them together",
+      "source": "[^dirs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When used together, v-if has a higher priority than v-for.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "### 6.6",
+      "role": 6,
+      "claim": "it is the developer's responsibility to specify correct dependency arrays, and a wrongly specified array skips updates that should be applied",
+      "source": "[^dirs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is important to specify the memoization array correctly, otherwise we may skip updates that should indeed be applied.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "### 6.6",
+      "role": 6,
+      "claim": "in issue #4262 (Vue 3.2.0-beta.7) ... a repository member (yyx990803) answered that this is by design",
+      "source": "[^i4262]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Ok, this is not a bug, but this is currently by design: v-memo does not work inside v-for, it can only be used with v-for (on the same element). Could probably be improved though.",
+      "note": "Drops 'currently' and 'Could probably be improved'; the issue carries a feature-request label and was reopened on Sep 18, 2026."
+    },
+    {
+      "id": "C65",
+      "section": "### 6.6",
+      "role": 6,
+      "claim": "v-memo on a v-for inside a v-if skipping the first update ... reported on 3.5.13 and closed by commit 560def4 on 2026-03-25",
+      "source": "[^i12708]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "closed this as completedin 560def4on Mar 25, 2026",
+      "note": "Vue version 3.5.13 in the issue body."
+    },
+    {
+      "id": "C66",
+      "section": "### 6.8",
+      "role": 6,
+      "claim": "with shallowRef or shallowReactive, nested objects must be treated as immutable and updates are triggered only by replacing the root state",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we must now treat all nested objects as immutable, and updates can only be triggered by replacing the root state",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "### 6.10",
+      "role": 6,
+      "claim": "component instances are much more expensive than plain DOM nodes ... removing one abstraction can save hundreds of instances",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Removing one unnecessary component abstraction here could result in a reduction of hundreds of component instances.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "### 6.11",
+      "role": 6,
+      "claim": "compute fully, then return the old value when nothing changed, so the same dependencies are collected each run",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you should always perform the full computation before comparing and returning the old value, so that the same dependencies can be collected on every run.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "### 6.13",
+      "role": 6,
+      "claim": "3.6 entered the RC phase with rc.1 once the intended Vapor feature set was complete, and the team recommends Vapor for now only for a performance-sensitive page in an existing app or for small new apps",
+      "source": "[^clog]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Partial usage in existing apps, such as implementing a performance-sensitive page in Vapor Mode.",
+      "note": "The page gives a performance-sensitive page as one example of partial usage; the claim makes it the only case."
+    },
+    {
+      "id": "C70",
+      "section": "### 6.13",
+      "role": 6,
+      "claim": "keep distinct regions per rendering mode, avoid mixed nesting where possible, and do not call slots.default() to inspect a slot, because in Vapor it executes the slot's rendering logic",
+      "source": "[^clog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Do not call a slot to inspect its output before deciding what else to render",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "### 6.14",
+      "role": 6,
+      "claim": "The rc.1 'About Vapor Mode' notes say Vapor delegates eligible events to document, so an ancestor's stopPropagation() keeps the delegated handler from running",
+      "source": "[^clog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If any ancestor calls `stopPropagation()`, the event never reaches `document`, and the delegated handler will not run.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "### 6.14",
+      "role": 6,
+      "claim": "This held only before 3.6.0-rc.2, whose breaking change attaches listeners directly by default because delegation could let an ancestor's stopPropagation() prevent a child handler from running",
+      "source": "[^clog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "DOM event listeners are now attached directly to elements by default.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Vapor event delegation default",
+      "winner": "[^clog] 3.6.0-rc.2 BREAKING CHANGES entry, rank 1 (later release)",
+      "loser": "[^clog] 3.6.0-rc.1 'About Vapor Mode' notes, rank 1 (earlier release)",
+      "where_loser_is": "### 6.14 Superseded: \"Vapor delegates events to `document`\"",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "C2: 'shipped only in the Vue 3.6 release candidates' is contradicted by [^clog], which lists Vapor Mode as a feature of 3.6.0-alpha.1 (2025-07-12) and in the 3.6 beta notes (beta.1, 2025-12-23)."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "### 3.5 Vapor Mode: direct DOM operations (3.6.0-rc.19)",
+      "rule": "grounding",
+      "evidence": "C31: 'render() clones with t0()': the cited [^vsnap] has no mention of cloning (0 hits for 'clon'); only uncited [^clog] entries imply it."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "### 4.8 Vapor: opting in and the compiled output (3.6.0-rc.19)",
+      "rule": "grounding",
+      "evidence": "C43: 'one cloned template' is not in the cited [^vsnap]."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 3.1 Compile: transforms record what can change",
+      "rule": "grounding",
+      "evidence": "C17: TEXT is set only when the dynamic text is the element's only child (node.children.length === 1); condition dropped."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 4.1 Patch flags in the guide's examples (3.5)",
+      "rule": "grounding",
+      "evidence": "C33: the page qualifies the STABLE_FRAGMENT case with 'In most cases'; the claim drops it."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 5.3 Rules for templates, render functions and JSX",
+      "rule": "grounding",
+      "evidence": "C48: 'a factory function is the valid way' vs the page's 'you can do so with a factory function' / 'a perfectly valid way'."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 5.3 Rules for templates, render functions and JSX",
+      "rule": "grounding",
+      "evidence": "C51: 'a key is recommended whenever possible' drops the page's 'unless the iterated DOM content is simple ... or you are intentionally relying on the default behavior'."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 5.4 Performance guide (vuejs.org, living)",
+      "rule": "grounding",
+      "evidence": "C53: tree-shaking stated without the page's 'if bundled via a modern build tool'; route lazy loading recommendation is scoped by the page to Vue Router apps."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 5.5 Vapor Mode limits (3.6.0-rc.19, release candidate)",
+      "rule": "grounding",
+      "evidence": "C57: render-function/JSX components 'need interop' drops 'when used in a Vapor application'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.6 \"`v-memo` is a safe, general speed-up\"",
+      "rule": "grounding",
+      "evidence": "C64: yyx990803 said 'currently by design ... Could probably be improved'; the doc says 'by design'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.13 \"Vapor Mode is stable and drop-in\"",
+      "rule": "grounding",
+      "evidence": "C69: the page's example ('such as implementing a performance-sensitive page') is turned into the only recommended partial use."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "No decision table; §6.4 has no harm or fix and §6.5 has no harm line, so those entries do not state a concrete failure mode."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Replace 'Vapor Mode, shipped only in the Vue 3.6 release candidates,' with 'Vapor Mode, shipped only in Vue 3.6 pre-releases (from 3.6.0-alpha.1 on 2025-07-12 to 3.6.0-rc.19), not in a stable release,' citing [^clog] (alpha.1 Features 'vapor mode'; top entry rc.19, 2026-12-11)."
+    },
+    {
+      "section": "### 3.5 Vapor Mode: direct DOM operations (3.6.0-rc.19)",
+      "action": "Either reword 'that render() clones with t0() and returns' to 'that render() calls as t0() to create its root node and returns', or keep 'clones' and add [^clog] for the 3.6.0-rc.10 entry 'never clone a hydrated static template node as the CSR prototype'."
+    },
+    {
+      "section": "### 4.8 Vapor: opting in and the compiled output (3.6.0-rc.19)",
+      "action": "Replace 'one cloned template' with 'one module-level _template(...) instantiated with t0()' ([^vsnap]), or add the [^clog] cloning citation."
+    },
+    {
+      "section": "### 3.1 Compile: transforms record what can change",
+      "action": "Change 'a non-constant interpolation child sets TEXT' to 'a non-constant interpolation or compound-expression child that is the element's only child sets TEXT' ([^tel], node.children.length === 1 branch)."
+    },
+    {
+      "section": "### 4.1 Patch flags in the guide's examples (3.5)",
+      "action": "Add the page's qualifier: 'a template with several root nodes, whose order in most cases never changes, compiles to ... 64 /* STABLE_FRAGMENT */' ([^mech])."
+    },
+    {
+      "section": "### 5.3 Rules for templates, render functions and JSX",
+      "action": "Row 1: change 'a factory function is the valid way to repeat an element' to 'a factory function is a valid way to repeat an element' ([^rfn])."
+    },
+    {
+      "section": "### 5.3 Rules for templates, render functions and JSX",
+      "action": "Row 4: append the exceptions: 'a key is recommended whenever possible, unless the iterated content is simple (no components or stateful DOM elements) or you rely on the default behavior on purpose' ([^list])."
+    },
+    {
+      "section": "### 5.4 Performance guide (vuejs.org, living)",
+      "action": "Page-load row: 'unused APIs such as <Transition> are tree-shaken when bundled with a modern build tool' and 'for apps using Vue Router, lazy loading of route components is strongly recommended' ([^perf])."
+    },
+    {
+      "section": "### 5.5 Vapor Mode limits (3.6.0-rc.19, release candidate)",
+      "action": "Second bullet: 'render-function or JSX components remain VDOM components that need interop when used in a Vapor application' ([^clog])."
+    },
+    {
+      "section": "### 6.6 \"`v-memo` is a safe, general speed-up\"",
+      "action": "Say yyx990803 answered that this is 'currently by design' and could be improved; optionally note the issue is labelled a feature request and was reopened on 2026-09-18 ([^i4262])."
+    },
+    {
+      "section": "### 6.13 \"Vapor Mode is stable and drop-in\"",
+      "action": "Replace 'only for a performance-sensitive page in an existing app' with 'for partial use in existing apps, such as a performance-sensitive page,' ([^clog])."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Optional: add a decision table (symptom -> cause -> fix) and give §6.4 and §6.5 a concrete harm line, or merge them into §5.3."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 72,
+    "claims": 72,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

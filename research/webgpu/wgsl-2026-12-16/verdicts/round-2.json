@@ -1,0 +1,1294 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (its claim judged as role 3, the strictest it summarizes)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "### The problem",
+      "role": 1
+    },
+    {
+      "heading": "### The thesis: check early, at the earliest moment that knows enough",
+      "role": 1
+    },
+    {
+      "heading": "### Analogy",
+      "role": 1
+    },
+    {
+      "heading": "### Scope",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "### Types",
+      "role": 2
+    },
+    {
+      "heading": "### Type properties",
+      "role": 2
+    },
+    {
+      "heading": "### Address spaces and access modes",
+      "role": 2
+    },
+    {
+      "heading": "### Entry points and the shader interface",
+      "role": 2
+    },
+    {
+      "heading": "### Extensions: `enable` and `requires`",
+      "role": 2
+    },
+    {
+      "heading": "### Diagnostics",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "### 3.1 Memory layout, step by step",
+      "role": 3
+    },
+    {
+      "heading": "### 3.2 Types and conversions",
+      "role": 3
+    },
+    {
+      "heading": "### 3.3 Which errors happen when",
+      "role": 3
+    },
+    {
+      "heading": "### 3.4 Out-of-bounds access at run time",
+      "role": 3
+    },
+    {
+      "heading": "### 3.5 Uniformity analysis",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "### 4.1 Laying out a storage-buffer structure",
+      "role": 4
+    },
+    {
+      "heading": "### 4.2 `@size` and `@align` change the layout",
+      "role": 4
+    },
+    {
+      "heading": "### 4.3 An array of `vec3<f32>` and its host-side fill",
+      "role": 4
+    },
+    {
+      "heading": "### 4.4 Meeting the `uniform` rules without the standard-layout extension",
+      "role": 4
+    },
+    {
+      "heading": "### 4.5 Literals and conversions",
+      "role": 4
+    },
+    {
+      "heading": "### 4.6 An `override` error at each stage",
+      "role": 4
+    },
+    {
+      "heading": "### 4.7 Entry points with built-in values and inter-stage variables",
+      "role": 4
+    },
+    {
+      "heading": "### 4.8 Reading a compile error",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "### 5.1 Alignment and size (`AlignOf`, `SizeOf`)",
+      "role": 5
+    },
+    {
+      "heading": "### 5.2 `RequiredAlignOf` and the `uniform` rules",
+      "role": 5
+    },
+    {
+      "heading": "### 5.3 What may live where",
+      "role": 5
+    },
+    {
+      "heading": "### 5.4 Layout attributes",
+      "role": 5
+    },
+    {
+      "heading": "### 5.5 Declarations",
+      "role": 5
+    },
+    {
+      "heading": "### 5.6 Errors from arithmetic and indexing",
+      "role": 5
+    },
+    {
+      "heading": "### 5.7 Built-in values",
+      "role": 5
+    },
+    {
+      "heading": "### 5.8 Entry-point rules",
+      "role": 5
+    },
+    {
+      "heading": "### 5.9 Built-in functions",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "### Misconception: \"a `vec3<f32>` is 12 bytes, so an array of them has a 12-byte stride\"",
+      "role": 6
+    },
+    {
+      "heading": "### Misconception: \"a `uniform` buffer uses the same layout as a `storage` buffer\"",
+      "role": 6
+    },
+    {
+      "heading": "### Misconception: \"`bool` and atomics can go anywhere\"",
+      "role": 6
+    },
+    {
+      "heading": "### Misconception: \"`f16` works once the GPU supports it\"",
+      "role": 6
+    },
+    {
+      "heading": "### Misconception: \"`i32` and `f32` mix implicitly, as in C\"",
+      "role": 6
+    },
+    {
+      "heading": "### Misconception: \"recursion and pointers work as in C\"",
+      "role": 6
+    },
+    {
+      "heading": "### Misconception: \"sampling a texture inside an `if` on a varying is fine\"",
+      "role": 6
+    },
+    {
+      "heading": "### Misconception: \"integer division by zero or an out-of-bounds index traps\"",
+      "role": 6
+    },
+    {
+      "heading": "### Misconception: \"if `createShaderModule` reports no error, the pipeline will build\"",
+      "role": 6
+    },
+    {
+      "heading": "### Conflict: can the workgroup size change after module creation?",
+      "role": 6
+    },
+    {
+      "heading": "### Conflict: entry-point and struct syntax in tutorial snippets",
+      "role": 6
+    },
+    {
+      "heading": "### Spec inconsistency: `atomic_vec2u_min_max`",
+      "role": 6
+    },
+    {
+      "heading": "### Trade-offs: which choice when",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^wgsl]",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^webgpu]",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^mdn-ci]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/GPUCompilationInfo",
+      "cache": "cache/3ee472d4d247.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^mdn-ccp]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice/createComputePipeline",
+      "cache": "cache/36166e08deae.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^codelab]",
+      "url": "https://codelabs.developers.google.com/your-first-webgpu-app",
+      "cache": "cache/409802f44e42.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: a company's (Google's) official developer tutorial, vetted engineering literature. Not the WGSL/WebGPU project's own home (that is W3C), no originator evidence in the input, so rules 1-3 do not apply."
+    },
+    {
+      "ref": "[^chrome-compute]",
+      "url": "https://developer.chrome.com/docs/capabilities/web-apis/gpu-compute",
+      "cache": "cache/3416f53ab848.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: Chrome for Developers article (company engineering docs, author Francois Beaufort shown on page). The claims are about WGSL/WebGPU in general, not about Chrome, so rule 2 does not apply."
+    },
+    {
+      "ref": "[^chrome144]",
+      "url": "https://developer.chrome.com/blog/new-in-webgpu-144",
+      "cache": "cache/0e2479f49e37.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class: Chrome's engineering blog / release post. Rule 2 could give Rank 1 only for claims about Chrome's own implementation; the cited claims describe the WGSL extension, so the class rank 4 is used (the higher number of the two that fit)."
+    },
+    {
+      "ref": "[^wgf-layout]",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-memory-layout.html",
+      "cache": "cache/4449aff173da.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Class: an individual's tutorial site; it could pass as a curated reference (3) or a personal blog (6); two ranks fit, so the higher number, 6, is taken. Cited only in role 6."
+    },
+    {
+      "ref": "[^wgf-wgsl]",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-wgsl.html",
+      "cache": "cache/dc7ac31459c2.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Same site and reasoning as [^wgf-layout]; cited only in role 6."
+    },
+    {
+      "ref": "[^gh4332]",
+      "url": "https://github.com/gpuweb/gpuweb/discussions/4332",
+      "cache": "cache/1ea2a9a51e71.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.js",
+      "cache": "probes/probe-01.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe run by the harness (node:24.22.1-alpine), status pass"
+    },
+    {
+      "ref": "[^probe-02]",
+      "url": "probes/probe-02.js",
+      "cache": "probes/probe-02.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe run by the harness (node:24.22.1-alpine), status pass"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 59,
+    "checked_roles_1_5": 59,
+    "claims_role_6": 21,
+    "checked_role_6": 21,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "WGSL is the language of WebGPU shaders; this dive follows the W3C Candidate Recommendation Draft of 28 November 2026",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "W3C Candidate Recommendation Draft, 28 November 2026 ... WebGPU Shading Language (WGSL) is the shader language for [WebGPU].",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "### The problem",
+      "role": 1,
+      "claim": "A shader is the portion of a WGSL program that executes one shader stage: an entry point plus the transitive closure of called functions; a WGSL program is a single module of optional directives then module-scope declarations and assertions",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A shader is the portion of a WGSL program that executes a shader stage in a pipeline. ... A module is a sequence of optional directives followed by module scope declarations and assertions.",
+      "note": "The spec's shader also includes the statically accessed variables and types; the claim omits them but asserts nothing they contradict."
+    },
+    {
+      "id": "C3",
+      "section": "### The thesis: check early, at the earliest moment that knows enough",
+      "role": 1,
+      "claim": "Four events (module creation, pipeline creation, execution start, execution end); each requirement checked at the earliest opportunity; a dynamic error occurs during execution and may or may not be detectable",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each requirement will be checked at the earliest opportunity. ... A dynamic error is an error occurring during shader execution. These errors may or may not be detectable.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "### The thesis: check early, at the earliest moment that knows enough",
+      "role": 1,
+      "claim": "const fixed at shader-creation time, override at pipeline-creation time, let each time it is executed",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const-declarations, at shader-creation time; override-declarations, at pipeline-creation time; let-declarations, when they are executed",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "### Scope",
+      "role": 1,
+      "claim": "The WebGPU API draft used is the Candidate Recommendation Draft of 16 November 2026",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "W3C Candidate Recommendation Draft, 16 November 2026",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "### Types",
+      "role": 2,
+      "claim": "Plain types are scalar, atomic and composite; scalar types bool, AbstractInt, AbstractFloat, i32, u32, f32, f16; composite are vector, matrix, array, structure",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A plain type is either a scalar type, an atomic type, or a composite type. The scalar types are bool, AbstractInt, AbstractFloat, i32, u32, f32, and f16.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "### Types",
+      "role": 2,
+      "claim": "vecN<T> N in {2,3,4}; matCxR<T> C and R in {2,3,4}, T f32, f16 or AbstractFloat, viewable as C column vectors vecR<T>",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Matrix of C columns and R rows of type T, where C and R are both in {2, 3, 4}, and T must be f32, f16, or AbstractFloat.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "### Types",
+      "role": 2,
+      "claim": "array<E,N> fixed-size with element count N; array<E> runtime-sized, only in specific contexts, count from the buffer binding size",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The number of elements in a runtime-sized array is determined by the size of buffer binding associated with the corresponding storage buffer variable.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "### Types",
+      "role": 2,
+      "claim": "atomic<T> with T u32 or i32, plus atomic<vec2<u32>>, a 64-bit unsigned value enabled by atomic_vec2u_min_max",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A value of this type denotes an unsigned 64-bit integer type ... Enabled by the atomic_vec2u_min_max extension.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "### Types",
+      "role": 2,
+      "claim": "AbstractInt (64-bit two's complement) and AbstractFloat (finite binary64) cannot be spelled, used only by type checking; unsuffixed literal is abstract; concrete means not abstract",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These types cannot be spelled in WGSL source. They are only used by type checking. ... A numeric literal without a suffix denotes a value in an abstract numeric type",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "### Type properties",
+      "role": 2,
+      "claim": "Table of constructible, creation-fixed / fixed footprint, storable, host-shareable",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the storable types are the concrete plain types, texture types, sampler types, and buffer types. ... A type is host-shareable if it is both concrete and one of:",
+      "note": "Each row checked against sections 6.2.12, 6.2.13, 6.5.1, 6.5.2."
+    },
+    {
+      "id": "C12",
+      "section": "### Type properties",
+      "role": 2,
+      "claim": "Memory views typed by ref<AS,T,AM> and ptr<AS,T,AM>; in source reference types must not appear, pointer types may",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, in WGSL source text: Reference types must not appear. Pointer types may appear.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "### Address spaces and access modes",
+      "role": 2,
+      "claim": "Address-space table rows; storage supports read and read_write, each other only one",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The storage address space supports both read and read_write access modes. Each other address space supports only one access mode.",
+      "note": "All seven rows match the spec table, including the immediate note."
+    },
+    {
+      "id": "C14",
+      "section": "### Entry points and the shader interface",
+      "role": 2,
+      "claim": "Three shader stages; entry point is a user-defined function marked @vertex/@fragment/@compute; may also carry @workgroup_size and @subgroup_size",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WGSL defines the following attributes that can be applied to entry point declarations: the shader stage attributes: vertex, fragment, and compute; workgroup_size; subgroup_size",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "### Entry points and the shader interface",
+      "role": 2,
+      "claim": "Formal parameters are stage inputs, return type the outputs; @builtin only on entry point parameter, return type or structure member",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Must only be applied to an entry point function parameter, entry point return type, or member of a structure.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "### Entry points and the shader interface",
+      "role": 2,
+      "claim": "Resources are uniform buffers, storage buffers, texture and sampler resources; each resource variable needs @group and @binding; immediate data variables use neither",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each resource variable must be declared with both group and binding attributes. ... Immediate data variables do not use group or binding attributes.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "### Extensions: `enable` and `requires`",
+      "role": 2,
+      "claim": "Enable-extension availability conditions; table names seven, including atomic_vec2u_min_max with GPUFeatureName atomic-vec2u-min-max",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The corresponding WebGPU GPUFeatureName was one of the required features requested when creating the GPUDevice.",
+      "note": "Table lists f16, clip_distances, dual_source_blending, subgroups, primitive_index, subgroup_size_control, atomic_vec2u_min_max."
+    },
+    {
+      "id": "C18",
+      "section": "### Extensions: `enable` and `requires`",
+      "role": 2,
+      "claim": "Language extensions automatically available; wgslLanguageFeatures lists them; requires documents use without changing functionality, shader-creation error if unsupported; named extensions",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It does not change the functionality exposed by the implementation. A shader-creation error results if the implementation does not support one of the required extensions.",
+      "note": "All eight names found in the language-extensions table."
+    },
+    {
+      "id": "C19",
+      "section": "### Diagnostics",
+      "role": 2,
+      "claim": "Severities error, warning, info, off; error maps to shader/pipeline-creation error; derivative_uniformity and subgroup_uniformity; filter triple; range vs global filter",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is spelled like the attribute form, but without the leading @ (U+0040) code point, and with a terminating semicolon.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "### 3.1 Memory layout, step by step",
+      "role": 3,
+      "claim": "roundUp(k, n) = ceil(n/k) x k; alignment divides the start address; every alignment a power of two",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "roundUp(k, n) = ⌈n ÷ k⌉ × k ... Note: Each alignment value is always a power of two, by construction.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "### 3.1 Memory layout, step by step",
+      "role": 3,
+      "claim": "Member size/alignment from @size/@align or the type; first member at 0; later at roundUp(AlignOfMember, prev offset + prev size)",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "OffsetOfMember(S, i) = roundUp(AlignOfMember(S, i ), OffsetOfMember(S, i-1) + SizeOfMember(S, i-1))",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "### 3.1 Memory layout, step by step",
+      "role": 3,
+      "claim": "Struct alignment and size; array alignment, stride, fixed size N x stride, runtime count truncate((EBBS - array_offset) / stride), floor(B / stride) when offset is zero",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "truncate((EBBS − array_offset) ÷ array_stride), where: EBBS is the effective buffer binding size associated with the variable",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "### 3.1 Memory layout, step by step",
+      "role": 3,
+      "claim": "matCxR column-major, align of vecR, size of array<vecR,C>; column i at k + i x AlignOf(vecR<T>); numeric values little-endian",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Column vector i of V is placed at byte offset k + i × AlignOf(vecR<T>) ... numeric values in host-shared buffers are stored in little-endian format.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "### 3.1 Memory layout, step by step",
+      "role": 3,
+      "claim": "All address spaces except uniform have storage's constraints; member offsets multiple of RequiredAlignOf, strides a positive multiple; violation is a shader-creation error",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All address spaces except uniform have the same constraints as the storage address space. ... Violations of an address space constraint results in a shader-creation error.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "### 3.2 Types and conversions",
+      "role": 3,
+      "claim": "Implicit conversion only from abstract types and buffer pointers passed as call arguments; concrete-to-concrete needs explicit conversion, value constructor or bit reinterpretation",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It only provides implicit conversions and promotions from abstract types and buffer pointers passed as arguments to function calls.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "### 3.2 Types and conversions",
+      "role": 3,
+      "claim": "ConversionRank lower preferred, feasible if finite, value-preserving within float limits; concretization is lowest finite rank; f16 only when f16 enabled",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Conversion to f32 is always preferred over f16, therefore automatic conversion will only ever produce an f16 value if the f16 extension is enabled in the module.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "### 3.3 Which errors happen when",
+      "role": 3,
+      "claim": "const-expression identifiers; non-const override-expressions validated and evaluated only at pipeline creation after API values; overridden initializer not evaluated",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If an override-declaration has its value substituted via the API, its initializer expression, if present, will not be evaluated.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "### 3.3 Which errors happen when",
+      "role": 3,
+      "claim": "Pipeline-creation errors only for code in the entry point's shader; module-creation diagnostics populate GPUCompilationInfo.messages; pipeline error diagnostics cause GPUProgrammableStage validation failure",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If processing during pipeline creation, error diagnostics result in WebGPU validation failure when validating GPUProgrammableStage.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "### 3.4 Out-of-bounds access at run time",
+      "role": 3,
+      "claim": "OOB access not performed as written, generates a dynamic error; outcomes include trap, invalid load, invalid store",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For this reason, an implementation will not perform the access as written. Executing an out-of-bounds access generates a dynamic error.",
+      "note": "Outcome list read in full; claim keeps 'include, but are not limited to'."
+    },
+    {
+      "id": "C30",
+      "section": "### 3.5 Uniformity analysis",
+      "role": 3,
+      "claim": "Collective operations correct and portable only in uniform control flow; implementation runs static uniformity analysis and triggers a uniformity failure when it cannot prove it",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A uniformity failure will be triggered when uniformity analysis cannot prove that a particular collective operation executes in uniform control flow.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "### 3.5 Uniformity analysis",
+      "role": 3,
+      "claim": "Derivative failure is a derivative_uniformity diagnostic, default error, filterable; synchronization failure is an error and shader-creation error; derivative builtin list",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The diagnostic’s severity defaults to an error but can be controlled with a diagnostic filter.",
+      "note": "Builtin list matches section 15.6.2."
+    },
+    {
+      "id": "C32",
+      "section": "### 4.1 Laying out a storage-buffer structure",
+      "role": 4,
+      "claim": "Spec's struct A/B example with its offsets; c fits after b, f at offset 64",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "f: vec3<f32>, // offset(64) align(16) size(12)",
+      "note": "Every offset, alignment and size in the doc's listing matches the spec example."
+    },
+    {
+      "id": "C33",
+      "section": "### 4.1 Laying out a storage-buffer structure",
+      "role": 4,
+      "claim": "On Node.js 24.22.1 the script printed B offsets 0,16,28,32,40,64,80,152, align 16, size 160, and array<vec3f,8> stride 16 size 128",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "B offsets=0,16,28,32,40,64,80,152 align=16 size=160 / array<vec3f,8> stride=16 size=128",
+      "note": "Probe computes offsets with the spec's formulas from per-type align/size inputs; output is computed, so it could fail. Worded as an observation with its version."
+    },
+    {
+      "id": "C34",
+      "section": "### 4.2 `@size` and `@align` change the layout",
+      "role": 4,
+      "claim": "@size(16) on x makes A size 32; with @align(16) e: A at 48, g stride 32, B size 208, var<uniform>",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "struct B { // align(16) size(208) ... @align(16) e: A, // offset(48) align(16) size(32)",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "### 4.3 An array of `vec3<f32>` and its host-side fill",
+      "role": 4,
+      "claim": "array<vec3<f32>,8> align 16, stride 16, size 128; runtime-sized array<vec3<f32>> stride 16, floor(B/16) elements",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "size is 128 = stride * number_of_elements = 16 * 8 ... N_runtime = floor(B / element stride) = floor(B / 16)",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "### 4.3 An array of `vec3<f32>` and its host-side fill",
+      "role": 4,
+      "claim": "Element i starts at Float32Array index 4i; on Node.js 24.22.1 the script printed stride=16 bytes=48 floats=1,2,3,0,4,5,6,0,7,8,9,0 and a packed array read with stride 16 gives 5,6,7",
+      "source": "[^probe-02]",
+      "verdict": "observed",
+      "probe": "probe-02",
+      "severity": "none",
+      "page_says": "stride=16 bytes=48 floats=1,2,3,0,4,5,6,0,7,8,9,0 / packed element 1 read with stride 16 = 5,6,7",
+      "note": "Probe tests the host-side fill and misread it describes; output is computed. The 16-byte stride itself comes from C35's spec citation."
+    },
+    {
+      "id": "C37",
+      "section": "### 4.4 Meeting the `uniform` rules without the standard-layout extension",
+      "role": 4,
+      "claim": "Spec uniform examples: {a: S, b: f32} invalid, @align(16) b valid; array<f32,8> invalid, wrapped @size(16) element gives stride 16, valid",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "b: f32 // invalid: offset between a and b is 4 bytes, but must be at least 16",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "### 4.4 Meeting the `uniform` rules without the standard-layout extension",
+      "role": 4,
+      "claim": "Chrome 144 notes (7 January 2026) show b at offset 4, feature-detect via wgslLanguageFeatures.has, recommend requires uniform_buffer_standard_layout to signal non-portability",
+      "source": "[^chrome144]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's recommended to use a requires-directive to signal the potential for non-portability with requires uniform_buffer_standard_layout; at the top of your WGSL shader code.",
+      "note": "Published: January 7, 2026; example comment 'b is at offset 4'."
+    },
+    {
+      "id": "C39",
+      "section": "### 4.5 Literals and conversions",
+      "role": 4,
+      "claim": "Spec literal examples: ranks 3, 4, 6; i32_demotion invalid; some_f32 type error; i32_too_large_2 invalid; 1u + 2.5 error",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "var u32_from_type : u32 = 1; // variable holds u32. AbstractInt to u32, conversion rank 4",
+      "note": "Every line found in the spec's examples."
+    },
+    {
+      "id": "C40",
+      "section": "### 4.6 An `override` error at each stage",
+      "role": 4,
+      "claim": "override b = a / 0 shader-creation error; override b = 1 / a: no error if b overridden or a non-zero, pipeline-creation error if a is 0 and b not overridden",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if a is 0 and b is not overridden, a pipeline-creation error occurs.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "### 4.6 An `override` error at each stage",
+      "role": 4,
+      "claim": "A pipeline stage's constants member keys each value by numeric ID if any, else identifier name; MDN example mixes 0, 1200, 1300 with width, depth, height",
+      "source": "[^mdn-ccp]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Depending on which constant you want to override, the id may take the form of the numeric ID of the constant, if one is specified, or otherwise the constant's identifier name.",
+      "note": "The cited MDN page describes only the compute stage object of createComputePipeline(); the claim widens it to any pipeline stage (the surrounding example is a fragment entry point). Wider scope than the cited page."
+    },
+    {
+      "id": "C42",
+      "section": "### 4.7 Entry points with built-in values and inter-stage variables",
+      "role": 4,
+      "claim": "Codelab vertex/fragment/compute entry points, VertexOutput struct, names need not match, global_invocation_id up to (31,31,0), 4x4 workgroups for 32x32 with 8x8",
+      "source": "[^codelab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you want the shader to execute 32x32 times in order to cover your entire grid, and your workgroup size is 8x8, you need to dispatch 4x4 workgroups",
+      "note": "The codelab writes @workgroup_size(${WORKGROUP_SIZE}, ${WORKGROUP_SIZE}) with WORKGROUP_SIZE = 8; the doc shows the substituted value."
+    },
+    {
+      "id": "C43",
+      "section": "### 4.7 Entry points with built-in values and inter-stage variables",
+      "role": 4,
+      "claim": "Chrome matrix example: struct Matrix, @workgroup_size(8, 8), early return, dispatchWorkgroups(2, 4) for 16x32, result 2, 2, 50, 60, 114, 140",
+      "source": "[^chrome-compute]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In our code, the result logged in DevTools JavaScript console is \"2, 2, 50, 60, 114, 140\".",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "### 4.8 Reading a compile error",
+      "role": 4,
+      "claim": "MDN example: getCompilationInfo first message lineNum 9, message expected ')' for function declaration, type error",
+      "source": "[^mdn-ci]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "console.log(firstMessage.lineNum); // 9 console.log(firstMessage.message); // \"expected ')' for function declaration\"",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### 5.1 Alignment and size (`AlignOf`, `SizeOf`)",
+      "role": 5,
+      "claim": "Alignment and size table rows; bool given 4/4 but not host-shareable and internal layout unspecified",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WGSL specifies that a bool value has a size and alignment of 4 bytes, but does not specify the internal layout of a bool value.",
+      "note": "Each listed row matches the spec table."
+    },
+    {
+      "id": "C46",
+      "section": "### 5.2 `RequiredAlignOf` and the `uniform` rules",
+      "role": 5,
+      "claim": "RequiredAlignOf equals AlignOf unless no extension and uniform; then arrays and structs need roundUp(16, AlignOf); strides multiple of 16; struct member followed by roundUp(16, SizeOf(S)) bytes",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the number of bytes between the start of that member and the start of any following member must be at least roundUp(16, SizeOf(S)).",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### 5.2 `RequiredAlignOf` and the `uniform` rules",
+      "role": 5,
+      "claim": "Runtime-sized array disallowed in uniform except via buffer_view; the extension lets uniform use the other address spaces' layout constraints",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Disallowed if C is uniform except as the result of a buffer_view built-in function ... Allow buffers in the uniform address space to use the same memory layout constraints as other address spaces.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "### 5.3 What may live where",
+      "role": 5,
+      "claim": "Uniform/storage store-type rules, storage access default read, atomic placement, atomic<vec2<u32>> in storage, runtime-sized array placement",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Atomic types may only be instantiated by variables in the workgroup address space or by storage buffer variables with a read_write access mode.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "### 5.3 What may live where",
+      "role": 5,
+      "claim": "Only private and function variables may have an initializer; private initializer const/override; scope rules; access mode written only for storage",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Variables in the private, storage, uniform, workgroup, and handle address spaces must only be declared in module scope",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "### 5.3 What may live where",
+      "role": 5,
+      "claim": "Non-read storage buffers not in vertex stage; workgroup only in compute; f16 without enable f16 is a shader-creation error",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Variables in the storage address space (storage buffers) can only be statically accessed by a vertex shader stage if the access mode is read.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "### 5.4 Layout attributes",
+      "role": 5,
+      "claim": "@align: member only, i32/u32 const-expression, positive, power of 2, multiple of RequiredAlignOf outside uniform; @size: creation-fixed footprint member, positive, SizeOf(T) <= n",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Must be a const-expression that resolves to an i32 or u32. Must be positive. Must be a power of 2.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "### 5.5 Declarations",
+      "role": 5,
+      "claim": "Declaration table (const, override with @id 0-65535, let, var and the const/override/let/var preference) and recursion is a shader-creation error",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Generally speaking, an author should prefer using declarations in the following order ... This will generally result in the best overall performance of a shader.",
+      "note": "Doc words the order as the spec's advice, matching the spec's 'should prefer'."
+    },
+    {
+      "id": "C53",
+      "section": "### 5.6 Errors from arithmetic and indexing",
+      "role": 5,
+      "claim": "Division, remainder and array-access error table",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If e2 is zero: It is a shader-creation error if e2 is a const-expression. It is a pipeline-creation error if e2 is an override-expression. Otherwise, e1.",
+      "note": "Every row checked against sections 8.5.3 and 8.7."
+    },
+    {
+      "id": "C54",
+      "section": "### 5.6 Errors from arithmetic and indexing",
+      "role": 5,
+      "claim": "Integer overflow wraps; float const/override overflow, NaN or infinity is a shader-/pipeline-creation error; at run time implementations may assume none, else indeterminate",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Implementations may assume that overflow, infinities, and NaNs are not present during shader execution.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "### 5.7 Built-in values",
+      "role": 5,
+      "claim": "Built-in value table; no two built-in inputs with same name; @builtin on parameter must be an input of that stage, on return type an output",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An entry point must not have two built-in inputs with the same built-in value name.",
+      "note": "All rows, stages, types and extensions match the spec table."
+    },
+    {
+      "id": "C56",
+      "section": "### 5.8 Entry-point rules",
+      "role": 5,
+      "claim": "Vertex must return position; entry point never a call target; return type constructible; compute entry points no return type",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A vertex shader must return the position built-in output value. An entry point must never be the target of a function call.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "### 5.8 Entry-point rules",
+      "role": 5,
+      "claim": "@workgroup_size rules: compute only, 1-3 params, y/z default 1, const or override, one type; error timing; compute without it is an error",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A pipeline-creation error results if any specified parameter evaluates to a non-positive value or exceeds an upper bound specified by the WebGPU API",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "### 5.8 Entry-point rules",
+      "role": 5,
+      "claim": "User-defined IO rules, locations, default interpolation, integer flat, interpolation mismatch is a pipeline-creation error",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "User-defined vertex outputs and fragment inputs of scalar or vector integer type must always be specified with interpolation type flat.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "### 5.9 Built-in functions",
+      "role": 5,
+      "claim": "Built-in function categories; @const overloads usable in const-expressions, not on user functions; derivatives and textureSample fragment-only; synchronization compute-only and in uniform control flow",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All synchronization functions must only be used in the compute shader stage. All synchronization functions must only be invoked in uniform control flow.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "### Misconception: \"a `vec3<f32>` is 12 bytes, so an array of them has a 12-byte stride\"",
+      "role": 6,
+      "claim": "vec3<f32> size 12 align 16, array<vec3<f32>,8> stride 16 size 128",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "element stride is 16 = roundUp(AlignOf(vec3<f32>), SizeOf(vec3<f32>)) = roundUp(16,12) - size is 128",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "### Misconception: \"a `vec3<f32>` is 12 bytes, so an array of them has a 12-byte stride\"",
+      "role": 6,
+      "claim": "WebGPU Fundamentals: wrong offset gives no error, bad data, model won't draw; largest pain point; update all offsets; webgpu-utils",
+      "source": "[^wgf-layout]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You won’t get an error, but your shader will likely do the wrong thing because it’s looking at bad data. Your model won’t draw or your computation will produce bad results.",
+      "note": "Rank 6 source, kept in role 6 and labelled."
+    },
+    {
+      "id": "C62",
+      "section": "### Misconception: \"a `uniform` buffer uses the same layout as a `storage` buffer\"",
+      "role": 6,
+      "claim": "Holds only with uniform_buffer_standard_layout; without it 16-multiple strides and roundUp(16, SizeOf(S)); violations are shader-creation errors",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When uniform_buffer_standard_layout is not supported, the uniform address space requires that: Array elements are aligned to 16 byte boundaries.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "### Misconception: \"a `uniform` buffer uses the same layout as a `storage` buffer\"",
+      "role": 6,
+      "claim": "Chrome 144: uniform buffers no longer required to have 16-byte alignment on array elements or pad nested structure offsets",
+      "source": "[^chrome144]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This means uniform buffers are no longer required to have 16-byte alignment on array elements, or to pad nested structure offsets to a multiple of 16 bytes.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "### Misconception: \"a `uniform` buffer uses the same layout as a `storage` buffer\"",
+      "role": 6,
+      "claim": "Spec presents @align/@size as a way to mechanically transform a GLSL std140 buffer to WGSL",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In particular, these techniques can be used mechanically transform a GLSL buffer with std140 layout to WGSL.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "### Misconception: \"a `uniform` buffer uses the same layout as a `storage` buffer\"",
+      "role": 6,
+      "claim": "Host-side offset mistake is a dynamic error per spec: 'it is a dynamic error if buffer producers and consumers do not agree on the memory layout'",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Because buffer data are shared without reformatting or translation, it is a dynamic error if buffer producers and consumers do not agree on the memory layout",
+      "note": "Spec (Rank 1) governs; the Rank 6 'no error' observation is consistent with 'may or may not be detectable' and is labelled."
+    },
+    {
+      "id": "C66",
+      "section": "### Misconception: \"`bool` and atomics can go anywhere\"",
+      "role": 6,
+      "claim": "bool not host-shareable so not a buffer member; atomics only workgroup or read_write storage; must-statements generally produce shader-creation errors",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Statements in this specification that describe something the program must do generally produce a shader-creation error if those assertions are violated.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "### Misconception: \"`f16` works once the GPU supports it\"",
+      "role": 6,
+      "claim": "f16 without enable f16 is a shader-creation error; needs GPUFeatureName shader-f16 at device creation",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "f16 \"shader-f16\" The f16 type is valid to use in the WGSL module. Otherwise, using f16 (directly or indirectly) will result in a shader-creation error.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "### Misconception: \"`i32` and `f32` mix implicitly, as in C\"",
+      "role": 6,
+      "claim": "select(f, t, cond) returns t when cond is true and f otherwise",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Returns t when cond is true, and f otherwise.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "### Misconception: \"recursion and pointers work as in C\"",
+      "role": 6,
+      "claim": "Recursion disallowed (no cycles); pointer types not storable; pointer argument must agree on address space, store type and access mode",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "an argument that is a pointer must agree with the formal parameter on address space, store type, and access mode.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "### Misconception: \"sampling a texture inside an `if` on a varying is fine\"",
+      "role": 6,
+      "claim": "gh4332 user report after a Chrome update; notes trace to an if on a value from FragPos; user called it a varying",
+      "source": "[^gh4332]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FragPos is not an uniform, it is a varying but we are able to used varying inside the program so i'm a little bit confused...",
+      "note": "Rank 6, role 6, labelled."
+    },
+    {
+      "id": "C71",
+      "section": "### Misconception: \"sampling a texture inside an `if` on a varying is fine\"",
+      "role": 6,
+      "claim": "Derivatives should only be invoked in uniform control flow; non-uniform gives indeterminate value; spec's invalid textureSample example and the two fixes",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the textureSample function call had been moved outside the if statement the program would have been valid.",
+      "note": "Claim keeps the spec's 'should'."
+    },
+    {
+      "id": "C72",
+      "section": "### Misconception: \"sampling a texture inside an `if` on a varying is fine\"",
+      "role": 6,
+      "claim": "No new restriction, a bug hiding violations was fixed; asker removed two early returns and multiplied by 0-or-1; accepted answer suggests diagnostic(off, derivative_uniformity) and cannot confirm performance",
+      "source": "[^gh4332]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "No new restrictions were added, but a bug was recently fixed where UA violations could sometimes not get reported.",
+      "note": "Doc then arbitrates with the spec (Rank 1): the derivative stays indeterminate."
+    },
+    {
+      "id": "C73",
+      "section": "### Misconception: \"integer division by zero or an out-of-bounds index traps\"",
+      "role": 6,
+      "claim": "OOB is a dynamic error with many outcomes, trap only one; OOB invalidates uniformity assumptions, workgroupBarrier may hang, derivatives may be invalid",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In particular, a call to workgroupBarrier may hang the shader, and derivatives may yield invalid results.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "### Misconception: \"if `createShaderModule` reports no error, the pipeline will build\"",
+      "role": 6,
+      "claim": "Override-dependent checks at pipeline creation; missing override value or 1 / a with a = 0 fails the pipeline; pipeline error diagnostics surface as GPUProgrammableStage validation failure, not in messages",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If no initializer is specified, it is a pipeline-creation error if a value is not provided at pipeline-creation time.",
+      "note": "'not in GPUCompilationInfo.messages' follows from the spec assigning messages to module-creation processing only."
+    },
+    {
+      "id": "C75",
+      "section": "### Conflict: can the workgroup size change after module creation?",
+      "role": 6,
+      "claim": "Codelab: changing the workgroup size has to be done at shader module creation time and has relatively high overhead",
+      "source": "[^codelab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can either change the workgroup size (which has to be done at shader module creation time, and has relatively high overhead)",
+      "note": "Lower-rank claim placed in role 6 and arbitrated by the spec: workgroup_size parameters may be override-expressions."
+    },
+    {
+      "id": "C76",
+      "section": "### Conflict: entry-point and struct syntax in tutorial snippets",
+      "role": 6,
+      "claim": "WebGPU Fundamentals writes -> @builtin(position): vec4f and separates struct members with ;",
+      "source": "[^wgf-wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@vertex fn myFunc(a: f32, b: f32) -> @builtin(position): vec4f { ... @location(0) albedo: vec4f;",
+      "note": "Some of the page's structs use commas; the claim does not say all do."
+    },
+    {
+      "id": "C77",
+      "section": "### Spec inconsistency: `atomic_vec2u_min_max`",
+      "role": 6,
+      "claim": "The draft lists atomic_vec2u_min_max in both the enable-extensions and the language-extensions tables",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "atomic_vec2u_min_max \"atomic-vec2u-min-max\" ... atomic_vec2u_min_max Supports the atomicStoreMin and atomicStoreMax built-in functions on atomic<vec2<u32>> objects.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "### Spec inconsistency: `atomic_vec2u_min_max`",
+      "role": 6,
+      "claim": "The WebGPU API draft's atomic-vec2u-min-max feature lists atomic_vec2u_min_max as a new WGSL extension tied to that feature",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "25.25. \"atomic-vec2u-min-max\" When enabled: Allows the use of 64-bit atomic minimum and maximum operations on atomic<vec2u> in WGSL. New WGSL extensions: atomic_vec2u_min_max",
+      "note": "Same pattern as the other feature-tied enable-extensions (f16, subgroups ...) in the WebGPU draft."
+    },
+    {
+      "id": "C79",
+      "section": "### Trade-offs: which choice when",
+      "role": 6,
+      "claim": "Trade-off table: const first preference; override fixed at pipeline creation 'so its errors appear only when a pipeline is created'; let; var extra operations; @align/@size; error surfaces",
+      "source": "[^wgsl]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "override a : i32 = 0; override b = a / 0; // shader-creation error, // regardless of attempting to override c",
+      "note": "The override row says its errors appear only at pipeline creation; the spec's own example (repeated in the doc's section 4.6) shows an override declaration giving a shader-creation error. The other rows entail."
+    },
+    {
+      "id": "C80",
+      "section": "### Trade-offs: which choice when",
+      "role": 6,
+      "claim": "Where uniform_buffer_standard_layout is available, requires removes the 16-byte rules, at the cost of feature-detecting via wgslLanguageFeatures and signalling non-portability",
+      "source": "[^chrome144]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This language extension can be feature-detected using navigator.gpu.wgslLanguageFeatures.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Whether the workgroup size can only be changed at shader-module creation",
+      "winner": "[^wgsl] rank 1",
+      "loser": "[^codelab] rank 4",
+      "where_loser_is": "### Conflict: can the workgroup size change after module creation?",
+      "ok": true
+    },
+    {
+      "topic": "Entry-point return syntax and struct member separators",
+      "winner": "[^wgsl] rank 1 (with [^codelab] rank 4)",
+      "loser": "[^wgf-wgsl] rank 6",
+      "where_loser_is": "### Conflict: entry-point and struct syntax in tutorial snippets",
+      "ok": true
+    },
+    {
+      "topic": "Silencing derivative_uniformity as a fix",
+      "winner": "[^wgsl] rank 1",
+      "loser": "[^gh4332] rank 6",
+      "where_loser_is": "### Misconception: \"sampling a texture inside an `if` on a varying is fine\"",
+      "ok": true
+    },
+    {
+      "topic": "atomic_vec2u_min_max listed as both enable-extension and language extension in the WGSL draft",
+      "winner": "[^webgpu] rank 1 (feature-tied extension)",
+      "loser": "[^wgsl] rank 1 language-extensions table entry",
+      "where_loser_is": "### Spec inconsistency: `atomic_vec2u_min_max`",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "### 4.6 An `override` error at each stage",
+      "rule": "grounding",
+      "evidence": "C41: the claim generalizes MDN's createComputePipeline compute-stage 'constants' description to 'a pipeline stage's constants member'; the cited page covers only the compute stage."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### Trade-offs: which choice when",
+      "rule": "grounding",
+      "evidence": "C79: the override row says its errors appear only when a pipeline is created; the spec's example 'override b = a / 0; // shader-creation error' shows otherwise."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "### 4.6 An `override` error at each stage",
+      "action": "Narrow the sentence to the page: 'On the API side, the compute stage of createComputePipeline() takes a constants member keyed by the constant's numeric ID when it has one, otherwise by its identifier name' [^mdn-ccp]; or keep the general 'pipeline stage' wording and cite [^wgsl] §7.2.2 ('a pipeline-overridable constant identifier string, which is the base-10 representation of the pipeline constant ID if specified, and otherwise the declared name')."
+    },
+    {
+      "section": "### Trade-offs: which choice when",
+      "action": "In the override row, replace 'so its errors appear only when a pipeline is created' with 'so errors that depend on its value appear only when a pipeline is created; an error detectable without its value, such as override b = a / 0, is still a shader-creation error (section 4.6)' [^wgsl]."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

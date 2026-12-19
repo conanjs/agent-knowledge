@@ -1,0 +1,1214 @@
+{
+  "profile": "ground-truth",
+  "question": "The mechanism and exact rules of Vue's TypeScript support (vuejs.org, vuejs/core v3.5.47, vuejs/language-tools v3.4.2): tsconfig options; how vue-tsc checks .vue files, its CLI and vueCompilerOptions; how compiler-sfc turns defineProps/defineEmits/defineModel type arguments into runtime declarations, what it can and cannot resolve and its error text; type signatures of ref, reactive, computed, provide/inject, useTemplateRef, defineModel, defineSlots, withDefaults; the generic attribute.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/typescript/overview.html",
+      "cache": "cache/ba88d5b70e1d.txt",
+      "fetched": "2026-12-16T08:25:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, for facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/typescript/composition-api.html",
+      "cache": "cache/6b49a3dd656b.txt",
+      "fetched": "2026-12-16T08:26:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, for facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/api/sfc-script-setup.html",
+      "cache": "cache/1a1a7c529b0f.txt",
+      "fetched": "2026-12-16T08:25:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vuejs.org/api/utility-types.html",
+      "cache": "cache/b945afba6c0b.txt",
+      "fetched": "2026-12-16T08:25:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vuejs/core/tree/v3.5.47/packages/compiler-sfc/src/script",
+      "cache": "cache/ba4b304e00d2.txt",
+      "fetched": "2026-12-16T08:35:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core repository at tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/language-tools/tree/v3.4.2",
+      "cache": "cache/c0e053cb399f.txt",
+      "fetched": "2026-12-16T08:35:56Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/language-tools repository README at tag v3.4.2)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-sfc/src/script/resolveType.ts",
+      "cache": "cache/b5a2e3113dc2.txt",
+      "fetched": "2026-12-16T08:35:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-sfc/src/script/defineProps.ts",
+      "cache": "cache/f89652311c11.txt",
+      "fetched": "2026-12-16T08:35:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://github.com/vuejs/language-tools/blob/v3.4.2/packages/language-core/lib/types.ts",
+      "cache": "cache/7bb9b102bb5f.txt",
+      "fetched": "2026-12-16T08:36:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/language-tools source at tag v3.4.2)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://github.com/vuejs/language-tools/blob/v3.4.2/packages/tsc/index.ts",
+      "cache": "cache/1e35fce9dba9.txt",
+      "fetched": "2026-12-16T08:36:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/language-tools source at tag v3.4.2)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "With Vite, the dev server and bundler only transpile TypeScript and do no type-checking.",
+      "quote": "With a Vite-based setup, the dev server and the bundler are transpilation-only and do not perform any type-checking.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          257,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The guide tells SFC projects to use vue-tsc for command-line type checking and declaration generation; vue-tsc wraps tsc and adds SFC support.",
+      "quote": "If using SFCs, use the vue-tsc utility for command line type checking and type declaration generation. vue-tsc is a wrapper around tsc, TypeScript's own command line interface. It works largely the same as tsc except that it supports Vue SFCs in addition to TypeScript files.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          261,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The official VS Code extension is named Vue - Official, formerly Volar; it replaces Vetur, which should be disabled in Vue 3 projects.",
+      "quote": "Vue - Official (previously Volar) is the official VS Code extension that provides TypeScript support inside Vue SFCs … If you have Vetur currently installed, make sure to disable it in Vue 3 projects.",
+      "loc": {
+        "heading": "IDE Support",
+        "lines": [
+          269,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "create-vue projects ship a tsconfig built on @vue/tsconfig and use Project References so app and test code get different globals.",
+      "quote": "The base config is abstracted in the @vue/tsconfig package. Inside the project, we use Project References to ensure correct types for code running in different environments (e.g. app code and test code should have different global variables).",
+      "loc": {
+        "heading": "Configuring tsconfig.json",
+        "lines": [
+          279,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "isolatedModules is set to true because Vite transpiles with esbuild one file at a time; verbatimModuleSyntax is a superset and is what @vue/tsconfig uses.",
+      "quote": "compilerOptions.isolatedModules is set to true because Vite uses esbuild for transpiling TypeScript and is subject to single-file transpile limitations. compilerOptions.verbatimModuleSyntax is a superset of isolatedModules and is a good choice, too - it's what @vue/tsconfig uses.",
+      "loc": {
+        "heading": "Configuring tsconfig.json",
+        "lines": [
+          283,
+          283
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "With the Options API, strict (or at least noImplicitThis) must be on for `this` to be type-checked; otherwise `this` is any.",
+      "quote": "If you're using Options API, you need to set compilerOptions.strict to true (or at least enable compilerOptions.noImplicitThis, which is a part of the strict flag) to leverage type checking of this in component options. Otherwise this will be treated as any.",
+      "loc": {
+        "heading": "Configuring tsconfig.json",
+        "lines": [
+          285,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Build-tool resolver aliases such as @/* must also be declared in compilerOptions.paths.",
+      "quote": "If you have configured resolver aliases in your build tool, for example the @/* alias configured by default in a create-vue project, you need to also configure it for TypeScript via compilerOptions.paths.",
+      "loc": {
+        "heading": "Configuring tsconfig.json",
+        "lines": [
+          287,
+          287
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "For TSX, jsx is set to preserve and jsxImportSource to vue.",
+      "quote": "If you intend to use TSX with Vue, set compilerOptions.jsx to \"preserve\", and set compilerOptions.jsxImportSource to \"vue\".",
+      "loc": {
+        "heading": "Configuring tsconfig.json",
+        "lines": [
+          289,
+          289
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Adding lang=\"ts\" to the script tag enables TypeScript in the SFC and stricter checking of template expressions.",
+      "quote": "To use TypeScript in SFCs, add the lang=\"ts\" attribute to <script> tags. When lang=\"ts\" is present, all template expressions also enjoy stricter type checking.",
+      "loc": {
+        "heading": "Usage in Single-File Components",
+        "lines": [
+          363,
+          363
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Generic components are supported in SFCs through the generic attribute of script setup, and in render-function/JSX components through defineComponent's function signature.",
+      "quote": "Generic components are supported in two cases: In SFCs: <script setup> with the generic attribute … Render function / JSX components: defineComponent()'s function signature",
+      "loc": {
+        "heading": "Generic Components",
+        "lines": [
+          435,
+          439
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Passing a type argument to defineProps is type-based declaration; the compiler tries to infer equivalent runtime options from it.",
+      "quote": "This is called \"type-based declaration\". The compiler will try to do its best to infer the equivalent runtime options based on the type argument.",
+      "loc": {
+        "heading": "Using <script setup>",
+        "lines": [
+          278,
+          278
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Type-based and runtime declaration cannot be used together in one defineProps.",
+      "quote": "You can use either type-based declaration OR runtime declaration, but you cannot use both at the same time.",
+      "loc": {
+        "heading": "Using <script setup>",
+        "lines": [
+          280,
+          280
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "The props type may come from a relative import, a path alias or node_modules; the guide says this requires TypeScript as a peer dependency of Vue.",
+      "quote": "This also works if Props is imported from another file such as a relative import, a path alias (e.g., @/types), or an external dependency (e.g., node_modules). This feature requires TypeScript to be a peer dependency of Vue.",
+      "loc": {
+        "heading": "Using <script setup>",
+        "lines": [
+          294,
+          294
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Since 3.3 imported and some complex types are supported, but conversion is AST-based, so conditional types are not supported for the whole props object, only for a single prop's type.",
+      "quote": "However, because the type to runtime conversion is still AST-based, some complex types that require actual type analysis, e.g. conditional types, are not supported. You can use conditional types for the type of a single prop, but not the entire props object.",
+      "loc": {
+        "heading": "Syntax Limitations",
+        "lines": [
+          307,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "withDefaults compiles to runtime default options, type-checks the defaults, and removes the optional flag from props that have a default.",
+      "quote": "This will be compiled to equivalent runtime props default options. In addition, the withDefaults helper provides type checks for the default values, and ensures the returned props type has the optional flags removed for properties that do have default values declared.",
+      "loc": {
+        "heading": "Props Default Values",
+        "lines": [
+          334,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "With withDefaults, defaults for mutable reference types (arrays, objects) should be wrapped in functions; not needed with destructure defaults.",
+      "quote": "Note that default values for mutable reference types (like arrays or objects) should be wrapped in functions when using withDefaults to avoid accidental modification and external side effects.",
+      "loc": {
+        "heading": "Props Default Values",
+        "lines": [
+          338,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The defineEmits type argument is either a type literal with call signatures or (3.3+) a type literal mapping event names to tuple types of parameters.",
+      "quote": "A callable function type, but written as a type literal with Call Signatures. It will be used as the type of the returned emit function. A type literal where the keys are the event names, and values are array / tuple types representing the additional accepted parameters for the event.",
+      "loc": {
+        "heading": "Typing Component Emits",
+        "lines": [
+          432,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "defineSlots takes a type literal whose keys are slot names and whose values are functions receiving the slot props.",
+      "quote": "In <script setup>, slots can be typed with the defineSlots() macro , which takes a type literal where each key is a slot name and each value is a function receiving that slot's props",
+      "loc": {
+        "heading": "Typing Component Slots",
+        "lines": [
+          452,
+          452
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "ref() infers Ref<T> from the initial value; a generic argument overrides it; a generic with no initial value gives Ref<T | undefined>.",
+      "quote": "If you specify a generic type argument but omit the initial value, the resulting type will be a union type that includes undefined: … // inferred type: Ref<number | undefined>",
+      "loc": {
+        "heading": "Typing ref()",
+        "lines": [
+          502,
+          505
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "The generic argument of reactive() is not recommended because the returned type unwraps nested refs and differs from the argument type.",
+      "quote": "It's not recommended to use the generic argument of reactive() because the returned type, which handles nested ref unwrapping, is different from the generic argument type.",
+      "loc": {
+        "heading": "Typing reactive()",
+        "lines": [
+          532,
+          532
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "computed() infers ComputedRef<T> from the getter's return value; an explicit generic is also accepted.",
+      "quote": "computed() infers its type based on the getter's return value: … // inferred type: ComputedRef<number>",
+      "loc": {
+        "heading": "Typing computed()",
+        "lines": [
+          536,
+          543
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "InjectionKey is a generic interface extending Symbol that syncs the injected value type between provide and inject; inject(key) returns T | undefined.",
+      "quote": "Vue provides an InjectionKey interface, which is a generic type that extends Symbol. It can be used to sync the type of the injected value between the provider and the consumer",
+      "loc": {
+        "heading": "Typing Provide / Inject",
+        "lines": [
+          581,
+          581
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "With a string key the injected type is unknown unless given a generic; the result may still be undefined, which a default value removes.",
+      "quote": "When using string injection keys, the type of the injected value will be unknown, and needs to be explicitly declared via a generic type argument … The undefined type can be removed by providing a default value",
+      "loc": {
+        "heading": "Typing Provide / Inject",
+        "lines": [
+          595,
+          602
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "With Vue 3.5 and @vue/language-tools 2.1, useTemplateRef() types for static refs in SFCs are inferred from the element or component the ref attribute is on.",
+      "quote": "With Vue 3.5 and @vue/language-tools 2.1 (powering both the IDE language service and vue-tsc), the type of refs created by useTemplateRef() in SFCs can be automatically inferred for static refs based on what element the matching ref attribute is used on.",
+      "loc": {
+        "heading": "Typing Template Refs",
+        "lines": [
+          614,
+          614
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "A ref to a generic component must be typed with ComponentExposed from vue-component-type-helpers because InstanceType does not work.",
+      "quote": "It needs to be referenced using ComponentExposed from the vue-component-type-helpers library as InstanceType won't work.",
+      "loc": {
+        "heading": "Typing Component Template Refs",
+        "lines": [
+          695,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Global custom directives are typed by augmenting the GlobalDirectives interface of the vue module.",
+      "quote": "In order to get type hints and type checking for global custom directives declared with app.directive(), you can extend GlobalDirectives",
+      "loc": {
+        "heading": "Typing Global Custom Directives",
+        "lines": [
+          717,
+          717
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "defineProps and defineEmits are compiler macros usable only inside script setup, need no import, and are compiled away.",
+      "quote": "defineProps and defineEmits are compiler macros only usable inside <script setup>. They do not need to be imported, and are compiled away when <script setup> is processed.",
+      "loc": {
+        "heading": "defineProps() & defineEmits()",
+        "lines": [
+          356,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Options passed to defineProps/defineEmits are hoisted to module scope, so referencing setup-scope locals is a compile error; imported bindings are allowed.",
+      "quote": "The options passed to defineProps and defineEmits will be hoisted out of setup into module scope. Therefore, the options cannot reference local variables declared in setup scope. Doing so will result in a compile error.",
+      "loc": {
+        "heading": "defineProps() & defineEmits()",
+        "lines": [
+          362,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "Using both runtime and type declaration in defineProps or defineEmits is a compile error.",
+      "quote": "defineProps or defineEmits can only use either runtime declaration OR type declaration. Using both at the same time will result in a compile error.",
+      "loc": {
+        "heading": "Type-only props/emit declarations",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "In dev mode the compiler infers runtime validation (e.g. string to String) and resolves imported types if TypeScript is a peer dependency; in prod it emits the array form of props.",
+      "quote": "In dev mode, the compiler will try to infer corresponding runtime validation from the types. For example here foo: String is inferred from the foo: string type. Imported types are also resolved, provided TypeScript is installed as a peer dependency. In prod mode, the compiler will generate the array format declaration to reduce bundle size",
+      "loc": {
+        "heading": "Type-only props/emit declarations",
+        "lines": [
+          389,
+          391
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "In 3.4 and below, withDefaults is needed to declare defaults with type-based props; in 3.5+ destructure defaults work.",
+      "quote": "But in 3.4 and below, Reactive Props Destructure is not enabled by default. In order to declare props default values with type-based declaration, the withDefaults compiler macro is needed",
+      "loc": {
+        "heading": "Default props values when using type declaration",
+        "lines": [
+          432,
+          432
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "defineModel (3.4+) declares a model prop and its update event; the prop name is the first string argument, else modelValue.",
+      "quote": "Under the hood, this macro declares a model prop and a corresponding value update event. If the first argument is a literal string, it will be used as the prop name; Otherwise the prop name will default to \"modelValue\".",
+      "loc": {
+        "heading": "defineModel()",
+        "lines": [
+          457,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "defineModel<T>() returns Ref<T | undefined>; with required: true it returns Ref<T>; a second type argument types the modifiers as Record<M, true | undefined>.",
+      "quote": "const modelValue = defineModel<string>() … Ref<string | undefined> … const modelValue = defineModel<string>({ required: true }) … Ref<string> … Record<'trim' | 'uppercase', true | undefined>",
+      "loc": {
+        "heading": "Usage with TypeScript",
+        "lines": [
+          534,
+          542
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "A defineModel default value with no value passed by the parent can desynchronize parent and child.",
+      "quote": "If you have a default value for defineModel prop and you don't provide any value for this prop from the parent component, it can cause a de-synchronization between parent and child components.",
+      "loc": {
+        "heading": "defineModel()",
+        "lines": [
+          480,
+          480
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "defineSlots (3.3+) accepts only a type parameter; the first function argument types the slot props; the return type is currently ignored.",
+      "quote": "defineSlots() only accepts a type parameter and no runtime arguments. The type parameter should be a type literal where the property key is the slot name, and the value type is the slot function. The first argument of the function is the props the slot expects to receive, and its type will be used for slot props in the template. The return type is currently ignored and can be any",
+      "loc": {
+        "heading": "defineSlots()",
+        "lines": [
+          589,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "The generic attribute value works like a TypeScript type parameter list: multiple parameters, extends constraints, defaults and imported types.",
+      "quote": "The value of generic works exactly the same as the parameter list between <...> in TypeScript. For example, you can use multiple parameters, extends constraints, default types, and reference imported types",
+      "loc": {
+        "heading": "Generics",
+        "lines": [
+          687,
+          687
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "The @vue-generic template comment passes explicit type arguments when they cannot be inferred.",
+      "quote": "You can use @vue-generic the directive to pass in explicit types, for when the type cannot be inferred",
+      "loc": {
+        "heading": "Generics",
+        "lines": [
+          702,
+          702
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "PropType<T> annotates a prop with a more advanced type in runtime props declarations.",
+      "quote": "Used to annotate a prop with more advanced types when using runtime props declarations.",
+      "loc": {
+        "heading": "PropType<T>",
+        "lines": [
+          191,
+          191
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "MaybeRef<T> (3.3+) is T | Ref<T>; MaybeRefOrGetter<T> (3.3+) is T | Ref<T> | (() => T).",
+      "quote": "Alias for T | Ref<T>. Useful for annotating arguments of Composables. … Alias for T | Ref<T> | (() => T). Useful for annotating arguments of Composables.",
+      "loc": {
+        "heading": "MaybeRef<T>",
+        "lines": [
+          220,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "ExtractPropTypes gives internal-facing prop types (booleans and defaulted props always defined); ExtractPublicPropTypes (3.3+) gives what a parent may pass.",
+      "quote": "The extracted types are internal facing - i.e. the resolved props received by the component. This means boolean props and props with default values are always defined, even if they are not required.",
+      "loc": {
+        "heading": "ExtractPropTypes<T>",
+        "lines": [
+          230,
+          230
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "ExtractPublicPropTypes extracts the public-facing props a parent may pass.",
+      "quote": "The extracted types are public facing - i.e. the props that the parent is allowed to pass.",
+      "loc": {
+        "heading": "ExtractPublicPropTypes<T>",
+        "lines": [
+          262,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "ComponentCustomProperties augments the instance type for global properties; augmentations must be in a module .ts or .d.ts file.",
+      "quote": "Used to augment the component instance type to support custom global properties. … Augmentations must be placed in a module .ts or .d.ts file.",
+      "loc": {
+        "heading": "ComponentCustomProperties",
+        "lines": [
+          290,
+          306
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "ComponentCustomProps augments allowed TSX props so undeclared props can be used on TSX elements.",
+      "quote": "Used to augment allowed TSX props in order to use non-declared props on TSX elements.",
+      "loc": {
+        "heading": "ComponentCustomProps",
+        "lines": [
+          333,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "The seed page is the compiler-sfc script folder of vuejs/core at tag v3.5.47, which holds resolveType.ts and the per-macro files (defineProps.ts, defineEmits.ts, defineModel.ts, defineSlots.ts).",
+      "quote": "core/packages/compiler-sfc/src/script at v3.5.47 · vuejs/core · GitHub",
+      "loc": {
+        "heading": "core/packages/compiler-sfc/src/script at v3.5.47",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "The README's command-line type-check setup installs vue-tsc and typescript and runs vue-tsc --noEmit.",
+      "quote": "npm install vue-tsc typescript --save-dev … \"type-check\": \"vue-tsc --noEmit\"",
+      "loc": {
+        "heading": "Command-Line Type Checking",
+        "lines": [
+          539,
+          543
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "vue-tsc is described as a type-check and dts build command-line tool.",
+      "quote": "vue-tsc | Type-check and dts build command line tool",
+      "loc": {
+        "heading": "For End Users",
+        "lines": [
+          557,
+          558
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "@vue/language-core is the core module that parses SFCs and generates virtual code.",
+      "quote": "@vue/language-core | SFC parsing and virtual code generation",
+      "loc": {
+        "heading": "Core Module",
+        "lines": [
+          579,
+          580
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "Vue compiler options for the language tools are set in a vueCompilerOptions block of tsconfig.json, e.g. target 3.5 and strictTemplates true.",
+      "quote": "Configure Vue compiler options in tsconfig.json: { \"compilerOptions\": { /* ... */ }, \"vueCompilerOptions\": { \"target\": 3.5, \"strictTemplates\": true",
+      "loc": {
+        "heading": "vueCompilerOptions",
+        "lines": [
+          644,
+          650
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "The type resolver at v3.5.47 handles type literals, interfaces, type aliases, union and intersection types (merged), mapped types and indexed access types.",
+      "quote": "case 'TSTypeLiteral': return typeElementsToMap(ctx, node.members, scope) case 'TSInterfaceDeclaration': return resolveInterfaceMembers(ctx, node, scope) case 'TSTypeAliasDeclaration':",
+      "loc": {
+        "heading": "function innerResolveTypeElements(",
+        "lines": [
+          218,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "Union and intersection types are merged; mapped types and indexed access types each have their own resolver.",
+      "quote": "case 'TSUnionType': case 'TSIntersectionType': return mergeElements( … case 'TSMappedType': return resolveMappedType(ctx, node, scope) case 'TSIndexedAccessType': {",
+      "loc": {
+        "heading": "function innerResolveTypeElements(",
+        "lines": [
+          229,
+          237
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "A type reference that cannot be resolved and is not a supported built-in raises this error.",
+      "quote": "`Unresolvable type reference or unsupported built-in utility type`",
+      "loc": {
+        "heading": "function innerResolveTypeElements(",
+        "lines": [
+          285,
+          287
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "Any other node type (for example a conditional type) falls through to an 'Unresolvable type' error naming the AST node type.",
+      "quote": "return ctx.error(`Unresolvable type: ${node.type}`, node, scope)",
+      "loc": {
+        "heading": "function innerResolveTypeElements(",
+        "lines": [
+          330,
+          330
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "The built-in utility types the resolver supports are Partial, Required, Readonly, Pick and Omit; ReturnType has limited support.",
+      "quote": "const SupportedBuiltinsSet = new Set([ 'Partial', 'Required', 'Readonly', 'Pick', 'Omit', ] as const)",
+      "loc": {
+        "heading": "const SupportedBuiltinsSet",
+        "lines": [
+          696,
+          702
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "ReturnType is supported only in a limited way, for reference types.",
+      "quote": "} else if (typeName === 'ReturnType' && node.typeParameters) { … limited support, only reference types",
+      "loc": {
+        "heading": "function innerResolveTypeElements(",
+        "lines": [
+          273,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "When an interface's extends base cannot be resolved, the error suggests /* @vue-ignore */ and notes the base's properties then become fallthrough attrs.",
+      "quote": "Failed to resolve extends base type.\\nIf this previously worked in 3.2, … you can instruct the compiler to ignore this extend by adding … interface Props extends /* @vue-ignore */ Base {}",
+      "loc": {
+        "heading": "function resolveInterfaceMembers(",
+        "lines": [
+          444,
+          447
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "Index types and computed keys have their own errors.",
+      "quote": "'Unsupported type when resolving index type', … return ctx.error('Failed to resolve index type into finite keys', node, scope)",
+      "loc": {
+        "heading": "function resolveIndexType(",
+        "lines": [
+          652,
+          660
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "Unknown type names fall back to global scopes, which come only from the globalTypeFiles option and need file-system access.",
+      "quote": "// fallback to global const globalScopes = resolveGlobalScope(ctx)",
+      "loc": {
+        "heading": "function innerResolveTypeReference(",
+        "lines": [
+          825,
+          826
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "globalTypeFiles without file-system access throws this error.",
+      "quote": "throw new Error('[vue/compiler-sfc] globalTypeFiles requires fs access.')",
+      "loc": {
+        "heading": "function resolveGlobalScope(",
+        "lines": [
+          893,
+          893
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "If TypeScript cannot be loaded for imported types, the error asks for TypeScript as a project dependency.",
+      "quote": "Failed to load TypeScript, which is required for resolving imported types. … Please make sure \"TypeScript\" is installed as a project dependency.",
+      "loc": {
+        "heading": "export function registerTS(",
+        "lines": [
+          917,
+          918
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "Relative imports take a fast path that joins paths and tries extensions; module or aliased imports use full TypeScript resolution, only in Node.",
+      "quote": "// relative import - fast path … // module or aliased import - use full TS resolution, only supported in Node",
+      "loc": {
+        "heading": "function importSourceToScope(",
+        "lines": [
+          1000,
+          1004
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "Non-relative type imports are rejected in the browser build; without TypeScript they fail with a peer-dependency message.",
+      "quote": "`Type import from non-relative sources is not supported in the browser build.`",
+      "loc": {
+        "heading": "function importSourceToScope(",
+        "lines": [
+          1007,
+          1007
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "Without TypeScript available, a module import fails with this message naming TypeScript as a peer dep of vue.",
+      "quote": "`Failed to resolve import source ${JSON.stringify(source)}. ` + … `TypeScript is required as a peer dep for vue in order ` + `to support resolving types from module imports.`",
+      "loc": {
+        "heading": "function importSourceToScope(",
+        "lines": [
+          1016,
+          1018
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "Any import source that still cannot be resolved raises 'Failed to resolve import source'.",
+      "quote": "`Failed to resolve import source ${JSON.stringify(source)}.`",
+      "loc": {
+        "heading": "function importSourceToScope(",
+        "lines": [
+          1046,
+          1046
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "Module resolution finds and loads the nearest tsconfig.json (following project references, matching include/exclude) and calls ts.resolveModuleName with its compiler options, so paths aliases apply.",
+      "quote": "resolve tsconfig.json … const configPath = ts.findConfigFile(containingFile, fs.fileExists)",
+      "loc": {
+        "heading": "function resolveWithTS(",
+        "lines": [
+          1112,
+          1114
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "The resolution itself is done by TypeScript's resolveModuleName with the matched config's compiler options.",
+      "quote": "const res = ts.resolveModuleName( source, containingFile, tsCompilerOptions, fs, tsResolveCache, )",
+      "loc": {
+        "heading": "function resolveWithTS(",
+        "lines": [
+          1177,
+          1183
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "Runtime type inference for a single prop never fails the build: on error it returns the unknown type, meaning no runtime check.",
+      "quote": "// always soft fail on failed runtime type inference } finally { ctx.silentOnExtendsFailure = prevSilent } return [UNKNOWN_TYPE] // no runtime check",
+      "loc": {
+        "heading": "export function inferRuntimeType(",
+        "lines": [
+          2090,
+          2094
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S8",
+      "summary": "A second defineProps call raises 'duplicate defineProps() call'.",
+      "quote": "ctx.error(`duplicate ${DEFINE_PROPS}() call`, node)",
+      "loc": {
+        "heading": "export function processDefineProps(",
+        "lines": [
+          62,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S8",
+      "summary": "defineProps with both a type argument and a runtime argument raises this error.",
+      "quote": "`${DEFINE_PROPS}() cannot accept both type and non-type arguments ` + `at the same time. Use one or the other.`",
+      "loc": {
+        "heading": "export function processDefineProps(",
+        "lines": [
+          80,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S8",
+      "summary": "withDefaults' first argument must be a defineProps call, it only works with type-based defineProps, and its second argument is required.",
+      "quote": "`${WITH_DEFAULTS}' first argument must be a ${DEFINE_PROPS} call.` … `${WITH_DEFAULTS} can only be used with type-based ` + `${DEFINE_PROPS} declaration.`",
+      "loc": {
+        "heading": "function processWithDefaults(",
+        "lines": [
+          116,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S8",
+      "summary": "withDefaults without a second argument raises this error.",
+      "quote": "ctx.error(`The 2nd argument of ${WITH_DEFAULTS} is required.`, node)",
+      "loc": {
+        "heading": "function processWithDefaults(",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S8",
+      "summary": "withDefaults combined with destructuring is a warning: it is unnecessary and disables reactive destructure.",
+      "quote": "`${WITH_DEFAULTS}() is unnecessary when using destructure with ${DEFINE_PROPS}().\\n` + `Reactive destructure will be disabled when using withDefaults().\\n` +",
+      "loc": {
+        "heading": "function processWithDefaults(",
+        "lines": [
+          130,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S8",
+      "summary": "Each resolved prop is required unless optional; a prop whose inferred type contains an unknown type gets type null (or skipCheck when Boolean/Function is present).",
+      "quote": "if (type.includes(UNKNOWN_TYPE)) { if (type.includes('Boolean') || type.includes('Function')) { type = type.filter(t => t !== UNKNOWN_TYPE) skipCheck = true } else { type = ['null'] } } props.push({ key, required: !e.optional,",
+      "loc": {
+        "heading": "function resolveRuntimePropsFromType(",
+        "lines": [
+          226,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S8",
+      "summary": "Outside production, each prop is emitted with type and required (and skipCheck/default); in production only Boolean, Function and custom-element props keep a type.",
+      "quote": "if (!ctx.options.isProd) { return `${finalKey}: { ${concatStrings([ `type: ${toRuntimeTypeString(type)}`, `required: ${required}`,",
+      "loc": {
+        "heading": "function genRuntimePropFromType(",
+        "lines": [
+          281,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S8",
+      "summary": "In production other props drop their type, since checks are useless there.",
+      "quote": "// production: checks are useless return `${finalKey}: ${defaultString ? `{ ${defaultString} }` : `{}`}`",
+      "loc": {
+        "heading": "function genRuntimePropFromType(",
+        "lines": [
+          314,
+          315
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S9",
+      "summary": "Raw vueCompilerOptions accept strictTemplates (boolean), target ('auto', 3, 3.3, 3.5, 3.6, 99 or a number) and plugins.",
+      "quote": "strictTemplates?: boolean; target?: 'auto' | 3 | 3.3 | 3.5 | 3.6 | 99 | number; plugins?: RawPlugin[];",
+      "loc": {
+        "heading": "export type RawVueCompilerOptions",
+        "lines": [
+          21,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S9",
+      "summary": "Resolved compiler options include checkUnknownProps, checkUnknownEvents, checkUnknownDirectives, checkUnknownComponents, strictVModel and strictCssModules.",
+      "quote": "strictVModel: boolean; strictCssModules: boolean; checkUnknownProps: boolean; checkUnknownEvents: boolean; checkUnknownDirectives: boolean; checkUnknownComponents: boolean;",
+      "loc": {
+        "heading": "export interface VueCompilerOptions",
+        "lines": [
+          49,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S9",
+      "summary": "The macros key lists, per macro (defineProps, defineSlots, defineEmits, defineExpose, defineModel, defineOptions, withDefaults), the names recognised.",
+      "quote": "macros: { defineProps: string[]; defineSlots: string[]; defineEmits: string[]; defineExpose: string[]; defineModel: string[]; defineOptions: string[]; withDefaults: string[]; };",
+      "loc": {
+        "heading": "export interface VueCompilerOptions",
+        "lines": [
+          73,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S10",
+      "summary": "vue-tsc runs TypeScript's tsc through Volar's runTsc with .vue added as a supported extension.",
+      "quote": "const runExtensions = new Set(['.vue']); const main = () => runTsc( resolveTscPath(tscPath), { extraSupportedExtensions: [...runExtensions],",
+      "loc": {
+        "heading": "export function run(",
+        "lines": [
+          16,
+          22
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S10",
+      "summary": "It reads vueCompilerOptions from the tsconfig and registers the Vue language plugin from @vue/language-core with tsc.",
+      "quote": "const vueLanguagePlugin = core.createVueLanguagePlugin<string>( ts, options.options, vueOptions, id => id, ); return { languagePlugins: [vueLanguagePlugin] };",
+      "loc": {
+        "heading": "export function run(",
+        "lines": [
+          30,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S10",
+      "summary": "vueCompilerOptions are parsed from the tsconfig file tsc was given, or defaults from the current directory when there is none.",
+      "quote": "? core.createParsedCommandLine(ts, ts.sys, configFilePath.replace(windowsPathRE, '/')).vueOptions : core.createParsedCommandLineByJson(ts, ts.sys, currentDirectory, {}).vueOptions;",
+      "loc": {
+        "heading": "function getVueOptions(",
+        "lines": [
+          66,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S10",
+      "summary": "Incremental build info is discarded when the vue-tsc version or the resolved vueCompilerOptions change.",
+      "quote": "Identifies vue-tsc and the resolved `vueCompilerOptions` of a project, for build info to be discarded when … either changes.",
+      "loc": {
+        "heading": "function getVueOptions(",
+        "lines": [
+          71,
+          72
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Does resolving an imported props type always need TypeScript installed?",
+      "facts": [
+        "F13",
+        "F30",
+        "F60",
+        "F62"
+      ],
+      "note": "The guides tie all imported types (relative included) to TypeScript as a peer dependency; the v3.5.47 source resolves relative imports on a fast path and needs TypeScript only for module or aliased imports (or as a fallback)."
+    },
+    {
+      "id": "X2",
+      "topic": "Peer dependency or project dependency for TypeScript?",
+      "facts": [
+        "F30",
+        "F59"
+      ],
+      "note": "The API page says TypeScript installed as a peer dependency; the source's load error asks for it as a project dependency."
+    },
+    {
+      "id": "X3",
+      "topic": "What happens with conditional or unsupported types",
+      "facts": [
+        "F14",
+        "F52",
+        "F66"
+      ],
+      "note": "Guide says conditional types work for a single prop but not the whole props object; source errors on unresolvable whole-object node types but soft-fails (no runtime check) on per-prop inference."
+    }
+  ]
+}

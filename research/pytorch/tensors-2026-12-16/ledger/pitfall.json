@@ -1,0 +1,470 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong with PyTorch tensors (2.15) and what false beliefs are behind it: silent broadcasting (loss between (N,) and (N,1), the loss-function size warning), in-place writes to expand()ed or overlapping tensors, views and from_numpy tensors changed through another name, view() on non-contiguous tensors, in-place ops whose promoted type cannot be cast back, zero-dim and Python-scalar promotion surprises, NumPy float64 arriving as float64 tensors, mixing devices. For each: false belief, what holds, harm, what to do.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/broadcasting.html",
+      "cache": "cache/274d21e7c1e4.txt",
+      "fetched": "2026-12-16T08:25:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, notes page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.Tensor.expand.html",
+      "cache": "cache/19c5d0901e63.txt",
+      "fetched": "2026-12-16T08:33:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official reference page)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.from_numpy.html",
+      "cache": "cache/fccbdcc71940.txt",
+      "fetched": "2026-12-16T08:33:36Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official reference page)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://discuss.pytorch.org/t/multihead-architecture-for-reg-and-clf-task-using-a-target-size-torch-size-400-that-is-different-to-the-input-size-torch-size-400-1/155419",
+      "cache": "cache/7aaa4bb22143.txt",
+      "fetched": "2026-12-16T08:33:37Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread, discuss.pytorch.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://discuss.pytorch.org/t/runtimeerror-expected-object-of-scalar-type-float-but-got-scalar-type-double-for-argument-2-weight-in-call-to-thnn-conv2d-forward/78661",
+      "cache": "cache/0be590f3f893.txt",
+      "fetched": "2026-12-16T08:35:14Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread, discuss.pytorch.org)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "When an operation supports broadcasting, its tensor arguments are expanded to equal sizes automatically, without copying data.",
+      "quote": "In short, if a PyTorch operation supports broadcast, then its Tensor arguments can be automatically expanded to be of equal sizes (without making copies of the data).",
+      "loc": {
+        "heading": "Broadcasting semantics#",
+        "lines": [
+          890,
+          891
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Two tensors are broadcastable when, walking from the trailing dimension, each pair of sizes is equal, or one is 1, or one does not exist.",
+      "quote": "When iterating over the dimension sizes, starting at the trailing dimension, the dimension sizes must either be equal, one of them is 1, or one of them does not exist.",
+      "loc": {
+        "heading": "General semantics#",
+        "lines": [
+          897,
+          899
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The result size is found by prepending 1s to the tensor with fewer dimensions, then taking the maximum size in each dimension.",
+      "quote": "If the number of dimensions of x and y are not equal, prepend 1 to the dimensions of the tensor with fewer dimensions to make them equal length. Then, for each dimension size, the resulting dimension size is the max of the sizes of x and y along that dimension.",
+      "loc": {
+        "heading": "General semantics#",
+        "lines": [
+          929,
+          933
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Shapes that are not broadcastable raise a RuntimeError naming the mismatching non-singleton dimension.",
+      "quote": "RuntimeError: The size of tensor a (2) must match the size of tensor b (3) at non-singleton dimension 1",
+      "loc": {
+        "heading": "General semantics#",
+        "lines": [
+          949,
+          952
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "An in-place operation may not change the shape of the in-place tensor as a result of broadcasting.",
+      "quote": "One complication is that in-place operations do not allow the in-place tensor to change shape as a result of the broadcast.",
+      "loc": {
+        "heading": "In-place semantics#",
+        "lines": [
+          956,
+          957
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Example: x of shape (1,3,1) with add_ of y of shape (3,1,7) raises a RuntimeError, although x + y would broadcast.",
+      "quote": "x=torch.empty(1,3,1) y=torch.empty(3,1,7) (x.add_(y)).size() RuntimeError: The expanded size of the tensor (1) must match the existing size (7) at non-singleton dimension 2.",
+      "loc": {
+        "heading": "In-place semantics#",
+        "lines": [
+          967,
+          970
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The old 1-dimensional pointwise behaviour for equal element counts is deprecated and warns only when the tensors are not broadcastable but have the same number of elements.",
+      "quote": "the “1-dimensional” pointwise behavior is considered deprecated and will generate a Python warning in cases where tensors are not broadcastable, but have the same number of elements.",
+      "loc": {
+        "heading": "Backwards compatibility#",
+        "lines": [
+          976,
+          978
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Shapes that differ but are broadcastable with the same element count silently change result: ones(4,1) + randn(4) now gives a (4,4) tensor, not (4,1).",
+      "quote": "Note that the introduction of broadcasting can cause backwards incompatible changes in the case where two tensors do not have the same shape, but are broadcastable and have the same number of elements. For Example: torch.add(torch.ones(4,1), torch.randn(4)) would previously produce a Tensor with size: torch.Size([4,1]), but now produces a Tensor with size: torch.Size([4,4]).",
+      "loc": {
+        "heading": "Backwards compatibility#",
+        "lines": [
+          980,
+          986
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Setting torch.utils.backcompat.broadcast_warning.enabled to True makes PyTorch warn in such cases; the page presents it as an opt-in setting.",
+      "quote": "In order to help identify cases in your code where backwards incompatibilities introduced by broadcasting may exist, you may set torch.utils.backcompat.broadcast_warning.enabled to True, which will generate a python warning in such cases.",
+      "loc": {
+        "heading": "Backwards compatibility#",
+        "lines": [
+          987,
+          989
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The opt-in warning's text for ones(4,1) + ones(4).",
+      "quote": "UserWarning: self and other do not have the same shape, but are broadcastable, and have the same number of elements. Changing behavior in a backwards incompatible manner to broadcasting rather than viewing as 1-dimensional.",
+      "loc": {
+        "heading": "Backwards compatibility#",
+        "lines": [
+          993,
+          996
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "expand() returns a view of the tensor, not a copy.",
+      "quote": "Returns a new view of the self tensor with singleton dimensions expanded to a larger size.",
+      "loc": {
+        "heading": "torch.Tensor.expand#",
+        "lines": [
+          1783,
+          1784
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "expand() allocates no memory: it widens a size-1 dimension by setting that dimension's stride to 0.",
+      "quote": "Expanding a tensor does not allocate new memory, but only creates a new view on the existing tensor where a dimension of size one is expanded to a larger size by setting the stride to 0.",
+      "loc": {
+        "heading": "torch.Tensor.expand#",
+        "lines": [
+          1793,
+          1795
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Operations on an expanded view may still allocate memory for the full shape when they must materialize the values, for example a dtype change after expand().",
+      "quote": "Operations on an expanded view may still allocate memory if they need to materialize the expanded values. For example, changing dtype after expand() can allocate memory for the full expanded shape.",
+      "loc": {
+        "heading": "Note",
+        "lines": [
+          1801,
+          1803
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Several elements of an expanded tensor can share one memory location, so in-place operations on it may give incorrect results; the page says to clone before writing.",
+      "quote": "More than one element of an expanded tensor may refer to a single memory location. As a result, in-place operations (especially ones that are vectorized) may result in incorrect behavior. If you need to write to the tensors, please clone them first.",
+      "loc": {
+        "heading": "Warning",
+        "lines": [
+          1811,
+          1814
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Example: a (3,1) tensor expanded to (3,4) repeats each row value; -1 keeps a dimension's size.",
+      "quote": ">>> x.expand(-1, 4) # -1 means not changing the size of that dimension",
+      "loc": {
+        "heading": "torch.Tensor.expand#",
+        "lines": [
+          1818,
+          1828
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "torch.from_numpy returns a tensor that shares memory with the ndarray; a change through either name shows in the other.",
+      "quote": "The returned tensor and ndarray share the same memory. Modifications to the tensor will be reflected in the ndarray and vice versa.",
+      "loc": {
+        "heading": "torch.from_numpy#",
+        "lines": [
+          2123,
+          2124
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The tensor returned by from_numpy cannot be resized.",
+      "quote": "The returned tensor is not resizable.",
+      "loc": {
+        "heading": "torch.from_numpy#",
+        "lines": [
+          2124,
+          2125
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "from_numpy accepts a fixed list of NumPy dtypes, numpy.float64 among them.",
+      "quote": "It currently accepts ndarray with dtypes of numpy.float64, numpy.float32, numpy.float16, numpy.complex64, numpy.complex128, numpy.int64, numpy.int32, numpy.int16, numpy.int8, numpy.uint8, and bool.",
+      "loc": {
+        "heading": "torch.from_numpy#",
+        "lines": [
+          2127,
+          2130
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "Writing to a tensor made from a read-only NumPy array is unsupported and undefined behaviour.",
+      "quote": "Writing to a tensor created from a read-only NumPy array is not supported and will result in undefined behavior.",
+      "loc": {
+        "heading": "Warning",
+        "lines": [
+          2132,
+          2134
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Example: setting t[0] = -1 on the tensor changes the source array a to [-1, 2, 3].",
+      "quote": "t = torch.from_numpy(a) t tensor([ 1, 2, 3]) t[0] = -1 a array([-1, 2, 3])",
+      "loc": {
+        "heading": "torch.from_numpy#",
+        "lines": [
+          2139,
+          2144
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "A user's MSELoss call with target size (400) and input size (400, 1) emitted a UserWarning that broadcasting will likely give incorrect results.",
+      "quote": "UserWarning: Using a target size (torch.Size([400])) that is different to the input size (torch.Size([400, 1])). This will likely lead to incorrect results due to broadcasting. Please ensure they have the same size",
+      "loc": {
+        "heading": "lifelonglearning",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "A forum reply (ptrblck) says nn.MSELoss computes the wrong loss here because of broadcasting unless the target is unsqueezed to (N, 1).",
+      "quote": "The warning is most likely riased by nn.MSELoss, which would calculate the wrong loss as broadcasting is used unless you unsqueeze(1) the target.",
+      "loc": {
+        "heading": "ptrblck",
+        "lines": [
+          250,
+          250
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "With input (4, 1) and target (4,), MSELoss(reduction='none') returns a 4x4 matrix of all pairwise squared differences.",
+      "quote": "loss = criterion_raw(x, y) print(loss) tensor([[0., 1., 4., 9.], [1., 0., 1., 4.], [4., 1., 0., 1.], [9., 4., 1., 0.]])",
+      "loc": {
+        "heading": "ptrblck",
+        "lines": [
+          265,
+          270
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "For the same perfectly matching values, the mean MSELoss is 2.5 instead of 0.",
+      "quote": "loss = criterion(x, y) print(loss) tensor(2.5000) # should be 0.",
+      "loc": {
+        "heading": "ptrblck",
+        "lines": [
+          272,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "Unsqueezing the target to (4, 1) gives per-element zeros and a loss of 0.",
+      "quote": "fix with unsqueeze loss = criterion_raw(x, y.unsqueeze(1)) print(loss) tensor([[0.], [0.], [0.], [0.]]) loss = criterion(x, y.unsqueeze(1)) print(loss) tensor(0.)",
+      "loc": {
+        "heading": "ptrblck",
+        "lines": [
+          276,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The same reply says the unsqueeze fix does not apply to nn.CrossEntropyLoss, whose target is shape [batch_size] of class indices.",
+      "quote": "nn.CrossEntropyLoss expects a target in the shape [batch_size] containing class indices in the range [0, nb_classes-1] for a multi-class classification, so you should not unsqueeze the target in this case.",
+      "loc": {
+        "heading": "ptrblck",
+        "lines": [
+          292,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "The error a user hit when float64 weights met a float32 conv layer.",
+      "quote": "RuntimeError: Expected object of scalar type Float but got scalar type Double for argument #2 'weight' in call to _thnn_conv2d_forward",
+      "loc": {
+        "heading": "PyTorch Forums",
+        "lines": [
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "A forum reply (ptrblck) says NumPy defaults to float64 and torch.from_numpy keeps that dtype, returning a DoubleTensor.",
+      "quote": "Numpy uses float64 as the default data type. If you load or create an array without changing this dtype, torch.from_numpy() will respect the dtype and will also return a DoubleTensor.",
+      "loc": {
+        "heading": "ptrblck",
+        "lines": [
+          47,
+          47
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "The reply's fix is to cast the converted tensor with .float().",
+      "quote": "You should solve this issue by using: param = torch.from_numpy(un_params[count][0]).float()",
+      "loc": {
+        "heading": "ptrblck",
+        "lines": [
+          49,
+          51
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "The user's working version converts with .to(torch.float32) after from_numpy.",
+      "quote": "param.data=torch.from_numpy(un_params[count]).to(torch.float32)",
+      "loc": {
+        "heading": "MJN",
+        "lines": [
+          127,
+          129
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does broadcasting / expansion ever copy data?",
+      "facts": [
+        "F1",
+        "F13"
+      ],
+      "note": "the broadcasting notes say arguments are expanded without copies; the expand() page adds the condition that operations on an expanded view may still allocate memory for the full shape"
+    }
+  ]
+}

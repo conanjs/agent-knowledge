@@ -67,6 +67,25 @@ Feature: Source fetcher
     Then it exits with 0
     And the output has a line containing "cached | cache/"
 
+  Scenario: fetch keeps the entries another run added to sources.json while it was fetching
+    Given a local web server that serves the files in "site"
+    And the file "run/sources.json" contains:
+      """
+      [ { "normalized": "https://a.example/" } ]
+      """
+    And 300 ms after the tool starts, in "run/sources.json", `{ "normalized": "https://a.example/" }` becomes `{ "normalized": "https://a.example/" }, { "normalized": "https://b.example/" }`
+    When the tool runs with arguments:
+      """
+      fetch
+      {root}/run
+      {server}/slow/note.txt
+      """
+    Then it exits with 0
+    And the file "run/sources.json" has a line containing '"normalized": "https://a.example/"'
+    And the file "run/sources.json" has a line containing '"normalized": "https://b.example/"'
+    And the file "run/sources.json" has a line containing '"normalized": "{server}/slow/note.txt"'
+    And "run/sources.json.lock" does not exist
+
   Scenario: fetch refuses a PDF and reports a missing page, and exits with 1
     Given a local web server that serves the files in "site"
     When the tool runs with arguments:

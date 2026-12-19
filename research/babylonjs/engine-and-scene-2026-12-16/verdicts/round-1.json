@@ -1,0 +1,1276 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "summary (strictest summarized role: 3)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^abstract-engine]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/abstractEngine.pure.ts",
+      "cache": "cache/3d8be9d1702d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's own repository, source at tag 9.40.0; claims are about Babylon.js"
+    },
+    {
+      "ref": "[^thin-engine]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/thinEngine.pure.ts",
+      "cache": "cache/0c37216506ad.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own repository at tag 9.40.0"
+    },
+    {
+      "ref": "[^engine-src]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/engine.pure.ts",
+      "cache": "cache/eee3a382a825.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own repository at tag 9.40.0"
+    },
+    {
+      "ref": "[^null-engine]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/nullEngine.pure.ts",
+      "cache": "cache/d0369f9cfda0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own repository at tag 9.40.0"
+    },
+    {
+      "ref": "[^webgpu-src]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/webgpuEngine.pure.ts",
+      "cache": "cache/2d041a200583.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own repository at tag 9.40.0"
+    },
+    {
+      "ref": "[^scene-src]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/scene.pure.ts",
+      "cache": "cache/7f97551d1fef.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own repository at tag 9.40.0"
+    },
+    {
+      "ref": "[^observable-src]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Misc/observable.pure.ts",
+      "cache": "cache/bff650e77d40.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own repository at tag 9.40.0"
+    },
+    {
+      "ref": "[^release-9]",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.0.0",
+      "cache": "cache/a034be29c4dd.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the project's official release page on its own repository"
+    },
+    {
+      "ref": "[^scene-doc]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/scene",
+      "cache": "cache/0c719f0a18cb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: the page is titled 'Babylon.js Documentation', the project's own docs site"
+    },
+    {
+      "ref": "[^versions]",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/frameworkVers",
+      "cache": "cache/8e9f22c2d6f4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site"
+    },
+    {
+      "ref": "[^npm]",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/npmSupport",
+      "cache": "cache/946a827191e5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site"
+    },
+    {
+      "ref": "[^es6]",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/es6Support",
+      "cache": "cache/5841ebc883da.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site"
+    },
+    {
+      "ref": "[^treeshake]",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/es6Support/treeShaking",
+      "cache": "cache/363cbde9a7c6.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site"
+    },
+    {
+      "ref": "[^troubleshooting]",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/es6Support/treeShaking/troubleshooting",
+      "cache": "cache/9709d073a07d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site"
+    },
+    {
+      "ref": "[^observables-doc]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/events/observables",
+      "cache": "cache/8be6b9289e06.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site"
+    },
+    {
+      "ref": "[^webgpu-overview]",
+      "url": "https://doc.babylonjs.com/setup/support/webGPU/webGPUInternals/webGPUOverview/",
+      "cache": "cache/fd123971cd65.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site (living page, no version stated)"
+    },
+    {
+      "ref": "[^inspector]",
+      "url": "https://doc.babylonjs.com/toolsAndResources/inspectorv2/",
+      "cache": "cache/7a3d8a947cca.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site"
+    },
+    {
+      "ref": "[^playground]",
+      "url": "https://doc.babylonjs.com/toolsAndResources/thePlayground",
+      "cache": "cache/58226fa6dc16.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site"
+    },
+    {
+      "ref": "[^sandbox]",
+      "url": "https://doc.babylonjs.com/toolsAndResources/sandbox",
+      "cache": "cache/24ef9a7cab60.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "tier B, rule 2: project's own docs site"
+    },
+    {
+      "ref": "[^blog-9]",
+      "url": "https://blogs.windows.com/windowsdeveloper/2026/03/30/part-2-babylon-js-9-0-tooling-updates-and-new-geospatial-features/",
+      "cache": "cache/45e849a8f99c.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B, rule 4 (class): a company's developer blog (Windows Developer Blog); no saved page shows the author as originator or the URL as the project's home"
+    },
+    {
+      "ref": "[^forum-dedupe]",
+      "url": "https://forum.babylonjs.com/t/regression-in-8-54-1-releaserenderpassid-is-not-a-function-during-render-breaks-shadows-lighting-and-dispose/62714",
+      "cache": "cache/92bf1a15722a.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 (class): community forum thread; the claims rest on the reporter's own post"
+    },
+    {
+      "ref": "[^forum-loop]",
+      "url": "https://forum.babylonjs.com/t/engine-runrenderloop-still-called-after-stopping-disposing-it-resulting-in-an-attempt-to-read-a-null-property/26693",
+      "cache": "cache/663b62cf63f9.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B, rule 4 (class): community forum thread; no saved page shows a replier's maintainer role"
+    },
+    {
+      "ref": "[^pr-19046]",
+      "url": "https://github.com/BabylonJS/Babylon.js/pull/19046",
+      "cache": "cache/32cb7a861461.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/pull/"
+    },
+    {
+      "ref": "[^issue-19061]",
+      "url": "https://github.com/BabylonJS/Babylon.js/issues/19061",
+      "cache": "cache/69856f148378.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 2,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 59,
+    "checked_roles_1_5": 59,
+    "claims_role_6": 19,
+    "checked_role_6": 19,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "An engine owns the canvas and runs the render loop; your loop function calls scene.render(), which fires the scene's observables in a fixed order (...), and executeWhenReady / whenReadyAsync add a one-time observer to onReadyObservable and re-check isReady every 100 ms",
+      "source": "[^scene-src]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "not found in scene.pure.ts: searched 'runRenderLoop', 'render loop', 'canvas ownership'. The frame order and 'this.onReadyObservable.addOnce(func)' ... 'setTimeout(..., 100)' are present.",
+      "note": "The order and the readiness part are backed by scene-src. The opening clause (the engine owns the canvas and runs the render loop; your loop function calls scene.render()) is not in the only cited page; it is backed by abstract-engine / es6, which the sentence does not cite."
+    },
+    {
+      "id": "S2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "The ES6 packages (@babylonjs/core) tree-shake with deep imports or with the @babylonjs/core/pure barrel, where side effects are turned on by explicit RegisterXxx() calls",
+      "source": "[^treeshake]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ES6 deep imports | @babylonjs/core/Engines/engine.js | Yes | Imported explicitly | Pure barrel | @babylonjs/core/pure | Yes | Registered explicitly",
+      "note": ""
+    },
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "the Engine class 'is responsible for interfacing with all lower-level APIs such as WebGL and Audio'",
+      "source": "[^engine-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The engine class is responsible for interfacing with all lower-level APIs such as WebGL and Audio",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "the scene, which the docs describe as the stage on which all the meshes, cameras and lights are placed so they can be viewed",
+      "source": "[^scene-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The scene is somewhat like the stage on which all the meshes, cameras, and lights are placed so they can be viewed.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "One engine can hold several scenes: a new scene (unless created as virtual) adds itself to engine.scenes",
+      "source": "[^scene-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (fullOptions.virtual) { engine._virtualScenes.push(this); } else { EngineStore._LastCreatedScene = this; engine.scenes.push(this); }",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Nothing renders by itself: you register a function with engine.runRenderLoop, and that function calls scene.render(), as in engine.runRenderLoop(() => { scene.render(); });",
+      "source": "[^es6]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "// Render every frame engine.runRenderLoop(() => { scene.render(); });",
+      "note": "The ES6 page shows this as its example's render loop; it does not state that nothing renders without it. An example is widened into a general rule."
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "the GitHub release page shows 9.0.0 released on 26 Mar",
+      "source": "[^release-9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "bjsplat released this 26 Mar 09:49",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "AbstractEngine: 'The parent class for specialized engines (WebGL, WebGPU)', an abstract class",
+      "source": "[^abstract-engine]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The parent class for specialized engines (WebGL, WebGPU) */ export abstract class AbstractEngine {",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ThinEngine: 'The base engine class (root of all engines)'; extends AbstractEngine",
+      "source": "[^thin-engine]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The base engine class (root of all engines) */ export class ThinEngine extends AbstractEngine {",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Engine: the WebGL engine, which also interfaces with audio; extends ThinEngine",
+      "source": "[^engine-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "lower-level APIs such as WebGL and Audio */ export class Engine extends ThinEngine {",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "NullEngine: the 'headless version of babylon.js', for server-side use or testing; extends Engine",
+      "source": "[^null-engine]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "provides support for headless version of babylon.js. This can be used in server side scenario or for testing purposes */ export class NullEngine extends Engine {",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "WebGPUEngine: 'The web GPU engine class provides support for WebGPU version of babylon.js', since 5.0.0; extends ThinWebGPUEngine",
+      "source": "[^webgpu-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The web GPU engine class provides support for WebGPU version of babylon.js. @since 5.0.0 */ export class WebGPUEngine extends ThinWebGPUEngine {",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The Scene has over 20 observables, most checked each frame in a deterministic order; onReady, onDataLoaded and onDispose are scene observables too, but rendering does not trigger them",
+      "source": "[^observables-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "has over 20 observables that 'fire' under various conditions. Most of them are checked on each frame/render in a deterministic order.",
+      "note": "Also: 'onReady, onDataLoaded, and onDispose, but they are not triggered during rendering.'"
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Observable is 'a simple implementation of the Observable pattern' with masks; Observer is one registration; EventState carries mask, skipNextObservers and lastReturnValue",
+      "source": "[^observable-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Observable class is a simple implementation of the Observable pattern. ... only the Observers registered with this mask value will be notified.",
+      "note": "EventState fields mask, skipNextObservers, lastReturnValue present with matching comments."
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The ES6 packages are published under the npm scope @babylonjs, with @babylonjs/core as the core",
+      "source": "[^es6]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All the Babylon.js ES6 packages are available within the npm scope @babylonjs. ... @babylonjs/core - Babylon's core.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The NPM page lists @babylonjs/materials ... @babylonjs/inspector next to it, and names babylonjs as the core of the legacy (UMD) packages",
+      "source": "[^npm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "babylonjs - Babylon's core. ... @babylonjs/inspector - The Babylon.js Inspector for ES6. Please note that you cannot mix ES6 and our legacy packages.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "a module with side effects is split into X.pure.ts, X.types.ts and X.ts; a module without side effects is a plain .ts file",
+      "source": "[^treeshake]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "camera.pure.ts -> Pure implementation and registration function camera.types.ts -> Type augmentations only, when needed camera.ts -> Backward-compatible wrapper that registers side effects",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "preview (work in progress, sometimes breaking) and stable; both usable in production; preview on preview.babylonjs.com, stable on cdn.babylonjs.com",
+      "source": "[^versions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both versions are considered stable and can be used in production. ... The preview version is available on preview.babylonjs.com and the stable version is available on cdn.babylonjs.com.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Inspector: a diagnostic tool to inspect and change a scene in real time ...; built into the Playground and the Sandbox and also an API",
+      "source": "[^inspector]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Inspector is included in Babylon.js tools such as Playground and Sandbox ... The Inspector is also available as an API for use in your own projects.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Playground: an online editor for JavaScript or TypeScript; createScene, delayCreateScene (may return a scene without a camera), createEngine overrides engine creation",
+      "source": "[^playground]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "delayCreateScene function, which allows you to return a scene without a camera ... You can also override the engine creation by defining the createEngine function.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Sandbox: a web-based 3D asset viewer and debugging tool ...; opens .gltf, .glb, .obj, .stl, .babylon, .bvh, .ply, .sog, .splat and .spz",
+      "source": "[^sandbox]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Supported File Formats: .gltf, .glb, .obj, .stl, .babylon, .bvh, .ply, .sog, .splat, .spz",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "runRenderLoop ... Otherwise the engine calls beginFrame(), then every registered function in order unless skipFrameRender is set, then endFrame() ...",
+      "source": "[^abstract-engine]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "// Child canvases if (!this.skipFrameRender && !this._renderViews()) { // Main frame this._renderFrame(); }",
+      "note": "Drops a condition: the render functions also do not run when _renderViews() returns true (child canvases / views). The other steps (duplicate ignored, frame skip on context loss or maxFPS, disposed/background check, re-queue while functions remain) match."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "stopRenderLoop() with no argument removes every function and cancels the queued frame; with a function, removes it and cancels when none remain. engine.dispose() calls stopRenderLoop() and then disposes each scene",
+      "source": "[^abstract-engine]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this._isDisposed = true; this.stopRenderLoop(); ... // Release scenes while (this.scenes.length) { this.scenes[0].dispose(); }",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Step 1: disposed scene returns at once; readiness check when onReadyObservable has observers and no timer pending; onBeforeAnimationsObservable, OnEveryFrameTrigger, animate() unless ignoreAnimations",
+      "source": "[^scene-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (this.onReadyObservable.hasObservers() && this._executeWhenReadyTimeoutId === null) { this._checkIsReady(); }",
+      "note": "Remaining order read in _renderFrame."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Step 2: delta clamped between MinDeltaTime (1) and MaxDeltaTime (1000), or 16 with useConstantAnimationDeltaTime; lockstep sub-steps fire onBeforeStep, animations, onAfterAnimations, physics, onAfterStep",
+      "source": "[^scene-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const deltaTime = this.useConstantAnimationDeltaTime ? 16 : Math.max(Scene.MinDeltaTime, Math.min(this._engine.getDeltaTime(), Scene.MaxDeltaTime));",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Step 3: cameras updated when updateCameras; customRenderFunction replaces the rest; else onBeforeRender, onBeforeRenderTargetsRender, customRenderTargets when renderTargetsEnabled, onAfterRenderTargetsRender",
+      "source": "[^scene-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const activeCamera = renderTarget.activeCamera || defaultCamera;",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Step 4: ... onAfterRenderCameraObservable fires after each camera, including each sub-camera of a camera rig, whereas onAfterCameraRenderObservable fires for the rig as a whole",
+      "source": "[^scene-src]",
+      "verdict": "contradicted",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "this.onAfterCameraRenderObservable.notifyObservers(this.activeCamera); } [end of _renderForCamera, run per rig camera] ... this.onAfterRenderCameraObservable.notifyObservers(camera); [once, rig parent, in _processSubCameras]",
+      "note": "The claim repeats the property comments, but the code in the same file does the opposite: _renderForCamera, called for each rig camera, notifies onAfterCameraRenderObservable; _processSubCameras notifies onAfterRenderCameraObservable once with the rig camera. Also drops a condition: no camera is drawn when the prepass checks exceed 8 (drawsCameras false)."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Step 5: after the cameras ... onAfterRenderObservable fires, and meshes queued for disposal are disposed",
+      "source": "[^scene-src]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "public _toBeDisposed = new Array<Nullable<IDisposable>>(256);",
+      "note": "The pointer, intersection, after-render stage, afterRender and onAfterRenderObservable order matches. The disposal queue holds IDisposable objects; scene-src never says it holds meshes (searched '_toBeDisposed': 5 hits, none about meshes)."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "add(callback, mask = -1, insertFirst = false, scope = null, unregisterOnFirstCall = false) ...; addOnce is add with unregisterOnFirstCall true, marked for removal just before its callback runs",
+      "source": "[^observable-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "return this.add(callback, undefined, undefined, undefined, true);",
+      "note": "notifyObservers calls _deferUnregister before the callback."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "notifyObservers calls an observer only when observer.mask & mask is non-zero; stops and returns false after skipNextObservers; true when every observer ran",
+      "source": "[^observable-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (obs.mask & mask) { ... } if (state.skipNextObservers) { return false; } } return true;",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Removal is deferred via setTimeout(…, 0); marked observer skipped but may appear in observers; notifyIfTriggered (default false) notifies a late observer with the last value, suggested for single-state observables",
+      "source": "[^observable-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is helpful to single-state observables like the scene onReady or the dispose observable.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "scene.isReady(checkRenderTargets = true) ... does not stop at the first unready mesh so compilations start in parallel; with checkRenderTargets customRenderTargets must be ready",
+      "source": "[^scene-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Do not stop at the first encountered \"unready\" object as we want to ensure all materials are starting off their compilation in parallel.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "executeWhenReady adds func with onReadyObservable.addOnce ...; failing check schedules next with setTimeout(…, 100), outside the render loop; a disposed scene stops checking",
+      "source": "[^scene-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this._executeWhenReadyTimeoutId = setTimeout(() => { // Ensure materials effects are checked outside render loops this.incrementRenderId(); this._checkIsReady(checkRenderTargets); }, 100);",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "onReadyTimeoutDuration is 2 minutes by default; on timeout onReadyTimeoutObservable fires and readiness data, including onReadyObservable, are cleared",
+      "source": "[^scene-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "public onReadyTimeoutDuration = 2 * 60 * 1000; // 2 minutes by default",
+      "note": "_clearReadynessChecksData calls this.onReadyObservable.clear()."
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "side effects include class registration and prototype augmentation; @babylonjs/core historically declared sideEffects: ['**/*']",
+      "source": "[^treeshake]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is why @babylonjs/core historically shipped with sideEffects: [\"**/*\"], telling bundlers that every file might have side effects.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "bundlers cannot tell which imports are safe to remove, so importing from the index pulls in every import; import from the dedicated modules to fully benefit",
+      "source": "[^es6]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you import directly from index, all the imports will be followed and included in your packages.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The pure barrel re-exports pure modules without side effects; registration tiers Core / Standard / Full and what each adds",
+      "source": "[^treeshake]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RegisterFullEngineExtensions() | Standard plus cube/raw/dynamic textures, multi-render, multiview, queries, compute, video, debug",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "RegisterScene() is safe to call several times; a Scene method provided by a side-effect module (beginAnimation) is a _MissingSideEffect stub until registered",
+      "source": "[^scene-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (_Registered) { return; } _Registered = true; ... Scene.prototype.beginAnimation ??= _MissingSideEffect(\"Scene\", \"beginAnimation\") as any;",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "CreateAsync constructs, awaits initAsync, disposes and rethrows on failure; no navigator.gpu logs and returns; adapter error string; IsSupportedAsync; IsSupported warns and returns false",
+      "source": "[^webgpu-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "} catch (error) { engine.dispose(); throw error; } ... Logger.Error(\"WebGPU is not supported by your browser.\"); return;",
+      "note": "Adapter message and IsSupported body also verified."
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The ES6 guide's first app imports each class from its own file ...; its tree-shaken example needs about 700 KB, against 2.3 MB before",
+      "source": "[^es6]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This means the previous example now requires about 700Kb versus 2.3Mb before.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The pure-imports quick start imports from @babylonjs/core/pure, calls RegisterCoreEngineExtensions(), new Engine(canvas, true) ... engine.runRenderLoop(() => scene.render());",
+      "source": "[^treeshake]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RegisterCoreEngineExtensions(); ... const engine = new Engine(canvas, true); ... engine.runRenderLoop(() => scene.render());",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "approximate sizes: all of @babylonjs/core about 6+ MB minified, typical pure app 1.5–3 MB, minimal pure scene 1–1.5 MB",
+      "source": "[^troubleshooting]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@babylonjs/core (everything) | ~6+ MB minified | @babylonjs/core/pure (typical app) | ~1.5-3 MB minified | Minimal scene (pure, few registrations) | ~1-1.5 MB minified",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Move 0x01, Stop 0x02, Turn Right 0x04, Turn Left 0x08; mask 0x03 is notified of Move and Stop, never the turns",
+      "source": "[^observable-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A given observer can register itself with only Move and Stop (mask = 0x03), then it will only be notified when one of these two occurs",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The ES6 guide installs @babylonjs/inspector, imports debugLayer.js and @babylonjs/inspector for side effects, calls scene.debugLayer.show(), because the UMD and CDN Inspector is not compatible with ES6",
+      "source": "[^es6]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the UMD and CDN inspector version is not compatible with ES6.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "For new code call ShowInspector, which returns an InspectorToken that controls visibility",
+      "source": "[^inspector]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For new code, use the V2 API (ShowInspector) directly, which returns an InspectorToken for controlling Inspector visibility.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Saves of an edited Playground are numbered from one in the URL, #6F0LKI#1 then #2",
+      "source": "[^playground]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After editing, any saves of the playground are numbered incrementally from one.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "new Engine(canvasOrContext, antialias?, options?, adaptToDeviceRatio = false); with a WebGL context no events are hooked on the canvas",
+      "source": "[^engine-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you provide a WebGL context, Babylon.js will not hook events on the canvas (like pointers, keyboards, etc...) so no event observables will be available.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "antialias is passed down unchanged, undefined meaning the browser may or may not enable it; on a canvas, preserveDrawingBuffer is false and powerPreference is \"high-performance\" when unset",
+      "source": "[^thin-engine]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "if (!this._doNotHandleContextLost) { ... options.powerPreference = options.powerPreference || \"high-performance\"; } else {",
+      "note": "powerPreference defaults to high-performance only while context-loss handling is on (doNotHandleContextLost false); the condition is dropped. ThinEngine also passes antialias ?? options.antialias, not unchanged, and a Safari 15.4 user-agent exception sets options.antialias = false."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "AbstractEngine defaults: antialias falls back to options.antialias; deterministicLockstep false, lockstepMaxSteps 4, timeStep 1/60, stencil true, premultipliedAlpha true; adaptToDeviceRatio scaling formula",
+      "source": "[^abstract-engine]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this._hardwareScalingLevel = adaptToDeviceRatio ? 1.0 / Math.min(limitDeviceRatio, devicePixelRatio) : 1.0;",
+      "note": "Default lines 2400-2408 match."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WebGPUEngine antialias defaults to true; WebGPUEngineOptions extends AbstractEngineOptions and GPURequestAdapterOptions; enableAllFeatures and setMaximumLimits default to false",
+      "source": "[^webgpu-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export interface WebGPUEngineOptions extends AbstractEngineOptions, GPURequestAdapterOptions { ... super(options.antialias ?? true, options);",
+      "note": "Both options documented 'Default: false'."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "new NullEngine(options = new NullEngineOptions()); renderWidth 512, renderHeight 256, textureSize 512",
+      "source": "[^null-engine]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "public renderWidth = 512; ... public renderHeight = 256; ... public textureSize = 512;",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "One version, caret range; weekly Thursday minors since 5.0 with patches between; older minors not updated; no public API breaking change between minors unless a browser API change forces one",
+      "source": "[^versions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We guarantee no breaking changes in our public API between minor versions. ... The only time we might introduce breaking changes between minor versions is when browsers introduce a change",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The Babylon CDN 'should not be used in production environments' ...; a released app should serve the packages from its own CDN",
+      "source": "[^versions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The CDN should not be used in production environments. ... you should serve all packages from your own CDN.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'You cannot mix ES6 and our legacy packages'; preview installed with @preview, e.g. npm install --save babylonjs@preview ...",
+      "source": "[^npm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To install the latest preview version, use the preview stream: npm install --save babylonjs@preview babylonjs-loaders@preview babylonjs-gui@preview",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "To remove an observer with remove(), store the Observer that add() returned",
+      "source": "[^observables-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To remove an Observer, you need to store it during its creation so you can refer to it with remove.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With pure imports, register side effects before you use them, e.g. grouped near the top of the entry point",
+      "source": "[^troubleshooting]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Register side effects before you use them. A common pattern is to group application registrations near the top of your entry point",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "For most applications RegisterStandardEngineExtensions() is right; RegisterFullEngineExtensions() for compute shaders, cube textures or multiview",
+      "source": "[^treeshake]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For most applications, RegisterStandardEngineExtensions() is the right choice. Use RegisterFullEngineExtensions() if you need advanced features like compute shaders, cube textures, or multiview rendering.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ESM: @babylonjs/inspector, UMD: babylonjs-inspector; 8.49.0 and later of either is Inspector V2",
+      "source": "[^inspector]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "use the babylonjs-inspector UMD package (version 8.49.0+ is Inspector V2).",
+      "note": "ESM line says the same."
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Every file an asset references must be dropped or selected too, e.g. a glTF's .bin and all its images",
+      "source": "[^sandbox]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "all required assets, including files referenced from the main asset file, must be dropped or selected so that the browser knows about them.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 'X needs to be imported before' error, RegisterStandardMaterial fix, cascading registrations, CheckMissingImports()",
+      "source": "[^troubleshooting]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use CheckMissingImports() during development to discover unregistered stubs.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Stubs return undefined and log nothing by default; SetMissingSideEffectWarningsEnabled(true) makes each stub log once; black materials; include not found",
+      "source": "[^troubleshooting]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With this enabled, each missing side-effect stub logs at most once",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "methods added by module augmentation exist only after their module is imported; some IDEs cannot see them, others like VS Code find them even when not available",
+      "source": "[^es6]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While some IDEs cannot detect these methods at all, others – like VSCode – seem to be able to find them even when they are not actually available.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TypeError scene.enablePhysics is not a function; register the component and import its .types module for TypeScript",
+      "source": "[^troubleshooting]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The runtime feature may be registered, but TypeScript still needs the type augmentation",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Forum reporter: _releaseRenderPassId error after 8.53.1 -> 8.54.1 was two copies of Babylon.js (babylonjs + @babylonjs/core with Vite); 'IT IS NOT A BABYLONJS BUG'; fix with one family and resolve.dedupe",
+      "source": "[^forum-dedupe]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With Vite this ended up pulling two independent copies of Babylon into the same bundle.",
+      "note": "Rank 6 source cited in role 6 only."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "2022 thread: loop kept rendering a disposed scene ('cameraRigMode' null); reply: runRenderLoop stops only when the engine is disposed; code added a new loop without removing the old",
+      "source": "[^forum-loop]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "engine.runRenderLoop will only stop running if you dispose the engine itself and not the scene it is rendering.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "failure only from the camera's onCollide, not a key press; advice: one engine, one loop rendering a currentScene reference, check scene before render()",
+      "source": "[^forum-loop]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "make sure the currentScene object is still available before you run render(), and you are good to go",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Before PR #19046 WebGPUEngine.dispose() threw after incomplete initAsync(); reproduced with 9.32.0; merged Oct 27, 2026; pending-init case stays open",
+      "source": "[^pr-19046]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Out of scope: if dispose() is called while initAsync() is still pending, the pending chain still finishes afterwards and creates a device on the disposed engine.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open stale issue: fixed 100 ms re-check makes whenReadyAsync resolve up to 100–200 ms late; on-demand renderers miss geometry; workaround loop with setTimeout(0), 8.30.5",
+      "source": "[^issue-19061]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With the fixed interval, whenReadyAsync resolves up to 100–200 ms after the scene is actually ready.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The WebGPU internals overview says the Null, Native and WebGPU engines extend Engine, and Engine extends ThinEngine",
+      "source": "[^webgpu-overview]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The first three extend Engine, and Engine extends ThinEngine, which is a low-level, graphics-only API for engines.",
+      "note": "Records a conflict; arbitrated by the 9.40.0 source."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Observables page lists the render-target pair once between onBeforeRender and onBeforeCameraRender, and the physics pair after the animation pair",
+      "source": "[^observables-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "onBeforeAnimationsObservable onAfterAnimationsObservable onBeforePhysicsObservable onAfterPhysicsObservable onBeforeRenderObservable onBeforeRenderTargetsRenderObservable",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In scene.pure.ts the two physics observables are stubs until a side-effect module provides them, and animate() only calls _advancePhysicsEngineStep",
+      "source": "[^scene-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Object.defineProperty(Scene.prototype, \"onBeforePhysicsObservable\", _MissingSideEffectProperty(\"Scene\", \"onBeforePhysicsObservable\"));",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Engine constructor's comment says 'default: false'",
+      "source": "[^engine-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@param antialias defines enable antialiasing (default: false)",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The NPM support page says tree shaking is not very effective because internal objects are deeply connected; bundle at least minified size",
+      "source": "[^npm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tree shaking is currently not very effective. Babylon's internal objects have deep connections with one another for performance reasons.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the versions page recommends the ES6 packages because they allow tree shaking",
+      "source": "[^versions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We recommend using the ES6 packages, which allow you to reduce the final release size through tree shaking.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A Windows Developer blog post (Rank 4) introduces Inspector v2 with Babylon.js 9.0",
+      "source": "[^blog-9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We are excited to introduce Inspector v2, a ground-up rebuild of Babylon's beloved debugging and inspection tool.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The V1 calls Inspector.Show and scene.debugLayer.show keep working in V2 through a compatibility layer",
+      "source": "[^inspector]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The V1 APIs (Inspector.Show, scene.debugLayer.show, etc.) continue to work in V2 through a built-in compatibility layer",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Playground page says its Version setting chooses the current stable or the latest preview",
+      "source": "[^playground]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Version: Allows and shows your choice of the Babylon.js framework, either the current stable one or the latest preview version.",
+      "note": "One side of the open conflict."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The versions page says the Playground uses the preview CDN, rebuilt nightly, so its stated npm version may include unreleased master code",
+      "source": "[^versions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Our playground is using the preview CDN ... the version of the engine will still state the npm version, but will include everything on the master branch.",
+      "note": "Other side of the open conflict."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "What WebGPUEngine extends",
+      "winner": "[^webgpu-src] rank 1 (9.40.0 source)",
+      "loser": "[^webgpu-overview] rank 1 (living docs, older layout)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.8)",
+      "ok": true
+    },
+    {
+      "topic": "Frame order of render-target observables",
+      "winner": "[^scene-src] rank 1",
+      "loser": "[^observables-doc] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.8)",
+      "ok": true
+    },
+    {
+      "topic": "WebGL Engine antialias default (Engine comment vs ThinEngine code)",
+      "winner": "[^thin-engine] rank 1 (code)",
+      "loser": "[^engine-src] comment, rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.8)",
+      "ok": true
+    },
+    {
+      "topic": "Tree shaking not effective (UMD) vs ES6 tree shaking",
+      "winner": "[^versions] rank 1 (scoped)",
+      "loser": "[^npm] rank 1, held for UMD only",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.8)",
+      "ok": true
+    },
+    {
+      "topic": "When Inspector V2 arrived",
+      "winner": "[^inspector] rank 1",
+      "loser": "[^blog-9] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.8)",
+      "ok": true
+    },
+    {
+      "topic": "Which build the Playground runs",
+      "winner": "open conflict (both rank 1)",
+      "loser": "[^playground] vs [^versions]",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.8), marked ⚖️ open conflict",
+      "ok": true
+    },
+    {
+      "topic": "Which after-camera observable fires per rig sub-camera (property comments vs code, same file)",
+      "winner": "[^scene-src] code: onAfterCameraRenderObservable per rendered (sub-)camera, onAfterRenderCameraObservable once per active camera",
+      "loser": "[^scene-src] property comments, stated as fact",
+      "where_loser_is": "## 3. How it works (3.2 step 4)",
+      "ok": false
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "3.2 step 4 says onAfterRenderCameraObservable fires per rig sub-camera and onAfterCameraRenderObservable for the rig as a whole; in scene.pure.ts at 9.40.0, _renderForCamera (run per rig camera) notifies onAfterCameraRenderObservable and _processSubCameras notifies onAfterRenderCameraObservable once with the rig camera. Contradicted by the cited code."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "3.2 step 5 says 'meshes queued for disposal are disposed'; scene.pure.ts declares _toBeDisposed as Array<Nullable<IDisposable>> and never says it holds meshes."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "The TL;DR sentence opens with 'An engine owns the canvas and runs the render loop; your loop function calls scene.render()' and cites only [^scene-src], which has neither statement (no runRenderLoop in that file)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "'Nothing renders by itself' generalizes the ES6 guide's example loop into a rule the page does not state."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "3.1 omits the _renderViews() condition: render functions run only when !skipFrameRender && !_renderViews()."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "5.1 WebGL row: powerPreference defaults to \"high-performance\" only inside if (!this._doNotHandleContextLost); ThinEngine passes antialias ?? options.antialias (not unchanged) and forces options.antialias = false for a Safari 15.4 user agent."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "Role 4 restates the guides' code and figures; no section shows a run of the doc's own with real inputs and observed outputs (no probes, harness empty)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.2 step 4, replace the last sentence with: 'In the 9.40.0 code, onAfterCameraRenderObservable fires at the end of _renderForCamera, so once for each rendered camera including each sub-camera of a rig; onAfterRenderCameraObservable fires once per active camera in _processSubCameras, with the rig camera itself. The property comments say the reverse; the code governs.' Cite [^scene-src]. Move the comment-vs-code disagreement into 6.8 as a source conflict. Optionally add: 'If the prepass checks still switch cameras after the eighth, the frame draws no camera.'"
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.2 step 5, change 'meshes queued for disposal are disposed' to 'the objects queued in the scene's disposal list (_toBeDisposed, IDisposable items) are disposed' [^scene-src]."
+    },
+    {
+      "section": "## Summary",
+      "action": "Cite the sources for the opening clause: add [^abstract-engine] (runRenderLoop, frame loop) and [^es6] (the loop function calling scene.render()) to the TL;DR's first sentence, or split it so ✅[^scene-src] closes only the frame order and readiness part."
+    },
+    {
+      "section": "## 1. Mental model",
+      "action": "Replace 'Nothing renders by itself:' with 'The usual pattern, as in the ES6 guide:' or cite [^abstract-engine] and state only that frames are queued once a function is registered with runRenderLoop."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.1 change 'then every registered function in order unless skipFrameRender is set' to 'then every registered function in order, unless skipFrameRender is set or _renderViews() rendered the frame through views (child canvases)' [^abstract-engine]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the 5.1 WebGL row, write: 'antialias: ThinEngine passes antialias ?? options.antialias (undefined lets the browser decide), and a Safari 15.4 user-agent exception sets options.antialias to false; on a canvas preserveDrawingBuffer is false when unset, and powerPreference is \"high-performance\" when unset unless doNotHandleContextLost is true' [^thin-engine]."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: add one real run (for example a NullEngine scene logging the order of onBeforeRender, onAfterCameraRender and onAfterRenderCamera notifications) with its input and output, as a probe."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 78,
+    "claims": 78,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

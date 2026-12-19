@@ -1,0 +1,621 @@
+{
+ "profile": "pitfall",
+ "question": "What goes wrong when loading and animating assets in Babylon.js 9.x, and which false beliefs do users hold? Loaders never registered; __root__ and right- vs left-handed conversion (negative scale, rotationQuaternion set so .rotation is ignored); too many bones for shader uniforms and useTextureToStoreBoneMatrices; morph target limits; animation groups autoplaying or not, blending flags that do nothing without enableBlending/weights; Draco or meshopt decoder not found; disposing an AssetContainer or instantiated entries twice or not at all (leaks); still using deprecated SceneLoader methods.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/bonesSkeletons",
+   "cache": "cache/3124aa085bc2.txt",
+   "fetched": "2026-12-16T08:35:09Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation, facts about Babylon.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/morphTargets",
+   "cache": "cache/a083127cd8a4.txt",
+   "fetched": "2026-12-16T08:35:11Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation, facts about Babylon.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/importers/glTF",
+   "cache": "cache/4a03db068f17.txt",
+   "fetched": "2026-12-16T08:45:22Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation, facts about the glTF loader plugin)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/animation/advanced_animations",
+   "cache": "cache/374257d4f28f.txt",
+   "fetched": "2026-12-16T08:39:35Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation, facts about animation blending and weights)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://forum.babylonjs.com/t/assetcontainer-memory-leak/38843",
+   "cache": "cache/dcf334142819.txt",
+   "fetched": "2026-12-16T08:39:45Z",
+   "tier": "B",
+   "rank": 6,
+   "rule": null,
+   "rank_basis": "tier B: class (community forum thread; no saved page shows the answerers' maintainer role)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://forum.babylonjs.com/t/how-to-turn-off-animation-autostart-with-new-gltf-loader-options/54225",
+   "cache": "cache/2735f477e35e.txt",
+   "fetched": "2026-12-16T08:42:46Z",
+   "tier": "B",
+   "rank": 6,
+   "rule": null,
+   "rank_basis": "tier B: class (community forum thread)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "By default a vertex can be influenced by at most 4 bones, stored as four indices and four weights per vertex.",
+   "quote": "Babylon.js supports up to 4 bone influences per vertex by default:",
+   "loc": {
+    "heading": "Preparing a mesh for skinning",
+    "lines": [
+     140,
+     140
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "Active bone weights per vertex should sum to 1 and unused index/weight slots should be 0.",
+   "quote": "Active weights should add up to 1; set unused indices and weights to 0.",
+   "loc": {
+    "heading": "Preparing a mesh for skinning",
+    "lines": [
+     146,
+     146
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "On low-end hardware the per-vertex bone influence maximum drops to 3.",
+   "quote": "On low-end hardware, the maximum bones influences per vertex is reduced to 3.",
+   "loc": {
+    "heading": "Preparing a mesh for skinning",
+    "lines": [
+     200,
+     200
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Bone matrices are stored in a texture by default to save shader uniforms; useTextureToStoreBoneMatrices = false switches back to uniforms.",
+   "quote": "By default the system will try to store the bone matrices into a texture to save shader uniforms. If you still want to use shader uniforms, you can call: … skeleton.useTextureToStoreBoneMatrices = false;",
+   "loc": {
+    "heading": "Preparing a mesh for skinning",
+    "lines": [
+     202,
+     204
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "With computeBonesUsingShaders = true and useTextureToStoreBoneMatrices = false, bones use a static uniform array, which caps the total bone count of a skeleton at what the vertex shader's uniforms allow.",
+   "quote": "this latter configuration will set a limit on the total number of bones a skeleton can have (which depends on the number of uniforms a vertex shader can take)",
+   "loc": {
+    "heading": "Performance considerations",
+    "lines": [
+     716,
+     716
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "GPU skinning does 16 texture reads per vertex per instance per frame, 32 above 4 influences; 8 influences per vertex is the maximum Babylon.js supports.",
+   "quote": "the vertex shader code is doing 16 texture reads PER vertex PER instance PER frame (it's 32 if you have more than 4 influences per vertex - 8 being the maximum supported by Babylon.js)",
+   "loc": {
+    "heading": "Performance considerations",
+    "lines": [
+     704,
+     704
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "CPU skinning (computeBonesUsingShaders = false) cannot be combined with morph targets.",
+   "quote": "Warning: mesh.computeBonesUsingShaders = false is incompatible with morph targets! If you have to use morph targets, you must set mesh.computeBonesUsingShaders to true!",
+   "loc": {
+    "heading": "Performance considerations",
+    "lines": [
+     718,
+     718
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "Bone methods that return absolute transforms need the associated skinned mesh as an argument, because several skinned meshes can share one skeleton.",
+   "quote": "skeleton bone methods involving absolute transforms require the associated skinned mesh as an argument.",
+   "loc": {
+    "heading": "Sharing Skeletons Between Skinned Meshes",
+    "lines": [
+     880,
+     880
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "glTF does not support sharing a skeleton between skinned meshes with different transforms; the skinned mesh transforms are ignored.",
+   "quote": "Note that some engines (e.g., Unity3D) and glTF do not support sharing skeletons between skinned meshes with different transforms because the skinned mesh transforms are ignored in these cases.",
+   "loc": {
+    "heading": "Sharing Skeletons Between Skinned Meshes",
+    "lines": [
+     954,
+     954
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S2",
+   "summary": "A morph target must have exactly the same vertex count as the mesh it deforms.",
+   "quote": "A morph target must be built from a mesh with the EXACT same number of vertices as the original mesh.",
+   "loc": {
+    "heading": "Basics",
+    "lines": [
+     74,
+     74
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "A morph target whose influence is 0 is disabled.",
+   "quote": "Targets with influence = 0 are disabled.",
+   "loc": {
+    "heading": "How to Use Morph Targets",
+    "lines": [
+     124,
+     124
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "Normal, tangent and UV morphing are on by default and each can be switched off on the manager.",
+   "quote": "normal (can be turned off by calling manager.enableNormalMorphing = false) … tangents (can be turned off by calling manager.enableTangentMorphing = false) … uvs (can be turned off by calling manager.enableUVMorphing = false)",
+   "loc": {
+    "heading": "List of Morphable Properties",
+    "lines": [
+     228,
+     232
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "On WebGL2 and later, morph targets are stored in textures and GPU memory is the only limit.",
+   "quote": "On WebGL2+, Babylon.js uses textures to store the targets, so the only limit is GPU memory.",
+   "loc": {
+    "heading": "Limitations",
+    "lines": [
+     264,
+     264
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "On WebGL1, without float textures, targets fall back to being stored in mesh vertices.",
+   "quote": "On WebGL1, the system cannot store inside textures (it requires float textures) so as a fallback it will store the targets inside mesh vertices.",
+   "loc": {
+    "heading": "Limitations",
+    "lines": [
+     266,
+     266
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "Most browsers allow 16 vertex attributes per mesh and each morph target can add up to 4, so the attribute limit can quickly be exceeded.",
+   "quote": "Please be aware that most browsers are limited to 16 attributes per mesh. Adding a single morph target to a mesh adds up to 4 new attributes (position + normal + tangents + UVs). This could quickly exceed the maximum attributes limit.",
+   "loc": {
+    "heading": "Limitations",
+    "lines": [
+     268,
+     268
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "All targets in one manager, and the mesh itself, must share the same vertex count.",
+   "quote": "All targets within the same manager must have the same vertex count. … A mesh and its MorphTargetManager must have the same vertex count.",
+   "loc": {
+    "heading": "Limitations",
+    "lines": [
+     270,
+     272
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S3",
+   "summary": "The recommended setup is the @babylonjs/loaders npm package, registering the glTF importer with registerBuiltInLoaders.",
+   "quote": "When using the @babylonjs/loaders package, it is preferable to register the glTF file importer via the top-level dynamic loader registration function registerBuiltInLoaders.",
+   "loc": {
+    "heading": "Usage",
+    "lines": [
+     93,
+     93
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S3",
+   "summary": "A static import of the glTF loader is possible but not recommended.",
+   "quote": "If you want to import the glTF file importer statically (not recommended), you can do so via: … import \"@babylonjs/loaders/glTF/2.0\";",
+   "loc": {
+    "heading": "Usage",
+    "lines": [
+     95,
+     97
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "The Babylon CDN loader builds are meant for learning and experiments, not production.",
+   "quote": "The CDN should not be used in production environments.",
+   "loc": {
+    "heading": "Setup",
+    "lines": [
+     77,
+     77
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "For Draco, meshopt and KTX2/Basis data, Babylon by default downloads decoder files from its CDN and runs them in web workers, which can cause GDPR or CSP problems; the page recommends self-hosting.",
+   "quote": "By default, it will: … Download the required decoder files from the Babylon CDN. … Use web workers (if available) to execute the code. … This behavior can lead to issues like GDPR compliance concerns or CSP violations, so we recommend hosting these resources yourself.",
+   "loc": {
+    "heading": "Loading Codecs Locally",
+    "lines": [
+     125,
+     131
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "Decoder modules can be injected instead of fetched for KTX2 and Draco, but meshopt does not support injection yet.",
+   "quote": "Follow the steps in the ESM/NPM Support docs to set this up with the KTX2 and Draco decoders. (Note: Meshopt compression does not yet support injection.)",
+   "loc": {
+    "heading": "Via Resource Injection",
+    "lines": [
+     143,
+     143
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "The loader adds a __root__ node holding every glTF/GLB model; in default left-handed scenes the handedness conversion is applied to this root, and right-handed scenes need none.",
+   "quote": "A __root__ node is added to hold every glTF and GLB model. glTF uses a right-handed coordinate system. In Babylon.js's default left-handed scenes, the loader applies the coordinate conversion to this root; in a right-handed scene, no handedness conversion is needed.",
+   "loc": {
+    "heading": "The __root__ node",
+    "lines": [
+     206,
+     206
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "The scene's handedness must be set before loading, imported meshes must not be mirrored a second time, and loadedMeshes[0] is the __root__ node rather than the first model mesh.",
+   "quote": "Set the scene mode before loading. Do not mirror the imported meshes a second time. loadedMeshes[0] points to the added __root__ node and loadedMeshes[1] points to the first loaded mesh.",
+   "loc": {
+    "heading": "The __root__ node",
+    "lines": [
+     210,
+     210
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "In a left-handed scene with the default AUTO mode the __root__ gets rotationQuaternion [0, 1, 0, 0] and scaling [1, 1, -1]; in a right-handed scene its rotationQuaternion stays null.",
+   "quote": "With the default AUTO coordinate-system mode, its rotationQuaternion is [0, 1, 0, 0] and its scaling is [1, 1, -1] in a left-handed scene. In a right-handed scene, no conversion is needed: rotationQuaternion remains null and the Euler rotation is zero.",
+   "loc": {
+    "heading": "The __root__ node",
+    "lines": [
+     212,
+     212
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "A null rotationQuaternion on __root__ means the node uses Euler rotation, not that rotations were lost; a quaternion should be initialized only when absent.",
+   "quote": "A null quaternion means the node uses Euler rotation; it does not mean imported rotations were lost. … If your application needs a quaternion on this root, initialize it only when absent, preserving any existing quaternion or Euler rotation:",
+   "loc": {
+    "heading": "The __root__ node",
+    "lines": [
+     212,
+     214
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "An animation started with enableBlending = true interpolates from the object's current state.",
+   "quote": "You can start an animation with enableBlending = true to enable blending mode. This blended animation will interpolate FROM the current object's state.",
+   "loc": {
+    "heading": "Animation blending",
+    "lines": [
+     160,
+     160
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "The weight parameter of scene.beginWeightedAnimation defaults to 1.0.",
+   "quote": "Weight of this animation. 1.0 by default",
+   "loc": {
+    "heading": "Animation weights",
+    "lines": [
+     216,
+     216
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "An Animatable's weight must be between 0 and 1; -1 turns weight mode off and 0 makes the animation count as paused.",
+   "quote": "This value has to be between 0 and 1. In the same way, you can set it to -1 to turn the weight mode off. If you set the weight to 0, the animation will be considered paused.",
+   "loc": {
+    "heading": "Animation weights",
+    "lines": [
+     254,
+     255
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "Setting every animation on an asset to additive gives undesirable double transformations; one non-additive baseline is needed.",
+   "quote": "If all animations targeting an asset are set to additive, the results will likely be undesirable as all animations will be modifying all other animations, resulting in double transformations.",
+   "loc": {
+    "heading": "Additive animation blending",
+    "lines": [
+     281,
+     281
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S4",
+   "summary": "isAdditive is false by default on scene begin methods and on AnimationGroup; setting the group accessor sets it on all its Animatables.",
+   "quote": "This parameter is false by default and will set the new boolean isAdditive property of the resulting Animatable. … AnimationGroups also now have an isAdditive accessor which is false by default.",
+   "loc": {
+    "heading": "Additive animation blending",
+    "lines": [
+     283,
+     283
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S4",
+   "summary": "Additive blending only runs when weights are set to something other than the default -1, both on the additive animations and on the non-additive ones they blend with.",
+   "quote": "It's important to note that to use additive animations, you need to set a weight other than -1! -1 is the default value for the weight property, and if you leave this value, the special code required to blend additive animations will not be executed. In addition, regular non-additive animations that are to be blended with additive animations must also have weights other than -1.",
+   "loc": {
+    "heading": "Additive animation blending",
+    "lines": [
+     297,
+     297
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S4",
+   "summary": "An animationPropertiesOverride on a mesh or skeleton (for example enableBlending, blendingSpeed) overrides the child animations' own properties.",
+   "quote": "you can use an animationPropertiesOverride to specify some general properties for all child animations. These properties will override local animation properties:",
+   "loc": {
+    "heading": "Overriding properties",
+    "lines": [
+     301,
+     301
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S5",
+   "summary": "A user reported that repeatedly importing and disposing models through AssetContainers grew memory until it leaked (Babylon.js 5.x, 2023).",
+   "quote": "Using the two models repeatedly, the memory increases and eventually leads to a leak.",
+   "loc": {
+    "heading": "AssetContainer memory leak?",
+    "lines": [
+     30,
+     30
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S5",
+   "summary": "The answer in the thread names the leak causes: morph target managers leaking from glTF-loaded containers, running animations leaking when removed from the scene, and new retention sites in observables.",
+   "quote": "morphTargetManagers are leaking from assetContainer when loaded from GLTF … running animations are leaking when removing from the scene … some latest changes to our observables are creating new retention sites",
+   "loc": {
+    "heading": "AssetContainer memory leak?",
+    "lines": [
+     80,
+     84
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S5",
+   "summary": "The answer in the thread says the leaks are fixed by PR #13616.",
+   "quote": "should be fixed by Leak Fix by sebavan · Pull Request #13616 · BabylonJS/Babylon.js · GitHub",
+   "loc": {
+    "heading": "AssetContainer memory leak?",
+    "lines": [
+     94,
+     94
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S6",
+   "summary": "The older way to stop glTF animations autostarting was setting animationStartMode = 0 (NONE) on the glTF loader from SceneLoader.OnPluginActivatedObservable.",
+   "quote": "SceneLoader.OnPluginActivatedObservable.add(loader => { if (loader.name === 'gltf') { … (loader as any).animationStartMode = 0; // GLTFLoaderAnimationStartMode.NONE",
+   "loc": {
+    "heading": "How to turn off animation autostart with new gltf loader options?",
+    "lines": [
+     29,
+     32
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S6",
+   "summary": "With the newer loader options, the user's attempt did not work; the answer was that glTF options must be nested under pluginOptions.gltf (shown with importAnimationsAsync and GLTFLoaderAnimationStartMode.NONE).",
+   "quote": "However if you want to use the loader plugin options you have to do it this way: … await BABYLON.importAnimationsAsync(\"whatever.glb\", scene, { pluginOptions: { gltf: { animationStartMode: BABYLON.GLTFLoaderAnimationStartMode.NONE // your mode",
+   "loc": {
+    "heading": "How to turn off animation autostart with new gltf loader options?",
+    "lines": [
+     50,
+     55
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S6",
+   "summary": "For importAnimationsAsync, the answer also points to animationGroupLoadingMode = SceneLoaderAnimationGroupLoadingMode.Stop as an alternative that needs no loader options.",
+   "quote": "Did you try simply to set animationGroupLoadingMode to SceneLoaderAnimationGroupLoadingMode.Stop (1)? No loader options needed.",
+   "loc": {
+    "heading": "How to turn off animation autostart with new gltf loader options?",
+    "lines": [
+     48,
+     48
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "scene.animationPropertiesOverride is used when the animation target has no override of its own.",
+   "quote": "Please note that scene.animationPropertiesOverride will be used if the animation target does not contain one.",
+   "loc": {
+    "heading": "Overriding properties",
+    "lines": [
+     323,
+     323
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "The reporter still saw the leak on 5.50.1 and was told the merged fix would ship in the next version.",
+   "quote": "so, i install npm of last version babylon cores … etc (5.50.1) in my local project … The fix has only been merged now, it will be in the next version.",
+   "loc": {
+    "heading": "AssetContainer memory leak?",
+    "lines": [
+     104,
+     114
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "default weight of an animation",
+   "facts": [
+    "F27",
+    "F31"
+   ],
+   "note": "the same page gives 1.0 as the beginWeightedAnimation parameter default and -1 as the weight property default (weight mode off)"
+  },
+  {
+   "id": "X2",
+   "topic": "is the morph target count limited by vertex attributes?",
+   "facts": [
+    "F13",
+    "F15"
+   ],
+   "note": "WebGL2+ limit is GPU memory only; the 16-attribute limit applies to the WebGL1 vertex fallback, which F15's sentence does not state"
+  }
+ ]
+}

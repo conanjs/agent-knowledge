@@ -1,0 +1,1055 @@
+{
+  "profile": "practitioner",
+  "question": "How do teams actually build, run and upgrade Next.js 16 apps? The official deploying and production-checklist guidance, the Next.js 16 release post, the official Docker example (with-docker: its Dockerfile and next.config with output: \"standalone\", what it copies), running several instances behind a load balancer or on Kubernetes (shared cache, version skew), and how upgrades from 15 to 16 went (the codemod command and its output, what had to be fixed by hand). Concrete commands, Dockerfiles and config with their real output where the source shows it.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://nextjs.org/blog/next-16",
+      "cache": "cache/7405f8a4072c.txt",
+      "fetched": "2026-12-16T08:30:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official blog, release post for Next.js 16)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://nextjs.org/docs/app/guides/production-checklist",
+      "cache": "cache/e64df9bab77f.txt",
+      "fetched": "2026-12-16T08:30:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official docs, production checklist guide)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/examples/with-docker/Dockerfile",
+      "cache": "cache/e0d5da2f05dc.txt",
+      "fetched": "2026-12-16T08:31:10Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "github.com/vercel/next.js/",
+      "rank_basis": "tier A: github.com/vercel/next.js/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/examples/with-docker/README.md",
+      "cache": "cache/d8f1168d8da6.txt",
+      "fetched": "2026-12-16T08:31:10Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "github.com/vercel/next.js/",
+      "rank_basis": "tier A: github.com/vercel/next.js/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://nextjs.org/docs/app/guides/deploying-to-platforms",
+      "cache": "cache/fc32ac1cc60a.txt",
+      "fetched": "2026-12-16T08:33:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official docs, Deploying to Platforms guide, v16.5.2)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://nextjs.org/blog/nextjs-across-platforms",
+      "cache": "cache/987b60cc10aa.txt",
+      "fetched": "2026-12-16T08:34:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Next.js official blog, Adapter API post)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://www.intersol.si/articles/nextjs-16-in-production",
+      "cache": "cache/7ede5f79d2c0.txt",
+      "fetched": "2026-12-16T08:33:13Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering blog of an IT consultancy, first-hand 15 to 16 upgrade write-up)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://upstash.com/docs/redis/tutorials/nextjs_self_hosted_caching",
+      "cache": "cache/938a8697504c.txt",
+      "fetched": "2026-12-16T08:34:05Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (vendor engineering tutorial on its own docs site, facts about Next.js multi-instance caching)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The release post gives three ways to move to 16: the automated upgrade codemod from the canary tag, a manual npm install of next, react and react-dom at latest, or a new project.",
+      "quote": "npx @next/codemod@canary upgrade latest … npm install next@latest react@latest react-dom@latest",
+      "loc": {
+        "heading": "Next.js 16",
+        "lines": [
+          200,
+          204
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The post says the codemod may not migrate everything and points to the upgrade guide for the rest.",
+      "quote": "For cases where the codemod can't fully migrate your code, please read the upgrade guide.",
+      "loc": {
+        "heading": "Next.js 16",
+        "lines": [
+          209,
+          209
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "proxy.ts replaces middleware.ts and runs on the Node.js runtime; the migration is a file rename plus renaming the exported function to proxy.",
+      "quote": "proxy.ts replaces middleware.ts and makes the app’s network boundary explicit. proxy.ts runs on the Node.js runtime. What to do: Rename middleware.ts → proxy.ts and rename the exported function to proxy. Logic stays the same.",
+      "loc": {
+        "heading": "proxy.ts (formerly middleware.ts)",
+        "lines": [
+          257,
+          259
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "middleware.ts remains for Edge runtime cases but is deprecated and slated for removal.",
+      "quote": "Note: The middleware.ts file is still available for Edge runtime use cases, but it is deprecated and will be removed in a future version.",
+      "loc": {
+        "heading": "proxy.ts (formerly middleware.ts)",
+        "lines": [
+          269,
+          269
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The post shows the new next build terminal output, with Turbopack named and a time per build step.",
+      "quote": "▲ Next.js 16 (Turbopack) ✓ Compiled successfully in 615ms ✓ Finished TypeScript in 1114ms ✓ Collecting page data in 208ms ✓ Generating static pages in 239ms ✓ Finalizing page optimization in 5ms",
+      "loc": {
+        "heading": "Logging Improvements",
+        "lines": [
+          285,
+          291
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Turbopack is the default bundler; apps with custom webpack setups can keep webpack with the --webpack flag (next dev --webpack shown).",
+      "quote": "We're making Turbopack the default to bring these performance gains to every Next.js developer, no configuration required. For apps with custom webpack setups, you can continue using webpack by running: terminal next dev --webpack",
+      "loc": {
+        "heading": "Turbopack (stable)",
+        "lines": [
+          307,
+          311
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The behavior-changes table states Turbopack is the default for all apps and the build opt-out is next build --webpack.",
+      "quote": "Default bundler | Turbopack is now the default bundler for all apps; opt out with next build --webpack |",
+      "loc": {
+        "heading": "Behavior Changes",
+        "lines": [
+          528,
+          528
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "At 16.0 the Build Adapters API was an alpha, configured as experimental.adapterPath pointing to an adapter file.",
+      "quote": "we've worked with the community and deployment platforms to deliver the first alpha version of the Build Adapters API. … experimental: { adapterPath: require.resolve('./my-adapter.js'), },",
+      "loc": {
+        "heading": "Build Adapters API (alpha)",
+        "lines": [
+          340,
+          349
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "reactCompiler is stable but off by default; enabling it raises dev and build compile times because the compiler relies on Babel, and it needs babel-plugin-react-compiler installed.",
+      "quote": "The reactCompiler configuration option has been promoted from experimental to stable. It is not enabled by default as we continue gathering build performance data across different application types. Expect compile times in development and during builds to be higher when enabling this option as the React Compiler relies on Babel.",
+      "loc": {
+        "heading": "React Compiler Support (stable)",
+        "lines": [
+          360,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Install command given for the React Compiler plugin.",
+      "quote": "npm install babel-plugin-react-compiler@latest",
+      "loc": {
+        "heading": "React Compiler Support (stable)",
+        "lines": [
+          374,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Minimum Node.js for 16 is 20.9.0 (Node 18 dropped) and minimum TypeScript is 5.1.0.",
+      "quote": "Node.js 20.9+ | Minimum version now 20.9.0 (LTS); Node.js 18 no longer supported | … TypeScript 5+ | Minimum version now 5.1.0 |",
+      "loc": {
+        "heading": "Version Requirements",
+        "lines": [
+          482,
+          484
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "next lint is removed and next build no longer lints; a codemod moves projects to the ESLint CLI.",
+      "quote": "next lint command | Use Biome or ESLint directly; next build no longer runs linting. A codemod is available: npx @next/codemod@canary next-lint-to-eslint-cli . |",
+      "loc": {
+        "heading": "Removals",
+        "lines": [
+          496,
+          496
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "serverRuntimeConfig and publicRuntimeConfig are removed in favour of environment variables.",
+      "quote": "serverRuntimeConfig, publicRuntimeConfig | Use environment variables (.env files) |",
+      "loc": {
+        "heading": "Removals",
+        "lines": [
+          500,
+          500
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "images.qualities default changed to [75], and the quality prop is coerced to the closest allowed value.",
+      "quote": "images.qualities default | Changed from [1..100] to [75]; quality prop is now coerced to closest value in images.qualities |",
+      "loc": {
+        "heading": "Behavior Changes",
+        "lines": [
+          534,
+          534
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Every parallel route slot needs an explicit default.js or the build fails.",
+      "quote": "Parallel routes default.js | All parallel route slots now require explicit default.js files; builds fail without them. Create default.js that calls notFound() or returns null for previous behavior |",
+      "loc": {
+        "heading": "Behavior Changes",
+        "lines": [
+          554,
+          554
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Synchronous access to params, searchParams, cookies(), headers() and draftMode() is removed; they must be awaited.",
+      "quote": "Sync params, searchParams props access | Must use async: await params, await searchParams | … Sync cookies(), headers(), draftMode() access | Must use async: await cookies(), await headers(), await draftMode() |",
+      "loc": {
+        "heading": "Removals",
+        "lines": [
+          514,
+          516
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The checklist's pre-production step is to run next build locally to catch build errors, then next start to measure performance in a production-like environment.",
+      "quote": "Before going to production, you can run next build to build your application locally and catch any build errors, then run next start to measure the performance of your application in a production-like environment.",
+      "loc": {
+        "heading": "Before going to production",
+        "lines": [
+          403,
+          403
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Server Actions must check authentication and authorization inside each action, not rely on Proxy or layout/page checks alone.",
+      "quote": "Server Actions: Verify authentication and authorization inside each action. Do not rely on Proxy or layout or page level checks alone.",
+      "loc": {
+        "heading": "Security",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": ".env.* files should be git-ignored and only public variables given the NEXT_PUBLIC_ prefix.",
+      "quote": "Environment Variables: Ensure your .env.* files are added to .gitignore and only public variables are prefixed with NEXT_PUBLIC_.",
+      "loc": {
+        "heading": "Security",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Components using request-time APIs should be wrapped in Suspense; without Cache Components such APIs make the whole route (or app, from the root layout) dynamic.",
+      "quote": "Wrap the components that use them in <Suspense> so the rest of the route can still be prerendered. Without Cache Components, using them opts the entire route into Dynamic Rendering (or your whole application if used in the Root Layout).",
+      "loc": {
+        "heading": "Routing and rendering",
+        "lines": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "The checklist recommends @next/bundle-analyzer to find large modules in the JavaScript bundles.",
+      "quote": "Use the @next/bundle-analyzer plugin to analyze the size of your JavaScript bundles and identify large modules and dependencies",
+      "loc": {
+        "heading": "Analyzing bundles",
+        "lines": [
+          413,
+          413
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The official with-docker Dockerfile (at v16.5.2) pins Node.js 24.13.0-slim through a NODE_VERSION build argument and tells users to keep it on the latest LTS.",
+      "quote": "This Dockerfile uses Node.js 24.13.0-slim, which was the latest LTS version at the time of writing. … regularly update the NODE_VERSION ARG to the latest LTS version. … ARG NODE_VERSION=24.13.0-slim",
+      "loc": {
+        "heading": "# Stage 1: Dependencies Installation Stage",
+        "lines": [
+          10,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The dependencies stage installs with a frozen lockfile, choosing npm ci, yarn or pnpm by which lockfile exists, and fails when none is found.",
+      "quote": "if [ -f package-lock.json ]; then \\ npm ci --no-audit --no-fund; \\ elif [ -f yarn.lock ]; then \\ corepack enable yarn && yarn install --frozen-lockfile --production=false; \\ elif [ -f pnpm-lock.yaml ]; then \\ corepack enable pnpm && pnpm install --frozen-lockfile; \\ else \\ echo \"No lockfile found.\" && exit 1; \\",
+      "loc": {
+        "heading": "# Stage 1: Dependencies Installation Stage",
+        "lines": [
+          26,
+          33
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "A BuildKit cache mount on /app/.next/cache speeds rebuilds but keeps the build's fetch cache out of the final image.",
+      "quote": "This caches the .next/cache directory across builds, but it also prevents … .next/cache/fetch-cache from being included in the final image, meaning … cached fetch responses from the build won't be available at runtime.",
+      "loc": {
+        "heading": "# Stage 2: Build Next.js application in standalone mode",
+        "lines": [
+          60,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The runner stage sets NODE_ENV=production, PORT=3000 and HOSTNAME=0.0.0.0.",
+      "quote": "ENV NODE_ENV=production ENV PORT=3000 ENV HOSTNAME=\"0.0.0.0\"",
+      "loc": {
+        "heading": "# Stage 3: Run Next.js application",
+        "lines": [
+          84,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "The runner copies public/, creates a .next folder owned by node for the prerender cache, then copies .next/standalone to the app root and .next/static to .next/static.",
+      "quote": "COPY --from=builder --chown=node:node /app/public ./public … RUN mkdir .next RUN chown node:node .next … COPY --from=builder --chown=node:node /app/.next/standalone ./ COPY --from=builder --chown=node:node /app/.next/static ./.next/static",
+      "loc": {
+        "heading": "# Stage 3: Run Next.js application",
+        "lines": [
+          94,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Copying .next/cache into the image is left commented out, as an option to have build-time fetch cache available at startup.",
+      "quote": "If you want to persist the fetch cache generated during the build so that … COPY --from=builder --chown=node:node /app/.next/cache ./.next/cache",
+      "loc": {
+        "heading": "# Stage 3: Run Next.js application",
+        "lines": [
+          105,
+          107
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "The container runs as the non-root node user, exposes port 3000 and starts the standalone server with node server.js.",
+      "quote": "USER node … EXPOSE 3000 … CMD [\"node\", \"server.js\"]",
+      "loc": {
+        "heading": "# Stage 3: Run Next.js application",
+        "lines": [
+          110,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The README gives the plain docker build and docker run commands for the Node.js image.",
+      "quote": "docker build -t nextjs-standalone-image . … docker run -p 3000:3000 nextjs-standalone-image",
+      "loc": {
+        "heading": "### Using Docker Build",
+        "lines": [
+          54,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "To add Docker to an existing project: copy the Dockerfile and .dockerignore and set output: \"standalone\" in next.config.",
+      "quote": "1. Copy the [`Dockerfile`](https://github.com/vercel/next.js/blob/canary/examples/with-docker/Dockerfile) (or [`Dockerfile.bun`](https://github.com/vercel/next.js/blob/canary/examples/with-docker/Dockerfile.bun) for Bun) to your project root. 2. Copy the [`.dockerignore`](https://github.com/vercel/next.js/blob/canary/examples/with-docker/.dockerignore) to your project root. 3. Add the following to your `next.config.js` (or `next.config.ts`):",
+      "loc": {
+        "heading": "### In existing projects",
+        "lines": [
+          77,
+          79
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Standalone output produces a .next/standalone folder with only the files needed to run the app, for smaller images and faster startup.",
+      "quote": "When enabled, Next.js generates a `.next/standalone` directory containing only the essential files needed to run your application, excluding unnecessary dependencies and files. This results in significantly smaller Docker images and faster container startup times.",
+      "loc": {
+        "heading": "### Next.js Standalone Mode",
+        "lines": [
+          127,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The .next directory is made writable by the node user because the server writes the prerender cache and optimized images at runtime.",
+      "quote": "**Writable `.next` directory**: The `.next` directory is created and owned by the `node` user so the server can write prerender cache and optimized images at runtime",
+      "loc": {
+        "heading": "### Dockerfile Highlights (Node.js)",
+        "lines": [
+          139,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "The slim image (glibc, about 226MB) is chosen over Alpine (musl) for npm compatibility; Alpine is about 100MB smaller.",
+      "quote": "The slim variant provides optimal compatibility with npm packages and native dependencies while maintaining a smaller image size (~226MB). Slim uses glibc (standard Linux), ensuring better compatibility than Alpine's musl libc, which can cause issues with some npm packages.",
+      "loc": {
+        "heading": "### Dockerfile.bun Highlights (Bun)",
+        "lines": [
+          150,
+          150
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "The example's .dockerignore excludes .env, so values from .env are undefined in the container even though next build && next start works locally.",
+      "quote": "The [`.dockerignore`](./.dockerignore) in this example **excludes `.env`** … a value you rely on from `.env` is `undefined` inside the container, even though the same code works with `next build && next start` locally.",
+      "loc": {
+        "heading": "## Environment Variables",
+        "lines": [
+          166,
+          168
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Server-side secrets are passed at run time (docker run -e or compose environment), which keeps one image promotable across environments.",
+      "quote": "docker run -p 3000:3000 -e MY_SECRET=value nextjs-standalone-image … Prefer this wherever it works: it keeps one image promotable across environments instead of baking values into a per-environment build.",
+      "loc": {
+        "heading": "### Secrets and server-only values: pass them at run time",
+        "lines": [
+          175,
+          190
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "NEXT_PUBLIC_* values used by Client Components are inlined at build time, so they must be build arguments in the builder stage.",
+      "quote": "`NEXT_PUBLIC_*` values referenced from Client Components are inlined into the JavaScript sent to the browser, so they have to be present while `next build` runs. Add them to the builder stage:",
+      "loc": {
+        "heading": "### Public values needed in the client bundle: use a build argument",
+        "lines": [
+          203,
+          203
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Any env file in the build context is copied into .next/standalone and so ships in the image.",
+      "quote": "Any env file that **is** present in the build context is also copied into `.next/standalone` by `output: \"standalone\"`, and this Dockerfile copies that directory wholesale into the runner stage. The file therefore ships inside the image and is readable by anyone who can pull it.",
+      "loc": {
+        "heading": "### Public values needed in the client bundle: use a build argument",
+        "lines": [
+          221,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "The README lists container platforms the example deploys to, including any Kubernetes cluster.",
+      "quote": "This example can be deployed to any container-based platform: … Any Kubernetes cluster",
+      "loc": {
+        "heading": "## Deployment",
+        "lines": [
+          227,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "The README lists Node.js 20+ as a prerequisite for the example.",
+      "quote": "- [Node.js 20+](https://nodejs.org/)",
+      "loc": {
+        "heading": "## Prerequisites",
+        "lines": [
+          21,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "The minimum platform requirement is a Node.js server; one next start process supports every feature, and extra infrastructure mainly adds performance and multi-instance consistency.",
+      "quote": "To run Next.js, your platform needs a Node.js server. That's it. A single next start process handles every Next.js feature correctly: Server Components, ISR, PPR, Cache Components, Server Actions, Proxy, and after().",
+      "loc": {
+        "heading": "Minimum Requirements",
+        "lines": [
+          317,
+          319
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "In multi-instance deployments a shared cache and tag coordination limit divergence between instances; sharp is the only extra dependency (for image optimization).",
+      "quote": "In multi-instance deployments, shared cache and tag coordination reduce stale divergence between instances. The only additional dependency is the sharp package, which is required for Image Optimization.",
+      "loc": {
+        "heading": "Minimum Requirements",
+        "lines": [
+          319,
+          319
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "On-demand ISR needs a shared cache for tag propagation across instances; time-based ISR works per instance.",
+      "quote": "ISR (time-based) | No | Recommended | No | Works per-instance without shared cache | … ISR (on-demand) | No | Recommended | No | Tag propagation needs shared cache for multi-instance |",
+      "loc": {
+        "heading": "Feature Support Matrix",
+        "lines": [
+          341,
+          343
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The feature matrix lists Proxy / Middleware as running at edge or origin, needing neither streaming nor shared cache.",
+      "quote": "Proxy / Middleware | No | No | No | Runs at edge or origin |",
+      "loc": {
+        "heading": "Feature Support Matrix",
+        "lines": [
+          349,
+          349
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Streaming means the platform must not buffer responses before sending them.",
+      "quote": "Streaming Required means the platform must support chunked transfer encoding or HTTP/2 streaming and must not buffer the response before sending it to the client.",
+      "loc": {
+        "heading": "Feature Support Matrix",
+        "lines": [
+          355,
+          355
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "Use cacheHandler for ISR and server response caching and cacheHandlers for 'use cache'; without a shared cache, revalidation does not propagate across instances.",
+      "quote": "For ISR and server response caching, use cacheHandler. For 'use cache' entries, use cacheHandlers. Without shared cache, each instance maintains its own cache independently — features still work correctly on each instance, but revalidation events don't propagate across instances.",
+      "loc": {
+        "heading": "Feature Support Matrix",
+        "lines": [
+          357,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "Most community adapters today deploy Next.js as a Docker container or Node.js server.",
+      "quote": "Most community adapters today deploy Next.js as a Docker container or Node.js server without leveraging CDN-specific primitives like edge KV or PPR resuming.",
+      "loc": {
+        "heading": "CDN Infrastructure Compatibility",
+        "lines": [
+          377,
+          377
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "cacheHandler (singular) covers ISR, route handlers, patched fetch/unstable_cache and image optimization; cacheHandlers (plural) configures 'use cache' backends.",
+      "quote": "cacheHandler (singular) covers server cache paths like ISR, route handlers, patched fetch/unstable_cache, and image optimization. cacheHandlers (plural) configures 'use cache' directive backends.",
+      "loc": {
+        "heading": "Adapters",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "The Deployment Adapter API runs at build time and produces platform-specific output; Vercel's adapter uses the same public API.",
+      "quote": "Next.js provides a Deployment Adapter API that lets platforms customize how Next.js applications are built and deployed for their infrastructure. Adapters run at build time and produce platform-specific output from the standard Next.js build.",
+      "loc": {
+        "heading": "Adapters",
+        "lines": [
+          381,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "Next.js 16.2 made the Adapter API stable, built with OpenNext, Netlify, Cloudflare, AWS Amplify and Google Cloud.",
+      "quote": "Next.js 16.2 introduced a stable Adapter API, built in collaboration with OpenNext, Netlify, Cloudflare, AWS Amplify, and Google Cloud.",
+      "loc": {
+        "heading": "Next.js Across Platforms: Adapters, OpenNext, and Our Commitments",
+        "lines": [
+          127,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "Many apps run as a single next start server; scaling to several instances requires cache sync, revalidation propagation and reliable streaming.",
+      "quote": "Many Next.js apps are deployed as a single Node.js server running next start. … But scaling apps usually involves running multiple server instances. When you do, some things need to work correctly out of the box: cached content needs to stay synchronized across instances, on-demand revalidation needs to propagate, and streaming needs to work reliably.",
+      "loc": {
+        "heading": "How we got here",
+        "lines": [
+          139,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "Adapters implement two hooks, modifyConfig and onBuildComplete, and breaking changes to them require a new Next.js major.",
+      "quote": "Adapters implement two hooks: modifyConfig (when configuration loads) and onBuildComplete (when the full output is available). Breaking changes require a new major version of Next.js.",
+      "loc": {
+        "heading": "The Adapter API",
+        "lines": [
+          165,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "At launch the Vercel and Bun adapters shipped; Netlify, Cloudflare and AWS (via OpenNext) adapters were in development.",
+      "quote": "Vercel adapter: open source, maps Next.js output to Vercel's serverless and CDN infrastructure. … Bun adapter: a reference adapter … Adapters for Netlify, Cloudflare, and AWS through OpenNext are in active development, with expected releases later this year.",
+      "loc": {
+        "heading": "Verified adapters",
+        "lines": [
+          189,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "The author's site runs Next.js 16 with React 19.2 as a standalone Docker image, and the article is written from that real upgrade.",
+      "quote": "This site runs on Next.js 16 with React 19.2, deployed as a standalone Docker image. Everything below is written from the perspective of a real upgrade",
+      "loc": {
+        "heading": "Next.js 16 in Production: What Actually Changed and How to Upgrade",
+        "lines": [
+          28,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "Their existing --turbopack dev script flag became redundant; opting out of Turbopack needs --webpack.",
+      "quote": "The --turbopack flag in scripts like ours (\"dev\": \"next dev --turbopack\") is now redundant, and opting out requires --webpack.",
+      "loc": {
+        "heading": "Turbopack Is the Default",
+        "lines": [
+          69,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "A webpack() function in next.config is the main migration risk; common needs have Turbopack equivalents, plugins hooking webpack internals do not.",
+      "quote": "Custom webpack config is the main migration risk. If next.config has a webpack() function, the build will flag it. Most common needs (SVG loaders, aliases) have Turbopack equivalents under the turbopack config key, but plugins that hook into webpack internals do not.",
+      "loc": {
+        "heading": "Turbopack Is the Default",
+        "lines": [
+          73,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "The author keeps proxy logic to redirects, rewrites and headers, and puts data authorization in the Server Component or Route Handler.",
+      "quote": "proxy.ts runs on the Node.js runtime. middleware.ts still works for Edge runtime cases but is deprecated. Keep proxy logic thin: redirects, rewrites, header manipulation.",
+      "loc": {
+        "heading": "middleware.ts Becomes proxy.ts",
+        "lines": [
+          92,
+          92
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "Removal of the sync request-API shim made the async form mandatory; the codemod handles most cases.",
+      "quote": "If you deferred this migration in 15, it's mandatory now. The codemod handles most cases: npx @next/codemod@canary upgrade latest.",
+      "loc": {
+        "heading": "Breaking Changes That Will Bite You",
+        "lines": [
+          110,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "After next lint was removed they call ESLint directly in CI, otherwise linting silently stops.",
+      "quote": "Call ESLint directly (this site uses eslint src --max-warnings 0) and make sure CI runs it as a separate step. Otherwise linting silently stops happening.",
+      "loc": {
+        "heading": "Breaking Changes That Will Bite You",
+        "lines": [
+          112,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "Because images.qualities defaults to [75], they listed qualities [75, 80, 85] explicitly.",
+      "quote": "If your components use quality={85}, add it to the config explicitly, as this site does with qualities: [75, 80, 85].",
+      "loc": {
+        "heading": "Breaking Changes That Will Bite You",
+        "lines": [
+          116,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "Node.js 20.9+ and TypeScript 5.1+ are required; the author says to check the Docker base image first.",
+      "quote": "Platform minimums. Node.js 20.9+ and TypeScript 5.1+. Check your Docker base image before checking anything else.",
+      "loc": {
+        "heading": "Breaking Changes That Will Bite You",
+        "lines": [
+          122,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "Their checklist: build and smoke-test the production standalone image, not only next dev, and defer Cache Components to a separate change.",
+      "quote": "Build the production image and smoke-test it, not just next dev. Standalone output (output: \"standalone\") behaves differently from the dev server, and that's where configuration mistakes surface. … Leave Cache Components for a separate, deliberate change.",
+      "loc": {
+        "heading": "A Practical Upgrade Checklist",
+        "lines": [
+          168,
+          170
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "For App Router projects on 15 the author judges the upgrade to be about a day of mechanical changes.",
+      "quote": "For most App Router projects already on 15, the upgrade is a day of mechanical changes followed by a decision about whether to adopt Cache Components.",
+      "loc": {
+        "heading": "Final Takeaway",
+        "lines": [
+          174,
+          174
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S8",
+      "summary": "Self-hosted instances each keep their own memory and disk cache, so behind a load balancer they recompute values and revalidateTag() on one does not reach the others; the cache is lost on restart.",
+      "quote": "When you self-host Next.js with next start or a Docker image, each instance keeps its own cache in memory and on its local disk. Run two or more instances behind a load balancer and they stop agreeing: one instance computes a value that the others compute again, and revalidateTag() on one instance does not invalidate the others. The cache is also lost on every restart.",
+      "loc": {
+        "heading": "Self-hosted Next.js caching with Upstash Redis",
+        "lines": [
+          194,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S8",
+      "summary": "The tutorial dates cacheHandlers (for 'use cache') to Next.js 16 and cacheHandler (ISR, route handlers, fetch cache, unstable_cache) to 14.1, and was tested on 16.4.",
+      "quote": "cacheHandlers (plural) | \"use cache\" and \"use cache: remote\" functions and components (Cache Components) | Next.js 16 | … cacheHandler (singular) | ISR pages, route handler responses, the fetch cache and unstable_cache | Next.js 14.1 | … The code below was tested with Next.js 16.4 and @upstash/redis 1.41.",
+      "loc": {
+        "heading": "Self-hosted Next.js caching with Upstash Redis",
+        "lines": [
+          215,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S8",
+      "summary": "Plain 'use cache' keeps the in-memory cache; only 'use cache: remote' goes to the registered remote handler.",
+      "quote": "The remote handler serves \"use cache: remote\". Plain \"use cache\" keeps using the built-in in-memory cache, so you choose per function what goes to Redis.",
+      "loc": {
+        "heading": "Step 2: Cache handler for \"use cache\"",
+        "lines": [
+          280,
+          282
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S8",
+      "summary": "Test procedure: build once, start two next start instances on ports 3001 and 3002; the second returns the first's value at once.",
+      "quote": "Build once and start two instances on different ports: npm run buildnpx next start -p 3001 &npx next start -p 3002 & … Open http://localhost:3002: it returns at once with the same generatedAt, computed by the first instance.",
+      "loc": {
+        "heading": "Step 4: Check it across two instances",
+        "lines": [
+          308,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S8",
+      "summary": "Invalidating a tag on one instance makes the other compute a fresh value.",
+      "quote": "Invalidate the tag on one instance and load the other: … http://localhost:3002 computes a new value instead of serving the old one.",
+      "loc": {
+        "heading": "Step 4: Check it across two instances",
+        "lines": [
+          322,
+          326
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S8",
+      "summary": "With a shared cacheHandler they set cacheMaxMemorySize: 0 so instances do not serve from their own in-memory copy.",
+      "quote": "Register it next to the other handler, and set cacheMaxMemorySize: 0 so instances do not serve from their own in-memory copy:",
+      "loc": {
+        "heading": "Optional: ISR, fetch and unstable_cache",
+        "lines": [
+          353,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S8",
+      "summary": "With output: \"standalone\", the handler file and its client library are copied into .next/standalone, so the standard standalone Dockerfile works unchanged.",
+      "quote": "With output: \"standalone\" in next.config.ts, Next.js copies the handler file and @upstash/redis into .next/standalone, so the usual standalone Dockerfile works unchanged. Start it with node server.js.",
+      "loc": {
+        "heading": "Docker and other hosts",
+        "lines": [
+          365,
+          367
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S8",
+      "summary": "Run the same build on every instance; 'use cache' keys include the build ID, so a new deploy starts empty; per-instance builds need the same NEXT_SERVER_ACTIONS_ENCRYPTION_KEY and a deploymentId.",
+      "quote": "Run the same build on every instance. Cache keys for \"use cache\" include the build ID, so a new deploy starts with empty entries and the old ones expire through their TTL. If you build per instance, set the same NEXT_SERVER_ACTIONS_ENCRYPTION_KEY and a deploymentId for all of them, as described in the Next.js self-hosting guide.",
+      "loc": {
+        "heading": "Docker and other hosts",
+        "lines": [
+          373,
+          377
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "status and config key of the Adapter API",
+      "facts": [
+        "F8",
+        "F49"
+      ],
+      "note": "the 16.0 release post calls it an alpha under experimental.adapterPath; the 2026 blog post says 16.2 made it stable (a later version, not necessarily a contradiction)"
+    },
+    {
+      "id": "X2",
+      "topic": "where Proxy runs",
+      "facts": [
+        "F3",
+        "F43",
+        "F56"
+      ],
+      "note": "the release post and the practitioner say proxy.ts runs on the Node.js runtime; the Deploying to Platforms matrix lists Proxy / Middleware as running at edge or origin"
+    },
+    {
+      "id": "X3",
+      "topic": "minimum Node.js version",
+      "facts": [
+        "F39",
+        "F11",
+        "F60"
+      ],
+      "note": "the with-docker README says Node.js 20+ while the release post and the practitioner say 20.9+"
+    },
+    {
+      "id": "X4",
+      "topic": "is a shared cache needed with several instances",
+      "facts": [
+        "F45",
+        "F63"
+      ],
+      "note": "the official guide says features still work per instance and only revalidation does not propagate; the vendor tutorial frames it as instances that stop agreeing and recompute values"
+    }
+  ]
+}

@@ -1,0 +1,1239 @@
+{
+  "profile": "ground-truth",
+  "question": "What exactly does Vue do, step by step, to turn a template into DOM updates, with each rule's modal verb and exact values? Vue 3.5.47 (tag v3.5.47) and Vapor mode at 3.6.0-rc.19 (tag v3.6.0-rc.19): compiler-core pipeline and transforms, PatchFlags and ShapeFlags values, block / dynamicChildren collection, renderer.ts patch dispatch and children diff, and compiler-vapor output.",
+  "terms": [
+    "patch",
+    "patch flag",
+    "PatchFlags",
+    "ShapeFlags",
+    "shape flag",
+    "optimized mode",
+    "block",
+    "dynamicChildren",
+    "openBlock",
+    "createElementBlock",
+    "setupBlock",
+    "patchBlockChildren",
+    "patchKeyedChildren",
+    "patchUnkeyedChildren",
+    "longest increasing subsequence",
+    "CACHED",
+    "BAIL",
+    "cacheStatic",
+    "transformElement",
+    "template()",
+    "renderEffect"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://github.com/vuejs/core/tree/v3.5.47/packages/compiler-core",
+      "cache": "cache/ffb71a60e1a9.txt",
+      "fetched": "2026-12-16T08:35:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core repository at release tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/renderer.ts",
+      "cache": "cache/89af575ae6bd.txt",
+      "fetched": "2026-12-16T08:35:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/shared/src/patchFlags.ts",
+      "cache": "cache/9e3e5c0dd984.txt",
+      "fetched": "2026-12-16T08:25:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/shared/src/shapeFlags.ts",
+      "cache": "cache/1336f7bbdcf9.txt",
+      "fetched": "2026-12-16T08:35:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vuejs.org/api/built-in-directives.html",
+      "cache": "cache/0bbce5775649.txt",
+      "fetched": "2026-12-16T08:26:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/tree/v3.6.0-rc.19/packages/compiler-vapor",
+      "cache": "cache/404f880f992a.txt",
+      "fetched": "2026-12-16T08:35:16Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core repository at tag v3.6.0-rc.19)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/vnode.ts",
+      "cache": "cache/218f7421afd6.txt",
+      "fetched": "2026-12-16T08:40:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-core/src/transforms/cacheStatic.ts",
+      "cache": "cache/f4ac3732db3e.txt",
+      "fetched": "2026-12-16T08:40:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-core/src/transforms/transformElement.ts",
+      "cache": "cache/c00ac80ffcc1.txt",
+      "fetched": "2026-12-16T08:40:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/compiler-vapor/__tests__/__snapshots__/compile.spec.ts.snap",
+      "cache": "cache/fb19249b059e.txt",
+      "fetched": "2026-12-16T08:39:32Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core test snapshot of compiler-vapor output at tag v3.6.0-rc.19)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The seeded compiler-core directory page at v3.5.47 shows only a file listing (__tests__, src, LICENSE, README.md, index.js, package.json) and a README whose only text is the package name; it states no mechanism.",
+      "quote": "View all files | README.md @vue/compiler-core",
+      "loc": {
+        "heading": "Folders and files",
+        "lines": [
+          317,
+          322
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S6",
+      "summary": "The seeded compiler-vapor directory page at v3.6.0-rc.19 shows only a file listing and a README whose only text is the package name; it states no mechanism.",
+      "quote": "View all files | README.md @vue/compiler-vapor",
+      "loc": {
+        "heading": "Folders and files",
+        "lines": [
+          305,
+          310
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S2",
+      "summary": "patch() defaults its optimized argument to whether the new vnode has dynamicChildren (forced off during dev HMR updates).",
+      "quote": "optimized = __DEV__ && isHmrUpdating ? false : !!n2.dynamicChildren,",
+      "loc": {
+        "heading": "const patch: PatchFn = (",
+        "lines": [
+          398,
+          398
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "patch() returns at once when old and new vnode are the same object; when they are not the same type (isSameVNodeType false) it unmounts the old tree and mounts the new one in its place.",
+      "quote": "patching & not same type, unmount old tree if (n1 && !isSameVNodeType(n1, n2)) { anchor = getNextHostNode(n1) unmount(n1, parentComponent, parentSuspense, true) n1 = null",
+      "loc": {
+        "heading": "const patch: PatchFn = (",
+        "lines": [
+          404,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "A new vnode with the BAIL patch flag turns optimized mode off and drops its dynamicChildren.",
+      "quote": "if (n2.patchFlag === PatchFlags.BAIL) { optimized = false n2.dynamicChildren = null }",
+      "loc": {
+        "heading": "const patch: PatchFn = (",
+        "lines": [
+          411,
+          414
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "patch() first switches on vnode type: Text, Comment, Static and Fragment get their own handlers; a Static vnode is mounted when there is no old vnode and is only patched in dev builds.",
+      "quote": "switch (type) { case Text: processText(n1, n2, container, anchor) break case Comment: processCommentNode(n1, n2, container, anchor) break case Static: if (n1 == null) { mountStaticNode(n2, container, anchor, namespace) } else if (__DEV__) { patchStaticNode(n1, n2, container, namespace) }",
+      "loc": {
+        "heading": "const patch: PatchFn = (",
+        "lines": [
+          430,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "For any other type, patch() dispatches by shapeFlag bits: ELEMENT goes to processElement, COMPONENT to processComponent.",
+      "quote": "if (shapeFlag & ShapeFlags.ELEMENT) { processElement( … } else if (shapeFlag & ShapeFlags.COMPONENT) { processComponent(",
+      "loc": {
+        "heading": "const patch: PatchFn = (",
+        "lines": [
+          458,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "TELEPORT and SUSPENSE shape flags hand the vnode to the Teleport or Suspense implementation's own process(); an unknown type only warns in dev.",
+      "quote": "} else if (shapeFlag & ShapeFlags.TELEPORT) { ;(type as typeof TeleportImpl).process( … } else if (__FEATURE_SUSPENSE__ && shapeFlag & ShapeFlags.SUSPENSE) { ;(type as typeof SuspenseImpl).process(",
+      "loc": {
+        "heading": "const patch: PatchFn = (",
+        "lines": [
+          482,
+          496
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "patchElement ORs the old vnode's FULL_PROPS bit into the new flag, because a user-cloned compiler vnode de-opts to FULL_PROPS.",
+      "quote": "take the old vnode's patch flag into account since user may clone a compiler-generated vnode, which de-opts to FULL_PROPS patchFlag |= n1.patchFlag & PatchFlags.FULL_PROPS",
+      "loc": {
+        "heading": "const patchElement = (",
+        "lines": [
+          867,
+          869
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "patchElement forces a full diff (patchFlag 0, optimized off, no dynamicChildren) when the old vnode has no dynamicChildren or a different number of them.",
+      "quote": "Force full diff when block metadata is unstable. (dynamicChildren && (!n1.dynamicChildren || n1.dynamicChildren.length !== dynamicChildren.length)) ) { patchFlag = 0 optimized = false dynamicChildren = null",
+      "loc": {
+        "heading": "const patchElement = (",
+        "lines": [
+          888,
+          895
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "With dynamicChildren, patchElement patches only the block's dynamic children via patchBlockChildren; otherwise, when not optimized, it does a full children diff with patchChildren.",
+      "quote": "if (dynamicChildren) { patchBlockChildren( n1.dynamicChildren!, dynamicChildren, el, … } else if (!optimized) { full diff patchChildren(",
+      "loc": {
+        "heading": "const patchElement = (",
+        "lines": [
+          907,
+          923
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "A positive patch flag means compiler-generated code, so patchElement takes the fast path; old and new nodes are guaranteed to have the same shape.",
+      "quote": "if (patchFlag > 0) { the presence of a patchFlag means this element's render code was generated by the compiler and can take the fast path. in this path old node and new node are guaranteed to have the same shape (i.e. at the exact same position in the source template)",
+      "loc": {
+        "heading": "const patchElement = (",
+        "lines": [
+          936,
+          940
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "FULL_PROPS makes patchElement run a full props diff; otherwise CLASS patches class only when it changed, and STYLE always calls hostPatchProp for style.",
+      "quote": "if (patchFlag & PatchFlags.FULL_PROPS) { element props contain dynamic keys, full diff needed patchProps(el, oldProps, newProps, parentComponent, namespace) } else { … if (patchFlag & PatchFlags.CLASS) { if (oldProps.class !== newProps.class) { hostPatchProp(el, 'class', null, newProps.class, namespace) … if (patchFlag & PatchFlags.STYLE) { hostPatchProp(el, 'style', oldProps.style, newProps.style, namespace)",
+      "loc": {
+        "heading": "const patchElement = (",
+        "lines": [
+          941,
+          956
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "PROPS iterates only the keys in vnode.dynamicProps and patches a key when its value changed, or always for 'value'; dynamic keys like :[foo] bail to a full diff.",
+      "quote": "Note dynamic keys like :[foo]=\"bar\" will cause this optimization to bail out and go through a full diff because we need to unset the old key if (patchFlag & PatchFlags.PROPS) { if the flag is present then dynamicProps must be non-null const propsToUpdate = n2.dynamicProps! … if (next !== prev || key === 'value') {",
+      "loc": {
+        "heading": "const patchElement = (",
+        "lines": [
+          963,
+          973
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "TEXT sets the element's text only when the old and new children strings differ; with no patch flag and no optimization, patchElement does a full props diff.",
+      "quote": "if (patchFlag & PatchFlags.TEXT) { if (n1.children !== n2.children) { hostSetElementText(el, n2.children as string) } } } else if (!optimized && dynamicChildren == null) { unoptimized, full diff patchProps(el, oldProps, newProps, parentComponent, namespace)",
+      "loc": {
+        "heading": "const patchElement = (",
+        "lines": [
+          982,
+          989
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "patchBlockChildren is the block fast path: it walks the new dynamicChildren array and patches each against the old one at the same index, with optimized set to true.",
+      "quote": "The fast path for blocks. const patchBlockChildren: PatchBlockChildrenFn = ( … for (let i = 0; i < newChildren.length; i++) { const oldVNode = oldChildren[i] const newVNode = newChildren[i]",
+      "loc": {
+        "heading": "The fast path for blocks.",
+        "lines": [
+          1000,
+          1012
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "patchBlockChildren looks up the real parent DOM node only for a Fragment, a type change, or a component/teleport/suspense; otherwise it passes the block element as container.",
+      "quote": "In the case of a Fragment, we need to provide the actual parent of the Fragment itself so it can move its children. (oldVNode.type === Fragment || … !isSameVNodeType(oldVNode, newVNode) || … oldVNode.shapeFlag & (ShapeFlags.COMPONENT | ShapeFlags.TELEPORT | ShapeFlags.SUSPENSE)) ? hostParentNode(oldEl)! : … fallbackContainer",
+      "loc": {
+        "heading": "const patchBlockChildren: PatchBlockChildrenFn = (",
+        "lines": [
+          1020,
+          1032
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "A STABLE_FRAGMENT (template root or <template v-for>) with matching dynamicChildren lengths skips children order and only patches its dynamicChildren.",
+      "quote": "a stable fragment (template root or <template v-for>) doesn't need to patch children order, but it may contain dynamicChildren. patchBlockChildren(",
+      "loc": {
+        "heading": "const processFragment = (",
+        "lines": [
+          1149,
+          1151
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "In patchChildren, a positive KEYED_FRAGMENT flag goes to patchKeyedChildren (fully or partly keyed), and UNKEYED_FRAGMENT goes to patchUnkeyedChildren.",
+      "quote": "if (patchFlag & PatchFlags.KEYED_FRAGMENT) { this could be either fully-keyed or mixed (some keyed some not) presence of patchFlag means children are guaranteed to be arrays patchKeyedChildren( … } else if (patchFlag & PatchFlags.UNKEYED_FRAGMENT) { unkeyed patchUnkeyedChildren(",
+      "loc": {
+        "heading": "const patchChildren: PatchChildrenFn = (",
+        "lines": [
+          1713,
+          1730
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Without a fragment flag, children are text, array or none; two arrays with no flag go through patchKeyedChildren as a full diff.",
+      "quote": "children has 3 possibilities: text, array or no children. … two arrays, cannot assume anything, do full diff patchKeyedChildren(",
+      "loc": {
+        "heading": "const patchChildren: PatchChildrenFn = (",
+        "lines": [
+          1745,
+          1759
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "patchUnkeyedChildren patches children index by index up to the shorter length, then unmounts the extra old children or mounts the extra new ones.",
+      "quote": "const commonLength = Math.min(oldLength, newLength) … if (oldLength > newLength) { remove old",
+      "loc": {
+        "heading": "const patchUnkeyedChildren = (",
+        "lines": [
+          1812,
+          1831
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "patchKeyedChildren step 1, sync from start: while old and new heads are the same vnode type, patch them and advance.",
+      "quote": "1. sync from start (a b) c (a b) d e while (i <= e1 && i <= e2) {",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          1873,
+          1876
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Step 2, sync from end: while old and new tails are the same vnode type, patch them and move both end indices back.",
+      "quote": "2. sync from end a (b c) d e (b c) while (i <= e1 && i <= e2) {",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          1899,
+          1902
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Step 3: if the old list is used up but new nodes remain, mount them before the next sibling (or the parent anchor).",
+      "quote": "3. common sequence + mount … if (i > e1) { if (i <= e2) { const nextPos = e2 + 1 const anchor = nextPos < l2 ? (c2[nextPos] as VNode).el : parentAnchor",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          1926,
+          1936
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Step 4: if the new list is used up but old nodes remain, unmount them.",
+      "quote": "4. common sequence + unmount … else if (i > e2) { while (i <= e1) { unmount(c1[i], parentComponent, parentSuspense, true)",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          1956,
+          1965
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Step 5 (unknown middle), 5.1: build a Map from key to new index for the remaining new children; dev builds warn on duplicate keys.",
+      "quote": "5.1 build key:index map for newChildren const keyToNewIndexMap: Map<PropertyKey, number> = new Map() … if (__DEV__ && keyToNewIndexMap.has(nextChild.key)) { warn( `Duplicate keys found during update:`, JSON.stringify(nextChild.key), `Make sure keys are unique.`,",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          1978,
+          1990
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "5.2: walk the remaining old children, patch matches and unmount nodes no longer present; newIndexToOldIndexMap stores old index + 1, with 0 meaning no old node.",
+      "quote": "5.2 loop through old children left to be patched and try to patch matching nodes & remove nodes that are no longer present … works as Map<newIndex, oldIndex> Note that oldIndex is offset by +1 and oldIndex = 0 is a special value indicating the new node has no corresponding old node.",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          1996,
+          2008
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "An old child with no key is matched to an unmatched new child of the same type; an old child with no match is unmounted, and once all new children are patched the rest are removed.",
+      "quote": "all new children have been patched so this can only be a removal … key-less node, try to locate a key-less node of the same type … if (newIndex === undefined) {",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          2015,
+          2034
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "A node is marked moved when its new index is lower than the largest new index seen so far.",
+      "quote": "if (newIndex >= maxNewIndexSoFar) { maxNewIndexSoFar = newIndex } else { moved = true }",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          2038,
+          2042
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "5.3: the longest stable subsequence is computed only when something moved; the loop runs backwards so the last patched node can be the anchor.",
+      "quote": "5.3 move and mount generate longest stable subsequence only when nodes have moved const increasingNewIndexSequence = moved ? getSequence(newIndexToOldIndexMap) : EMPTY_ARR j = increasingNewIndexSequence.length - 1 looping backwards so that we can use last patched node as anchor",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          2058,
+          2064
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "In 5.3 a new child with map value 0 is mounted; a moved child not in the stable subsequence is moved with MoveType.REORDER.",
+      "quote": "if (newIndexToOldIndexMap[i] === 0) { mount new patch( null, nextChild, … } else if (moved) { move if: There is no stable subsequence (e.g. a reverse) OR current node is not among the stable sequence if (j < 0 || i !== increasingNewIndexSequence[j]) { move(nextChild, container, anchor, MoveType.REORDER)",
+      "loc": {
+        "heading": "const patchKeyedChildren = (",
+        "lines": [
+          2074,
+          2092
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "getSequence, which computes the stable subsequence, is annotated with the Wikipedia link for the longest increasing subsequence.",
+      "quote": "https://en.wikipedia.org/wiki/Longest_increasing_subsequence function getSequence(arr: number[]): number[] {",
+      "loc": {
+        "heading": "https://en.wikipedia.org/wiki/Longest_increasing_subsequence",
+        "lines": [
+          2636,
+          2637
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Patch flags are compiler-generated hints; a block with dynamicChildren puts the diff into optimized mode, which handles only updates marked by the flags.",
+      "quote": "Patch flags are optimization hints generated by the compiler. when a block with dynamicChildren is encountered during diff, the algorithm enters \"optimized mode\". In this mode, we know that the vdom is produced by a render function generated by the compiler, so the algorithm only needs to handle updates explicitly marked by these patch flags.",
+      "loc": {
+        "heading": "Patch flags are optimization hints generated by the compiler.",
+        "lines": [
+          6,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "TEXT = 1 marks dynamic textContent; CLASS = 1 << 1 marks a dynamic class binding.",
+      "quote": "Indicates an element with dynamic textContent (children fast path) … TEXT = 1, … Indicates an element with dynamic class binding. … CLASS = 1 << 1,",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          25,
+          32
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "STYLE = 1 << 2 marks a dynamic style; static string styles and inline static style objects are pre-compiled and hoisted as constant objects.",
+      "quote": "Indicates an element with dynamic style The compiler pre-compiles static string styles into static objects + detects and hoists inline static objects … STYLE = 1 << 2,",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          35,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "PROPS = 1 << 3 marks non-class/style dynamic props (any dynamic prop on a component); the vnode then has a dynamicProps array of keys that may change.",
+      "quote": "Indicates an element that has non-class/style dynamic props. Can also be on a component that has any dynamic props (includes class/style). when this flag is present, the vnode also has a dynamicProps array that contains the keys of the props that may change so the runtime can diff them faster (without having to worry about removed props) … PROPS = 1 << 3,",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          48,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "FULL_PROPS = 1 << 4 marks props with dynamic keys; a full diff is always needed and it is mutually exclusive with CLASS, STYLE and PROPS.",
+      "quote": "Indicates an element with props with dynamic keys. When keys change, a full diff is always needed to remove the old key. This flag is mutually exclusive with CLASS, STYLE and PROPS. … FULL_PROPS = 1 << 4,",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          57,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "NEED_HYDRATION = 1 << 5 marks an element that needs props hydration but not necessarily patching (event listeners, .prop bindings).",
+      "quote": "Indicates an element that requires props hydration (but not necessarily patching) e.g. event listeners & v-bind with prop modifier … NEED_HYDRATION = 1 << 5,",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          64,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "Fragment flags: STABLE_FRAGMENT = 1 << 6 (children order does not change), KEYED_FRAGMENT = 1 << 7 (keyed or partly keyed), UNKEYED_FRAGMENT = 1 << 8.",
+      "quote": "Indicates a fragment whose children order doesn't change. … STABLE_FRAGMENT = 1 << 6, … Indicates a fragment with keyed or partially keyed children … KEYED_FRAGMENT = 1 << 7, … Indicates a fragment with unkeyed children. … UNKEYED_FRAGMENT = 1 << 8,",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          71,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "NEED_PATCH = 1 << 9 marks an element needing only non-props patching (ref, directives, onVnodeXXX hooks) so its parent block tracks it.",
+      "quote": "Indicates an element that only needs non-props patching, e.g. ref or directives (onVnodeXXX hooks). since every patched vnode checks for refs and onVnodeXXX hooks, it simply marks the vnode so that a parent block will track it. … NEED_PATCH = 1 << 9,",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          86,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "DYNAMIC_SLOTS = 1 << 10 marks a component with dynamic slots; such components are always force updated. DEV_ROOT_FRAGMENT = 1 << 11 is dev-only, for root-level comments.",
+      "quote": "Indicates a component with dynamic slots (e.g. slot that references a v-for iterated value, or dynamic slot names). Components with this flag are always force updated. … DYNAMIC_SLOTS = 1 << 10, … This is a dev-only flag since comments are stripped in production. … DEV_ROOT_FRAGMENT = 1 << 11,",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          94,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "Special flags are negative and mutually exclusive; they must be compared with ===, and bitwise matching should only happen where patchFlag > 0.",
+      "quote": "Special flags are negative integers. They are never matched against using bitwise operators (bitwise matching should only happen in branches where patchFlag > 0), and are mutually exclusive. When checking for a special flag, simply check patchFlag === FLAG.",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          109,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "CACHED = -1 marks a cached static vnode, also telling hydration to skip the subtree; BAIL = -2 makes the diff leave optimized mode (non-compiler slots from renderSlot(), manual cloneVNode).",
+      "quote": "Indicates a cached static vnode. This is also a hint for hydration to skip the entire sub tree since static content never needs to be updated. … CACHED = -1, … A special flag that indicates that the diffing algorithm should bail out of optimized mode. … BAIL = -2,",
+      "loc": {
+        "heading": "export enum PatchFlags {",
+        "lines": [
+          116,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "ShapeFlags is a bitmask enum: ELEMENT = 1, FUNCTIONAL_COMPONENT = 1 << 1, STATEFUL_COMPONENT = 1 << 2.",
+      "quote": "export enum ShapeFlags { ELEMENT = 1, FUNCTIONAL_COMPONENT = 1 << 1, STATEFUL_COMPONENT = 1 << 2,",
+      "loc": {
+        "heading": "export enum ShapeFlags {",
+        "lines": [
+          5,
+          8
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "Children shape bits: TEXT_CHILDREN = 1 << 3, ARRAY_CHILDREN = 1 << 4, SLOTS_CHILDREN = 1 << 5.",
+      "quote": "TEXT_CHILDREN = 1 << 3, ARRAY_CHILDREN = 1 << 4, SLOTS_CHILDREN = 1 << 5,",
+      "loc": {
+        "heading": "export enum ShapeFlags {",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "TELEPORT = 1 << 6, SUSPENSE = 1 << 7, COMPONENT_SHOULD_KEEP_ALIVE = 1 << 8, COMPONENT_KEPT_ALIVE = 1 << 9; COMPONENT is STATEFUL_COMPONENT | FUNCTIONAL_COMPONENT.",
+      "quote": "TELEPORT = 1 << 6, SUSPENSE = 1 << 7, COMPONENT_SHOULD_KEEP_ALIVE = 1 << 8, COMPONENT_KEPT_ALIVE = 1 << 9, COMPONENT = ShapeFlags.STATEFUL_COMPONENT | ShapeFlags.FUNCTIONAL_COMPONENT,",
+      "loc": {
+        "heading": "export enum ShapeFlags {",
+        "lines": [
+          12,
+          16
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "By default v-for patches elements in place without moving them; to make it reorder, provide a key special attribute.",
+      "quote": "The default behavior of v-for will try to patch the elements in-place without moving them. To force it to reorder elements, you should provide an ordering hint with the key special attribute:",
+      "loc": {
+        "heading": "v-for",
+        "lines": [
+          345,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "When a v-if element toggles, the element and its directives/components are destroyed and re-created; v-if has higher priority than v-for, and using both on one element is not recommended.",
+      "quote": "When a v-if element is toggled, the element and its contained directives / components are destroyed and re-constructed. … When used together, v-if has a higher priority than v-for. We don't recommend using these two directives together on one element",
+      "loc": {
+        "heading": "v-if",
+        "lines": [
+          259,
+          265
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "v-once renders once; on later re-renders the element/component and all its children are treated as static and skipped.",
+      "quote": "On subsequent re-renders, the element/component and all its children will be treated as static content and skipped.",
+      "loc": {
+        "heading": "v-once",
+        "lines": [
+          653,
+          653
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "v-memo takes a fixed-length dependency array; if every value equals the last render, the subtree's updates and even its VNode creation are skipped; v-memo=\"[]\" equals v-once.",
+      "quote": "If every value in the array was the same as last render, then updates for the entire sub-tree will be skipped. … In fact, even the Virtual DOM VNode creation will also be skipped since the memoized copy of the sub-tree can be reused. … v-memo with an empty dependency array (v-memo=\"[]\") would be functionally equivalent to v-once.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          686,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "v-memo with v-for must be on the same element; v-memo does not work inside v-for.",
+      "quote": "When using v-memo with v-for, make sure they are used on the same element. v-memo does not work inside v-for.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          711,
+          711
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "v-if and v-for are the only ways node structure changes, so each v-if branch and each v-for fragment is a block; inside a block structure is stable and only patch-flagged nodes need diffing.",
+      "quote": "Since v-if and v-for are the two possible ways node structure can dynamically change, once we consider v-if branches and each v-for fragment a block, we can divide a template into nested blocks, and within each block the node structure would be stable. This allows us to skip most children diffing and only worry about the dynamic nodes (indicated by patch flags).",
+      "loc": {
+        "heading": "export interface VNode<",
+        "lines": [
+          252,
+          256
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "openBlock() must be called before createBlock, because the block's children are evaluated before createBlock runs; generated code is (openBlock(), createBlock(...)).",
+      "quote": "This must be called before `createBlock`. It cannot be part of `createBlock` because the children of the block are evaluated before `createBlock` itself is called.",
+      "loc": {
+        "heading": "Open a block.",
+        "lines": [
+          262,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "openBlock pushes a new array (or null when tracking is disabled) on blockStack; disableTracking is true for a v-for fragment block, which always diffs its children.",
+      "quote": "disableTracking is true when creating a v-for fragment block, since a v-for fragment always diffs its children. … export function openBlock(disableTracking = false): void { blockStack.push((currentBlock = disableTracking ? null : []))",
+      "loc": {
+        "heading": "Open a block.",
+        "lines": [
+          271,
+          277
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "Block tracking is on only while isBlockTreeEnabled (starting at 1) is above 0; v-once caching disables it with setBlockTracking(-1, true).",
+      "quote": "Only tracks when this value is > 0 … export let isBlockTreeEnabled = 1 … Block tracking sometimes needs to be disabled, for example during the creation of a tree that needs to be cached by v-once.",
+      "loc": {
+        "heading": "Whether we should be tracking dynamic child nodes inside a block.",
+        "lines": [
+          286,
+          293
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "setupBlock stores the collected currentBlock array as the block vnode's dynamicChildren, closes the block, and pushes the block vnode into its parent block.",
+      "quote": "save current block children on the block vnode vnode.dynamicChildren = isBlockTreeEnabled > 0 ? currentBlock || (EMPTY_ARR as any) : null close block closeBlock() a block is always going to be patched, so track it as a child of its parent block if (isBlockTreeEnabled > 0 && currentBlock) { currentBlock.push(vnode)",
+      "loc": {
+        "heading": "function setupBlock(vnode: VNode) {",
+        "lines": [
+          317,
+          325
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "createElementBlock wraps createBaseVNode with isBlock true in setupBlock; createBlock does the same with createVNode, and a block root tracks its dynamic nodes in dynamicChildren.",
+      "quote": "return setupBlock( createBaseVNode( type, props, children, patchFlag, dynamicProps, shapeFlag, true /* isBlock */, ), ) … A block root keeps track of dynamic nodes within the block in the `dynamicChildren` array.",
+      "loc": {
+        "heading": "export function createElementBlock(",
+        "lines": [
+          341,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "A new vnode is pushed into the current block when tracking is on, it is not a block itself, and it has a positive patch flag or is a component, unless its only flag is NEED_HYDRATION.",
+      "quote": "presence of a patch flag indicates this node needs patching on updates. component nodes also should always be patched, because even if the component doesn't need to update, it needs to persist the instance on to the next vnode so that it can be properly unmounted later. (vnode.patchFlag > 0 || shapeFlag & ShapeFlags.COMPONENT) && the EVENTS flag is only for hydration and if it is the only flag, the vnode should not be considered dynamic due to handler caching. vnode.patchFlag !== PatchFlags.NEED_HYDRATION",
+      "loc": {
+        "heading": "function createBaseVNode(",
+        "lines": [
+          533,
+          540
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "createVNode given an existing vnode clones it and sets the clone's patch flag to BAIL.",
+      "quote": "createVNode receiving an existing vnode. … const cloned = cloneVNode(type, props, true /* mergeRef: true */) … cloned.patchFlag = PatchFlags.BAIL",
+      "loc": {
+        "heading": "function _createVNode(",
+        "lines": [
+          587,
+          601
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "createVNode encodes the type into a shapeFlag bitmap: string type is ELEMENT, then SUSPENSE, TELEPORT, object is STATEFUL_COMPONENT, function is FUNCTIONAL_COMPONENT, else 0.",
+      "quote": "encode the vnode type information into a bitmap const shapeFlag = isString(type) ? ShapeFlags.ELEMENT : __FEATURE_SUSPENSE__ && isSuspense(type) ? ShapeFlags.SUSPENSE : isTeleport(type) ? ShapeFlags.TELEPORT : isObject(type) ? ShapeFlags.STATEFUL_COMPONENT : isFunction(type) ? ShapeFlags.FUNCTIONAL_COMPONENT : 0",
+      "loc": {
+        "heading": "function _createVNode(",
+        "lines": [
+          633,
+          644
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "isSameVNodeType (outside dev HMR) is true when both vnodes have the same type and the same key.",
+      "quote": "return n1.type === n2.type && n1.key === n2.key",
+      "loc": {
+        "heading": "export function isSameVNodeType(n1: VNode, n2: VNode): boolean {",
+        "lines": [
+          396,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S8",
+      "summary": "cacheStatic walks the root's children; a single-element root is never hoisted because of possible fallthrough attributes from the parent.",
+      "quote": "export function cacheStatic(root: RootNode, context: TransformContext): void { walk( root, undefined, context, Root node is unfortunately non-hoistable due to potential parent fallthrough attributes. !!getSingleElementRoot(root),",
+      "loc": {
+        "heading": "export function cacheStatic(root: RootNode, context: TransformContext): void {",
+        "lines": [
+          44,
+          51
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S8",
+      "summary": "Only plain elements and text calls can be cached; an element whose constant type is at least CAN_CACHE gets patchFlag CACHED and is queued for caching.",
+      "quote": "only plain elements & text calls are eligible for caching. … if (constantType >= ConstantTypes.CAN_CACHE) { ;(child.codegenNode as VNodeCall).patchFlag = PatchFlags.CACHED toCache.push(child)",
+      "loc": {
+        "heading": "function walk(",
+        "lines": [
+          77,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S8",
+      "summary": "A non-constant element with no flag, NEED_PATCH or TEXT can still have its constant props hoisted; its dynamicProps array is hoisted too.",
+      "quote": "node may contain dynamic children, but its props may be eligible for hoisting. … (flag === undefined || flag === PatchFlags.NEED_PATCH || flag === PatchFlags.TEXT) && … codegenNode.props = context.hoist(props) … codegenNode.dynamicProps = context.hoist(codegenNode.dynamicProps)",
+      "loc": {
+        "heading": "function walk(",
+        "lines": [
+          92,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S8",
+      "summary": "The single child of a v-for or of a v-if branch is not hoisted, because it has to be a block.",
+      "quote": "Do not hoist v-for single child because it has to be a block … Do not hoist v-if single child because it has to be a block",
+      "loc": {
+        "heading": "function walk(",
+        "lines": [
+          144,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S8",
+      "summary": "If every child of a plain element is cacheable, the whole children array is cached as one cache expression.",
+      "quote": "all children were hoisted - the entire children array is cacheable. node.codegenNode.children = getCacheExpression(",
+      "loc": {
+        "heading": "function walk(",
+        "lines": [
+          168,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S8",
+      "summary": "Otherwise, each cacheable child has its own codegen node replaced by a cache expression.",
+      "quote": "if (!cachedAsArray) { for (const child of toCache) { child.codegenNode = context.cache(child.codegenNode!)",
+      "loc": {
+        "heading": "function walk(",
+        "lines": [
+          215,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S8",
+      "summary": "A cached children array is spread (needArraySpread) so mounting does not mutate it, fixing HMR errors and a memory leak.",
+      "quote": "Array spread avoids mutating cached array, preventing memory leaks. exp.needArraySpread = true",
+      "loc": {
+        "heading": "function getCacheExpression(value: JSChildNode): CacheExpression {",
+        "lines": [
+          231,
+          232
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S8",
+      "summary": "When anything was cached and the platform supplies a transformHoist hook, cacheStatic calls it with the children.",
+      "quote": "if (toCache.length && context.transformHoist) { context.transformHoist(children, context, node)",
+      "loc": {
+        "heading": "function walk(",
+        "lines": [
+          252,
+          253
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S9",
+      "summary": "transformElement runs on exit, after child expressions are processed, and builds a codegenNode implementing VNodeCall for elements and components.",
+      "quote": "perform the work on exit, after all child expressions have been processed and merged. … The goal of the transform is to create a codegenNode implementing the VNodeCall interface.",
+      "loc": {
+        "heading": "export const transformElement: NodeTransform = (node, context) => {",
+        "lines": [
+          78,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S9",
+      "summary": "<svg>, <foreignObject> and <math> are forced into blocks; dynamic components, Teleport and Suspense also use a block.",
+      "quote": "<svg> and <foreignObject> must be forced into blocks so that block updates inside get proper isSVG flag at runtime. … (tag === 'svg' || tag === 'foreignObject' || tag === 'math') let shouldUseBlock = dynamic component may resolve to plain elements isDynamicComponent || vnodeTag === TELEPORT || vnodeTag === SUSPENSE || isBlockRequired",
+      "loc": {
+        "heading": "export const transformElement: NodeTransform = (node, context) => {",
+        "lines": [
+          110,
+          123
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S9",
+      "summary": "A single interpolation or compound-expression child that is not constant sets the TEXT flag.",
+      "quote": "if ( hasDynamicTextChild && getConstantType(child, context) === ConstantTypes.NOT_CONSTANT ) { patchFlag |= PatchFlags.TEXT",
+      "loc": {
+        "heading": "export const transformElement: NodeTransform = (node, context) => {",
+        "lines": [
+          197,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S9",
+      "summary": "The VNodeCall records the patch flag (undefined when 0), the stringified dynamic prop names, and whether to use a block.",
+      "quote": "vnodeDynamicProps = stringifyDynamicPropNames(dynamicPropNames) } const vnodeCall = (node.codegenNode = createVNodeCall( context, vnodeTag, vnodeProps, vnodeChildren, patchFlag === 0 ? undefined : patchFlag, vnodeDynamicProps, vnodeDirectives, !!shouldUseBlock,",
+      "loc": {
+        "heading": "export const transformElement: NodeTransform = (node, context) => {",
+        "lines": [
+          217,
+          228
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S9",
+      "summary": "An element with a :key binding is forced into a block.",
+      "quote": "elements with dynamic keys should be forced into blocks if (isVBind && isStaticArgOf(arg, 'key')) { shouldUseBlock = true",
+      "loc": {
+        "heading": "export function buildProps(",
+        "lines": [
+          604,
+          606
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S9",
+      "summary": "v-bind or v-on with no argument (object syntax) counts as dynamic keys, which later yields FULL_PROPS.",
+      "quote": "special case for v-bind and v-on with no argument if (!arg && (isVBind || isVOn)) { hasDynamicKeys = true",
+      "loc": {
+        "heading": "export function buildProps(",
+        "lines": [
+          625,
+          627
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S9",
+      "summary": "A custom directive on an element with children forces a block so its beforeUpdate runs before children update.",
+      "quote": "custom dirs may use beforeUpdate so they need to force blocks to ensure before-update gets called before children update if (hasChildren) { shouldUseBlock = true isBlockRequired = true",
+      "loc": {
+        "heading": "export function buildProps(",
+        "lines": [
+          725,
+          729
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S9",
+      "summary": "Patch flag analysis: dynamic keys give FULL_PROPS; otherwise class binding (elements only) adds CLASS, style adds STYLE, any dynamic prop names add PROPS, hydration events add NEED_HYDRATION.",
+      "quote": "patchFlag analysis if (hasDynamicKeys) { patchFlag |= PatchFlags.FULL_PROPS } else { if (hasClassBinding && !isComponent) { patchFlag |= PatchFlags.CLASS } if (hasStyleBinding && !isComponent) { patchFlag |= PatchFlags.STYLE } if (dynamicPropNames.length) { patchFlag |= PatchFlags.PROPS } if (hasHydrationEventBinding) { patchFlag |= PatchFlags.NEED_HYDRATION",
+      "loc": {
+        "heading": "export function buildProps(",
+        "lines": [
+          758,
+          772
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S9",
+      "summary": "An element with no flag (or only NEED_HYDRATION) but with a ref, vnode hook or custom directive gets NEED_PATCH when it is not a block.",
+      "quote": "const needsPatch = (patchFlag === 0 || patchFlag === PatchFlags.NEED_HYDRATION) && (hasRef || hasVnodeHook || runtimeDirectives.length > 0) if (!shouldUseBlock && needsPatch) { patchFlag |= PatchFlags.NEED_PATCH",
+      "loc": {
+        "heading": "export function buildProps(",
+        "lines": [
+          775,
+          779
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S10",
+      "summary": "In the rc.19 snapshot, a static template compiles to one module-level template() call holding the HTML string; render() clones it with t0() and returns it, with no other DOM work.",
+      "quote": "import { template as _template } from 'vue'; const t0 = _template(\"<div><p>hello</p><input><span>\", 3) export function render(_ctx) { const n0 = t0() return n0 }",
+      "loc": {
+        "heading": "exports[`compile > static template 1`] = `",
+        "lines": [
+          570,
+          576
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S10",
+      "summary": "A reactive interpolation becomes a renderEffect that calls setText on the text node found with txt().",
+      "quote": "const t0 = _template(\"<div> \", 1) export function render(_ctx, $props, $emit, $attrs, $slots, $setup) { const n0 = t0() const x0 = _txt(n0) _renderEffect(() => _setText(x0, \"count is \" + _toDisplayString($setup.count) + \".\"))",
+      "loc": {
+        "heading": "exports[`compile > bindings 1`] = `",
+        "lines": [
+          9,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S10",
+      "summary": "An event listener is attached directly with on(); a dynamic attribute and text share one renderEffect calling setProp and setText.",
+      "quote": "_on(n0, \"click\", e => _ctx.handleClick(e)) _renderEffect(() => { const _count = _ctx.count _setProp(n0, \"id\", _count)",
+      "loc": {
+        "heading": "exports[`compile > dynamic root nodes and interpolation 1`] = `",
+        "lines": [
+          207,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S10",
+      "summary": "Interpolations of constants are set once with setText, without a renderEffect.",
+      "quote": "const n0 = t0() _setText(n0, _toDisplayString(1) + _toDisplayString(2)) return n0",
+      "loc": {
+        "heading": "exports[`compile > dynamic root 1`] = `",
+        "lines": [
+          194,
+          196
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does an unkeyed list always patch in place?",
+      "facts": [
+        "F47",
+        "F19",
+        "F20",
+        "F28"
+      ],
+      "note": "the directive docs say v-for patches in place without moving; renderer.ts uses patchUnkeyedChildren only with UNKEYED_FRAGMENT, while flagless arrays take patchKeyedChildren, which matches key-less nodes by type"
+    },
+    {
+      "id": "X2",
+      "topic": "name of the hydration-only flag",
+      "facts": [
+        "F38",
+        "F58"
+      ],
+      "note": "patchFlags.ts names it NEED_HYDRATION; the vnode.ts comment beside the same check still calls it the EVENTS flag"
+    }
+  ]
+}

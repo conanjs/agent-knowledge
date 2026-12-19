@@ -1,0 +1,1188 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    },
+    {
+      "heading": "## Related",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^shadcn-intro]",
+      "url": "https://ui.shadcn.com/docs",
+      "cache": "cache/bf102fe8a697.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "shadcn/ui",
+      "rank_basis": "tier B rule 2: the project's own docs site (ui.shadcn.com); also class Rank 1 (a project's own docs site), so claims outside the scope stay Rank 1"
+    },
+    {
+      "ref": "[^shadcn-changelog]",
+      "url": "https://ui.shadcn.com/docs/changelog",
+      "cache": "cache/ddf1957dd979.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "shadcn/ui",
+      "rank_basis": "tier B rule 2: the project's own changelog (official release notes)"
+    },
+    {
+      "ref": "[^shadcn-baseui]",
+      "url": "https://ui.shadcn.com/docs/changelog/2026-07-base-ui-default",
+      "cache": "cache/11b9cc709336.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "shadcn/ui",
+      "rank_basis": "tier B rule 2: changelog entry on the project's own docs site, written by its maintainer ('Built by shadcn at Vercel')"
+    },
+    {
+      "ref": "[^radix-intro]",
+      "url": "https://www.radix-ui.com/primitives/docs/overview/introduction",
+      "cache": "cache/fcc7ade41f56.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Radix Primitives",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^baseui-about]",
+      "url": "https://base-ui.com/react/overview/about",
+      "cache": "cache/d4d166bcd48b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Base UI",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^baseui-styling]",
+      "url": "https://base-ui.com/react/handbook/styling",
+      "cache": "cache/8133f36834b0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Base UI",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^baseui-a11y]",
+      "url": "https://base-ui.com/react/overview/accessibility",
+      "cache": "cache/92b89a406cc2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Base UI",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^react-aria]",
+      "url": "https://react-spectrum.adobe.com/react-aria/index.html",
+      "cache": "cache/cb6db00bb09f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React Aria",
+      "rank_basis": "tier B rule 2: the project's own docs site (Adobe)"
+    },
+    {
+      "ref": "[^mui-overview]",
+      "url": "https://mui.com/material-ui/getting-started/",
+      "cache": "cache/3062bb9287db.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Material UI",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^mui-nextjs]",
+      "url": "https://mui.com/material-ui/integrations/nextjs/",
+      "cache": "cache/e6b4d66bbc1f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Material UI",
+      "rank_basis": "tier B rule 2: the project's own docs; also class Rank 1 (a project's docs site) for its statements about Next.js usage"
+    },
+    {
+      "ref": "[^mui-sc]",
+      "url": "https://mui.com/material-ui/integrations/styled-components/",
+      "cache": "cache/ec517230af42.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Material UI",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^mui-v9]",
+      "url": "https://mui.com/material-ui/migration/upgrade-to-v9/",
+      "cache": "cache/33c1b184fe18.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Material UI",
+      "rank_basis": "tier B rule 2: the project's own migration guide"
+    },
+    {
+      "ref": "[^mui-pigment]",
+      "url": "https://mui.com/blog/introducing-pigment-css/",
+      "cache": "cache/7d6c71773ef5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Pigment CSS",
+      "rank_basis": "tier B rule 1: the page introduces Pigment CSS and says it is 'maintained by the same folks behind Material UI' (originator). Outside that scope (for example Emotion's reliance on useContext) it is a company engineering blog post, class Rank 4; every use outside the scope sits in a role that allows Rank 4"
+    },
+    {
+      "ref": "[^mantine-next]",
+      "url": "https://mantine.dev/guides/next/",
+      "cache": "cache/02663915f69b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Mantine",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^mantine-styles]",
+      "url": "https://mantine.dev/styles/styles-overview/",
+      "cache": "cache/2c278cecc9ed.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Mantine",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^tw-utility]",
+      "url": "https://tailwindcss.com/docs/styling-with-utility-classes",
+      "cache": "cache/66f25cc82ff8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Tailwind CSS",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^tw-upgrade]",
+      "url": "https://tailwindcss.com/docs/upgrade-guide",
+      "cache": "cache/3279cfb53928.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Tailwind CSS",
+      "rank_basis": "tier B rule 2: the project's own docs"
+    },
+    {
+      "ref": "[^tw-v4]",
+      "url": "https://tailwindcss.com/blog/tailwindcss-v4",
+      "cache": "cache/e246a5d35211.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Tailwind CSS",
+      "rank_basis": "tier B rule 2: the project's own release announcement for v4.0 (official release notes)"
+    },
+    {
+      "ref": "[^tw-blog]",
+      "url": "https://tailwindcss.com/blog",
+      "cache": "cache/23f18660a951.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Headless UI and Tailwind CSS",
+      "rank_basis": "tier B rule 2: its makers' own release posts ('we announced Headless UI'); if read as a company blog it would be class Rank 4, still allowed in role 2 where it is cited"
+    },
+    {
+      "ref": "[^react-use-client]",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "cache": "cache/710e8089a449.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "tier B rule 2: the project's own reference docs"
+    },
+    {
+      "ref": "[^next-cssinjs]",
+      "url": "https://nextjs.org/docs/app/guides/css-in-js",
+      "cache": "cache/6178ef34e04c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "tier B rule 2: the project's own docs; class Rank 1 (a project's docs site) for its list of supported libraries"
+    },
+    {
+      "ref": "[^chakra-v3]",
+      "url": "https://chakra-ui.com/blog/announcing-v3",
+      "cache": "cache/f92653103173.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Chakra UI",
+      "rank_basis": "tier B rule 2: the project's own v3 release announcement"
+    },
+    {
+      "ref": "[^vercel-mistakes]",
+      "url": "https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them",
+      "cache": "cache/85b839bb489a.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4, class: a company engineering blog post (Vercel; author shown as Lee Robinson, VP of Developer Experience). Not the Next.js docs site, so rule 2 does not apply; cited only in role 6"
+    },
+    {
+      "ref": "[^react18-cssinjs]",
+      "url": "https://github.com/reactwg/react-18/discussions/110",
+      "cache": "cache/b0e76189e903.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^shadcn-790]",
+      "url": "https://github.com/shadcn-ui/ui/discussions/790",
+      "cache": "cache/3f280b483be3.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^devto-tw]",
+      "url": "https://dev.to/utk09/solved-tailwind-properties-missing-in-production-1ghc",
+      "cache": "cache/b231e08d2542.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (reader comments from line 119; the doc's claim rests on the article above that line)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 47,
+    "checked_roles_1_5": 47,
+    "claims_role_6": 33,
+    "checked_role_6": 25,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "shadcn/ui sums up how most traditional component libraries work ... teams often end up wrapping library components, writing workarounds to override styles, or mixing components from different libraries with incompatible APIs",
+      "source": "[^shadcn-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Often, you end up wrapping library components, writing workarounds to override styles, or mixing components from different libraries with incompatible APIs.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Radix Primitives calls itself a low-level UI component library ... components ship without styles and can be styled with any styling solution",
+      "source": "[^radix-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Radix Primitives is a low-level UI component library with a focus on accessibility, customization and developer experience.",
+      "note": "Unstyled and 'any styling solution' are on the same page."
+    },
+    {
+      "id": "C3",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Base UI is 'an unstyled React component library for building accessible user interfaces', from the creators of Radix, Material UI and Floating UI; components are unstyled, do not bundle CSS and do not prescribe a styling solution",
+      "source": "[^baseui-about]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Base UI components are unstyled, don’t bundle CSS, and don’t prescribe a styling solution.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "React Aria Components (Adobe) offers over 50 components with built-in behavior, adaptive interactions, accessibility and internationalization, and is style-free out of the box",
+      "source": "[^react-aria]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Over 50 components with built-in behavior, adaptive interactions, top-tier accessibility, and internationalization out of the box, ready for your styles.",
+      "note": "'React Aria is style-free out of the box' also on the page."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Headless UI (Tailwind Labs) was announced as a library of completely unstyled, fully accessible UI components designed to pair with Tailwind CSS",
+      "source": "[^tw-blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we announced Headless UI, a library of completely unstyled, fully accessible UI components, designed to pair perfectly with Tailwind CSS.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "shadcn/ui describes itself as accessible components and a code distribution platform, 'This is not a component library...', hands you the component code; a flat-file schema plus a CLI that installs components across projects",
+      "source": "[^shadcn-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is not a component library. It is how you build your component library.",
+      "note": "Schema and CLI definitions also on the page."
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "new projects now use Base UI by default, and Radix is still fully supported",
+      "source": "[^shadcn-baseui]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "New projects now use Base UI by default. Radix is still fully supported.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Material UI is an open-source React component library that implements Google's Material Design, comprehensive and usable in production out of the box",
+      "source": "[^mui-overview]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Material UI is an open-source React component library that implements Google's Material Design. It's comprehensive and can be used in production out of the box.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Mantine: every package except @mantine/hooks needs its styles imported, for example @mantine/core/styles.css",
+      "source": "[^mantine-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// All packages except `@mantine/hooks` require styles imports",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Chakra UI v3 combines the headless library Ark UI with the styling APIs of Panda CSS and uses Park UI as its design system",
+      "source": "[^chakra-v3]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "combining the headless library, Ark UI with the styling APIs in Panda CSS, then using Park UI as the design system.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Tailwind styles by combining single-purpose utility classes in markup; hover: prefixes are variants applying only when the condition matches; to reuse styles across files in React its best strategy is to create a component",
+      "source": "[^tw-utility]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you need to reuse some styles across multiple files, the best strategy is to create a component if you're using a front-end framework like React",
+      "note": "Utility-class and variant definitions also present (lines 455, 525)."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Material UI uses Emotion by default to generate its CSS, and all its components inject CSS into the page through styled()",
+      "source": "[^mui-sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, Material UI uses Emotion to generate CSS styles. All components rely on the styled() API to inject CSS into the page.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Pigment CSS, MUI's zero-runtime CSS-in-JS library, writes colocated styles to their own CSS files at build time",
+      "source": "[^mui-pigment]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Pigment CSS is a zero-runtime CSS-in-JS library that generates colocated styles to their own CSS files at build time.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "'use client' marks a module and its transitive dependencies as client code; Client Components render on the client, Server Components on the server; event handlers like onClick can only be defined in Client Components",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Add 'use client' at the top of a file to mark the module and its transitive dependencies as client code.",
+      "note": "Line 502: 'event handlers like onClick can only be defined in Client Components.'"
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Radix components adhere to the WAI-ARIA design patterns where possible and handle aria and role attributes, focus management and keyboard navigation",
+      "source": "[^radix-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Components adhere to the WAI-ARIA design patterns where possible. We handle many of the difficult implementation details related to accessibility, including aria and role attributes, focus management, and keyboard navigation.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "React Aria implements semantics and keyboard behavior per the W3C ARIA Authoring Practices Guide, contains focus within overlays, restores it on close, and shows focus rings only for keyboard use",
+      "source": "[^react-aria]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Focus is automatically contained within overlays, restored on close, and moved when list items are deleted. Focus rings appear only when using the keyboard",
+      "note": "APG sentence at line 379."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Base UI components that render an HTML element accept className (string or function of state), expose data attributes such as Switch's [data-checked], and CSS variables such as Popover Popup's --available-height",
+      "source": "[^baseui-styling]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Popover exposes CSS variables on its Popup component like --available-height and --anchor-width.",
+      "note": "className and [data-checked] statements at lines 161-175."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The CLI installs component source into the project; from then on you change a button's behavior by editing its code directly, instead of overriding styles or wrapping it",
+      "source": "[^shadcn-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "CLI: A command-line tool to distribute and install components across projects ... With shadcn/ui, you simply edit the button code directly.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "a registry that wants to pin one ships a registry:base config, and items without one now init as Base UI",
+      "source": "[^shadcn-baseui]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Building a registry? Ship a registry:base config if you want to pin a specific library. Items without one now init as Base UI.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In Material UI all components rely on the styled() API to inject CSS into the page",
+      "source": "[^mui-sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All components rely on the styled() API to inject CSS into the page.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Emotion relies heavily on React.useContext for theming, and MUI calls the absence of that API in Server Components a major blocker for that generation of style engines",
+      "source": "[^mui-pigment]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a major blocker for using the last generation's style engines like Emotion that rely heavily on this hook for theming.",
+      "note": "Outside the Pigment CSS scope the source is Rank 4, which role 3 allows."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Mantine components require context for default props and the Styles API, cannot be used as Server Components and render on both server and client; every @mantine/* entry point carries 'use client'",
+      "source": "[^mantine-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Mantine components cannot be used as server components. This means that components will render both on the server and client.",
+      "note": "Entry-point 'use client' at lines 315-316."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "CSS-in-JS with Server Components and streaming requires library authors to support the latest React incl. concurrent rendering; three opt-in steps: registry, useServerInsertedHTML, Client Component wrapper during initial SSR",
+      "source": "[^next-cssinjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Configuring CSS-in-JS is a three-step opt-in process that involves: A style registry to collect all CSS rules in a render.",
+      "note": "Warning sentence at line 315; other two steps at lines 359-361."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "rules ship in the server-rendered HTML, preventing FOUC; in the styled-components example each chunk's styles are appended during streaming, and a top-level Client Component registry keeps styles out of the Server Component payload",
+      "source": "[^next-cssinjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "During streaming, styles from each chunk will be collected and appended to existing styles.",
+      "note": "FOUC sentence at line 363; payload sentence at line 513."
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "AppRouterCacheProvider collects the CSS MUI System generates on the server while Next.js streams the HTML, and is not required but recommended so styles land in <head> rather than <body>",
+      "source": "[^mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While it's not required to use the AppRouterCacheProvider component, it's recommended to use it to ensure that the styles are appended to the <head> and not rendering in the <body>.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Pigment CSS has no access to the browser's JavaScript runtime, so it does all its processing at build time and pre-generates CSS that becomes part of the output bundle",
+      "source": "[^mui-pigment]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Instead, it does all its processing at build-time to pre-generate the CSS which then becomes part of the output bundle.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "hover:bg-sky-700 becomes a hover rule setting background-color: var(--color-sky-700)",
+      "source": "[^tw-utility]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ".hover\\:bg-sky-700 { &:hover { background-color: var(--color-sky-700); }}",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Tailwind v4.0 emits all design tokens as CSS variables by default, and detects content automatically, ignoring anything in .gitignore",
+      "source": "[^tw-v4]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tailwind CSS v4.0 takes all of your design tokens and makes them available as CSS variables by default",
+      "note": "'we automatically ignore anything in your .gitignore file' at line 137."
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Base UI Switch.Thumb with className string or state function, styled by .SwitchThumb[data-checked] { background-color: green; }",
+      "source": "[^baseui-styling]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ".SwitchThumb[data-checked] { background-color: green; }",
+      "note": "Code matches the handbook verbatim."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Install @mui/material-nextjs and @emotion/cache; import AppRouterCacheProvider from @mui/material-nextjs/v15-appRouter; create the theme file with the 'use client' directive; with another styling solution pass options={{ enableCssLayer: true }} so styles sit in @layer mui",
+      "source": "[^mui-nextjs]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "To use a custom font other than Roboto, load it as a CSS variable and set typography.fontFamily in the theme. Create a theme file with the 'use client' directive:",
+      "note": "Install, import and enableCssLayer steps are entailed. The 'use client' theme file appears on the page only as a step of the Custom font section (and in the CSS theme variables snippet), not as a general setup step; the recipe drops that condition."
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Compound components such as Popover.Target cannot be used in Server Components; use the PopoverTarget form or add 'use client' to the file",
+      "source": "[^mantine-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Compound components cannot be used in server components. Instead, use the ComponentXXX syntax or add the 'use client'; directive to the top of the file.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Scripts or CI jobs that run shadcn init non-interactively and expect Radix add -b radix to stay on the same path",
+      "source": "[^shadcn-baseui]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you have scripts or CI running shadcn init non-interactively and expecting Radix, add -b radix to keep them on the same path.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "npx @tailwindcss/upgrade automates, for most projects, the dependency update, config move to CSS and template changes; v4 imports Tailwind with a regular CSS @import instead of the v3 @tailwind directives",
+      "source": "[^tw-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For most projects, the upgrade tool will automate the entire migration process including updating your dependencies, migrating your configuration file to CSS, and handling any changes to your template files.",
+      "note": "@import vs @tailwind at lines 515-519."
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Customizations can then live in an @theme block of that CSS file instead of tailwind.config.js",
+      "source": "[^tw-v4]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Instead of a tailwind.config.js file, you can configure all of your customizations directly in the CSS file where you import Tailwind",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "MUI observed First Load JS of 131 kB with Emotion against 104 kB with Pigment CSS (-20%), and total blocking time of 280 ms against 210 ms (-25%)",
+      "source": "[^mui-pigment]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "First Load JS | 131 kB | 104 kB | -20% | Total blocking time | 280 ms | 210 ms | -25%",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Base UI (@base-ui/react): npm 1.9.0; supports React 17 and newer",
+      "source": "[^baseui-about][^baseui-styling]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "npm1.9.0 ... Base UI supports React 17 and newer versions.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Material UI (@mui/material) v9.6.0",
+      "source": "[^mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Material UIv9.6.0",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Mantine v9.9.1",
+      "source": "[^mantine-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "v9.9.1",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Tailwind CSS v4.3 docs",
+      "source": "[^tw-utility]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "v4.3",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'use client' MUST be at the very beginning of a file, above any imports (comments OK), single or double quotes not backticks; props passed Server to Client must be serializable; functions not exported from client-marked modules or marked 'use server' are not supported",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'use client' must be at the very beginning of a file, above any imports or other code (comments are OK). They must be written with single or double quotes",
+      "note": "Serializable props (line 512) and the 'not supported' list (lines 554-556) also match."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Radix recommends the single radix-ui package; when installed separately, it recommends updating all Radix packages together",
+      "source": "[^radix-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When installing separately, we recommend updating all Radix packages together to prevent duplication of shared dependencies and keep your bundle size down.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Material UI v9 guide goes from v7 to v9; deprecated APIs removed, most with a codemod; Tabs and Typography CSS classes need a manual CSS change; companion packages to v9 (icons-material 9.0.0); default bundle targets Chrome 117, Edge 121, Firefox 121, Safari 17.0",
+      "source": "[^mui-v9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Chrome 117 (up from 109) ... Edge 121 ... Firefox 121 (up from 115) ... Safari 17.0 in both macOS and iOS (up from 15.4)",
+      "note": "61 'codemod below' sections against 63 removal lists; Tabs and Typography CSS classes show diffs with no codemod. 'v7 to v9' at line 78."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Tailwind v4.0 targets Safari 16.4, Chrome 111 and Firefox 128, depends on @property and color-mix() and will not work in older browsers; upgrade tool requires Node.js 20+; Tailwind recommends a new branch and reviewing the diff",
+      "source": "[^tw-upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tailwind CSS v4.0 is designed for modern browsers and targets Safari 16.4, Chrome 111, and Firefox 128.",
+      "note": "@property/color-mix (509), Node.js 20 (467), new branch (469) all present."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "a source excluded by default, such as a UI library in node_modules, is added with @source in the CSS file",
+      "source": "[^tw-v4]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you ever need to explicitly add a source that's excluded by default, you can always add it with the @source directive, right in your CSS file",
+      "note": "Example uses ../node_modules/@my-company/ui-lib."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Tailwind says in general you should never add two conflicting classes to the same element; in React component libraries this often means exposing styling props",
+      "source": "[^tw-utility]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In general, you should just never add two conflicting classes to the same element",
+      "note": "Props sentence at line 815 ('Using component-based libraries like React or Vue, this often means exposing specific props')."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Mantine: CSS modules recommended and most performant; style props written to style attribute and cannot be overridden by CSS without !important; better to limit them to 3-4 per component in most cases",
+      "source": "[^mantine-styles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Style props are set in the style attribute. It is not possible to override them with CSS without using !important.",
+      "note": "CSS modules (189-190) and 3-4 limit (145-148) present."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Base UI: it is the developer's responsibility to visually indicate focus, typically with :focus or :focus-visible styles",
+      "source": "[^baseui-a11y]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While Base UI components manage focus, it’s the developer’s responsibility to visually indicate focus.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "shadcn/ui ships an agent skill, not a codemod, because 'you own the code': a codemod handles the components you never touched and breaks on the ones you did",
+      "source": "[^shadcn-baseui]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Because you own the code. ... A codemod handles the components you never touched and breaks on the ones you did.",
+      "note": "Sampled (first of the rest)."
+    },
+    {
+      "id": "C49",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Users report that upgrading means listing their components by hand and re-adding each one, and that installed component versions are recorded nowhere, so a diff compares against the latest files",
+      "source": "[^shadcn-790]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "i have to manually make a list of all my existing components and add command one by one for each one.",
+      "note": "Rank 6 in role 6. Versions: 'we do not store anywhere the information about which exact versions' (line 1126)."
+    },
+    {
+      "id": "C50",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Harm: re-adding a locally changed component offers only to overwrite it, and the CLI diff shows a team's own brand tweaks as changes alongside upstream ones",
+      "source": "[^shadcn-790]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "This adds/installs (and overwrites if existing) all shadcn components ... Is any way to update to latest version and keep our own changed?",
+      "note": "The diff half is entailed (line 580). Searched 3f280b483be3.txt for 'overwrite', 'prompt', 'would you like': users show the -o overwrite flag and ask, unanswered, whether changes can be kept; no comment says re-adding offers only to overwrite."
+    },
+    {
+      "id": "C51",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "one user marks every local tweak with a comment that keeps the original code, so an update becomes an upstream merge",
+      "source": "[^shadcn-790]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I tagged every local tweak with comments, and I save the original code in those comments too. Thus my update process is just like a upstream merging.",
+      "note": "Rank 6 in role 6."
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "under Next.js v16, passing next/link to a Material UI component prop can fail with 'Functions cannot be passed directly to Client Components', fixed by a 'use client' module that re-exports Link",
+      "source": "[^mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you encounter Functions cannot be passed directly to Client Components error from passing Next.js Link to Material UI component prop, you need to create a wrapper component with use client directive",
+      "note": "Sampled. Wrapper is 'use client'; import Link ...; export default Link."
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Base UI handles ARIA and role attributes, pointer interactions, keyboard navigation and focus management, and its accessibility page also lists ways you need to augment the library",
+      "source": "[^baseui-a11y]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Base UI components handle many complex accessibility details including ARIA attributes, role attributes, pointer interactions, keyboard navigation, and focus management.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Radix follows the WAI-ARIA patterns only 'where possible'",
+      "source": "[^radix-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Components adhere to the WAI-ARIA design patterns where possible.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Harm: Base UI warns that poor accessibility makes an application difficult to navigate for all users, not just users with disabilities",
+      "source": "[^baseui-about]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Poor accessibility can make your application difficult to navigate for all users, not just for users with disabilities.",
+      "note": "Outside the sample; checked because it was read while grounding C3. The page says 'can make'; the claim drops the modal."
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tailwind grants 'in some ways it is' ... inline styles make every value a magic number and cannot target hover or focus or use media queries",
+      "source": "[^tw-utility]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "in some ways it is — you’re applying styles directly to elements instead of assigning them a class name",
+      "note": "Sampled. Magic number, hover/focus and media query sentences at lines 497-501."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "keep inline styles for what Tailwind recommends them for, values from a dynamic source such as a database or API",
+      "source": "[^tw-utility]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Inline styles are still very useful in Tailwind CSS projects, particularly when a value is coming from a dynamic source like a database or API",
+      "note": "Sampled."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "AI Elements patterns have no package to install, each is copied into the project, and patterns installed from AI SDK Elements, which shadcn/ui is going to deprecate, keep working",
+      "source": "[^shadcn-changelog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The components you installed from AI SDK Elements were copied into your project, so they keep working.",
+      "note": "Sampled. 'There is no package to install' at line 414; deprecation at 445."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "there is no package version to bump: users report that upgrading means re-adding each component by hand",
+      "source": "[^shadcn-790]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "i have to manually make a list of all my existing components and add command one by one for each one.",
+      "note": "Rank 6 in role 6."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "collecting all rules into one <style> tag does not work for streaming; inserting rules during render under concurrent rendering recalculates all CSS rules against all DOM nodes every frame ('VERY slow') and can show conflicting rules early",
+      "source": "[^react18-cssinjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This effectively causes a recalculation of all CSS rules against all DOM nodes every frame while React is rendering. This is VERY slow.",
+      "note": "Rank 6 in role 6, labelled as such. Author sebmarkbage shown with the 'Maintainer' badge. Streaming sentence at line 241; conflicting rules at 360."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "It states no plans for an upstream fix in React and prefers <link rel=\"stylesheet\"> for statically extracted styles plus inline styles for dynamic values",
+      "source": "[^react18-cssinjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we don't have plans for adding any solutions upstream to handle this in React.",
+      "note": "Rank 6 in role 6. Preferred solution at line 419."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "all code in the client module sub-tree is sent to and run by the client",
+      "source": "[^react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All code that is a part of the Client module sub-tree is sent to and run by the client.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The shadcn/ui maintainer's view: 'the worst thing you can do for your production app is switch component libraries'; Radix is not deprecated and existing Radix apps need not migrate",
+      "source": "[^shadcn-baseui]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Radix is not being deprecated. ... You do not need to migrate.",
+      "note": "Sampled. Quote at line 319."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A migration that does happen moves one component at a time while both libraries coexist; asChild becomes render; behavior changes are flagged, not patched",
+      "source": "[^shadcn-baseui]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "It's progressive by default: migrate one component and its usage at a time ... Or ask for the whole project in one go.",
+      "note": "Outside the sample; checked because it was read while grounding C48/C63. The page makes one-at-a-time the default and offers a whole-project run; the claim drops 'by default'. Rename and flagging parts are entailed."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "class names built by interpolation (bg-${skill.bgColor}) were removed by the production build, so the deployed site showed a transparent background",
+      "source": "[^devto-tw]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tailwind purges all the unused css to reduce the overhead and only adds the classes which are actually being used.",
+      "note": "Rank 6 in role 6; passage lies above the reader-comments line (119). 'Result - Transparent background' present."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "MUI's Pigment CSS post (May 2024) called it early alpha, planned as an incremental opt-in after upgrading to v6, and recalled the painful JSS-to-Emotion migration between v4 and v5",
+      "source": "[^mui-pigment]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Pigment CSS is currently in the early alpha stage of development",
+      "note": "Sampled. Opt-in after v6 (line 279), painful migration (115-116), date Thursday, May 16, 2024."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Next.js CSS-in-JS guide lists @mui/material (default engine Emotion) among libraries supported in Client Components, and lists emotion among those 'currently working on support'",
+      "source": "[^next-cssinjs][^mui-sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The following are currently working on support: emotion",
+      "note": "Records a disagreement. @mui/material listed at line 327 under supported libraries."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Material UI's own docs settle it for Material UI: AppRouterCacheProvider collects its CSS during streaming",
+      "source": "[^mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The AppRouterCacheProvider component is responsible for collecting the CSS generated by MUI System on the server, as Next.js is streaming chunks",
+      "note": "Arbitration by the Rank 1 source for the project concerned."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "MUI rejected atomic-class tools (Tailwind CSS, StyleX, Panda CSS) because it wants colocated styles and nested selectors at scale, and built build-time Pigment CSS",
+      "source": "[^mui-pigment]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We want to support nested selectors at scale—so Tailwind CSS, StyleX, Panda CSS, and other solutions that have appeared in recent months are not viable options.",
+      "note": "Records a divergence between projects."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Chakra v3 took Panda's styling APIs but kept Emotion and runtime CSS-in-JS, to reduce the breaking-change surface and preserve dynamic styling",
+      "source": "[^chakra-v3]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To reduce the breaking change surface, we've decided to keep emotion (and runtime css-in-js) to preserve the dynamic styling benefits.",
+      "note": "Records a divergence between projects."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "⚖️ Material UI (Rank 1): under Next.js v16, passing next/link to a component prop can raise 'Functions cannot be passed directly to Client Components', fixed by a 'use client' wrapper module",
+      "source": "[^mui-nextjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Next.js v16 Client Component restriction ... you need to create a wrapper component with use client directive",
+      "note": "Open-conflict side checked against its own source."
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "⚖️ Mantine (Rank 1): its Next.js guide passes Link directly, as <Button component={Link} href=\"/hello\">, with no wrapper and no stated condition",
+      "source": "[^mantine-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "<Button component={Link} href=\"/hello\">",
+      "note": "Open-conflict side checked against its own source; the snippet carries no 'use client' and names no file type."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Next.js lists emotion as 'working on support' yet lists @mui/material (Emotion by default) as supported",
+      "winner": "[^mui-nextjs] rank 1 (Material UI's own docs, for Material UI)",
+      "loser": "[^next-cssinjs] rank 1 (no arbitration for Emotion itself; the doc says the guide does not define 'working on support')",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.11)",
+      "ok": true
+    },
+    {
+      "topic": "Passing next/link directly as a component prop",
+      "winner": "none: ⚖️ open conflict, [^mui-nextjs] rank 1 vs [^mantine-next] rank 1",
+      "loser": "none",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.13)",
+      "ok": true
+    },
+    {
+      "topic": "Build-time styling (MUI Pigment) vs keeping Emotion (Chakra v3)",
+      "winner": "not a factual conflict: two Rank 1 statements about different projects",
+      "loser": "none",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.12)",
+      "ok": true
+    },
+    {
+      "topic": "Tailwind production build dropping interpolated class names (v3-era purge) vs v4 automatic content detection",
+      "winner": "[^tw-v4] rank 1 governs roles 3 and 5",
+      "loser": "[^devto-tw] rank 6, dated 2024, with a note that no saved source covers v4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.9)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 4. Worked examples",
+      "rule": "grounding",
+      "evidence": "C30 (4.2): 'create the theme file with the 'use client' directive' is given as a general setup step; [^mui-nextjs] gives it under 'Custom font' ('To use a custom font other than Roboto ... Create a theme file with the 'use client' directive')."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C50 (6.1): 're-adding a locally changed component offers only to overwrite it' is not stated in [^shadcn-790]; users show the -o overwrite flag and ask, unanswered, whether local changes can be kept."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C55 (6.3): 'poor accessibility makes an application difficult' drops the modal; [^baseui-about] says 'can make'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C64 (6.8): 'moves one component at a time' drops 'by default'; [^shadcn-baseui] also offers 'the whole project in one go'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.2, 4.3 and 4.4 are labelled '(recipe)' and restate doc steps without a run's input and output; 4.1 is a docs snippet. Only 4.5 (before/after stylesheet) and 4.6 (MUI's measured numbers) show concrete inputs and results."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 4. Worked examples (4.2)",
+      "action": "Replace 'create the theme file with the `'use client'` directive' with 'when you set a custom font (or turn on CSS theme variables) through the theme, create the theme file with the `'use client'` directive', per [^mui-nextjs] sections 'Custom font' and 'CSS theme variables'."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions (6.1)",
+      "action": "Replace 're-adding a locally changed component offers only to overwrite it' with 'the reported way to re-add components is the `add -a -y -o` command, which overwrites existing files, and a user's question about keeping local changes goes unanswered' [^shadcn-790]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "action": "Change 'poor accessibility makes an application difficult to navigate' to 'poor accessibility can make an application difficult to navigate' [^baseui-about]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions (6.8)",
+      "action": "Change 'A migration that does happen moves one component at a time while both libraries coexist' to 'By default the migration skill moves one component and its usage at a time while both libraries coexist (it can also run the whole project in one go)' [^shadcn-baseui]."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Turn at least one recipe into a real run: for example run `npx @tailwindcss/upgrade` (or `shadcn init -b radix`) on a minimal project and show the command, the changed files and the output, recorded as a probe or lab artifact; otherwise relabel 4.2-4.4 as reference steps."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 72,
+    "claims": 72,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

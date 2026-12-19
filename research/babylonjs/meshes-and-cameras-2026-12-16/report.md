@@ -1,0 +1,16 @@
+# Report: meshes-and-cameras-2026-12-16
+
+Saved by the calling session from the research-orchestrator's final reply (2026-12-16). The plan was approved by the calling session under V's request of 2026-12-16 (`research/babylonjs/research-plan.md`).
+
+- **Verdicts** (100% checkable both rounds): round 1 FAIL 4.0 (citation 5, rank 3, grounding 4, structure 4); 71 of 76 matched, 5 overstated; blocking: §3.7 had the picking camera order wrong (`ray.core.ts` builds the ray from the `camera` argument, then `activeCamera`, then `cameraToUseForPointers`); fixed with the 4 weaker claims. Round 2 PASS 4.5 (5, 5, 4, 4); 76 of 78 matched, 2 soft warnings in §6. Only `status: verified` and `last-verified: 2026-12-16` changed after the PASS.
+- **Soft warnings left:** §6.1 says "upgrading from 5.2.0" (the thread names 5.2.0 only as the version before the fix); §6.11 drops the docs' "can" from "1.5 to 2 times faster"; the release dates in §1 Scope came from the brief, not a saved page; steps 1, 3, 4, 5 of §3.1 have no ✅ of their own; examples §4.2, §4.3, §4.6 describe results in prose.
+- **Tokens:** taxonomy 92,260; ground-truth 147,263; practitioner 102,392; pitfall 80,483; judge round 1 214,522; round 2 206,729; total 843,649 (orchestrator's own use not included).
+- **Tier B sources:** Rank 1: 10 doc.babylonjs.com pages, 3 GitHub files at tag 9.40.0, 2 jsDelivr files of the 9.40.0 npm packages (`babylonjs` .d.ts, `@babylonjs/core` arcRotateCamera.pure.js). Rank 6: 4 forum threads (the practitioner worker had rated 2 of them Rank 4, but the saved pages do not show the author's role).
+- **Proposed `source-ranks.json` rules (none added; V decides):** `doc.babylonjs.com/` → 1; `github.com/BabylonJS/` → 1 (`/issues/`, `/pull/` stay 6); `cdn.jsdelivr.net/npm/@babylonjs/` and `cdn.jsdelivr.net/npm/babylonjs@` → 1. No rule for the forum.
+- **Terms:** none dropped or renamed; `Space.BONE` kept as an enum only.
+- **Conflicts:** none open. Settled by Rank 1 code or declarations and kept in §6: the `pickWithRay` doc comment vs its code; `attachControl(canvas, true)` in the docs; the camera-family wording. "2 vs 3 most-used cameras" left out; the docs' "order matters with `setParent`" shown as consistent with the source (§6.5).
+- **Quotes:** 0 missing in both rounds.
+- **Left out for want of a source:** an official split-screen example with `activeCameras` and `viewport` (`cameras/layerMasksAndMultiCam` is in `cache/` but in no ledger); choosing a camera beyond the class comments; a custom mesh built with `VertexData`; what `setParent` does with `preserveScalingSign`; what an instance shares beyond `material` and `geometry`; how `attachControl` changed across majors; a `FollowCamera` example.
+- **For the NullEngine lab:** is the world matrix stale after `position.x +=` within the same frame; is `rotation` ignored once a quaternion is set; the numbers `parent =` gives against `setParent`; does `scene.pick` hit a mesh that `layerMask` hides; is `instance.geometry === source.geometry`; does `getBoundingInfo` leave out children; the ArcRotateCamera clamp to the default beta limits.
+- **Not covered:** the other runs' areas; performance depth (thin instances, freezing).
+- **Note:** running `validate-knowledge.mjs` on a file path throws `ENOTDIR` (it takes a folder); the Stage 1 validator passed both rounds.

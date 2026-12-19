@@ -1,0 +1,1080 @@
+{
+  "profile": "taxonomy",
+  "question": "For Three.js r187 (npm three 0.187.0), name and define the parts of the fundamentals and their official r187 names: Object3D and its transform/hierarchy properties, Scene, Group, Layers; the coordinate convention; Camera, PerspectiveCamera, OrthographicCamera; projectionMatrix, matrixWorldInverse; renderer loop terms (setAnimationLoop, setSize, setPixelRatio, logarithmicDepthBuffer, reversedDepthBuffer), Timer and Clock. Output: the term list the other workers search with.",
+  "terms": [
+    "Object3D",
+    "scene graph",
+    "local space",
+    "position",
+    "rotation",
+    "Euler",
+    "quaternion",
+    "scale",
+    "matrix",
+    "matrixWorld",
+    "parent",
+    "children",
+    "add",
+    "attach",
+    "remove",
+    "traverse",
+    "matrixAutoUpdate",
+    "matrixWorldAutoUpdate",
+    "matrixWorldNeedsUpdate",
+    "updateMatrix",
+    "updateMatrixWorld",
+    "updateWorldMatrix",
+    "DEFAULT_MATRIX_AUTO_UPDATE",
+    "DEFAULT_MATRIX_WORLD_AUTO_UPDATE",
+    "layers",
+    "Layers",
+    "up",
+    "DEFAULT_UP",
+    "lookAt",
+    "pivot",
+    "renderOrder",
+    "Group",
+    "Scene",
+    "Camera",
+    "matrixWorldInverse",
+    "projectionMatrix",
+    "projectionMatrixInverse",
+    "coordinateSystem",
+    "WebGLCoordinateSystem",
+    "WebGPUCoordinateSystem",
+    "reversedDepth",
+    "getWorldDirection",
+    "negative z-axis",
+    "PerspectiveCamera",
+    "fov",
+    "aspect",
+    "near",
+    "far",
+    "zoom",
+    "filmGauge",
+    "filmOffset",
+    "focus",
+    "view",
+    "setViewOffset",
+    "clearViewOffset",
+    "updateProjectionMatrix",
+    "getEffectiveFOV",
+    "setFocalLength",
+    "OrthographicCamera",
+    "left",
+    "right",
+    "top",
+    "bottom",
+    "WebGLRenderer",
+    "domElement",
+    "render",
+    "setAnimationLoop",
+    "requestAnimationFrame",
+    "setSize",
+    "updateStyle",
+    "setPixelRatio",
+    "logarithmicDepthBuffer",
+    "reversedDepthBuffer",
+    "EXT_clip_control",
+    "Timer",
+    "Clock",
+    "getDelta",
+    "getElapsed",
+    "update",
+    "connect",
+    "setTimescale",
+    "Page Visibility API"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/docs/pages/Object3D.html",
+      "cache": "cache/bbd4fd81b489.txt",
+      "fetched": "2026-12-16T08:29:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/scenegraph.html",
+      "cache": "cache/8e31ee04e361.txt",
+      "fetched": "2026-12-16T08:29:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/PerspectiveCamera.html",
+      "cache": "cache/58ffd1a3cd88.txt",
+      "fetched": "2026-12-16T08:29:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "fetched": "2026-12-16T08:30:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/docs/pages/OrthographicCamera.html",
+      "cache": "cache/986695f98728.txt",
+      "fetched": "2026-12-16T08:30:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/cameras/Camera.js",
+      "cache": "cache/4d57f4afe086.txt",
+      "fetched": "2026-12-16T08:30:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/core/Timer.js",
+      "cache": "cache/5527dad8e829.txt",
+      "fetched": "2026-12-16T08:30:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Object3D is the base class for most three.js objects and carries the properties and methods for manipulating objects in 3D space.",
+      "quote": "This is the base class for most objects in three.js and provides a set of properties and methods for manipulating objects in 3D space.",
+      "loc": {
+        "heading": "Object3D",
+        "lines": [
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "children is an array of the object's child Object3D instances.",
+      "quote": "An array holding the child 3D objects of this instance.",
+      "loc": {
+        "heading": ".children : Array.<Object3D>",
+        "lines": [
+          34,
+          34
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "layers (type Layers) is the object's layer membership; the object is visible only if it shares at least one layer with the camera in use, and layers can filter Raycaster tests.",
+      "quote": "The layer membership of the 3D object. The 3D object is only visible if it has at least one layer in common with the camera in use. This property can also be used to filter out unwanted objects in ray-intersection tests when using Raycaster.",
+      "loc": {
+        "heading": ".layers : Layers",
+        "lines": [
+          73,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "matrix (Matrix4) is the object's transformation matrix in local space.",
+      "quote": "Represents the object's transformation matrix in local space.",
+      "loc": {
+        "heading": ".matrix : Matrix4",
+        "lines": [
+          79,
+          79
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "matrixAutoUpdate (default true): when true the engine recomputes the local matrix from position, rotation and scale every frame; when false the app must call updateMatrix(). The default comes from Object3D.DEFAULT_MATRIX_AUTO_UPDATE.",
+      "quote": "When set to true, the engine automatically computes the local matrix from position, rotation and scale every frame. If set to false, the app is responsible for recomputing the local matrix by calling updateMatrix(). The default values for all 3D objects is defined by Object3D.DEFAULT_MATRIX_AUTO_UPDATE. Default is true.",
+      "loc": {
+        "heading": ".matrixAutoUpdate : boolean",
+        "lines": [
+          83,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "matrixWorld (Matrix4) is the object's transformation in world space; without a parent it equals the local matrix.",
+      "quote": "Represents the object's transformation matrix in world space. If the 3D object has no parent, then it's identical to the local transformation matrix",
+      "loc": {
+        "heading": ".matrixWorld : Matrix4",
+        "lines": [
+          93,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "matrixWorldAutoUpdate (default true): when true the engine computes the world matrix from the local matrix and the hierarchy; when false the app must update matrixWorld itself.",
+      "quote": "When set to true, the engine automatically computes the world matrix from the current local matrix and the object's transformation hierarchy. If set to false, the app is responsible for recomputing the world matrix by directly updating the matrixWorld property.",
+      "loc": {
+        "heading": ".matrixWorldAutoUpdate : boolean",
+        "lines": [
+          98,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "matrixWorldNeedsUpdate (default false): when set true, the world matrix is recomputed in that frame and the flag is reset to false.",
+      "quote": "When set to true, it calculates the world matrix in that frame and resets this property to false. Default is false.",
+      "loc": {
+        "heading": ".matrixWorldNeedsUpdate : boolean",
+        "lines": [
+          108,
+          111
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "parent references the parent object; default null.",
+      "quote": "A reference to the parent object. Default is null.",
+      "loc": {
+        "heading": ".parent : Object3D",
+        "lines": [
+          127,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "pivot (Vector3, default null) is a pivot point: when set, rotation and scale apply around it instead of the object's origin.",
+      "quote": "The pivot point for rotation and scale transformations. When set, rotation and scale are applied around this point instead of the object's origin. Default is null.",
+      "loc": {
+        "heading": ".pivot : Vector3",
+        "lines": [
+          133,
+          137
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "position (Vector3) is the object's local position, default (0,0,0).",
+      "quote": "Represents the object's local position. Default is (0,0,0).",
+      "loc": {
+        "heading": ".position : Vector3",
+        "lines": [
+          141,
+          143
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "quaternion (Quaternion) is the object's local rotation expressed as a quaternion.",
+      "quote": "Represents the object's local rotation as Quaternions.",
+      "loc": {
+        "heading": ".quaternion : Quaternion",
+        "lines": [
+          147,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "rotation (Euler) is the object's local rotation as Euler angles in radians, default (0,0,0).",
+      "quote": "Represents the object's local rotation as Euler angles, in radians. Default is (0,0,0).",
+      "loc": {
+        "heading": ".rotation : Euler",
+        "lines": [
+          167,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "scale (Vector3) is the object's local scale, default (1,1,1).",
+      "quote": "Represents the object's local scale. Default is (1,1,1).",
+      "loc": {
+        "heading": ".scale : Vector3",
+        "lines": [
+          173,
+          175
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "up (Vector3) is the object's up direction, which affects orientation from methods such as lookAt; its default comes from Object3D.DEFAULT_UP.",
+      "quote": "Defines the up direction of the 3D object which influences the orientation via methods like Object3D#lookAt. The default values for all 3D objects is defined by Object3D.DEFAULT_UP.",
+      "loc": {
+        "heading": ".up : Vector3",
+        "lines": [
+          195,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Object3D.DEFAULT_UP, the default up direction for objects, is (0,1,0), i.e. +Y up.",
+      "quote": "The default up direction for objects, also used as the default position for DirectionalLight and HemisphereLight. Default is (0,1,0).",
+      "loc": {
+        "heading": ".DEFAULT_UP : Vector3",
+        "lines": [
+          233,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "add() makes an object a child; it removes the object's current parent because an object can have at most one parent.",
+      "quote": "Adds the given 3D object as a child to this 3D object. An arbitrary number of objects may be added. Any current parent on an object passed in here will be removed, since an object can have at most one parent.",
+      "loc": {
+        "heading": ".add( object : Object3D ) : Object3D",
+        "lines": [
+          242,
+          244
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "attach() reparents an object while keeping its world transform; it does not support scene graphs with non-uniformly scaled nodes.",
+      "quote": "Adds the given 3D object as a child of this 3D object, while maintaining the object's world transform. This method does not support scene graphs having non-uniformly-scaled nodes(s).",
+      "loc": {
+        "heading": ".attach( object : Object3D ) : Object3D",
+        "lines": [
+          288,
+          289
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "lookAt() rotates the object to face a world-space point and does not support objects with non-uniformly scaled parents.",
+      "quote": "Rotates the object to face a point in world space. This method does not support objects having non-uniformly-scaled parent(s).",
+      "loc": {
+        "heading": ".lookAt( x : number | Vector3, y : number, z : number )",
+        "lines": [
+          526,
+          528
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "updateMatrixWorld() updates the world matrix of the object and its descendants and also recomputes the local matrix; matrixAutoUpdate and matrixWorldAutoUpdate (both true by default) control this.",
+      "quote": "Updates the transformation matrix in world space of this 3D objects and its descendants. To ensure correct results, this method also recomputes the 3D object's transformation matrix in local space. The computation of the local and world matrix can be controlled with the Object3D#matrixAutoUpdate and Object3D#matrixWorldAutoUpdate flags which are both true by default.",
+      "loc": {
+        "heading": ".updateMatrixWorld( force : boolean )",
+        "lines": [
+          1055,
+          1060
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "updateMatrix() recomputes the local matrix from position, rotation and scale; updateWorldMatrix() is a variant of updateMatrixWorld with control over ancestors and descendants.",
+      "quote": "Updates the transformation matrix in local space by computing it from the current position, rotation and scale values.",
+      "loc": {
+        "heading": ".updateMatrix()",
+        "lines": [
+          1050,
+          1051
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "renderOrder overrides default render order (lowest to highest); on a Group instance, all descendants are sorted and rendered together.",
+      "quote": "When this property is set for an instance of Group,all descendants objects will be sorted and rendered together. Sorting is from lowest to highest render order.",
+      "loc": {
+        "heading": ".renderOrder : number",
+        "lines": [
+          159,
+          161
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "The manual defines a scene graph as a hierarchy of nodes where each node represents a local space, and calls it the core of three.js.",
+      "quote": "Three.js's core is arguably its scene graph. A scene graph in a 3D engine is a hierarchy of nodes in a graph where each node represents a local space.",
+      "loc": {
+        "heading": "Scene Graph",
+        "lines": [
+          13,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "The manual says positive Y as up is good enough for most situations, but a camera looking straight down needs its up set to positive Z.",
+      "quote": "For most situations positive Y being up is good enough but since we are looking straight down we need to tell the camera that positive Z is up.",
+      "loc": {
+        "heading": "Scene Graph",
+        "lines": [
+          88,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "A child lives in its parent's local space, so a parent's scale multiplies the child's size and position offset.",
+      "quote": "That means the sunMeshs local space is 5 times as big. Anything put in that space will be multiplied by 5.",
+      "loc": {
+        "heading": "Scene Graph",
+        "lines": [
+          139,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "A plain Object3D is a scene-graph node with no geometry or material that just represents a local space.",
+      "quote": "Here we made an Object3D. Like a Mesh it is also a node in the scene graph but unlike a Mesh it has no material or geometry. It just represents a local space.",
+      "loc": {
+        "heading": "Scene Graph",
+        "lines": [
+          168,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "GridHelper draws a grid on the X,Z plane, 10x10 units by default; the manual measures in unnamed 'units'.",
+      "quote": "It makes a 2D grid on the X,Z plane. By default the grid is 10x10 units.",
+      "loc": {
+        "heading": "Scene Graph",
+        "lines": [
+          253,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "PerspectiveCamera uses perspective projection, mimics human vision, and is the most common projection mode.",
+      "quote": "Camera that uses perspective projection. This projection mode is designed to mimic the way the human eye sees. It is the most common projection mode used for rendering a 3D scene.",
+      "loc": {
+        "heading": "PerspectiveCamera",
+        "lines": [
+          11,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "Constructor signature is PerspectiveCamera(fov, aspect, near, far).",
+      "quote": "new PerspectiveCamera( fov : number, aspect : number, near : number, far : number )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          23,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "fov is the vertical field of view, bottom to top, in degrees; default 50.",
+      "quote": "The vertical field of view, from bottom to top of view, in degrees. Default is 50.",
+      "loc": {
+        "heading": ".fov : number",
+        "lines": [
+          102,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "aspect is usually canvas width / canvas height; default 1.",
+      "quote": "The aspect ratio, usually the canvas width / canvas height. Default is 1.",
+      "loc": {
+        "heading": ".aspect : number",
+        "lines": [
+          67,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "near must be greater than 0 and less than far; 0 is not valid for a perspective camera; default 0.1.",
+      "quote": "The camera's near plane. The valid range is greater than 0 and less than the current value of PerspectiveCamera#far. Note that, unlike for the OrthographicCamera, 0 is not a valid value for a perspective camera's near plane. Default is 0.1.",
+      "loc": {
+        "heading": ".near : number",
+        "lines": [
+          115,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "far must be greater than near; default 2000.",
+      "quote": "The camera's far plane. Must be greater than the current value of PerspectiveCamera#near. Default is 2000.",
+      "loc": {
+        "heading": ".far : number",
+        "lines": [
+          73,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "filmGauge is the film size for the larger axis, default 35 mm; it does not affect the projection matrix unless filmOffset is nonzero.",
+      "quote": "Film size used for the larger axis. Default is 35 (millimeters). This parameter does not influence the projection matrix unless PerspectiveCamera#filmOffset is set to a nonzero value.",
+      "loc": {
+        "heading": ".filmGauge : number",
+        "lines": [
+          80,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "filmOffset is a horizontal off-center offset in filmGauge units; default 0.",
+      "quote": "Horizontal off-center offset in the same unit as PerspectiveCamera#filmGauge. Default is 0.",
+      "loc": {
+        "heading": ".filmOffset : number",
+        "lines": [
+          88,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "view is the frustum window specification, default null; it should be changed only via setViewOffset and clearViewOffset.",
+      "quote": "Represents the frustum window specification. This property should not be edited directly but via PerspectiveCamera#setViewOffset and PerspectiveCamera#clearViewOffset. Default is null.",
+      "loc": {
+        "heading": ".view : Object",
+        "lines": [
+          125,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "zoom is the camera's zoom factor, default 1.",
+      "quote": "The zoom factor of the camera. Default is 1.",
+      "loc": {
+        "heading": ".zoom : number",
+        "lines": [
+          132,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "updateProjectionMatrix() must be called after any change of camera properties.",
+      "quote": "Updates the camera's projection matrix. Must be called after any change of camera properties.",
+      "loc": {
+        "heading": ".updateProjectionMatrix()",
+        "lines": [
+          308,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "setViewOffset() sets an offset within a larger frustum, for multi-window or multi-monitor setups.",
+      "quote": "Sets an offset in a larger frustum. This is useful for multi-window or multi-monitor/multi-machine setups.",
+      "loc": {
+        "heading": ".setViewOffset( fullWidth : number, fullHeight : number, x : number, y : number, width : number, height : number )",
+        "lines": [
+          231,
+          232
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "WebGLRenderer uses WebGL 2; WebGL 1 is unsupported since r163.",
+      "quote": "This renderer uses WebGL 2 to display scenes. WebGL 1 is not supported since r163.",
+      "loc": {
+        "heading": "WebGLRenderer",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "domElement is the canvas the renderer draws to, created automatically if not provided; the app adds it to the page.",
+      "quote": "A canvas where the renderer draws its output. This is automatically created by the renderer in the constructor (if not provided already); you just need to add it to your page like so:",
+      "loc": {
+        "heading": ".domElement : HTMLCanvasElement | OffscreenCanvas",
+        "lines": [
+          89,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "render(scene, camera) renders the given scene or other 3D object with the given camera; buffers are cleared first by default (autoClear).",
+      "quote": "Renders the given scene (or other type of 3D object) using the given camera.",
+      "loc": {
+        "heading": ".render( scene : Object3D, camera : Camera )",
+        "lines": [
+          681,
+          681
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "setAnimationLoop(callback): the docs advise always defining the animation loop with it rather than requestAnimationFrame(), for best compatibility.",
+      "quote": "Applications are advised to always define the animation loop with this method and not manually with requestAnimationFrame() for best compatibility.",
+      "loc": {
+        "heading": ".setAnimationLoop( callback : onAnimationCallback )",
+        "lines": [
+          713,
+          715
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "setPixelRatio(value) sets the pixel ratio and resizes the canvas if needed.",
+      "quote": "Sets the given pixel ratio and resizes the canvas if necessary.",
+      "loc": {
+        "heading": ".setPixelRatio( value : number )",
+        "lines": [
+          823,
+          823
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "setSize(width, height, updateStyle) resizes the canvas accounting for device pixel ratio and sets the viewport from (0,0); width/height are logical pixels; updateStyle (default true) false prevents canvas style changes.",
+      "quote": "Resizes the output canvas to (width, height) with device pixel ratio taken into account, and also sets the viewport to fit that size, starting in (0, 0). Setting updateStyle to false prevents any style changes to the output canvas.",
+      "loc": {
+        "heading": ".setSize( width : number, height : number, updateStyle : boolean )",
+        "lines": [
+          911,
+          913
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "logarithmicDepthBuffer (constructor option, default false) helps with huge scale differences, uses gl_FragDepth which disables Early Fragment Test and can cost performance, and is ignored when a reversed depth buffer is used.",
+      "quote": "Whether to use a logarithmic depth buffer. It may be necessary to use this if dealing with huge differences in scale in a single scene. Note that this setting uses gl_FragDepth if available which disables the Early Fragment Test optimization and can cause a decrease in performance. It is ignored when a reversed depth buffer is in use. Default is false.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          1379,
+          1383
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "reversedDepthBuffer (constructor option, default false) requires EXT_clip_control and is described as faster and more accurate than a logarithmic depth buffer.",
+      "quote": "Whether to use a reverse depth buffer. Requires the EXT_clip_control extension. This is a more faster and accurate version than logarithmic depth buffer. Default is false.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          1392,
+          1395
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "The capabilities flag reversedDepthBuffer is true only if requested in the constructor and the context supports EXT_clip_control; logarithmicDepthBuffer is true only if requested and no reversed depth buffer is in use.",
+      "quote": "true if reversedDepthBuffer was set to true in the constructor and the rendering context supports EXT_clip_control.",
+      "loc": {
+        "heading": ".Capabilities",
+        "lines": [
+          1112,
+          1113
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "capabilities.logarithmicDepthBuffer is true only when it was requested and no reversed depth buffer is in use.",
+      "quote": "true if logarithmicDepthBuffer was set to true in the constructor and no reversed depth buffer is in use.",
+      "loc": {
+        "heading": ".Capabilities",
+        "lines": [
+          1012,
+          1013
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "OrthographicCamera uses orthographic projection: object size stays constant regardless of distance; useful for 2D scenes and UI.",
+      "quote": "Camera that uses orthographic projection. In this projection mode, an object's size in the rendered image stays constant regardless of its distance from the camera. This can be useful for rendering 2D scenes and UI elements, amongst other things.",
+      "loc": {
+        "heading": "OrthographicCamera",
+        "lines": [
+          11,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "Constructor signature is OrthographicCamera(left, right, top, bottom, near, far); defaults left -1, right 1, top 1, bottom -1, near 0.1, far 2000.",
+      "quote": "new OrthographicCamera( left : number, right : number, top : number, bottom : number, near : number, far : number )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "left is the frustum's left plane, default -1 (right, top, bottom are the matching planes).",
+      "quote": "The left plane of the camera's frustum. Default is -1.",
+      "loc": {
+        "heading": ".left : number",
+        "lines": [
+          105,
+          107
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "The orthographic near property first states a valid range greater than 0 and less than far.",
+      "quote": "The camera's near plane. The valid range is greater than 0 and less than the current value of OrthographicCamera#far.",
+      "loc": {
+        "heading": ".near : number",
+        "lines": [
+          111,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "The same property then says 0 is a valid near value for an orthographic camera, unlike for a perspective camera; default 0.1.",
+      "quote": "Note that, unlike for the PerspectiveCamera, 0 is a valid value for an orthographic camera's near plane. Default is 0.1.",
+      "loc": {
+        "heading": ".near : number",
+        "lines": [
+          114,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "OrthographicCamera.zoom is the zoom factor, default 1; updateProjectionMatrix() must follow any property change.",
+      "quote": "The zoom factor of the camera. Default is 1.",
+      "loc": {
+        "heading": ".zoom : number",
+        "lines": [
+          140,
+          142
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "Camera is the abstract base class for cameras and should be inherited to build a new camera; it extends Object3D.",
+      "quote": "Abstract base class for cameras. This class should always be inherited … when you build a new camera.",
+      "loc": {
+        "heading": "import { Object3D } from '../core/Object3D.js';",
+        "lines": [
+          16,
+          17
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "matrixWorldInverse is the inverse of the camera's world matrix.",
+      "quote": "The inverse of the camera's world matrix.",
+      "loc": {
+        "heading": "class Camera extends Object3D {",
+        "lines": [
+          43,
+          47
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "projectionMatrix is the camera's projection matrix; projectionMatrixInverse is its inverse.",
+      "quote": "The camera's projection matrix.",
+      "loc": {
+        "heading": "class Camera extends Object3D {",
+        "lines": [
+          50,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "coordinateSystem names the coordinate system the camera is used in (WebGLCoordinateSystem or WebGPUCoordinateSystem), defaulting to WebGLCoordinateSystem.",
+      "quote": "The coordinate system in which the camera is used.",
+      "loc": {
+        "heading": "class Camera extends Object3D {",
+        "lines": [
+          64,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "Cameras have a different forward vector from other objects: a camera looks down its local negative z-axis by default, so getWorldDirection is negated.",
+      "quote": "This method is overwritten since cameras have a different forward vector compared to other … 3D objects. A camera looks down its local, negative z-axis by default.",
+      "loc": {
+        "heading": "class Camera extends Object3D {",
+        "lines": [
+          104,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "reversedDepth is a read-only getter flag indicating whether the camera uses a reversed depth buffer, default false.",
+      "quote": "The flag that indicates whether the camera uses a reversed depth buffer.",
+      "loc": {
+        "heading": "class Camera extends Object3D {",
+        "lines": [
+          75,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "When updating its world matrix, Camera excludes scale from the view matrix (matrixWorldInverse) to conform to glTF.",
+      "quote": "// exclude scale from view matrix to be glTF conform",
+      "loc": {
+        "heading": "class Camera extends Object3D {",
+        "lines": [
+          120,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "Timer is an alternative to Clock with a different API design, meant to avoid Clock's conceptual flaws.",
+      "quote": "This class is an alternative to {@link Clock} with a different API design and behavior. … The goal is to avoid the conceptual flaws that became apparent in `Clock` over time.",
+      "loc": {
+        "heading": "/**",
+        "lines": [
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "Timer has an update() method so getDelta() and getElapsed() return the same values when called several times per simulation step.",
+      "quote": "`Timer` has an `update()` method that updates its internal state. That makes it possible to … call `getDelta()` and `getElapsed()` multiple times per simulation step without getting different values.",
+      "loc": {
+        "heading": "/**",
+        "lines": [
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "Timer can use the Page Visibility API (via connect(document), optional) to avoid large deltas when the app is inactive.",
+      "quote": "The class can make use of the Page Visibility API to avoid large time delta values when the app … is inactive (e.g. tab switched or browser hidden).",
+      "loc": {
+        "heading": "/**",
+        "lines": [
+          11,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "update() should be called once per simulation step before querying the timer; its timestamp argument is in milliseconds (e.g. from the requestAnimationFrame callback) and defaults to performance.now.",
+      "quote": "Updates the internal state of the timer. This method should be called … once per simulation step and before you perform queries against the timer",
+      "loc": {
+        "heading": "class Timer {",
+        "lines": [
+          151,
+          153
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "getDelta() returns the time delta in seconds; getElapsed() returns elapsed time in seconds.",
+      "quote": "Returns the time delta in seconds.",
+      "loc": {
+        "heading": "class Timer {",
+        "lines": [
+          80,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S7",
+      "summary": "setTimescale() sets a factor that scales the delta computed in update().",
+      "quote": "Sets the given timescale which scale the time delta computation … in `update()`.",
+      "loc": {
+        "heading": "class Timer {",
+        "lines": [
+          113,
+          114
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "is 0 a valid near value for OrthographicCamera?",
+      "facts": [
+        "F53",
+        "F54"
+      ],
+      "note": "the same r187 docs entry says the valid range is greater than 0, then says 0 is valid for an orthographic camera"
+    },
+    {
+      "id": "X2",
+      "topic": "which way is up",
+      "facts": [
+        "F16",
+        "F24"
+      ],
+      "note": "DEFAULT_UP is (0,1,0); the manual sets camera.up to +Z for a straight-down view, so up is per-object, not global"
+    }
+  ]
+}

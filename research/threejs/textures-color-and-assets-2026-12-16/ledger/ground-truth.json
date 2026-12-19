@@ -1,0 +1,1459 @@
+{
+ "profile": "ground-truth",
+ "question": "What is the exact r187 behaviour of Texture defaults (colorSpace, generateMipmaps, min/magFilter, anisotropy and getMaxAnisotropy, flipY, wrapping, needsUpdate/version), KTX2Loader and DRACOLoader setup, GLTFLoader decoder setters and result fields, LoadingManager callbacks, Cache.enabled, Loader.loadAsync, ColorManagement.enabled/workingColorSpace, renderer outputColorSpace/toneMapping/toneMappingExposure defaults, and the glTF 2.0 rules on texture color spaces, units, axes and the GLB container?",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://threejs.org/docs/pages/KTX2Loader.html",
+   "cache": "cache/4140924650cc.txt",
+   "fetched": "2026-12-16T08:41:49Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://threejs.org/docs/pages/DRACOLoader.html",
+   "cache": "cache/8a5ac7ce77e9.txt",
+   "fetched": "2026-12-16T08:41:49Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://threejs.org/docs/pages/LoadingManager.html",
+   "cache": "cache/84c6ca5c8a2c.txt",
+   "fetched": "2026-12-16T08:41:50Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://threejs.org/docs/pages/Cache.html",
+   "cache": "cache/7f3a4a8407ee.txt",
+   "fetched": "2026-12-16T08:41:50Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html",
+   "cache": "cache/19dad275ad22.txt",
+   "fetched": "2026-12-16T08:30:02Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: originator (Khronos glTF 2.0 specification, the format's own spec, for facts about glTF/GLB)",
+   "seed": true,
+   "provenance_ref": "cache/19dad275ad22.txt"
+  },
+  {
+   "id": "S6",
+   "url": "https://threejs.org/manual/pages/textures.html",
+   "cache": "cache/964d80939361.txt",
+   "fetched": "2026-12-16T08:41:48Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://threejs.org/manual/pages/loading-3d-models.html",
+   "cache": "cache/06352bd6670b.txt",
+   "fetched": "2026-12-16T08:41:49Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://threejs.org/docs/pages/Texture.html",
+   "cache": "cache/655b8c325918.txt",
+   "fetched": "2026-12-16T08:29:11Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S9",
+   "url": "https://github.com/mrdoob/three.js/blob/r187/src/textures/Texture.js",
+   "cache": "cache/9dfacd050dea.txt",
+   "fetched": "2026-12-16T08:41:51Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js repository at tag r187, for facts about three.js)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S10",
+   "url": "https://threejs.org/docs/pages/GLTFLoader.html",
+   "cache": "cache/33b6589fa149.txt",
+   "fetched": "2026-12-16T08:29:12Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S11",
+   "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+   "cache": "cache/39f75100ae3a.txt",
+   "fetched": "2026-12-16T08:30:00Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S12",
+   "url": "https://threejs.org/docs/pages/Loader.html",
+   "cache": "cache/a922c0c87ee6.txt",
+   "fetched": "2026-12-16T08:41:50Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official docs/manual, for facts about three.js)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S13",
+   "url": "https://github.com/mrdoob/three.js/blob/r187/src/math/ColorManagement.js",
+   "cache": "cache/b502e2600a9a.txt",
+   "fetched": "2026-12-16T08:41:21Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js repository at tag r187, for facts about three.js)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "KTX2Loader supports Basis Universal textures inside KTX 2.0 and transcodes them; other hardware-specific KTX 2.0 formats are not parsed yet.",
+   "quote": "The loader supports Basis Universal GPU textures, which can be quickly transcoded to a wide variety of GPU texture compression formats. While KTX 2.0 also allows other hardware-specific formats, this loader does not yet parse them.",
+   "loc": {
+    "heading": "KTX2Loader",
+    "lines": [
+     13,
+     15
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The WASM transcoder and JS wrapper ship in examples/jsm/libs/basis; the loader relies on WebAssembly.",
+   "quote": "The required WASM transcoder and JS wrapper are available from the examples/jsm/libs/basis directory. This loader relies on Web Assembly which is not supported in older browsers.",
+   "loc": {
+    "heading": "KTX2Loader",
+    "lines": [
+     17,
+     20
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "The documented setup calls setTranscoderPath, then detectSupport(renderer), then loadAsync.",
+   "quote": "loader.setTranscoderPath( 'examples/jsm/libs/basis/' ); loader.detectSupport( renderer ); const texture = loader.loadAsync( 'diffuse.ktx2' );",
+   "loc": {
+    "heading": "Code Example",
+    "lines": [
+     33,
+     35
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "KTX2Loader is an addon imported from three/addons/loaders/KTX2Loader.js.",
+   "quote": "KTX2Loader is an addon, and must be imported explicitly, see Installation#Addons. import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';",
+   "loc": {
+    "heading": "Import",
+    "lines": [
+     39,
+     41
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "detectSupport takes a WebGPURenderer or WebGLRenderer, picks the transcoder output format from hardware support, and must be called before loading a texture.",
+   "quote": ".detectSupport( renderer : WebGPURenderer | WebGLRenderer ) : KTX2Loader Detects hardware support for available compressed texture formats, to determine the output format for the transcoder. Must be called before loading a texture.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     66,
+     69
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "detectSupportAsync (WebGPURenderer only) is marked deprecated.",
+   "quote": ".detectSupportAsync( renderer : WebGPURenderer ) : Promise (async) Async version of KTX2Loader#detectSupport. … Deprecated: Yes",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     80,
+     91
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "setTranscoderPath sets where the transcoder is loaded from (for example a CDN); by default it is examples/jsm/libs/basis.",
+   "quote": "Sets the transcoder path to optionally set the decoder load path from a CDN. By default The WASM transcoder and JS wrapper are loaded from the examples/jsm/libs/basis directory.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     166,
+     168
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "dispose() should be called when the KTX2Loader is no longer required.",
+   "quote": "Frees internal resources. This method should be called when the loader is no longer required.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     97,
+     98
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S2",
+   "summary": "With glTF, GLTFLoader uses a DRACOLoader instance internally; Draco geometry inside glTF is how materials, textures, animation and hierarchy are kept.",
+   "quote": "When using Draco with glTF, an instance of DRACOLoader will be used internally by GLTFLoader.",
+   "loc": {
+    "heading": "DRACOLoader",
+    "lines": [
+     21,
+     21
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S2",
+   "summary": "The docs recommend one shared DRACOLoader instance to avoid creating several decoder instances.",
+   "quote": "It is recommended to create one DRACOLoader instance and reuse it to avoid loading and creating multiple decoder instances.",
+   "loc": {
+    "heading": "DRACOLoader",
+    "lines": [
+     23,
+     24
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "DRACOLoader picks the JS or WASM decoder automatically from browser capabilities.",
+   "quote": "DRACOLoader will automatically use either the JS or the WASM decoding library, based on browser capabilities.",
+   "loc": {
+    "heading": "DRACOLoader",
+    "lines": [
+     26,
+     27
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "setDecoderConfig configures the decoder libraries, cannot be changed after decoding begins, and is marked deprecated.",
+   "quote": ".setDecoderConfig( config : Object ) : DRACOLoader Provides configuration for the decoder libraries. Configuration cannot be changed after decoding begins. … Deprecated: Yes",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     119,
+     130
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "setDecoderPath accepts a path string or a config object with explicit URLs per decoder file; configuration cannot change after decoding begins.",
+   "quote": ".setDecoderPath( path : string | Object ) : DRACOLoader Provides configuration for the decoder libraries. Configuration cannot be changed after decoding begins. … The decoder path, or a config object with explicit URLs for each decoder file.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     134,
+     141
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "setWorkerLimit caps the Web Workers used for decoding.",
+   "quote": "Sets the maximum number of Web Workers to be used during decoding. A lower limit may be preferable if workers are also for other tasks in the application.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     149,
+     150
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "DRACOLoader is an addon imported from three/addons/loaders/DRACOLoader.js.",
+   "quote": "import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';",
+   "loc": {
+    "heading": "Import",
+    "lines": [
+     40,
+     40
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S3",
+   "summary": "A global default LoadingManager is created and used by loaders when none is passed.",
+   "quote": "A default global instance of this class is created and used by loaders if not supplied manually.",
+   "loc": {
+    "heading": "LoadingManager",
+    "lines": [
+     9,
+     11
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S3",
+   "summary": "onStart runs when an item starts loading; default undefined.",
+   "quote": ".onStart : function | undefined Executes when an item starts loading. Default is undefined.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     75,
+     79
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S3",
+   "summary": "onProgress runs when single items have loaded; default undefined.",
+   "quote": ".onProgress : function | undefined Executes when single items have been loaded. Default is undefined.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     69,
+     73
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "onLoad runs when all items have loaded; default undefined.",
+   "quote": ".onLoad : function | undefined Executes when all items have been loaded. Default is undefined.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     63,
+     67
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "onError runs when an error occurs; default undefined.",
+   "quote": ".onError : function | undefined Executes when an error occurs. Default is undefined.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     57,
+     61
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "addHandler registers a loader for file paths matching a regex, e.g. to replace the default texture loader for .tga.",
+   "quote": "Registers a loader with the given regular expression. Can be used to define what loader should be used in order to load specific files. A typical use case is to overwrite the default loader for textures.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     93,
+     95
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "setURLModifier passes each resource URL through a callback before the request; the callback must return a resolved URL (used for ZIP, drag-and-drop, data URIs).",
+   "quote": "If provided, the callback will be passed each resource URL before a request is sent. The callback may return the original URL, or a new URL to override loading behavior. This behavior can be used to load assets from .ZIP files, drag-and-drop APIs, and Data URIs.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     193,
+     197
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "The URL modifier callback must return a resolved URL.",
+   "quote": "URL modifier callback. Called with an URL and must return a resolved URL.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     218,
+     218
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "abort() works only if the loaders implement Loader#abort and the browser supports AbortSignal.any().",
+   "quote": "Can be used to abort ongoing loading requests in loaders using this manager. The abort only works if the loaders implement Loader#abort and AbortSignal.any() is supported in the browser.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     85,
+     87
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "Loaders should call itemStart/itemEnd/itemError on the manager; these drive the callbacks.",
+   "quote": "This should be called by any loader using the manager when the loader starts loading an item.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     155,
+     156
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "Cache is used internally by FileLoader; caching across FileLoader-based loaders is turned on by setting THREE.Cache.enabled = true once.",
+   "quote": "A simple caching system, used internally by FileLoader. To enable caching across all loaders that use FileLoader, add THREE.Cache.enabled = true. once in your app.",
+   "loc": {
+    "heading": "Cache",
+    "lines": [
+     9,
+     10
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "Cache.enabled defaults to false.",
+   "quote": ".enabled : boolean Whether caching is enabled or not. Default is false.",
+   "loc": {
+    "heading": "Static Properties",
+    "lines": [
+     14,
+     18
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "Cache.files is a dictionary of cached files keyed by string.",
+   "quote": ".files : Object.<string, Object> A dictionary that holds cached files.",
+   "loc": {
+    "heading": "Static Properties",
+    "lines": [
+     20,
+     22
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "Cache.add overwrites an existing entry with the same key; get returns undefined for a missing key.",
+   "quote": "Adds a cache entry with a key to reference the file. If this key already holds a file, it is overwritten.",
+   "loc": {
+    "heading": "Static Methods",
+    "lines": [
+     28,
+     29
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S5",
+   "summary": "glTF is right-handed with +Y up, +Z forward and -X right; an asset front faces +Z.",
+   "quote": "glTF uses a right-handed coordinate system. glTF defines +Y as up, +Z as forward, and -X as right; the front of a glTF asset faces +Z.",
+   "loc": {
+    "heading": "3.4. Coordinate System and Units",
+    "lines": [
+     1346,
+     1346
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S5",
+   "summary": "All glTF linear distances are in meters and all angles in radians.",
+   "quote": "The units for all linear distances are meters. … All angles are in radians.",
+   "loc": {
+    "heading": "3.4. Coordinate System and Units",
+    "lines": [
+     1350,
+     1352
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S5",
+   "summary": "The base color texture MUST be 8-bit sRGB-encoded and MUST be decoded to linear before computation; decoding SHOULD happen before filtering.",
+   "quote": "The base color texture MUST contain 8-bit values encoded with the sRGB opto-electronic transfer function so RGB values MUST be decoded to real linear values before they are used for any computations. To achieve correct filtering, the transfer function SHOULD be decoded before performing linear interpolation.",
+   "loc": {
+    "heading": "3.9.2. Metallic-Roughness Material",
+    "lines": [
+     2905,
+     2905
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S5",
+   "summary": "The metallicRoughness texture (G = roughness, B = metalness) MUST use a linear transfer function and MAY exceed 8 bits per channel.",
+   "quote": "Its green channel contains roughness values and its blue channel contains metalness values. This texture MUST be encoded with linear transfer function and MAY use more than 8 bits per channel.",
+   "loc": {
+    "heading": "3.9.2. Metallic-Roughness Material",
+    "lines": [
+     2907,
+     2907
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S5",
+   "summary": "The normal texture stores tangent-space XYZ as RGB with a linear transfer function.",
+   "quote": "normal : A tangent space normal texture. The texture encodes XYZ components of a normal vector in tangent space as RGB values stored with linear transfer function.",
+   "loc": {
+    "heading": "3.9.3. Additional Textures",
+    "lines": [
+     2923,
+     2923
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S5",
+   "summary": "The emissive texture MUST be 8-bit sRGB-encoded and decoded to linear before computation.",
+   "quote": "emissive : The emissive texture and factor control the color and intensity of the light being emitted by the material. The texture MUST contain 8-bit values encoded with the sRGB opto-electronic transfer function so RGB values MUST be decoded to real linear values before they are used for any computations.",
+   "loc": {
+    "heading": "3.9.3. Additional Textures",
+    "lines": [
+     2941,
+     2941
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S5",
+   "summary": "Occlusion values are linearly sampled from the R channel.",
+   "quote": "The occlusion texture. The occlusion values are linearly sampled from the R channel.",
+   "loc": {
+    "heading": "5.19.6. material.occlusionTexture",
+    "lines": [
+     6469,
+     6469
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S5",
+   "summary": "Extensions used MUST be in extensionsUsed; those required to load/render MUST be in extensionsRequired, which is a subset of extensionsUsed; an asset SHOULD NOT be loaded if a required extension is unsupported.",
+   "quote": "All glTF extensions required to load and/or render an asset MUST be listed in the top-level extensionsRequired array … extensionsRequired is a subset of extensionsUsed. All values in extensionsRequired MUST also exist in extensionsUsed.",
+   "loc": {
+    "heading": "3.12. Specifying Extensions",
+    "lines": [
+     3563,
+     3574
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S5",
+   "summary": "A client should not load an asset whose extensionsRequired lists an extension it does not support.",
+   "quote": "This is very similar to the extensionsRequired concept described in Section 3.12, where an asset SHOULD NOT be loaded if the client does not support the specified extension.",
+   "loc": {
+    "heading": "3.2. Asset",
+    "lines": [
+     1298,
+     1298
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S5",
+   "summary": "Binary glTF uses the .glb extension and media type model/gltf-binary.",
+   "quote": "The file extension to be used with Binary glTF is .glb. … The registered media type is model/gltf-binary.",
+   "loc": {
+    "heading": "4.3. File Extension & Media Type",
+    "lines": [
+     3604,
+     3606
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "GLB is little endian with a 12-byte header (magic, version, length); magic MUST be 0x46546C67 (\"glTF\") and the container version is 2.",
+   "quote": "Binary glTF is little endian. … The 12-byte header consists of three 4-byte entries: uint32 magic uint32 version uint32 length magic MUST be equal to equal 0x46546C67.",
+   "loc": {
+    "heading": "4.4.1. Overview",
+    "lines": [
+     3612,
+     3626
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S5",
+   "summary": "GLB loaders MUST also check the JSON asset version, since the header version is only the container version.",
+   "quote": "Client implementations that load GLB format MUST also check for the asset version properties in the JSON chunk, as the version specified in the GLB header only refers to the GLB container version.",
+   "loc": {
+    "heading": "4.4.2. Header",
+    "lines": [
+     3630,
+     3630
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S5",
+   "summary": "GLB chunks MUST be 4-byte aligned and in order: exactly one JSON chunk first (space-padded), then an optional BIN chunk second (zero-padded); unknown chunk types MUST be ignored.",
+   "quote": "The start and the end of each chunk MUST be aligned to a 4-byte boundary. See chunks definitions for padding schemes. Chunks MUST appear in exactly the order given in Table 1.",
+   "loc": {
+    "heading": "4.4.3.1. Overview",
+    "lines": [
+     3650,
+     3650
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S5",
+   "summary": "The JSON chunk MUST be first and padded with spaces; the BIN chunk MUST be second, padded with zeros, and SHOULD be omitted when empty.",
+   "quote": "This chunk MUST be the second chunk of the Binary glTF asset. This chunk MUST be padded with trailing zeros (0x00) to satisfy alignment requirements. When the binary buffer is empty or when it is stored by other means, this chunk SHOULD be omitted.",
+   "loc": {
+    "heading": "4.4.3.3. Binary buffer",
+    "lines": [
+     3712,
+     3716
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S6",
+   "summary": "The manual example sets texture.colorSpace = THREE.SRGBColorSpace on an image texture used as a color map.",
+   "quote": "+const texture = loader.load( 'resources/images/wall.jpg' ); +texture.colorSpace = THREE.SRGBColorSpace;",
+   "loc": {
+    "heading": "Hello Texture",
+    "lines": [
+     52,
+     53
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S6",
+   "summary": "TextureLoader.load returns a Texture at once; it stays transparent until the image arrives and three.js updates it.",
+   "quote": "It's important to note that using this method our texture will be transparent until the image is loaded asynchronously by three.js at which point it will update the texture with the downloaded image.",
+   "loc": {
+    "heading": "The Easy Way",
+    "lines": [
+     125,
+     127
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S6",
+   "summary": "The onProgress callback receives (urlOfLastItemLoaded, itemsLoaded, itemsTotal) in the manual example.",
+   "quote": "loadManager.onProgress = (urlOfLastItemLoaded, itemsLoaded, itemsTotal) => {",
+   "loc": {
+    "heading": "Waiting for multiple textures to load",
+    "lines": [
+     231,
+     231
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S6",
+   "summary": "A texture generally uses width * height * 4 * 1.33 bytes of GPU memory regardless of file compression.",
+   "quote": "textures take width * height * 4 * 1.33 bytes of memory. Notice that says nothing about compression.",
+   "loc": {
+    "heading": "Memory Usage",
+    "lines": [
+     257,
+     259
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S6",
+   "summary": "NearestFilter picks the closest pixel; LinearFilter blends the 4 nearest; LinearMipmapLinearFilter blends 4 pixels from each of 2 mips.",
+   "quote": "NearestFilter means just pick the closet single pixel from the original texture. … LinearFilter means choose the 4 pixels from the texture that are closest",
+   "loc": {
+    "heading": "Filtering and Mips",
+    "lines": [
+     325,
+     329
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S6",
+   "summary": "minFilter (texture drawn smaller than its size) takes one of 6 values.",
+   "quote": "For setting the filter when the texture is drawn smaller than its original size you set the texture.minFilter property to one of 6 values.",
+   "loc": {
+    "heading": "Filtering and Mips",
+    "lines": [
+     338,
+     339
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S6",
+   "summary": "LinearMipmapLinearFilter chooses 2 mips and blends 4 pixels from each.",
+   "quote": "THREE.LinearMipmapLinearFilter choose 2 mips, choose 4 pixels from each and blend all 8 into 1 pixel",
+   "loc": {
+    "heading": "Filtering and Mips",
+    "lines": [
+     361,
+     363
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S6",
+   "summary": "NearestFilter and LinearFilter as minFilter do not use mips and flicker in the distance.",
+   "quote": "One thing to notice is the top left and top middle using NearestFilter and LinearFilter don't use the mips. Because of that they flicker in the distance",
+   "loc": {
+    "heading": "Filtering and Mips",
+    "lines": [
+     391,
+     392
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S6",
+   "summary": "Textures do not repeat by default; wrapS is horizontal and wrapT vertical wrapping.",
+   "quote": "By default textures in three.js do not repeat. To set whether or not a texture repeats there are 2 properties, wrapS for horizontal wrapping and wrapT for vertical wrapping.",
+   "loc": {
+    "heading": "Repeating, offseting, rotating, wrapping a texture",
+    "lines": [
+     420,
+     422
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S6",
+   "summary": "After changing wrapS or wrapT you must set texture.needsUpdate; repeat/offset/rotation/center apply automatically.",
+   "quote": "if you change wrapS or wrapT on the texture you must also set texture.needsUpdate so three.js knows to apply those settings. The other settings are automatically applied.",
+   "loc": {
+    "heading": "Repeating, offseting, rotating, wrapping a texture",
+    "lines": [
+     542,
+     544
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S7",
+   "summary": "The manual recommends glTF; both .glb and .gltf are well supported.",
+   "quote": "Where possible, we recommend using glTF (GL Transmission Format). Both .GLB and .GLTF versions of the format are well supported.",
+   "loc": {
+    "heading": "Recommended workflow",
+    "lines": [
+     29,
+     31
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S7",
+   "summary": "Only a few loaders (e.g. ObjectLoader) ship by default; GLTFLoader is imported from three/addons.",
+   "quote": "Only a few loaders (e.g. `ObjectLoader`) are included by default with three.js — others should be added to your app individually. import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';",
+   "loc": {
+    "heading": "Loading",
+    "lines": [
+     69,
+     72
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S7",
+   "summary": "Troubleshooting advises an onError callback on load() and trying a scale factor of 1000 because models are often scaled differently.",
+   "quote": "Try scaling the model up or down by a factor of 1000. Many models are scaled differently, and large models may not appear if the camera is inside the model.",
+   "loc": {
+    "heading": "Troubleshooting",
+    "lines": [
+     108,
+     110
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S8",
+   "summary": "After first use a texture's dimensions, format and type cannot change; dispose and create a new one.",
+   "quote": "After the initial use of a texture, its dimensions, format, and type cannot be changed. Instead, call Texture#dispose on the texture and instantiate a new one.",
+   "loc": {
+    "heading": "Texture",
+    "lines": [
+     13,
+     14
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S8",
+   "summary": "Texture.colorSpace defaults to NoColorSpace; color-data textures should be annotated SRGBColorSpace or LinearSRGBColorSpace.",
+   "quote": ".colorSpace : string Textures containing color data should be annotated with SRGBColorSpace or LinearSRGBColorSpace. Default is NoColorSpace.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     137,
+     141
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S8",
+   "summary": "anisotropy is the sample count along the densest texel axis; default Texture.DEFAULT_ANISOTROPY, which is 1.",
+   "quote": "By default, this value is 1. A higher value gives a less blurry result than a basic mipmap, at the cost of more texture samples being used.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     117,
+     119
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S8",
+   "summary": "flipY defaults to true and flips on upload, but has no effect with ImageBitmap.",
+   "quote": "If set to true, the texture is flipped along the vertical axis when uploaded to the GPU. Note that this property has no effect when using ImageBitmap. You need to configure the flip on bitmap creation instead. Default is true.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     149,
+     155
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S8",
+   "summary": "generateMipmaps defaults to true (mipmaps generated if possible); set false when supplying mipmaps manually.",
+   "quote": ".generateMipmaps : boolean Whether to generate mipmaps (if possible) for a texture. Set this to false if you are creating mipmaps manually. Default is true.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     163,
+     169
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S8",
+   "summary": "magFilter applies when a texel covers more than one pixel; allowed values are the six Nearest/Linear(Mipmap) filters; default LinearFilter.",
+   "quote": ".magFilter : NearestFilter | NearestMipmapNearestFilter | NearestMipmapLinearFilter | LinearFilter | LinearMipmapNearestFilter | LinearMipmapLinearFilter How the texture is sampled when a texel covers more than one pixel. Default is LinearFilter.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     217,
+     221
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S8",
+   "summary": "minFilter applies when a texel covers less than one pixel; default LinearMipmapLinearFilter.",
+   "quote": "How the texture is sampled when a texel covers less than one pixel. Default is LinearMipmapLinearFilter.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     246,
+     248
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S8",
+   "summary": "needsUpdate = true makes the engine upload the texture in the next render and reconfigure parameters; default false.",
+   "quote": "Setting this property to true indicates the engine the texture must be updated in the next render. This triggers a texture upload to the GPU and ensures correct texture parameter configuration. Default is false.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     276,
+     280
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S8",
+   "summary": "version starts at 0 and counts how many times needsUpdate was set to true.",
+   "quote": ".version : number (readonly) This starts at 0 and counts how many times Texture#needsUpdate is set to true.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     377,
+     379
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S8",
+   "summary": "wrapS (U) accepts RepeatWrapping, ClampToEdgeWrapping or MirroredRepeatWrapping; default ClampToEdgeWrapping.",
+   "quote": ".wrapS : RepeatWrapping | ClampToEdgeWrapping | MirroredRepeatWrapping This defines how the texture is wrapped horizontally and corresponds to U in UV mapping. Default is ClampToEdgeWrapping.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     387,
+     392
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S8",
+   "summary": "wrapT corresponds to V and defaults to ClampToEdgeWrapping; the docs text says \"horizontally\" here.",
+   "quote": ".wrapT : RepeatWrapping | ClampToEdgeWrapping | MirroredRepeatWrapping This defines how the texture is wrapped horizontally and corresponds to V in UV mapping. Default is ClampToEdgeWrapping.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     394,
+     399
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S8",
+   "summary": "When repeat is greater than 1, the wrap parameter should be RepeatWrapping or MirroredRepeatWrapping for tiling.",
+   "quote": "If repeat is set greater than 1 in either direction, the corresponding wrap parameter should also be set to RepeatWrapping or MirroredRepeatWrapping to achieve the desired tiling effect.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     329,
+     331
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S8",
+   "summary": "Texture.DEFAULT_ANISOTROPY is 1.",
+   "quote": ".DEFAULT_ANISOTROPY : number The default anisotropy value for all textures. Default is 1.",
+   "loc": {
+    "heading": "Static Properties",
+    "lines": [
+     403,
+     407
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S9",
+   "summary": "At r187 the Texture constructor defaults are ClampToEdgeWrapping, LinearFilter (mag), LinearMipmapLinearFilter (min), RGBAFormat, UnsignedByteType, DEFAULT_ANISOTROPY and NoColorSpace.",
+   "quote": "constructor( image = Texture.DEFAULT_IMAGE, mapping = Texture.DEFAULT_MAPPING, wrapS = ClampToEdgeWrapping, wrapT = ClampToEdgeWrapping, magFilter = LinearFilter, minFilter = LinearMipmapLinearFilter, format = RGBAFormat, type = UnsignedByteType, anisotropy = Texture.DEFAULT_ANISOTROPY, colorSpace = NoColorSpace ) {",
+   "loc": {
+    "heading": "class Texture extends EventDispatcher {",
+    "lines": [
+     52,
+     52
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S9",
+   "summary": "At r187 generateMipmaps is initialised to true.",
+   "quote": "this.generateMipmaps = true;",
+   "loc": {
+    "heading": "class Texture extends EventDispatcher {",
+    "lines": [
+     261,
+     261
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S9",
+   "summary": "At r187 flipY is initialised to true.",
+   "quote": "this.flipY = true;",
+   "loc": {
+    "heading": "class Texture extends EventDispatcher {",
+    "lines": [
+     296,
+     296
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S9",
+   "summary": "At r187 the needsUpdate setter only acts on true: it increments version and flags the shared source for update.",
+   "quote": "set needsUpdate( value ) { if ( value === true ) { this.version ++; this.source.needsUpdate = true;",
+   "loc": {
+    "heading": "class Texture extends EventDispatcher {",
+    "lines": [
+     786,
+     791
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S9",
+   "summary": "At r187 Texture.DEFAULT_ANISOTROPY is 1.",
+   "quote": "Texture.DEFAULT_ANISOTROPY = 1;",
+   "loc": {
+    "heading": "class Texture extends EventDispatcher {",
+    "lines": [
+     842,
+     842
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S10",
+   "summary": "GLTFLoader built-in extensions include KHR_draco_mesh_compression.",
+   "quote": "GLTFLoader supports the following glTF 2.0 extensions: KHR_draco_mesh_compression",
+   "loc": {
+    "heading": "GLTFLoader",
+    "lines": [
+     17,
+     19
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S10",
+   "summary": "GLTFLoader built-in extensions include KHR_meshopt_compression, KHR_texture_basisu and EXT_meshopt_compression.",
+   "quote": "KHR_meshopt_compression … KHR_texture_basisu … EXT_meshopt_compression",
+   "loc": {
+    "heading": "GLTFLoader",
+    "lines": [
+     47,
+     55
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S10",
+   "summary": "setDRACOLoader sets a DRACOLoader, required to decode KHR_draco_mesh_compression assets.",
+   "quote": "Sets the given Draco loader to this loader. Required for decoding assets compressed with the KHR_draco_mesh_compression extension.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     212,
+     213
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S10",
+   "summary": "setKTX2Loader sets a KTX2Loader, required to load KTX2 compressed textures.",
+   "quote": "Sets the given KTX2 loader to this loader. Required for loading KTX2 compressed textures.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     226,
+     227
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S10",
+   "summary": "setMeshoptDecoder sets the meshopt decoder, documented as required for EXT_meshopt_compression.",
+   "quote": "Sets the given meshopt decoder. Required for decoding assets compressed with the EXT_meshopt_compression extension.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     240,
+     241
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S10",
+   "summary": "Documented example: DRACOLoader with setDecoderPath, set on GLTFLoader, then loadAsync and add gltf.scene.",
+   "quote": "const dracoLoader = new DRACOLoader(); dracoLoader.setDecoderPath( '/examples/jsm/libs/draco/' ); loader.setDRACOLoader( dracoLoader ); const gltf = await loader.loadAsync( 'models/gltf/duck/duck.gltf' ); scene.add( gltf.scene );",
+   "loc": {
+    "heading": "Code Example",
+    "lines": [
+     79,
+     83
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S10",
+   "summary": "LoadObject fields animations (AnimationClip[]) and asset (metadata about the asset).",
+   "quote": "animations Array.<AnimationClip> | An array of animation clips. | asset Object | Meta data about the loaded asset.",
+   "loc": {
+    "heading": "Type Definitions",
+    "lines": [
+     271,
+     285
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S10",
+   "summary": "LoadObject fields cameras (Camera[]) and parser (the internal GLTFParser).",
+   "quote": "cameras Array.<Camera> | An array of cameras. | parser GLTFParser | A reference to the internal parser.",
+   "loc": {
+    "heading": "Type Definitions",
+    "lines": [
+     289,
+     303
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S10",
+   "summary": "LoadObject fields scene (the default scene, a Group) and scenes (Group[], an asset may define several).",
+   "quote": "scene Group | The default scene. | scenes Array.<Group> | glTF assets might define multiple scenes.",
+   "loc": {
+    "heading": "Type Definitions",
+    "lines": [
+     307,
+     321
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S10",
+   "summary": "parseAsync resolves with a GLTFLoader~LoadObject.",
+   "quote": ".parseAsync( data : string | ArrayBuffer, path : string ) : Promise.<GLTFLoader~LoadObject> (async)",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     175,
+     175
+    ]
+   }
+  },
+  {
+   "id": "F85",
+   "source": "S11",
+   "summary": "renderer.outputColorSpace accepts SRGBColorSpace or LinearSRGBColorSpace; default SRGBColorSpace.",
+   "quote": ".outputColorSpace : SRGBColorSpace | LinearSRGBColorSpace Defines the output color space of the renderer. Default is SRGBColorSpace.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     131,
+     135
+    ]
+   }
+  },
+  {
+   "id": "F86",
+   "source": "S11",
+   "summary": "renderer.toneMapping lists eight values (NoToneMapping ... NeutralToneMapping); default NoToneMapping.",
+   "quote": ".toneMapping : NoToneMapping | LinearToneMapping | ReinhardToneMapping | CineonToneMapping | ACESFilmicToneMapping | CustomToneMapping | AgXToneMapping | NeutralToneMapping The tone mapping technique of the renderer. Default is NoToneMapping.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     165,
+     169
+    ]
+   }
+  },
+  {
+   "id": "F87",
+   "source": "S11",
+   "summary": "renderer.toneMappingExposure defaults to 1.",
+   "quote": ".toneMappingExposure : number Exposure level of tone mapping. Default is 1.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     171,
+     175
+    ]
+   }
+  },
+  {
+   "id": "F88",
+   "source": "S11",
+   "summary": "renderer.capabilities holds context capabilities; its getMaxAnisotropy function returns the maximum available anisotropy.",
+   "quote": "WebGLRenderer Capabilities. getMaxAnisotropy function | Returns the maximum available anisotropy.",
+   "loc": {
+    "heading": "Type Definitions",
+    "lines": [
+     987,
+     994
+    ]
+   }
+  },
+  {
+   "id": "F89",
+   "source": "S12",
+   "summary": "loadAsync(url, onProgress) is the async version of load and returns a Promise that resolves when the asset has loaded.",
+   "quote": ".loadAsync( url : string, onProgress : onProgressCallback ) : Promise A async version of Loader#load.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     123,
+     125
+    ]
+   }
+  },
+  {
+   "id": "F90",
+   "source": "S12",
+   "summary": "loadAsync resolves when the asset has been loaded.",
+   "quote": "Returns: A Promise that resolves when the asset has been loaded.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     141,
+     141
+    ]
+   }
+  },
+  {
+   "id": "F91",
+   "source": "S12",
+   "summary": "Loader.manager defaults to DefaultLoadingManager.",
+   "quote": ".manager : LoadingManager The loading manager. Default is DefaultLoadingManager.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     40,
+     44
+    ]
+   }
+  },
+  {
+   "id": "F92",
+   "source": "S12",
+   "summary": "Loader.cache is the fetch() HTTP cache mode (default 'default') and does not affect THREE.Cache.",
+   "quote": "The HTTP cache mode passed to fetch(). This does not affect Cache or loaders using HTMLImageElement. Default is 'default'.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     28,
+     31
+    ]
+   }
+  },
+  {
+   "id": "F93",
+   "source": "S12",
+   "summary": "Loader.crossOrigin defaults to 'anonymous'.",
+   "quote": "The crossOrigin string to implement CORS for loading the url from a different domain that allows CORS. Default is 'anonymous'.",
+   "loc": {
+    "heading": "Properties",
+    "lines": [
+     35,
+     38
+    ]
+   }
+  },
+  {
+   "id": "F94",
+   "source": "S12",
+   "summary": "setResourcePath sets the base path for dependent resources such as textures.",
+   "quote": "Sets the base path for dependent resources like textures.",
+   "loc": {
+    "heading": "Methods",
+    "lines": [
+     228,
+     228
+    ]
+   }
+  },
+  {
+   "id": "F95",
+   "source": "S13",
+   "summary": "At r187 ColorManagement.enabled is initialised to true.",
+   "quote": "enabled: true,",
+   "loc": {
+    "heading": "function createColorManagement() {",
+    "lines": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "id": "F96",
+   "source": "S13",
+   "summary": "At r187 ColorManagement.workingColorSpace is initialised to LinearSRGBColorSpace.",
+   "quote": "workingColorSpace: LinearSRGBColorSpace,",
+   "loc": {
+    "heading": "function createColorManagement() {",
+    "lines": [
+     26,
+     26
+    ]
+   }
+  },
+  {
+   "id": "F97",
+   "source": "S13",
+   "summary": "convert() returns the color unchanged when ColorManagement.enabled is false or the source/target spaces are equal or missing.",
+   "quote": "if ( this.enabled === false || sourceColorSpace === targetColorSpace || ! sourceColorSpace || ! targetColorSpace ) { return color;",
+   "loc": {
+    "heading": "function createColorManagement() {",
+    "lines": [
+     50,
+     52
+    ]
+   }
+  },
+  {
+   "id": "F98",
+   "source": "S13",
+   "summary": "The Linear-sRGB working space is defined with a linear transfer and unpacks to SRGBColorSpace with an sRGB drawing buffer.",
+   "quote": "transfer: LinearTransfer, … workingColorSpaceConfig: { unpackColorSpace: SRGBColorSpace }, outputColorSpaceConfig: { drawingBufferColorSpace: SRGBColorSpace }",
+   "loc": {
+    "heading": "function createColorManagement() {",
+    "lines": [
+     164,
+     169
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "wrapT direction",
+   "facts": [
+    "F67",
+    "F52"
+   ],
+   "note": "Texture docs say wrapT wraps \"horizontally\" (and maps to V); the manual says wrapT is vertical wrapping"
+  },
+  {
+   "id": "X2",
+   "topic": "which meshopt extension setMeshoptDecoder covers",
+   "facts": [
+    "F79",
+    "F76"
+   ],
+   "note": "setMeshoptDecoder docs name only EXT_meshopt_compression while the supported list also has KHR_meshopt_compression; the docs do not say whether KHR_ also needs the decoder"
+  }
+ ]
+}

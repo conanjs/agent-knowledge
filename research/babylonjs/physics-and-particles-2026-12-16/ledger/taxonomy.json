@@ -1,0 +1,877 @@
+{
+  "profile": "taxonomy",
+  "question": "In Babylon.js 9 (9.0.0 to 9.40.0, @babylonjs/havok 1.3.14), name the parts of physics and particles and their official terms, with definitions on doc.babylonjs.com and matching classes at tag 9.40.0, and how the parts relate.",
+  "terms": [
+    "Physics V2",
+    "Physics V1 (impostors)",
+    "Havok",
+    "PhysicsBody",
+    "PhysicsShape",
+    "PhysicsShapeType",
+    "PhysicsMaterial",
+    "PhysicsConstraint",
+    "PhysicsConstraintType",
+    "PhysicsConstraintMotorType",
+    "PhysicsMotionType",
+    "mass properties",
+    "PhysicsAggregate",
+    "PhysicsEventType",
+    "trigger (isTrigger)",
+    "collision filtering",
+    "raycast",
+    "shape cast",
+    "physics character controller",
+    "PhysicsPrestepType",
+    "ParticleSystem",
+    "GPUParticleSystem",
+    "Solid Particle System (SPS)",
+    "Points Cloud System (PCS)",
+    "Node Particle Editor (NPE)",
+    "NodeParticleSystemSet",
+    "shape emitter",
+    "MeshParticleEmitter",
+    "CustomParticleEmitter"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics",
+      "cache": "cache/4972655aa921.txt",
+      "fetched": "2026-12-16T08:27:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, doc.babylonjs.com)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles",
+      "cache": "cache/9281c3f06249.txt",
+      "fetched": "2026-12-16T08:26:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, doc.babylonjs.com)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics/rigidBodies",
+      "cache": "cache/94a862d98601.txt",
+      "fetched": "2026-12-16T08:28:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, doc.babylonjs.com)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/particle_system/shape_emitters",
+      "cache": "cache/55119d6e7ba1.txt",
+      "fetched": "2026-12-16T08:28:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, doc.babylonjs.com)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Physics/v2/IPhysicsEnginePlugin.ts",
+      "cache": "cache/932f594f2ca0.txt",
+      "fetched": "2026-12-16T08:28:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js repository source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/physics/v2/collisionEvents.md",
+      "cache": "cache/a99f7ffe4748.txt",
+      "fetched": "2026-12-16T08:29:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (BabylonJS/Documentation repository, the docs' Markdown at a pinned commit)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Physics engines are third-party programs plugged into Babylon.js; they can act on meshes, solid particles of the SPS, or some cameras.",
+      "quote": "Physics engines are third-party external programs that can be plugged into Babylon.js. Depending on their features, they emulate \"real-life\" interactions between objects, which can be meshes, solid particles from the solid particle system, or some cameras.",
+      "loc": {
+        "heading": "Physics",
+        "lines": [
+          62,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Babylon.js has two physics architectures: V2 for modern engines and V1, the pre-6.0 legacy API.",
+      "quote": "There are 2 physics architectures in Babylon.js. … a Version 2 (V2 for short) with support for modern Physics Engines. … Version 1 (V1 for short), which is a pre-6.0 Legacy API.",
+      "loc": {
+        "heading": "Physics",
+        "lines": [
+          64,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The docs strongly recommend V2 over V1.",
+      "quote": "We strongly recommend using V2 over V1.",
+      "loc": {
+        "heading": "Physics",
+        "lines": [
+          74,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "V2 has a plugin for a single engine, Havok, which must be enabled before use.",
+      "quote": "There are plugins for 1 physics engine: … Havok - a powerful engine used in AAA games. … It needs to be enabled before use.",
+      "loc": {
+        "heading": "Physics V2",
+        "lines": [
+          78,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "V2 separates collision shapes from physical bodies, so one shape can be shared by many bodies.",
+      "quote": "This architecture allows finer-grained control over your physics scene by distinguishing between collision shapes and physical bodies. A typical use case is to have one collision shape used by numerous bodies.",
+      "loc": {
+        "heading": "Physics V2",
+        "lines": [
+          84,
+          85
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "V1 (the boundary of V2) used impostors attached to scene objects, with Cannon.js, Oimo.js and Ammo.js plugins.",
+      "quote": "There are plugins for 3 physics engines: … Interactions between objects are achieved by impostors, simple objects that are attached to complex objects in a scene.",
+      "loc": {
+        "heading": "Physics V1",
+        "lines": [
+          93,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The physics section lists V2 sub-topics including Aggregates, the Havok plugin, constraints, raycast, shape cast, prestep and the character controller.",
+      "quote": "Aggregates … How to use Physics Aggregate for fast and easy physics scene creation. … Using Havok and the Havok Plugin",
+      "loc": {
+        "heading": "Coming next",
+        "lines": [
+          111,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Shape cast and the physics character controller are named V2 topics with their own pages.",
+      "quote": "Shape cast … A guide on shape casting with the Physics V2 API … Physics character controller … How to use the character controller",
+      "loc": {
+        "heading": "Coming next",
+        "lines": [
+          163,
+          173
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Raycast and Constraints are named V2 topics with their own pages.",
+      "quote": "Constraints … Learn all about using Constraints with Babylon.js. … Raycast … How to use Physics for fast raycasting.",
+      "loc": {
+        "heading": "Coming next",
+        "lines": [
+          143,
+          149
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Babylon.js has three kinds of particles, based on sprites, meshes and points.",
+      "quote": "Babylon.js supports three types of particles. These are based on sprites, meshes, and points.",
+      "loc": {
+        "heading": "Particles",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "The particle system uses camera-facing 2D sprites and is driven by parameters, unlike the other two systems whose behaviour must be coded.",
+      "quote": "The particle system uses small 2D sprites, which may be animated and always face the camera, to simulate effects such as smoke. … This differs from the other two systems, as it has parameters to control its behavior while the others require their behavior to be coded.",
+      "loc": {
+        "heading": "Particles",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "GPU particles exist since v3.2 where WebGL2 is supported; without WebGL2 a GPUParticleSystem falls back to ParticleSystem automatically.",
+      "quote": "From Babylon.js v3.2, where the browser supports WebGL2, GPU particles are available. … When WebGL2 is not available, the GPUParticleSystem will fall back to the ParticleSystem automatically.",
+      "loc": {
+        "heading": "Particles",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Since v8.14 the Node Particle Editor (NPE) designs particle systems as a block graph and produces a NodeParticleSystemSet.",
+      "quote": "Starting from Babylon.js v8.14, the Node Particle Editor (NPE) provides a visual, graph-based way to design particle systems. … NPE produces a NodeParticleSystemSet that can be loaded and started with just a few lines of code.",
+      "loc": {
+        "heading": "Particles",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The solid particle system (SPS) merges base meshes into one mesh drawn in a single draw call per frame.",
+      "quote": "The solid particle system (SPS) combines one or more base meshes into a single mesh, requiring a single draw call per frame.",
+      "loc": {
+        "heading": "Particles",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The points cloud system (PCS) is one updatable mesh whose vertices render as pixel squares.",
+      "quote": "A points cloud particle system (PCS) is a single updatable mesh and uses a material property to display its vertices as pixel squares of a size you set.",
+      "loc": {
+        "heading": "Particles",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "A PhysicsBody is the basic simulation object; it can be tied to a TransformNode, which the simulation updates to match the body.",
+      "quote": "The most basic object in the physics engine is a body (PhysicsBody), which can be associated with a TransformNode. … then updates the TransformNode to match the position of the simulated body.",
+      "loc": {
+        "heading": "Core concepts",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "For collision detection each body needs a shape (PhysicsShape), usually simpler than the render meshes.",
+      "quote": "For a pair of bodies to detect collisions, each body needs a shape. … the PhysicsBody uses a shape (PhysicsShape) that is usually simpler than the render meshes",
+      "loc": {
+        "heading": "Core concepts",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "Shapes carry material properties (PhysicsMaterial): friction, restitution and density, the last usable to compute mass properties.",
+      "quote": "These shapes also have material properties (PhysicsMaterial) such as friction and restitution, which describe how a collision affects bodies when sliding and bouncing, as well as density, which can be used to calculate mass properties.",
+      "loc": {
+        "heading": "Core concepts",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "A constraint (PhysicsConstraint) links two bodies and restricts their relative movement, e.g. a door hinge.",
+      "quote": "The final important object is a constraint (PhysicsConstraint) which allows you to link two bodies together in some manner.",
+      "loc": {
+        "heading": "Core concepts",
+        "lines": [
+          74,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "A body has one of three motion types (PhysicsMotionType); static bodies never move but still affect other bodies.",
+      "quote": "There are three motion types (PhysicsMotionType) that a body can have. … Static bodies are bodies which never move.",
+      "loc": {
+        "heading": "Motion type",
+        "lines": [
+          82,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Dynamic bodies move; forces and velocity changes apply to them and the engine updates their position each step.",
+      "quote": "Dynamic bodies, on the other hand, are bodies which can move. You can apply forces to these bodies and change their velocities yourself.",
+      "loc": {
+        "heading": "Motion type",
+        "lines": [
+          86,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Animated bodies move by velocity like dynamic ones but are not affected by other bodies, while still pushing dynamic bodies.",
+      "quote": "bodies with an animated motion type won't be affected by any other bodies. Animated bodies will still push dynamic bodies out of the way and pull on constraints",
+      "loc": {
+        "heading": "Motion type",
+        "lines": [
+          88,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The PhysicsBody constructor takes a TransformNode, a motion type, a start-asleep boolean, and a scene with an active physics engine.",
+      "quote": "You can create a body using the PhysicsBody constructor. It takes the TransformNode associated with that body, a motion type (static vs dynamic vs animated), a boolean indicating whether the body will start in sleep mode, and a scene (which needs to have an active Physics Engine).",
+      "loc": {
+        "heading": "Creating a body",
+        "lines": [
+          98,
+          98
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Mass properties are mass, center of mass, inertia and inertia orientation.",
+      "quote": "The mass properties are: mass, which determines how \"heavy\" an object is, center of mass, which determines the point that a body spins around, inertia,",
+      "loc": {
+        "heading": "Setting the mass of a body",
+        "lines": [
+          119,
+          119
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Havok can derive mass properties from the shape, so supplying only mass is common; the engine computes a mass if none is given.",
+      "quote": "Some physics engines, such as Havok, can automatically determine the mass properties of a body from the body's shape, so it is very common to supply only the mass parameter",
+      "loc": {
+        "heading": "Setting the mass of a body",
+        "lines": [
+          121,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "A shape is the collision geometry of a body, can be shared by several bodies, and a body needs one to collide.",
+      "quote": "A physics shape is a virtual representation of the collision geometry of a physics body, used for collision detection and response. … A body needs a shape to be able to collide with other objects.",
+      "loc": {
+        "heading": "Shape",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "The V2 shape types table lists SPHERE, CAPSULE (cylinder with half-sphere ends), CYLINDER and BOX, all supported by Havok.",
+      "quote": "The shape types supported by the V2 plugin are: … CAPSULE | … A cylinder with a half sphere at top and bottom |",
+      "loc": {
+        "heading": "Shape",
+        "lines": [
+          236,
+          250
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "CONVEX_HULL is the smallest convex shape containing points; MESH uses the render mesh or a simpler one.",
+      "quote": "CONVEX_HULL | … A convex hull is the smallest convex shape containing points. | … MESH | … Mesh used for rendering or a simpler version |",
+      "loc": {
+        "heading": "Shape",
+        "lines": [
+          272,
+          282
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "CONTAINER holds other shapes; HEIGHTFIELD is a 2D surface with height data.",
+      "quote": "CONTAINER | … Holder of other shapes | … HEIGHTFIELD | … A height field mesh is a 2D surface with height data. |",
+      "loc": {
+        "heading": "Shape",
+        "lines": [
+          288,
+          298
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "A physics material holds friction and restitution and belongs to a shape; both are non-negative, usually 0 to 1.",
+      "quote": "A Material holds friction and restitution and is associated with a Physics Shape.",
+      "loc": {
+        "heading": "Material",
+        "lines": [
+          308,
+          308
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Disposing a node disposes its body, but the shape is not disposed automatically because bodies may share it.",
+      "quote": "When a node associated with a Body is disposed, the corresponding Body is also disposed. However, the shape used by the body is not automatically disposed, as the same shape can be used by multiple bodies.",
+      "loc": {
+        "heading": "Disposing of your elements",
+        "lines": [
+          332,
+          332
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Since 3.2 a particle system can use an emitter type: Point, Box, Sphere, Hemisphere, Cylinder, Cone, Mesh or Custom.",
+      "quote": "Starting from Babylon.js 3.2, you can shape the region particles are emitted from by using a specific emitter type: … Point … Box … Sphere … Hemisphere … Cylinder … Cone … Mesh … Custom",
+      "loc": {
+        "heading": "Shape Emitters",
+        "lines": [
+          70,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "A point emitter is made with createPointEmitter(direction1, direction2).",
+      "quote": "var pointEmitter = particleSystem.createPointEmitter(new Vector3(-7, 8, 3), new Vector3(7, 8, -3));",
+      "loc": {
+        "heading": "Point Emitter",
+        "lines": [
+          96,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "createBoxEmitter takes direction1, direction2, minEmitBox and maxEmitBox.",
+      "quote": "The createBoxEmitter method takes four parameters in the following order:",
+      "loc": {
+        "heading": "Box Emitter",
+        "lines": [
+          126,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "A sphere emitter (createSphereEmitter) emits along surface normals; radiusRange 0 means surface only and 1 the whole radius; createDirectedSphereEmitter chooses directions.",
+      "quote": "The particles are emitted in the direction of the surface normals, i.e. the lines from the center of the sphere through a surface point. … A value of 0 means only on the surface, while a value of 1 means all along the radius.",
+      "loc": {
+        "heading": "Sphere Emitter",
+        "lines": [
+          160,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "A hemispheric emitter is created with createHemisphericEmitter(radius).",
+      "quote": "var hemisphericEmitter = particleSystem.createHemisphericEmitter(1.2);",
+      "loc": {
+        "heading": "Hemispheric Emitter",
+        "lines": [
+          202,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "A cylinder emitter takes radius, height, radiusRange and directionRandomizer; a directed variant exists.",
+      "quote": "You can create a cylinder emitter with a given radius, height, radiusRange, and directionRandomizer:",
+      "loc": {
+        "heading": "Cylinder Emitter",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "createConeEmitter takes a radius and a vertex angle in radians; the cone axis is Y with its vertex at the bottom.",
+      "quote": "angle: Number — measured in radians; the vertex angle of the cone … The cone is created with its axis along the Y-axis and its vertex at the bottom.",
+      "loc": {
+        "heading": "Cone Emitter",
+        "lines": [
+          265,
+          267
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "MeshParticleEmitter emits particles from the surface of a mesh, by default along the surface normals.",
+      "quote": "You can use MeshParticleEmitter to emit particles from the surface of a mesh:",
+      "loc": {
+        "heading": "Mesh Emitter",
+        "lines": [
+          286,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "MeshParticleEmitter is not supported by GPU particle systems.",
+      "quote": "Please note that MeshParticleEmitter is not supported by GPU particle systems.",
+      "loc": {
+        "heading": "Mesh Emitter",
+        "lines": [
+          306,
+          306
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "CustomParticleEmitter uses position and destination generator functions, which get a particle index on GPU systems and the particle object on CPU systems.",
+      "quote": "When used with a GPU particle system, the generators (particlePositionGenerator and particleDestinationGenerator) receive a particle index. When used with a CPU particle system, they receive the actual particle object to update.",
+      "loc": {
+        "heading": "Custom Emitter",
+        "lines": [
+          344,
+          344
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "At tag 9.40.0 the PhysicsShapeType enum is SPHERE, CAPSULE, CYLINDER, BOX, CONVEX_HULL, CONTAINER, MESH, HEIGHTFIELD.",
+      "quote": "export const enum PhysicsShapeType { SPHERE, CAPSULE, CYLINDER, BOX, CONVEX_HULL, CONTAINER, MESH, HEIGHTFIELD, }",
+      "loc": {
+        "heading": "/** Type of Shape */",
+        "lines": [
+          116,
+          125
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "At tag 9.40.0 the PhysicsMotionType enum is STATIC, ANIMATED, DYNAMIC.",
+      "quote": "export const enum PhysicsMotionType { STATIC, ANIMATED, DYNAMIC, }",
+      "loc": {
+        "heading": "Indicates how the body will behave.",
+        "lines": [
+          355,
+          359
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "PhysicsConstraintType values 1 to 3: BALL_AND_SOCKET, DISTANCE, HINGE.",
+      "quote": "export const enum PhysicsConstraintType { … BALL_AND_SOCKET = 1, … DISTANCE = 2, … HINGE = 3,",
+      "loc": {
+        "heading": "export const enum PhysicsConstraintType {",
+        "lines": [
+          75,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "PhysicsConstraintType values 4 to 7: SLIDER, LOCK, PRISMATIC, and SIX_DOF, a generic constraint with limits added through the interfaces.",
+      "quote": "SLIDER = 4, … LOCK = 5, … PRISMATIC = 6, … A generic constraint; this starts with no limits on how the bodies can … SIX_DOF = 7,",
+      "loc": {
+        "heading": "export const enum PhysicsConstraintType {",
+        "lines": [
+          96,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "Constraints may carry a motor: PhysicsConstraintMotorType NONE, VELOCITY or POSITION.",
+      "quote": "export const enum PhysicsConstraintMotorType { NONE, VELOCITY, POSITION,",
+      "loc": {
+        "heading": "/** Optional motor which attempts to move a body at a specific velocity, or at a specific position */",
+        "lines": [
+          128,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "PhysicsEventType has three collision events (STARTED, CONTINUED, FINISHED) and two trigger events (ENTERED, EXITED).",
+      "quote": "COLLISION_STARTED = \"COLLISION_STARTED\", COLLISION_CONTINUED = \"COLLISION_CONTINUED\", COLLISION_FINISHED = \"COLLISION_FINISHED\", TRIGGER_ENTERED = \"TRIGGER_ENTERED\", TRIGGER_EXITED = \"TRIGGER_EXITED\",",
+      "loc": {
+        "heading": "export const enum PhysicsEventType {",
+        "lines": [
+          135,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "The V2 plugin interface exposes onCollisionObservable, onCollisionEndedObservable and onTriggerCollisionObservable.",
+      "quote": "onCollisionObservable: Observable<IPhysicsCollisionEvent>; … onCollisionEndedObservable: Observable<IBasePhysicsCollisionEvent>; … onTriggerCollisionObservable: Observable<IBasePhysicsCollisionEvent>;",
+      "loc": {
+        "heading": "export interface IPhysicsEnginePluginV2 {",
+        "lines": [
+          398,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "Material and trigger status are set per shape on the plugin (setMaterial, setTrigger).",
+      "quote": "setMaterial(shape: PhysicsShape, material: PhysicsMaterial): void; … setTrigger(shape: PhysicsShape, isTrigger: boolean): void;",
+      "loc": {
+        "heading": "export interface IPhysicsEnginePluginV2 {",
+        "lines": [
+          463,
+          473
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "The plugin interface has a raycast method from one point to another, filling PhysicsRaycastResult(s) with an optional query.",
+      "quote": "raycast(from: Vector3, to: Vector3, result: PhysicsRaycastResult | Array<PhysicsRaycastResult>, query?: IRaycastQuery): void;",
+      "loc": {
+        "heading": "export interface IPhysicsEnginePluginV2 {",
+        "lines": [
+          499,
+          499
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "PhysicsMassProperties.mass is in kilograms and zero means infinite mass; unset values are computed by the engine.",
+      "quote": "The total mass of this object, in kilograms. … of zero will be used as an infinite mass.",
+      "loc": {
+        "heading": "export interface PhysicsMassProperties {",
+        "lines": [
+          319,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "PhysicsPrestepType (DISABLED, TELEPORT, ACTION) controls how node transform changes reach the body.",
+      "quote": "Indicates how to handle position/rotation change of transform node attached to a physics body … export enum PhysicsPrestepType { DISABLED, TELEPORT, ACTION,",
+      "loc": {
+        "heading": "export const enum PhysicsMotionType {",
+        "lines": [
+          362,
+          367
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "Collisions either cause a physical response or not; the ones without a response are trigger collisions. Events use the Observable system.",
+      "quote": "Collisions can either cause a physical response (like pushing the player back), or not, in which case they are called trigger collisions. The collision event system uses the Observable and Observer system",
+      "loc": {
+        "heading": "## What is it?",
+        "lines": [
+          21,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "There are three collision event types and two trigger event types.",
+      "quote": "There are three types of **collision** events: … - COLLISION_STARTED … - COLLISION_CONTINUED … - COLLISION_FINISHED … And two types of **trigger** events: … - TRIGGER_ENTERED … - TRIGGER_EXITED",
+      "loc": {
+        "heading": "## How to use",
+        "lines": [
+          25,
+          34
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "A body must enable callbacks first: setCollisionCallbackEnabled for started/continued, setCollisionEndedCallbackEnabled for the ended event (the page calls it COLLISION_ENDED).",
+      "quote": "To use collision callbacks, first, the body needs to enable it. This can be achieved with `setCollisionCallbackEnabled`, for the COLLISION_STARTED and COLLISION_CONTINUED events, or with `setCollisionEndedCallbackEnabled` for the COLLISION_ENDED event.",
+      "loc": {
+        "heading": "## How to use",
+        "lines": [
+          36,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "Callbacks can be body-specific (getCollisionObservable on the body) or world-wide on the plugin; world-wide needs filtering but is more performant.",
+      "quote": "You can have either a body-specific callback or a world-wide callback. The second option requires filtering for the correct body to process, but it is more performant.",
+      "loc": {
+        "heading": "## How to use",
+        "lines": [
+          36,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "A trigger is a shape with isTrigger set to true plus a body for it; triggers have only the world-wide callback (plugin.onTriggerCollisionObservable).",
+      "quote": "As for triggers, you need to mark the **shape** as a trigger by setting the property `isTrigger` to true, and then by creating a body for that shape. There is no body-specific callback for the triggers, only the world-wide callback.",
+      "loc": {
+        "heading": "## How to use",
+        "lines": [
+          62,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "Collision filtering uses two shape bitmasks, filterMembershipMask and filterCollideMask; shapes do not collide when either direction of the mask test is zero.",
+      "quote": "The property `filterMembershipMask` is a bitmask of categories which this shape is a member of. … the shapes will not collide if either shape has a collideMask which prevents collision with the other shape.",
+      "loc": {
+        "heading": "## Collision filtering",
+        "lines": [
+          84,
+          94
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "name of the collision-ended event",
+      "facts": [
+        "F55",
+        "F47",
+        "F54"
+      ],
+      "note": "collisionEvents.md text says COLLISION_ENDED, while its own list and the 9.40.0 PhysicsEventType enum say COLLISION_FINISHED"
+    }
+  ]
+}

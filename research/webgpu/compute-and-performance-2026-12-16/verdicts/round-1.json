@@ -1,0 +1,1201 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (claims judged at role 3, the strictest role summarized)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^webgpu]",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^wgsl]",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^explainer]",
+      "url": "https://gpuweb.github.io/gpuweb/explainer/",
+      "cache": "cache/97ed0ab75020.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the WebGPU API",
+      "rank_basis": "Rule 2 (project's own home): the page says it is a Draft Community Group Report published by the GPU for the Web Community Group, the group that develops WebGPU. It is non-normative, but it is the project's own explainer."
+    },
+    {
+      "ref": "[^chrome-trouble]",
+      "url": "https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips",
+      "cache": "cache/1a43fed36055.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Chrome's WebGPU implementation (versions, flags, chrome:// pages)",
+      "rank_basis": "Rule 2: Chrome's own documentation site writing about Chrome. All cited claims are about Chrome."
+    },
+    {
+      "ref": "[^chrome-121]",
+      "url": "https://developer.chrome.com/blog/new-in-webgpu-121?hl=en",
+      "cache": "cache/938fc5ee54e3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Chrome's WebGPU implementation as of Chrome 121",
+      "rank_basis": "Rule 2: Chrome's official release notes for WebGPU in Chrome 121, about Chrome. The §4.5 example sits in role 4, which would accept its class rank (4) anyway."
+    },
+    {
+      "ref": "[^inspector]",
+      "url": "https://github.com/brendan-duncan/webgpu_inspector",
+      "cache": "cache/b75f320ae0ed.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "WebGPU Inspector",
+      "rank_basis": "Rule 2: the project's own repository README, about that project."
+    },
+    {
+      "ref": "[^arxiv]",
+      "url": "https://arxiv.org/html/2604.02344v1",
+      "cache": "cache/01422ce6be01.txt",
+      "tier": "A",
+      "rank": 2,
+      "rank_basis": "tier A: arxiv.org/"
+    },
+    {
+      "ref": "[^mdn]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+      "cache": "cache/57c5e67d5d96.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^chrome-compute]",
+      "url": "https://developer.chrome.com/docs/capabilities/web-apis/gpu-compute?hl=en",
+      "cache": "cache/3c8895e503ab.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class rule: a vendor's engineering article (François Beaufort, Chrome for Developers) about the WebGPU API, not about Chrome itself, so rule 2 does not apply. Rank 4."
+    },
+    {
+      "ref": "[^chrome-guide]",
+      "url": "https://developer.chrome.com/docs/modern-web-guidance/guides/performance/data-parallel-computation",
+      "cache": "cache/233524808bf2.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "Class rule: vendor guidance on using a web API (written for AI coding agents), not docs for a Chrome feature. Rank 4."
+    },
+    {
+      "ref": "[^toji]",
+      "url": "https://toji.dev/webgpu-best-practices/buffer-uploads",
+      "cache": "cache/2c82dd14e959.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Class rule: personal blog. The saved page does not show the author's role, so rules 1 to 3 cannot apply. Rank 6."
+    },
+    {
+      "ref": "[^wgfund]",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-optimization.html",
+      "cache": "cache/07fae3e2d42d.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Class rule: a community tutorial site. Rank 3 (curated reference) and rank 6 (community) both fit, so the less authoritative rank applies: Rank 6."
+    },
+    {
+      "ref": "[^vgpu]",
+      "url": "https://github.com/vercel-labs/vgpu/issues/416",
+      "cache": "cache/47ad9ae25c75.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^playcanvas]",
+      "url": "https://github.com/playcanvas/engine/issues/8350",
+      "cache": "cache/162f07592b97.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^bugzilla]",
+      "url": "https://bugzilla.mozilla.org/show_bug.cgi?id=1969093",
+      "cache": "cache/d9675ffc19b3.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "Class rule: a bug-tracker entry, the same class as GitHub issues. Rank 6."
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 3,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 54,
+    "checked_roles_1_5": 54,
+    "claims_role_6": 26,
+    "checked_role_6": 26,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Compute shaders have no stage outputs: their results are writes into storage bindings",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Compute shaders do not have shader stage inputs or outputs; their results are side effects from writing data into storage bindings",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Most WebGPU calls do not throw: errors go to error scopes or the uncapturederror event, and mapAsync() can still resolve with stale or zeroed data",
+      "source": "[^chrome-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Most WebGPU calls don't throw ... report validation and out-of-memory errors to error scopes, or to the device's uncapturederror event ... mapAsync() can still resolve with stale or zeroed data.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A JavaScript loop over hundreds of thousands of values per step blocks rendering, and Web Workers are limited by the number of CPU cores; WebGPU compute shaders run the same calculation on thousands of GPU threads in parallel",
+      "source": "[^chrome-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a JavaScript loop blocks rendering, and even Web Workers are limited by the number of CPU cores. WebGPU compute shaders run the same calculation on thousands of GPU threads in parallel.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Three timelines: content (Web script, every method), device (GPU device operations, adapters, devices, resources, state objects, can live in a separate OS process), queue (draw, copy and compute jobs on the GPU's compute units)",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Device timeline ... creation of adapters, devices, and GPU resources and state objects ... but can live in a separate OS process. Queue timeline ... actual draw, copy, and compute jobs",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Copying data to the GPU and reading it back has a fixed cost that can exceed the CPU time; measure both paths with realistic sizes, keep data on the GPU, read back only the values needed",
+      "source": "[^chrome-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To decide, measure both paths with realistic data sizes. Keep data on the GPU across iterations, and read back only the values you need.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A GPUComputePipeline controls the compute shader stage and is used in a GPUComputePassEncoder; its inputs and outputs are all in the bindings its pipeline layout gives",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A GPUComputePipeline is a kind of pipeline that controls the compute shader stage, and can be used in GPUComputePassEncoder. Compute inputs and outputs are all contained in the bindings",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "@compute declares a compute-stage entry point; @workgroup_size gives x, y, z of the workgroup grid, with y and z taken as 1 when omitted",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The second parameter, if provided, specifies the y dimension, otherwise is assumed to be 1. The third parameter, if provided, specifies the z dimension, otherwise is assumed to be 1.",
+      "note": "Section 13 of the same page also has the compute_attr definition."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Definitions of workgroup, workgroup grid, local invocation ID, dispatch size, compute shader grid, global invocation ID",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A workgroup is a set of invocations which concurrently execute a compute shader stage entry point, and share access to shader variables in the workgroup address space.",
+      "note": "Section 15.3 also gives the grid bounds and says each point has exactly one invocation."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "global_invocation_id = workgroup_id * workgroup_size + local_invocation_id; local_invocation_index = i + j × size_x + k × size_x × size_y",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The value of global_invocation_id is equal to workgroup_id * workgroup_size + local_invocation_id.",
+      "note": "Section 15.3 gives the formula for the local index."
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The workgroup address space is shared by the invocations of one compute workgroup and is read_write",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "workgroup / Invocations in the same compute shader workgroup / read_write",
+      "note": "The table column is the default access mode. For non-storage address spaces the page also says the access mode must not be written."
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "GPUBuffer.mapState is unmapped, pending (may still succeed or fail validation) or mapped (getMappedRange() may be used)",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A mapping of the buffer has been requested, but is pending. It may succeed, or fail validation in mapAsync().",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "MDN's compute example uses the name 'staging buffer' for the buffer results are copied into and then mapped",
+      "source": "[^mdn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "copy the data across to a staging buffer, then map that staging buffer so that the data can be read out to JavaScript",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Every WebGPU object has a label used in an implementation-defined way, e.g. GPUError messages, console warnings, devtools, platform debugging utilities",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A developer-provided label which is used in an implementation-defined way. ... Examples include displaying the label in GPUError messages, console warnings, browser developer tools, and platform debugging utilities.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "pushDebugGroup/popDebugGroup/insertDebugMarker; groups can nest and must be well-balanced; no required behaviour",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Debug groups can be nested to create a hierarchy of labeled commands, and must be well-balanced. Like object labels, these labels have no required behavior",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A GPU error scope captures GPUErrors generated while current, typically for debugging or fault tolerance; filter is validation, out-of-memory or internal",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Error scopes are used to isolate errors that occur within a set of WebGPU calls, typically for debugging purposes or to make an operation more fault tolerant.",
+      "note": "The GPUErrorFilter enum lists all three values."
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "createComputePipeline() returns a handle at once but creation is not synchronous; a slow creation can stall the device timeline, most likely at creation, setPipeline(), finish() or submit()",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A handle object is returned immediately, but actual pipeline creation is not synchronous. If pipeline creation takes a long time, this can incur a stall in the device timeline",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Async creation resolves when ready without additional delay; rejects with GPUPipelineError (validation or internal), no GPUError dispatched; preferred whenever possible",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If pipeline creation fails, the returned Promise rejects with an GPUPipelineError. (A GPUError is not dispatched to the device.) Note: Use of this method is preferred whenever possible",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Workgroup storage (each var rounded up to 16 bytes) must fit maxComputeWorkgroupStorageSize; invocations must fit maxComputeInvocationsPerWorkgroup; each workgroup_size component maxComputeWorkgroupSizeX/Y/Z",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Let workgroupStorageUsed be the sum of roundUp(16, SizeOf(T)) ... workgroupStorageUsed must be ≤ device.limits.maxComputeWorkgroupStorageSize.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A command encoder builds buffered commands; GPUBuffer methods are unbuffered and act when called; queue.submit() executes all commands atomically and in order",
+      "source": "[^chrome-compute]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The methods on GPUBuffer, on the other hand, are \"unbuffered\", meaning they execute atomically at the time they are called. ... This will atomically execute all the commands stored in the array in order.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "dispatchWorkgroups over maxComputeWorkgroupsPerDimension (or failed bind group/usage scope/immediate-data checks) invalidates the pass encoder; dispatchWorkgroupsIndirect reads counts on the queue timeline and returns without running if one exceeds the limit",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If workgroupCountX, workgroupCountY, or workgroupCountZ is greater than this.device.limits.maxComputeWorkgroupsPerDimension, return.",
+      "note": "The direct path lists the same check under 'invalidate this and return'."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Invocations run in any order, generally in parallel; no invocation or workgroup may be assumed to finish before another starts; coordination must use the synchronization built-ins",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Developers should not assume that any given invocation or workgroup will complete before any other one is started. ... must use Synchronization Built-in Functions to coordinate execution.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "workgroupBarrier affects workgroup address space, storageBarrier the storage address space; synchronization functions only in compute stage and uniform control flow",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All synchronization functions must only be used in the compute shader stage. All synchronization functions must only be invoked in uniform control flow.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "New data may cross the process boundary, may need a copy into driver-allocated staging memory, and may be transferred to dedicated GPU memory",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the data may first need to cross the process boundary ... which sometimes requires a copy into driver-allocated staging memory. Finally, it may need to be transferred to the dedicated GPU memory",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "writeBuffer copies data during the call; device timeline requires buffer unmapped, COPY_DST, bufferOffset multiple of 4, or validation error; write happens on queue timeline",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "buffer.[[internal state]] is \"available\". buffer.usage includes COPY_DST. bufferOffset, converted to bytes, is a multiple of 4 bytes.",
+      "note": "The page's condition is internal state 'available', which means not mapped and not destroyed. 'Unmapped' is one necessary part of it. The doc's list of conditions is incomplete but not wrong."
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "mapAsync marks the buffer unavailable so contents cannot change until unmap(); map completes after enqueued ops using the buffer and no later than all enqueued ops",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: Since the buffer is mapped, its contents cannot change between this step and unmap(). ... after the completion of currently-enqueued operations that use this and no later than the completion of all",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "unmap() rejects a pending map with AbortError and detaches every ArrayBuffer getMappedRange() returned",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reject this.[[pending_map]] with an AbortError. ... For each ArrayBuffer ab in this.[[mapping]].views: Perform DetachArrayBuffer(ab, \"WebGPUBufferMapping\").",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "so the values must be copied (for example with getMappedRange().slice(0)) before unmap()",
+      "source": "[^chrome-guide]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "unmap() detaches the mapped range, so copy or process the values before calling it",
+      "note": "The page gives a choice: copy the values or process them before unmap(). The doc keeps only 'must be copied', so it drops the alternative."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "timestampWrites write beginning index before the pass commands and end index after; resolveQuerySet writes 64-bit unsigned ns; precision must be reduced via coarsen time with crossOriginIsolatedCapability false; isolation never applies to device/queue timelines",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To mitigate security and privacy concerns, their precision must be reduced ... calling coarsen time on fineTimestamp with crossOriginIsolatedCapability set to false.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In Chrome, timestamp queries are quantized to a resolution of 100 microseconds, and the WebGPU Developer Features flag disables that quantization during development",
+      "source": "[^chrome-121]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Due to timing attack concerns, timestamp queries are quantized with a resolution of 100 microseconds ... you can disable timestamp quantization by enabling the \"WebGPU Developer Features\" flag",
+      "note": "The page is the 2024 release post for Chrome 121. The doc states the behaviour for Chrome in general, with no version or date, while it dates itself 2026-12 and §6.9 reports a Chrome 149 observation that disagrees. The era qualifier is dropped."
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A generated error is appended to the innermost matching scope; with none, the UA may fire uncapturederror and should surface it (e.g. console warning) unless preventDefault()",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "user agents should surface uncaptured errors to developers, for example as warnings in the browser’s developer console, unless the event’s defaultPrevented is true.",
+      "note": "'If the user agent chooses' backs the doc's 'may fire'."
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "popErrorScope() resolves with null when the device is lost and rejects with OperationError when the stack is empty",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If this is lost: ... Resolve promise with null. ... this.[[errorScopeStack]].size must be > 0. ... Reject promise with an OperationError.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "UAs should not put detailed compiler messages or shader text into shader-module validation errors because getCompilationInfo() gives them; message location, order, content implementation-defined, not necessarily by line",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The locations, order, and contents of messages are implementation-defined. In particular, messages aren’t necessarily ordered by lineNum.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If WebGPU runs slower than expected, open chrome://gpu and look for 'WebGPU: Hardware accelerated'; software-only means drivers may need an update",
+      "source": "[^chrome-trouble]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "WebGPU is slower than WebGL / Open chrome://gpu and make sure you can read \"WebGPU: Hardware accelerated\".",
+      "note": "The page gives this step for one symptom: WebGPU running slower than WebGL. The doc widens the trigger to 'slower than expected'."
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "WebGPU Inspector has Inspect, Capture and Record tools as described",
+      "source": "[^inspector]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Capture — records the GPU commands used to render a frame ... including the storage and uniform buffers used for draw and dispatch calls. Includes the ability to interactively debug shaders.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "@workgroup_size(4, 4) with dispatchWorkgroups(8, 8) runs 1024 invocations: 4 × 4 × 8 × 8",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the entry point will be invoked 1024 times total: Dispatching a 4x4 workgroup 8 times along both the X and Y axes. (4*4*8*8=1024)",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "MDN demo: 1000 f32, @workgroup_size(64), skip past end, f32(global_id.x) * 1000. + f32(local_id.x), output STORAGE|COPY_SRC, staging MAP_READ|COPY_DST, ceil(N/64) workgroups, slice() before unmap()",
+      "source": "[^mdn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const copyArrayBuffer = stagingBuffer.getMappedRange(0, BUFFER_SIZE); const data = copyArrayBuffer.slice(); stagingBuffer.unmap();",
+      "note": "The usages, the shader expression and the dispatch call all match the page's code."
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "2×4 and 4×2 matrices with values 1 to 8, result copied into COPY_DST|MAP_READ buffer, console shows 2, 2, 50, 60, 114, 140",
+      "source": "[^chrome-compute]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In our code, the result logged in DevTools JavaScript console is \"2, 2, 50, 60, 114, 140\".",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Guide's run loop: writes only input, validation error scope around encoding and submit, staging copy, map and copy before unmap; always 2D dispatch with groupsX = Math.min(groups, maxComputeWorkgroupsPerDimension)",
+      "source": "[^chrome-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To support any element count, always dispatch in two dimensions ... const groupsX = Math.min(groups, device.limits.maxComputeWorkgroupsPerDimension);",
+      "note": "The code block matches runOnGpu() on the page."
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Chrome 121 example: timestamp-query feature, 2-entry query set, indices 0/1 at begin/end of compute pass, resolve into QUERY_RESOLVE|COPY_SRC, copy to COPY_DST|MAP_READ, log times[1]-times[0] from BigInt64Array",
+      "source": "[^chrome-121]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const times = new BigInt64Array(resultBuffer.getMappedRange()); console.log(`Compute pass duration: ${Number(times[1] - times[0])}ns`);",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Compute limits table: 16384, 256/128, 256/128, 64, 65535, 134217728, 256, 268435456 with compat-mode column",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "maxComputeInvocationsPerWorkgroup GPUSize32 maximum 256 128 The maximum value of the product of the workgroup_size dimensions",
+      "note": "Every row checked against the limits table. The values and the single-value compat cells match."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A device validates against exactly the limits fixed at creation, not the adapter's; applications should generally only request better limits if they may actually need them",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "API calls perform validation according to these limits (not the adapter’s limits), no better or worse.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Chrome's guide: workgroup sizes up to 256 in total, and up to 64 in z, work on every device without checks; 64 for 1D, 8×8 or 16×16 for 2D; 128 or 256 for memory-bound; smaller with var<workgroup>",
+      "source": "[^chrome-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Workgroup sizes up to 256 invocations in total (and up to 64 in the z dimension) work on every device without checks, because they're within the default limits.",
+      "note": "The doc matches the guide. But the guide's 'every device' conflicts with the spec's compatibility-mode default of 128 (KB-17, see conflicts)."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "MAP_READ only with COPY_DST, MAP_WRITE only with COPY_SRC; otherwise createBuffer generates validation error and invalidates buffer",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If descriptor.usage contains MAP_READ: descriptor.usage must contain no other flags except COPY_DST.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "mapAsync when mapState not unmapped rejects with OperationError plus validation error; offset multiple of 8 and size multiple of 4 for mapAsync and getMappedRange; exactly one of READ/WRITE matching usage",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If this.mapState is not \"unmapped\": Issue the early-reject steps ... Return a promise rejected with OperationError. ... offset is a multiple of 8. rangeSize is a multiple of 4.",
+      "note": "getMappedRange lists the same alignment conditions."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "writeBuffer throws OperationError if size negative, past end of data, or not multiple of 4 bytes; dataOffset/size in elements for TypedArray, bytes otherwise",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "throw an OperationError and return. contentsSize ≥ 0. dataOffset + contentsSize ≤ dataSize. contentsSize, converted to bytes, is a multiple of 4 bytes.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Indirect dispatch parameters are three tightly packed u32 (12 bytes) in dispatchWorkgroups order; INDIRECT usage; indirectOffset multiple of 4",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "must be a tightly packed block of three 32-bit unsigned integer values (12 bytes total), given in the same order as the arguments for dispatchWorkgroups().",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "createQuerySet timestamp throws TypeError without timestamp-query; count > 4096 validation error; resolveQuerySet needs QUERY_RESOLVE, destinationOffset multiple of 256, 8 bytes per query",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "destination.usage contains QUERY_RESOLVE. ... destinationOffset is a multiple of 256. destinationOffset + 8 × queryCount ≤ destination.size.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Timestamp values implementation-defined; apps must handle arbitrary results; counter reset can give negative deltas, rare, can be discarded",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Applications must handle arbitrary timestamp results ... These instances should be rare, and these data points can safely be discarded.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "popDebugGroup on empty stack invalidates encoder; ending a compute pass with non-empty debug stack invalidates parent encoder",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If any of the following requirements are unmet, invalidate parentEncoder and return. this must be valid. this.[[debug_group_stack]] must be empty.",
+      "note": "Checked in §16.1.3 (compute pass end()) and in popDebugGroup()."
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Bundle definition; spec defines only GPURenderBundle; bundle does not inherit pipeline, bind groups, immediate data, vertex/index buffers; state cleared after executeBundles, even with zero bundles",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: The state is cleared, not restored to the previous state. This occurs even if zero GPURenderBundles are executed.",
+      "note": "Section 18 contains only 18.1 GPURenderBundle. 'ComputeBundle' does not appear anywhere on the page."
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Chrome 113+ ChromeOS/macOS/Windows, 121+ Android, secure context; enable-unsafe-webgpu where unsupported (Linux also enable-vulkan); same flag disables adapter blocklist",
+      "source": "[^chrome-trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGPU requires Chrome 113 or greater on ChromeOS, macOS, Windows and Chrome 121 or greater on Android.",
+      "note": "The secure-context requirement, the flags and the blocklist are all on the same page."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WebGPU Inspector: DevTools panel must be open when the page loads to receive all data; Capture records nothing → page may lack focus; manual script before WebGPU code when injection fails",
+      "source": "[^inspector]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Open the WebGPU Inspector DevTools panel from the browser extension. The DevTools panel must be open when the page is loaded (refreshing the page may be necessary)",
+      "note": "The page states this rule under Manual Injection, as one of two ways to view what the injected script records. The other way, the Local Capture API, needs no DevTools panel. The doc states the rule for every use, which drops that context."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Create buffers and bind group once; on count change destroy and recreate; one run per staging buffer since mapAsync fails while mapped/being mapped; rotate staging buffers; skip readback when not needed",
+      "source": "[^chrome-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Run one computation at a time per staging buffer. mapAsync() fails while the buffer is already mapped or being mapped. For continuous readback, rotate between two or more staging buffers.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Wrap each run's finish() and submit() in a validation error scope because invalid encoder commands are reported at finish; scopes pop in reverse order",
+      "source": "[^chrome-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "wrap each run's encoder.finish() and submit() in a 'validation' error scope, because invalid encoder commands are reported when the encoder finishes.",
+      "note": "The code comment says: 'Scopes pop in reverse order'."
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "createBuffer, createBindGroup, encoder commands, submit report errors to scopes/uncapturederror and return silently invalid objects; invalid submit dropped",
+      "source": "[^chrome-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "return objects that are silently invalid. An invalid submit is dropped",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "vgpu 0.4.0: pipeline validation failure not reported to JS; stale data with success; 'worst available outcome'; Dawn stdout messages naming compute.pipeline, compute.pass, compute.encoder",
+      "source": "[^vgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Silently returning stale data from read() is the worst available outcome",
+      "note": "Rank 6, role 6. The environment line confirms vgpu 0.4.0. The issue was later closed as fixed by #449, which the doc does not mention."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "@workgroup_size(256) on device with maxComputeWorkgroupSizeX 128 though adapter supported 1024; Dawn message; two workarounds",
+      "source": "[^vgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Entry-point uses workgroup_size(256, 1, 1) that exceeds the maximum allowed (128, 128, 64). This adapter supports higher maxComputeWorkgroupSizeX of 1024",
+      "note": "Rank 6, role 6."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A MAP_READ buffer can have no other usage except COPY_DST, so a storage buffer cannot be mapped for reading; results go through a staging buffer",
+      "source": "[^chrome-guide]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A storage buffer can't be mapped for JavaScript to read, because a buffer with MAP_READ usage can have no other usage except COPY_DST.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Spec: popErrorScope resolves to any one of the observed errors or null; a caused error should not be selected",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Let error be any one of the items in scope.[[errors]], or null if there are none. For any two errors E1 and E2 in the list, if E2 was caused by E1, E2 should not be the one selected.",
+      "note": "One side of an open conflict."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Explainer: popErrorScope resolves to the first error captured; each scope stores only one error and ignores others; names only validation and out-of-memory",
+      "source": "[^explainer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each error scope stores only one error it captures; any other errors it captures are silently ignored.",
+      "note": "The explainer's GPUErrorFilter enum lists only out-of-memory and validation. One side of an open conflict."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "MDN (Rank 3) also says the first error captured",
+      "source": "[^mdn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "returns a Promise that resolves to an object (GPUInternalError, GPUOutOfMemoryError, or GPUValidationError) describing the first error captured in the scope, or null",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Single-operation measurements include GPU–CPU sync; sequential dispatches with one sync isolate real per-dispatch cost",
+      "source": "[^arxiv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Single-operation measurements include GPU-CPU synchronization overhead. Sequential measurements (multiple dispatches with sync only at the end) isolate the true per-dispatch cost.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Single-op timings overestimated 10 to 60 times; Dawn single op ~497 µs held ~24 µs dispatch and ~450 µs sync",
+      "source": "[^arxiv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Single-op measurements overestimate by 10–60× due to sync conflation: Dawn’s ∼497 μs single-op includes ∼24 μs dispatch + ∼450 μs synchronization.",
+      "note": "The abstract summarizes this as about 20×. The doc uses the range from the results section."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "84× faster softmax (45 to 0.54 ms) did not speed up proportionally; batching, pooling, bind group caching negligible due to per-token sync; argmax readback ~11 ms, ~22%",
+      "source": "[^arxiv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Argmax readback adds ∼11 ms per token (∼22% of per-token time). ... Command batching, buffer pooling, and bind group caching all provide negligible benefit because autoregressive generation forces per-token sync.",
+      "note": "The paper limits this to batch size 1. The doc's 'there' ties the claim to that workload."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Without fusion the backend ran at CPU speed; fusing 876 to 564 dispatches raised throughput 53% on Vulkan",
+      "source": "[^arxiv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On Vulkan, kernel fusion reduces dispatches from 876 to 564, improving throughput by 53%",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Firefox bug: official Marching Cubes sample should not call create*Pipeline every frame; caching DXC compilations avoids horrible performance; good-usage samples should not behave this way",
+      "source": "[^bugzilla]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We can cache DXC compilations (wgpu#7729) to avoid horrible performance, but official samples of good WebGPU usage should not behave this way.",
+      "note": "Rank 6, role 6."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Apple/pipelined GPUs: stage-boundary timestamps, overlapping passes, summing double-counts; bloom 5 → 22 ms at 100 fps; M4 Max Chrome 149 repro ~15 ms sum vs ~2.3 ms span, 120/120 frames overlapping",
+      "source": "[^playcanvas]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Because the intervals overlap, summing double-counts ... enabling bloom (a dozen small passes) jumped the reading from 5 ms → 22 ms while the app stayed at 100 fps.",
+      "note": "Rank 6, role 6."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "WebGPU has no whole-frame timer like TIME_ELAPSED_EXT because writeTimestamp() was removed",
+      "source": "[^playcanvas]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGPU can't do that: GPUCommandEncoder.writeTimestamp() was removed from the spec (largely because of Metal)",
+      "note": "Rank 6, role 6."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Report span earliest begin to latest end, clamp per-pass at zero; span includes idle gaps, can read slightly high on CPU-bound frame",
+      "source": "[^playcanvas]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the span includes any GPU idle bubbles between passes, so on a CPU-bound frame it can read slightly high",
+      "note": "Rank 6, role 6."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Early in the thread a contributor said pass times are rounded because browsers avoid fingerprinting",
+      "source": "[^playcanvas]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "even that is not right as the values are rounded due to browsers trying to avoid finger printing issues.",
+      "note": "One side of an open conflict."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Months later the same contributor reported raw unquantized ns timestamps on Chrome 149; quantization real but not what inflated numbers",
+      "source": "[^playcanvas]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On Chrome 149 I observed raw, unquantized nanosecond timestamps ... The 100 µs quantization is real but is not what's inflating the numbers today.",
+      "note": "The other side of the open conflict."
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Toji (2023): start with writeBuffer and mappedAtCreation for set-once buffers; get fancier only if writes are a bottleneck; from WASM writeBuffer preferred due to extra heap copy",
+      "source": "[^toji]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you are using WebGPU from WASM code, writeBuffer() is the preferred path. This is because WASM apps would need to perform an additional copy from the WASM heap",
+      "note": "Page last updated Feb 3, 2023."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "WebGPU Fundamentals replaced 8000 writeBuffer calls with one large 256-aligned uniform buffer and a single write, cutting JS time 40%",
+      "source": "[^wgfund]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On my machine that shaved off 40% of the JavaScript time!",
+      "note": "The page describes 8000 calls, offsets rounded up to 256 bytes, and 'just one call to device.queue.writeBuffer'."
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Toji: writeBuffer has no explicit downsides, though custom buffer manager may do better in some situations",
+      "source": "[^toji]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there’s not any explicit downsides to using this path. ... you may be able to write a more custom buffer management system that gets better performance in one situation or another",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "WebGPU Fundamentals: writeBuffer copies to GPU process then again into GPU buffer; mapping + copyBufferToBuffer saves one copy",
+      "source": "[^wgfund]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It copies that data to the GPU process ... In the GPU process that data is then copied to the GPU Buffer. We can skip one of those copies by using mapped buffers instead.",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Toji: for set-once buffers mappedAtCreation is one of the best ways to set the data",
+      "source": "[^toji]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In this case, one of the best ways to set the buffer’s data is using the mappedAtCreation flag when calling createBuffer().",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "WebGPU Fundamentals: very minor optimization, slightly faster, no COPY_DST needed, assuming no later writeBuffer or copy",
+      "source": "[^wgfund]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As a very minor optimization, for this particular case ... It’s slightly faster to put the data into the new buffer. You don’t have to add GPUBufferUsage.COPY_DST",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "When global_invocation_index would overflow u32, direct dispatch invalidates the pass encoder and indirect one does not execute",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For dispatchWorkgroups, the GPUComputePassEncoder will be invalidated. For dispatchWorkgroupsIndirect, the dispatch will not execute.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The WebGPU spec's compute algorithm bounds the local z loop by workgroupSize.y",
+      "source": "[^webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For localY in range [0, workgroupSize.y]: For localZ in range [0, workgroupSize.y]:",
+      "note": "On the same page, global_invocation_id uses workgroupSize.z, as the doc says."
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "WGSL bounds the workgroup grid's k coordinate by workgroup_size_z",
+      "source": "[^wgsl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "0 ≤ k < workgroup_size_z",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Whether a 256-invocation workgroup works on every device",
+      "winner": "[^webgpu] rank 1: the compatibility-mode default for maxComputeInvocationsPerWorkgroup and maxComputeWorkgroupSizeX/Y is 128 (devices from a featureLevel 'compatibility' adapter without 'core-features-and-limits')",
+      "loser": "[^chrome-guide] rank 4: 'Workgroup sizes up to 256 invocations in total ... work on every device without checks'",
+      "where_loser_is": "## 5. Reference & invariants (§5.1, the bullet after the limits table)",
+      "ok": false
+    },
+    {
+      "topic": "Which error popErrorScope() returns",
+      "winner": "none: [^webgpu] rank 1 and [^explainer] rank 1 disagree (MDN rank 3 sides with the explainer)",
+      "loser": "n/a (open conflict)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.4, marked ⚖️ open conflict; §3.6 defers to it)",
+      "ok": true
+    },
+    {
+      "topic": "Bound of the local z loop in the compute algorithm",
+      "winner": "none: [^webgpu] rank 1 vs [^wgsl] rank 1",
+      "loser": "n/a (open conflict)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.13, marked ⚖️ open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Default maxComputeWorkgroupSizeX",
+      "winner": "[^webgpu] rank 1 (default 256, compatibility-mode default 128)",
+      "loser": "[^vgpu] rank 6 ('the device is created with the default limit of 128')",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2, which gives the spec defaults next to it)",
+      "ok": true
+    },
+    {
+      "topic": "Whether Chrome quantizes timestamp queries",
+      "winner": "[^chrome-121] rank 1 (as of Chrome 121, 2024)",
+      "loser": "[^playcanvas] rank 6 (unquantized timestamps observed on Chrome 149)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.9)",
+      "ok": true
+    },
+    {
+      "topic": "Whether writeBuffer() costs an extra copy",
+      "winner": "none: [^toji] rank 6 vs [^wgfund] rank 6",
+      "loser": "n/a (open conflict)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.11)",
+      "ok": true
+    },
+    {
+      "topic": "How much mappedAtCreation gains",
+      "winner": "none: [^toji] rank 6 vs [^wgfund] rank 6",
+      "loser": "n/a (open conflict)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.12)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 5. Reference & invariants",
+      "rule": "KB-17",
+      "evidence": "§5.1 states the Rank 4 guide's claim that workgroup sizes up to 256 'work on every device without checks'. The Rank 1 spec, in the same section's table, gives 128 as the compatibility-mode default for maxComputeInvocationsPerWorkgroup and maxComputeWorkgroupSizeX/Y. A device created at the 'compatibility' feature level without 'core-features-and-limits' rejects a 256 workgroup, and §6.2 records a real device created with 128. Nothing reconciles the two in roles 1-5."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C27, §3.4.2: 'the values must be copied ... before unmap()'. The guide says 'copy or process the values before calling it', so the alternative is dropped."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C29, §3.5.2: Chrome's 100 µs quantization is stated with no version or date. The source is the 2024 release post for Chrome 121."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C33, §3.7.1: 'If WebGPU runs slower than expected'. The troubleshooting page gives this step under 'WebGPU is slower than WebGL'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C52, §5.5: 'the DevTools panel must be open when the page loads'. The page says this under Manual Injection, for viewing through the panel, and gives the Local Capture API as a way that needs no panel."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "§4.2, §4.4 and §4.5 show inputs and code but no observed output: no logged array, result or duration. Only §4.1 and §4.3 give a concrete result. Role 6 has concrete failure modes but no decision table."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.1, Chrome's-guide bullet: limit 'work on every device without checks' to devices at the default 'core' feature level. Add that a device created at featureLevel 'compatibility' without 'core-features-and-limits' defaults to 128 for maxComputeInvocationsPerWorkgroup and maxComputeWorkgroupSizeX/Y, so a 256 workgroup fails there unless those limits are requested ([^webgpu] limits table and GPURequestAdapterOptions.featureLevel). The alternative is to move the guide's unqualified claim to §6 with its rank and say where it fails."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.4.2: replace 'so the values must be copied (for example with getMappedRange().slice(0)) before unmap()' with 'so copy or process the values before unmap() (for example with getMappedRange().slice(0))' ([^chrome-guide])."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.5.2: start with 'Chrome's WebGPU release notes for Chrome 121 (2024) say timestamp queries are quantized to 100 µs ...'. Do not present it as current Chrome behaviour, since no cached source covers later versions ([^chrome-121]). In §6.9, reword 'not Chrome's documented behaviour' to say the documentation cited is the Chrome 121 post."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.7.1: replace 'If WebGPU runs slower than expected' with 'If WebGPU runs slower than WebGL' ([^chrome-trouble])."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.5, Inspector bullet: say 'When viewing through the DevTools panel, it must be open when the page loads (refresh if needed) to receive all data from the start; the Local Capture API needs no panel' ([^inspector])."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Add the observed output to §4.2 (the logged Float32Array values, e.g. the first elements), §4.4 (the returned values for a sample input) and §4.5 (a sample logged duration). Otherwise label these subsections as code walkthroughs rather than runs. Consider adding a decision table to §6 (symptom → cause → fix)."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

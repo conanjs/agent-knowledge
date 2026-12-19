@@ -1,0 +1,20 @@
+// SSR and hydration probes: render on the "server", hydrate in jsdom, observe the mismatch warning.
+import { JSDOM } from 'jsdom';
+import { createSSRApp, h, ref, version } from 'vue';
+import { renderToString } from 'vue/server-renderer';
+console.log('vue', version);
+const App = (text) => ({ setup() { const t = ref(text); return () => h('div', { id: 'app-root' }, [h('p', t.value)]); } });
+const html = await renderToString(createSSRApp(App('server text')));
+console.log('server html:', html);
+const dom = new JSDOM(`<!DOCTYPE html><div id="app">${html}</div>`);
+for (const k of ['window','document','Node','Element','HTMLElement','SVGElement','MathMLElement','Text','Comment']) globalThis[k] = k === 'window' ? dom.window : (dom.window[k] ?? class {});
+const warns = []; const errs = [];
+const ow = console.warn, oe = console.error;
+console.warn = (...a) => warns.push(a.map(String).join(' ').split('\n')[0]);
+console.error = (...a) => errs.push(a.map(String).join(' ').split('\n')[0]);
+const app = createSSRApp(App('client text'));
+app.mount('#app');
+console.warn = ow; console.error = oe;
+console.log('warnings:', JSON.stringify(warns));
+console.log('errors:', JSON.stringify(errs));
+console.log('DOM after hydration:', document.querySelector('#app').innerHTML);

@@ -1,0 +1,924 @@
+{
+  "profile": "taxonomy",
+  "question": "For Three.js r187 (npm three 0.187.0), name and define the parts and their relations: AnimationMixer / AnimationClip / AnimationAction / KeyframeTrack / PropertyBinding; KeyframeTrack subclasses and interpolation constants; loop-mode and blend-mode constants; SkinnedMesh / Skeleton / Bone and bind modes; morph target attributes and influences; Raycaster / intersection fields / Layers; GPU picking; the controls classes in the addons.",
+  "terms": [
+    "AnimationMixer",
+    "AnimationClip",
+    "AnimationAction",
+    "AnimationObjectGroup",
+    "AnimationUtils",
+    "KeyframeTrack",
+    "BooleanKeyframeTrack",
+    "ColorKeyframeTrack",
+    "NumberKeyframeTrack",
+    "QuaternionKeyframeTrack",
+    "StringKeyframeTrack",
+    "VectorKeyframeTrack",
+    "PropertyBinding",
+    "PropertyMixer",
+    "Interpolant",
+    "DiscreteInterpolant",
+    "LinearInterpolant",
+    "CubicInterpolant",
+    "BezierInterpolant",
+    "QuaternionLinearInterpolant",
+    "InterpolateDiscrete",
+    "InterpolateLinear",
+    "InterpolateSmooth",
+    "InterpolateBezier",
+    "ZeroCurvatureEnding",
+    "ZeroSlopeEnding",
+    "WrapAroundEnding",
+    "LoopOnce",
+    "LoopRepeat",
+    "LoopPingPong",
+    "NormalAnimationBlendMode",
+    "AdditiveAnimationBlendMode",
+    "clipAction",
+    "timeScale",
+    "SkinnedMesh",
+    "Skeleton",
+    "Bone",
+    "AttachedBindMode",
+    "DetachedBindMode",
+    "morphAttributes",
+    "morphTargetsRelative",
+    "morphTargetInfluences",
+    "morphTargetDictionary",
+    "updateMorphTargets",
+    "getVertexPosition",
+    "Raycaster",
+    "Raycaster~Intersection",
+    "setFromCamera",
+    "normalized device coordinates (NDC)",
+    "Layers",
+    "params threshold",
+    "intersectObject",
+    "intersectObjects",
+    "distance",
+    "distanceToRay",
+    "point",
+    "face",
+    "faceIndex",
+    "object",
+    "uv",
+    "uv1",
+    "normal",
+    "instanceId",
+    "batchId",
+    "barycoord",
+    "picking",
+    "GPU picking",
+    "GPUPickHelper",
+    "setViewOffset",
+    "readRenderTargetPixels",
+    "Controls",
+    "OrbitControls",
+    "MapControls",
+    "TrackballControls",
+    "FlyControls",
+    "FirstPersonControls",
+    "PointerLockControls",
+    "ArcballControls",
+    "DragControls",
+    "TransformControls"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/animation-system.html",
+      "cache": "cache/bd7a71ae3f04.txt",
+      "fetched": "2026-12-16T09:17:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/docs/pages/AnimationMixer.html",
+      "cache": "cache/a9534876adc9.txt",
+      "fetched": "2026-12-16T09:17:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/Raycaster.html",
+      "cache": "cache/97d17b7f5e47.txt",
+      "fetched": "2026-12-16T09:17:40Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/constants.js",
+      "cache": "cache/514ef8e5aca7.txt",
+      "fetched": "2026-12-16T09:18:36Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/objects/Mesh.js",
+      "cache": "cache/3a9d8d242742.txt",
+      "fetched": "2026-12-16T09:19:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://threejs.org/docs/",
+      "cache": "cache/243360cc2990.txt",
+      "fetched": "2026-12-16T09:19:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs index)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://threejs.org/manual/pages/picking.html",
+      "cache": "cache/1af7a6c98a50.txt",
+      "fetched": "2026-12-16T09:18:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The manual says the animation system can animate bones of skinned models, morph targets, material properties, visibility and transforms, with fading, crossfading and warping.",
+      "quote": "Within the three.js animation system you can animate various properties of your models: the bones of a skinned and rigged model, morph targets, different material properties (colors, opacity, booleans), visibility and transforms. The animated properties can be faded in, faded out, crossfaded and warped.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          11,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The manual warns that the animation system was completely redesigned in 2015 and that older information is outdated.",
+      "quote": "the three.js animation system [link:https://github.com/mrdoob/three.js/issues/6881 has completely changed in 2015] (beware of outdated information!), and it has now an architecture similar to Unity/Unreal Engine 4.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          19,
+          22
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "An AnimationClip usually holds the data for one activity of an object (walk cycle, jump, ...); loaders return clips in an 'animations' array.",
+      "quote": "Each `AnimationClip` usually holds the data for a certain activity of the object.",
+      "loc": {
+        "heading": "Animation Clips",
+        "lines": [
+          34,
+          34
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Inside an AnimationClip, each animated property's data is stored in its own KeyframeTrack; for morph targets a track holds how one morph target's influence changes.",
+      "quote": "Inside of such an `AnimationClip` the data for each animated property are stored in a separate `KeyframeTrack`.",
+      "loc": {
+        "heading": "Keyframe Tracks",
+        "lines": [
+          40,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Playback is controlled by the AnimationMixer, described as a mixer console that can control, blend and merge several animations at once.",
+      "quote": "actual playback is controlled by the `AnimationMixer`. You can imagine this not only as a player for animations, but as a simulation of a hardware like a real mixer console, which can control several animations simultaneously, blending and merging them.",
+      "loc": {
+        "heading": "Animation Mixer",
+        "lines": [
+          54,
+          57
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "An AnimationAction decides when a clip plays, pauses or stops on a mixer, how often it repeats, and fades, time scaling, crossfading or synchronizing.",
+      "quote": "By configuring an `AnimationAction` you can determine when a certain `AnimationClip` shall be played, paused or stopped on one of the mixers, if and how often the clip has to be repeated, whether it shall be performed with a fade or a time scaling, and some additional things, such crossfading or synchronizing.",
+      "loc": {
+        "heading": "Animation Actions",
+        "lines": [
+          62,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "AnimationObjectGroup lets a group of objects share one animation state.",
+      "quote": "If you want a group of objects to receive a shared animation state, you can use an `AnimationObjectGroup`.",
+      "loc": {
+        "heading": "Animation Object Groups",
+        "lines": [
+          70,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "AnimationMixer is a player for animations on one object; independently animated objects may each get their own mixer.",
+      "quote": "AnimationMixer is a player for animations on a particular object in the scene. When multiple objects in the scene are animated independently, one AnimationMixer may be used for each object.",
+      "loc": {
+        "heading": "AnimationMixer",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "clipAction takes a clip (or clip name), an optional root and a blend mode (Normal or Additive) and returns an AnimationAction; repeated calls with the same clip and root return the same action.",
+      "quote": ".clipAction( clip : AnimationClip | string, optionalRoot : Object3D, blendMode : NormalAnimationBlendMode | AdditiveAnimationBlendMode ) : AnimationAction … Calling this method several times with the same clip and root parameters always returns the same action.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          46,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "The mixer's timeScale scales global time (default 1); setting it to 0 and back to 1 pauses and unpauses all actions of the mixer.",
+      "quote": "Note: Setting this member to 0 and later back to 1 is a possibility to pause/unpause all actions that are controlled by this mixer.",
+      "loc": {
+        "heading": ".timeScale : number",
+        "lines": [
+          38,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "update(deltaTime) advances the mixer time in seconds and is usually called in the render loop with the delta from Clock or Timer.",
+      "quote": "Advances the global mixer time and updates the animation. This is usually done in the render loop by passing the delta time from Clock or Timer.",
+      "loc": {
+        "heading": ".update( deltaTime : number ) : AnimationMixer",
+        "lines": [
+          173,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "uncacheAction / uncacheClip / uncacheRoot free memory; the action(s) must be stopped first.",
+      "quote": "Deallocates all memory resources for an action. The action is identified by the given clip and an optional root object. Before using this method make sure to call AnimationAction#stop to deactivate the action.",
+      "loc": {
+        "heading": ".uncacheAction( clip : AnimationClip | string, optionalRoot : Object3D )",
+        "lines": [
+          127,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "Raycaster assists with raycasting, which is used for mouse picking among other things.",
+      "quote": "This class is designed to assist with raycasting. Raycasting is used for mouse picking (working out what objects in the 3d space the mouse is over) amongst other things.",
+      "loc": {
+        "heading": "Raycaster",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "Raycaster.layers (a Layers object) lets the raycaster ignore objects; only objects on an enabled layer are tested.",
+      "quote": "Allows to selectively ignore 3D objects when performing intersection tests. The following code example ensures that only 3D objects on layer 1 will be honored by raycaster.",
+      "loc": {
+        "heading": ".layers : Layers",
+        "lines": [
+          69,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "Raycaster.params holds per-type settings (Mesh, Line, LOD, Points, Sprite); Line and Points take a threshold in world units, default 1.",
+      "quote": "Where threshold is the precision of the raycaster when intersecting objects, in world units.",
+      "loc": {
+        "heading": ".params : Object",
+        "lines": [
+          94,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "intersectObject returns intersections sorted closest first and delegates to each object's raycast() method.",
+      "quote": "Intersections are returned sorted by distance, closest first. Raycaster delegates to the raycast() method of the passed 3D object, when evaluating whether the ray intersects the object or not.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          105,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "For meshes, back-facing triangles are not detected unless Material.side is DoubleSide; a ray along a shared edge may return two coincident hits.",
+      "quote": "Note that for meshes, faces must be pointed towards the origin of the ray in order to be detected; intersections of the ray passing through the back of a face will not be detected. To raycast against both faces of an object, you'll want to set Material#side to THREE.DoubleSide.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          111,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "setFromCamera takes mouse coordinates in normalized device coordinates (NDC), x and y between -1 and 1.",
+      "quote": "2D coordinates of the mouse, in normalized device coordinates (NDC). X and Y components should be between -1 and 1.",
+      "loc": {
+        "heading": ".setFromCamera( coords : Vector2, camera : Camera )",
+        "lines": [
+          206,
+          207
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The Raycaster~Intersection type has distance (from ray origin) and distanceToRay (only for some objects such as Points).",
+      "quote": "The distance from the ray's origin to the intersection point. … Some 3D objects e.g. Points provide the distance of the intersection to the nearest point on the ray. For other objects it will be undefined.",
+      "loc": {
+        "heading": ".Intersection",
+        "lines": [
+          242,
+          252
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Intersection fields point (world coordinates), face and faceIndex.",
+      "quote": "The intersection point, in world coordinates. … The face that has been intersected. … The face index.",
+      "loc": {
+        "heading": ".Intersection",
+        "lines": [
+          261,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Intersection fields object and uv.",
+      "quote": "The 3D object that has been intersected. … U,V coordinates at point of intersection.",
+      "loc": {
+        "heading": ".Intersection",
+        "lines": [
+          288,
+          297
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Intersection fields instanceId (InstancedMesh) and batchId (BatchedMesh).",
+      "quote": "The index number of the instance where the ray intersects the InstancedMesh. … The index number of the instance where the ray intersects the BatchedMesh.",
+      "loc": {
+        "heading": ".Intersection",
+        "lines": [
+          324,
+          335
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "The constants file at the r187 tag declares REVISION '187'.",
+      "quote": "export const REVISION = '187';",
+      "loc": {
+        "heading": "SOURCE: https://github.com/mrdoob/three.js/blob/r187/src/constants.js",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "AttachedBindMode ('attached'): skinned mesh shares the skeleton's world space. DetachedBindMode ('detached'): it does not, useful when one skeleton is shared by several skinned meshes.",
+      "quote": "The skinned mesh shares the same world space as the skeleton. … export const AttachedBindMode = 'attached'; … The skinned mesh does not share the same world space as the skeleton. This is useful when a skeleton is shared across multiple skinned meshes. … export const DetachedBindMode = 'detached';",
+      "loc": {
+        "heading": "export const REVISION = '187';",
+        "lines": [
+          490,
+          504
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "LoopOnce (2200): animations are played once.",
+      "quote": "Animations are played once. … export const LoopOnce = 2200;",
+      "loc": {
+        "heading": "export const REVISION = '187';",
+        "lines": [
+          1116,
+          1121
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "Keyframe-track interpolation modes InterpolateDiscrete (2300) and InterpolateLinear (2301).",
+      "quote": "Discrete interpolation mode for keyframe tracks. … export const InterpolateDiscrete = 2300; … Linear interpolation mode for keyframe tracks. … export const InterpolateLinear = 2301;",
+      "loc": {
+        "heading": "export const REVISION = '187';",
+        "lines": [
+          1142,
+          1155
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "r187 also defines InterpolateBezier (2303): cubic Bezier with explicit 2D control points, requiring tangent data on the track.",
+      "quote": "Bezier interpolation mode for keyframe tracks. … Uses cubic Bezier curves with explicit 2D control points. Requires tangent data to be set on the track. … export const InterpolateBezier = 2303;",
+      "loc": {
+        "heading": "export const REVISION = '187';",
+        "lines": [
+          1166,
+          1174
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Ending modes for animations: ZeroCurvatureEnding 2400, ZeroSlopeEnding 2401, WrapAroundEnding 2402.",
+      "quote": "export const ZeroCurvatureEnding = 2400; … export const ZeroSlopeEnding = 2401; … export const WrapAroundEnding = 2402;",
+      "loc": {
+        "heading": "export const REVISION = '187';",
+        "lines": [
+          1182,
+          1198
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Blend modes: NormalAnimationBlendMode (2500) is the default; AdditiveAnimationBlendMode (2501) layers motions on top of each other.",
+      "quote": "Default animation blend mode. … export const NormalAnimationBlendMode = 2500; … Additive animation blend mode. Can be used to layer motions on top of each other to build complex performances from smaller re-usable assets.",
+      "loc": {
+        "heading": "export const REVISION = '187';",
+        "lines": [
+          1201,
+          1210
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "Mesh.morphTargetDictionary maps morph target name to attribute index; undefined until morph targets are detected in the geometry.",
+      "quote": "A dictionary representing the morph targets in the geometry. The key is the morph targets name, the value its attribute index. This member is `undefined` by default and only set when morph targets are detected in the geometry.",
+      "loc": {
+        "heading": "class Mesh extends Object3D {",
+        "lines": [
+          82,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "Mesh.morphTargetInfluences is an array of weights, typically 0 to 1, saying how much of each morph is applied; undefined until morph targets are detected.",
+      "quote": "An array of weights typically in the range `[0,1]` that specify how much of the morph is applied. This member is `undefined` by default and only set when morph targets are detected in the geometry.",
+      "loc": {
+        "heading": "class Mesh extends Object3D {",
+        "lines": [
+          92,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "updateMorphTargets reads geometry.morphAttributes and fills influences with 0 and the dictionary with name (or index) to index.",
+      "quote": "const morphAttributes = geometry.morphAttributes; … const name = morphAttribute[ m ].name || String( m ); this.morphTargetInfluences.push( 0 ); this.morphTargetDictionary[ name ] = m;",
+      "loc": {
+        "heading": "class Mesh extends Object3D {",
+        "lines": [
+          153,
+          170
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "getVertexPosition returns a vertex's local position including morph targets and skinning; it reads geometry.morphTargetsRelative to choose relative or absolute morph data.",
+      "quote": "Returns the local-space position of the vertex at the given index, taking into account the current animation state of both morph targets and skinning.",
+      "loc": {
+        "heading": "class Mesh extends Object3D {",
+        "lines": [
+          181,
+          182
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Mesh raycasting tests triangles built from getVertexPosition, so CPU raycasts see the morphed (and skinned) vertex positions.",
+      "quote": "function checkGeometryIntersection( object, material, raycaster, ray, uv, uv1, normal, a, b, c ) { object.getVertexPosition( a, _vA );",
+      "loc": {
+        "heading": "class Mesh extends Object3D {",
+        "lines": [
+          464,
+          466
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "A mesh hit's face object holds vertex indices a, b, c, a normal and materialIndex; the hit also gets a barycoord field.",
+      "quote": "const face = { a: a, b: b, c: c, normal: new Vector3(), materialIndex: 0 }; … intersection.face = face; intersection.barycoord = barycoord;",
+      "loc": {
+        "heading": "class Mesh extends Object3D {",
+        "lines": [
+          501,
+          512
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S6",
+      "summary": "The docs index lists the Core > Animation classes: AnimationAction, AnimationClip, AnimationMixer, AnimationObjectGroup, AnimationUtils and the KeyframeTrack family.",
+      "quote": "Animation AnimationAction AnimationClip AnimationMixer AnimationObjectGroup AnimationUtils BooleanKeyframeTrack ColorKeyframeTrack KeyframeTrack",
+      "loc": {
+        "heading": "Core",
+        "lines": [
+          14,
+          30
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "The rest of Core > Animation: NumberKeyframeTrack, PropertyBinding, PropertyMixer, QuaternionKeyframeTrack, StringKeyframeTrack, VectorKeyframeTrack.",
+      "quote": "NumberKeyframeTrack PropertyBinding PropertyMixer QuaternionKeyframeTrack StringKeyframeTrack VectorKeyframeTrack",
+      "loc": {
+        "heading": "Animation",
+        "lines": [
+          32,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S6",
+      "summary": "Layers, Object3D and Raycaster are listed under Core.",
+      "quote": "Layers Object3D Raycaster",
+      "loc": {
+        "heading": "Core",
+        "lines": [
+          102,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "A base Controls class is listed in Core > Extras.",
+      "quote": "Extras ArcCurve CatmullRomCurve3 Controls",
+      "loc": {
+        "heading": "Core",
+        "lines": [
+          126,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "Interpolant classes are listed under Math: BezierInterpolant, CubicInterpolant, DiscreteInterpolant, Interpolant, LinearInterpolant, QuaternionLinearInterpolant.",
+      "quote": "BezierInterpolant Box2 Box3 Color CubicInterpolant Cylindrical DiscreteInterpolant",
+      "loc": {
+        "heading": "Math",
+        "lines": [
+          396,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "Interpolant and LinearInterpolant entries under Math.",
+      "quote": "Interpolant Line3 LinearInterpolant",
+      "loc": {
+        "heading": "Math",
+        "lines": [
+          416,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "Skeleton and SkinnedMesh are listed under Objects (Bone is listed there too, at line 752).",
+      "quote": "Points Skeleton SkinnedMesh",
+      "loc": {
+        "heading": "Objects",
+        "lines": [
+          770,
+          774
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "Bone is listed under Objects next to BatchedMesh.",
+      "quote": "Objects BatchedMesh Bone",
+      "loc": {
+        "heading": "Core",
+        "lines": [
+          748,
+          752
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "Addons > Animation lists AnimationClipCreator, CCDIKHelper and CCDIKSolver.",
+      "quote": "Addons Animation AnimationClipCreator CCDIKHelper CCDIKSolver",
+      "loc": {
+        "heading": "Objects",
+        "lines": [
+          902,
+          910
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "Addons > Controls lists ArcballControls, DragControls, FirstPersonControls, FlyControls, MapControls, OrbitControls, PointerLockControls, TrackballControls, TransformControls.",
+      "quote": "Controls ArcballControls DragControls FirstPersonControls FlyControls MapControls OrbitControls PointerLockControls TrackballControls TransformControls",
+      "loc": {
+        "heading": "Addons",
+        "lines": [
+          918,
+          936
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "Global constants list includes InterpolateBezier, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth.",
+      "quote": "InterpolateBezier InterpolateDiscrete InterpolateLinear InterpolateSmooth",
+      "loc": {
+        "heading": "Global",
+        "lines": [
+          3188,
+          3194
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "Global constants list includes LoopOnce, LoopPingPong, LoopRepeat.",
+      "quote": "LoopOnce LoopPingPong LoopRepeat",
+      "loc": {
+        "heading": "Global",
+        "lines": [
+          3230,
+          3234
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S7",
+      "summary": "The manual defines picking as finding which object a user clicked or touched, and raycasting as the most common way.",
+      "quote": "Picking refers to the process of figuring out which object a user clicked on or touched. There are tons of ways to implement picking each with their tradeoffs.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          9,
+          9
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "Raycasting casts a ray from the mouse through the frustum and computes which objects it intersects.",
+      "quote": "Probably the most common way of picking is by doing raycasting which means to cast a ray from the mouse through the frustum of the scene and computing which objects that ray intersects.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "The manual lists raycasting issues: CPU-based (slow with many triangles), no knowledge of shader deformation or morphs (it says AFAIK not usable with skinned objects), and no transparent holes.",
+      "quote": "If you have a shader that deforms or morphs the geometry JavaScript has no knowledge of that deformation and so will give the wrong answer. For example AFAIK you can't use this method with skinned objects.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          208,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "GPU picking renders each object offscreen in a unique color and reads the pixel under the mouse; the color identifies the object.",
+      "quote": "To do GPU picking we render each object in a unique color offscreen. We then look up the color of the pixel corresponding to the mouse position. The color tells us which object was picked.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          246,
+          246
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "GPU picking draws every object twice; the manual uses PerspectiveCamera.setViewOffset so only one pixel is rendered.",
+      "quote": "Every object has to be drawn twice. Once to draw it for viewing and again to draw it for picking.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          248,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "The manual's GPUPickHelper uses a 1x1 WebGLRenderTarget and a second picking scene whose materials draw each object's id as its color.",
+      "quote": "Then let's change the PickHelper into a GPUPickHelper. It will use a WebGLRenderTarget like we covered the article on render targets. Our render target here is only a single pixel in size, 1x1.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          314,
+          314
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S3",
+      "summary": "Intersection fields uv1 (second UV set) and normal (interpolated normal at the hit).",
+      "quote": "Second set of U,V coordinates at point of intersection. … Interpolated normal vector at point of intersection.",
+      "loc": {
+        "heading": ".Intersection",
+        "lines": [
+          306,
+          315
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "LoopRepeat (2201) repeats, jumping from the end of the clip to its start; LoopPingPong (2202) alternates forward and backward.",
+      "quote": "Animations are played with a chosen number of repetitions, each time jumping from the end of the clip directly to its beginning. … export const LoopRepeat = 2201; … Animations are played with a chosen number of repetitions, alternately playing forward and backward. … export const LoopPingPong = 2202;",
+      "loc": {
+        "heading": "export const REVISION = '187';",
+        "lines": [
+          1124,
+          1139
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "InterpolateSmooth (2302) is the smooth interpolation mode for keyframe tracks.",
+      "quote": "Smooth interpolation mode for keyframe tracks. … export const InterpolateSmooth = 2302;",
+      "loc": {
+        "heading": "export const REVISION = '187';",
+        "lines": [
+          1158,
+          1163
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Does CPU raycasting see morphed or skinned geometry?",
+      "facts": [
+        "F50",
+        "F33",
+        "F34"
+      ],
+      "note": "The picking manual says raycasting ignores morphs and (AFAIK) skinned objects; r187 Mesh.js raycasts triangles built from getVertexPosition, which accounts for morph targets and skinning (shader-only deformation is still invisible)."
+    },
+    {
+      "id": "X2",
+      "topic": "Fields of a raycast intersection",
+      "facts": [
+        "F20",
+        "F21",
+        "F35"
+      ],
+      "note": "The Raycaster docs' Intersection type omits barycoord and the face sub-fields; r187 Mesh.js sets intersection.barycoord and face {a, b, c, normal, materialIndex}."
+    }
+  ]
+}

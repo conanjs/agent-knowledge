@@ -1,0 +1,689 @@
+{
+  "profile": "practitioner",
+  "question": "For Babylon.js 9 (9.0.0 to 9.40.0, @babylonjs/havok 1.3.14), what are the documented performance tips and best practices for physics and particles, each with its stated reason and the conditions where it holds, plus worked examples (code or Playground snippets the docs quote, with real values)? Priority: (1) Physics v2 performance tips; (2) GPU particles and SolidParticleSystem tips; (3) ParticleHelper, particle sets and the Node Particle Editor workflow.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics/perfTips",
+      "cache": "cache/6faaab84b425.txt",
+      "fetched": "2026-12-16T08:38:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/particle_system/gpu_particles",
+      "cache": "cache/d5d3d8cc6c21.txt",
+      "fetched": "2026-12-16T08:38:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/solid_particle_system",
+      "cache": "cache/e9ac7544de35.txt",
+      "fetched": "2026-12-16T08:38:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/solid_particle_system/optimize_sps",
+      "cache": "cache/05af57293e7e.txt",
+      "fetched": "2026-12-16T08:40:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/particles/solid_particle_system/manage_sps.md",
+      "cache": "cache/2fcc31cd05f2.txt",
+      "fetched": "2026-12-16T08:40:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation source at a commit)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/particles/solid_particle_system/sps_visibility.md",
+      "cache": "cache/b1ffc7431f3c.txt",
+      "fetched": "2026-12-16T08:41:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation source at a commit)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics/collisionEvents",
+      "cache": "cache/61f0ef880810.txt",
+      "fetched": "2026-12-16T08:42:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The main physics performance advice is to reuse objects; the bowling example resets the ball and pins to their default positions instead of disposing and recreating them each shot.",
+      "quote": "The main point to take advantage of when using the API is to reuse as many objects as possible. For example, if you have a bowling game, instead of disposing of and recreating your ball and pins on every shot, you could keep the same objects and just reset their positions to the \"default\" state.",
+      "loc": {
+        "heading": "♻️ Reduce, Reuse, Recycle ♻️",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "By default, changing the transform node of a body has no effect on the physics body, because the pre-step that copies node values to the body is disabled by default for performance.",
+      "quote": "By default, when you change the properties of the node associated with a body, there will be no effect. That is because the pre-step that updates the physics body with the values from the transform node is disabled by default to improve performance.",
+      "loc": {
+        "heading": "♻️ Reduce, Reuse, Recycle ♻️",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Worked example: to teleport a body, set disablePreStep to false, set the node position (1, 2, 3), then set disablePreStep back to true once in scene.onAfterRenderObservable.addOnce.",
+      "quote": "body.disablePreStep = false; … body.transformNode.position.set(1, 2, 3); … scene.onAfterRenderObservable.addOnce(() => { … body.disablePreStep = true;",
+      "loc": {
+        "heading": "♻️ Reduce, Reuse, Recycle ♻️",
+        "lines": [
+          70,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Toggling the pre-step this way may stop the body from entering sleep mode, depending on the physics engine.",
+      "quote": "Please note that doing so may or may not allow the body to enter sleep mode, depending on the physics engine.",
+      "loc": {
+        "heading": "♻️ Reduce, Reuse, Recycle ♻️",
+        "lines": [
+          84,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Reuse also applies to collision shapes: bodies with the same shape (bowling pins) can share one PhysicsShape.",
+      "quote": "The reuse part also applies to collision shapes. Since bowling pins have the same shape, you can create only one PhysicsShape for all of them.",
+      "loc": {
+        "heading": "♻️ Reduce, Reuse, Recycle ♻️",
+        "lines": [
+          86,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Avoid using the whole mesh as a collision shape, especially for high-poly meshes; prefer compound or convex hull shapes.",
+      "quote": "Whenever possible, don't use the entire mesh as a collision shape, especially when it's a very high poly mesh. Try to use compounds or convex hull shapes instead.",
+      "loc": {
+        "heading": "Use simpler shapes",
+        "lines": [
+          88,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Collision observables can run as often as every frame, and the simulation waits for them, so they should avoid complex computations.",
+      "quote": "Collision observables are functions that run every time a body collides with another. Since this can happen as often as every frame, it's important to avoid complex computations, or else the simulation will have to wait for these observables to finish before continuing.",
+      "loc": {
+        "heading": "Keep collision observables simple",
+        "lines": [
+          92,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The page links two Playground examples: a stress test and a convex hull versus mesh comparison.",
+      "quote": "Stress test Convex Hull Vs Mesh Test",
+      "loc": {
+        "heading": "Keep collision observables simple",
+        "lines": [
+          96,
+          97
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S7",
+      "summary": "Collision callbacks must be enabled per body (setCollisionCallbackEnabled); a world-wide callback needs filtering for the right body but is more performant than a body-specific one.",
+      "quote": "To use collision callbacks, first, the body needs to enable it. This can be achieved with setCollisionCallbackEnabled, for the COLLISION_STARTED and COLLISION_CONTINUED events, or with setCollisionEndedCallbackEnabled for the COLLISION_ENDED event. … You can have either a body-specific callback or a world-wide callback. The second option requires filtering for the correct body to process, but it is more performant.",
+      "loc": {
+        "heading": "How to use",
+        "lines": [
+          86,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S7",
+      "summary": "Worked example of the world-wide callback: plugin.onCollisionObservable with a check that the player is the collider or collidedAgainst.",
+      "quote": "const observable = plugin.onCollisionObservable; … if (collisionEvent.collider === player || collisionEvent.collidedAgainst === player) {",
+      "loc": {
+        "heading": "How to use",
+        "lines": [
+          108,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S7",
+      "summary": "Triggers are made by setting isTrigger on the shape and creating a body for it; triggers only have the world-wide callback (onTriggerCollisionObservable).",
+      "quote": "As for triggers, you need to mark the shape as a trigger by setting the property isTrigger to true, and then by creating a body for that shape. There is no body-specific callback for the triggers, only the world-wide callback.",
+      "loc": {
+        "heading": "How to use",
+        "lines": [
+          124,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S7",
+      "summary": "The page lists the third collision event type as COLLISION_FINISHED.",
+      "quote": "There are three types of collision events: COLLISION_STARTED COLLISION_CONTINUED COLLISION_FINISHED",
+      "loc": {
+        "heading": "How to use",
+        "lines": [
+          72,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S7",
+      "summary": "Collision filtering: two shapes do not collide when shapeA.filterMembershipMask & shapeB.filterCollideMask is zero, and the engine also tests the swapped pair.",
+      "quote": "If this value is zero (i.e. shapeB only collides with categories which shapeA is not a member of) then the shapes will not collide. Note, the engine will also perform the same test with shapeA and shapeB swapped; the shapes will not collide if either shape has a collideMask which prevents collision with the other shape.",
+      "loc": {
+        "heading": "Collision filtering",
+        "lines": [
+          156,
+          162
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "GPU particles (since v3.2) use the WebGL2 transform feedback buffer so the GPU does both animation and rendering, unlike regular particles that animate on the CPU.",
+      "quote": "Starting from Babylon.js v3.2, you can leverage a new WebGL2 feature, the transform feedback buffer, to drastically boost the performance of particles. Whereas regular particles use the CPU for animation and the GPU for rendering, the new WebGL2 API allows Babylon.js to use the GPU for both animation and rendering.",
+      "loc": {
+        "heading": "GPU Particles",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "GPU particles need WebGL2; GPUParticleSystem.IsSupported detects whether they can be used.",
+      "quote": "Unfortunately, this feature is only available when WebGL2 is available. You can use BABYLON.GPUParticleSystem.IsSupported to detect if GPU particles can be used.",
+      "loc": {
+        "heading": "GPU Particles",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Worked example: a GPUParticleSystem with capacity 1,000,000; activeParticleCount can cap the active particles to limit GPU usage.",
+      "quote": "var particleSystem = new GPUParticleSystem(\"particles\", { capacity: 1000000 }, scene); As the CPU is no longer involved, you can go crazy with active particles (1,000,000 in this example). Also, you can use particleSystem.activeParticleCount to define the number of active particles if you want to limit GPU usage.",
+      "loc": {
+        "heading": "GPU Particles",
+        "lines": [
+          78,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Sub emitters are not supported in GPU particles.",
+      "quote": "Note: Sub emitters are not supported in GPU particles.",
+      "loc": {
+        "heading": "GPU Particles",
+        "lines": [
+          82,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "GPU particles read random values from a texture whose default size is the largest supported (16K); randomTextureSize (4096 in the example) reduces it.",
+      "quote": "By default, the largest supported texture size is used (16K). You may want to reduce the size of this texture by initializing the system like this: … var particleSystem = new GPUParticleSystem(\"particles\", { capacity: 1000000, randomTextureSize: 4096 }, scene);",
+      "loc": {
+        "heading": "Random Texture",
+        "lines": [
+          87,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Because GPUParticleSystem and ParticleSystem share almost all of their API, a fallback to ParticleSystem without WebGL2 is easy, but the capacity will probably need reducing since the CPU animates fewer particles.",
+      "quote": "As the GPUParticleSystem and the ParticleSystem share almost all of their API, it is easy to switch from one to the other when WebGL2 is not supported. Keep in mind that the CPU cannot animate as many particles as the GPU can, so you will probably have to reduce the capacity of your system when not using the GPUParticleSystem.",
+      "loc": {
+        "heading": "Fallback",
+        "lines": [
+          97,
+          97
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "stop() on a GPUParticleSystem only stops new particles and they keep being rendered; dispose() is needed to stop it completely.",
+      "quote": "Calling system.stop() on a GPUParticleSystem object forces the system to stop generating new particles. However, particles will still be rendered even when they are not visible. To completely stop a GPUParticleSystem, you have to call dispose() on it.",
+      "loc": {
+        "heading": "Stopping a GPU Particle System",
+        "lines": [
+          101,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Features not supported by GPU particles: ManualEmitCount, disposeOnStop, dual values per gradient, emit rate gradients, start size gradients, mesh emitter.",
+      "quote": "The following features are not supported by GPU particles due to their nature: ManualEmitCount disposeOnStop Dual values per gradient (only one value is supported) Emit rate gradients are not supported Start size gradients are not supported Mesh emitter",
+      "loc": {
+        "heading": "Unsupported Features",
+        "lines": [
+          113,
+          125
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Custom effects can be used with GPU particles since version 5.0.",
+      "quote": "New since 5.0, you can now use custom effects with GPU particles!",
+      "loc": {
+        "heading": "Using custom effects to render the particle system",
+        "lines": [
+          107,
+          107
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "An SPS is one mesh built from base meshes that needs a single draw call per frame; the behaviour of each particle must be implemented by the user.",
+      "quote": "The resulting system is itself a single mesh that requires a single draw call per frame and has the same properties as any mesh. However, you have to implement the behavior of individual particles yourself through the features and properties provided.",
+      "loc": {
+        "heading": "Solid Particle System",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The two optimizations for animated SPS particles: update only some particles each frame, and use SPS.vars to reuse variables and limit garbage collection.",
+      "quote": "Only update some particles on each render frame; Use the SPS vars property to re-use variables and limit garbage collection.",
+      "loc": {
+        "heading": "Optimizing Solid Particle Systems",
+        "lines": [
+          72,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "setParticles() runs every frame for animation; for SPS with tens of thousands of particles, restricting the particles updated per frame improves performance using three parameters.",
+      "quote": "For any solid particle animation, setParticles() is called on every render frame. When you have a large SPS with dozens of thousands of particles, you can improve performance by restricting the number of particles updated on each frame. There are three parameters you can use with setParticles() to do this.",
+      "loc": {
+        "heading": "Restrict the Number of Particles Updated",
+        "lines": [
+          78,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "setParticles parameters and defaults: start (0), stop (nbParticles - 1, inclusive), update (true, forces the mesh vertex buffer update).",
+      "quote": "start | (number) the index from where to start to iterate in the particles array | 0 | stop | (number) the index (included) where to stop to iterate in the particles array | nbParticles - 1 | update | (boolean) to force the SPS mesh vertex buffer to be updated | true |",
+      "loc": {
+        "heading": "Restrict the Number of Particles Updated",
+        "lines": [
+          82,
+          98
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "A stop value above nbParticles - 1 is clamped to nbParticles - 1.",
+      "quote": "If you pass a stop value greater than nbParticles - 1, the iteration will stop at nbParticles - 1 to prevent access to undefined elements.",
+      "loc": {
+        "heading": "Restrict the Number of Particles Updated",
+        "lines": [
+          100,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Worked example: a 10K-particle SPS updated over three frames with setParticles(0, 3300, false), setParticles(3301, 6600, false), then setParticles(6601, 9999, true) to update the mesh.",
+      "quote": "Example 1: you may want to update your 10K particle mesh only every three frames frame 1 : setParticles(0, 3300, false) computes everything for particles from 0 to 3300 and doesn't update the mesh. frame 2 : setParticles(3301, 6600, false) computes everything for particles from 3301 to 6600 and doesn't update the mesh. frame 3 : setParticles(6601, 9999, true) computes everything for particles from 6601 to 9999 and finally updates the mesh.",
+      "loc": {
+        "heading": "Restrict the Number of Particles Updated",
+        "lines": [
+          102,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "To avoid garbage-collection pauses, do not allocate new objects in loops that run often, such as particle creation or update.",
+      "quote": "To avoid unpredictable GC pauses, it is best to avoid allocating new objects in loops that execute often, where particles are created or updated.",
+      "loc": {
+        "heading": "Limit Garbage Collection",
+        "lines": [
+          120,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Worked example: with 30,000 particles, allocating a new Vector3 and using add() in updateParticle creates 60,000 objects per update.",
+      "quote": "Code like the above would create two new Vector3 objects each call, or 60 000 new objects over the course of the update.",
+      "loc": {
+        "heading": "Limit Garbage Collection",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "The fix: declare the Vector3 outside the loop and use particle.velocity.addInPlace(accel) in updateParticle.",
+      "quote": "Instead, make your update loops reuse variables that were declared outside the loop, and don't call any methods inside the loop that create new objects: … let accel = new Vector3(0, 0.5, 0); SPS.updateParticle = function (particle) { particle.velocity.addInPlace(accel);",
+      "loc": {
+        "heading": "Limit Garbage Collection",
+        "lines": [
+          140,
+          150
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "SPS.vars stores reusable variables that share the SPS lifecycle and are cleaned up by SPS.dispose().",
+      "quote": "SPS also has a vars property, which is an object that you can use to store any variables you want to reuse. Any variables you store there will share the SPS' lifecycle, and get cleaned up when you dispose it:",
+      "loc": {
+        "heading": "Limit Garbage Collection",
+        "lines": [
+          156,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "The page advises never changing a variable's type once set, for the compiler's sake.",
+      "quote": "A good JS practice for the compiler is to never change the variable type once it has been set :",
+      "loc": {
+        "heading": "Limit Garbage Collection",
+        "lines": [
+          168,
+          168
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Unused SPS particle features can be disabled by setting their properties to false, which improves performance because they are no longer updated.",
+      "quote": "When you are not going to use some particle features, you can set other SPS properties to *false* to disable them. You can always enable them again with *true*. This improves scene performance because no attempt will be made to update these properties.",
+      "loc": {
+        "heading": "Managing the SPS",
+        "lines": [
+          34,
+          34
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "Defaults: computeParticleRotation true, computeParticleTexture true, computeParticleColor true, computeParticleVertex false (controls calling updateParticleVertex()).",
+      "quote": "SPS.computeParticleRotation | Boolean | true | allows or prevents computing particle.rotation SPS.computeParticleTexture | Boolean | true | allows or prevents computing particle.uvs SPS.computeParticleColor | Boolean | true | allows or prevents from computing particle.color SPS.computeParticleVertex | Boolean | false | allows or prevents calling the custom updateParticleVertex() function",
+      "loc": {
+        "heading": "Managing the SPS",
+        "lines": [
+          38,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "These flags affect only setParticles() and can change between calls; turning computeParticleColor off after the first call keeps the colors set in initParticles() and skips later color updates, which helps when setParticles() is in the render loop.",
+      "quote": "These properties affect only the *SPS.setParticles()* process. You can change them between calls to *SPS.setParticles()*. For example, setting *SPS.computeParticleColor* to false after the first call to *SPS.setParticles()* allows particle colors set during *initParticles()* to be applied, but prevents any later color updates in subsequent calls to *SPS.setParticles()*. When *SPS.setParticles()* is inside the render loop, this can be very beneficial.",
+      "loc": {
+        "heading": "Managing the SPS",
+        "lines": [
+          43,
+          43
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "Playground #GLZ1PX#10 shows a tetrahedron fountain with color and texture not updated.",
+      "quote": "Tetra fountain color and texture not updated: <Playground id=\"#GLZ1PX#10\"",
+      "loc": {
+        "heading": "Managing the SPS",
+        "lines": [
+          45,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "To free memory, dispose the SPS and set the reference to null so the GC can clean it up.",
+      "quote": "When you no longer need your SPS, you can dispose of it to free memory with ```javascript SPS.dispose(); SPS = null; // tells the GC the reference can be cleaned up also",
+      "loc": {
+        "heading": "Managing the SPS",
+        "lines": [
+          28,
+          31
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S6",
+      "summary": "An SPS whose particles move without updating its world matrix can keep a small bounding box and be frustum-culled all at once.",
+      "quote": "If you animate your particles without updating the SPS mesh World Matrix, its BBox may remain much smaller than the space currently occupied by the moving particles. So, if this small BBox moves out of the screen (for example, due to camera rotation), the whole SPS can disappear at once.",
+      "loc": {
+        "heading": "SPS Visibility",
+        "lines": [
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S6",
+      "summary": "refreshVisibleSize() is an intensive computation iterating over every vertex, so it should not run every frame; call it once the mesh reaches its maximum size.",
+      "quote": "`SPS.refreshVisibleSize()`: updates the SPS mesh BBox size on demand. This is an intensive computation, so it is better not to use it in the render loop on every frame. You could call it once the mesh has reached its maximum size, for instance.",
+      "loc": {
+        "heading": "SPS Visibility",
+        "lines": [
+          31,
+          31
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "isAlwaysVisible (default false) forces the SPS to be rendered even when its bounding box is not visible; useful when the player moves inside the SPS; it does not recompute the bounding box, so refreshVisibleSize() is still needed for picking or collisions.",
+      "quote": "`SPS.isAlwaysVisible` (default _false_): if _true_, forces the SPS mesh to be computed by the GPU even if its BBox is not visible. This property is useful when the player moves inside the SPS (maze, asteroid field) or if the SPS is always bigger than the visible part on the screen. Note that setting it to _true_ does not recompute the BBox size, so if you need to update the BBox for some reason (pickability, collisions, etc.), you also have to call `SPS.refreshVisibleSize()` at least once.",
+      "loc": {
+        "heading": "SPS Visibility",
+        "lines": [
+          33,
+          33
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "computeBoundingBox (default false) makes later setParticles() calls compute the bounding box in the same loop as the particle computations.",
+      "quote": "`SPS.computeBoundingBox` (default _false_): if set to true, the next calls to `setParticles()` will compute the mesh bounding box within the same loop as the particle computations.",
+      "loc": {
+        "heading": "SPS Visibility",
+        "lines": [
+          35,
+          35
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "Decision guide: isAlwaysVisible for an SPS spread around the camera; refreshVisibleSize() once then lock for unknown fixed bounds; setVisibilityBox(size) then lock for known bounds; computeBoundingBox (and autoUpdateSubMeshes for multi-material) when evolution is unknown.",
+      "quote": "If your SPS is spread all around the camera's environment, like an asteroid field, you may use `SPS.isAlwaysVisible`. … If the SPS stays within some known limits, then it is better to use `SPS.setVisibilityBox(size)` with the right value and then lock the visibility box. Finally, if you still need pickability or variable visibility and do not know how your SPS will evolve, then you might set `SPS.computeBoundingBox` to true, and `SPS.autoUpdateSubMeshes` if the SPS has multiple materials.",
+      "loc": {
+        "heading": "SPS Visibility",
+        "lines": [
+          45,
+          50
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "particle.isInFrustum() cannot cull rendering, since all SPS particles are always sent to the GPU, and it has its own CPU cost; it pays off only when per-particle computation is expensive, such as with computeParticleVertex.",
+      "quote": "Unlike meshes, you cannot use `.isInFrustum()` to cull particles that would not be rendered, because all the particles are always rendered, meaning they are passed to the GPU even when invisible. … The test done by `isInFrustum()` also has its own CPU cost, so it is probably not a good idea to run it on thousands of particles on every frame.",
+      "loc": {
+        "heading": "Particle In Frustum",
+        "lines": [
+          66,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "When per-particle computation is intensive (computeParticleVertex), the frustum test can be cheaper and used to skip particles outside the frustum; Playground #BKX11Q#2 demonstrates it.",
+      "quote": "Let's imagine a case where each particle computation is really intensive (example : when using `computeParticleVertex`). In this case, the frustum test could be faster than the particle computation, so it would be interesting to use it to disable the particle computation for particles outside the frustum.",
+      "loc": {
+        "heading": "Particle In Frustum",
+        "lines": [
+          70,
+          72
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "name of the collision-ended event type",
+      "facts": [
+        "F9",
+        "F12"
+      ],
+      "note": "the same page lists COLLISION_FINISHED but its prose calls the event enabled by setCollisionEndedCallbackEnabled COLLISION_ENDED"
+    }
+  ]
+}

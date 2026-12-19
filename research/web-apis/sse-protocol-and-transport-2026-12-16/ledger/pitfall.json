@@ -1,0 +1,524 @@
+{
+ "profile": "pitfall",
+ "question": "What goes wrong with Server-Sent Events on the wire and on the path, and the false beliefs behind it, each with the harm the source states and what to do instead: buffering, silent idle-timeout disconnects, the six-connection HTTP/1.1 limit, an unterminated last event, non-200 responses that stop reconnection, and the belief that EventSource can send custom headers.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://bugzilla.mozilla.org/show_bug.cgi?id=906896",
+   "cache": "cache/0a8bbf8e5a88.txt",
+   "fetched": "2026-12-16T08:56:40Z",
+   "tier": "B",
+   "rank": 6,
+   "rule": null,
+   "rank_basis": "tier B: class (browser bug tracker, unvetted issue thread)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://github.com/whatwg/html/issues/2177",
+   "cache": "cache/85f5ea311e5b.txt",
+   "fetched": "2026-12-16T08:56:42Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "github.com/*/*/issues/",
+   "rank_basis": "tier A: github.com/*/*/issues/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://dev.to/miketalbot/server-sent-events-are-still-not-production-ready-after-a-decade-a-lesson-for-me-a-warning-for-you-2gie",
+   "cache": "cache/16d2ce46a5ad.txt",
+   "fetched": "2026-12-16T08:56:43Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "dev.to/",
+   "rank_basis": "tier A: dev.to/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://dev.to/miketalbot/server-sent-events-are-still-not-production-ready-after-a-decade-a-lesson-for-me-a-warning-for-you-2gie",
+   "cache": "cache/16d2ce46a5ad.txt",
+   "fetched": "2026-12-16T08:56:43Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "dev.to/",
+   "rank_basis": "reader comments below line 184: Rank 6 unvetted",
+   "seed": false,
+   "provenance_ref": null,
+   "part": "comments"
+  },
+  {
+   "id": "S5",
+   "url": "https://github.com/ideaconnect/nuts/issues/105",
+   "cache": "cache/2a57697fedc4.txt",
+   "fetched": "2026-12-16T08:58:07Z",
+   "tier": "A",
+   "rank": 6,
+   "rule": "github.com/*/*/issues/",
+   "rank_basis": "tier A: github.com/*/*/issues/",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "Reporter: in Firefox, once 6 EventSource connections to a site are open, no more can be made, and opening the site in another tab does not connect.",
+   "quote": "Once you reach 6 counters (each with its own EventSource connection), you can't make any more. If you open another tab and try to access the site there, it won't connect.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     503,
+     505
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "Reporter's stated harm: users who open an app holding EventSource connections in several tabs find the app stops responding.",
+   "quote": "Users who open the application in multiple tabs often get confused as to why the app is no longer responsive.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     511,
+     511
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "A Firefox networking developer states that further HTTP requests get queued with no prospect of service when 6 EventSource objects to the same host are open across tabs.",
+   "quote": "HTTP requests get silently dumped into a queue that will never be serviced because there are already 6 EventSource objects to the same host strewn somewhere among all open tabs.",
+   "loc": {
+    "heading": "Comment 6",
+    "lines": [
+     663,
+     663
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Comment 7 reports that once several tabs hold an event source, later connections to the same host are put on hold without any error message.",
+   "quote": "once the user opens several tabs containing an event source, everything looks like all following connections to the same host are just put \"on hold\", without any error message.",
+   "loc": {
+    "heading": "Comment 7",
+    "lines": [
+     711,
+     711
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "Patrick McManus (Firefox networking) attributes the problem to HTTP's low per-origin parallel connection limit, and says a server upgraded to SPDY, which carries many parallel streams over one TCP connection, would solve it.",
+   "quote": "the http specfication requires low parallel connection limits to the same origin - so specifying http transcations that become head of line blockers inevitably creates the problem you are seeing. it is inherent in the design. … if the server was upgraded to spdy/3 that would also solve the issue because spdy is able to carry large numbers of parallel streams over one tcp connection - so blocking streams are not a problem.",
+   "loc": {
+    "heading": "Comment 14",
+    "lines": [
+     872,
+     874
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "William Chan (Chromium) says he closed the matching Chromium bug 275955 as WontFix.",
+   "quote": "I WontFix'd the Chromium bug for this: https://code.google.com/p/chromium/issues/detail?id=275955#c2.",
+   "loc": {
+    "heading": "Comment 16",
+    "lines": [
+     927,
+     927
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "The Firefox bug was closed RESOLVED WONTFIX on compatibility grounds, following the Chromium decision.",
+   "quote": "wontfix based on compat - comment 16",
+   "loc": {
+    "heading": "Comment 17",
+    "lines": [
+     947,
+     947
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "William Chan points to SPDY, being standardized as HTTP/2, as the protocol that removes the limit.",
+   "quote": "Here's your new protocol: SPDY (http://www.chromium.org/spdy/spdy-whitepaper), which is getting standardized as HTTP/2 (http://http2.github.io/http2-spec/).",
+   "loc": {
+    "heading": "Comment 19",
+    "lines": [
+     999,
+     999
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "A commenter (Fastmail) says Chrome and Firefox both closed the limit as won't fix, and describes using inter-tab communication through local storage as a workaround.",
+   "quote": "Chrome and Firefox are both just punting as \"won't fix\". … Being pragmatic, we came up with a hack for inter-tab communication to deal with the connection limit if anyone else runs into this issue.",
+   "loc": {
+    "heading": "Comment 21",
+    "lines": [
+     1047,
+     1049
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "The equivalent WebKit and Chromium bugs are listed as 92670 and 139688.",
+   "quote": "the bug for webkit is on https://bugs.webkit.org/show_bug.cgi?id=92670 and the one for chromium is on http://code.google.com/p/chromium/issues/detail?id=139688.",
+   "loc": {
+    "heading": "Comment 20",
+    "lines": [
+     1021,
+     1021
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "The issue (opened 2016-12-14) states there is no way to add an Authorization header or any other header to EventSource.",
+   "quote": "Seems like there is no way to add Authorization header or any other headers for EventSource.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     215,
+     215
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "Anne van Kesteren (WHATWG member) gives the reason not to add headers: the feature can be built on fetch(), and he calls EventSource a legacy networking API.",
+   "quote": "The main reason to not allow this is that this feature can somewhat easily be written on top of fetch(). I'm not sure we need put more effort into the \"legacy\" XMLHttpRequest, WebSocket, and EventSource networking APIs.",
+   "loc": {
+    "heading": "Activity",
+    "lines": [
+     238,
+     238
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "He advises keeping SSE on the server and implementing the client side with fetch() when more headers are needed.",
+   "quote": "you can continue to use server-sent events and the server-side implementations thereof, you would just need to implement the client-side bits using fetch() if you want to transmit more headers.",
+   "loc": {
+    "heading": "Activity",
+    "lines": [
+     361,
+     361
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "A commenter names the workaround in use: putting the authorization token in the query string.",
+   "quote": "Having to work around the lack of custom headers support by putting the authorization token in the query string is probably the one thing really missing from the standard.",
+   "loc": {
+    "heading": "Activity",
+    "lines": [
+     375,
+     375
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "The issue was reopened in July 2017 but still needs implementer interest.",
+   "quote": "Given the (renewed) interest in this I'll reopen. We'll still need implementer interest.",
+   "loc": {
+    "heading": "Activity",
+    "lines": [
+     405,
+     405
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "A 2025 commenter says developers needing auth headers use the eventsource npm package because it allows custom headers.",
+   "quote": "Most of the devs who have to pass Auth headers end up using eventsource npm package https://www.npmjs.com/package/eventsource. This package has 4,613,039 weekly downloads, just because it allows custom headers",
+   "loc": {
+    "heading": "Activity",
+    "lines": [
+     468,
+     468
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "As of March 2026 a proposal, EventSource.fromReadableStream(), has WPT tests and a standard PR (#12272) drafted, but no browser engine implementation yet.",
+   "quote": "2 of the 3 steps to get this pushed through are drafted. … PR against the standard. --> Add EventSource.fromReadableStream() #12272 … One or two implementations in browser engines. --> ⌛",
+   "loc": {
+    "heading": "Activity",
+    "lines": [
+     584,
+     590
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "The proposal notes such an instance would have no reconnection behaviour: when the stream ends it is an error and moves to CLOSED.",
+   "quote": "There's no reconnection behaviour. Once the stream signals done, then it's an error and it transitions to CLOSED.",
+   "loc": {
+    "heading": "Activity",
+    "lines": [
+     572,
+     572
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "Incident: a client reported a 20-minute login because SSE events from the server were never delivered for a small number of clients.",
+   "quote": "Except our events were never ever getting delivered for a small number of clients.",
+   "loc": {
+    "heading": "Fire! Fire!",
+    "lines": [
+     83,
+     83
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "The author says something between server and client held the events indefinitely, and they only arrived because a reconnect every few minutes replayed them.",
+   "quote": "something between our servers and the client's computer is screwing up the events, holding them forever. The reason it ever works is that every few minutes it reconnects and the \"reliability\" of SSE means we get the messages that were swallowed.",
+   "loc": {
+    "heading": "Fire! Fire!",
+    "lines": [
+     87,
+     87
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "The author claims any proxy in the path may legally store the packets until the stream closes, because the response has no Content-Length.",
+   "quote": "Any old proxy in the middle of the connection between your server and the client's device can legally just store all those packets up and wait for the stream to close before forwarding them.",
+   "loc": {
+    "heading": "The problem with SSE",
+    "lines": [
+     95,
+     95
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "The author states no response header can disable buffering by an intermediate hop; nginx can be configured, but other hops cannot when you do not control the network.",
+   "quote": "Yep, this is all spec and legal and there is no header you can send to disable it. … Sure you can disable it on NGINX (one hop from your server) but who knows what out there just broke your app. Bottom line is, if you don't control the network infrastructure you can't rely on SSE.",
+   "loc": {
+    "heading": "The problem with SSE",
+    "lines": [
+     97,
+     99
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "The team's 2020 fix was rewriting the layer to long polling.",
+   "quote": "We've now rewritten our layer to use Long Polling so we can have consistent performance in the normal environments our software operates on",
+   "loc": {
+    "heading": "Conclusion",
+    "lines": [
+     178,
+     178
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "The 2025 update: the author uses SSE again but waits for a client acknowledgement at connection start and closes the stream server-side after a timeout if it does not arrive, acting as long polling.",
+   "quote": "I now use SSE but wait for an acknowledgement from the client; this happens only at the start of a connection; if I don't get it, I close the stream on the server end after a debounced timeout, and this acts like a long polling solution in the case that streamed messages don't make it.",
+   "loc": {
+    "heading": "Update 2025",
+    "lines": [
+     182,
+     182
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S4",
+   "summary": "Commenter Kévin Dunglas asks whether HTTPS avoids the problem, since most old proxies cannot decrypt HTTPS.",
+   "quote": "Does the problem occur if the connection is using HTTPS? Most old proxies aren't able to do HTTPS decryption, and so cannot read the headers.",
+   "loc": {
+    "heading": "=== READER COMMENTS BELOW (Rank 6: unvetted) ===",
+    "lines": [
+     214,
+     214
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "He suggests the server close the SSE connection after every push (like long polling) on HTTP/1, keeping a persistent connection on HTTP/2, so EventSource still reconnects.",
+   "quote": "It's perfectly valid for the SSE server to close the connection after every push (as in long polling). By using this workaround you still benefit from the EventSource class. … If it is using HTTP/1, you can close the connection after every event for compatibility with old proxies, and continue to use a persistent connection with HTTP/2",
+   "loc": {
+    "heading": "=== READER COMMENTS BELOW (Rank 6: unvetted) ===",
+    "lines": [
+     216,
+     216
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "Another reader reports that closing the connection made data arrive immediately through old proxies, with EventSource reconnecting after the reconnection delay.",
+   "quote": "Closing the connection helped me much in getting my application to work properly. The data is received now immediatly even when some old proxies are in between. The SSE connection is re-established automatically after the reconnection delay.",
+   "loc": {
+    "heading": "=== READER COMMENTS BELOW (Rank 6: unvetted) ===",
+    "lines": [
+     244,
+     244
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "The author reports a further set of corporate proxies that block event-stream entirely, for which he fell back to real long polling.",
+   "quote": "I've found another set of corporate proxies that just bans event-stream... For that, it was back to real long polling as a fallback.",
+   "loc": {
+    "heading": "=== READER COMMENTS BELOW (Rank 6: unvetted) ===",
+    "lines": [
+     631,
+     631
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S5",
+   "summary": "The issue states that per the WHATWG spec a (re)connection answered with a non-200 status or a non-text/event-stream Content-Type makes EventSource fail the connection: it closes and never retries.",
+   "quote": "Per the WHATWG SSE spec, if a (re)connection gets a response whose status isn't 200 or whose Content-Type isn't text/event-stream, the EventSource fails the connection. It closes and never retries on its own.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     217,
+     217
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S5",
+   "summary": "Harm: during an outage or connection-cap spike every reconnecting browser gets a terminal 503/429 and stops; a demo client that recreates EventSource without the cursor loses all messages since its last id.",
+   "quote": "During a NATS outage or a connection-cap spike, though, every reconnecting browser gets a terminal 503/429 and stops. The demo client (example/index.html:207-218) handles this by creating a new EventSource without the previous cursor. Apps copying it lose everything published since their last id.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     225,
+     225
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S5",
+   "summary": "A second reviewer reproduced a 503 text/plain answer to a reconnect carrying Last-Event-ID.",
+   "quote": "a reconnect carrying Last-Event-ID during a NATS outage got 503 text/plain after 7.0 s.",
+   "loc": {
+    "heading": "Description",
+    "lines": [
+     227,
+     227
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S5",
+   "summary": "The loss is silent and contradicts the README's claim that EventSource will auto-reconnect.",
+   "quote": "the loss is silent, and the documented recovery contract (\"EventSource will auto-reconnect\") doesn't hold in exactly the situations it's needed for.",
+   "loc": {
+    "heading": "Severity",
+    "lines": [
+     231,
+     231
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S5",
+   "summary": "Suggested fix: answer transient failures with 200 text/event-stream plus a retry: field and close, so EventSource retries and keeps Last-Event-ID; keep real HTTP errors for 400/401/403.",
+   "quote": "Transient failures on stream requests: respond 200 text/event-stream with a retry: <ms> field, optionally with jitter and a comment explaining why, then close. EventSource then retries and keeps its Last-Event-ID. Keep real HTTP errors for client errors (400/401/403).",
+   "loc": {
+    "heading": "Suggested fix",
+    "lines": [
+     235,
+     235
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S5",
+   "summary": "Alternative fix: on readyState === CLOSED, recreate the EventSource passing the old object's lastEventId as a query parameter.",
+   "quote": "Alternatively, document a client pattern that, on readyState === CLOSED, recreates the EventSource with ?last-id= taken from the old object's lastEventId.",
+   "loc": {
+    "heading": "Suggested fix",
+    "lines": [
+     237,
+     237
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "can an intermediate proxy's buffering be turned off from the server?",
+   "facts": [
+    "F22",
+    "F25",
+    "F26"
+   ],
+   "note": "S3 article says no header disables buffering at hops you do not control; S3 comments say closing the connection per push or HTTPS sidesteps old proxies (both Rank 6)"
+  }
+ ]
+}

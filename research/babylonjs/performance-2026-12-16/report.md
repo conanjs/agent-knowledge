@@ -1,0 +1,16 @@
+# Report: performance-2026-12-16
+
+Saved by the calling session from the research-orchestrator's final reply (2026-12-16). The plan was approved by the calling session under V's request of 2026-12-16 (`research/babylonjs/research-plan.md`).
+
+- **Verdicts:** round 1 FAIL, 4.25 (citations 5, ranks 5, grounding 3, structure 4); 80 checked, 72 supported, 8 overstated; the fail was a "you can" turned into "must" (adding a moving mesh to `octree.dynamicContent`). The 9 named points were patched. Round 2 PASS, 4.5 (5, 5, 4, 4); 72 checked, 71 supported, 1 overstated. Checkable share 100% in both rounds. `status: verified`, `last-verified: 2026-12-16`.
+- **WARN left (no edits after a PASS):** §5.4 says "Call `scene.setRenderingAutoClearDepthStencil()` so the depth buffer is not cleared"; the page says "with the appropriate parameters, as you probably won't want to clear the depth buffer". Examples 4.2–4.4 are doc snippets, not runs with output.
+- **Tokens:** taxonomy 97,390; ground-truth 118,086; practitioner 74,157; pitfall 93,015; judge round 1 222,135; round 2 219,771; total about 825k. Orchestrator itself (task result): 256,291 + 33,403 for the plan step.
+- **Tier B sources:** 24; 12 doc.babylonjs.com pages and 10 source files at tag 9.40.0 Rank 1; 2 forum threads Rank 6 (judge agreed).
+- **Proposed `source-ranks.json` rules (none added; V decides):** `doc.babylonjs.com/` → 1; `github.com/BabylonJS/Babylon.js/` → 1 (issues and PRs stay 6); the doc cites `raw.githubusercontent.com/BabylonJS/Babylon.js/` URLs, which would need their own rule. No rule for forum.babylonjs.com.
+- **Terms:** none dropped or renamed.
+- **Open conflict (⚖️ in §6.3):** an instance whose world matrix has a different determinant (negative scale): "Optimizing Your Scene" says back-face culling is removed from the material; the "Instances" page says the instance is rendered separately like a regular mesh. Both Rank 1; no saved source settles it.
+- **Settled by the 9.40.0 source:** default culling strategy `CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY`; `enableOfflineSupport` defaults to `false`; `HardwareScalingOptimization` step default 0.25 (its doc comment says 0.5); meshes imported later are still added to an octree; an `OCCLUSION_TYPE_OPTIMISTIC` mesh is treated as not occluded while its query is pending.
+- **Quotes:** all found in both rounds.
+- **Left out for want of a source:** what `engine.dispose()` and `texture.dispose()` free (only a 2022 Rank 6 forum post); the Inspector's Statistics counters one by one; before/after FPS for octrees, occlusion queries, LOD or the memory options; memory saved by `clearCachedVertexData` and `cleanCachedTextureBuffer`.
+- **For the NullEngine lab:** does a mesh added after `freezeActiveMeshes()` render, and does `alwaysSelectAsActiveMesh` change that; what `mesh.dispose()` frees by default (children, a shared material, its textures); the negative-determinant behaviour (separate draw, culling off, or both); does `SceneOptimizer` run one optimization per pass; does `getFps()` read 60 before the first frame; the `cullingStrategy` default; does a pending OPTIMISTIC occlusion query render the mesh; does `Material._checkScenePerformancePriority` run, and who calls it.
+- **Not covered:** WebGPU-specific techniques such as snapshot rendering (the backends run).

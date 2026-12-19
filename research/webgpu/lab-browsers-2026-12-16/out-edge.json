@@ -1,0 +1,547 @@
+{
+  "browser": "edge",
+  "exe": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "fileVersion": "159.0.4402.55",
+  "startedAt": "2026-12-16T13:54:48.687Z",
+  "finishedAt": "2026-12-16T13:55:07.406Z",
+  "timedOut": false,
+  "crashes": [
+    {
+      "n": 1,
+      "killed": 21148,
+      "main": 13164,
+      "at": "2026-12-16T13:54:56.396Z"
+    },
+    {
+      "n": 2,
+      "killed": 3456,
+      "main": 13164,
+      "at": "2026-12-16T13:55:01.287Z"
+    }
+  ],
+  "phases": {
+    "env": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+      "isSecureContext": true,
+      "hasGpu": true,
+      "origin": "http://127.0.0.1:57058",
+      "fullVersionList": [
+        {
+          "brand": "Microsoft Edge",
+          "version": "159.0.4402.55"
+        },
+        {
+          "brand": "Not/A)Brand",
+          "version": "8.0.0.0"
+        },
+        {
+          "brand": "Chromium",
+          "version": "159.0.8154.59"
+        }
+      ],
+      "platformVersion": "19.0.0",
+      "preferredCanvasFormat": "bgra8unorm",
+      "wgslLanguageFeatures": [
+        "buffer_view",
+        "immediate_address_space",
+        "linear_indexing",
+        "packed_4x8_integer_dot_product",
+        "pointer_composite_access",
+        "readonly_and_readwrite_storage_textures",
+        "subgroup_id",
+        "subgroup_uniformity",
+        "swizzle_assignment",
+        "texture_and_sampler_let",
+        "texture_formats_tier1",
+        "uniform_buffer_standard_layout",
+        "unrestricted_pointer_parameters"
+      ],
+      "adapter": {
+        "info": {
+          "vendor": "intel",
+          "architecture": "gen-9",
+          "device": "",
+          "description": "",
+          "isFallbackAdapter": false
+        },
+        "features": [
+          "bgra8unorm-storage",
+          "clip-distances",
+          "core-features-and-limits",
+          "depth-clip-control",
+          "depth32float-stencil8",
+          "dual-source-blending",
+          "float32-blendable",
+          "float32-filterable",
+          "indirect-first-instance",
+          "primitive-index",
+          "rg11b10ufloat-renderable",
+          "shader-f16",
+          "texture-component-swizzle",
+          "texture-compression-bc",
+          "texture-compression-bc-sliced-3d",
+          "texture-compression-unaligned",
+          "texture-formats-tier1",
+          "texture-formats-tier2",
+          "timestamp-query"
+        ],
+        "limits": {
+          "maxTextureDimension2D": 16384,
+          "maxBindGroups": 4,
+          "maxComputeInvocationsPerWorkgroup": 1024,
+          "maxStorageBufferBindingSize": 2147483644
+        }
+      }
+    },
+    "fallback": [
+      {
+        "id": "F1",
+        "claim": "the how-to code returns a working WebGPU renderer when every step succeeds",
+        "observed": {
+          "outcome": "webgpu",
+          "pixel": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "bitmap": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "events": []
+        },
+        "pass": false
+      },
+      {
+        "id": "F2",
+        "claim": "a canvas with a WebGPU context returns null from getContext(\"webgl2\") and getContext(\"2d\")",
+        "observed": {
+          "webgl2": null,
+          "twoD": null
+        },
+        "pass": true
+      },
+      {
+        "id": "F3",
+        "claim": "fallback() destroys the device, replaces the canvas, and WebGL 2 starts on the new canvas; the lost handler ignores \"destroyed\"",
+        "observed": {
+          "r3": "fallback",
+          "lostReason": "destroyed",
+          "canvasReplaced": true,
+          "events": [
+            {
+              "fallback": "uncaptured-error",
+              "detail": null
+            },
+            {
+              "webgl2": true
+            },
+            {
+              "lostHandler": "destroyed"
+            },
+            {
+              "fallback": "uncaptured-error",
+              "detail": null
+            }
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "F3b",
+        "claim": "a second fallback() call does nothing",
+        "observed": {
+          "second": "already-fallen-back"
+        },
+        "pass": true
+      },
+      {
+        "id": "F4",
+        "claim": "requiredFeatures with a feature the adapter lacks: requestDevice() rejects with TypeError and the code falls back",
+        "observed": {
+          "missing": "texture-compression-astc",
+          "out4": "fallback",
+          "events": [
+            {
+              "fallback": "device-rejected",
+              "detail": {
+                "name": "TypeError",
+                "ctor": "TypeError",
+                "message": "Failed to execute 'requestDevice' on 'GPUAdapter': Unsupported feature: texture-compression-astc"
+              }
+            },
+            {
+              "webgl2": true
+            }
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "F4b",
+        "claim": "an unknown feature name also rejects with TypeError",
+        "observed": {
+          "name": "TypeError",
+          "ctor": "TypeError",
+          "message": "Failed to execute 'requestDevice' on 'GPUAdapter': Failed to read the 'requiredFeatures' property from 'GPUDeviceDescriptor': The provided value 'no-such-feature' is not a valid enum value of type GPUFeatureName."
+        },
+        "pass": true
+      },
+      {
+        "id": "F5",
+        "claim": "an invalid createBuffer() inside the setup scopes: popErrorScope() returns a GPUValidationError and the code falls back",
+        "observed": {
+          "out5": "fallback",
+          "events": [
+            {
+              "fallback": "setup-failed",
+              "detail": {
+                "ctor": "GPUValidationError",
+                "message": "Buffer usages must not be 0.\n - While calling [Device].CreateBuffer([BufferDescriptor]).\n"
+              }
+            },
+            {
+              "webgl2": true
+            }
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "F6",
+        "claim": "a second requestDevice() on the same adapter rejects with OperationError",
+        "observed": {
+          "name": "OperationError",
+          "ctor": "DOMException",
+          "message": "Failed to execute 'requestDevice' on 'GPUAdapter': adapter is \"consumed\": it has already been used to create a device\n    at CreateDeviceInternal (..\\..\\third_party\\dawn\\src\\dawn\\native\\Adapter.cpp:320)\n"
+        },
+        "pass": true
+      },
+      {
+        "id": "F7",
+        "claim": "a required limit better than the adapter's rejects with OperationError",
+        "observed": {
+          "name": "OperationError",
+          "ctor": "DOMException",
+          "message": "Failed to execute 'requestDevice' on 'GPUAdapter': Required limit (5) is greater than the supported limit (4).\n - While validating maxBindGroups\n - While validating required limits\n"
+        },
+        "pass": true
+      },
+      {
+        "id": "F8",
+        "claim": "after destroy(): lost reason \"destroyed\"; createBuffer() does not throw and raises no uncapturederror",
+        "observed": {
+          "reason": "destroyed",
+          "message": "Device was destroyed.",
+          "threw8": null,
+          "uncaptured": 0
+        },
+        "pass": true
+      }
+    ],
+    "canvas": [
+      {
+        "id": "C0",
+        "claim": "reading the canvas back gives the clear colour [0, 0, 0.4, 1] in the submitting task and after presentation (drawImage, createImageBitmap, toDataURL)",
+        "observed": {
+          "sameTask2D": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "afterPresent2D": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "afterPresentBitmap": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "afterPresentDataURL": [
+            0,
+            0,
+            102,
+            255
+          ],
+          "visibilityState": "visible",
+          "hasFocus": true
+        },
+        "pass": false
+      },
+      {
+        "id": "C1",
+        "claim": "before configure(): getConfiguration() is null and getCurrentTexture() throws InvalidStateError",
+        "observed": {
+          "configuration": "no getConfiguration",
+          "error": {
+            "name": "InvalidStateError",
+            "ctor": "DOMException",
+            "message": "Failed to execute 'getCurrentTexture' on 'GPUCanvasContext': context is not configured"
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "C2",
+        "claim": "getConfiguration() after configure({device, format}): format as given, usage RENDER_ATTACHMENT (16), viewFormats [], colorSpace \"srgb\", alphaMode \"opaque\"",
+        "observed": {
+          "format": "bgra8unorm",
+          "usage": 16,
+          "viewFormats": [],
+          "colorSpace": "srgb",
+          "alphaMode": "opaque",
+          "toneMapping": {
+            "mode": "standard"
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "C3",
+        "claim": "two getCurrentTexture() calls in one task return the same object, sized like the canvas",
+        "observed": {
+          "same": true,
+          "width": 64,
+          "height": 64,
+          "canvas": [
+            64,
+            64
+          ],
+          "format": "bgra8unorm",
+          "usage": 16
+        },
+        "pass": true
+      },
+      {
+        "id": "C4",
+        "claim": "frame() of the how-to: after presentation the canvas shows the clear colour [0, 0, 0.4, 1]",
+        "observed": {
+          "pixel": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "bitmap": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pass": false
+      },
+      {
+        "id": "C5",
+        "claim": "after the browser presents, getCurrentTexture() returns a new texture and the kept one is destroyed (using it is a validation error)",
+        "observed": {
+          "newObject": true,
+          "error": {
+            "ctor": "GPUValidationError",
+            "message": "Destroyed texture [Texture \"D3DImageBacking_D3DSharedImage_WebGPUSwapBufferProvider_Pid:29088\"] used in a submit.\n - While calling [Queue].Submit([[CommandBuffer]])\n"
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "C6",
+        "claim": "setting canvas.width to its current value replaces the drawing buffer and loses its contents",
+        "observed": {
+          "before": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "beforeBitmap": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "after": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "afterBitmap": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pass": false
+      },
+      {
+        "id": "C7",
+        "claim": "alphaMode \"opaque\": a clear with alpha 0 is shown with full alpha",
+        "observed": {
+          "pixel": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "bitmap": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pass": false
+      },
+      {
+        "id": "C8",
+        "claim": "configure() accepts bgra8unorm, rgba8unorm, rgba16float and throws TypeError for -srgb and other formats",
+        "observed": {
+          "bgra8unorm": "ok",
+          "rgba8unorm": "ok",
+          "rgba16float": "ok",
+          "bgra8unorm-srgb": "TypeError",
+          "rgba8unorm-srgb": "TypeError",
+          "r8unorm": "TypeError"
+        },
+        "pass": true
+      },
+      {
+        "id": "C9",
+        "claim": "configure with the non-srgb format and the srgb format in viewFormats, then render through an srgb view: no error",
+        "observed": {
+          "error": null
+        },
+        "pass": true
+      },
+      {
+        "id": "C10",
+        "claim": "usage set by hand without RENDER_ATTACHMENT: rendering to the canvas texture is a validation error",
+        "observed": {
+          "error": "[TextureView of Texture \"D3DImageBacking_D3DSharedImage_WebGPUSwapBufferProvider_Pid:29088\"] usage (TextureUsage::TextureBinding) doesn't include TextureUsage::RenderAttachment.\n - While validating colorAttachments[0].\n - While encoding [CommandEncoder (unlabeled)].BeginRenderPass([RenderPassDescrip"
+        },
+        "pass": true
+      },
+      {
+        "id": "C11",
+        "claim": "canvas wider than maxTextureDimension2D: validation fails inside getCurrentTexture()",
+        "observed": {
+          "max": 8192,
+          "thrown11": null,
+          "error": "Texture size ([Extent3D width:8193, height:1, depthOrArrayLayers:1]) exceeded maximum texture size ([Extent3D width:8192, height:8192, depthOrArrayLayers:256]). This adapter supports a higher maxTextureDimension2D of 16384, which can be specified in requiredLimits when calling requestDevice(). Limit"
+        },
+        "pass": true
+      },
+      {
+        "id": "C12",
+        "claim": "after unconfigure(): getConfiguration() is null and getCurrentTexture() throws InvalidStateError",
+        "observed": {
+          "configuration": "no getConfiguration",
+          "error": {
+            "name": "InvalidStateError",
+            "ctor": "DOMException",
+            "message": "Failed to execute 'getCurrentTexture' on 'GPUCanvasContext': context is not configured"
+          }
+        },
+        "pass": true
+      }
+    ],
+    "loss-1": [
+      {
+        "id": "D0",
+        "claim": "compute works before the loss",
+        "observed": {
+          "value": 42
+        },
+        "pass": true
+      },
+      {
+        "id": "D1",
+        "claim": "a GPU-process crash resolves device.lost with reason \"unknown\"",
+        "observed": {
+          "crash": {
+            "killed": 21148,
+            "main": 13164,
+            "at": "2026-12-16T13:54:56.396Z"
+          },
+          "lost": {
+            "reason": "unknown",
+            "message": "A valid external Instance reference no longer exists.",
+            "msAfterKillRequest": 4855
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "D2",
+        "claim": "calls on the lost device do not throw and raise no uncapturederror",
+        "observed": {
+          "threw": null,
+          "uncaptured": 0
+        },
+        "pass": true
+      },
+      {
+        "id": "D3",
+        "claim": "requestDevice() on an adapter obtained before the loss resolves with a device already lost, reason \"unknown\"",
+        "observed": {
+          "rejected": {
+            "name": "OperationError",
+            "ctor": "DOMException",
+            "message": "Failed to execute 'requestDevice' on 'GPUAdapter': A valid external Instance reference no longer exists."
+          }
+        },
+        "pass": false
+      },
+      {
+        "id": "D4",
+        "claim": "after the loss, a new adapter and device work and can draw to the same canvas",
+        "observed": {
+          "adapter": true,
+          "value": 42,
+          "pixel": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "bitmap": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pass": false
+      }
+    ],
+    "loss-2": [
+      {
+        "id": "D5",
+        "claim": "a second GPU-process crash within two minutes: requestAdapter() afterwards (one guide says Chrome then gives this page no adapter until it reloads)",
+        "observed": {
+          "crash": {
+            "killed": 3456,
+            "main": 13164,
+            "at": "2026-12-16T13:55:01.287Z"
+          },
+          "lost": {
+            "reason": "unknown",
+            "message": "A valid external Instance reference no longer exists."
+          },
+          "adapterAfter": null
+        },
+        "pass": null
+      }
+    ],
+    "final": []
+  }
+}

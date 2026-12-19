@@ -1,0 +1,160 @@
+{
+  "browser": "chrome",
+  "exe": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "fileVersion": "159.0.8154.59",
+  "startedAt": "2026-12-16T16:49:08.517Z",
+  "finishedAt": "2026-12-16T16:49:15.472Z",
+  "timedOut": false,
+  "crashes": [],
+  "phases": {
+    "env": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36"
+    },
+    "final": [
+      {
+        "id": "W1",
+        "claim": "drawIndirect with firstInstance 1 and no indirect-first-instance feature is a no-op without error (control draws red)",
+        "observed": {
+          "feature": false,
+          "control": {
+            "thrown": null,
+            "validationError": null,
+            "texel": [
+              255,
+              0,
+              0,
+              255
+            ]
+          },
+          "firstInstance1": {
+            "thrown": null,
+            "validationError": null,
+            "texel": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "W2",
+        "claim": "drawIndirect with an offset that is not a multiple of 4 is a validation error",
+        "observed": {
+          "thrown": null,
+          "validationError": "Indirect offset (2) is not a multiple of 4.\n - While encoding [RenderPassEncoder (unlabeled)].DrawIndirect([Buffer (unlabeled)], 2).\n - While finishing [Command",
+          "texel": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "W3",
+        "claim": "blend operation \"min\" with a factor other than \"one\" fails pipeline creation",
+        "observed": {
+          "thrown": null,
+          "validationError": "Source blend factor (BlendFactor::SrcAlpha) is defined and not BlendFactor::One when blend operation is BlendOperation::Min.\n - While validating blend state.\n -"
+        },
+        "pass": true
+      },
+      {
+        "id": "W4",
+        "claim": "a src1 blend factor without the dual-source-blending feature throws TypeError",
+        "observed": {
+          "feature": false,
+          "thrown": {
+            "name": "TypeError",
+            "ctor": "TypeError",
+            "message": "Failed to execute 'createRenderPipeline' on 'GPUDevice': Use of the 'src1' blend factor requires the 'dual-source-blending' feature to be enabled on [Device]."
+          },
+          "validationError": null
+        },
+        "pass": true
+      },
+      {
+        "id": "W5",
+        "claim": "after executeBundles() the pipeline is cleared: draw() without setPipeline() fails; with it again it works",
+        "observed": {
+          "withoutRebind": {
+            "thrown": null,
+            "validationError": "No pipeline set.\n - While encoding [RenderPassEncoder (unlabeled)].Draw(3, 1, 0, 0).\n - While finishing [CommandEncoder (unlabeled)].\n"
+          },
+          "withRebind": {
+            "thrown": null,
+            "validationError": null
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "W6",
+        "claim": "occlusion query: a draw covering the target gives a non-zero result, an empty query gives 0",
+        "observed": {
+          "thrown": null,
+          "validationError": null,
+          "counts": [
+            "1",
+            "0"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "W7",
+        "claim": "a depth format without depthWriteEnabled fails pipeline creation",
+        "observed": {
+          "thrown": null,
+          "validationError": "Depth stencil format (TextureFormat::Depth24Plus) has a depth aspect and depthWriteEnabled is undefined.\n - While validating depthStencil state.\n - While callin"
+        },
+        "pass": true
+      },
+      {
+        "id": "W8",
+        "claim": "a switch without a default clause does not compile (control with default compiles)",
+        "observed": {
+          "okSwitch": [],
+          "noDefault": [
+            "switch statement must have a default clause"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "W9",
+        "claim": "a && b || c without parentheses does not compile (with parentheses it does)",
+        "observed": {
+          "mixed": [
+            "mixing '&&' and '||' requires parenthesis"
+          ],
+          "paren": []
+        },
+        "pass": true
+      },
+      {
+        "id": "W10",
+        "claim": "continue inside a continuing statement does not compile",
+        "observed": {
+          "contInContinuing": [
+            "continuing blocks must not contain a continue statement"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "W11",
+        "claim": "WGSL language features reported, and whether buffer_view is among them",
+        "observed": {
+          "count": 13,
+          "bufferView": true
+        },
+        "pass": null
+      }
+    ]
+  }
+}

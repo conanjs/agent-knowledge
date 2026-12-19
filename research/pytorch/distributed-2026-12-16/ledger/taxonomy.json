@@ -1,0 +1,1175 @@
+{
+  "profile": "taxonomy",
+  "question": "The vocabulary of PyTorch distributed data-parallel training (current stable PyTorch), as the official docs name it: process group, world size, global rank and local rank, backend (nccl, gloo, mpi, and any other the page lists), initialization method (env://, tcp://, file://, store), torchrun / elastic launch, torch.nn.parallel.DistributedDataParallel, torch.nn.DataParallel, Reducer and buckets, DistributedSampler, SyncBatchNorm, collective vs point-to-point operations, ReduceOp. Must find: the official name and one-line definition of each term, and which module owns it. Record the PyTorch version each page shows.",
+  "terms": [
+    "torch.distributed",
+    "process group",
+    "default process group (world)",
+    "new_group",
+    "world size",
+    "rank (global rank)",
+    "local rank (LOCAL_RANK)",
+    "LOCAL_WORLD_SIZE",
+    "backend",
+    "gloo",
+    "nccl",
+    "mpi",
+    "ucc",
+    "xccl",
+    "torch.distributed.Backend",
+    "init_process_group",
+    "init_method",
+    "env://",
+    "tcp://",
+    "file://",
+    "Store (TCPStore, FileStore, HashStore)",
+    "rendezvous",
+    "torchrun (torch.distributed.run)",
+    "torch.distributed.launch",
+    "torch.multiprocessing.spawn",
+    "WorkerGroup / LocalWorkerGroup",
+    "torch.nn.parallel.DistributedDataParallel (DDP)",
+    "torch.nn.DataParallel",
+    "Reducer",
+    "bucket (bucket_cap_mb)",
+    "autograd hook",
+    "DistributedSampler (torch.utils.data)",
+    "set_epoch",
+    "SyncBatchNorm (torch.nn)",
+    "convert_sync_batchnorm",
+    "collective",
+    "point-to-point (send, isend, P2POp)",
+    "async_op",
+    "ReduceOp",
+    "DeviceMesh"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/docs/stable/distributed.html",
+      "cache": "cache/0248ee91aa49.txt",
+      "fetched": "2026-12-16T08:51:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official docs); saved page is only a redirect stub to ../2.15/distributed.html (see S3)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/docs/stable/notes/ddp.html",
+      "cache": "cache/7374007e5e03.txt",
+      "fetched": "2026-12-16T08:51:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official docs); saved page is only a redirect stub to ../../2.15/notes/ddp.html (see S4)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.pytorch.org/docs/2.15/distributed.html",
+      "cache": "cache/0cdb679a7aa9.txt",
+      "fetched": "2026-12-16T08:51:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official docs, 2.15); the redirect target of seed S1",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/ddp.html",
+      "cache": "cache/3eba59ba6972.txt",
+      "fetched": "2026-12-16T08:52:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official docs, 2.15); the redirect target of seed S2",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.pytorch.org/docs/2.15/elastic/run.html",
+      "cache": "cache/962bf419503a.txt",
+      "fetched": "2026-12-16T08:53:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official docs, torchrun page, 2.15)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.parallel.DistributedDataParallel.html",
+      "cache": "cache/4d696119d7d9.txt",
+      "fetched": "2026-12-16T08:53:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official API reference, 2.15)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/utils/data/distributed.py",
+      "cache": "cache/02738352d4f5.txt",
+      "fetched": "2026-12-16T08:54:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch source repository at release tag v2.15.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/nn/modules/batchnorm.py",
+      "cache": "cache/3fdce65daf11.txt",
+      "fetched": "2026-12-16T08:54:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch source repository at release tag v2.15.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The stable-channel URL of the distributed page is a redirect to the 2.15 version of the page.",
+      "quote": "Continue to ../2.15/distributed.html",
+      "loc": {
+        "heading": "Redirecting…",
+        "lines": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S2",
+      "summary": "The stable-channel URL of the DDP notes page is a redirect to the 2.15 version of the page.",
+      "quote": "Continue to ../../2.15/notes/ddp.html",
+      "loc": {
+        "heading": "Redirecting…",
+        "lines": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S3",
+      "summary": "The page title names the package torch.distributed and the docs version PyTorch 2.15.",
+      "quote": "Distributed communication package - torch.distributed — PyTorch 2.15 documentation",
+      "loc": {
+        "heading": "Distributed communication package - torch.distributed — PyTorch 2.15 documentation",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S3",
+      "summary": "torch.distributed is the package that provides communication primitives for multi-process parallelism across one or more machines.",
+      "quote": "The torch.distributed package provides PyTorch support and communication primitives for multiprocess parallelism across several computation nodes running on one or more machines.",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          8217,
+          8219
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S3",
+      "summary": "torch.nn.parallel.DistributedDataParallel builds on torch.distributed as a synchronous training wrapper around any model; unlike torch.nn.DataParallel it supports several networked machines and needs one launched copy of the script per process.",
+      "quote": "The class torch.nn.parallel.DistributedDataParallel() builds on this functionality to provide synchronous distributed training as a wrapper around any PyTorch model. This differs from the kinds of parallelism provided by Multiprocessing package - torch.multiprocessing and torch.nn.DataParallel() in that it supports multiple network-connected machines and in that the user must explicitly launch a separate copy of the main training script for each process.",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          8219,
+          8224
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S3",
+      "summary": "The page says torch.distributed has four built-in backends (its capability table lists gloo, mpi, nccl and xccl).",
+      "quote": "torch.distributed supports four built-in backends, each with different capabilities.",
+      "loc": {
+        "heading": "Backends",
+        "lines": [
+          7770,
+          7771
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S3",
+      "summary": "Valid backend values for init_process_group depend on the build and include mpi, gloo, nccl, ucc, xccl or a third-party plugin backend; ucc is experimental.",
+      "quote": "valid values include mpi, gloo, nccl, ucc, xccl or one that is registered by a third-party plugin. … ucc backend is experimental.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8287,
+          8303
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S3",
+      "summary": "torch.distributed.Backend is the enum-like class of backend names: GLOO, NCCL, UCC, MPI, XCCL, FAKE and registered ones; values are lowercase strings.",
+      "quote": "An enum-like class for backends. Available backends: GLOO, NCCL, UCC, MPI, XCCL, FAKE, and other registered backends. The values of this class are lowercase strings, e.g., \"gloo\".",
+      "loc": {
+        "heading": "Post-Initialization",
+        "lines": [
+          8765,
+          8769
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "Since 2.6, when no backend is given, c10d picks the one registered for the device type: nccl for cuda, gloo for cpu, xccl for xpu.",
+      "quote": "Since 2.6, if backend is not provided, c10d will use a backend registered for the device type indicated by the device_id kwarg (if provided). The known default registrations today are: nccl for cuda, gloo for cpu, xccl for xpu.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8290,
+          8293
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "On Linux, Gloo and NCCL (NCCL only with CUDA builds) ship with PyTorch; MPI is optional and only available when PyTorch is built from source.",
+      "quote": "By default for Linux, the Gloo and NCCL backends are built and included in PyTorch distributed (NCCL only when building with CUDA). MPI is an optional backend that can only be included if you build PyTorch from source.",
+      "loc": {
+        "heading": "Backends that come with PyTorch",
+        "lines": [
+          8119,
+          8121
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "Rule of thumb on the page: NCCL for CUDA GPU training, XCCL for XPU GPU, Gloo for CPU.",
+      "quote": "Use the NCCL backend for distributed training with CUDA GPU. Use the XCCL backend for distributed training with XPU GPU. Use the Gloo backend for distributed training with CPU.",
+      "loc": {
+        "heading": "Which backend to use?",
+        "lines": [
+          8143,
+          8147
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "init_process_group initializes the default process group, either from an explicit store plus rank and world_size, or from an init_method URL.",
+      "quote": "Initialize the default distributed process group. … There are 2 main ways to initialize a process group: … Specify store, rank, and world_size explicitly. … Specify init_method (a URL string) which indicates where/how to discover peers.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8270,
+          8279
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "init_method is a URL saying how to initialize the group; it defaults to env:// when neither init_method nor store is given, and it is mutually exclusive with store.",
+      "quote": "init_method (str, optional) – URL specifying how to initialize the process group. Default is “env://” if no init_method or store is specified. Mutually exclusive with store.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8307,
+          8310
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "world_size is the number of processes in the job; rank is the current process's number, between 0 and world_size-1; both are required when a store is given.",
+      "quote": "world_size (int, optional) – Number of processes participating in the job. Required if store is specified. … rank (int, optional) – Rank of the current process (it should be a number between 0 and world_size-1). Required if store is specified.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8312,
+          8317
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "store is a key/value store all workers can reach, used to exchange connection information; it is mutually exclusive with init_method.",
+      "quote": "store (Store, optional) – Key/value store accessible to all workers, used to exchange connection/address information. Mutually exclusive with init_method.",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8319,
+          8321
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "The page says three initialization methods are supported (TCP, shared file system, environment variables).",
+      "quote": "Currently three initialization methods are supported:",
+      "loc": {
+        "heading": "Initialization",
+        "lines": [
+          8674,
+          8674
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "TCP initialization (tcp://) needs a network address reachable from all processes and a world_size; the first way uses rank 0's address and needs manually set ranks.",
+      "quote": "There are two ways to initialize using TCP, both requiring a network address reachable from all processes and a desired world_size. The first way requires specifying an address that belongs to the rank 0 process. This initialization method requires that all processes have manually specified ranks.",
+      "loc": {
+        "heading": "TCP initialization",
+        "lines": [
+          8678,
+          8681
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "Shared file-system initialization uses a file:// URL pointing to a non-existent file on a file system all machines can see, plus a world_size.",
+      "quote": "Another initialization method makes use of a file system that is shared and visible from all machines in a group, along with a desired world_size. The URL should start with file:// and contain a path to a non-existent file (in an existing directory) on a shared file system.",
+      "loc": {
+        "heading": "Shared file-system initialization",
+        "lines": [
+          8694,
+          8697
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "Environment variable initialization (env://) reads MASTER_PORT, MASTER_ADDR, WORLD_SIZE and RANK, and is the default method.",
+      "quote": "This method will read the configuration from environment variables … MASTER_PORT - required; has to be a free port on machine with rank 0 … MASTER_ADDR - required (except for rank 0); address of rank 0 node … WORLD_SIZE - required; can be set either here, or in a call to init function … RANK - required; can be set either here, or in a call to init function … This is the default method, meaning that init_method does not have to be specified (or can be env://).",
+      "loc": {
+        "heading": "Environment variable initialization",
+        "lines": [
+          8735,
+          8750
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "get_rank's docstring defines rank as a unique identifier of each process in a process group, given as consecutive integers 'ranging from 0 to world_size'.",
+      "quote": "Rank is a unique identifier assigned to each process within a distributed process group. They are always consecutive integers ranging from 0 to world_size.",
+      "loc": {
+        "heading": "Post-Initialization",
+        "lines": [
+          8890,
+          8892
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "get_world_size returns the number of processes in the current process group.",
+      "quote": "Return the number of processes in the current process group.",
+      "loc": {
+        "heading": "Post-Initialization",
+        "lines": [
+          8910,
+          8910
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The node local rank is the process's rank relative to its node; the launcher assigns it and passes it in the LOCAL_RANK environment variable.",
+      "quote": "Return the local rank of the current process relative to the node. … In practice, the actual assignment of node local ranks is handled by the process launcher outside of pytorch, and communicated via the LOCAL_RANK environment variable.",
+      "loc": {
+        "heading": "Post-Initialization",
+        "lines": [
+          8932,
+          8939
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Collectives run on the default group, also called the world, and need every process to call them; new_group() creates groups from subsets of processes. Collectives are defined as functions that exchange information in well-known patterns.",
+      "quote": "By default collectives operate on the default group (also called the world) and require all processes to enter the distributed function call. … new_group() function can be used to create new groups, with arbitrary subsets of all processes. … (collectives are distributed functions to exchange information in certain well-known programming patterns).",
+      "loc": {
+        "heading": "Groups",
+        "lines": [
+          9159,
+          9165
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Point-to-point communication: send transmits a tensor synchronously to one destination rank.",
+      "quote": "Send a tensor synchronously.",
+      "loc": {
+        "heading": "Point-to-point communication",
+        "lines": [
+          9691,
+          9691
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "isend sends a tensor asynchronously.",
+      "quote": "Send a tensor asynchronously.",
+      "loc": {
+        "heading": "Point-to-point communication",
+        "lines": [
+          9753,
+          9753
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "P2POp builds point-to-point operations to pass to batch_isend_irecv.",
+      "quote": "A class to build point-to-point operations for batch_isend_irecv.",
+      "loc": {
+        "heading": "Point-to-point communication",
+        "lines": [
+          10055,
+          10055
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Every collective has a synchronous mode (async_op=False, the default) and an asynchronous mode (async_op=True) that returns a request object.",
+      "quote": "Every collective operation function supports the following two kinds of operations, depending on the setting of the async_op flag passed into the collective: … Synchronous operation - the default mode, when async_op is set to False. … Asynchronous operation - when async_op is set to True. The collective operation function returns a distributed request object.",
+      "loc": {
+        "heading": "Synchronous and asynchronous collective operations",
+        "lines": [
+          10084,
+          10098
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "broadcast, a collective function, sends a tensor to the whole group.",
+      "quote": "Broadcasts the tensor to the whole group.",
+      "loc": {
+        "heading": "Collective functions",
+        "lines": [
+          10138,
+          10138
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "all_reduce, a collective function, reduces data across all machines so that every one gets the final result.",
+      "quote": "Reduces the tensor data across all machines in a way that all get the final result.",
+      "loc": {
+        "heading": "Collective functions",
+        "lines": [
+          10261,
+          10261
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "torch.distributed.ReduceOp is the enum-like class of reduction operations used by reduction collectives; its first line lists SUM, PRODUCT, MIN, MAX, BAND, BOR, BXOR and PREMUL_SUM.",
+      "quote": "An enum-like class for available reduction operations: SUM, PRODUCT, MIN, MAX, BAND, BOR, BXOR, and PREMUL_SUM.",
+      "loc": {
+        "heading": "Collective functions",
+        "lines": [
+          11497,
+          11498
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "ReduceOp.AVG also exists but only with NCCL 2.10 or later; BAND, BOR and BXOR are not available with NCCL.",
+      "quote": "BAND, BOR, and BXOR reductions are not available when using the NCCL backend. AVG divides values by the world size before summing across ranks. AVG is only available with the NCCL backend, and only for NCCL versions 2.10 or later.",
+      "loc": {
+        "heading": "Collective functions",
+        "lines": [
+          11500,
+          11505
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "torch.distributed.reduce_op is a deprecated enum; ReduceOp should be used instead.",
+      "quote": "Deprecated enum-like class for reduction operations: SUM, PRODUCT, MIN, and MAX. ReduceOp is recommended to use instead.",
+      "loc": {
+        "heading": "Collective functions",
+        "lines": [
+          11554,
+          11557
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "The distributed key-value store shares information between processes and can initialize the package instead of init_method; three stores exist: TCPStore, FileStore, HashStore.",
+      "quote": "The distributed package comes with a distributed key-value store, which can be used to share information between processes in the group as well as to initialize the distributed package in torch.distributed.init_process_group() (by explicitly creating the store as an alternative to specifying init_method.) There are 3 choices for Key-Value Stores: TCPStore, FileStore, and HashStore.",
+      "loc": {
+        "heading": "Distributed Key-Value Store",
+        "lines": [
+          11561,
+          11567
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Rendezvous is the process by which participating processes find each other before running collectives; its outcome is a store, the process's rank and the total process count.",
+      "quote": "Before we can run collective algorithms, participating processes need to find each other and exchange information to be able to communicate. We call this process rendezvous. The outcome of the rendezvous process is a triplet containing a shared key/value store, the rank of the process, and the total number of participating processes.",
+      "loc": {
+        "heading": "Distributed communication package - torch.distributed",
+        "lines": [
+          7728,
+          7734
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "torch.distributed.launch spawns several training processes per node and is going to be deprecated in favor of torchrun.",
+      "quote": "torch.distributed.launch is a module that spawns up multiple distributed training processes on each of the training nodes. … This module is going to be deprecated in favor of torchrun.",
+      "loc": {
+        "heading": "Launch utility",
+        "lines": [
+          12308,
+          12313
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "local_rank is unique only within one machine, not across the job.",
+      "quote": "local_rank is NOT globally unique: it is only unique per process on a machine.",
+      "loc": {
+        "heading": "Launch utility",
+        "lines": [
+          12433,
+          12434
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "torch.multiprocessing.spawn() is another way to start N processes for distributed training.",
+      "quote": "The Multiprocessing package - torch.multiprocessing package also provides a spawn function in torch.multiprocessing.spawn(). This helper function can be used to spawn multiple processes.",
+      "loc": {
+        "heading": "Spawn utility",
+        "lines": [
+          12447,
+          12450
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "DeviceMesh is a neighbouring, higher-level abstraction that manages process groups or NCCL communicators.",
+      "quote": "DeviceMesh is a higher level abstraction that manages process groups (or NCCL communicators).",
+      "loc": {
+        "heading": "DeviceMesh",
+        "lines": [
+          9462,
+          9462
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "The notes page is titled for PyTorch 2.15 but warns that its design description reflects DDP as of v1.4.",
+      "quote": "The implementation of torch.nn.parallel.DistributedDataParallel evolves over time. This design note is written based on the state as of v1.4.",
+      "loc": {
+        "heading": "Distributed Data Parallel",
+        "lines": [
+          889,
+          890
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "DDP is torch.nn.parallel.DistributedDataParallel, which transparently performs distributed data parallel training.",
+      "quote": "torch.nn.parallel.DistributedDataParallel (DDP) transparently performs distributed data parallel training.",
+      "loc": {
+        "heading": "Distributed Data Parallel",
+        "lines": [
+          892,
+          893
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "DDP communicates through c10d ProcessGroup, so a ProcessGroup must exist before DDP is constructed.",
+      "quote": "Prerequisite: DDP relies on c10d ProcessGroup for communications. Hence, applications must create ProcessGroup instances before constructing DDP.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          959,
+          961
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "At construction DDP broadcasts the state_dict from rank 0 so all replicas start identical.",
+      "quote": "Construction: The DDP constructor takes a reference to the local module, and broadcasts state_dict() from the process with rank 0 to all other processes in the group to make sure that all model replicas start from the exact same state.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          963,
+          966
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "Each DDP process creates a local Reducer that synchronizes gradients in backward; it groups gradients into buckets and reduces one bucket at a time, with size set by bucket_cap_mb.",
+      "quote": "Then, each DDP process creates a local Reducer, which later will take care of the gradients synchronization during the backward pass. To improve communication efficiency, the Reducer organizes parameter gradients into buckets, and reduces one bucket at a time. Bucket size can be configured by setting the bucket_cap_mb argument in DDP constructor.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          966,
+          970
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "Parameters go into buckets in roughly the reverse order of Model.parameters().",
+      "quote": "Model parameters are allocated into buckets in (roughly) the reverse order of Model.parameters() from the given model.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          972,
+          974
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "The Reducer registers one autograd hook per parameter, fired when that gradient is ready in backward.",
+      "quote": "Besides bucketing, the Reducer also registers autograd hooks during construction, one hook per parameter. These hooks will be triggered during the backward pass when the gradient becomes ready.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          981,
+          983
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "When a bucket's gradients are all ready, the Reducer starts an asynchronous allreduce on it to compute the mean across processes.",
+      "quote": "When gradients in one bucket are all ready, the Reducer kicks off an asynchronous allreduce on that bucket to calculate mean of gradients across all processes.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          1003,
+          1005
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "Reducers on all processes must allreduce in the same order, so DDP runs them in bucket index order; a mismatch can give wrong results or a hang.",
+      "quote": "DDP requires Reducer instances on all processes to invoke allreduce in exactly the same order, which is done by always running allreduce in the bucket index order instead of actual bucket ready order. Mismatched allreduce order across processes can lead to wrong results or DDP backward hang.",
+      "loc": {
+        "heading": "Internal Design",
+        "lines": [
+          1018,
+          1022
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "The notes page says the c10d library provides 3 ProcessGroup implementations: Gloo, NCCL and MPI.",
+      "quote": "contains the abstract API of all process group implementations. The c10d library provides 3 implementations out of the box, namely, ProcessGroupGloo, ProcessGroupNCCL, and ProcessGroupMPI.",
+      "loc": {
+        "heading": "ProcessGroup",
+        "lines": [
+          1032,
+          1034
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "In the implementation, Store.hpp supports the rendezvous that lets process group instances find each other.",
+      "quote": "assists the rendezvous service for process group instances to find each other.",
+      "loc": {
+        "heading": "ProcessGroup",
+        "lines": [
+          1039,
+          1040
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "reducer.h holds the core gradient synchronization code for the backward pass.",
+      "quote": "provides the core implementation for gradient synchronization in the backward pass.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1058,
+          1060
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "The torchrun page is for PyTorch 2.15; torchrun (Elastic Launch) is the module torch.distributed.run, which spawns several training processes on each node.",
+      "quote": "Module torch.distributed.run. torch.distributed.run is a module that spawns up multiple distributed training processes on each of the training nodes.",
+      "loc": {
+        "heading": "torchrun (Elastic Launch)",
+        "lines": [
+          7659,
+          7662
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "torchrun is a console script for torch.distributed.run, equivalent to python -m torch.distributed.run.",
+      "quote": "torchrun is a python console script to the main module torch.distributed.run declared in the entry_points configuration in setup.py. It is equivalent to invoking python -m torch.distributed.run.",
+      "loc": {
+        "heading": "torchrun (Elastic Launch)",
+        "lines": [
+          7664,
+          7670
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "torchrun launches --nproc-per-node processes on each node.",
+      "quote": "torchrun will launch the given number of processes per node (--nproc-per-node).",
+      "loc": {
+        "heading": "torchrun (Elastic Launch)",
+        "lines": [
+          7684,
+          7685
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "torchrun's definitions: Node, Worker, WorkerGroup (workers running the same function) and LocalWorkerGroup (those on one node).",
+      "quote": "Node - A physical instance or a container; maps to the unit that the job manager works with. … Worker - A worker in the context of distributed training. … WorkerGroup - The set of workers that execute the same function (e.g. trainers). … LocalWorkerGroup - A subset of the workers in the worker group running on the same node.",
+      "loc": {
+        "heading": "Definitions",
+        "lines": [
+          7829,
+          7835
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "torchrun defines RANK and WORLD_SIZE over the worker group, and LOCAL_RANK and LOCAL_WORLD_SIZE over the local worker group.",
+      "quote": "RANK - The rank of the worker within a worker group. … WORLD_SIZE - The total number of workers in a worker group. … LOCAL_RANK - The rank of the worker within a local worker group. … LOCAL_WORLD_SIZE - The size of the local worker group.",
+      "loc": {
+        "heading": "Definitions",
+        "lines": [
+          7837,
+          7843
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "torchrun sets LOCAL_RANK (local rank), RANK (global rank), LOCAL_WORLD_SIZE (equal to --nproc-per-node) and WORLD_SIZE (all workers in the job) for the script.",
+      "quote": "The following environment variables are made available to you in your script: … LOCAL_RANK - The local rank. … RANK - The global rank. … LOCAL_WORLD_SIZE - The local world size (e.g. number of workers running locally); equals to --nproc-per-node specified on torchrun. … WORLD_SIZE - The world size (total number of workers in the job).",
+      "loc": {
+        "heading": "Environment Variables",
+        "lines": [
+          7858,
+          7873
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "torchrun also sets MASTER_ADDR (host of the rank-0 worker) and MASTER_PORT (port for the c10d TCP store).",
+      "quote": "MASTER_ADDR - The FQDN of the host that is running worker with rank 0; used to initialize the Torch Distributed backend. … MASTER_PORT - The port on the MASTER_ADDR that can be used to host the C10d TCP store.",
+      "loc": {
+        "heading": "Environment Variables",
+        "lines": [
+          7878,
+          7881
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "torchrun supports the c10d (recommended), etcd-v2 and etcd (legacy) rendezvous backends.",
+      "quote": "Currently c10d (recommended), etcd-v2, and etcd (legacy) rendezvous backends are supported out of the box.",
+      "loc": {
+        "heading": "Note on rendezvous backend",
+        "lines": [
+          7812,
+          7813
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "Under torchrun the script does not pass RANK manually; it calls init_process_group with the backend.",
+      "quote": "The environment variables necessary to initialize a Torch process group are provided to you by this module, no need for you to pass RANK manually.",
+      "loc": {
+        "heading": "Important Notices",
+        "lines": [
+          7970,
+          7971
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "RANK is not stable across restarts and must not be assumed related to LOCAL_RANK; with elasticity, WORLD_SIZE can change.",
+      "quote": "RANK is NOT stable. Between restarts, the local workers on a node can be assigned a different range of ranks than before. NEVER hard code any assumptions about the stable-ness of ranks or some correlation between RANK and LOCAL_RANK. When using elasticity (min_size!=max_size) DO NOT hard code assumptions about WORLD_SIZE as the world size can change as nodes are allowed to leave and join.",
+      "loc": {
+        "heading": "Important Notices",
+        "lines": [
+          8001,
+          8006
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "The API page is for PyTorch 2.15 and names the class torch.nn.parallel.DistributedDataParallel, owned by torch.nn.parallel.",
+      "quote": "class torch.nn.parallel.DistributedDataParallel(module, device_ids=None, output_device=None, dim=0, broadcast_buffers=None",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1189,
+          1189
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "DistributedDataParallel implements module-level data parallelism on top of torch.distributed by synchronizing gradients across replicas in the given process group (the whole world by default).",
+      "quote": "Implement distributed data parallelism based on torch.distributed at module level. This container provides data parallelism by synchronizing gradients across each model replica. The devices to synchronize across are specified by the input process_group, which is the entire world by default.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1191,
+          1196
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "DDP does not split the input across GPUs; the user does that, for example with a DistributedSampler.",
+      "quote": "Note that DistributedDataParallel does not chunk or otherwise shard the input across participating GPUs; the user is responsible for defining how to do so, for example through the use of a DistributedSampler.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1196,
+          1199
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "Creating DDP requires torch.distributed to be initialized first by init_process_group().",
+      "quote": "Creation of this class requires that torch.distributed to be already initialized, by calling torch.distributed.init_process_group().",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1204,
+          1205
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "DDP is stated to be significantly faster than torch.nn.DataParallel for single-node multi-GPU training.",
+      "quote": "DistributedDataParallel is proven to be significantly faster than torch.nn.DataParallel for single-node multi-GPU data parallel training.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1207,
+          1209
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "On a host with N GPUs DDP should use N processes, each using exactly one GPU.",
+      "quote": "To use DistributedDataParallel on a host with N GPUs, you should spawn up N processes, ensuring that each process exclusively works on a single GPU from 0 to N-1.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1211,
+          1213
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "The DDP page names torch.distributed.launch or torch.multiprocessing.spawn as ways to spawn several processes per node.",
+      "quote": "In order to spawn up multiple processes per node, you can use either torch.distributed.launch or torch.multiprocessing.spawn.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1238,
+          1239
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "bucket_cap_mb sets the size of the gradient buckets in MiB, 25 MiB when None.",
+      "quote": "bucket_cap_mb – DistributedDataParallel will bucket parameters into multiple buckets so that gradient reduction of each bucket can potentially overlap with backward computation. bucket_cap_mb controls the bucket size in MebiBytes (MiB). If None, a default size of 25 MiB will be used.",
+      "loc": {
+        "heading": "DistributedDataParallel",
+        "lines": [
+          1463,
+          1468
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S7",
+      "summary": "DistributedSampler (torch.utils.data, source at v2.15.0) restricts loading to a subset of the dataset; with DDP each process passes one to its DataLoader and loads a subset exclusive to it.",
+      "quote": "Sampler that restricts data loading to a subset of the dataset. It is especially useful in conjunction with :class:`torch.nn.parallel.DistributedDataParallel`. In such a case, each process can pass a :class:`~torch.utils.data.DistributedSampler` instance as a :class:`~torch.utils.data.DataLoader` sampler, and load a subset of the original dataset that is exclusive to it.",
+      "loc": {
+        "heading": "class DistributedSampler(Sampler[_T_co]):",
+        "lines": [
+          22,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "num_replicas is the number of processes (default: world_size of the current group); rank is this process's rank within num_replicas (default from the current group).",
+      "quote": "num_replicas (int, optional): Number of processes participating in distributed training. By default, :attr:`world_size` is retrieved from the current distributed group. rank (int, optional): Rank of the current process within :attr:`num_replicas`. By default, :attr:`rank` is retrieved from the current distributed group.",
+      "loc": {
+        "heading": "class DistributedSampler(Sampler[_T_co]):",
+        "lines": [
+          36,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "set_epoch must be called at the start of each epoch before the DataLoader iterator is created, or every epoch uses the same order.",
+      "quote": "In distributed mode, calling the :meth:`set_epoch` method at the beginning of each epoch **before** creating the :class:`DataLoader` iterator is necessary to make shuffling work properly across multiple epochs. Otherwise, the same ordering will be always used.",
+      "loc": {
+        "heading": "class DistributedSampler(Sampler[_T_co]):",
+        "lines": [
+          53,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S8",
+      "summary": "SyncBatchNorm (torch.nn, source at v2.15.0) is batch normalization whose mean and standard deviation are computed over all mini-batches of the same process group.",
+      "quote": "Applies Batch Normalization over a N-Dimensional input. … The mean and standard-deviation are calculated per-dimension over all mini-batches of the same process groups.",
+      "loc": {
+        "heading": "class SyncBatchNorm(_BatchNorm):",
+        "lines": [
+          655,
+          666
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S8",
+      "summary": "SyncBatchNorm currently supports only DDP with one GPU per process; convert_sync_batchnorm() converts BatchNorm*D layers before wrapping with DDP.",
+      "quote": "Currently :class:`SyncBatchNorm` only supports :class:`~torch.nn.DistributedDataParallel` (DDP) with single GPU per process. Use :meth:`torch.nn.SyncBatchNorm.convert_sync_batchnorm()` to convert :attr:`BatchNorm*D` layer to :class:`SyncBatchNorm` before wrapping Network with DDP.",
+      "loc": {
+        "heading": "class SyncBatchNorm(_BatchNorm):",
+        "lines": [
+          694,
+          698
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S8",
+      "summary": "The process_group argument scopes stat synchronization; the default is the whole world.",
+      "quote": "process_group: synchronization of stats happen within each process group individually. Default behavior is synchronization across the whole world",
+      "loc": {
+        "heading": "class SyncBatchNorm(_BatchNorm):",
+        "lines": [
+          716,
+          718
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S8",
+      "summary": "Statistics are synchronized only in training mode, not after model.eval().",
+      "quote": "Synchronization of batchnorm statistics occurs only while training, i.e. synchronization is disabled when ``model.eval()`` is set or if ``self.training`` is otherwise ``False``.",
+      "loc": {
+        "heading": "class SyncBatchNorm(_BatchNorm):",
+        "lines": [
+          727,
+          729
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S8",
+      "summary": "convert_sync_batchnorm is a class method that converts every BatchNorm*D layer in a model to torch.nn.SyncBatchNorm.",
+      "quote": "Converts all :attr:`BatchNorm*D` layers in the model to :class:`torch.nn.SyncBatchNorm` layers.",
+      "loc": {
+        "heading": "def convert_sync_batchnorm(cls, module, process_group=None):",
+        "lines": [
+          895,
+          895
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "range of rank values",
+      "facts": [
+        "F20",
+        "F14"
+      ],
+      "note": "Same page: get_rank says ranks range 'from 0 to world_size', the init_process_group rank parameter says 'between 0 and world_size-1'."
+    },
+    {
+      "id": "X2",
+      "topic": "which backends / ProcessGroup implementations exist",
+      "facts": [
+        "F48",
+        "F6",
+        "F7",
+        "F8"
+      ],
+      "note": "The DDP design note (written as of v1.4) lists 3 c10d implementations (Gloo, NCCL, MPI); the 2.15 distributed page lists four built-in backends plus ucc, xccl and FAKE."
+    },
+    {
+      "id": "X3",
+      "topic": "which launcher to use",
+      "facts": [
+        "F67",
+        "F35",
+        "F51"
+      ],
+      "note": "The DDP API page names torch.distributed.launch or torch.multiprocessing.spawn; the distributed page says launch is going to be deprecated in favor of torchrun."
+    },
+    {
+      "id": "X4",
+      "topic": "members of ReduceOp",
+      "facts": [
+        "F30",
+        "F31"
+      ],
+      "note": "Same page: ReduceOp's first sentence omits AVG, the next paragraph and the RedOpType member list include AVG."
+    }
+  ]
+}

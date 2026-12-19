@@ -1,0 +1,1205 @@
+{
+  "profile": "ground-truth",
+  "question": "The mechanism step by step, from official pages at TensorFlow 2.22.0: eager ops, tracing and retracing, TraceType and ConcreteFunction dispatch, input_signature and reduce_retracing, AutoGraph conversion, Python side effects versus tf.print, tf.Variable creation on the first call, GradientTape recording/watching/persistence/None gradients/dtypes, dtype and shape rules (no implicit casting, broadcasting); every rule with its modal verb and every default and limit.",
+  "terms": [
+    "tf.Tensor",
+    "dtype",
+    "shape",
+    "rank",
+    "axis",
+    "immutable",
+    "broadcasting",
+    "eager execution",
+    "graph execution",
+    "non-strict execution",
+    "tf.function",
+    "PolymorphicFunction",
+    "ConcreteFunction",
+    "AtomicFunction",
+    "tracing",
+    "retracing",
+    "TraceType",
+    "FunctionType",
+    "input_signature",
+    "reduce_retracing",
+    "get_concrete_function",
+    "AutoGraph",
+    "tf.GradientTape",
+    "watch",
+    "watched_variables",
+    "watch_accessed_variables",
+    "persistent=True",
+    "unconnected_gradients"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.tensorflow.org/guide/function?hl=en",
+      "cache": "cache/461046a5bca1.txt",
+      "fetched": "2026-12-16T08:34:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide on tensorflow.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.tensorflow.org/guide/autodiff?hl=en",
+      "cache": "cache/7a64323cff09.txt",
+      "fetched": "2026-12-16T08:27:28Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide on tensorflow.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/function?hl=en",
+      "cache": "cache/5375d6271f18.txt",
+      "fetched": "2026-12-16T08:34:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow API reference, page labelled TensorFlow v2.22.0)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/tensorflow/tensorflow/blob/v2.22.0/tensorflow/python/autograph/g3doc/reference/limitations.md",
+      "cache": "cache/1d7205db90a8.txt",
+      "fetched": "2026-12-16T08:34:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow repository docs at release tag v2.22.0)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://www.tensorflow.org/guide/tensor?hl=en",
+      "cache": "cache/44550fe17e05.txt",
+      "fetched": "2026-12-16T08:34:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide on tensorflow.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://www.tensorflow.org/guide/intro_to_graphs?hl=en",
+      "cache": "cache/aa5fcaed2750.txt",
+      "fetched": "2026-12-16T08:27:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide on tensorflow.org)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Tracing is the first stage: tf.function creates a new tf.Graph, Python runs normally, and TensorFlow ops are deferred (captured into the graph, not run).",
+      "quote": "In the first stage, referred to as \"tracing\", tf.function creates a new tf.Graph. Python code runs normally, but all TensorFlow operations (like adding two Tensors) are deferred: they are captured by the tf.Graph and not run.",
+      "loc": {
+        "heading": "What is \"tracing\"?",
+        "lines": [
+          529,
+          529
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The second stage runs the graph; tf.function does not always trace, and when it traces the run stage follows immediately.",
+      "quote": "In the second stage, a tf.Graph which contains everything that was deferred in the first stage is run. … Depending on its inputs, tf.function will not always run the first stage when it is called. … When tf.function does decide to trace, the tracing stage is immediately followed by the second stage, so calling the tf.function both creates and runs the tf.Graph.",
+      "loc": {
+        "heading": "What is \"tracing\"?",
+        "lines": [
+          531,
+          535
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Repeated calls with the same argument type skip tracing and reuse the earlier graph.",
+      "quote": "if you repeatedly call a tf.function with the same argument type, TensorFlow will skip the tracing stage and reuse a previously traced graph, as the generated graph would be identical.",
+      "loc": {
+        "heading": "What is \"tracing\"?",
+        "lines": [
+          560,
+          560
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Terminology: a graph is specialized to its input types; each traced graph has a ConcreteFunction; tf.function keeps a cache of them and returns a PolymorphicFunction.",
+      "quote": "An instance of tf.Graph is specialized to the specific input types it was traced with. Differing types require retracing. Each traced tf.Graph has a corresponding ConcreteFunction. A tf.function manages a cache of ConcreteFunctions and picks the right one for your inputs. tf.function wraps the Python function that will be traced, returning a tf.types.experimental.PolymorphicFunction object.",
+      "loc": {
+        "heading": "What is \"tracing\"?",
+        "lines": [
+          598,
+          604
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Dispatch: each argument's TraceType builds a FunctionType, which is compared with the FunctionTypes of existing ConcreteFunctions; a match is called, otherwise a new ConcreteFunction is traced.",
+      "quote": "When called, a tf.function first evaluates the type of each input argument using the tf.types.experimental.TraceType of each argument. This is used to construct a tf.types.experimental.FunctionType describing the signature of the desired ConcreteFunction. We compare this FunctionType to the FunctionTypes of existing ConcreteFunctions. If a matching ConcreteFunction is found, the call is dispatched to it. If no match is found, a new ConcreteFunction is traced for the desired FunctionType.",
+      "loc": {
+        "heading": "Rules of tracing",
+        "lines": [
+          608,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "With several matches the most specific signature wins; matching is by subtyping, e.g. TensorShape([1, 2]) is a subtype of TensorShape([None, None]).",
+      "quote": "If multiple matches are found, the most specific signature is chosen. Matching is done by subtyping, much like normal function calls in C++ or Java, for instance. For example, TensorShape([1, 2]) is a subtype of TensorShape([None, None])",
+      "loc": {
+        "heading": "Rules of tracing",
+        "lines": [
+          610,
+          610
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "A Tensor's TraceType is its dtype and shape; a Variable's adds a unique resource ID.",
+      "quote": "For Tensor, the type is parameterized by the Tensor's dtype and shape; ranked shapes are a subtype of unranked shapes; fixed dimensions are a subtype of unknown dimensions … For Variable, the type is similar to Tensor, but also includes a unique resource ID of the variable, necessary to correctly wire control dependencies",
+      "loc": {
+        "heading": "Rules of tracing",
+        "lines": [
+          614,
+          616
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "A Python primitive's TraceType is the value itself (3 gives LiteralTraceType<3>); lists/tuples are typed by element order, dicts ignore key order.",
+      "quote": "For Python primitive values, the type corresponds to the value itself. For example, the TraceType of the value 3 is LiteralTraceType<3>, not int.",
+      "loc": {
+        "heading": "Rules of tracing",
+        "lines": [
+          618,
+          618
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Other Python objects get a generic TraceType matched first by id()/is, then by ==, holding only a weakref; a mutated object still matches.",
+      "quote": "First it checks if the object is the same object used in the previous trace (using Python id() or is). Note that this will still match if the object has changed, so if you use Python objects as tf.function arguments it's best to use immutable ones. Next it checks if the object is equal to the object used in the previous trace (using Python ==). Note that this procedure only keeps a weakref to the object and hence only works as long as the object is in scope/not deleted.",
+      "loc": {
+        "heading": "Rules of tracing",
+        "lines": [
+          628,
+          632
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Objects implementing __tf_tracing_type__ use its return value; changes to global or free variables alone do not cause a new trace.",
+      "quote": "For Python objects which implement the __tf_tracing_type__ method, the type is whatever that method returns. … Note: TraceType is based on the tf.function input parameters so changes to global and free variables alone will not create a new trace.",
+      "loc": {
+        "heading": "Rules of tracing",
+        "lines": [
+          624,
+          634
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A fixed input_signature limits tf.function to one FunctionType; calls that do not fit it raise an error.",
+      "quote": "This forces tf.function to constrain itself to only one tf.types.experimental.FunctionType composed of the types enumerated by the input_signature. Calls that cannot be dispatched to this FunctionType will throw an error.",
+      "loc": {
+        "heading": "Pass a fixed input_signature to tf.function",
+        "lines": [
+          644,
+          644
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "reduce_retracing makes tf.function find supertypes of observed inputs and trace more general graphs; less efficient than input_signature.",
+      "quote": "When reduce_retracing is enabled, tf.function automatically identifies supertypes of the input types it is observing and chooses to trace more generalized graphs automatically. It is less efficient than setting the input_signature directly but useful when many types need to be supported.",
+      "loc": {
+        "heading": "Use reduce_retracing for automatic flexibility",
+        "lines": [
+          700,
+          700
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Separate tf.function objects never share traces; making a new one is the way to force retracing.",
+      "quote": "If you need to force retracing, create a new tf.function. Separate tf.function objects are guaranteed not to share traces.",
+      "loc": {
+        "heading": "Pass tensors instead of python literals",
+        "lines": [
+          759,
+          759
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Since TensorFlow 2.3, Python arguments stay in a concrete function's signature, fixed to the value used at trace time (before 2.3 they were removed).",
+      "quote": "Prior to TensorFlow 2.3, Python arguments were simply removed from the concrete function's signature. Starting with TensorFlow 2.3, Python arguments remain in the signature, but are constrained to take the value set during tracing.",
+      "loc": {
+        "heading": "Using a concrete trace with incompatible types will throw an error",
+        "lines": [
+          915,
+          915
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "A ConcreteFunction's graph is run through a tf.types.experimental.AtomicFunction, since tf.Graphs are not directly callable.",
+      "quote": "In reality, tf.Graphs are not directly callable. We actually use an tf.types.experimental.AtomicFunction to perform the computations described by the tf.Graph.",
+      "loc": {
+        "heading": "Using a concrete trace with incompatible types will throw an error",
+        "lines": [
+          986,
+          986
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Python print runs only during tracing; tf.print runs on every call.",
+      "quote": "Plain old Python print calls only execute during tracing, helping you track down when your function gets (re)traced. tf.print calls will execute every time, and can help you track down intermediate values during execution.",
+      "loc": {
+        "heading": "Debugging",
+        "lines": [
+          1001,
+          1003
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "AutoGraph is on by default in tf.function and converts a subset of Python, including if/for/while, into graph ops.",
+      "quote": "AutoGraph is a library that is on by default in tf.function, and transforms a subset of Python eager code into graph-compatible TensorFlow ops. This includes control flow like if, for, while.",
+      "loc": {
+        "heading": "AutoGraph transformations",
+        "lines": [
+          1011,
+          1011
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "An if is converted to tf.cond only when its condition is a Tensor; otherwise it runs as a Python conditional during tracing and only one branch enters the graph, while tf.cond adds both.",
+      "quote": "AutoGraph will convert some if <condition> statements into the equivalent tf.cond calls. This substitution is made if <condition> is a Tensor. Otherwise, the if statement is executed as a Python conditional. A Python conditional executes during tracing, so exactly one branch of the conditional will be added to the graph. … tf.cond traces and adds both branches of the conditional to the graph, dynamically selecting a branch at execution time.",
+      "loc": {
+        "heading": "Conditionals",
+        "lines": [
+          1093,
+          1097
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "for over a Tensor and while with a Tensor condition become tf.while_loop (for over a tf.data.Dataset becomes Dataset ops); otherwise they run as Python loops.",
+      "quote": "for x in y: if y is a Tensor, convert to tf.while_loop. In the special case where y is a tf.data.Dataset, a combination of tf.data.Dataset ops are generated. while <condition>: if <condition> is a Tensor, convert to tf.while_loop.",
+      "loc": {
+        "heading": "Loops",
+        "lines": [
+          1158,
+          1160
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "A Python loop unrolls during tracing (ops per iteration); a TensorFlow loop traces its body once and picks the iteration count at run time.",
+      "quote": "A Python loop executes during tracing, adding additional ops to the tf.Graph for every iteration of the loop. A TensorFlow loop traces the body of the loop, and dynamically selects how many iterations to run at execution time. The loop body only appears once in the generated tf.Graph.",
+      "loc": {
+        "heading": "Loops",
+        "lines": [
+          1162,
+          1164
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "Appending to a Python list in a dynamically unrolled loop does not work as expected; tf.TensorArray is the tool for accumulating.",
+      "quote": "However, as these are Python side effects, they will not work as expected in a dynamically unrolled loop. Use tf.TensorArray to accumulate results from a dynamically unrolled loop.",
+      "loc": {
+        "heading": "Accumulating values in a loop",
+        "lines": [
+          1207,
+          1207
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "Python side effects run only on the first call for a given set of inputs; later calls re-execute the traced graph without the Python code.",
+      "quote": "Side effects, like printing, appending to lists, and mutating globals, can behave unexpectedly inside a tf.function, sometimes executing twice or not all. They only happen the first time you call a tf.function with a set of inputs. Afterwards, the traced tf.Graph is reexecuted, without executing the Python code.",
+      "loc": {
+        "heading": "Executing Python side effects",
+        "lines": [
+          1248,
+          1248
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "Rule of thumb: avoid relying on Python side effects; use tf.data, tf.print, tf.summary, tf.Variable.assign and tf.TensorArray to run on every call.",
+      "quote": "The general rule of thumb is to avoid relying on Python side effects in your logic and only use them to debug your traces. Otherwise, TensorFlow APIs like tf.data, tf.print, tf.summary, tf.Variable.assign, and tf.TensorArray are the best way to ensure your code will be executed by the TensorFlow runtime with each call.",
+      "loc": {
+        "heading": "Executing Python side effects",
+        "lines": [
+          1250,
+          1250
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "Changing Python globals and free variables is a side effect that happens only during tracing (the list append in the example happens once over three calls).",
+      "quote": "Changing Python global and free variables counts as a Python side effect, so it only happens during tracing.",
+      "loc": {
+        "heading": "Changing Python global and free variables",
+        "lines": [
+          1296,
+          1296
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "A Python integer counter guarding a variable update is captured at the first trace, so the guarded assign_add is recorded unconditionally and runs on every call.",
+      "quote": "because it is a python integer and not a TensorFlow object, it's value is captured during the first trace. When the tf.function is used, the assign_add will be recorded unconditionally in the underlying graph. Therefore v will increase by 1, every time the tf.function is called.",
+      "loc": {
+        "heading": "Changing Python global and free variables",
+        "lines": [
+          1313,
+          1313
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "tf.function supports only singleton tf.Variables created on the first call; creating one on every call raises ValueError.",
+      "quote": "tf.function only supports singleton tf.Variables created once on the first call, and reused across subsequent function calls. The code snippet below would create a new tf.Variable in every function call, which results in a ValueError exception.",
+      "loc": {
+        "heading": "Creating tf.Variables",
+        "lines": [
+          1947,
+          1947
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "The exact ValueError text for creating variables after the first call.",
+      "quote": "tf.function only supports singleton tf.Variables created on the first call. Make sure the tf.Variable is only created once or created outside tf.function.",
+      "loc": {
+        "heading": "Creating tf.Variables",
+        "lines": [
+          1971,
+          1971
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Defaults of tf.function in v2.22.0: input_signature=None, autograph=True, jit_compile=None, reduce_retracing=False; it returns a PolymorphicFunction.",
+      "quote": "input_signature=None, autograph=True, jit_compile=None, reduce_retracing=False,",
+      "loc": {
+        "heading": "tf.compat.v1.function",
+        "lines": [
+          11000,
+          11003
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "experimental_relax_shapes is deprecated in favour of reduce_retracing, and experimental_compile in favour of jit_compile.",
+      "quote": "experimental_compile is deprecated, use jit_compile instead … experimental_relax_shapes is deprecated, use reduce_retracing instead",
+      "loc": {
+        "heading": "tf.compat.v1.function",
+        "lines": [
+          11043,
+          11047
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "Only TensorFlow operations are guaranteed to run and produce fresh results on each call; non-TF operations run only under special conditions.",
+      "quote": "The trace-compilation allows non-TensorFlow operations to execute, but under special conditions. In general, only TensorFlow operations are guaranteed to run and create fresh results whenever the PolymorphicFunction is called.",
+      "loc": {
+        "heading": "tf.compat.v1.function",
+        "lines": [
+          11071,
+          11073
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Python side effects (list appends, print) happen once at trace time; to run each call they need to be TF ops.",
+      "quote": "Important: Any Python side-effects (appending to a list, printing with print, etc) will only happen once, when func is traced. To have side-effects executed into your tf.function they need to be written as TF ops:",
+      "loc": {
+        "heading": "Features",
+        "lines": [
+          11111,
+          11114
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Pure Python values are treated as compile-time constants: a separate graph is built for each set of Python arguments.",
+      "quote": "tf.function treats any pure Python values as opaque objects (best thought of as compile-time constants), and builds a separate tf.Graph for each set of Python arguments that it encounters.",
+      "loc": {
+        "heading": "tf.function creates polymorphic callables",
+        "lines": [
+          11142,
+          11144
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "ConcreteFunctions are traced on the fly for new TF types or shapes or new Python values; retracing can be considerably slower than running a traced graph.",
+      "quote": "ConcreteFunctions are built (traced) on the fly, as the PolymorphicFunction is called with new TensorFlow types or shapes, or with new Python values as arguments. When PolymorphicFunction builds a new trace, it is said that func is retraced. Retracing is a frequent performance concern for tf.function as it can be considerably slower than executing a graph that's already been traced.",
+      "loc": {
+        "heading": "Retracing",
+        "lines": [
+          11170,
+          11176
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Passing Python scalars or lists usually retraces; pass numeric arguments as Tensors when possible, and use Python numbers only for few distinct values.",
+      "quote": "Caution: Passing python scalars or lists as arguments to tf.function will usually retrace. To avoid this, pass numeric arguments as Tensors whenever possible: … Python numerical arguments should only be used when they take few distinct values, such as hyperparameters like the number of layers in a neural network.",
+      "loc": {
+        "heading": "Retracing",
+        "lines": [
+          11179,
+          11196
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "For Tensor arguments a new ConcreteFunction is created for every unique set of input shapes and dtypes; an input signature of tf.TensorSpec ensures only one is created.",
+      "quote": "For Tensor arguments, PolymorphicFunctioncreates a new ConcreteFunction for every unique set of input shapes and datatypes. … This ensures only one ConcreteFunction is created, and restricts the PolymorphicFunction to the specified shapes and types.",
+      "loc": {
+        "heading": "Input signatures",
+        "lines": [
+          11200,
+          11217
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "tf.function only allows creating new tf.Variable objects on the first call; creating variables outside tf.function is recommended.",
+      "quote": "tf.function only allows creating new tf.Variable objects when it is called for the first time: … In general, it is recommended to create tf.Variables outside of tf.function.",
+      "loc": {
+        "heading": "Variables may only be created once",
+        "lines": [
+          11231,
+          11245
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "Python operations run only once per trace; TF ops depending on their results get those results frozen into the graph.",
+      "quote": "However, when the function is executed, only the TensorFlow operations will run. The Python operations run only once, at trace time. If TensorFlow operations depend on results from Python operations, those results will be frozen into the graph.",
+      "loc": {
+        "heading": "Python operations execute only once per trace",
+        "lines": [
+          11271,
+          11275
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "input_signature: with None, a function is instantiated per inferred signature; when set, every input must be a Tensor and func cannot take **kwargs.",
+      "quote": "If None, a separate function is instantiated for each inferred input signature. If input_signature is specified, every input to func must be a Tensor, and func cannot accept **kwargs.",
+      "loc": {
+        "heading": "input_signature",
+        "lines": [
+          11313,
+          11315
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "Data-dependent Python control flow requires autograph=True.",
+      "quote": "Whether autograph should be applied on func before tracing a graph. Data-dependent Python control flow statements require autograph=True.",
+      "loc": {
+        "heading": "autograph",
+        "lines": [
+          11321,
+          11323
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "reduce_retracing=True makes tf.function try to retrace less, e.g. with more generic shapes; user objects control this through their TraceType.",
+      "quote": "When True, tf.function attempts to reduce the amount of retracing, for example by using more generic shapes. This can be controlled for user objects by customizing their associated tf.types.experimental.TraceType.",
+      "loc": {
+        "heading": "reduce_retracing",
+        "lines": [
+          11347,
+          11350
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "jit_compile=None (default) uses XLA on TPU only; True requires the whole function to be XLA-compilable or InvalidArgumentError is thrown.",
+      "quote": "If set to True, the whole function needs to be compilable by XLA, or an errors.InvalidArgumentError is thrown. If None (default), compiles the function with XLA when running on TPU and goes through the regular function execution path when running on other devices.",
+      "loc": {
+        "heading": "jit_compile",
+        "lines": [
+          11333,
+          11337
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S2",
+      "summary": "GradientTape records operations run inside its context and computes gradients with reverse mode differentiation.",
+      "quote": "TensorFlow \"records\" relevant operations executed inside the context of a tf.GradientTape onto a \"tape\". TensorFlow then uses that tape to compute the gradients of a \"recorded\" computation using reverse mode differentiation.",
+      "loc": {
+        "heading": "Gradient tapes",
+        "lines": [
+          444,
+          444
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S2",
+      "summary": "By default the tape records all operations after a trainable tf.Variable is accessed; a tf.Tensor is not watched and a non-trainable variable gives no gradient.",
+      "quote": "The default behavior is to record all operations after accessing a trainable tf.Variable. … For example, the following fails to calculate a gradient because the tf.Tensor is not \"watched\" by default, and the tf.Variable is not trainable:",
+      "loc": {
+        "heading": "Controlling what the tape watches",
+        "lines": [
+          520,
+          528
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S2",
+      "summary": "watched_variables lists the watched variables; watch(x) is needed to record gradients for a tf.Tensor; watch_accessed_variables=False disables watching all variables.",
+      "quote": "To record gradients with respect to a tf.Tensor, you need to call GradientTape.watch(x): … Conversely, to disable the default behavior of watching all tf.Variables, set watch_accessed_variables=False when creating the gradient tape.",
+      "loc": {
+        "heading": "Controlling what the tape watches",
+        "lines": [
+          560,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S2",
+      "summary": "Tape resources are released by default when gradient() is called; persistent=True allows several gradient() calls and frees resources when the tape is garbage collected.",
+      "quote": "By default, the resources held by a GradientTape are released as soon as the GradientTape.gradient method is called. To compute multiple gradients over the same computation, create a gradient tape with persistent=True. This allows multiple calls to the gradient method as resources are released when the tape object is garbage collected.",
+      "loc": {
+        "heading": "Intermediate results",
+        "lines": [
+          614,
+          614
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S2",
+      "summary": "With persistent=True nothing is discarded (ops like ReLU are not pruned), so peak memory is higher.",
+      "quote": "For efficiency, some ops (like ReLU) don't need to keep their intermediate results and they are pruned during the forward pass. However, if you use persistent=True on your tape, nothing is discarded and your peak memory usage will be higher.",
+      "loc": {
+        "heading": "Intermediate results",
+        "lines": [
+          636,
+          636
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S2",
+      "summary": "Python control flow is handled because the tape records operations as they execute.",
+      "quote": "Because a gradient tape records operations as they are executed, Python control flow is naturally handled (for example, if and while statements).",
+      "loc": {
+        "heading": "Control flow",
+        "lines": [
+          700,
+          700
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S2",
+      "summary": "gradient() returns None when the target is not connected to the source.",
+      "quote": "When a target is not connected to a source, gradient will return None.",
+      "loc": {
+        "heading": "Cases where gradient returns None",
+        "lines": [
+          736,
+          736
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S2",
+      "summary": "Integers and strings are not differentiable; watching an int tensor logs a warning that the watched dtype must be floating and the gradient is None.",
+      "quote": "Integers and strings are not differentiable. If a calculation path uses these data types there will be no gradient.",
+      "loc": {
+        "heading": "3. Took gradients through an integer or string",
+        "lines": [
+          791,
+          791
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S2",
+      "summary": "Exact warning text when a non-floating tensor is watched.",
+      "quote": "The dtype of the watched tensor must be floating (e.g. tf.float32), got tf.int32",
+      "loc": {
+        "heading": "3. Took gradients through an integer or string",
+        "lines": [
+          803,
+          803
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S2",
+      "summary": "TensorFlow does not cast between types automatically, so mixing dtypes usually gives a type error.",
+      "quote": "TensorFlow doesn't automatically cast between types, so, in practice, you'll often get a type error instead of a missing gradient.",
+      "loc": {
+        "heading": "3. Took gradients through an integer or string",
+        "lines": [
+          806,
+          806
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S2",
+      "summary": "State stops gradients: reading a stateful object (variable, Dataset iterator, queue) only exposes its current state.",
+      "quote": "State stops gradients. When you read from a stateful object, the tape can only observe the current state, not the history that lead to it.",
+      "loc": {
+        "heading": "4. Took gradients through a stateful object",
+        "lines": [
+          810,
+          810
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S2",
+      "summary": "Ops registered as non-differentiable return None; a float op with no registered gradient raises an error instead.",
+      "quote": "Some tf.Operations are registered as being non-differentiable and will return None. Others have no gradient registered. … If you attempt to take a gradient through a float op that has no gradient registered the tape will throw an error instead of silently returning None.",
+      "loc": {
+        "heading": "No gradient registered",
+        "lines": [
+          834,
+          838
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S2",
+      "summary": "unconnected_gradients=tf.UnconnectedGradients.ZERO returns zeros instead of None for unconnected gradients.",
+      "quote": "You can decide what to return when you have unconnected gradients using the unconnected_gradients argument: … print(tape.gradient(z, x, unconnected_gradients=tf.UnconnectedGradients.ZERO))",
+      "loc": {
+        "heading": "Zeros instead of None",
+        "lines": [
+          860,
+          867
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S2",
+      "summary": "Elsewhere the page says the tape automatically watches a tf.Variable, without the trainable condition.",
+      "quote": "you saw that the tape will automatically watch a tf.Variable but not a tf.Tensor.",
+      "loc": {
+        "heading": "1. Replaced a variable with a tensor",
+        "lines": [
+          751,
+          751
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "AutoGraph on plain Python should change nothing; limitations apply to TensorFlow control flow (e.g. if with a tf.Tensor condition).",
+      "quote": "When AutoGraph is applied to normal Python code, you should expect no change in functionality. However, when applied to TensorFlow control flow (for example, an if statement with a `tf.Tensor` condition), there are certain limitations.",
+      "loc": {
+        "heading": "## Limitations",
+        "lines": [
+          11,
+          15
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "No undefined or None tensor values: a variable created inside TF control flow and used after it must be defined before it.",
+      "quote": "TensorFlow does not support undefined or `None` values. All tensors must have a value. … If a variable is created inside control flow, and used after, then it must be defined before the control flow statement:",
+      "loc": {
+        "heading": "### Undefined and None values in TensorFlow",
+        "lines": [
+          25,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "Since TF 2.4 a loop-local variable may be used after the loop if it does not depend on previous iterations, but the loop must run at least once or a runtime error is raised.",
+      "quote": "As long as it doesn't depend on previous iterations, the variable may also be used after the loop, however in that case the loop must execute at least one iteration, and will raise a runtime error otherwise.",
+      "loc": {
+        "heading": "### Undefined and None values in TensorFlow",
+        "lines": [
+          99,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S4",
+      "summary": "These restrictions do not apply in eager control flow, which is Python control flow.",
+      "quote": "Note: `None` values and undefined symbols are allowed in Eager control flow, because Eager execution uses Python control flow, rather than TensorFlow control flow ops.",
+      "loc": {
+        "heading": "### Undefined and None values in TensorFlow",
+        "lines": [
+          127,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S4",
+      "summary": "Only TensorFlow objects should be used for side effects; tf.Variable changes are tracked by automatic control dependencies, not code analysis.",
+      "quote": "Only TensorFlow objects should be used for side effects. … Note: Modifications to TensorFlow objects, such as `tf.Variable`, are tracked using a different mechanism (automatic control dependencies) which does not rely on code analysis.",
+      "loc": {
+        "heading": "### Indirect modifications and hidden side effects in TensorFlow control flow",
+        "lines": [
+          162,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S4",
+      "summary": "Python collections are fine only as fixed structures; modifying them inside TF control flow is not allowed, use tf.TensorArray.",
+      "quote": "Python collections are okay to use when they represent a fixed structure (that is, `list`s don't change length, `dict`s don't add or remove keys).",
+      "loc": {
+        "heading": "### Python collections in TensorFlow control flow",
+        "lines": [
+          404,
+          405
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S4",
+      "summary": "Tensors must keep consistent shapes and dtypes across TF control flow paths.",
+      "quote": "Unlike Python, TensorFlow has limited support for dynamic typing. This means that tensors must maintain consistent shapes and dtypes across control flow paths.",
+      "loc": {
+        "heading": "### Shape and dtype consistency in TensorFlow control flow",
+        "lines": [
+          521,
+          523
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S4",
+      "summary": "Dtypes must match across all paths in conditionals and loops; a conditionally set tensor must have the same shape and dtype in both branches.",
+      "quote": "The dtypes across all code paths must be consistent in conditionals and loops. For example, if a `tf.cond` (and correspondingly, an AutoGraph `if`) sets a tensor value conditionally, then that tensor must have the same shape and dtype in both branches of the conditional.",
+      "loc": {
+        "heading": "#### Consistency of dtype",
+        "lines": [
+          628,
+          632
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S4",
+      "summary": "Shapes must be consistent in loops only (use shape_invariants to change them); conditionals may have inconsistent shapes, giving a partially dynamic shape.",
+      "quote": "The shapes across all code paths must be consistent in loops only. When tensors do need to change shape across iterations, use `shape_invariants`. Note: Shapes are allowed to be inconsistent in conditionals. The result will be a partially dynamic shape.",
+      "loc": {
+        "heading": "#### Consistency of shape",
+        "lines": [
+          672,
+          676
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S4",
+      "summary": "A program that starts as Python control flow and turns into TensorFlow control flow raises an error.",
+      "quote": "However, one could also write (illegal) programs which start as Python control flow, then turn into TensorFlow control flow. In such cases, an error will be raised.",
+      "loc": {
+        "heading": "### Consistency of control flow types",
+        "lines": [
+          708,
+          710
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "Tensors are multi-dimensional arrays of one dtype and are immutable.",
+      "quote": "Tensors are multi-dimensional arrays with a uniform type (called a dtype). … All tensors are immutable like Python numbers and strings: you can never update the contents of a tensor, only create a new one.",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          422,
+          426
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "Rank is the number of axes; an axis or dimension is one particular dimension.",
+      "quote": "Rank: Number of tensor axes. A scalar has rank 0, a vector has rank 1, a matrix is rank 2. … Axis or Dimension: A particular dimension of a tensor.",
+      "loc": {
+        "heading": "About shapes",
+        "lines": [
+          612,
+          614
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "Base tf.Tensor must be rectangular; ragged and sparse tensors handle other shapes.",
+      "quote": "The base tf.Tensor class requires tensors to be \"rectangular\"---that is, along each axis, every element is the same size.",
+      "loc": {
+        "heading": "Basics",
+        "lines": [
+          530,
+          530
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "Shapes with None axes or unknown rank occur only in symbolic graph-building APIs, except for tf.RaggedTensor.",
+      "quote": "Either the shape contains a None (an axis-length is unknown) or the whole shape is None (the rank of the tensor is unknown). Except for tf.RaggedTensor, such shapes will only occur in the context of TensorFlow's symbolic, graph-building APIs:",
+      "loc": {
+        "heading": "About shapes",
+        "lines": [
+          879,
+          881
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "Default dtypes: Python ints become tf.int32 and Python floats tf.float32; otherwise NumPy rules; explicit casts use tf.cast.",
+      "quote": "TensorFlow converts Python integers to tf.int32 and Python floating point numbers to tf.float32. Otherwise TensorFlow uses the same rules NumPy uses when converting to arrays.",
+      "loc": {
+        "heading": "More on DTypes",
+        "lines": [
+          893,
+          893
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "Broadcasting stretches smaller tensors under certain conditions; a scalar is broadcast to the other argument's shape and length-1 axes can stretch.",
+      "quote": "In short, under certain conditions, smaller tensors are \"stretched\" automatically to fit larger tensors when running combined operations on them. … In that case, the scalar is broadcast to be the same shape as the other argument.",
+      "loc": {
+        "heading": "Broadcasting",
+        "lines": [
+          907,
+          909
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S5",
+      "summary": "Axes with length 1 can be stretched, and both arguments can be stretched in one computation; broadcasting does not materialize the expanded tensors.",
+      "quote": "Likewise, axes with length 1 can be stretched out to match the other arguments. Both arguments can be stretched in the same computation.",
+      "loc": {
+        "heading": "Broadcasting",
+        "lines": [
+          924,
+          924
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S5",
+      "summary": "Broadcasting usually never materializes the expanded tensors in memory, unlike tf.broadcast_to.",
+      "quote": "Most of the time, broadcasting is both time and space efficient, as the broadcast operation never materializes the expanded tensors in memory.",
+      "loc": {
+        "heading": "Broadcasting",
+        "lines": [
+          968,
+          968
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "Eager execution runs TensorFlow ops from Python one at a time and returns results to Python.",
+      "quote": "In the previous three guides, you ran TensorFlow eagerly. This means TensorFlow operations are executed by Python, operation by operation, and return results back to Python.",
+      "loc": {
+        "heading": "What are graphs?",
+        "lines": [
+          433,
+          433
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S6",
+      "summary": "Graphs are data structures of tf.Operation and tf.Tensor objects in a tf.Graph context; they can be saved, run and restored without the Python code.",
+      "quote": "Graphs are data structures that contain a set of tf.Operation objects, which represent units of computation; and tf.Tensor objects, which represent the units of data that flow between operations.",
+      "loc": {
+        "heading": "What are graphs?",
+        "lines": [
+          437,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S6",
+      "summary": "tf.function executes as a graph by default; tf.config.run_functions_eagerly(True) turns off graph creation and runs the code normally.",
+      "quote": "By default, tf.function executes its code as a graph:",
+      "loc": {
+        "heading": "Graph execution vs. eager execution",
+        "lines": [
+          1079,
+          1079
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S6",
+      "summary": "run_functions_eagerly(True) switches off tf.function's graph creation and running.",
+      "quote": "you can make it execute eagerly with tf.config.run_functions_eagerly(True). This is a switch that turns off tf.function's ability to create and run graphs, instead of executing the code normally.",
+      "loc": {
+        "heading": "Graph execution vs. eager execution",
+        "lines": [
+          1098,
+          1098
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S6",
+      "summary": "Non-strict execution: a graph runs only ops needed for observable effects (return value, tf.print and other I/O, tf.debugging asserts, tf.Variable mutations), unlike eager.",
+      "quote": "Graph execution only executes the operations necessary to produce the observable effects, which include: … This behavior is usually known as \"Non-strict execution\", and differs from eager execution, which steps through all of the program operations, needed or not.",
+      "loc": {
+        "heading": "Non-strict execution",
+        "lines": [
+          1151,
+          1163
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S6",
+      "summary": "Runtime error checking is not an observable effect: a skipped op raises no error, so a graph must not be relied on to raise.",
+      "quote": "In particular, runtime error checking does not count as an observable effect. If an operation is skipped because it is unnecessary, it cannot raise any runtime errors.",
+      "loc": {
+        "heading": "Non-strict execution",
+        "lines": [
+          1165,
+          1165
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S6",
+      "summary": "tf.function uses AutoGraph (tf.autograph) to turn Python-specific logic into graph-generating code.",
+      "quote": "tf.function uses a library called AutoGraph (tf.autograph) to convert Python code into graph-generating code.",
+      "loc": {
+        "heading": "What are graphs?",
+        "lines": [
+          525,
+          525
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S2",
+      "summary": "Control statements themselves are not differentiable; the gradient through the condition variable is always None.",
+      "quote": "Just remember that the control statements themselves are not differentiable, so they are invisible to gradient-based optimizers.",
+      "loc": {
+        "heading": "Control flow",
+        "lines": [
+          724,
+          724
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S2",
+      "summary": "Leaving TensorFlow (for example, computing in NumPy) breaks the recorded gradient path.",
+      "quote": "The tape can't record the gradient path if the calculation exits TensorFlow.",
+      "loc": {
+        "heading": "2. Did calculations outside of TensorFlow",
+        "lines": [
+          769,
+          769
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "must a conditionally set tensor keep the same shape in both branches?",
+      "facts": [
+        "F63",
+        "F64"
+      ],
+      "note": "the same AutoGraph limitations page says 'same shape and dtype in both branches' and, a few lines later, that shapes may be inconsistent in conditionals"
+    },
+    {
+      "id": "X2",
+      "topic": "which variables does GradientTape watch by default?",
+      "facts": [
+        "F43",
+        "F55"
+      ],
+      "note": "one passage states the trainable condition; a later passage on the same page says any tf.Variable and drops it"
+    },
+    {
+      "id": "X3",
+      "topic": "do variables have to be created only on the first call?",
+      "facts": [
+        "F26",
+        "F36"
+      ],
+      "note": "the guide says 'singleton tf.Variables created once on the first call'; the API page says new tf.Variable objects only on the first call and recommends creating them outside tf.function"
+    }
+  ]
+}

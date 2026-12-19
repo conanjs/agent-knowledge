@@ -235,9 +235,38 @@ Feature: Research verifier, Stage 1 helpers
       ledger ground-truth: 3 sources (2 counted, cap 1), 4 facts (4 at their place), 1 conflict: 1 error, 0 warnings
       """
 
+  Scenario: ledger takes a profile's own cap over the cap of every profile
+    When the tool runs with arguments:
+      """
+      ledger
+      {root}/ledger-run
+      ground-truth
+      --cap
+      1
+      --cap
+      ground-truth=2
+      """
+    Then it exits with 0 and prints:
+      """
+      ledger ground-truth: 3 sources (2 counted, cap 2), 4 facts (4 at their place), 1 conflict: 0 errors, 0 warnings
+      """
+
+  Scenario: ledger refuses a cap that is not a positive number
+    When the tool runs with arguments:
+      """
+      ledger
+      {root}/ledger-run
+      --cap
+      ground-truth=none
+      """
+    Then it exits with 2 and prints:
+      """
+      usage: node evaluate-research.mjs ranks <doc.md> | quotes <verdict.json> <input-dir> | verdict <verdict.json> [--write] | stage1 <run> <n> [--out <dir>] [--cap <n> | --cap <profile>=<n>]... [--sample <k> --seed <s> [--include <regex>...]] | ledger <run> [<profile>...] [--cap <n> | --cap <profile>=<n>]...
+      """
+
   Scenario: No command prints the usage and exits with 2
     When the tool runs
     Then it exits with 2 and prints:
       """
-      usage: node evaluate-research.mjs ranks <doc.md> | quotes <verdict.json> <input-dir> | verdict <verdict.json> [--write] | stage1 <run> <n> [--out <dir>] [--cap <n>] [--sample <k> --seed <s> [--include <regex>...]] | ledger <run> [<profile>...] [--cap <n>]
+      usage: node evaluate-research.mjs ranks <doc.md> | quotes <verdict.json> <input-dir> | verdict <verdict.json> [--write] | stage1 <run> <n> [--out <dir>] [--cap <n> | --cap <profile>=<n>]... [--sample <k> --seed <s> [--include <regex>...]] | ledger <run> [<profile>...] [--cap <n> | --cap <profile>=<n>]...
       """

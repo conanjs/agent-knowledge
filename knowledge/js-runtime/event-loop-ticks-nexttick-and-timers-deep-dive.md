@@ -245,4 +245,4 @@ The client process read the bytes as two reads: 279 bytes of headers, then 61 by
 - [javascript/async/event-loop-and-async-await.md](../javascript/async/event-loop-and-async-await.md) — microtasks and `async`/`await` without Node's next-tick queue.
 - [javascript/best-practices/nodejs-event-loop-and-threads.md](../javascript/best-practices/nodejs-event-loop-and-threads.md) — `JN-E3`: yield with `setImmediate`, not `nextTick` or microtasks.
 - [event-loop-blocking/measuring-event-loop-blocking-deep-dive.md](event-loop-blocking/measuring-event-loop-blocking-deep-dive.md) — the browser's rendering steps and how blocked loops are measured.
-- [web-apis/sse-on-the-wire.md](../web-apis/sse-on-the-wire.md) and [nestjs/request-pipeline/sse-handler-lifecycle.md](../nestjs/request-pipeline/sse-handler-lifecycle.md) — the SSE response whose writes §4.2 traces.
+- [web-apis/sse-on-the-wire.md](../web-apis/server-sent-events/sse-on-the-wire.md) and [nestjs/request-pipeline/sse-handler-lifecycle.md](../nestjs/request-pipeline/sse-handler-lifecycle.md) — the SSE response whose writes §4.2 traces.

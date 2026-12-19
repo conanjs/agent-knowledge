@@ -1,0 +1,1227 @@
+{
+  "profile": "taxonomy",
+  "question": "In three.js r187 (npm three 0.187.0), what are the parts of geometry, materials, lights, shadows and environment lighting, and what exactly does three.js call them? Cover BufferGeometry, BufferAttribute and its typed subclasses, InterleavedBuffer and InterleavedBufferAttribute, the index, groups, boundingBox / boundingSphere; Material and its built-in subclasses; the light classes; LightShadow and its subclasses; the shadow map type constants; PMREMGenerator. For each, the exact property, method and constant names with a one-line definition each, as the r187 docs/source state them.",
+  "terms": [
+    "BufferGeometry",
+    "attributes",
+    "setAttribute",
+    "index",
+    "setIndex",
+    "groups",
+    "addGroup",
+    "drawRange",
+    "setDrawRange",
+    "boundingBox",
+    "boundingSphere",
+    "computeBoundingBox",
+    "computeBoundingSphere",
+    "BufferAttribute",
+    "itemSize",
+    "count",
+    "normalized",
+    "needsUpdate",
+    "version",
+    "updateRanges",
+    "addUpdateRange",
+    "clearUpdateRanges",
+    "usage",
+    "setUsage",
+    "StaticDrawUsage",
+    "DynamicDrawUsage",
+    "StreamDrawUsage",
+    "Float16BufferAttribute",
+    "Float32BufferAttribute",
+    "Int8BufferAttribute",
+    "Int16BufferAttribute",
+    "Int32BufferAttribute",
+    "Uint8BufferAttribute",
+    "Uint8ClampedBufferAttribute",
+    "Uint16BufferAttribute",
+    "Uint32BufferAttribute",
+    "InterleavedBuffer",
+    "InterleavedBufferAttribute",
+    "InstancedInterleavedBuffer",
+    "Material",
+    "side",
+    "FrontSide",
+    "BackSide",
+    "DoubleSide",
+    "shadowSide",
+    "transparent",
+    "opacity",
+    "depthWrite",
+    "depthTest",
+    "alphaTest",
+    "colorWrite",
+    "blending",
+    "NoBlending",
+    "NormalBlending",
+    "CustomBlending",
+    "forceSinglePass",
+    "onBeforeCompile",
+    "customProgramCacheKey",
+    "MeshBasicMaterial",
+    "MeshLambertMaterial",
+    "MeshPhongMaterial",
+    "MeshStandardMaterial",
+    "MeshPhysicalMaterial",
+    "MeshToonMaterial",
+    "MeshNormalMaterial",
+    "MeshMatcapMaterial",
+    "MeshDepthMaterial",
+    "MeshDistanceMaterial",
+    "LineBasicMaterial",
+    "LineDashedMaterial",
+    "PointsMaterial",
+    "SpriteMaterial",
+    "ShaderMaterial",
+    "RawShaderMaterial",
+    "ShadowMaterial",
+    "NodeMaterial",
+    "Light",
+    "AmbientLight",
+    "DirectionalLight",
+    "HemisphereLight",
+    "PointLight",
+    "SpotLight",
+    "RectAreaLight",
+    "LightProbe",
+    "LightShadow",
+    "DirectionalLightShadow",
+    "PointLightShadow",
+    "SpotLightShadow",
+    "bias",
+    "normalBias",
+    "mapSize",
+    "radius",
+    "autoUpdate",
+    "blurSamples",
+    "BasicShadowMap",
+    "PCFShadowMap",
+    "PCFSoftShadowMap",
+    "VSMShadowMap",
+    "PMREMGenerator",
+    "fromScene",
+    "fromEquirectangular",
+    "fromCubemap",
+    "compileEquirectangularShader",
+    "lodToRoughness",
+    "REVISION"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/docs/pages/BufferGeometry.html",
+      "cache": "cache/b89e92a5a7d3.txt",
+      "fetched": "2026-12-16T08:29:13Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official docs at threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/docs/pages/BufferAttribute.html",
+      "cache": "cache/bb101ff093d8.txt",
+      "fetched": "2026-12-16T08:29:13Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official docs at threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/Material.html",
+      "cache": "cache/c9fe99ccd1f9.txt",
+      "fetched": "2026-12-16T08:29:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official docs at threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/constants.js",
+      "cache": "cache/514ef8e5aca7.txt",
+      "fetched": "2026-12-16T08:29:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/extras/PMREMGenerator.js",
+      "cache": "cache/565da116d7b1.txt",
+      "fetched": "2026-12-16T08:31:27Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://threejs.org/docs/",
+      "cache": "cache/243360cc2990.txt",
+      "fetched": "2026-12-16T08:30:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official docs at threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://threejs.org/docs/pages/LightShadow.html",
+      "cache": "cache/caebc7b6daab.txt",
+      "fetched": "2026-12-16T08:29:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official docs at threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "BufferGeometry is the class that represents mesh, line or point geometry, holding positions, indices, normals, colors, UVs and custom attributes in buffers.",
+      "quote": "A representation of mesh, line, or point geometry. Includes vertex positions, face indices, normals, colors, UVs, and custom attributes within buffers, reducing the cost of passing all this data to the GPU.",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          11,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "BufferGeometry.attributes is a dictionary from attribute name to a BufferAttribute or InterleavedBufferAttribute; the page says to use setAttribute() and getAttribute() rather than accessing it directly.",
+      "quote": ".attributes : Object.<string, (BufferAttribute|InterleavedBufferAttribute)> This dictionary has as id the name of the attribute to be set and as value the buffer attribute to set it to. Rather than accessing this property directly, use setAttribute() and getAttribute() to access attributes of this geometry.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          41,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "boundingBox is a Box3, computed with computeBoundingBox(), default null.",
+      "quote": ".boundingBox : Box3 Bounding box for the geometry which can be calculated with computeBoundingBox(). Default is null.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          47,
+          51
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "boundingSphere is a Sphere, computed with computeBoundingSphere(), default null.",
+      "quote": ".boundingSphere : Sphere Bounding sphere for the geometry which can be calculated with computeBoundingSphere(). Default is null.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          53,
+          57
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "groups split the geometry into separate draw calls so an array of materials can be used; edit them with addGroup() and clearGroups(), and every vertex and index must belong to exactly one group.",
+      "quote": "Split the geometry into groups, each of which will be rendered in a separate draw call. This allows an array of materials to be used with the geometry. Use addGroup() and clearGroups() to edit groups, rather than modifying this array directly. Every vertex and index must belong to exactly one group — groups must not share vertices or indices, and must not leave vertices or indices unused.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          64,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "index is a BufferAttribute that lets vertices be reused across triangles (\"indexed triangles\"); default null, in which case every three contiguous positions form one triangle.",
+      "quote": "Allows for vertices to be re-used across multiple triangles; this is called using \"indexed triangles\". Each triangle is associated with the indices of three vertices. This attribute therefore stores the index of each vertex for each triangular face. If this attribute is not set, the renderer assumes that each three contiguous positions represent a single triangle. Default is null.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          78,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "drawRange determines the part of the geometry to render and is set with setDrawRange(), not directly.",
+      "quote": "Determines the part of the geometry to render. This should not be set directly, instead use setDrawRange().",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          59,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "addGroup(start, count, materialIndex) adds a group; start is the first vertex for non-indexed geometry, otherwise the first triangle index.",
+      "quote": ".addGroup( start : number, count : number, materialIndex : number ) Adds a group to this geometry. … The first element in this draw call. That is the first vertex for non-indexed geometry, otherwise the first triangle index.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          141,
+          149
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "computeBoundingBox() updates boundingBox; the engine does not compute it, the app must, and may need to recompute after vertices change.",
+      "quote": "Computes the bounding box of the geometry, and updates the boundingBox member. The bounding box is not computed by the engine; it must be computed by your app. You may need to recompute the bounding box if the geometry vertices are modified.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          211,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "computeBoundingSphere() updates boundingSphere; the engine computes it automatically when needed (ray casting, frustum culling), and it may need recomputing after vertices change.",
+      "quote": "Computes the bounding sphere of the geometry, and updates the boundingSphere member. The engine automatically computes the bounding sphere when it is needed, e.g., for ray casting or view frustum culling. You may need to recompute the bounding sphere if the geometry vertices are modified.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          217,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "setAttribute(name, attribute) takes a BufferAttribute or InterleavedBufferAttribute and sets it under the given name.",
+      "quote": ".setAttribute( name : string, attribute : BufferAttribute | InterleavedBufferAttribute ) : BufferGeometry Sets the given attribute for the given name.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          406,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "setIndex(index) accepts a plain number array or a BufferAttribute and sets it as the geometry index.",
+      "quote": ".setIndex( index : Array.<number> | BufferAttribute ) : BufferGeometry Sets the given index to this geometry.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          463,
+          465
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "BufferAttribute stores the data of one attribute (positions, indices, normals, colors, UVs, custom) of a geometry for efficient upload to the GPU.",
+      "quote": "This class stores data for an attribute (such as vertex positions, face indices, normals, colors, UVs, and any custom attributes ) associated with a geometry, which allows for more efficient passing of data to the GPU.",
+      "loc": {
+        "heading": "BufferAttribute",
+        "lines": [
+          9,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The constructor is BufferAttribute(array, itemSize, normalized).",
+      "quote": "new BufferAttribute( array : TypedArray, itemSize : number, normalized : boolean )",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The constructor parameter normalized defaults to false.",
+      "quote": "Whether the data are normalized or not. Default is false.",
+      "loc": {
+        "heading": "Constructor",
+        "lines": [
+          39,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "itemSize is the number of array values per vertex, e.g. 3 for a position, normal or color.",
+      "quote": "The number of values of the array that should be associated with a particular vertex. For instance, if this attribute is storing a 3-component vector (such as a position, normal, or color), then the value should be 3.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          76,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "count (read-only) is the number of items, computed as array length divided by itemSize.",
+      "quote": ".count : number (readonly) Represents the number of items this buffer attribute stores. It is internally computed by dividing the array length by the itemSize.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          52,
+          55
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "normalized applies to integer data only and maps integer values to 0..1 floats in GLSL when true; when false they are converted unmodified.",
+      "quote": "Applies to integer data only. Indicates how the underlying data in the buffer maps to the values in the GLSL code. For instance, if array is an instance of UInt16Array, and normalized is true, the values 0 - +65535 in the array data will be mapped to 0.0f - +1.0f in the GLSL attribute. If normalized is false, the values will be converted to floats unmodified, i.e. 65535 becomes 65535.0f.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          93,
+          99
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "needsUpdate flags the attribute to be re-sent to the GPU and must be set to true after modifying the array; default false.",
+      "quote": "Flag to indicate that this attribute has changed and should be re-sent to the GPU. Set this to true when you modify the value of the array. Default is false.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          88,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "version is incremented every time needsUpdate is set to true.",
+      "quote": "A version number, incremented every time the needsUpdate is set to true.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          115,
+          117
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "updateRanges is an array of ranges used to update only some components; ranges are added with addUpdateRange().",
+      "quote": ".updateRanges : Array.<Object> This can be used to only update some components of stored vectors (for example, just the component related to color). Use the addUpdateRange() function to add ranges to this array.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          101,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "addUpdateRange(start, count) adds a range of the data array to be updated on the GPU.",
+      "quote": ".addUpdateRange( start : number, count : number ) Adds a range of data in the data array to be updated on the GPU.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          121,
+          123
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "usage takes one of nine usage constants (StaticDrawUsage, DynamicDrawUsage, StreamDrawUsage and the Read/Copy variants), default StaticDrawUsage; it cannot be changed after the buffer is first used.",
+      "quote": ".usage : StaticDrawUsage | DynamicDrawUsage | StreamDrawUsage | StaticReadUsage | DynamicReadUsage | StreamReadUsage | StaticCopyUsage | DynamicCopyUsage | StreamCopyUsage Defines the intended usage pattern of the data store for optimization purposes. Note: After the initial use of a buffer, its usage cannot be changed. Instead, instantiate a new one and set the desired usage before the next render. Default is StaticDrawUsage.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          106,
+          113
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "setUsage(value) sets the usage of the buffer attribute.",
+      "quote": "Sets the usage of this buffer attribute.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          391,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "clearUpdateRanges() clears the update ranges.",
+      "quote": ".clearUpdateRanges() Clears the update ranges.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          181,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Material is the abstract base class for materials, which define how renderable 3D objects look.",
+      "quote": "Abstract base class for materials. Materials define the appearance of renderable 3D objects.",
+      "loc": {
+        "heading": "Material",
+        "lines": [
+          11,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "side selects which faces are rendered: FrontSide, BackSide or DoubleSide, default FrontSide.",
+      "quote": ".side : FrontSide | BackSide | DoubleSide Defines which side of faces will be rendered - front, back or both. Default is FrontSide.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          268,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "transparent marks the material as transparent; such objects are rendered after non-transparent ones and opacity then controls the transparency; default false.",
+      "quote": "Defines whether this material is transparent. This has an effect on rendering as transparent objects need special treatment and are rendered after non-transparent objects. When set to true, the extent to which the material is transparent is controlled by Material#opacity. Default is false.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          337,
+          344
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "opacity runs from 0.0 (fully transparent) to 1.0 (opaque); without transparent set to true the material stays opaque.",
+      "quote": "A value of 0.0 indicates fully transparent, 1.0 is fully opaque. If the Material#transparent is not set to true, the material will remain fully opaque and this value will only affect its color.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          212,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "depthWrite controls whether rendering the material writes the depth buffer; default true.",
+      "quote": ".depthWrite : boolean Whether rendering this material has any effect on the depth buffer. When drawing 2D overlays it can be useful to disable the depth writing in order to layer several things together without creating z-index artifacts. Default is true.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          161,
+          168
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "depthTest enables the depth test; disabling it also implicitly disables depth write.",
+      "quote": "Whether to have depth test enabled when rendering this material. When the depth test is disabled, the depth write will also be implicitly disabled.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          156,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "alphaTest is the alpha threshold below which the material is not rendered; default 0.",
+      "quote": ".alphaTest : number (readonly) Sets the alpha value to be used when running an alpha test. The material will not be rendered if the opacity is lower than this value. Default is 0.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          38,
+          43
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "colorWrite controls whether the material color is rendered; the page says it can be combined with Object3D renderOrder (spelled \"renderOder\" on the page) to make invisible occluders.",
+      "quote": "Whether to render the material's color. This can be used in conjunction with Object3D#renderOder to create invisible objects that occlude other objects.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          141,
+          144
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "blending takes NoBlending, NormalBlending, AdditiveBlending, SubtractiveBlending, MultiplyBlending or CustomBlending, default NormalBlending; blendSrc/blendDst/blendEquation only work with CustomBlending.",
+      "quote": ".blending : NoBlending | NormalBlending | AdditiveBlending | SubtractiveBlending | MultiplyBlending | CustomBlending Defines the blending type of the material. It must be set to CustomBlending if custom blending properties like Material#blendSrc, Material#blendDst or Material#blendEquation should have any effect. Default is NormalBlending.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          105,
+          113
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Material.needsUpdate set to true tells the engine to recompile the material.",
+      "quote": "Setting this property to true indicates the engine the material needs to be recompiled.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          204,
+          205
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "onBeforeCompile(shaderobject, renderer) is a callback run just before the shader program is compiled, WebGLRenderer only; the page recommends WebGPURenderer with node materials and TSL instead.",
+      "quote": "An optional callback that is executed immediately before the shader program is compiled. This function is called with the shader source code as a parameter. Useful for the modification of built-in materials. This method can only be used when rendering with WebGLRenderer. The recommended approach when customizing materials is to use WebGPURenderer with the new Node Material system and TSL.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          443,
+          449
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "customProgramCacheKey() returns a key identifying the onBeforeCompile settings so three.js can reuse or recompile the shader; WebGLRenderer only.",
+      "quote": "In case Material#onBeforeCompile is used, this callback can be used to identify values of settings used in onBeforeCompile(), so three.js can reuse a cached shader or recompile the shader for this material as needed. This method can only be used when rendering with WebGLRenderer.",
+      "loc": {
+        "heading": "Methods",
+        "lines": [
+          404,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "forceSinglePass, when true, disables the default two-draw-call rendering (back faces, then front) of double-sided transparent objects.",
+      "quote": "The engine renders double-sided, transparent objects with two draw calls (back faces first, then front faces) to mitigate transparency artifacts.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          180,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "shadowSide picks which faces cast shadows; when null it is derived from side.",
+      "quote": ".shadowSide : FrontSide | BackSide | DoubleSide Defines which side of faces cast shadows. If null, the side casting shadows is determined as follows:",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          255,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "The r187 constants file sets REVISION to the string 187.",
+      "quote": "export const REVISION = '187';",
+      "loc": {
+        "heading": "SOURCE: https://github.com/mrdoob/three.js/blob/r187/src/constants.js",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "BasicShadowMap (0) gives unfiltered shadow maps, fastest and lowest quality.",
+      "quote": "Gives unfiltered shadow maps - fastest, but lowest quality. … export const BasicShadowMap = 0;",
+      "loc": {
+        "heading": "export const CullFaceFrontBack = 3;",
+        "lines": [
+          56,
+          61
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "PCFShadowMap (1) filters shadow maps with Percentage-Closer Filtering.",
+      "quote": "Filters shadow maps using the Percentage-Closer Filtering (PCF) algorithm. … export const PCFShadowMap = 1;",
+      "loc": {
+        "heading": "export const BasicShadowMap = 0;",
+        "lines": [
+          64,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "PCFSoftShadowMap (2) is deprecated since r186 in favour of PCFShadowMap.",
+      "quote": "@deprecated since r186. Use `PCFShadowMap` instead. … export const PCFSoftShadowMap = 2;",
+      "loc": {
+        "heading": "export const PCFShadowMap = 1;",
+        "lines": [
+          77,
+          79
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "VSMShadowMap (3) uses Variance Shadow Maps, and with it all shadow receivers also cast shadows.",
+      "quote": "Filters shadow maps using the Variance Shadow Map (VSM) algorithm. … When using VSMShadowMap all shadow receivers will also cast shadows. … export const VSMShadowMap = 3;",
+      "loc": {
+        "heading": "export const PCFSoftShadowMap = 2;",
+        "lines": [
+          82,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "FrontSide (0) renders only front faces and BackSide (1) only back faces.",
+      "quote": "Only front faces are rendered. … export const FrontSide = 0; … Only back faces are rendered. … export const BackSide = 1;",
+      "loc": {
+        "heading": "export const VSMShadowMap = 3;",
+        "lines": [
+          91,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "DoubleSide (2) renders both front and back faces.",
+      "quote": "Both front and back faces are rendered. … export const DoubleSide = 2;",
+      "loc": {
+        "heading": "export const BackSide = 1;",
+        "lines": [
+          107,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "NoBlending (0) disables alpha transparency and NormalBlending (1) is the default blending.",
+      "quote": "No blending is performed which effectively disables … export const NoBlending = 0; … The default blending. … export const NormalBlending = 1;",
+      "loc": {
+        "heading": "export const DoubleSide = 2;",
+        "lines": [
+          115,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "StaticDrawUsage (35044): contents specified once and used many times for drawing.",
+      "quote": "The contents are intended to be specified once by the application, and used many … export const StaticDrawUsage = 35044;",
+      "loc": {
+        "heading": "export const AlwaysCompare = 519;",
+        "lines": [
+          1550,
+          1556
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "DynamicDrawUsage (35048): contents respecified repeatedly and used many times for drawing.",
+      "quote": "The contents are intended to be respecified repeatedly by the application, and … export const DynamicDrawUsage = 35048;",
+      "loc": {
+        "heading": "export const StaticDrawUsage = 35044;",
+        "lines": [
+          1559,
+          1565
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "StreamDrawUsage (35040): contents specified once and used at most a few times.",
+      "quote": "The contents are intended to be specified once by the application, and used at most … export const StreamDrawUsage = 35040;",
+      "loc": {
+        "heading": "export const DynamicDrawUsage = 35048;",
+        "lines": [
+          1568,
+          1574
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "PMREMGenerator generates a Prefiltered, Mipmapped Radiance Environment Map for image-based lighting: a cube render target whose mip levels hold GGX-filtered radiance from mirror (level 0) to roughness 1.",
+      "quote": "Generates a Prefiltered, Mipmapped Radiance Environment Map (PMREM) for … image-based lighting. The result is a cube render target whose mip levels … store GGX-filtered radiance at increasing roughness, from a mirror at level 0",
+      "loc": {
+        "heading": "const _clearColor = /*@__PURE__*/ new Color();",
+        "lines": [
+          46,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "The constructor takes a WebGLRenderer.",
+      "quote": "@param {WebGLRenderer} renderer - The renderer. … constructor( renderer ) {",
+      "loc": {
+        "heading": "class PMREMGenerator {",
+        "lines": [
+          62,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "fromScene(scene, sigma=0, near=0.1, far=100, options={}) builds a PMREM from a scene, optionally Gaussian-blurred; options.size defaults to 256.",
+      "quote": "Generates a PMREM from a scene, optionally applying a Gaussian blur before … @param {number} [options.size=256] - The texture size of the PMREM, rounded down to a power of two and at least 256. … fromScene( scene, sigma = 0, near = 0.1, far = 100, options = {} ) {",
+      "loc": {
+        "heading": "class PMREMGenerator {",
+        "lines": [
+          84,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "fromEquirectangular(texture, renderTarget=null) builds a PMREM from an LDR or HDR equirectangular texture; cube face size is a quarter of the width, power of two, at least 256.",
+      "quote": "Generates a PMREM from an LDR or HDR equirectangular texture. The cube face … size is one quarter of the image width, rounded down to a power of two and … fromEquirectangular( equirectangular, renderTarget = null ) {",
+      "loc": {
+        "heading": "class PMREMGenerator {",
+        "lines": [
+          156,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "fromCubemap(cubemap, renderTarget=null) builds a PMREM from an LDR or HDR cubemap.",
+      "quote": "Generates a PMREM from an LDR or HDR cubemap. The cube face size matches … fromCubemap( cubemap, renderTarget = null ) {",
+      "loc": {
+        "heading": "class PMREMGenerator {",
+        "lines": [
+          171,
+          178
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "compileCubemapShader() and compileEquirectangularShader() pre-compile shaders for faster start-up.",
+      "quote": "Pre-compiles the cubemap shader. You can get faster start-up by invoking this method during … compileCubemapShader() { … Pre-compiles the equirectangular shader. You can get faster start-up by invoking this method during … compileEquirectangularShader() {",
+      "loc": {
+        "heading": "class PMREMGenerator {",
+        "lines": [
+          185,
+          203
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "dispose() frees the generator's internal memory but not the PMREMs it returned, which belong to the caller.",
+      "quote": "Disposes of the PMREMGenerator's internal memory. The PMREMs it returned … belong to the caller and are not disposed.",
+      "loc": {
+        "heading": "class PMREMGenerator {",
+        "lines": [
+          215,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "The static lodToRoughness(lod, maxLod) returns the roughness a PMREM mip level was prefiltered for.",
+      "quote": "Returns the roughness a mip level of a PMREM has been prefiltered for. … static lodToRoughness( lod, maxLod ) {",
+      "loc": {
+        "heading": "class PMREMGenerator {",
+        "lines": [
+          233,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "The docs index lists the typed BufferAttribute subclasses Float16BufferAttribute and Float32BufferAttribute under Core.",
+      "quote": "Float16BufferAttribute Float32BufferAttribute",
+      "loc": {
+        "heading": "Core",
+        "lines": [
+          80,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "The docs index lists Int16BufferAttribute, Int32BufferAttribute and Int8BufferAttribute under Core.",
+      "quote": "Int16BufferAttribute Int32BufferAttribute Int8BufferAttribute",
+      "loc": {
+        "heading": "Core",
+        "lines": [
+          92,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "The docs index lists InterleavedBuffer and InterleavedBufferAttribute (and InstancedInterleavedBuffer) under Core.",
+      "quote": "InstancedInterleavedBuffer … InterleavedBuffer InterleavedBufferAttribute",
+      "loc": {
+        "heading": "Core",
+        "lines": [
+          90,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "The docs index lists Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute and Uint8ClampedBufferAttribute under Core.",
+      "quote": "Uint16BufferAttribute Uint32BufferAttribute Uint8BufferAttribute Uint8ClampedBufferAttribute",
+      "loc": {
+        "heading": "Core",
+        "lines": [
+          114,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "The docs index lists PMREMGenerator under Extras.",
+      "quote": "PMREMGenerator",
+      "loc": {
+        "heading": "Extras",
+        "lines": [
+          154,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "The Lights section lists AmbientLight, DirectionalLight, DirectionalLightShadow, HemisphereLight, IESSpotLight, Light, LightProbe and LightShadow.",
+      "quote": "AmbientLight DirectionalLight DirectionalLightShadow HemisphereLight IESSpotLight Light LightProbe LightShadow",
+      "loc": {
+        "heading": "Lights",
+        "lines": [
+          248,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "The Lights section also lists PointLight, PointLightShadow, ProjectorLight, RectAreaLight, SpotLight and SpotLightShadow.",
+      "quote": "PointLight PointLightShadow ProjectorLight RectAreaLight SpotLight SpotLightShadow",
+      "loc": {
+        "heading": "Lights",
+        "lines": [
+          264,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "The Materials section lists LineBasicMaterial, LineDashedMaterial, Material, MeshBasicMaterial, MeshDepthMaterial and MeshDistanceMaterial, interleaved with node-material variants.",
+      "quote": "LineBasicMaterial LineBasicNodeMaterial LineDashedMaterial LineDashedNodeMaterial Material MeshBasicMaterial MeshBasicNodeMaterial MeshDepthMaterial MeshDistanceMaterial",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          320,
+          336
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "The Materials section lists MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial and MeshPhysicalMaterial with their node variants.",
+      "quote": "MeshLambertMaterial MeshLambertNodeMaterial MeshMatcapMaterial MeshMatcapNodeMaterial MeshNormalMaterial MeshNormalNodeMaterial MeshPhongMaterial MeshPhongNodeMaterial MeshPhysicalMaterial MeshPhysicalNodeMaterial",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          338,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "The Materials section lists MeshStandardMaterial, MeshToonMaterial and NodeMaterial with node variants.",
+      "quote": "MeshStandardMaterial MeshStandardNodeMaterial MeshToonMaterial MeshToonNodeMaterial NodeMaterial",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          360,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "The Materials section lists PointsMaterial, RawShaderMaterial, ShaderMaterial, ShadowMaterial and SpriteMaterial.",
+      "quote": "PointsMaterial PointsNodeMaterial RawShaderMaterial SSSLightingModel ShaderMaterial ShadowMaterial ShadowNodeMaterial SpriteMaterial",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          374,
+          388
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "LightShadow is the abstract base class of the per-light-type shadow configuration classes.",
+      "quote": "Abstract base class for light shadow classes. These classes represent the shadow configuration for different light types.",
+      "loc": {
+        "heading": "LightShadow",
+        "lines": [
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "LightShadow.camera is the light's view of the world.",
+      "quote": ".camera : Camera The light's view of the world.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          58,
+          60
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "bias is added to or subtracted from normalized depth when testing shadow; default 0, tiny adjustments (~0.0001) may reduce artifacts.",
+      "quote": "Shadow map bias, how much to add or subtract from the normalized depth when deciding whether a surface is in shadow. The default is 0. Very tiny adjustments here (in the order of 0.0001) may help reduce artifacts in shadows.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          36,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "normalBias offsets the shadow-map lookup along the normal to reduce shadow acne at shallow angles, at the cost of distortion; default 0.",
+      "quote": "Defines how much the position used to query the shadow map is offset along the object normal. The default is 0. Increasing this value can be used to reduce shadow acne especially in large scenes where light shines onto geometry at a shallow angle. The cost is that shadows may appear distorted.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          112,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "mapSize is the shadow map width and height, must be powers of two, default (512,512).",
+      "quote": ".mapSize : Vector2 Defines the width and height of the shadow map. Higher values give better quality shadows at the cost of computation time. Values must be powers of two. Default is (512,512).",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          84,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "radius above 1 blurs shadow edges; it has no effect with BasicShadowMap; default 1.",
+      "quote": "Setting this to values greater than 1 will blur the edges of the shadow. … The property has no effect when the shadow map type is BasicShadowMap. Default is 1.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          121,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "map is the depth render target generated by the internal camera, computed during rendering.",
+      "quote": ".map : RenderTarget The depth map generated using the internal camera; a location beyond a pixel's depth is in shadow. Computed internally during rendering.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          69,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "When autoUpdate is false, needsUpdate must be set to true and a render made to update the shadow.",
+      "quote": "If you have set LightShadow#autoUpdate to false, you will need to set this property to true and then make a render call to update the light's shadow.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          105,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "blurSamples is the number of samples used to blur a VSM shadow map, default 8.",
+      "quote": ".blurSamples : number The amount of samples to use when blurring a VSM shadow map. Default is 8.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          52,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "LightShadow.intensity is the shadow intensity in [0, 1], default 1.",
+      "quote": "The intensity of the shadow. The default is 1. Valid values are in the range [0, 1].",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          64,
+          65
+        ]
+      }
+    }
+  ],
+  "conflicts": []
+}

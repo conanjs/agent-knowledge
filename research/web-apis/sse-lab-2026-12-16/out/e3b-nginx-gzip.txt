@@ -1,0 +1,41 @@
+### gzip on in nginx, buffering off: http://localhost:8792/d/sse/tick (Accept-Encoding: gzip)
++226ms status 200 content-encoding=gzip transfer-encoding=chunked
++228ms chunk 35 bytes
++1239ms chunk 15 bytes
++2261ms chunk 14 bytes
++3316ms chunk 14 bytes
++4321ms chunk 14 bytes
++5359ms chunk 10 bytes
++5361ms end
+### same location, no Accept-Encoding
++93ms status 200 content-encoding=- transfer-encoding=chunked
++95ms chunk 20 bytes "id: 1\ndata: tick 1\n\n"
++1108ms chunk 20 bytes "id: 2\ndata: tick 2\n\n"
++2158ms chunk 20 bytes "id: 3\ndata: tick 3\n\n"
++3181ms chunk 20 bytes "id: 4\ndata: tick 4\n\n"
++4218ms chunk 20 bytes "id: 5\ndata: tick 5\n\n"
++5285ms end
+### gzip on in nginx, proxy_buffering on (default): http://localhost:8792/e/sse/tick (Accept-Encoding: gzip)
++5734ms status 200 content-encoding=gzip transfer-encoding=chunked
++5736ms chunk 65 bytes
++5737ms end
+### same location /e/, upstream sends X-Accel-Buffering: no
++6872ms status 200 content-encoding=gzip transfer-encoding=chunked
++6874ms chunk 35 bytes
++7910ms chunk 15 bytes
++8988ms chunk 14 bytes
++10077ms chunk 14 bytes
++11148ms chunk 14 bytes
++12295ms chunk 10 bytes
++12297ms end
+### location /a/ (defaults, no gzip) again, Accept-Encoding: gzip
++1085ms status 200 content-encoding=- transfer-encoding=chunked
++1087ms chunk 20 bytes
++2183ms chunk 20 bytes
++3259ms chunk 20 bytes
++4382ms chunk 20 bytes
++5413ms chunk 20 bytes
++6569ms end
+### repeat runs (2026-12-16): /e/ with X-Accel-Buffering: no -> first chunk then the next ~0.9-1.2 s later (streamed);
+### /e/ without it -> one 65-byte chunk and end together (+12939 ms). Time to the first byte varied from 0.6 s to 6.9 s across
+### all runs on this loaded host (Docker Desktop port forwarding), so only the spacing between chunks is the result.

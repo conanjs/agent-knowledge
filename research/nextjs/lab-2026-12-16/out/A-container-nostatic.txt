@@ -1,0 +1,70 @@
+image: kb-nextjs-lab-nostatic:2026-12-16 (Dockerfile.nostatic: the two COPY lines for public and .next/static removed), container 09cbb7a2abef
+
+$ docker exec <id> sh -c "ls -la /app /app/.next"
+/app:
+total 36
+drwxr-xr-x  1 root root 4096 Dec 16 10:06 .
+drwxr-xr-x  1 root root 4096 Dec 16 10:06 ..
+drwxr-xr-x  1 node node 4096 Dec 16 10:06 .next
+drwxr-xr-x 14 node node 4096 Dec 16 10:06 node_modules
+-rw-r--r--  1 node node  657 Dec 16 10:06 package.json
+-rw-r--r--  1 node node 7809 Dec 16 10:06 server.js
+
+/app/.next:
+total 56
+drwxr-xr-x 1 node node  4096 Dec 16 10:06 .
+drwxr-xr-x 1 root root  4096 Dec 16 10:06 ..
+-rw-r--r-- 1 node node    21 Dec 16 10:06 BUILD_ID
+-rw-r--r-- 1 node node   388 Dec 16 10:06 app-path-routes-manifest.json
+-rw-r--r-- 1 node node  2759 Dec 16 10:06 build-manifest.json
+-rw-rw-r-- 1 node node    20 Dec 16 10:06 package.json
+-rw-r--r-- 1 node node  3969 Dec 16 10:06 prerender-manifest.json
+-rw-r--r-- 1 node node 10606 Dec 16 10:06 required-server-files.json
+-rw-r--r-- 1 node node  2735 Dec 16 10:06 routes-manifest.json
+drwxr-xr-x 1 node node  4096 Dec 16 10:06 server
+
+$ curl -i http://127.0.0.1:34121/
+HTTP/1.1 200 OK
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+Cache-Control: s-maxage=31536000
+ETag: "22ycp7mdnd601"
+Content-Type: text/html; charset=utf-8
+Content-Length: 7777
+body contains 'lab home': 1
+
+$ curl -i http://127.0.0.1:34121/lab.txt
+HTTP/1.1 404 Not Found
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+x-nextjs-stale-time: 300
+X-Powered-By: Next.js
+ETag: "13cyrtyu0377l4"
+Content-Type: text/html; charset=utf-8
+Content-Length: 9832
+
+$ curl -i http://127.0.0.1:34121/_next/static/chunks/3j769o9a7tugg.css
+HTTP/1.1 404 Not Found
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Content-Type: text/plain; charset=utf-8
+Vary: Accept-Encoding
+
+$ curl -i http://127.0.0.1:34121/_next/static/chunks/0yqdxqiidp7wp.js
+HTTP/1.1 404 Not Found
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Content-Type: text/plain; charset=utf-8
+Vary: Accept-Encoding
+
+$ docker logs <id>
+▲ Next.js 16.5.2
+- Local:         http://localhost:3000
+- Network:       http://0.0.0.0:3000
+✓ Ready in 0ms
+✓ Running next.config took 3ms

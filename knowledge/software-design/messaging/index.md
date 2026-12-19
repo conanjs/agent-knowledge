@@ -20,4 +20,4 @@ Messaging covers how services exchange messages through a broker: delivery seman
 
 ## Related
 - `gcp/pubsub-topic-vs-subscription.md` — Google Cloud Pub/Sub fan-out and replicas.
-- `web-apis/eventsource-reconnection.md` — the browser hop of an event stream.
+- `web-apis/server-sent-events/eventsource-reconnection.md` — the browser hop of an event stream.

@@ -1,0 +1,976 @@
+{
+  "profile": "taxonomy",
+  "question": "What are the official names in Vue's TypeScript support (Vue 3.5.47 stable on 2026-12-16; vue-tsc 3.4.2), and what is each one not? Cover: Vue Language Tools, Volar / Volar.js, the \"Vue (Official)\" VS Code extension, vue-tsc, @vue/language-server, the TypeScript plugin (@vue/typescript-plugin), \"Take Over Mode\" (and whether it still exists); \"type-based declaration\" vs \"runtime declaration\"; compiler macros (defineProps, defineEmits, defineModel, defineSlots, withDefaults); \"generic component\" (the `generic` attribute of <script setup>); InjectionKey; the global augmentation interfaces (ComponentCustomProperties, GlobalComponents, ComponentCustomProps); the utility types (PropType, MaybeRef, MaybeRefOrGetter, ExtractPropTypes, ExtractPublicPropTypes, ComponentInstance).",
+  "terms": [
+    "Vue Language Tools",
+    "Volar",
+    "Volar.js",
+    "Vue (Official)",
+    "Vue - Official",
+    "Vetur",
+    "vue-tsc",
+    "tsc",
+    "@vue/language-server",
+    "@vue/typescript-plugin",
+    "@vue/language-core",
+    "vue-component-type-helpers",
+    "vueCompilerOptions",
+    "Takeover Mode",
+    "Hybrid Mode",
+    "TypeScript Vue Plugin",
+    "runtime declaration",
+    "type-based declaration",
+    "compiler macro",
+    "defineProps",
+    "defineEmits",
+    "defineModel",
+    "defineSlots",
+    "withDefaults",
+    "generic attribute",
+    "@vue-generic",
+    "InjectionKey",
+    "ComponentCustomProperties",
+    "ComponentCustomProps",
+    "GlobalComponents",
+    "GlobalDirectives",
+    "PropType",
+    "MaybeRef",
+    "MaybeRefOrGetter",
+    "ExtractPropTypes",
+    "ExtractPublicPropTypes",
+    "ComponentInstance",
+    "ComponentPublicInstance"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/typescript/overview.html",
+      "cache": "cache/ba88d5b70e1d.txt",
+      "fetched": "2026-12-16T08:25:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/vuejs/language-tools",
+      "cache": "cache/1dfb851ce02f.txt",
+      "fetched": "2026-12-16T08:25:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/language-tools repository README)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/api/utility-types.html",
+      "cache": "cache/b945afba6c0b.txt",
+      "fetched": "2026-12-16T08:25:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vuejs.org/api/sfc-script-setup.html",
+      "cache": "cache/1a1a7c529b0f.txt",
+      "fetched": "2026-12-16T08:25:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vuejs.org/guide/typescript/composition-api.html",
+      "cache": "cache/6b49a3dd656b.txt",
+      "fetched": "2026-12-16T08:26:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://volarjs.dev/blog/volar-a-new-beginning/",
+      "cache": "cache/e25f51754af4.txt",
+      "fetched": "2026-12-16T08:27:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Volar.js official site, facts about Volar.js)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/runtime-core/src/component.ts",
+      "cache": "cache/023f3eeb2609.txt",
+      "fetched": "2026-12-16T08:27:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core source at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vuejs/language-tools/blob/v3.4.2/changelogs/CHANGELOG-v2.md",
+      "cache": "cache/4148ec7c5586.txt",
+      "fetched": "2026-12-16T08:27:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/language-tools release notes at tag v3.4.2)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "vue-tsc is a wrapper around tsc (TypeScript's CLI) that also understands Vue SFCs; it does command-line type checking and type declaration generation.",
+      "quote": "If using SFCs, use the vue-tsc utility for command line type checking and type declaration generation. vue-tsc is a wrapper around tsc, TypeScript's own command line interface. It works largely the same as tsc except that it supports Vue SFCs in addition to TypeScript files.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          261,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "In a Vite setup the dev server and bundler only transpile TypeScript; they do not type-check.",
+      "quote": "With a Vite-based setup, the dev server and the bundler are transpilation-only and do not perform any type-checking.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          257,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The official VS Code extension is named \"Vue - Official\" and was previously called Volar; it gives TypeScript support inside SFCs.",
+      "quote": "Vue - Official (previously Volar) is the official VS Code extension that provides TypeScript support inside Vue SFCs, along with many other great features.",
+      "loc": {
+        "heading": "IDE Support",
+        "lines": [
+          269,
+          269
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Vue - Official replaces Vetur, the earlier official extension for Vue 2; Vetur should be disabled in Vue 3 projects.",
+      "quote": "Vue - Official extension replaces Vetur, our previous official VS Code extension for Vue 2. If you have Vetur currently installed, make sure to disable it in Vue 3 projects.",
+      "loc": {
+        "heading": "IDE Support",
+        "lines": [
+          273,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "WebStorm 2023.2+ has built-in support for the Vue Language Server; by default Volar is used for TypeScript 5.0 and higher.",
+      "quote": "As of version 2023.2, WebStorm and the Vue Plugin come with built-in support for the Vue Language Server. … By default, Volar will be used for TypeScript versions 5.0 and higher.",
+      "loc": {
+        "heading": "IDE Support",
+        "lines": [
+          275,
+          275
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Generic components are supported in two forms: <script setup> with the generic attribute in SFCs, and defineComponent()'s function signature for render-function/JSX components.",
+      "quote": "Generic components are supported in two cases: In SFCs: <script setup> with the generic attribute Render function / JSX components: defineComponent()'s function signature",
+      "loc": {
+        "heading": "Generic Components",
+        "lines": [
+          435,
+          439
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "The repository's project name is Vue Language Tools, a Vue language toolset built on Volar.js.",
+      "quote": "Vue Language Tools ⚡ Vue language toolset with native TypeScript performance based-on Volar.js",
+      "loc": {
+        "heading": "Vue Language Tools",
+        "lines": [
+          525,
+          527
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "The README names the VS Code extension \"Vue (Official)\" and says it covers Vue, VitePress and petite-vue.",
+      "quote": "Vue (Official) | Vue, Vitepress, petite-vue language support extension for VSCode |",
+      "loc": {
+        "heading": "For End Users",
+        "lines": [
+          554,
+          555
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "vue-tsc is the end-user command-line tool for type-checking and building .d.ts files.",
+      "quote": "vue-tsc | Type-check and dts build command line tool |",
+      "loc": {
+        "heading": "For End Users",
+        "lines": [
+          557,
+          558
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "@vue/language-server is the language server itself, listed under packages for editor integration (not for end users).",
+      "quote": "@vue/language-server | The language server itself |",
+      "loc": {
+        "heading": "For Editor Integration",
+        "lines": [
+          565,
+          566
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "@vue/typescript-plugin is a TypeScript language service plugin, separate from the language server.",
+      "quote": "@vue/typescript-plugin | TypeScript language service plugin |",
+      "loc": {
+        "heading": "For Editor Integration",
+        "lines": [
+          571,
+          572
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "@vue/language-core is the core module that parses SFCs and generates virtual code.",
+      "quote": "@vue/language-core | SFC parsing and virtual code generation |",
+      "loc": {
+        "heading": "Core Module",
+        "lines": [
+          579,
+          580
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "vue-component-type-helpers is a helper package of component type utilities.",
+      "quote": "vue-component-type-helpers | Component type helper utilities |",
+      "loc": {
+        "heading": "Helper Tools",
+        "lines": [
+          590,
+          591
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Vue compiler options for the tooling are set under a vueCompilerOptions key in tsconfig.json, e.g. target and strictTemplates.",
+      "quote": "Configure Vue compiler options in tsconfig.json: { \"compilerOptions\": { /* ... */ }, \"vueCompilerOptions\": { \"target\": 3.5, \"strictTemplates\": true",
+      "loc": {
+        "heading": "vueCompilerOptions",
+        "lines": [
+          644,
+          650
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "PropType<T> annotates a prop with a more advanced type, and is for runtime props declarations.",
+      "quote": "Used to annotate a prop with more advanced types when using runtime props declarations.",
+      "loc": {
+        "heading": "PropType<T>",
+        "lines": [
+          191,
+          191
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "MaybeRef<T> (3.3+) is an alias for T | Ref<T>, meant for composable arguments.",
+      "quote": "Only supported in 3.3+ Alias for T | Ref<T>. Useful for annotating arguments of Composables.",
+      "loc": {
+        "heading": "MaybeRef<T>",
+        "lines": [
+          218,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "MaybeRefOrGetter<T> (3.3+) is an alias for T | Ref<T> | (() => T), also for composable arguments.",
+      "quote": "Only supported in 3.3+ Alias for T | Ref<T> | (() => T). Useful for annotating arguments of Composables.",
+      "loc": {
+        "heading": "MaybeRefOrGetter<T>",
+        "lines": [
+          224,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "ExtractPropTypes<T> extracts the internal-facing prop types (as received by the component) from a runtime props object, so boolean and defaulted props are always defined.",
+      "quote": "Extract prop types from a runtime props options object. The extracted types are internal facing - i.e. the resolved props received by the component. This means boolean props and props with default values are always defined, even if they are not required.",
+      "loc": {
+        "heading": "ExtractPropTypes<T>",
+        "lines": [
+          230,
+          230
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "ExtractPublicPropTypes<T> (3.3+) extracts the public-facing prop types, i.e. what a parent may pass.",
+      "quote": "Only supported in 3.3+ Extract prop types from a runtime props options object. The extracted types are public facing - i.e. the props that the parent is allowed to pass.",
+      "loc": {
+        "heading": "ExtractPublicPropTypes<T>",
+        "lines": [
+          260,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "ComponentCustomProperties is augmented to add custom global properties to the component instance type.",
+      "quote": "Used to augment the component instance type to support custom global properties.",
+      "loc": {
+        "heading": "ComponentCustomProperties",
+        "lines": [
+          290,
+          290
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The documented augmentation example declares the interface inside the 'vue' module.",
+      "quote": "declare module 'vue' { interface ComponentCustomProperties {",
+      "loc": {
+        "heading": "ComponentCustomProperties",
+        "lines": [
+          297,
+          298
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Type augmentations must live in a module .ts or .d.ts file.",
+      "quote": "Augmentations must be placed in a module .ts or .d.ts file.",
+      "loc": {
+        "heading": "ComponentCustomProperties",
+        "lines": [
+          306,
+          306
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "ComponentCustomProps augments the props allowed on TSX elements, so non-declared props can be used in TSX.",
+      "quote": "Used to augment allowed TSX props in order to use non-declared props on TSX elements.",
+      "loc": {
+        "heading": "ComponentCustomProps",
+        "lines": [
+          333,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The Utility Types page lists only a few commonly used types; the full set of exported types is in the source code (GlobalComponents and ComponentInstance are not on the page).",
+      "quote": "This page only lists a few commonly used utility types that may need explanation for their usage. For a full list of exported types, consult the source code.",
+      "loc": {
+        "heading": "Utility Types",
+        "lines": [
+          187,
+          187
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "defineProps and defineEmits are compiler macros usable only inside <script setup>; they need no import and are compiled away.",
+      "quote": "defineProps and defineEmits are compiler macros only usable inside <script setup>. They do not need to be imported, and are compiled away when <script setup> is processed.",
+      "loc": {
+        "heading": "defineProps() & defineEmits()",
+        "lines": [
+          356,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "A defineProps/defineEmits call uses either runtime declaration or type declaration; mixing both is a compile error.",
+      "quote": "defineProps or defineEmits can only use either runtime declaration OR type declaration. Using both at the same time will result in a compile error.",
+      "loc": {
+        "heading": "Type-only props/emit declarations",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "With type declaration, the compiler generates the equivalent runtime declaration by static analysis.",
+      "quote": "When using type declaration, the equivalent runtime declaration is automatically generated from static analysis to remove the need for double declaration and still ensure correct runtime behavior.",
+      "loc": {
+        "heading": "Type-only props/emit declarations",
+        "lines": [
+          387,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "withDefaults is a compiler macro for prop defaults with type-based declaration; it is needed in 3.4 and below, while 3.5+ can use Reactive Props Destructure defaults.",
+      "quote": "In 3.5 and above, default values can be naturally declared when using Reactive Props Destructure. But in 3.4 and below, Reactive Props Destructure is not enabled by default. In order to declare props default values with type-based declaration, the withDefaults compiler macro is needed:",
+      "loc": {
+        "heading": "Default props values when using type declaration",
+        "lines": [
+          432,
+          432
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "defineModel (3.4+) is a macro declaring a two-way binding prop consumed via v-model.",
+      "quote": "Only available in 3.4+ This macro can be used to declare a two-way binding prop that can be consumed via v-model from the parent component.",
+      "loc": {
+        "heading": "defineModel()",
+        "lines": [
+          453,
+          455
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Under the hood defineModel declares a model prop plus an update event; the prop name defaults to modelValue unless a literal string is passed first.",
+      "quote": "Under the hood, this macro declares a model prop and a corresponding value update event. If the first argument is a literal string, it will be used as the prop name; Otherwise the prop name will default to \"modelValue\".",
+      "loc": {
+        "heading": "defineModel()",
+        "lines": [
+          457,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "defineSlots (3.3+) gives IDE type hints for slot names and props; it accepts only a type parameter and no runtime arguments.",
+      "quote": "This macro can be used to provide type hints to IDEs for slot name and props type checking. defineSlots() only accepts a type parameter and no runtime arguments.",
+      "loc": {
+        "heading": "defineSlots()",
+        "lines": [
+          587,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Generic type parameters are declared with the generic attribute on the <script> tag; its value works like a TypeScript type parameter list.",
+      "quote": "Generic type parameters can be declared using the generic attribute on the <script> tag: … The value of generic works exactly the same as the parameter list between <...> in TypeScript.",
+      "loc": {
+        "heading": "Generics",
+        "lines": [
+          677,
+          687
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "The @vue-generic template comment directive passes explicit types when they cannot be inferred.",
+      "quote": "You can use @vue-generic the directive to pass in explicit types, for when the type cannot be inferred:",
+      "loc": {
+        "heading": "Generics",
+        "lines": [
+          702,
+          702
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "A ref to a generic component needs vue-component-type-helpers, because InstanceType does not work for it.",
+      "quote": "In order to use a reference to a generic component in a ref you need to use the vue-component-type-helpers library as InstanceType won't work.",
+      "loc": {
+        "heading": "Generics",
+        "lines": [
+          713,
+          713
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "\"Runtime declaration\" names passing an argument to defineProps(), which becomes the runtime props option.",
+      "quote": "This is called \"runtime declaration\", because the argument passed to defineProps() will be used as the runtime props option.",
+      "loc": {
+        "heading": "Using <script setup>",
+        "lines": [
+          266,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "\"Type-based declaration\" names declaring props via a generic type argument; the compiler infers the equivalent runtime options.",
+      "quote": "This is called \"type-based declaration\". The compiler will try to do its best to infer the equivalent runtime options based on the type argument.",
+      "loc": {
+        "heading": "Using <script setup>",
+        "lines": [
+          278,
+          278
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "Type-based and runtime declaration cannot be combined.",
+      "quote": "You can use either type-based declaration OR runtime declaration, but you cannot use both at the same time.",
+      "loc": {
+        "heading": "Using <script setup>",
+        "lines": [
+          280,
+          280
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "Type-to-runtime conversion is AST-based, so types needing real type analysis (such as a conditional type for the whole props object) are unsupported.",
+      "quote": "However, because the type to runtime conversion is still AST-based, some complex types that require actual type analysis, e.g. conditional types, are not supported. You can use conditional types for the type of a single prop, but not the entire props object.",
+      "loc": {
+        "heading": "Syntax Limitations",
+        "lines": [
+          307,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "PropType is the tool for complex prop types under runtime declaration.",
+      "quote": "For runtime declaration, we can use the PropType utility type:",
+      "loc": {
+        "heading": "Complex prop types",
+        "lines": [
+          373,
+          373
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "InjectionKey is a generic interface extending Symbol that keeps the injected value's type in sync between provider and consumer.",
+      "quote": "To properly type injected values, Vue provides an InjectionKey interface, which is a generic type that extends Symbol. It can be used to sync the type of the injected value between the provider and the consumer:",
+      "loc": {
+        "heading": "Typing Provide / Inject",
+        "lines": [
+          581,
+          581
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "With string injection keys (not an InjectionKey), the injected type is unknown and must be given as a generic argument.",
+      "quote": "When using string injection keys, the type of the injected value will be unknown, and needs to be explicitly declared via a generic type argument:",
+      "loc": {
+        "heading": "Typing Provide / Inject",
+        "lines": [
+          595,
+          595
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "@vue/language-tools 2.1 powers both the IDE language service and vue-tsc; with Vue 3.5 it infers useTemplateRef() types for static refs.",
+      "quote": "With Vue 3.5 and @vue/language-tools 2.1 (powering both the IDE language service and vue-tsc), the type of refs created by useTemplateRef() in SFCs can be automatically inferred for static refs",
+      "loc": {
+        "heading": "Typing Component Template Refs",
+        "lines": [
+          646,
+          646
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The guide gets an imported component's instance type with TypeScript's InstanceType<typeof Comp>.",
+      "quote": "In order to get the instance type of an imported component, we need to first get its type via typeof, then use TypeScript's built-in InstanceType utility to extract its instance type:",
+      "loc": {
+        "heading": "Typing Component Template Refs",
+        "lines": [
+          650,
+          650
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "ComponentPublicInstance is used when the exact component type is unknown; it holds only properties shared by all components.",
+      "quote": "In cases where the exact type of the component isn't available or isn't important, ComponentPublicInstance can be used instead. This will only include properties that are shared by all components, such as $el:",
+      "loc": {
+        "heading": "Typing Component Template Refs",
+        "lines": [
+          670,
+          670
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "Most users know Volar as the official Vue.js VS Code extension, which began as a personal project and replaced Vetur as the official recommendation.",
+      "quote": "Most users of Volar know it as the official Vue.js VSCode extension. It started as a personal project when the official recommendation was still Vetur, and over time got adopted as the new official extension due to improved architecture and performance.",
+      "loc": {
+        "heading": "Volar.js: the Embedded Language Tooling Framework",
+        "lines": [
+          28,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "The non-Vue-specific parts of Volar were extracted into a separate framework-agnostic project, Volar.js.",
+      "quote": "We have now extracted these common parts out into a framework-agnostic set of tools. These tools are now maintained as a new, separate project: Volar.js.",
+      "loc": {
+        "heading": "Volar.js: the Embedded Language Tooling Framework",
+        "lines": [
+          44,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "Volar.js targets any file format with embedded languages (Astro, Svelte, Angular), not only Vue.",
+      "quote": "Volar.js is architected to support any file format that involves embedded languages - not just Vue, but also Astro, Svelte, or even Angular.",
+      "loc": {
+        "heading": "Volar.js: the Embedded Language Tooling Framework",
+        "lines": [
+          46,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "The original Volar extension and vue-tsc code moved to vuejs/language-tools, which depends on Volar.js and holds the Vue-specific support.",
+      "quote": "With the core extracted, the codebase for the original Volar extension and vue-tsc has been moved to the vuejs/language-tools repo. This repo now depends on Volar.js and contains code for Vue-specific support.",
+      "loc": {
+        "heading": "The old Volar is now vuejs/language-tools",
+        "lines": [
+          54,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "Some npm packages move from the @volar organization to @vue.",
+      "quote": "We will also move some npm packages from the @volar npm organization to @vue - but these changes should not affect end users.",
+      "loc": {
+        "heading": "The old Volar is now vuejs/language-tools",
+        "lines": [
+          56,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "At v3.5.47, ComponentInstance<T> is a public utility type for a component's instance type that works with all component definition types, meant to replace InstanceType<typeof Comp>, which only works for constructor-based types.",
+      "quote": "Public utility type for extracting the instance type of a component. Works with all valid component definition types. This is intended to replace the usage of `InstanceType<typeof Comp>` which only works for constructor-based component definition types.",
+      "loc": {
+        "heading": "component.ts",
+        "lines": [
+          113,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "The exported declaration of ComponentInstance<T> at v3.5.47.",
+      "quote": "export type ComponentInstance<T> = T extends { new (): ComponentPublicInstance }",
+      "loc": {
+        "heading": "component.ts",
+        "lines": [
+          124,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "In source, ComponentCustomProps is an empty interface for extending allowed non-declared props on components in TSX.",
+      "quote": "For extending allowed non-declared props on components in TSX … export interface ComponentCustomProps {}",
+      "loc": {
+        "heading": "component.ts",
+        "lines": [
+          149,
+          151
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "GlobalDirectives is the interface for typing globally defined directives.",
+      "quote": "For globally defined Directives … export interface GlobalDirectives {}",
+      "loc": {
+        "heading": "component.ts",
+        "lines": [
+          154,
+          168
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "GlobalComponents is the interface for typing globally defined components; its source example augments the '@vue/runtime-core' module.",
+      "quote": "For globally defined Components … Here is an example of adding a component `RouterView` as global component: … declare module '@vue/runtime-core' { … interface GlobalComponents {",
+      "loc": {
+        "heading": "component.ts",
+        "lines": [
+          171,
+          179
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "At v3.5.47 GlobalComponents already lists the built-ins Teleport, Suspense, KeepAlive and BaseTransition.",
+      "quote": "export interface GlobalComponents { Teleport: DefineComponent<TeleportProps> Suspense: DefineComponent<SuspenseProps> KeepAlive: DefineComponent<KeepAliveProps> BaseTransition: DefineComponent<BaseTransitionProps>",
+      "loc": {
+        "heading": "component.ts",
+        "lines": [
+          185,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S8",
+      "summary": "Language Tools 2.0.0 (2024-03-02) introduced Hybrid Mode and deprecated Takeover Mode, saying the default now matches Takeover Mode performance.",
+      "quote": "Hybrid Mode - Takeover Mode has been deprecated. The extension now has the same performance as Takeover Mode by default.",
+      "loc": {
+        "heading": "## 2.0.0 (2024/3/2)",
+        "lines": [
+          1010,
+          1011
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S8",
+      "summary": "In 2.0.0 TypeScript support moved from the Vue language server into the TypeScript plugin.",
+      "quote": "TypeScript language support has been moved from Vue language server to TypeScript plugin (#3788)",
+      "loc": {
+        "heading": "## 2.0.0 (2024/3/2)",
+        "lines": [
+          1012,
+          1012
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S8",
+      "summary": "2.0.0 warns when the separate \"TypeScript Vue Plugin\" VS Code extension is installed or the built-in TypeScript extension is disabled.",
+      "quote": "Warn when internal TypeScript extension is disabled or \"TypeScript Vue Plugin\" extension is installed",
+      "loc": {
+        "heading": "## 2.0.0 (2024/3/2)",
+        "lines": [
+          1014,
+          1014
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S8",
+      "summary": "2.0.7 (2024-03-20) disabled Hybrid Mode by default and reintroduced full TS support in the language server; vue.server.hybridMode enables it.",
+      "quote": "Hybrid Mode is now disabled by default, you need to enable `vue.server.hybridMode` in settings to enable it explicitly. … **language-server:** reintroducing full TS support and disable Hybrid Mode by default (#4119)",
+      "loc": {
+        "heading": "## 2.0.7 (2024/3/20)",
+        "lines": [
+          901,
+          905
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S8",
+      "summary": "2.0.11 added a typeScriptPluginOnly option to vue.server.hybridMode; with Hybrid Mode disabled the Vue TypeScript Plugin is disabled by default.",
+      "quote": "Added `typeScriptPluginOnly` option for `vue.server.hybridMode` setting. - When Hybrid Mode is disabled, the Vue TypeScript Plugin will be disabled by default.",
+      "loc": {
+        "heading": "## 2.0.11 (2024/4/7)",
+        "lines": [
+          810,
+          811
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S8",
+      "summary": "2.0.10 made the VS Code extension enable Hybrid Mode automatically when possible.",
+      "quote": "**vscode:** automatically enable Hybrid Mode if possible (#4206)",
+      "loc": {
+        "heading": "## 2.0.10 (2024/4/4)",
+        "lines": [
+          848,
+          848
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how to get a component's instance type",
+      "facts": [
+        "F43",
+        "F50",
+        "F34"
+      ],
+      "note": "the guide uses InstanceType<typeof Comp>; the v3.5.47 source says ComponentInstance replaces it because InstanceType only works for constructor-based definitions, and the API page says it fails for generic components"
+    },
+    {
+      "id": "X2",
+      "topic": "which module to augment",
+      "facts": [
+        "F21",
+        "F54"
+      ],
+      "note": "docs augment declare module 'vue'; source comments for GlobalComponents/GlobalDirectives augment '@vue/runtime-core'"
+    },
+    {
+      "id": "X3",
+      "topic": "official name spelling of the VS Code extension",
+      "facts": [
+        "F3",
+        "F8"
+      ],
+      "note": "vuejs.org writes \"Vue - Official\"; the language-tools README writes \"Vue (Official)\""
+    },
+    {
+      "id": "X4",
+      "topic": "is a Takeover-like (non-hybrid) mode available",
+      "facts": [
+        "F56",
+        "F59"
+      ],
+      "note": "2.0.0 deprecates Takeover Mode, but 2.0.7 reintroduced full TS support in the server with Hybrid Mode off by default; the 3.x state is not in this ledger's sources"
+    }
+  ]
+}

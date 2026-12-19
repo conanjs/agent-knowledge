@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>three r187 lab: R5 WebGPURenderer probes</title>
+<script type="importmap">{ "imports": {
+  "three": "/node_modules/three/build/three.webgpu.js",
+  "three/webgpu": "/node_modules/three/build/three.webgpu.js",
+  "three/tsl": "/node_modules/three/build/three.tsl.js" } }</script></head>
+<body><pre id="out">running…</pre>
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { Fn, uniform, float, color, If, select, positionLocal } from 'three/tsl';
+const out = { three: THREE.REVISION, userAgent: navigator.userAgent, navigatorGpu: !!navigator.gpu };
+const log = []; const ow = console.warn, oe = console.error;
+console.warn = (...a) => { log.push('warn: ' + a.join(' ')); ow(...a); };
+console.error = (...a) => { log.push('error: ' + a.join(' ')); oe(...a); };
+const save = () => fetch('/result/r5-webgpu', { method: 'POST', body: JSON.stringify(out, null, 1) });
+window.addEventListener('error', (e) => { out.uncaught = String(e.message); save(); });
+window.addEventListener('unhandledrejection', (e) => { out.unhandled = String(e.reason?.message ?? e.reason); save(); });
+const tryIt = async (f) => { try { return { ok: await f() }; } catch (e) { return { threw: e.message }; } };
+const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 10); cam.position.z = 3;
+function px(r) { return r; }
+// 1. render() and hasFeature() before init
+{
+  const r = new THREE.WebGPURenderer(); r.setSize(64, 64);
+  out.beforeInit = { render: await tryIt(() => { r.render(new THREE.Scene(), cam); return 'rendered'; }),
+                     hasFeature: await tryIt(() => r.hasFeature('float32-filterable')) };
+  await save();
+  r.dispose();
+}
+// 2. which backend is active: default, and forceWebGL
+for (const forceWebGL of [false, true]) {
+  log.length = 0;
+  const r = new THREE.WebGPURenderer({ forceWebGL }); r.setSize(64, 64); await r.init();
+  out['backend_forceWebGL_' + forceWebGL] = { isWebGPUBackend: !!r.backend.isWebGPUBackend, isWebGLBackend: !!r.backend.isWebGLBackend,
+    ctor: r.backend.constructor.name, log: [...log] };
+  // 3. classic and node materials, ShaderMaterial, onBeforeCompile
+  const results = {};
+  for (const [name, make] of Object.entries({
+    MeshBasicMaterial: () => new THREE.MeshBasicMaterial({ color: 0xff0000 }),
+    MeshBasicNodeMaterial: () => { const m = new THREE.MeshBasicNodeMaterial(); m.colorNode = color(0x00ff00); return m; },
+    ShaderMaterial: () => new THREE.ShaderMaterial({ vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}', fragmentShader: 'void main(){gl_FragColor=vec4(0.,0.,1.,1.);}' }),
+    MeshBasicMaterial_onBeforeCompile: () => { const m = new THREE.MeshBasicMaterial({ color: 0xffffff }); m.onBeforeCompile = () => { results.onBeforeCompileCalled = true; }; return m; },
+  })) {
+    log.length = 0;
+    const s = new THREE.Scene(); s.add(new THREE.Mesh(new THREE.PlaneGeometry(4, 4), make()));
+    const rt = new THREE.RenderTarget(8, 8);
+    const res = await tryIt(async () => { r.setRenderTarget(rt); r.render(s, cam); r.setRenderTarget(null);
+      const buf = await r.readRenderTargetPixelsAsync(rt, 4, 4, 1, 1); return Array.from(buf); });
+    results[name] = { ...res, log: [...log] };
+  }
+  out['materials_forceWebGL_' + forceWebGL] = results;
+  r.dispose();
+}
+// 4. JavaScript `+` on nodes, and JS if vs TSL If inside Fn
+{
+  const a = float(1), b = float(2);
+  out.plusOnNodes = { typeofResult: typeof (a + b), value: String(a + b).slice(0, 60) };
+}
+out.log = log;
+out.done = true; await save();
+document.getElementById('out').textContent = JSON.stringify(out, null, 1);
+</script></body></html>

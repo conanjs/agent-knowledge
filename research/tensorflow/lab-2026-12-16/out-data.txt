@@ -1,0 +1,17 @@
+[p20] shuffle(10) then batch(5): [[5, 3, 1, 7, 8], [9, 6, 0, 4, 2]]
+[p20] batch(5) then shuffle(10): [[5, 6, 7, 8, 9], [0, 1, 2, 3, 4]]
+[p21] range(1000).shuffle(buffer_size=10): first element over 200 runs, min..max = 0 .. 9 | distinct = 10
+[p21] range(1000).shuffle(buffer_size=1000): first element over 200 runs, min..max = 11 .. 998 | distinct = 181
+[p22] one shuffled dataset iterated twice: [5, 0, 4, 1, 2, 3] [3, 2, 5, 1, 4, 0]
+[p22] reshuffle_each_iteration=False: [0, 3, 1, 2, 4, 5] [0, 3, 1, 2, 4, 5]
+[p24] shuffle(4).repeat(2): [3, 1, 0, 2, 0, 2, 3, 1]
+[p24] repeat(2).shuffle(8): [3, 1, 1, 0, 2, 0, 3, 2]
+[p25] batch(4): TensorSpec(shape=(None,), dtype=tf.int64, name=None) [4, 4, 2]
+[p25] batch(4, drop_remainder=True): TensorSpec(shape=(4,), dtype=tf.int64, name=None) [4, 4]
+[p26] map sequential, 50 x 20 ms: seconds = 2.58
+[p26] map num_parallel_calls=AUTOTUNE: seconds = 0.34 | order kept: True
+[p26] map num_parallel_calls=8, deterministic=False: seconds = 0.42 | order kept: False | same elements: True
+[p26] AUTOTUNE = -1
+[p27] python calls of the map function before iterating: 1 | after iterating 5 elements: 1
+[p28] take(2) of a cached dataset, then full pass: [0, 1] [0, 1, 2, 3, 4]
+[p29] cardinality range(10).batch(4): 3 | after filter: -2 (UNKNOWN = -2 ) | repeat(): -1 (INFINITE = -1 )

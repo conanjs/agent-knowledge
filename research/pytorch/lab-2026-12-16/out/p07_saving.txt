@@ -1,0 +1,62 @@
+W1216 15:49:49.302000 28192 Lib\site-packages\torch\fx\experimental\symbolic_shapes.py:9446] [1/0] Unable to find user code corresponding to {u0}
+
+
+
+def forward(self, arg0_1: "f32[3]"):
+    # File: p07_saving.py:66 in forward, code: if x.sum() > 0:
+    sum_1: "f32[]" = torch.ops.aten.sum.default(arg0_1);  arg0_1 = None
+    gt: "b8[]" = torch.ops.aten.gt.Scalar(sum_1, 0);  sum_1 = None
+    ne: "b8[]" = torch.ops.aten.ne.Scalar(gt, 0);  gt = None
+    item: "Sym(Eq(u0, 1))" = torch.ops.aten.item.default(ne);  ne = item = None
+    
+
+
+
+def forward(self, arg0_1: "f32[3]"):
+    # File: p07_saving.py:66 in forward, code: if x.sum() > 0:
+    sum_1: "f32[]" = torch.ops.aten.sum.default(arg0_1);  arg0_1 = None
+    gt: "b8[]" = torch.ops.aten.gt.Scalar(sum_1, 0);  sum_1 = None
+    ne: "b8[]" = torch.ops.aten.ne.Scalar(gt, 0);  gt = None
+    item: "Sym(Eq(u0, 1))" = torch.ops.aten.item.default(ne);  ne = item = None
+    
+W1216 15:50:01.810000 28192 Lib\site-packages\torch\onnx\_internal\exporter\_registration.py:107] torchvision is not installed. Skipping torchvision::nms
+W1216 15:50:01.814000 28192 Lib\site-packages\torch\onnx\_internal\exporter\_registration.py:107] torchvision is not installed. Skipping torchvision::roi_align
+W1216 15:50:01.815000 28192 Lib\site-packages\torch\onnx\_internal\exporter\_registration.py:107] torchvision is not installed. Skipping torchvision::roi_pool
+W1216 15:50:01.815000 28192 Lib\site-packages\torch\onnx\_internal\exporter\_registration.py:107] torchvision is not installed. Skipping torchvision::deform_conv2d
+torch 2.15.0+cpu
+== torch.load default and whole-model pickles ==
+state_dict loads by default: OrderedDict
+whole model, default load: UnpicklingError | Weights only load failed. This file can still be loaded, to do so you have two options, [1mdo those steps only if you trust the source of the checkpoint[0m. (1) In PyTorch 2.6, we changed the default value of the `weights_only` 
+whole model, weights_only=False: Net
+with safe_globals([Net, nn.Linear]): Net
+== a pickle that runs code ==
+default load refused: UnpicklingError | Weights only load failed. This file can still be loaded, to do so you have two options, [1mdo those steps only if you trust the source of t
+weights_only=False: !! code ran during load !!
+== checkpoint dict with optimizer ==
+checkpoint keys: ['model', 'opt', 'epoch'] | epoch: 3
+== views are saved with their whole storage ==
+bytes: view 4001492, clone 1563
+== DataParallel/DDP 'module.' prefix ==
+wrapped keys: ['module.lin.weight', 'module.lin.bias']
+loading into bare model: RuntimeError (missing/unexpected keys)
+== torch.export ==
+ExportedProgram: ExportedProgram | graph nodes: ['p_lin_weight', 'p_lin_bias', 'x', 'linear.default', 'relu.default', 'output']
+round trip output equal: True
+data-dependent branch: GuardOnDataDependentSymNode | Could not guard on data-dependent expression Eq(u0, 1) (unhinted: Eq(u0, 1)). (Size-like symbols: none) consider using data-dependent friendly APIs such as guard_or_false, guard_or_true and statically
+static batch, other batch size: AssertionError | Guard failed: x.size()[0] == 1
+dynamic batch accepts 5 rows: (5, 2)
+== ONNX export ==
+[torch.onnx] Obtain model graph for `Net([...]` with `torch.export.export(..., strict=False)`...
+[torch.onnx] Obtain model graph for `Net([...]` with `torch.export.export(..., strict=False)`... ✅
+[torch.onnx] Run decompositions...
+[torch.onnx] Run decompositions... ✅
+[torch.onnx] Translate the graph into ONNX...
+[torch.onnx] Translate the graph into ONNX... ✅
+[torch.onnx] Optimize the ONNX graph...
+[torch.onnx] Optimize the ONNX graph... ✅
+torch.onnx.export(dynamo=True) returns: ONNXProgram
+onnx checker ok; opset: 20 | ops: ['Gemm', 'Relu']
+default of dynamo parameter: True
+== TorchScript status ==
+torch.jit.script works: RecursiveScriptModule
+warnings: {'`torch.jit.script` is deprecated. Please switch to `torch.compile` or `torch.export`.'}

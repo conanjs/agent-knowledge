@@ -1,0 +1,1198 @@
+{
+  "profile": "ground-truth",
+  "question": "What exactly do Babylon.js 9.x (latest 9.40.0) performance APIs do, with exact values, conditions and modal verbs, per the official docs and the source at tag 9.40.0? (a) Optimize Your Scene freeze calls, doNotSyncBoundingInfo, skipPointerMovePicking, blockMaterialDirtyMechanism, autoClear, performancePriority; (b) instances vs thin instances vs MergeMeshes; (c) dispose() semantics for meshes, materials, textures, scene, engine.",
+  "terms": [
+    "freezeActiveMeshes",
+    "unfreezeActiveMeshes",
+    "freezeWorldMatrix",
+    "material.freeze",
+    "checkReadyOnlyOnce",
+    "alwaysSelectAsActiveMesh",
+    "doNotSyncBoundingInfo",
+    "skipPointerMovePicking",
+    "blockMaterialDirtyMechanism",
+    "blockfreeActiveMeshesAndRenderingGroups",
+    "autoClear",
+    "autoClearDepthAndStencil",
+    "ScenePerformancePriority",
+    "cullingStrategy",
+    "InstancedMesh",
+    "registerInstancedBuffer",
+    "instancedBuffers",
+    "thinInstanceAdd",
+    "thinInstanceSetBuffer",
+    "thinInstanceBufferUpdated",
+    "thinInstanceRefreshBoundingInfo",
+    "thinInstanceEnablePicking",
+    "thinInstanceCount",
+    "Mesh.MergeMeshes",
+    "dispose"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/scene/optimize_your_scene",
+      "cache": "cache/d2926afa2395.txt",
+      "fetched": "2026-12-16T08:27:21Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/copies/thinInstances",
+      "cache": "cache/045212d7fb58.txt",
+      "fetched": "2026-12-16T08:41:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/copies/instances",
+      "cache": "cache/1d7abc4c65b6.txt",
+      "fetched": "2026-12-16T08:41:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Babylon.js/9.40.0/packages/dev/core/src/Meshes/abstractMesh.pure.ts",
+      "cache": "cache/dd08cf55611e.txt",
+      "fetched": "2026-12-16T08:28:45Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Babylon.js/9.40.0/packages/dev/core/src/Meshes/mesh.pure.ts",
+      "cache": "cache/32cf33bc0144.txt",
+      "fetched": "2026-12-16T08:41:13Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Babylon.js/9.40.0/packages/dev/core/src/scene.pure.ts",
+      "cache": "cache/cd8a1cddc7e7.txt",
+      "fetched": "2026-12-16T08:44:43Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://raw.githubusercontent.com/BabylonJS/Babylon.js/9.40.0/packages/dev/core/src/Materials/material.pure.ts",
+      "cache": "cache/f88145320813.txt",
+      "fetched": "2026-12-16T08:44:43Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "material.freeze() keeps the shader unchanged even when material properties change; material.unfreeze() is needed to update the inner shader.",
+      "quote": "Once frozen, the shader will remain unchanged even if you change a material's properties. You will have to unfreeze it to update the inner shader:",
+      "loc": {
+        "heading": "Reducing Shaders Overhead",
+        "lines": [
+          82,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "mesh.freezeWorldMatrix() stops per-frame world matrix evaluation; later position/rotation/scaling changes are ignored until mesh.unfreezeWorldMatrix().",
+      "quote": "This matrix is evaluated on every frame. You can improve performance by freezing this matrix. Any subsequent changes to position / rotation / scaling will then be ignored: … You can unfreeze a mesh with:",
+      "loc": {
+        "heading": "Reducing World Matrices Computation",
+        "lines": [
+          88,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "scene.freezeActiveMeshes() keeps the active mesh list unchanged to save CPU time spent determining active meshes; scene.unfreezeActiveMeshes() undoes it.",
+      "quote": "If you are CPU-bound, you can decide to keep the list of active meshes unchanged and free the CPU time spent determining active meshes:",
+      "loc": {
+        "heading": "Freezing the active meshes",
+        "lines": [
+          98,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "mesh.alwaysSelectAsActiveMesh = true forces a mesh into the active meshes before freezing the list.",
+      "quote": "Note that you can force a mesh to be in the active meshes before freezing the list with mesh.alwaysSelectAsActiveMesh = true.",
+      "loc": {
+        "heading": "Freezing the active meshes",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Freezing active meshes may stop some things updating, e.g. a RenderTargetTexture used by mesh materials, which must then be pushed to camera.customRenderTargets.",
+      "quote": "Freezing the active meshes list may cause some things in the scene to stop updating. One example is RenderTargetTexture, if it's used by mesh materials. In that case, the RTT needs to be explicitly added to the list of the active camera's custom render targets",
+      "loc": {
+        "heading": "Freezing the active meshes",
+        "lines": [
+          108,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "mesh.doNotSyncBoundingInfo = true (used with alwaysSelectAsActiveMesh) skips bounding info updates, which can break picking or collisions.",
+      "quote": "In conjunction with mesh.alwaysSelectAsActiveMesh you can also decide to turn off bounding info synchronization. This way the world matrix computation will be faster as the bounding info will not be updated (this could be a problem if you want to use picking or collisions):",
+      "loc": {
+        "heading": "Not updating the bounding info",
+        "lines": [
+          114,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "scene.skipPointerMovePicking = true skips the per-pointer-move mesh scan; no mesh pointer-move events fire and meshUnderPointer is not updated even with constantlyUpdateMeshUnderPointer.",
+      "quote": "To avoid this process, you can set scene.skipPointerMovePicking = true. … you will have no event over any mesh when the pointer moves (and scene.meshUnderPointer will not be updated even if scene.constantlyUpdateMeshUnderPointer === true).",
+      "loc": {
+        "heading": "Not picking the scene on pointer move",
+        "lines": [
+          120,
+          123
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Instances are drawn with a single draw call; clones share geometry but can use a different material.",
+      "quote": "Whenever possible, please use instances as they are drawn with a single draw call. … If sharing the same material is a problem, you can use clones, which share the same geometry, with mesh.clone(\"newName\").",
+      "loc": {
+        "heading": "Reducing draw calls",
+        "lines": [
+          127,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The Optimize page says an instance whose world matrix has a different determinant (e.g. negative scale) forces Babylon.js to remove back-face culling from their material.",
+      "quote": "If one of the instances has a world matrix with a different determinant (e.g. one instance has a negative scale while others don't), Babylon.js will be forced to remove back-face culling from their material.",
+      "loc": {
+        "heading": "Reducing draw calls",
+        "lines": [
+          131,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "scene.autoClear = false and scene.autoClearDepthAndStencil = false disable default clearing, intended when the viewport is always fully covered by opaque geometry.",
+      "quote": "If your scene is set up in such a way that the viewport is always 100% filled with opaque geometry (if you're always inside a skybox, for instance), you can disable the default scene clearing behavior with: … scene.autoClear = false; // Color buffer",
+      "loc": {
+        "heading": "Reducing calls to gl.clear()",
+        "lines": [
+          137,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "setRenderingAutoClearDepthStencil(renderingGroupIdx, autoClear, depth, stencil): autoClear false overrides depth and stencil; depth and stencil default to true.",
+      "quote": "autoClear: true to enable auto clearing. If false, overrides depth and stencil … depth: Defaults to true to enable clearing of the depth buffer … stencil: Defaults to true to enable clearing of the stencil buffer",
+      "loc": {
+        "heading": "Reducing calls to gl.clear()",
+        "lines": [
+          145,
+          151
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "A depth pre-pass renders designated meshes only into the depth buffer, enabled per mesh with mesh.material.needDepthPrePass = true.",
+      "quote": "This technique will render designated meshes only in the depth buffer to leverage early depth test rejection. … To enable a depth pre-pass for a mesh, just call mesh.material.needDepthPrePass = true.",
+      "loc": {
+        "heading": "Using depth pre-pass",
+        "lines": [
+          157,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "scene.blockMaterialDirtyMechanism = true stops the scene flagging all materials dirty on changes; it should be restored to false after batch changes.",
+      "quote": "To prevent this automatic update, you can execute: … scene.blockMaterialDirtyMechanism = true; … Do not forget to restore it to false when you are done with your batch changes.",
+      "loc": {
+        "heading": "Blocking the dirty mechanism",
+        "lines": [
+          184,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Scene constructor options useGeometryUniqueIdsMap, useMaterialMeshMap and useClonedMeshMap speed up adding/removing geometry and disposing materials/meshes, at the cost of extra memory.",
+      "quote": "Setting the option useMaterialMeshMap to true will speed up disposing of Material by reducing the time spent looking for bound meshes. … Setting the option useClonedMeshMap to true will speed up disposing of Mesh by reducing the time spent looking for associated cloned meshes.",
+      "loc": {
+        "heading": "Scene with large number of meshes",
+        "lines": [
+          214,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "When disposing many meshes in a row, set scene.blockfreeActiveMeshesAndRenderingGroups to true before and back to false after.",
+      "quote": "if you are disposing of a large number of meshes in a row, you can save unnecessary computation by setting the scene property blockfreeActiveMeshesAndRenderingGroups to true just before disposing the meshes, and setting it back to false just after",
+      "loc": {
+        "heading": "Scene with large number of meshes",
+        "lines": [
+          220,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "By default the frustum test is the Bounding Sphere Only exclusion test; mesh.cullingStrategy changes it per mesh at any time.",
+      "quote": "By default, Babylon.js applies the \"Bounding Sphere Only\" exclusion test to check if a mesh is in the camera frustum. You can change this behavior for any mesh in your scene at any time (and change it back later, if needed) through the mesh.cullingStrategy property.",
+      "loc": {
+        "heading": "Changing Mesh Culling Strategy",
+        "lines": [
+          238,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "BoundingSphereOnly modes give a good gain but should not be used with high-poly meshes because false positives cost GPU time.",
+      "quote": "BoundingSphereOnly modes, because they reduce accuracy significantly, provide a good performance gain. These should not be used with high-poly meshes, because sending false positives to the GPU has a real rendering cost.",
+      "loc": {
+        "heading": "Changing Mesh Culling Strategy",
+        "lines": [
+          284,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "Since 5.22 scene.performancePriority defaults to ScenePerformancePriority.BackwardCompatible, which changes nothing.",
+      "quote": "By default, scene.performancePriority is set to BABYLON.ScenePerformancePriority.BackwardCompatible. In this mode, there is simply no change.",
+      "loc": {
+        "heading": "Backward compatibility mode (default)",
+        "lines": [
+          292,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "Intermediate mode freezes materials when ready (changes need material.markDirty(true)), sets alwaysSelectAsActiveMesh true and isPickable false on new meshes, turns on skipPointerMovePicking and turns off autoClear.",
+      "quote": "Freeze materials when they are ready. If you need to change something on a material, you will have to call material.markDirty(true) after making your changes … New meshes will have their alwaysSelectAsActiveMesh property set to true. … New meshes will have their isPickable property set to false. … scene.skipPointerMovePicking will be turned on … scene.autoClear will be turned off",
+      "loc": {
+        "heading": "Intermediate mode",
+        "lines": [
+          298,
+          306
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "Aggressive mode adds skipFrustumClipping = true, doNotSyncBoundingInfo = true on new meshes, and renderingManager.maintainStateBetweenFrames = true, so a mesh turning invisible or transparent is not shown until that flag is false.",
+      "quote": "The scene will skip all the frustum clipping phase entirely (scene.skipFrustumClipping will be set to true) … New meshes will have their doNotSyncBoundingInfo set to true … This means that if a mesh becomes invisible or transparent, it will not be visible until this boolean is set to false again",
+      "loc": {
+        "heading": "Aggressive mode",
+        "lines": [
+          314,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "Intermediate and Aggressive modes are not backward compatible and may gain more performance-first features later.",
+      "quote": "Please note that the Intermediate and Aggressive modes are not backward compatible, which means that we will probably add more performance-first features to these modes in the future.",
+      "loc": {
+        "heading": "Aggressive mode",
+        "lines": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Thin instances (since v4.2) create no per-instance objects, but are drawn all or nothing and are costlier to add/remove than InstancedMesh.",
+      "quote": "Thin instances don't create new objects, so you don't incur any penalty on the JavaScript side by having thousands of them. This performance increase does come with a cost: … either all thin instances are drawn (if the mesh is deemed visible) or none are. It's all or nothing. … adding / removing a thin instance is more costly than with InstancedMesh",
+      "loc": {
+        "heading": "How to use Thin Instances",
+        "lines": [
+          80,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Thin instances suit many static instances; regular instances may be better when few of many scattered objects are visible or instances are added/removed continuously.",
+      "quote": "Thin instances should be used when you need a lot of static instances that you know won't change often, if at all. … if you have a lot of objects scattered and only a few are visible in a frame, or if you must add/remove instances continuously, it may be better to use instances than thin instances.",
+      "loc": {
+        "heading": "How to use Thin Instances",
+        "lines": [
+          86,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "thinInstanceAdd accepts one matrix or an array; the source mesh itself is not rendered unless thinInstanceAddSelf() is used; the methods return an index.",
+      "quote": "You can also pass an array of matrices to thinInstanceAdd if you want to create multiple thin instances at once. … Note that sphere itself is not rendered. If you want to render it, use thinInstanceAddSelf():",
+      "loc": {
+        "heading": "Creating thin instances",
+        "lines": [
+          104,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "thinInstanceAdd/AddSelf/SetMatrixAt take a refresh parameter (default true); pass false on all but the last of several calls.",
+      "quote": "Those three methods take an additional refresh parameter (true by default) that allows you to block the buffer refresh mechanism to improve performance: if you must use those methods multiple times, pass false for all calls except the last one.",
+      "loc": {
+        "heading": "Creating thin instances",
+        "lines": [
+          124,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "The mesh bounding info is recomputed on each such call to cover all thin instances unless doNotSyncBoundingInfo is true; thinInstanceRefreshBoundingInfo refreshes it explicitly.",
+      "quote": "The bounding info of the mesh is recomputed each time you call these methods to encompass all the thin instances (except if you set doNotSyncBoundingInfo to true). You can also refresh explicitly the bounding info by calling thinInstanceRefreshBoundingInfo.",
+      "loc": {
+        "heading": "Creating thin instances",
+        "lines": [
+          126,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "Per-thin-instance custom attributes use thinInstanceRegisterAttribute(name, stride) then thinInstanceSetAttributeAt(name, index, values).",
+      "quote": "sphere.thinInstanceRegisterAttribute(\"color\", 4); … sphere.thinInstanceSetAttributeAt(\"color\", idx, [1, 1, 0, 1]);",
+      "loc": {
+        "heading": "Custom attributes",
+        "lines": [
+          134,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "thinInstanceCount gets/sets how many thin instances display; it cannot exceed the buffer capacity, and 0 renders the mesh normally.",
+      "quote": "You can get or set the number of thin instances to display through the thinInstanceCount property. … Note that you can't set a number that is higher than what the underlying buffer can handle! … Set the number to 0 to bypass the thin instance rendering and render the mesh as usual.",
+      "loc": {
+        "heading": "Custom attributes",
+        "lines": [
+          148,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "thinInstanceSetBuffer needs no thinInstanceRegisterAttribute; after editing a passed buffer you must call thinInstanceBufferUpdated, and buffers are static unless the 4th (static) argument is false.",
+      "quote": "If you update the buffers you passed to thinInstanceSetBuffer, you must call thinInstanceBufferUpdated for the changes to take effect. … However, for performance reasons, buffers are not updateable by default. If you plan to update a buffer later, you must make it updateable by passing false for the static flag (4th parameter of thinInstanceSetBuffer):",
+      "loc": {
+        "heading": "Faster thin instances",
+        "lines": [
+          188,
+          192
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "Thin instances support collisions, picking, rendering and shadows, but collisions use one bounding info encompassing all thin instances.",
+      "quote": "Thin instances are supported for collisions, picking, rendering and shadows. However, for collisions, a single bounding info encompassing all the thin instances is used to check intersection: the check is not done for each thin instance separately.",
+      "loc": {
+        "heading": "Support",
+        "lines": [
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "Mixed positive and negative determinant matrices in one thin-instance mesh render incorrectly; split them across two meshes with matching sideOrientation.",
+      "quote": "Thin instances with mixed positive and negative determinant matrices won't be rendered correctly. If you need thin instances with both positive and negative determinants, create two meshes and add the thin instances to one or the other",
+      "loc": {
+        "heading": "Limitations",
+        "lines": [
+          206,
+          206
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "Thin instances on a cloned mesh require clonedMesh.makeGeometryUnique() first.",
+      "quote": "If you want to create a thin instance from a cloned mesh, you have to first make sure that you call clonedMesh.makeGeometryUnique().",
+      "loc": {
+        "heading": "Limitations",
+        "lines": [
+          219,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Every instance shares the root mesh's material and may differ in position, rotation, rotationQuaternion, setPivotMatrix and scaling.",
+      "quote": "Each instance has the same material as the root mesh. They can vary in the following properties: … position … rotation … rotationQuaternion … setPivotMatrix … scaling",
+      "loc": {
+        "heading": "How to use Instances",
+        "lines": [
+          112,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Per-instance values can come from a VertexBuffer whose last constructor parameter (instanceable) is true.",
+      "quote": "The last parameter of the VertexBuffer constructor is the one to set to true to flag it as instanceable.",
+      "loc": {
+        "heading": "Custom Buffers",
+        "lines": [
+          176,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "mesh.registerInstancedBuffer(name, stride) creates a per-instance buffer; values are set via instancedBuffers on the root and on each instance, and the system updates the vertex buffer.",
+      "quote": "mesh.registerInstancedBuffer(\"color\", 4); // 4 is the stride size eg. 4 floats here … This means that each instance will have its own value. You can specify this value on the root mesh and on every single instance:",
+      "loc": {
+        "heading": "Custom Buffers",
+        "lines": [
+          182,
+          184
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "With manualUpdateOfWorldMatrixInstancedBuffer = true, freezing the active meshes is recommended to avoid mismatches with the number of active instances.",
+      "quote": "It is recommended to freeze the active meshes when controlling the world matrix instanced buffer to avoid having a discrepancy between the values you store and the number of active instances:",
+      "loc": {
+        "heading": "Advanced Control",
+        "lines": [
+          224,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "Instances support collisions, picking, rendering and shadows; since 5.0 transparent instances can be sorted back to front with Mesh.INSTANCEDMESH_SORT_TRANSPARENT = true, excluding the master mesh.",
+      "quote": "Instances are supported for collisions, picking, rendering, and shadows. … Starting from 5.0, instances that have a transparent material applied can be sorted from back to front to remove/limit rendering artifacts. This mode is enabled by setting BABYLON.Mesh.INSTANCEDMESH_SORT_TRANSPARENT = true.",
+      "loc": {
+        "heading": "Support",
+        "lines": [
+          232,
+          234
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "Instances work with LOD only if the root objects are hidden.",
+      "quote": "You can use instances with LOD, but one limitation applies in this case: you will have to hide the root objects.",
+      "loc": {
+        "heading": "Limitations",
+        "lines": [
+          254,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "The Instances page says an instance whose world matrix determinant differs from the root mesh's is rendered separately like a regular mesh.",
+      "quote": "Instances with a world matrix whose determinant is different from the root mesh's world matrix will be rendered separately (like a regular mesh). This mostly happens when the sign of the scaling vector is different between an instance and the root mesh.",
+      "loc": {
+        "heading": "Limitations",
+        "lines": [
+          259,
+          259
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "When instancing a glTF object, either set source.setParent(null) or give the new instance the source's parent, because of the negative-z-scale root.",
+      "quote": "When you instantiate a glTF object, you need to make sure that the new instance will be under the same parent, or you need to remove the parent from the source object.",
+      "loc": {
+        "heading": "Instancing a glTF Object",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "At 9.40.0 the occlusion type constants are OCCLUSION_TYPE_NONE = 0, OCCLUSION_TYPE_OPTIMISTIC = 1, OCCLUSION_TYPE_STRICT = 2.",
+      "quote": "public static OCCLUSION_TYPE_NONE = 0; /** Occlusion set to optimistic */ public static OCCLUSION_TYPE_OPTIMISTIC = 1; /** Occlusion set to strict */ public static OCCLUSION_TYPE_STRICT = 2;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          377,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "The default value of AbstractMesh.cullingStrategy at 9.40.0 is CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY, while the doc comment of CULLINGSTRATEGY_STANDARD calls STANDARD the default strategy.",
+      "quote": "public cullingStrategy = AbstractMesh.CULLINGSTRATEGY_BOUNDINGSPHERE_ONLY;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          493,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "The CULLINGSTRATEGY_STANDARD doc comment labels it the default culling strategy and the most accurate exclusion test.",
+      "quote": "/** Default culling strategy : this is an exclusion test and it's the more accurate.",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          387,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "alwaysSelectAsActiveMesh (default false) makes the mesh rendered in any case, shortcutting frustum clipping; doNotSyncBoundingInfo defaults to false.",
+      "quote": "True if the mesh must be rendered in any case (this will shortcut the frustum clipping phase) … public alwaysSelectAsActiveMesh = false; … Gets or sets a boolean indicating that the bounding info does not need to be kept in sync (for performance reason) … public doNotSyncBoundingInfo = false;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          1014,
+          1021
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "In the AbstractMesh constructor, Aggressive priority sets doNotSyncBoundingInfo = true and falls through to Intermediate, which sets alwaysSelectAsActiveMesh = true and isPickable = false.",
+      "quote": "case ScenePerformancePriority.Aggressive: this.doNotSyncBoundingInfo = true; … case ScenePerformancePriority.Intermediate: this.alwaysSelectAsActiveMesh = true; this.isPickable = false;",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          1217,
+          1222
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "AbstractMesh.dispose(doNotRecurse?, disposeMaterialAndTextures = false): recurses into children by default and does not dispose materials/textures by default.",
+      "quote": "@param doNotRecurse Set to true to not recurse into each children (recurse into each children by default) @param disposeMaterialAndTextures Set to true to also dispose referenced materials and textures (false by default) … public override dispose(doNotRecurse?: boolean, disposeMaterialAndTextures = false): void {",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          2470,
+          2473
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "AbstractMesh.dispose calls scene.freeActiveMeshes() and scene.freeRenderingGroups(), and disposes the action manager if no other mesh uses it and disposeWhenUnowned is set.",
+      "quote": "scene.freeActiveMeshes(); scene.freeRenderingGroups(); … If we are the only mesh using the action manager, dispose of the action manager too unless it has opted out from that behavior",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          2487,
+          2496
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "AbstractMesh.dispose releases submeshes, deletes any occlusion query, wipes engine caches and removes the mesh from the scene.",
+      "quote": "this.releaseSubMeshes(scene._isDisposing); … engine.deleteQuery(this._occlusionQuery); … engine.wipeCaches(); … scene.removeMesh(this);",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          2560,
+          2574
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "With disposeMaterialAndTextures true, the mesh calls material.dispose(false, true), or dispose(false, true, true) for a MultiMaterial.",
+      "quote": "if (disposeMaterialAndTextures) { if (this.material) { if (this.material.getClassName() === \"MultiMaterial\") { this.material.dispose(false, true, true); } else { this.material.dispose(false, true); }",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          2584,
+          2590
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "Unless doNotRecurse is set, AbstractMesh.dispose also disposes particle systems whose emitter is this mesh.",
+      "quote": "if (!doNotRecurse) { … if (scene.particleSystems[index].emitter === this) { scene.particleSystems[index].dispose();",
+      "loc": {
+        "heading": "export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+        "lines": [
+          2594,
+          2598
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "Mesh.INSTANCEDMESH_SORT_TRANSPARENT defaults to false at 9.40.0.",
+      "quote": "Indicates that the instanced meshes should be sorted from back to front before rendering if their material is transparent … public static INSTANCEDMESH_SORT_TRANSPARENT = false;",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          361,
+          363
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "Mesh.thinInstanceEnablePicking controls whether picking also picks thin instances.",
+      "quote": "Gets or sets a boolean defining if we want picking to pick thin instances as well … declare public thinInstanceEnablePicking: boolean;",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          601,
+          603
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "thinInstanceAllowAutomaticStaticBufferRecreation (default false): when false a static buffer shows no updates; when true it is recreated on update, at a cost, so only for infrequent changes.",
+      "quote": "If this flag is false (the default behavior), a buffer created as \"static\" won't show any update done to it, and will stay the same as it was created. … You should set this flag to true only if your static buffers should change infrequently. If they change frequently, you should create your buffers as \"dynamic\" instead.",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          606,
+          611
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "Mesh.dispose(doNotRecurse?, disposeMaterialAndTextures = false) has the same defaults and releases the geometry for this mesh.",
+      "quote": "public override dispose(doNotRecurse?: boolean, disposeMaterialAndTextures = false): void { this.morphTargetManager = null; if (this._geometry) { this._geometry.releaseForMesh(this, true); }",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          3857,
+          3862
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "Mesh.dispose also disposes instance-specific and thin-instance-specific data before calling AbstractMesh.dispose.",
+      "quote": "this._disposeInstanceSpecificData(); … this._disposeThinInstanceSpecificData();",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          3914,
+          3917
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "createInstance(name) returns a new InstancedMesh and gives it the source mesh's parent.",
+      "quote": "public createInstance(name: string): InstancedMesh { const instance = Mesh._instancedMeshFactory(name, this); instance.parent = this.parent;",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          4563,
+          4566
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "Mesh.MergeMeshes(meshes, disposeSource = true, allow32BitsIndices?, meshSubclass?, subdivideWithSubMeshes?, multiMultiMaterials?); allow32BitsIndices must be true when total vertices exceed 64k; entries cannot be empty meshes.",
+      "quote": "@param meshes array of meshes with the vertices to merge. Entries cannot be empty meshes. @param disposeSource when true (default), dispose of the vertices from the source meshes. @param allow32BitsIndices when the sum of the vertices \\> 64k, this must be set to true.",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          5661,
+          5663
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "subdivideWithSubMeshes and multiMultiMaterials default to false; multiMultiMaterials ignores subdivideWithSubMeshes.",
+      "quote": "@param subdivideWithSubMeshes when true (false default), subdivide mesh into subMeshes. @param multiMultiMaterials when true (false default), subdivide mesh into subMeshes with multiple materials, ignores subdivideWithSubMeshes.",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          5665,
+          5666
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "Without allow32BitsIndices, MergeMeshes returns null with a warning when the total reaches 65536 vertices.",
+      "quote": "if (totalVertices >= 65536) { Logger.Warn(\"Cannot merge meshes because resulting mesh will have more than 65536 vertices. Please use allow32BitsIndices = true to use 32 bits indices\"); return null;",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          5728,
+          5730
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "MergeMeshes refuses instance meshes and meshes with differing sideOrientation, returning null with a warning.",
+      "quote": "if (mesh.isAnInstance) { Logger.Warn(\"Cannot merge instance meshes.\"); return null; } if (currentsideOrientation !== mesh.sideOrientation) { Logger.Warn(\"Cannot merge meshes with different sideOrientation values.\"); return null;",
+      "loc": {
+        "heading": "export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+        "lines": [
+          5752,
+          5759
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "scene.autoClear and scene.autoClearDepthAndStencil both default to true.",
+      "quote": "Gets or sets a boolean that indicates if the scene must clear the render buffer before rendering a frame … public autoClear = true; … public autoClearDepthAndStencil = true;",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          296,
+          302
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S6",
+      "summary": "The performancePriority setter for BackwardCompatible resets skipFrustumClipping false, maintainStateBetweenFrames false, skipPointerMovePicking false and autoClear true.",
+      "quote": "case ScenePerformancePriority.BackwardCompatible: this.skipFrustumClipping = false; this._renderingManager.maintainStateBetweenFrames = false; this.skipPointerMovePicking = false; this.autoClear = true;",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          396,
+          400
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S6",
+      "summary": "Setting Intermediate sets skipPointerMovePicking true and autoClear false; Aggressive also sets skipFrustumClipping and maintainStateBetweenFrames true.",
+      "quote": "case ScenePerformancePriority.Intermediate: this.skipFrustumClipping = false; this._renderingManager.maintainStateBetweenFrames = false; this.skipPointerMovePicking = true; this.autoClear = false; break; case ScenePerformancePriority.Aggressive: this.skipFrustumClipping = true; this._renderingManager.maintainStateBetweenFrames = true; this.skipPointerMovePicking = true; this.autoClear = false;",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          402,
+          412
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "skipPointerMovePicking entirely skips the picking phase on pointer move events.",
+      "quote": "Gets or sets a boolean indicating if the user want to entirely skip the picking phase when a pointer move event occurs.",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          1174,
+          1176
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "blockfreeActiveMeshesAndRenderingGroups blocks freeActiveMeshes and freeRenderingGroups calls; the user is responsible for setting it back to false.",
+      "quote": "Gets or sets a boolean blocking all the calls to freeActiveMeshes and freeRenderingGroups … When used, it is the responsibility of the user to blockfreeActiveMeshesAndRenderingGroups back to false.",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          4711,
+          4714
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "freezeActiveMeshes(skipEvaluateActiveMeshes = false, onSuccess?, onError?, freezeMeshes = true, keepFrustumCulling = false) keeps the current active list alive between frames.",
+      "quote": "Use this function to stop evaluating active meshes. The current list will be keep alive between frames … @param freezeMeshes defines if meshes should be frozen (true by default) @param keepFrustumCulling defines if you want to keep running the frustum clipping (false by default) … skipEvaluateActiveMeshes = false, onSuccess?: () => void, onError?: (message: string) => void, freezeMeshes = true, keepFrustumCulling = false",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          4831,
+          4844
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "Without a frame graph, freezeActiveMeshes runs inside executeWhenReady, reports 'No active camera found' via onError if there is no active camera, and freezes each active mesh when freezeMeshes is true.",
+      "quote": "this.executeWhenReady(() => { if (!this.activeCamera) { if (onError) { onError(\"No active camera found\"); }",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          4925,
+          4929
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "unfreezeActiveMeshes restarts active-mesh evaluation on every frame.",
+      "quote": "Use this function to restart evaluating active meshes on every frame … public unfreezeActiveMeshes(): Scene {",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          4973,
+          4976
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "blockMaterialDirtyMechanism blocks markAllMaterialsAsDirty; setting it back to false triggers a complete update with MATERIAL_AllDirtyFlag.",
+      "quote": "Gets or sets a boolean blocking all the calls to markAllMaterialsAsDirty (ie. the materials won't be updated if they are out of sync) … if (!value) { … this.markAllMaterialsAsDirty(Constants.MATERIAL_AllDirtyFlag);",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          7087,
+          7101
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S6",
+      "summary": "scene.dispose() takes no parameters, returns early if already disposed, and disposes the default material, multi-materials and materials.",
+      "quote": "public dispose(): void { if (this.isDisposed) { return; }",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          6447,
+          6450
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S6",
+      "summary": "scene.dispose disposes meshes and transform nodes with dispose(true) (no recursion), then cameras, particles, post-processes and textures.",
+      "quote": "this._disposeList(this.meshes, (item) => item.dispose(true)); this._disposeList(this.transformNodes, (item) => item.dispose(true));",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          6557,
+          6559
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S6",
+      "summary": "scene.dispose releases all textures registered in the scene.",
+      "quote": "this._disposeList(this.textures);",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          6571,
+          6572
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S6",
+      "summary": "scene.dispose removes the scene from its engine.scenes list; it does not dispose the engine itself.",
+      "quote": "let index = this._engine.scenes.indexOf(this); if (index > -1) { this._engine.scenes.splice(index, 1); }",
+      "loc": {
+        "heading": "export class Scene implements IAnimatable, IClipPlanesHolder, IAssetContainer {",
+        "lines": [
+          6594,
+          6598
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "material.isFrozen returns checkReadyOnlyOnce; freeze() calls markDirty() and sets checkReadyOnlyOnce true; unfreeze() calls markDirty() and sets it false.",
+      "quote": "public freeze(): void { this.markDirty(); this.checkReadyOnlyOnce = true; } … public unfreeze(): void { this.markDirty(); this.checkReadyOnlyOnce = false;",
+      "loc": {
+        "heading": "export class Material implements IAnimatable, IClipPlanesHolder {",
+        "lines": [
+          1352,
+          1362
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "A frozen material can still be rebound at least once per camera render; only per-mesh updates during a rebind are skipped, so shared frozen materials can render stale per-mesh morph influences.",
+      "quote": "Note: while a material is frozen, the scene can still rebind it at least once per camera render (and again whenever another material was bound in between). What can be skipped while the frozen material stays cached are per-mesh updates performed during a rebind.",
+      "loc": {
+        "heading": "export class Material implements IAnimatable, IClipPlanesHolder {",
+        "lines": [
+          1337,
+          1340
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "For meshes with different morph influences sharing a frozen material, keep it unfrozen, clone and freeze per mesh, or unfreeze before changes.",
+      "quote": "For that scenario either keep the material unfrozen, clone the material per mesh and freeze each clone, or `unfreeze()` before changing influences and `freeze()` again afterwards.",
+      "loc": {
+        "heading": "export class Material implements IAnimatable, IClipPlanesHolder {",
+        "lines": [
+          1348,
+          1350
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "markDirty(forceMaterialDirty = false); pass true to force recompilation of a frozen material.",
+      "quote": "Forces the material to be marked as dirty for all components (same as this.markAsDirty(Material.AllDirtyFlag)). You should use this flag if the material is frozen and you want to force a recompilation. … public markDirty(forceMaterialDirty = false): void {",
+      "loc": {
+        "heading": "export class Material implements IAnimatable, IClipPlanesHolder {",
+        "lines": [
+          1584,
+          1586
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "When performancePriority is not BackwardCompatible, materials set checkReadyOnlyOnce = true and reset it once the priority changes.",
+      "quote": "if (this._scene.performancePriority !== ScenePerformancePriority.BackwardCompatible) { this.checkReadyOnlyOnce = true;",
+      "loc": {
+        "heading": "export class Material implements IAnimatable, IClipPlanesHolder {",
+        "lines": [
+          2238,
+          2239
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "Material.dispose(_forceDisposeEffect?, forceDisposeTextures?, notBoundToMesh?): the first parameter is kept only for backward compatibility since effects are reference counted.",
+      "quote": "@param _forceDisposeEffect kept for backward compat. We reference count the effect now. @param forceDisposeTextures specifies if textures should be forcefully disposed @param notBoundToMesh specifies if the material that is being disposed is known to be not bound to any mesh … public dispose(_forceDisposeEffect?: boolean, forceDisposeTextures?: boolean, notBoundToMesh?: boolean): void {",
+      "loc": {
+        "heading": "export class Material implements IAnimatable, IClipPlanesHolder {",
+        "lines": [
+          2264,
+          2268
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "Material.dispose stops its animations, removes it from the scene, and unless notBoundToMesh is true releases its resources from meshes (via meshMap when present, otherwise all scene meshes).",
+      "quote": "scene.stopAnimation(this); scene.freeProcessedMaterials(); … scene.removeMaterial(this); … if (notBoundToMesh !== true) { … if (this.meshMap) {",
+      "loc": {
+        "heading": "export class Material implements IAnimatable, IClipPlanesHolder {",
+        "lines": [
+          2271,
+          2290
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what happens to an instance whose world matrix determinant differs (negative scale)",
+      "facts": [
+        "F9",
+        "F39"
+      ],
+      "note": "Optimize page says back-face culling is removed from the material; Instances page says the instance is rendered separately like a regular mesh."
+    },
+    {
+      "id": "X2",
+      "topic": "default frustum culling strategy",
+      "facts": [
+        "F16",
+        "F42",
+        "F43"
+      ],
+      "note": "Docs and the field initializer say BOUNDINGSPHERE_ONLY is the default; the CULLINGSTRATEGY_STANDARD doc comment still calls STANDARD the default."
+    },
+    {
+      "id": "X3",
+      "topic": "does a frozen material skip all updates?",
+      "facts": [
+        "F1",
+        "F74"
+      ],
+      "note": "Docs say the shader remains unchanged; the 9.40.0 source note adds that rebinding still occurs and per-mesh updates (morph influences) may go stale on shared frozen materials."
+    },
+    {
+      "id": "X4",
+      "topic": "freezeActiveMeshes parameters",
+      "facts": [
+        "F3",
+        "F66"
+      ],
+      "note": "Docs show the call without arguments; source adds freezeMeshes = true by default and keepFrustumCulling = false, which the docs drop."
+    }
+  ]
+}

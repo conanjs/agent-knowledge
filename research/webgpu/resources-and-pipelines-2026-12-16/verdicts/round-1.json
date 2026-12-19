@@ -1,0 +1,1203 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^webgpu-spec]",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^wgsl-spec]",
+      "url": "https://www.w3.org/TR/WGSL/",
+      "cache": "cache/95be865bb5de.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^explainer]",
+      "url": "https://gpuweb.github.io/gpuweb/explainer/",
+      "cache": "cache/97ed0ab75020.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "WebGPU (the GPU for the Web project)",
+      "rank_basis": "rule 2, project's own home: the page is a GPU for the Web Draft Community Group Report on gpuweb.github.io, and the saved spec page names https://gpuweb.github.io/gpuweb/ as its Editor's Draft; the claim cited (C4) is about WebGPU"
+    },
+    {
+      "ref": "[^mdn-webgpu]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+      "cache": "cache/57c5e67d5d96.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^mdn-configure]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/GPUCanvasContext/configure",
+      "cache": "cache/9f7b000c9240.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^wgf-fundamentals]",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-fundamentals.html",
+      "cache": "cache/d2ecaa0962be.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4, class: a structured, translated, community-editable ('Fix, Fork, Contribute') tutorial reference of the javascript.info kind; not a blog, not the project's own home; no author role shown"
+    },
+    {
+      "ref": "[^wgf-optimization]",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-optimization.html",
+      "cache": "cache/07fae3e2d42d.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4, class: same tutorial site as [^wgf-fundamentals]"
+    },
+    {
+      "ref": "[^wgf-transparency]",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-transparency.html",
+      "cache": "cache/214073553912.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4, class: same tutorial site as [^wgf-fundamentals]"
+    },
+    {
+      "ref": "[^wgf-copying]",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-copying-data.html",
+      "cache": "cache/697601841440.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4, class: same tutorial site as [^wgf-fundamentals]"
+    },
+    {
+      "ref": "[^wgf-bgl]",
+      "url": "https://webgpufundamentals.org/webgpu/lessons/webgpu-bind-group-layouts.html",
+      "cache": "cache/c3e1824aaacb.txt",
+      "tier": "B",
+      "rank": 3,
+      "rank_basis": "rule 4, class: same tutorial site as [^wgf-fundamentals]"
+    },
+    {
+      "ref": "[^codelab]",
+      "url": "https://codelabs.developers.google.com/your-first-webgpu-app?hl=en",
+      "cache": "cache/aa70eb70f8f0.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4, class: a company's (Google's) published engineering tutorial; not WebGPU's own home"
+    },
+    {
+      "ref": "[^chrome-webgl]",
+      "url": "https://developer.chrome.com/docs/web-platform/webgpu/from-webgl-to-webgpu?hl=en",
+      "cache": "cache/538636e92bdc.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4, class: Chrome for Developers article, a company's engineering literature; claims cited (C1, C3, C65) are about WebGPU in general, not about Chrome, so rule 2 does not apply"
+    },
+    {
+      "ref": "[^public-gpu-2024]",
+      "url": "https://lists.w3.org/Archives/Public/public-gpu/2024Feb/0005.html",
+      "cache": "cache/4c9524c8dcda.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "rule 3 not met: the saved post shows only 'From: Corentin Wallez <cwallez@google.com>' and no role (the explainer page lists him as an explainer editor, but rule 3 needs the post itself to show the role); rule 4: an unvetted mailing-list post, Rank 6. The doc's References writes Rank 4. Cited only in role 6, so no quarantine breach"
+    },
+    {
+      "ref": "[^toji-bind-groups]",
+      "url": "https://toji.dev/webgpu-best-practices/bind-groups",
+      "cache": "cache/23c0653616ca.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "rule 4, class: personal site/blog (Toji.dev: Home, Blog, Articles); no originator or project-home evidence in the input. Cited only in role 6"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 4,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 57,
+    "checked_roles_1_5": 57,
+    "claims_role_6": 23,
+    "checked_role_6": 23,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "On GPUs it is typically inefficient to send commands and wait for them synchronously, ... especially true in WebGPU and WebGL, which run the GPU driver in a separate process from JavaScript",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On GPUs, it is typically inefficient to send commands and wait for them synchronously, as this can flush the pipeline and cause bubbles.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A pipeline is a sequence of programmable stages and fixed-function states ... created as a single object ... switched with one setPipeline() command",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This combination state is created as a single object (a GPUComputePipeline or GPURenderPipeline) and switched using one command",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Buffers and textures are immutable ...: their size, usage and format cannot change after creation, only their contents",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In WebGPU, buffers and textures are immutable. This means that you cannot change their size, usage, or format after they have been created.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "GPU-side operations are encoded into GPUCommandBuffers through the builder-like GPUCommandEncoder, then later sent to the GPU with queue.submit()",
+      "source": "[^explainer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "they are encoded into GPUCommandBuffers via the builder-like GPUCommandEncoder interface, then later sent to the GPU with gpuQueue.submit().",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Creation graph table: createBuffer/Texture/Sampler, createBindGroupLayout/PipelineLayout/BindGroup, createShaderModule, create*Pipeline(Async), createCommandEncoder, createRenderBundleEncoder, device.queue, beginRenderPass/beginComputePass",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[SameObject] readonly attribute GPUQueue queue; ... GPUBuffer createBuffer(GPUBufferDescriptor descriptor); ... GPURenderPassEncoder beginRenderPass(GPURenderPassDescriptor descriptor);",
+      "note": "Every row matches the IDL of GPUDevice and GPUCommandEncoder."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Buffer: a block of memory in linear layout, each byte addressable by its offset from the start; some buffers can be mapped ...",
+      "source": "[^webgpu-spec]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "each byte of the allocation can be addressed by its offset from the start of the GPUBuffer, subject to alignment restrictions depending on the operation.",
+      "note": "Drops the qualifier 'subject to alignment restrictions depending on the operation', which matters given the offset alignment rules in §5.1 and §5.3."
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Texture: 1d, 2d or 3d arrays of data; readable/writable per GPUTextureUsage; subresources identified by mipmap level and, for 2d only, array layer and aspect",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "each uniquely identified by a mipmap level and, for 2d textures only, array layer and aspect.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A bind group layout defines the interface ...; a bind group defines a set of resources bound together in a group and how they are used in shader stages",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A GPUBindGroupLayout defines the interface between a set of resources bound in a GPUBindGroup and their accessibility in shader stages.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A pipeline layout maps bind groups set with setBindGroup() to the pipeline's shaders; binding address is a trio; one bind group covers a fixed index; superset rule",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The contained bindings need to be a superset of the resources used by the shader at this bind group index.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The pipeline layout's bindGroupLayouts list follows the WGSL groups: the Nth element corresponds to @group(N)",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each element corresponds to a @group attribute in the GPUShaderModule, with the Nth element corresponding with @group(N).",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Each layout entry's binding is a unique identifier within the layout, corresponding to GPUBindGroupEntry.binding and to a @binding attribute",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A unique identifier for a resource binding within the GPUBindGroupLayout, corresponding to a GPUBindGroupEntry.binding and a @binding attribute in the GPUShaderModule.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Each resource variable must be declared with both group and binding attributes, and two resource variables must not have the same group and binding pair",
+      "source": "[^wgsl-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each resource variable must be declared with both group and binding attributes. ... Two different resource variables in a shader must not have the same group and binding values",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A pipeline's layout is either a GPUPipelineLayout or \"auto\", which generates the pipeline layout automatically; the generated one is the default pipeline layout",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The GPUPipelineLayout for this pipeline, or \"auto\" to generate the pipeline layout automatically.",
+      "note": "'default pipeline layout' is the spec's term (step 'To create a default pipeline layout')."
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "mapState is \"unmapped\", \"pending\" (may succeed or fail validation in mapAsync()) or \"mapped\" (getMappedRange() may be used)",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A mapping of the buffer has been requested, but is pending. It may succeed, or fail validation in mapAsync().",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Mapping is requested asynchronously with mapAsync() so the UA can make sure the GPU finished; a mapped buffer cannot be used by the GPU and must be unmapped before work using it can be submitted",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A mapped GPUBuffer cannot be used by the GPU and must be unmapped using unmap() before work using it can be submitted to the Queue timeline.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "unmap() rejects a pending map with AbortError and detaches every ArrayBuffer that getMappedRange() returned",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reject this.[[pending_map]] with an AbortError. ... For each ArrayBuffer ab in this.[[mapping]].views: Perform DetachArrayBuffer(ab, \"WebGPUBufferMapping\").",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "mappedAtCreation: true creates the buffer already mapped; valid even when usage has neither MAP_READ nor MAP_WRITE; sets initial data",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is valid to set mappedAtCreation to true even if usage does not contain MAP_READ or MAP_WRITE. This can be used to set the buffer's initial data.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "createBindGroupLayout() sets [[exclusivePipeline]] to null; group-equivalent definition; group-equivalent layouts can be used interchangeably",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Set layout.[[exclusivePipeline]] to null. ... If bind groups layouts are group-equivalent they can be interchangeably used in all contents.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "For layout: \"auto\", the pipeline builds its layout from each resource statically used by its entry points, binding from the binding decoration, visibility from the stage",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For each resource resource statically used by entryPoint: ... Set entry.binding to binding. Set entry.visibility to shaderStage.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each bind group layout made that way gets [[exclusivePipeline]] set to that pipeline; bind groups with it can only be used with that pipeline",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If not null, GPUBindGroups created with this GPUBindGroupLayout can only be used with the specified GPUPipelineBase.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "At each draw or dispatch, every bind group the pipeline uses must be set, and its layout must be group-equivalent with the pipeline layout's entry",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All bind groups used by the pipeline must be set and compatible with the pipeline layout ... bindGroup.[[layout]] must be group-equivalent with bindGroupLayout.",
+      "note": "Run from draw/dispatch validation (Validate encoder bind groups)."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Encoder state \"open\" / \"locked\" (any command invalidates) / \"ended\" (any command generates a validation error)",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any command issued in this state invalidates the encoder. ... Any command issued in this state will generate a validation error.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "finish() requires valid, \"open\", empty debug group stack, sets \"ended\", returns the GPUCommandBuffer; once called the encoder can no longer be used",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this must be valid. this.[[state]] must be \"open\". this.[[debug_group_stack]] must be empty. Set this.[[state]] to \"ended\".",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "queue.submit() schedules execution; command buffers in one call must be unique or a validation error and each invalidated; after submission each is invalidated",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If any of the following requirements are unmet, generate a validation error, invalidate each GPUCommandBuffer in commandBuffers and return. Every GPUCommandBuffer in commandBuffers must be unique.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "loadOp load/clear, note that clear is significantly cheaper on some (primarily mobile) hardware; storeOp store/discard; discarded attachments behave as if cleared to zero",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On some GPU hardware (primarily mobile), \"clear\" is significantly cheaper ... Discarded attachments behave as if they are cleared to zero",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "getCurrentTexture() throws InvalidStateError if not configured; with no current texture it replaces the drawing buffer and creates a texture whose storage is that buffer",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If this.[[configuration]] is null, throw an InvalidStateError and return. ... If this.[[currentTexture]] is null: Replace the drawing buffer of this.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Every call returns the same GPUTexture until expire runs, even if destroyed, failed validation or failed to allocate",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The same GPUTexture object will be returned by every call to getCurrentTexture() until \"Expire the current texture\" runs, even if that GPUTexture is destroyed",
+      "note": "From a note; role 3, no modal raised."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "For a visible canvas, changes made through the current texture are presented when the browser updates the rendering; at or before that point the texture is destroyed and the slot set to null ...",
+      "source": "[^webgpu-spec]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "In the steady-state of a visible canvas, any changes to the drawing buffer made through the currentTexture get presented when updating the rendering of a WebGPU canvas.",
+      "note": "Drops the qualifier 'in the steady-state'. The expiry-caller list (configure(), resizing, presentation, transferToImageBitmap()) matches."
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Setting the canvas's width or height replaces the drawing buffer, losing its contents, and recomputes the texture descriptor; runs even when the value does not change; oversize descriptor fails inside getCurrentTexture()",
+      "source": "[^webgpu-spec]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Replace the drawing buffer of context. Let configuration be context.[[configuration]] If configuration is not null: Set context.[[textureDescriptor]] to the GPUTextureDescriptor",
+      "note": "The descriptor is recomputed only if the context is configured; the claim drops that condition. The rest matches."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Vertex shader returns one of three hard-coded positions (top center, bottom left, bottom right) by vertex_index; fragment returns 1,0,0,1 (red); layout 'auto' derives the layout from shaders, no data used",
+      "source": "[^wgf-fundamentals]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We set layout to 'auto' which means to ask WebGPU to derive the layout of data from the shaders. We're not using any data though.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Clears to semi-dark gray with loadOp clear, storeOp store; draw(3) runs the vertex shader three times; setPipeline and draw only add commands, run at submit",
+      "source": "[^wgf-fundamentals]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "like setPipeline, and draw only add commands to a command buffer. They don't actually execute the commands.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The storage buffer cannot also be mappable (error: not compatible with usage STORAGE), so a second MAP_READ | COPY_DST buffer; getBindGroupLayout(0) is @group(0), binding 0 is @binding(0)",
+      "source": "[^wgf-fundamentals]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if we try to add the flag to make it mappable, we'll get an error that it is not compatible with usage STORAGE.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "After copyBufferToBuffer, finish, submit, mapAsync(READ), getMappedRange() ArrayBuffer valid only until unmap(); then length 0. Output: every number doubled",
+      "source": "[^wgf-fundamentals]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the ArrayBuffer returned by getMappedRange is only valid until we call unmap. After unmap, its length will be set to 0 and its data no longer accessible.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Instead of 8000 writeBuffer calls, one large uniform buffer filled from one typed array with a single writeBuffer; regions rounded up to the offset alignment, default 256 bytes",
+      "source": "[^wgf-optimization]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Uniform buffer offsets have a minimum alignment which defaults to 256 bytes so we'll round up the size we need per object to 256 bytes.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "writeBuffer copies to the GPU process then into the GPU buffer; a mapped buffer + unmap + copyBufferToBuffer saves one copy; keeps already-mapped MAP_WRITE | COPY_SRC, mappedAtCreation transfer buffers so it never waits",
+      "source": "[^wgf-optimization]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We can skip one of those copies by using mapped buffers instead. ... This way, we'll never have to wait for a mapped buffer.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A WebGPU canvas is opaque by default; alphaMode: 'premultiplied' means colors must already be multiplied by alpha",
+      "source": "[^wgf-transparency]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default a WebGPU canvas is opaque. Its alpha channel is ignored.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Run: clearing to 1, 0, 0, 0.01 over a gray checkerboard shows two bright shades of pink ... because it is an illegal color ... premultiplied 0.01, 0, 0, 0.01 looks correct",
+      "source": "[^wgf-transparency]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "On my machine I got these colors ... What colors appear here is UNDEFINED!!!",
+      "note": "The page reports pink as what one machine showed and says the result is undefined; the doc states pink as the outcome of the run with no such qualifier."
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The spec's RFC 2119 keywords do not appear in uppercase; everything is normative except sections marked non-normative, examples and notes",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "these words do not appear in all uppercase letters in this specification. All of the text of this specification is normative except sections explicitly marked as non-normative, examples, and notes.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GPUBufferUsage values 0x0001..0x0200; MAP_READ only with COPY_DST, MAP_WRITE only with COPY_SRC",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const GPUFlagsConstant QUERY_RESOLVE = 0x0200; ... May only be combined with COPY_DST. ... May only be combined with COPY_SRC.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "createBuffer: mappedAtCreation with size not multiple of 4 throws RangeError; usage not 0; MAP_READ only + COPY_DST; MAP_WRITE only + COPY_SRC; else validation error and invalid buffer",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If descriptor.size is not a multiple of 4, throw a RangeError. ... generate a validation error, invalidate b and return. ... descriptor.usage must not be 0.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "mapAsync: buffer \"available\", offset multiple of 8, range size multiple of 4, range inside buffer, mode exactly one of READ/WRITE, READ needs MAP_READ, WRITE needs MAP_WRITE",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this.[[internal state]] is \"available\". offset is a multiple of 8. rangeSize is a multiple of 4. offset + rangeSize ≤ this.size ... mode contains exactly one of READ or WRITE.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "writeBuffer: size multiple of 4 or OperationError; buffer \"available\" with COPY_DST, bufferOffset multiple of 4 and fits, or validation error",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "throw an OperationError and return. ... contentsSize, converted to bytes, is a multiple of 4 bytes. ... buffer.usage includes COPY_DST. bufferOffset, converted to bytes, is a multiple of 4 bytes.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Buffer side of copyBufferToTexture / copyTextureToBuffer: bytesPerRow must be a multiple of 256",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "imageCopyBuffer.bytesPerRow must be a multiple of 256.",
+      "note": "Both copy methods run 'validating GPUTexelCopyBufferInfo'."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "queue.writeTexture: unlike copyBufferToTexture, no alignment requirement on bytesPerRow or offset",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: unlike GPUCommandEncoder.copyBufferToTexture(), there is no alignment requirement on either dataLayout.bytesPerRow or dataLayout.offset.",
+      "note": "Stated in a note, but the normative steps agree ('Let aligned be false')."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GPUTextureDescriptor required/defaults and GPUTextureUsage values COPY_SRC 0x01 ... TRANSIENT_ATTACHMENT 0x20",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "GPUIntegerCoordinate mipLevelCount = 1; GPUSize32 sampleCount = 1; GPUTextureDimension dimension = \"2d\"; ... const GPUFlagsConstant TRANSIENT_ATTACHMENT = 0x20;",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "createTexture: usage not 0, sizes > 0, mipLevelCount > 0, sampleCount 1 or 4; multisample rules; RENDER_ATTACHMENT needs renderable format and 2d/3d",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "descriptor.sampleCount must be either 1 or 4. ... If descriptor.usage includes the RENDER_ATTACHMENT bit: descriptor.format must be a renderable format. descriptor.dimension must be either \"2d\" or \"3d\".",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GPUSamplerDescriptor defaults: clamp-to-edge, nearest filters, lodMinClamp 0, lodMaxClamp 32, maxAnisotropy 1, compare absent",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "float lodMinClamp = 0; float lodMaxClamp = 32; GPUCompareFunction compare; [Clamp] unsigned short maxAnisotropy = 1;",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GPUBindGroupLayoutEntry: binding and visibility required; exactly one of buffer/sampler/texture/storageTexture/externalTexture; GPUShaderStage VERTEX 0x1, FRAGMENT 0x2, COMPUTE 0x4",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Exactly one of these members must be set, indicating the binding type.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Binding-layout defaults: buffer uniform/false/0; sampler filtering; texture float/2d/false; storage texture write-only, format required, 2d",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "GPUBufferBindingType type = \"uniform\"; boolean hasDynamicOffset = false; GPUSize64 minBindingSize = 0;",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "createBindGroup buffer entries: size ≥ minBindingSize; uniform/storage usage, size limits, multiple of 4 for storage, offset alignments",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "effective buffer binding size(bufferBinding) is a multiple of 4. bufferBinding.offset is a multiple of limits.minStorageBufferOffsetAlignment.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A WGSL resource variable bound to an incompatible WebGPU binding member or binding type is a pipeline-creation error",
+      "source": "[^wgsl-spec]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "It is a pipeline-creation error if a WGSL variable in a resource interface is bound to an incompatible WebGPU binding member or binding type",
+      "note": "Drops 'in a resource interface', i.e. variables statically accessed by the stage. The doc's own §6.2 shows the difference matters: unused bindings are not in the interface."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GPURenderPipelineDescriptor: vertex required; primitive and multisample default {}; depthStencil and fragment optional; no fragment enables No Color Output",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If not provided, the § 23.2.8 No Color Output mode is enabled.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GPUColorTargetState format required, compatibility; blend undefined disables blending; writeMask 0xF; blend component defaults add/one/zero",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If left undefined, disables blending for this color target. ... GPUBlendOperation operation = \"add\"; GPUBlendFactor srcFactor = \"one\"; GPUBlendFactor dstFactor = \"zero\";",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "GPURenderPassColorAttachment: view (GPUTexture or GPUTextureView), loadOp, storeOp required; clearValue defaults {r:0,g:0,b:0,a:0}, ignored unless loadOp clear",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "required (GPUTexture or GPUTextureView) view; ... If not provided, defaults to {r: 0, g: 0, b: 0, a: 0}. Ignored if loadOp is not \"clear\".",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "getPreferredCanvasFormat() returns an optimal format for 8-bit depth SDR content; must only return rgba8unorm or bgra8unorm",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Returns an optimal GPUTextureFormat for displaying 8-bit depth, standard dynamic range content on this system. Must only return \"rgba8unorm\" or \"bgra8unorm\".",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Supported context formats bgra8unorm, rgba8unorm, rgba16float; format must be one; device/format required; defaults; RENDER_ATTACHMENT not included when usage set explicitly",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RENDER_ATTACHMENT is the default, but is not automatically included if the usage is explicitly set.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "alphaMode opaque ignores alpha; premultiplied, 100% red at 50% alpha is [0.5, 0, 0, 0.5]; out-of-gamut premultiplied values give undefined compositing when displayed",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "100% red at 50% alpha is [0.5, 0, 0, 0.5]. ... displayed to the screen Compositing results are undefined.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Spec note: bind groups from default layouts cannot be used with other pipelines; explicit layouts recommended; default layout structure may change when shaders change",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Bind groups created from default layouts cannot be used with other pipelines, and the structure of the default layout may change when altering shaders",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Dawn once accepted reuse when two pipelines were exactly the same due to internal caching; fix announced 29 Feb 2024 makes it a validation error; check latest Canary or Dawn",
+      "source": "[^public-gpu-2024]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We fixed the bug so the example above would cause a validation error ... please check your WebGPU application on the latest Chromium Canary or Dawn codebase",
+      "note": "Source is Rank 6 by this judge (doc says 4); allowed in role 6."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "When several pipelines share resources, create the layout explicitly and provide it to both the bind group and the pipelines",
+      "source": "[^codelab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you have multiple pipelines that want to share resources, you need to create the layout explicitly, and then provide it to both the bind group and pipelines.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A binding never statically used is left out of the generated layout, so a bind group including it fails; a use commented out while debugging can make it suddenly fail",
+      "source": "[^toji-bind-groups]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the globalState uniform was never statically used in the shader body, so during pipeline creation it was omitted by the automatic layout creation.",
+      "note": "Rank 6 in role 6; consistent with the spec's default-layout algorithm."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A texture_2d<f32> binding gets a layout that requires a filterable texture, so binding rgba32float errors (UnfilterableFloat vs Float); 32-bit floats not filterable by default; fix is a hand-written layout",
+      "source": "[^wgf-bgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "And you use layout: 'auto' when creating your pipeline, WebGPU creates a bind group layout that specifically requires filterable textures.",
+      "note": "Grounded in the cited page, but see conflicts: the spec gives \"float\" only when the texture is used with a sampler in a texture builtin, otherwise \"unfilterable-float\"."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A bind group fixes which resources it points at, but their contents can be updated and changes are reflected: bind groups do not create snapshots",
+      "source": "[^toji-bind-groups]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "those changes will be reflected in the shader. In other words: Bind groups do not create snapshots of the resources.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A later write to a bound buffer changes what the shader reads, and re-creating a bind group to \"refresh\" its data is unnecessary. When recording, update buffers and set the bind group before the draw/dispatch",
+      "source": "[^toji-bind-groups]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "not found: searched toji page for 're-creat', 'recreat', 'unnecessary', 'refresh'. Page says: the buffers should be updated with the latest uniform values and the bind group should be set prior to one of the draw*() or dispatch*()",
+      "note": "The update-then-set advice and the 'reflected in the shader' part are supported; the statement that re-creating a bind group is unnecessary is the doc's own inference, not on the page."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "WebGPU connects everything by byte offset or index (often called location); keeping WGSL and JS locations in sync is the developer's responsibility",
+      "source": "[^chrome-webgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "in WebGPU, everything is entirely connected by byte offset or index (often called location). It is your responsibility to keep the locations for the code in WGSL and JavaScript in sync.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A spec note says an application should call getCurrentTexture() in the same task that renders to the canvas texture, otherwise it could be destroyed first",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An application should call getCurrentTexture() in the same task that renders to the canvas texture. Otherwise, the texture could get destroyed by these steps",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "After submitting, return control to the browser, which displays the texture; to update again, record and submit a new command buffer, calling getCurrentTexture() again",
+      "source": "[^codelab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you need to record and submit a new command buffer, calling context.getCurrentTexture() again to get a new texture for a render pass.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "If the canvas is not configured with the preferred format, it may incur additional overhead, such as additional texture copies, depending on the platform",
+      "source": "[^mdn-configure]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you don't use the preferred format when configuring the canvas context, you may incur additional overhead, such as additional texture copies, depending on the platform.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The copying-data lesson creates its writeTexture target with GPUTextureUsage.TEXTURE_ATTACHMENT, a name absent from the spec's GPUTextureUsage list",
+      "source": "[^wgf-copying]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.TEXTURE_ATTACHMENT,",
+      "note": "Spec namespace GPUTextureUsage lists COPY_SRC..TRANSIENT_ATTACHMENT only; grep for TEXTURE_ATTACHMENT in the spec finds nothing."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Without minBindingSize, size is checked at every draw/dispatchWorkgroups instead of once at createBindGroup (slower); sets 32 for vec4f+vec2f+vec2f; unset for an array storage buffer",
+      "source": "[^wgf-bgl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Checking every draw calls is slower than checking once when you create a bind group.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "mappedAtCreation: true sets no usage flag; after the first unmap() the buffer works only for declared usages; copying needs COPY_DST, mapping needs MAP_READ/MAP_WRITE",
+      "source": "[^wgf-copying]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a buffer created with mappedAtCreation: true does not have any flags set automatically.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In the copying-data lesson, a Float32Array over the range prints 123 before unmap() and undefined after it",
+      "source": "[^wgf-copying]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "console.log(f32[0]); // prints 123 buffer.unmap(); console.log(f32[0]); // prints undefined",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Once submitted a command buffer cannot be used again; more work needs another command buffer, hence the common submit([encoder.finish()]) one-liner",
+      "source": "[^codelab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Once you submit a command buffer, it cannot be used again, so there's no need to hold on to it.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "How an illegal color is displayed is undefined and up to the browser, so the same results cannot be expected across devices",
+      "source": "[^wgf-transparency]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "how it is displayed is undefined. It's up to the browser what happens with illegal colors so don't use illegal colors and expect the same results across devices.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "MDN uses writeBuffer() rather than mapping and says the browser works out the most efficient way to write the data",
+      "source": "[^mdn-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we are going to use the handy GPUQueue.writeBuffer() convenience method ... The browser then works out the most efficient way to handle writing the data.",
+      "note": "Open conflict, both sides Rank 3."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The optimization lesson says writeBuffer makes an extra copy that a mapped transfer buffer plus copyBufferToBuffer avoids",
+      "source": "[^wgf-optimization]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We can skip one of those copies by using mapped buffers instead.",
+      "note": "Open conflict, both sides Rank 3."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Split resources by change frequency; Per Frame/Per Material/Per Draw is common; many implementations limited to 4 bind groups at a time",
+      "source": "[^toji-bind-groups]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "many WebGPU implementations will be limited to 4 bind groups at a time ... The separation of bind groups into \"Per Frame/Per Material/Per Draw\" state as seen above is quite common.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "MDN says \"auto\" generates an implicit bind group layout from the shader's bindings; an explicit GPUPipelineLayout lets the GPU plan efficiently ahead of time",
+      "source": "[^mdn-webgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "allows the GPU to figure out how to run the pipeline most efficiently ahead of time. However, we are specifying the auto value, which will cause the pipeline to generate an implicit bind group layout",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The codelab says render passes require a GPUTextureView instead of a GPUTexture",
+      "source": "[^codelab]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Render passes require that you provide a GPUTextureView instead of a GPUTexture",
+      "note": "Spec (Rank 1) accepts either; the doc arbitrates correctly."
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The spec's own dynamic-offset example writes buffer: { dynamicOffset: true } while the IDL names hasDynamicOffset",
+      "source": "[^webgpu-spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "binding: 2, buffer: { dynamicOffset: true },",
+      "note": "IDL: 'boolean hasDynamicOffset = false;'."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "writeBuffer vs mapped transfer buffers: which upload path is cheaper",
+      "winner": "none: [^mdn-webgpu] rank 3 vs [^wgf-optimization] rank 3, no Rank 1 arbiter in the cache",
+      "loser": "none",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.13, marked ⚖️ open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "\"auto\" layout: MDN omits that its bind groups cannot be used with other pipelines",
+      "winner": "[^webgpu-spec] rank 1",
+      "loser": "[^mdn-webgpu] rank 3",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.15)",
+      "ok": true
+    },
+    {
+      "topic": "Color attachment view: GPUTextureView only vs GPUTexture or GPUTextureView",
+      "winner": "[^webgpu-spec] rank 1",
+      "loser": "[^codelab] rank 4",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.15)",
+      "ok": true
+    },
+    {
+      "topic": "hasDynamicOffset (IDL) vs dynamicOffset (non-normative example)",
+      "winner": "[^webgpu-spec] IDL, rank 1",
+      "loser": "[^webgpu-spec] example (non-normative)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.15)",
+      "ok": true
+    },
+    {
+      "topic": "GPUTextureUsage.TEXTURE_ATTACHMENT in a tutorial vs the spec's flag list",
+      "winner": "[^webgpu-spec] rank 1",
+      "loser": "[^wgf-copying] rank 3",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.7)",
+      "ok": true
+    },
+    {
+      "topic": "Default (\"auto\") layout sampleType for texture_2d<f32>: always filterable (\"float\") vs \"float\" only when used with a sampler in a texture builtin, otherwise \"unfilterable-float\"",
+      "winner": "[^webgpu-spec] rank 1",
+      "loser": "[^wgf-bgl] rank 3",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2, second bullet)",
+      "ok": false
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C6: 'each byte addressable by its offset' drops the spec's 'subject to alignment restrictions depending on the operation'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C28 (§3.5 item 3): drops 'In the steady-state of' a visible canvas."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C29 (§3.5 item 4): the texture descriptor is recomputed only 'If configuration is not null'; the claim drops the condition."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 4. Worked examples",
+      "rule": "grounding",
+      "evidence": "C37 (§4.4): pink result stated as the run's outcome; the page says 'On my machine I got these colors' and 'What colors appear here is UNDEFINED!!!'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C51 (§5.3 WGSL resource interface row): drops 'in a resource interface' from the WGSL rule."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C64 (§6.3): 're-creating a bind group to \"refresh\" its data is unnecessary' is not on the toji.dev page."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "KB-17",
+      "evidence": "§6.2 states as fact that a texture_2d<f32> under layout 'auto' requires a filterable texture ([^wgf-bgl], rank 3). The spec's default-layout algorithm sets sampleType \"float\" only when 'there exists a static use of resource by stageDesc in a texture builtin function call that also uses a sampler', otherwise \"unfilterable-float\". The doc does not say when the tutorial's claim holds."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## References",
+      "rule": "KB-15",
+      "evidence": "[^public-gpu-2024] is written as Rank 4, but the saved post does not show the author's role (rule 3), so it rates Rank 6. Cited only in role 6, so no quarantine breach."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In the Buffer bullet, change 'each byte addressable by its offset from the start' to 'each byte addressable by its offset from the start, subject to alignment restrictions depending on the operation' [^webgpu-spec] (§5.1 GPUBuffer)."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In §3.5 item 3, change 'For a visible canvas' to 'In the steady state of a visible canvas' [^webgpu-spec] (§21.2 [[currentTexture]])."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In §3.5 item 4, change 'and recomputes the texture descriptor' to 'and, if the context is configured, recomputes the texture descriptor' [^webgpu-spec] (§21.4.1 Canvas Context sizing)."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "In §4.4 'Run:', change 'shows two bright shades of pink' to 'showed two bright shades of pink on the lesson author's machine (the page notes the colors are undefined)' [^wgf-transparency]."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In §5.3 'WGSL resource interface' row, change 'a WGSL resource variable bound to' to 'a WGSL variable in a shader's resource interface (statically accessed by the stage) bound to' [^wgsl-spec] (§13.3.3 Resource Layout Compatibility)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In §6.3, drop 'and re-creating a bind group to \"refresh\" its data is unnecessary' or mark it ⚠️ as an inference; keep the rest, which [^toji-bind-groups] supports."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In §6.2 second bullet, add when the tutorial's claim holds: per the spec's default pipeline layout algorithm, an f32 sampled texture gets sampleType \"float\" (filterable) only when the entry point uses it in a texture builtin call that also uses a sampler, and \"unfilterable-float\" otherwise [^webgpu-spec] (§10.1.1 default pipeline layout); the lesson's example samples the texture, so it gets \"float\"."
+    },
+    {
+      "section": "## References",
+      "action": "Change the [^public-gpu-2024] entry from 'Rank 4' to 'Rank 6' (the saved post does not show the author's role), or cite a saved page that shows the author's role on WebGPU/Dawn."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

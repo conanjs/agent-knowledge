@@ -1,0 +1,1182 @@
+{
+  "profile": "ground-truth",
+  "question": "For Vite 8 (8.4.4): exact behaviour, defaults and rules of config file resolution and loaders, ConfigEnv flags, modes and NODE_ENV, .env loading and loadEnv, envPrefix/envDir, import.meta.env types and HTML replacement, define, resolve.* defaults and alias rules, root/base/publicDir/cacheDir/logLevel, and TypeScript handling (transpile only, tsconfig compilerOptions read).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vite.dev/config/shared-options",
+      "cache": "cache/76e2d731f324.txt",
+      "fetched": "2026-12-16T08:27:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, Shared Options page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vite.dev/guide/env-and-mode",
+      "cache": "cache/3fc0892e0f58.txt",
+      "fetched": "2026-12-16T08:27:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, Env Variables and Modes guide)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/packages/vite/src/node/constants.ts",
+      "cache": "cache/8867e898b445.txt",
+      "fetched": "2026-12-16T08:28:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vitejs/vite source at tag v8.4.4, constants.ts)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/packages/vite/src/node/env.ts",
+      "cache": "cache/60c16024ffe9.txt",
+      "fetched": "2026-12-16T08:42:08Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vitejs/vite source at tag v8.4.4, env.ts)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/packages/vite/src/node/config.ts",
+      "cache": "cache/cd8af33bbf8c.txt",
+      "fetched": "2026-12-16T08:28:41Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vitejs/vite source at tag v8.4.4, config.ts)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://vite.dev/guide/features",
+      "cache": "cache/917215d85816.txt",
+      "fetched": "2026-12-16T08:38:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs, Features guide, TypeScript section)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "root defaults to process.cwd(); it is the directory holding index.html and may be absolute or relative to the current working directory.",
+      "quote": "Default: process.cwd() … Project root directory (where index.html is located). Can be an absolute path, or a path relative to the current working directory.",
+      "loc": {
+        "heading": "root",
+        "lines": [
+          127,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "base defaults to /; the docs list three accepted forms: an absolute URL pathname, a full URL (origin ignored in dev), or an empty string / ./ for embedded deployment.",
+      "quote": "Default: / … Absolute URL pathname, e.g. /foo/ … Full URL, e.g. https://bar.com/foo/ (The origin part won't be used in development so the value is the same as /foo/) … Empty string or ./ (for embedded deployment)",
+      "loc": {
+        "heading": "base",
+        "lines": [
+          137,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "mode defaults to 'development' for serve and 'production' for build; mode in the config overrides that default, and --mode on the command line overrides the config.",
+      "quote": "Default: 'development' for serve, 'production' for build … Specifying this in config will override the default mode for both serve and build. This value can also be overridden via the command line --mode option.",
+      "loc": {
+        "heading": "mode",
+        "lines": [
+          155,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "define entries are globals in dev and statically replaced in build; replacement uses Oxc's define, so each value must be a string holding a JSON-serializable value or a single identifier, and non-string values are passed through JSON.stringify.",
+      "quote": "Entries will be defined as globals during dev and statically replaced during build. … Vite uses Oxc's define feature to perform replacements, so value expressions must be a string that contains a JSON-serializable value (null, boolean, number, string, array, or object) or a single identifier. For non-string values, Vite will automatically convert it to a string with JSON.stringify.",
+      "loc": {
+        "heading": "define",
+        "lines": [
+          191,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "TypeScript users should declare define constants in vite-env.d.ts to get type checks and IntelliSense.",
+      "quote": "For TypeScript users, make sure to add the type declarations in the vite-env.d.ts file to get type checks and Intellisense.",
+      "loc": {
+        "heading": "define",
+        "lines": [
+          207,
+          213
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "publicDir (type string | false) defaults to \"public\"; its files are served at / in dev and copied as-is to the root of outDir in build; false disables the feature.",
+      "quote": "Type: string | false … Default: \"public\" … Files in this directory are served at / during dev and copied to the root of outDir during build, and are always served or copied as-is without transform. … Defining publicDir as false disables this feature.",
+      "loc": {
+        "heading": "publicDir",
+        "lines": [
+          223,
+          229
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "cacheDir defaults to node_modules/.vite, may be absolute or relative to root, and the docs say it falls back to .vite when no package.json is detected; --force or deleting it regenerates the cache.",
+      "quote": "Default: \"node_modules/.vite\" … You can use --force flag or manually delete the directory to regenerate the cache files. The value can be either an absolute file system path or a path relative to project root. Default to .vite when no package.json is detected.",
+      "loc": {
+        "heading": "cacheDir",
+        "lines": [
+          237,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "resolve.alias accepts an object or an array of { find: string | RegExp, replacement: string }; earlier entries apply first; aliases to file system paths must be absolute because relative values are used as-is.",
+      "quote": "Type:Record<string, string> | Array<{ find: string | RegExp, replacement: string }> … The order of the entries is important, in that the first defined rules are applied first. … When aliasing to file system paths, always use absolute paths. Relative alias values will be used as-is and will not be resolved into file system paths.",
+      "loc": {
+        "heading": "resolve.alias",
+        "lines": [
+          243,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "With a RegExp find, the replacement may use replacement patterns such as $1.",
+      "quote": "When find is a regular expression, the replacement can use replacement patterns, such as $1.",
+      "loc": {
+        "heading": "Array Format (Array<{ find: string | RegExp, replacement: string }>)",
+        "lines": [
+          281,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "resolve.dedupe forces the listed dependencies to resolve to the single copy from the project root; for SSR builds it does not work for ESM outputs from build.rolldownOptions.output.",
+      "quote": "use this option to force Vite to always resolve listed dependencies to the same copy (from project root). … For SSR builds, deduplication does not work for ESM build outputs configured from build.rolldownOptions.output.",
+      "loc": {
+        "heading": "resolve.dedupe",
+        "lines": [
+          290,
+          294
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "resolve.conditions defaults to ['module', 'browser', 'development|production']; the special value development|production becomes production only when process.env.NODE_ENV === 'production'.",
+      "quote": "Default: ['module', 'browser', 'development|production'] (defaultClientConditions) … It is replaced with production when process.env.NODE_ENV === 'production' and development otherwise.",
+      "loc": {
+        "heading": "resolve.conditions",
+        "lines": [
+          300,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "resolve.mainFields defaults to ['browser', 'module', 'jsnext:main', 'jsnext'] and has lower precedence than the exports field.",
+      "quote": "Default: ['browser', 'module', 'jsnext:main', 'jsnext'] (defaultClientMainFields) … if an entry point is successfully resolved from exports, the main field will be ignored.",
+      "loc": {
+        "heading": "resolve.mainFields",
+        "lines": [
+          328,
+          330
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "resolve.extensions defaults to .mjs, .js, .mts, .ts, .jsx, .tsx, .json; omitting extensions for custom import types such as .vue is not recommended.",
+      "quote": "Default: ['.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json'] … Note it is NOT recommended to omit extensions for custom import types (e.g. .vue) since it can interfere with IDE and type support.",
+      "loc": {
+        "heading": "resolve.extensions",
+        "lines": [
+          336,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "resolve.preserveSymlinks defaults to false; true makes file identity use the original (unfollowed) path.",
+      "quote": "Default: false … Enabling this setting causes vite to determine file identity by the original file path (i.e. the path without following symlinks) instead of the real file path",
+      "loc": {
+        "heading": "resolve.preserveSymlinks",
+        "lines": [
+          344,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "resolve.tsconfigPaths (boolean, default false) resolves imports through tsconfig paths, only for files matched by that tsconfig's files/include; it does not apply inside .less files.",
+      "quote": "Default: false … Enables the tsconfig paths resolution feature. paths option in tsconfig.json will be used to resolve imports. … paths only applies to a file matched by a tsconfig.json through its files or include. … resolve.tsconfigPaths does not apply inside .less files.",
+      "loc": {
+        "heading": "resolve.tsconfigPaths",
+        "lines": [
+          354,
+          369
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "logLevel accepts 'info', 'warn', 'error' or 'silent', default 'info'.",
+      "quote": "Type: 'info' | 'warn' | 'error' | 'silent' … Adjust console output verbosity. Default is 'info'.",
+      "loc": {
+        "heading": "logLevel",
+        "lines": [
+          675,
+          677
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "envDir (string | false) defaults to root, may be absolute or relative to root; false disables .env file loading.",
+      "quote": "Type: string | false … Default: root … The directory from which .env files are loaded. Can be an absolute path, or a path relative to the project root. false will disable the .env file loading.",
+      "loc": {
+        "heading": "envDir",
+        "lines": [
+          781,
+          785
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "envPrefix (string | string[]) defaults to VITE_; an empty string is rejected with an error; define can expose a single unprefixed variable instead.",
+      "quote": "Default: VITE_ … envPrefix should not be set as '', which will expose all your env variables and cause unexpected leaking of sensitive information. Vite will throw an error when detecting ''.",
+      "loc": {
+        "heading": "envPrefix",
+        "lines": [
+          793,
+          799
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "The tsconfig option points Vite at one TypeScript config (relative to root); unset, Vite finds the closest matching tsconfig.json per file, and setting it is discouraged.",
+      "quote": "Path to the TypeScript configuration file used by Vite. Relative paths are resolved from the project root. … When this option is not set, Vite discovers the closest matching tsconfig.json for each file. … Setting this option is discouraged because it overrides Vite's per-file tsconfig discovery which is aligned with TypeScript language server.",
+      "loc": {
+        "heading": "tsconfig",
+        "lines": [
+          853,
+          859
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "import.meta.env constants are globals during dev and statically replaced at build time.",
+      "quote": "These constants are defined as global variables during dev and statically replaced at build time to make tree-shaking effective.",
+      "loc": {
+        "heading": "Env Variables and Modes",
+        "lines": [
+          163,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Built-in constants: MODE (string), BASE_URL (string, from base), PROD (boolean, NODE_ENV='production'), DEV (boolean, always the opposite of PROD), SSR (boolean, running in the server).",
+      "quote": "import.meta.env.MODE: {string} the mode the app is running in. … import.meta.env.BASE_URL: {string} the base url the app is being served from. This is determined by the base config option. … import.meta.env.PROD: {boolean} whether the app is running in production (running the dev server with NODE_ENV='production' or running an app built with NODE_ENV='production'). … import.meta.env.DEV: {boolean} whether the app is running in development (always the opposite of import.meta.env.PROD) … import.meta.env.SSR: {boolean} whether the app is running in the server.",
+      "loc": {
+        "heading": "Built-in Constants",
+        "lines": [
+          179,
+          187
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Env variables are exposed as strings; only VITE_-prefixed ones reach client-side code, and numbers or booleans must be converted by the app.",
+      "quote": "Vite exposes env variables under the import.meta.env object as strings automatically. … Variables prefixed with VITE_ will be exposed in client-side source code after Vite bundling.",
+      "loc": {
+        "heading": "Env Variables",
+        "lines": [
+          191,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "The docs say Vite loads env files with dotenv from the environment directory: .env and .env.local always, .env.[mode] and .env.[mode].local only in that mode; .local files are git-ignored.",
+      "quote": "Vite uses dotenv to load additional environment variables from the following files in your environment directory: … .env # loaded in all cases … .env.local # loaded in all cases, ignored by git … .env.[mode] # only loaded in specified mode … .env.[mode].local # only loaded in specified mode, ignored by git",
+      "loc": {
+        "heading": ".env Files",
+        "lines": [
+          218,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Mode-specific files take precedence over generic ones, but variables only in .env or .env.local remain available.",
+      "quote": "Variables declared in mode-specific files will take precedence over those in generic files, but variables defined only in .env or .env.local will still be available in the environment.",
+      "loc": {
+        "heading": ".env Files",
+        "lines": [
+          227,
+          229
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Environment variables that exist when Vite starts have the highest priority and are not overwritten by .env files; .env files load at start, so changes need a restart.",
+      "quote": "environment variables that already exist when Vite is executed have the highest priority and will not be overwritten by .env files. For example, when running VITE_SOME_KEY=123 vite build. … .env files are loaded at the start of Vite. Restart the server after making changes.",
+      "loc": {
+        "heading": ".env Files",
+        "lines": [
+          231,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Variables in env files are expanded with dotenv-expand; a literal $ must be escaped with a backslash.",
+      "quote": "Vite uses dotenv-expand to expand variables written in env files out of the box. … Note that if you want to use $ inside your environment value, you have to escape it with",
+      "loc": {
+        "heading": ".env Files",
+        "lines": [
+          239,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "Expansion also works in reverse order (a variable referencing one defined later), but the docs advise not to rely on it and may warn in future.",
+      "quote": "Vite supports expanding variables in reverse order. … To avoid interop issues, it is recommended to avoid relying on this behavior. Vite may start emitting warnings for this behavior in the future.",
+      "loc": {
+        "heading": ".env Files",
+        "lines": [
+          252,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "vite/client.d.ts types import.meta.env; custom VITE_ variables are typed by augmenting ImportMetaEnv (and ImportMeta.env) in src/vite-env.d.ts, and ViteTypeOptions.strictImportMetaEnv makes ImportMetaEnv reject unknown keys.",
+      "quote": "By default, Vite provides type definitions for import.meta.env in vite/client.d.ts. … To achieve this, you can create a vite-env.d.ts in the src directory, then augment ImportMetaEnv like this: … interface ViteTypeOptions { … // By adding this line, you can make the type of ImportMetaEnv strict … // to disallow unknown keys. … // strictImportMetaEnv: unknown",
+      "loc": {
+        "heading": "IntelliSense for TypeScript",
+        "lines": [
+          269,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "The ImportMetaEnv augmentation fails if vite-env.d.ts contains any import statement.",
+      "quote": "If the ImportMetaEnv augmentation does not work, make sure you do not have any import statements in vite-env.d.ts.",
+      "loc": {
+        "heading": "IntelliSense for TypeScript",
+        "lines": [
+          300,
+          302
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "HTML files can use any import.meta.env property as %CONST_NAME%; a missing key is left unreplaced, unlike JS where it becomes undefined.",
+      "quote": "Any properties in import.meta.env can be used in HTML files with a special %CONST_NAME% syntax: … If the env doesn't exist in import.meta.env, e.g. %NON_EXISTENT%, it will be ignored and not replaced, unlike import.meta.env.NON_EXISTENT in JS where it's replaced as undefined.",
+      "loc": {
+        "heading": "HTML Constant Replacement",
+        "lines": [
+          306,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "The dev command runs in development mode and build in production mode by default; --mode overrides the mode for a command.",
+      "quote": "By default, the dev server (dev command) runs in development mode and the build command runs in production mode.",
+      "loc": {
+        "heading": "Modes",
+        "lines": [
+          318,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "NODE_ENV and mode are separate: vite build --mode development keeps NODE_ENV production, and NODE_ENV=development vite build keeps mode production.",
+      "quote": "vite build | \"production\" | \"production\" | … vite build --mode development | \"production\" | \"development\" | … NODE_ENV=development vite build | \"development\" | \"production\" |",
+      "loc": {
+        "heading": "NODE_ENV and Modes",
+        "lines": [
+          351,
+          355
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "PROD is true only when NODE_ENV=production; NODE_ENV=development or any other value gives PROD false and DEV true.",
+      "quote": "NODE_ENV=production | true | false | … NODE_ENV=development | false | true | … NODE_ENV=other | false | true |",
+      "loc": {
+        "heading": "NODE_ENV and Modes",
+        "lines": [
+          363,
+          367
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S2",
+      "summary": "NODE_ENV may also be set in a .env.[mode] file so the mode controls it; setting it on the command line lets Vite see it early and lets the config read process.env.NODE_ENV.",
+      "quote": "If NODE_ENV is specified in a .env.[mode] file, the mode can be used to control its value. … The main benefit with NODE_ENV=... in the command is that it allows Vite to detect the value early. It also allows you to read process.env.NODE_ENV in your Vite config as Vite can only load the env files once the config is evaluated.",
+      "loc": {
+        "heading": "NODE_ENV and Modes",
+        "lines": [
+          379,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "DEFAULT_CONFIG_FILES, in lookup order: vite.config.js, vite.config.mjs, vite.config.ts, vite.config.cjs, vite.config.mts, vite.config.cts.",
+      "quote": "export const DEFAULT_CONFIG_FILES: string[] = [ 'vite.config.js', 'vite.config.mjs', 'vite.config.ts', 'vite.config.cjs', 'vite.config.mts', 'vite.config.cts', ]",
+      "loc": {
+        "heading": "export const DEFAULT_CONFIG_FILES: string[] = [",
+        "lines": [
+          98,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "Client main fields are browser, module, jsnext:main, jsnext; the server list is the same without browser.",
+      "quote": "const DEFAULT_MAIN_FIELDS = [ 'browser', 'module', 'jsnext:main', // moment still uses this... 'jsnext', ] … export const DEFAULT_SERVER_MAIN_FIELDS: readonly string[] = Object.freeze( DEFAULT_MAIN_FIELDS.filter((f) => f !== 'browser'), )",
+      "loc": {
+        "heading": "const DEFAULT_MAIN_FIELDS = [",
+        "lines": [
+          42,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "Default conditions are module, browser, node, development|production; client drops node, server drops browser.",
+      "quote": "const DEFAULT_CONDITIONS = ['module', 'browser', 'node', DEV_PROD_CONDITION] export const DEFAULT_CLIENT_CONDITIONS: readonly string[] = Object.freeze( DEFAULT_CONDITIONS.filter((c) => c !== 'node'), ) export const DEFAULT_SERVER_CONDITIONS: readonly string[] = Object.freeze( DEFAULT_CONDITIONS.filter((c) => c !== 'browser'), )",
+      "loc": {
+        "heading": "export const DEV_PROD_CONDITION = `development|production` as const",
+        "lines": [
+          60,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "DEFAULT_EXTENSIONS is .mjs, .js, .mts, .ts, .jsx, .tsx, .json, matching the documented resolve.extensions default.",
+      "quote": "export const DEFAULT_EXTENSIONS: string[] = [ '.mjs', '.js', '.mts', '.ts', '.jsx', '.tsx', '.json', ]",
+      "loc": {
+        "heading": "export const DEFAULT_EXTENSIONS: string[] = [",
+        "lines": [
+          73,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "Default external conditions (for externalized deps) are node and module-sync.",
+      "quote": "export const DEFAULT_EXTERNAL_CONDITIONS: readonly string[] = Object.freeze([ 'node', 'module-sync', ])",
+      "loc": {
+        "heading": "export const DEFAULT_EXTERNAL_CONDITIONS: readonly string[] = Object.freeze([",
+        "lines": [
+          68,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "The env files are, in this order, .env, .env.local, .env.<mode>, .env.<mode>.local inside envDir; with envDir false no file is read.",
+      "quote": "if (envDir !== false) { return [ /** default file */ `.env`, /** local file */ `.env.local`, /** mode file */ `.env.${mode}`, /** mode local file */ `.env.${mode}.local`, ].map((file) => normalizePath(path.join(envDir, file))) } return []",
+      "loc": {
+        "heading": "export function getEnvFilesForMode(",
+        "lines": [
+          21,
+          30
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "loadEnv signature is loadEnv(mode: string, envDir: string | false, prefixes: string | string[] = 'VITE_'): Record<string, string>; it merges .env files with matching process.env variables.",
+      "quote": "Load `.env` files within the `envDir` and merge them with the matching … variables already present in `process.env`. … export function loadEnv( mode: string, envDir: string | false, prefixes: string | string[] = 'VITE_', ): Record<string, string> {",
+      "loc": {
+        "heading": "export function getEnvFilesForMode(",
+        "lines": [
+          34,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "loadEnv throws if the mode is named \"local\", because it clashes with the .local suffix.",
+      "quote": "if (mode === 'local') { throw new Error( `\"local\" cannot be used as a mode name because it conflicts with ` + `the .local postfix for .env files.`,",
+      "loc": {
+        "heading": "export function loadEnv(",
+        "lines": [
+          45,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "In v8.4.4 env files are parsed with Node's parseEnv from node:util; expansion uses dotenv-expand.",
+      "quote": "import { parseEnv } from 'node:util' import { getEnvs } from '@voidzero-dev/vite-task-client' import { type DotenvPopulateInput, expand } from 'dotenv-expand'",
+      "loc": {
+        "heading": "import fs from 'node:fs'",
+        "lines": [
+          8,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "Each existing env file (regular file or FIFO) is read and parsed with parseEnv.",
+      "quote": "// Support FIFOs (named pipes) for apps like 1Password if (!stat || (!stat.isFile() && !stat.isFIFO())) return [] const parsedEnv = parseEnv(fs.readFileSync(filePath, 'utf-8'))",
+      "loc": {
+        "heading": "export function loadEnv(",
+        "lines": [
+          60,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "A NODE_ENV found in an env file is not written to NODE_ENV directly; it is stored as process.env.VITE_USER_NODE_ENV when that is unset.",
+      "quote": "if (parsed.NODE_ENV && process.env.VITE_USER_NODE_ENV === undefined) { process.env.VITE_USER_NODE_ENV = parsed.NODE_ENV }",
+      "loc": {
+        "heading": "export function loadEnv(",
+        "lines": [
+          71,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "Expansion runs against a copy of process.env, so expanded values are not written back to the global process.env.",
+      "quote": "const processEnv = { ...process.env } as DotenvPopulateInput expand({ parsed, processEnv })",
+      "loc": {
+        "heading": "export function loadEnv(",
+        "lines": [
+          84,
+          85
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "From the parsed (and expanded) file values, only keys starting with one of the prefixes are returned.",
+      "quote": "for (const [key, value] of Object.entries(parsed)) { if (prefixes.some((prefix) => key.startsWith(prefix))) { env[key] = value",
+      "loc": {
+        "heading": "export function loadEnv(",
+        "lines": [
+          88,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "Prefixed variables already in process.env are copied into the result last, so they win over values from env files.",
+      "quote": "for (const key in process.env) { if (prefixes.some((prefix) => key.startsWith(prefix))) { env[key] = process.env[key]!",
+      "loc": {
+        "heading": "export function loadEnv(",
+        "lines": [
+          102,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "resolveEnvPrefix defaults envPrefix to 'VITE_', throws when the list contains '', and only warns when a prefix contains whitespace.",
+      "quote": "envPrefix = 'VITE_', }: UserConfig): string[] { envPrefix = arraify(envPrefix) if (envPrefix.includes('')) { throw new Error( `envPrefix option contains value '', which could lead unexpected exposure of sensitive information.`,",
+      "loc": {
+        "heading": "export function resolveEnvPrefix({",
+        "lines": [
+          114,
+          119
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "A whitespace-containing envPrefix triggers a console warning, not an error.",
+      "quote": "[vite] Warning: envPrefix option contains values with whitespace, which does not work in practice.",
+      "loc": {
+        "heading": "export function resolveEnvPrefix({",
+        "lines": [
+          122,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "resolveConfig defaults: defaultMode 'development', defaultNodeEnv 'development', isPreview false.",
+      "quote": "defaultMode = 'development', defaultNodeEnv = 'development', isPreview = false,",
+      "loc": {
+        "heading": "export async function resolveConfig(",
+        "lines": [
+          1488,
+          1490
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "If NODE_ENV is not set in the process, Vite sets it to defaultNodeEnv early, before loading the config.",
+      "quote": "const isNodeEnvSet = !!process.env.NODE_ENV … if (!isNodeEnvSet) { process.env.NODE_ENV = defaultNodeEnv }",
+      "loc": {
+        "heading": "export async function resolveConfig(",
+        "lines": [
+          1516,
+          1523
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S5",
+      "summary": "ConfigEnv.isSsrBuild is true only for the build command with build.ssr set; isPreview is the value passed to resolveConfig.",
+      "quote": "const configEnv: ConfigEnv = { mode, command, isSsrBuild: command === 'build' && !!config.build?.ssr, isPreview, }",
+      "loc": {
+        "heading": "export async function resolveConfig(",
+        "lines": [
+          1525,
+          1530
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S5",
+      "summary": "Mode precedence: inline/CLI mode, then the config file's mode, then the default.",
+      "quote": "// user config may provide an alternative mode. But --mode has a higher priority mode = inlineConfig.mode || config.mode || mode",
+      "loc": {
+        "heading": "export async function resolveConfig(",
+        "lines": [
+          1549,
+          1550
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "envDir is resolved against root (root itself when unset), unless false; the deprecated envFile: false maps to envDir: false with a warning.",
+      "quote": "'The `envFile` option is deprecated, please use `envDir: false` instead.', … let envDir = config.envFile === false ? false : config.envDir if (envDir !== false) { envDir = config.envDir ? normalizePath(path.resolve(resolvedRoot, config.envDir)) : resolvedRoot }",
+      "loc": {
+        "heading": "export async function resolveConfig(",
+        "lines": [
+          1849,
+          1858
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "When NODE_ENV was not set in the process, a NODE_ENV=development from an env file sets NODE_ENV; any other value (e.g. production) only logs a warning.",
+      "quote": "if (!isNodeEnvSet && userNodeEnv) { if (userNodeEnv === 'development') { process.env.NODE_ENV = 'development' } else { … logger.warn( `NODE_ENV=${userNodeEnv} is not supported in the .env file. ` + `Only NODE_ENV=development is supported to create a development build of your project. ` +",
+      "loc": {
+        "heading": "export async function resolveConfig(",
+        "lines": [
+          1866,
+          1873
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "A relative base ('' or './') becomes '/' in dev and in SSR builds, and './' only for client builds.",
+      "quote": "const relativeBaseShortcut = config.base === '' || config.base === './' … const resolvedBase = relativeBaseShortcut ? !isBuild || config.build?.ssr ? '/' : './'",
+      "loc": {
+        "heading": "export async function resolveConfig(",
+        "lines": [
+          1882,
+          1890
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "A base starting with '.' (other than '' or './') is invalid: Vite warns and uses '/'.",
+      "quote": "if (base[0] === '.') { … `(!) invalid \"base\" option: \"${base}\". The value can only be an absolute ` + `URL, \"./\", or an empty string.`, … return '/'",
+      "loc": {
+        "heading": "export function resolveBaseUrl(",
+        "lines": [
+          2368,
+          2377
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "A non-URL base without a leading slash warns; in serve, or for a non-URL base, base is reduced to a URL pathname with a leading slash.",
+      "quote": "(!) \"base\" option should start with a slash. … // parse base when command is serve or base is not External URL if (!isBuild || !isExternal) { base = new URL(base, 'http://vite.dev').pathname",
+      "loc": {
+        "heading": "export function resolveBaseUrl(",
+        "lines": [
+          2386,
+          2393
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "cacheDir resolves against root; unset, it is node_modules/.vite in the nearest package.json dir, else root/node_modules/.vite if node_modules exists, else root/.vite.",
+      "quote": "if (config.cacheDir) { cacheDir = path.resolve(resolvedRoot, config.cacheDir) } else if (pkgDir) { cacheDir = path.join(pkgDir, `node_modules/.vite`) } else { const nodeModulesDir = path.join(resolvedRoot, 'node_modules') cacheDir = fs.existsSync(nodeModulesDir) ? path.join(nodeModulesDir, `.vite`) : path.join(resolvedRoot, `.vite`)",
+      "loc": {
+        "heading": "export async function resolveConfig(",
+        "lines": [
+          1900,
+          1908
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "An alias whose find is '/' makes Vite log a warning that it can cause unexpected resolution.",
+      "quote": "`\\`resolve.alias\\` contains an alias that maps \\`/\\`. ` +",
+      "loc": {
+        "heading": "): ResolvedAllResolveOptions {",
+        "lines": [
+          1263,
+          1268
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "customResolver on resolve.alias is deprecated, to be removed in Vite 9; the replacement is a plugin with a resolveId hook and enforce: 'pre'.",
+      "quote": "`This is deprecated and will be removed in Vite 9. ` + `Please use a custom plugin with a resolveId hook and \\`enforce: 'pre'\\` instead.`,",
+      "loc": {
+        "heading": "): ResolvedAllResolveOptions {",
+        "lines": [
+          1271,
+          1277
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "Passing an object containing PATH as define['process.env'] triggers a warning about exposing all environment variables.",
+      "quote": "'It looks like you may have passed the entire `process.env` object to `define`, ' + 'which can unintentionally expose all environment variables. ' + 'This poses a security risk and is discouraged.',",
+      "loc": {
+        "heading": "if (options.define?.['process.env']) {",
+        "lines": [
+          1054,
+          1056
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "Resolve defaults per consumer: client (or webworker SSR) uses client main fields and conditions; server uses server main fields and server conditions without browser. Other defaults: extensions DEFAULT_EXTENSIONS, dedupe [], preserveSymlinks false, tsconfigPaths false, alias [].",
+      "quote": "extensions: DEFAULT_EXTENSIONS, dedupe: [], /** @experimental */ noExternal: [], external: [], preserveSymlinks: false, tsconfigPaths: false, alias: [],",
+      "loc": {
+        "heading": "resolve: {",
+        "lines": [
+          887,
+          894
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "Server environments get DEFAULT_SERVER_MAIN_FIELDS and DEFAULT_SERVER_CONDITIONS minus browser.",
+      "quote": "? DEFAULT_CLIENT_MAIN_FIELDS : DEFAULT_SERVER_MAIN_FIELDS, conditions: consumer === undefined || consumer === 'client' || isSsrTargetWebworkerEnvironment ? DEFAULT_CLIENT_CONDITIONS : DEFAULT_SERVER_CONDITIONS.filter((c) => c !== 'browser'),",
+      "loc": {
+        "heading": "): ResolvedAllResolveOptions {",
+        "lines": [
+          1215,
+          1222
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "If a tsconfig-paths plugin is detected, Vite warns that resolve.tsconfigPaths: true replaces it natively.",
+      "quote": "`Vite now supports tsconfig paths resolution natively via the ${colors.bold('resolve.tsconfigPaths')} option. ` + `You can remove the plugin and set ${colors.bold('resolve.tsconfigPaths: true')} in your Vite config instead.`,",
+      "loc": {
+        "heading": "export async function resolveConfig(",
+        "lines": [
+          1644,
+          1645
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "The bundle loader treats the config as ESM under Deno or when the file path is ESM (by extension / package type).",
+      "quote": "const isESM = typeof process.versions.deno === 'string' || isFilePathESM(resolvedPath)",
+      "loc": {
+        "heading": "async function bundleAndLoadConfigFile(",
+        "lines": [
+          2555,
+          2556
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "A function export is called with ConfigEnv (and awaited); the result must be an object or loading throws.",
+      "quote": "const config = await (typeof configExport === 'function' ? configExport(configEnv) : configExport) if (!isObject(config)) { throw new Error(`config must export or return an object.`)",
+      "loc": {
+        "heading": "export async function loadConfigFromFile(",
+        "lines": [
+          2498,
+          2502
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "The native loader imports the config file directly (fresh import, or import with a ?t= timestamp); the runner loader uses runnerImport.",
+      "quote": "const module = await import( pathToFileURL(resolvedPath).href + '?t=' + Date.now() ) return { configExport: module.default, dependencies: [] }",
+      "loc": {
+        "heading": "async function nativeImportConfigFile(",
+        "lines": [
+          2533,
+          2536
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S6",
+      "summary": "Vite only transpiles .ts files and does not type check.",
+      "quote": "Note that Vite only performs transpilation on .ts files and does NOT perform type checking. It assumes type checking is taken care of by your IDE and build process.",
+      "loc": {
+        "heading": "Transpile Only",
+        "lines": [
+          194,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S6",
+      "summary": "The docs suggest tsc --noEmit for builds and tsc --noEmit --watch or vite-plugin-checker during dev.",
+      "quote": "For production builds, you can run tsc --noEmit in addition to Vite's build command. … we recommend running tsc --noEmit --watch in a separate process, or use vite-plugin-checker if you prefer having type errors directly reported in the browser.",
+      "loc": {
+        "heading": "Transpile Only",
+        "lines": [
+          200,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S6",
+      "summary": "TypeScript is transpiled with Oxc Transformer; type-only import/export syntax is advised to avoid type-only imports being bundled.",
+      "quote": "Vite uses Oxc Transformer to transpile TypeScript into JavaScript … Use the Type-Only Imports and Export syntax to avoid potential problems like type-only imports being incorrectly bundled",
+      "loc": {
+        "heading": "Transpile Only",
+        "lines": [
+          204,
+          206
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S6",
+      "summary": "Vite reads some tsconfig.json options from the closest parent tsconfig matching each file (references included); Vite config values win over tsconfig.",
+      "quote": "By default, Vite uses the closest parent tsconfig.json that matches each file. A config referenced by that config's references field is used when it matches the file. … When the options are set in both the Vite config and the tsconfig.json, the value in the Vite config takes precedence.",
+      "loc": {
+        "heading": "TypeScript Compiler Options",
+        "lines": [
+          214,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "isolatedModules must be true, because Oxc transpiles without type info and cannot handle const enum or implicit type-only imports; skipLibCheck can suppress dependency errors.",
+      "quote": "Oxc transformer only performs transpilation without type information, it doesn't support certain features like const enum and implicit type-only imports. … You must set \"isolatedModules\": true in your tsconfig.json under compilerOptions",
+      "loc": {
+        "heading": "isolatedModules",
+        "lines": [
+          226,
+          230
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S6",
+      "summary": "useDefineForClassFields defaults to true when the TS target is ES2022 or newer (including ESNext), false otherwise.",
+      "quote": "The default value will be true if the TypeScript target is ES2022 or newer including ESNext. It is consistent with the behavior of TypeScript 4.3.2+. Other TypeScript targets will default to false.",
+      "loc": {
+        "heading": "useDefineForClassFields",
+        "lines": [
+          236,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S6",
+      "summary": "tsconfig target is ignored; oxc.target (default esnext) sets the dev target and build.target has priority in builds.",
+      "quote": "Vite ignores the target value in the tsconfig.json, following the same behavior as esbuild. … To specify the target in dev, the oxc.target option can be used, which defaults to esnext for minimal transpilation. In builds, the build.target option takes higher priority over oxc.target",
+      "loc": {
+        "heading": "target",
+        "lines": [
+          246,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S6",
+      "summary": "emitDecoratorMetadata is only partially supported because full support needs type inference.",
+      "quote": "This option is only partially supported. Full support requires type inference by the TypeScript compiler, which is not supported.",
+      "loc": {
+        "heading": "emitDecoratorMetadata",
+        "lines": [
+          254,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S6",
+      "summary": "paths in tsconfig is used only with resolve.tsconfigPaths: true, which has a performance cost.",
+      "quote": "resolve.tsconfigPaths: true can be specified to tell Vite to use the paths option in tsconfig.json to resolve imports. … Note that this feature has a performance cost",
+      "loc": {
+        "heading": "paths",
+        "lines": [
+          260,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S6",
+      "summary": "Other compilerOptions that affect the build result: extends, importsNotUsedAsValues, preserveValueImports, verbatimModuleSyntax, jsx, jsxFactory, jsxFragmentFactory, jsxImportSource, experimentalDecorators.",
+      "quote": "Other Compiler Options Affecting the Build Result … extends … importsNotUsedAsValues … preserveValueImports … verbatimModuleSyntax … jsx … jsxFactory … jsxFragmentFactory … jsxImportSource … experimentalDecorators",
+      "loc": {
+        "heading": "Other Compiler Options Affecting the Build Result",
+        "lines": [
+          264,
+          282
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S6",
+      "summary": "vite/client types are added through compilerOptions.types; specifying types limits globals to the listed packages.",
+      "quote": "To shim the environment of client-side code in a Vite application, you can add vite/client to compilerOptions.types inside tsconfig.json: … Note that if compilerOptions.types is specified, only these packages will be included in the global scope (instead of all visible ”@types” packages). This is recommended since TS 5.9.",
+      "loc": {
+        "heading": "Client Types",
+        "lines": [
+          290,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S6",
+      "summary": "vite/client can also be referenced with a triple-slash directive and shims asset imports, import.meta.env and import.meta.hot.",
+      "quote": "/// <reference types=\"vite/client\" /> … vite/client provides the following type shims: … Asset imports (e.g. importing an .svg file) … Types for the Vite-injected constants on import.meta.env … Types for the HMR API on import.meta.hot",
+      "loc": {
+        "heading": "Client Types",
+        "lines": [
+          310,
+          318
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "which parser loads .env files",
+      "facts": [
+        "F23",
+        "F43"
+      ],
+      "note": "the guide says dotenv; env.ts at v8.4.4 parses with node:util parseEnv and only expands with dotenv-expand"
+    },
+    {
+      "id": "X2",
+      "topic": "NODE_ENV set in a .env file",
+      "facts": [
+        "F34",
+        "F45",
+        "F56"
+      ],
+      "note": "the guide says a .env.[mode] file can set NODE_ENV; source only honours NODE_ENV=development (when not set in the process) and warns on any other value"
+    },
+    {
+      "id": "X3",
+      "topic": "relative base ('' or './')",
+      "facts": [
+        "F2",
+        "F57"
+      ],
+      "note": "docs list it as valid; source falls back to '/' in dev and in SSR builds"
+    },
+    {
+      "id": "X4",
+      "topic": "cacheDir fallback without package.json",
+      "facts": [
+        "F7",
+        "F60"
+      ],
+      "note": "docs say .vite; source first prefers root/node_modules/.vite when node_modules exists"
+    },
+    {
+      "id": "X5",
+      "topic": "resolve.alias array form",
+      "facts": [
+        "F8",
+        "F62"
+      ],
+      "note": "docs type shows only find/replacement; source still accepts customResolver, deprecated until Vite 9"
+    }
+  ]
+}

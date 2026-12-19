@@ -1,0 +1,612 @@
+{
+  "profile": "practitioner",
+  "question": "How the official PyTorch tutorials and recipes (docs.pytorch.org/tutorials, the pytorch.org blog) set up a DistributedDataParallel training script end to end in the current stable PyTorch: one process per GPU, torchrun launch, setup/cleanup, wrapping the model, DistributedSampler and set_epoch, saving a checkpoint on rank 0 and loading it on other ranks with map_location, multi-node launch, fault tolerance with elastic restarts (snapshots). Must find: a complete runnable example with its stated inputs and outputs, and each step the tutorial recommends.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html",
+      "cache": "cache/3321723a2248.txt",
+      "fetched": "2026-12-16T08:59:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials site, docs.pytorch.org, facts about PyTorch DDP)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/tutorials/beginner/ddp_series_fault_tolerance.html",
+      "cache": "cache/21d16bb1d8fa.txt",
+      "fetched": "2026-12-16T08:59:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official PyTorch tutorials site, DDP video series part 4)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/pytorch/examples/blob/a308b4e97459b07c1b356642b2a8b4206c6d6de1/distributed/ddp-tutorial-series/multigpu_torchrun.py",
+      "cache": "cache/e6f59eeda5e4.txt",
+      "fetched": "2026-12-16T09:01:37Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (pytorch/examples repo at a commit, the code the DDP series links to)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/pytorch/tutorials/blob/046a3f386a5bdea4a2c08b18bb2c70a66e03abfd/beginner_source/ddp_series_multigpu.rst",
+      "cache": "cache/b4cd42ca3e02.txt",
+      "fetched": "2026-12-16T09:01:38Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (pytorch/tutorials repo at a commit, source of the 'Multi GPU training with DDP' page)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The tutorial recommends one process per model replica; a replica may span several devices, and a GPU cannot be shared between DDP processes.",
+      "quote": "The recommended way to use DDP is to spawn one process for each model replica. The model replica can span multiple devices. DDP processes can be placed on the same machine or across machines. Note that GPU devices cannot be shared across DDP processes (i.e. one GPU for one DDP process).",
+      "loc": {
+        "heading": "Getting Started with Distributed Data Parallel#",
+        "lines": [
+          593,
+          595
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "DataParallel is single-process multi-threaded and single-machine; DDP is multi-process, supports multi-machine, and DataParallel is usually slower even on one machine.",
+      "quote": "DataParallel is single-process, multi-threaded, but it only works on a single machine. In contrast, DistributedDataParallel is multi-process and supports both single- and multi- machine training. Due to GIL contention across threads, per-iteration replicated model, and additional overhead introduced by scattering inputs and gathering outputs, DataParallel is usually slower than DistributedDataParallel even on a single machine.",
+      "loc": {
+        "heading": "Comparison between DataParallel and DistributedDataParallel#",
+        "lines": [
+          610,
+          615
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The mp.spawn version's setup() sets MASTER_ADDR=localhost and MASTER_PORT=12355, picks the default backend for the current accelerator, and calls init_process_group with rank and world_size; cleanup() calls destroy_process_group.",
+      "quote": "def setup(rank, world_size): os.environ['MASTER_ADDR'] = 'localhost' os.environ['MASTER_PORT'] = '12355' … acc = torch.accelerator.current_accelerator() backend = torch.distributed.get_default_backend_for_device(acc) initialize the process group dist.init_process_group(backend, rank=rank, world_size=world_size) def cleanup(): dist.destroy_process_group()",
+      "loc": {
+        "heading": "Basic Use Case#",
+        "lines": [
+          654,
+          666
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "On Windows the tutorial says torch.distributed only supports the Gloo backend with FileStore and TcpStore; FileStore uses a file:// init_method.",
+      "quote": "On Windows platform, the torch.distributed package only supports Gloo backend, FileStore and TcpStore. For FileStore, set init_method parameter in init_process_group to a local file.",
+      "loc": {
+        "heading": "Basic Use Case#",
+        "lines": [
+          642,
+          645
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "DDP broadcasts model state from rank 0 in its constructor, so processes need not start from the same initial parameters by hand.",
+      "quote": "as DDP broadcasts model states from rank 0 process to all other processes in the DDP constructor, you do not need to worry about different DDP processes starting from different initial model parameter values.",
+      "loc": {
+        "heading": "Basic Use Case#",
+        "lines": [
+          669,
+          671
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The basic example moves a toy model to GPU `rank`, wraps it as DDP(model, device_ids=[rank]), runs one SGD step on random 20x10 inputs, and is launched with mp.spawn(nprocs=world_size, join=True).",
+      "quote": "model = ToyModel().to(rank) ddp_model = DDP(model, device_ids=[rank])",
+      "loc": {
+        "heading": "Basic Use Case#",
+        "lines": [
+          688,
+          689
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "run_demo launches the demo function with mp.spawn, passing world_size and one process per rank.",
+      "quote": "mp.spawn(demo_fn, args=(world_size,), nprocs=world_size, join=True)",
+      "loc": {
+        "heading": "Basic Use Case#",
+        "lines": [
+          704,
+          707
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Gradient sync happens during backward and overlaps it; after backward() returns, param.grad holds the synchronized gradient.",
+      "quote": "Gradient synchronization communications take place during the backward pass and overlap with the backward computation. When the backward() returns, param.grad already contains the synchronized gradient tensor.",
+      "loc": {
+        "heading": "Basic Use Case#",
+        "lines": [
+          710,
+          713
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Constructor, forward and backward are synchronization points; users must balance work across processes and pass a large enough timeout to init_process_group to avoid timeouts.",
+      "quote": "In DDP, the constructor, the forward pass, and the backward pass are distributed synchronization points. … To avoid timeouts in these situations, make sure that you pass a sufficiently large timeout value when calling init_process_group.",
+      "loc": {
+        "heading": "Skewed Processing Speeds#",
+        "lines": [
+          719,
+          729
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Saving on one process and loading on all requires that no process loads before the save ends, and torch.load needs a map_location; without it all processes on a machine use the same devices.",
+      "quote": "If you use this optimization (i.e. save on one process but restore on all), make sure no process starts loading before the saving is finished. Additionally, when loading the module, you need to provide an appropriate map_location argument to prevent processes from stepping into others’ devices. If map_location is missing, torch.load will first load the module to CPU and then copy each parameter to where it was saved, which would result in all processes on the same machine using the same set of devices.",
+      "loc": {
+        "heading": "Save and Load Checkpoints#",
+        "lines": [
+          741,
+          747
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The checkpoint example saves ddp_model.state_dict() only on rank 0, uses dist.barrier() so others load after the save, and maps '<acc>:0' to '<acc>:<rank>' with weights_only=True.",
+      "quote": "if rank == 0: … torch.save(ddp_model.state_dict(), CHECKPOINT_PATH) Use a barrier() to make sure that process 1 loads the model after process 0 saves it. dist.barrier() … map_location = {f'{acc}:0': f'{acc}:{rank}'} ddp_model.load_state_dict( torch.load(CHECKPOINT_PATH, map_location=map_location, weights_only=True))",
+      "loc": {
+        "heading": "Save and Load Checkpoints#",
+        "lines": [
+          758,
+          773
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "No barrier is needed before rank 0 deletes the checkpoint, because the AllReduce in DDP's backward already synchronizes processes.",
+      "quote": "Not necessary to use a dist.barrier() to guard the file deletion below as the AllReduce ops in the backward pass of DDP already served as a synchronization.",
+      "loc": {
+        "heading": "Save and Load Checkpoints#",
+        "lines": [
+          785,
+          787
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "When DDP wraps a multi-GPU model, device_ids and output_device must not be set.",
+      "quote": "When passing a multi-GPU model to DDP, device_ids and output_device must NOT be set.",
+      "loc": {
+        "heading": "Combining DDP with Model Parallelism#",
+        "lines": [
+          815,
+          816
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "The mp.spawn example's main asserts at least 2 GPUs and is stated to run on an 8-GPU server.",
+      "quote": "assert n_gpus >= 2, f\"Requires at least 2 GPUs to run, but got {n_gpus}\"",
+      "loc": {
+        "heading": "Combining DDP with Model Parallelism#",
+        "lines": [
+          844,
+          844
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "The torchrun version (elastic_ddp.py) sets the device from LOCAL_RANK, calls init_process_group(backend) with no rank/world_size, and reads the rank with dist.get_rank().",
+      "quote": "torch.accelerator.set_device_index(int(os.environ[\"LOCAL_RANK\"])) acc = torch.accelerator.current_accelerator() backend = torch.distributed.get_default_backend_for_device(acc) dist.init_process_group(backend) rank = dist.get_rank()",
+      "loc": {
+        "heading": "Initialize DDP with torch.distributed.run/torchrun#",
+        "lines": [
+          875,
+          879
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Multi-node launch: the same torchrun command with --nnodes=2 --nproc_per_node=8 and c10d rendezvous on $MASTER_ADDR:29400 runs on every node, giving 16 GPUs; $MASTER_ADDR must match on all nodes.",
+      "quote": "torchrun --nnodes=2 --nproc_per_node=8 --rdzv_id=100 --rdzv_backend=c10d --rdzv_endpoint=$MASTER_ADDR:29400 elastic_ddp.py In the example above, we are running the DDP script on two hosts and we run with 8 processes on each host. That is, we are running this job on 16 GPUs. Note that $MASTER_ADDR must be the same across all nodes.",
+      "loc": {
+        "heading": "Initialize DDP with torch.distributed.run/torchrun#",
+        "lines": [
+          902,
+          905
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "torchrun only starts processes on the node it runs on; a cluster tool such as SLURM (srun --nodes=2 with MASTER_ADDR from scontrol) must start it on each node.",
+      "quote": "user also needs to apply cluster management tools like slurm to actually run this command on 2 nodes.",
+      "loc": {
+        "heading": "Initialize DDP with torch.distributed.run/torchrun#",
+        "lines": [
+          908,
+          909
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "The SLURM example sets MASTER_ADDR to the first host in SLURM_NODELIST and runs the script with srun --nodes=2.",
+      "quote": "export MASTER_ADDR=$(scontrol show hostname ${SLURM_NODELIST} | head -n 1) Then we can just run this script using the SLURM command: srun --nodes=2 ./torchrun_script.sh.",
+      "loc": {
+        "heading": "Initialize DDP with torch.distributed.run/torchrun#",
+        "lines": [
+          914,
+          916
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "On a failure torchrun logs errors and tries to restart all processes from the last saved snapshot; a snapshot can hold epochs run, optimizer state and other state.",
+      "quote": "When a failure occurs, torchrun logs the errors and attempts to automatically restart all the processes from the last saved “snapshot” of the training job. The snapshot saves more than just the model state; it can include details about the number of epochs run, optimizer states or any other stateful attribute of the training job necessary for its continuity.",
+      "loc": {
+        "heading": "Fault-tolerant Distributed Training with torchrun#",
+        "lines": [
+          568,
+          574
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "With torchrun the script sets no rank/world_size env vars and calls no mp.spawn; a plain main() runs non-distributed, single-node and multi-node.",
+      "quote": "You don’t need to set environment variables or explicitly pass the rank and world_size; torchrun assigns this along with several other environment variables. No need to call mp.spawn in your script; you only need a generic main() entry point, and launch the script with torchrun.",
+      "loc": {
+        "heading": "Why use torchrun#",
+        "lines": [
+          581,
+          583
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "For graceful restarts, main() should load the snapshot first, then initialize and train, saving snapshots periodically; on failure only progress since the last snapshot is lost.",
+      "quote": "If a failure occurs, torchrun will terminate all the processes and restart them. Each process entry point first loads and initializes the last saved snapshot, and continues training from there. So at any failure, you only lose the training progress from the last saved snapshot.",
+      "loc": {
+        "heading": "Graceful restarts#",
+        "lines": [
+          603,
+          605
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "In elastic training, when nodes join or leave, torchrun terminates and respawns processes on the available devices.",
+      "quote": "In elastic training, whenever there are any membership changes (adding or removing nodes), torchrun will terminate and spawn processes on available devices.",
+      "loc": {
+        "heading": "Graceful restarts#",
+        "lines": [
+          607,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "The tutorial's diff shows ddp_setup() calling init_process_group(backend=\"nccl\") with no rank/world_size, followed by set_device from LOCAL_RANK.",
+      "quote": "+ init_process_group(backend=\"nccl\") torch.cuda.set_device(int(os.environ[\"LOCAL_RANK\"]))",
+      "loc": {
+        "heading": "Process group initialization#",
+        "lines": [
+          627,
+          628
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "The tutorial's snapshot helpers save MODEL_STATE (from model.module) and EPOCHS_RUN, and load with torch.load(snapshot_path) without a map_location.",
+      "quote": "def _load_snapshot(self, snapshot_path): snapshot = torch.load(snapshot_path) self.model.load_state_dict(snapshot[\"MODEL_STATE\"]) self.epochs_run = snapshot[\"EPOCHS_RUN\"]",
+      "loc": {
+        "heading": "Saving and loading snapshots#",
+        "lines": [
+          647,
+          650
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "The Trainer loads the snapshot in its constructor if the file exists, and train() resumes from epochs_run.",
+      "quote": "+ for epoch in range(self.epochs_run, max_epochs):",
+      "loc": {
+        "heading": "Resuming training#",
+        "lines": [
+          672,
+          672
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Launch changes from `python multigpu.py 50 10` to `torchrun --standalone --nproc_per_node=4 multigpu_torchrun.py 50 10` (50 total epochs, snapshot every 10).",
+      "quote": "python multigpu.py 50 10 torchrun --standalone --nproc_per_node=4 multigpu_torchrun.py 50 10",
+      "loc": {
+        "heading": "Running the script#",
+        "lines": [
+          688,
+          689
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "The runnable script's ddp_setup() sets the CUDA device from LOCAL_RANK before calling init_process_group(backend=\"nccl\").",
+      "quote": "torch.cuda.set_device(int(os.environ[\"LOCAL_RANK\"])) init_process_group(backend=\"nccl\")",
+      "loc": {
+        "heading": "def ddp_setup():",
+        "lines": [
+          18,
+          19
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "The Trainer moves the model to LOCAL_RANK, loads a snapshot if one exists, then wraps the model as DDP(model, device_ids=[gpu_id]).",
+      "quote": "if os.path.exists(snapshot_path): print(\"Loading snapshot\") self._load_snapshot(snapshot_path) self.model = DDP(self.model, device_ids=[self.gpu_id])",
+      "loc": {
+        "heading": "class Trainer:",
+        "lines": [
+          37,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "The runnable script loads the snapshot with map_location set to its own cuda:<LOCAL_RANK>.",
+      "quote": "loc = f\"cuda:{self.gpu_id}\" snapshot = torch.load(snapshot_path, map_location=loc)",
+      "loc": {
+        "heading": "def _load_snapshot(self, snapshot_path):",
+        "lines": [
+          44,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "Each epoch prints a per-GPU line with epoch, batch size and steps, then calls sampler.set_epoch(epoch).",
+      "quote": "print(f\"[GPU{self.gpu_id}] Epoch {epoch} | Batchsize: {b_sz} | Steps: {len(self.train_data)}\") self.train_data.sampler.set_epoch(epoch)",
+      "loc": {
+        "heading": "def _run_epoch(self, epoch):",
+        "lines": [
+          59,
+          60
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Only LOCAL_RANK 0 saves a snapshot, every save_every epochs, and prints where it saved it.",
+      "quote": "if self.gpu_id == 0 and epoch % self.save_every == 0: self._save_snapshot(epoch)",
+      "loc": {
+        "heading": "def train(self, max_epochs: int):",
+        "lines": [
+          77,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Inputs: MyTrainDataset(2048), a Linear(20, 1) model and SGD lr=1e-3; the DataLoader uses pin_memory, shuffle=False and a DistributedSampler.",
+      "quote": "train_set = MyTrainDataset(2048) # load your dataset model = torch.nn.Linear(20, 1) # load your model optimizer = torch.optim.SGD(model.parameters(), lr=1e-3)",
+      "loc": {
+        "heading": "def load_train_objs():",
+        "lines": [
+          82,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "The DataLoader passes shuffle=False and sampler=DistributedSampler(dataset).",
+      "quote": "shuffle=False, sampler=DistributedSampler(dataset)",
+      "loc": {
+        "heading": "def prepare_dataloader(dataset: Dataset, batch_size: int):",
+        "lines": [
+          93,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "main() calls ddp_setup, builds objects, trains, then destroy_process_group; CLI args are total_epochs, save_every and --batch_size (default 32), snapshot path defaults to snapshot.pt.",
+      "quote": "parser.add_argument('total_epochs', type=int, help='Total epochs to train the model') parser.add_argument('save_every', type=int, help='How often to save a snapshot') parser.add_argument('--batch_size', default=32, type=int, help='Input batch size on each device (default: 32)')",
+      "loc": {
+        "heading": "if __name__ == \"__main__\":",
+        "lines": [
+          110,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "A model with BatchNorm layers needs converting to SyncBatchNorm with torch.nn.SyncBatchNorm.convert_sync_batchnorm(model) to sync running stats.",
+      "quote": "If your model contains any ``BatchNorm`` layers, it needs to be converted to ``SyncBatchNorm`` to sync the running stats of ``BatchNorm`` layers across replicas.",
+      "loc": {
+        "heading": "Multi GPU training with DDP",
+        "lines": [
+          53,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Call set_device before initializing the process group, to avoid hangs or excess memory on GPU:0.",
+      "quote": "First, before initializing the group process, call `set_device <https://pytorch.org/docs/stable/generated/torch.cuda.set_device.html?highlight=set_device#torch.cuda.set_device>`__, which sets the default GPU for each process. This is important to prevent hangs or excessive memory utilization on `GPU:0`",
+      "loc": {
+        "heading": "Constructing the process group",
+        "lines": [
+          87,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "DistributedSampler chunks data across processes; each process gets a batch of 32, so the effective batch size is 32 * nprocs (128 on 4 GPUs).",
+      "quote": "Each process will receive an input batch of 32 samples; the effective batch size is ``32 * nprocs``, or 128 when using 4 GPUs.",
+      "loc": {
+        "heading": "Distributing input data",
+        "lines": [
+          126,
+          127
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "set_epoch() must be called on the DistributedSampler at the start of each epoch for shuffling to differ across epochs.",
+      "quote": "Calling the ``set_epoch()`` method on the ``DistributedSampler`` at the beginning of each epoch is necessary to make shuffling work properly across multiple epochs. Otherwise, the same ordering will be used in each epoch.",
+      "loc": {
+        "heading": "Distributing input data",
+        "lines": [
+          138,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "Checkpoints are saved from one process only, using self.model.module.state_dict() and a gpu_id == 0 check.",
+      "quote": "ckp = self.model.state_dict() ckp = self.model.module.state_dict() … if epoch % self.save_every == 0: if self.gpu_id == 0 and epoch % self.save_every == 0:",
+      "loc": {
+        "heading": "Saving model checkpoints",
+        "lines": [
+          160,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Collective calls need all ranks, so the rank-0-only save must contain none; any collective must come before the gpu_id == 0 check.",
+      "quote": "Collective calls require all ranks to run the collective code. In this example, `_save_checkpoint` should not have any collective calls because it is only run on the ``rank:0`` process. If you need to make any collective calls, it should be before the ``if self.gpu_id == 0`` check.",
+      "loc": {
+        "heading": "Saving model checkpoints",
+        "lines": [
+          170,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "In the mp.spawn version, world_size equals the GPU count, mp.spawn assigns rank, and main ends with destroy_process_group().",
+      "quote": "world_size = torch.cuda.device_count() mp.spawn(main, args=(world_size, total_epochs, save_every,), nprocs=world_size)",
+      "loc": {
+        "heading": "Running the distributed training job",
+        "lines": [
+          222,
+          223
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "map_location when loading the snapshot",
+      "facts": [
+        "F24",
+        "F29",
+        "F10"
+      ],
+      "note": "the fault-tolerance page's diff loads with torch.load(snapshot_path) and no map_location; the linked runnable script and the Getting Started page pass a map_location"
+    },
+    {
+      "id": "X2",
+      "topic": "order of set_device and init_process_group",
+      "facts": [
+        "F23",
+        "F27",
+        "F36"
+      ],
+      "note": "the fault-tolerance page's diff shows init_process_group before set_device; the runnable script and the multi-GPU page call set_device first"
+    }
+  ]
+}

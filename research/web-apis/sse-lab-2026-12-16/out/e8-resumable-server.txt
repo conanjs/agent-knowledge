@@ -1,0 +1,77 @@
+WARNING: this libcurl is Debug-enabled, do not use in production
+
+# E8 resumable-server.mjs in node:24.22.1-alpine (Docker 29.9.2), 2026-12-16, curl 8.23.0
+### 1. first connection, 2.5 s: headers, retry and a comment at once, then live events (HEARTBEAT_MS=1000 so the comment shows)
+HTTP/1.1 200 OK
+Content-Type: text/event-stream
+Cache-Control: no-store
+X-Accel-Buffering: no
+Date: Wed, 16 Dec 2026 10:22:52 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+retry: 4075
+: connected
+
+id: 8
+data: {"at":"2026-12-16T10:22:52.916Z"}
+
+: hb
+
+id: 9
+data: {"at":"2026-12-16T10:22:53.917Z"}
+
+: hb
+
+### 2. reconnect with Last-Event-ID: 3, 1.5 s: replay after id 3, then live
+retry: 2963
+: connected
+
+id: 4
+data: {"at":"2026-12-16T10:22:48.911Z"}
+
+id: 5
+data: {"at":"2026-12-16T10:22:49.913Z"}
+
+id: 6
+data: {"at":"2026-12-16T10:22:50.914Z"}
+
+id: 7
+data: {"at":"2026-12-16T10:22:51.915Z"}
+
+id: 8
+data: {"at":"2026-12-16T10:22:52.916Z"}
+
+id: 9
+data: {"at":"2026-12-16T10:22:53.917Z"}
+
+id: 10
+data: {"at":"2026-12-16T10:22:54.918Z"}
+
+: hb
+
+id: 11
+data: {"at":"2026-12-16T10:22:55.918Z"}
+
+### 3. first request with ?last_event_id=2 (the query cursor)
+id: 3
+id: 4
+id: 5
+### 4. HISTORY_MAX=3, about 12 s of events published, Last-Event-ID: 1 is older than the history
+retry: 4609
+: connected
+
+event: resync
+data: {}
+
+id: 14
+data: {"at":"2026-12-16T10:23:12.781Z"}
+
+### 5. drain: 4 streams open, then docker kill --signal=SIGTERM; seconds from the signal to each stream's end
+stream 1 ended 5.79 s after SIGTERM
+stream 2 ended 8.58 s after SIGTERM
+stream 3 ended 8.04 s after SIGTERM
+stream 4 ended 4.25 s after SIGTERM
+### 6. a new connection 1 s after SIGTERM: http 000, curl exit 52
+container exit code 0
