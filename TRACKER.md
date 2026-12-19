@@ -28,11 +28,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
 
-### T-0az0t0 Settle the two definitional Next.js conflicts: what makes a Server Action, and which APIs are request-time APIs
-- status: open
-- next: No run can settle them: read the next.js source at v16.5.2 (packages/next/src) for how it classifies a Server Action and which APIs it treats as request data, or ask on the Next.js repo; update the ⚖️ entries in nextjs/data-and-caching/server-functions.md, caching-layers.md and data-and-caching-deep-dive.md
-- from: 2026-12-17
-
 ### T-382dh5 Re-check the partly settled React lab conflicts on a production build
 - status: open
 - next: research/nextjs/lab-conflicts-2026-12-16/README.md runs 1 and 2 used React's development build: rerun run 1 (several Transitions) with the production build and inside Next.js, and run 2 (compiler) with panicThreshold and the lint rule; update the ⚖️ rows in react/core/suspense-transitions-and-actions.md and react-compiler.md
@@ -48,11 +43,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Research or lab: the HTTP/2 case of the 6-connection cap (needs a TLS lab), Cloudflare buffering and 125 s between bytes, Google Cloud LB idle timeout, ASP.NET Core keep-alive default, NATS JetStream replay, and the example server's 64 KiB slow-client branch (research/web-apis/sse-lab-2026-12-16/resumable-server.mjs)
 - from: 2026-12-16
 
-### T-s9kcbs Point nestjs/learning-path.md SSE row at the new SSE docs
-- status: open
-- next: In knowledge/nestjs/learning-path.md, link the Server-Sent Events row to web-apis/server-sent-events/sse-server-frameworks.md (outside the SSE session's folder, so left for a NestJS-owned change)
-- from: 2026-12-16
-
 ### T-ms27wy PyTorch KB: run the GPU and multi-process claims
 - status: open
 - next: GPU lab of 2026-12-19 (research/pytorch/gpu-lab-2026-12-19/) ran async timing, memory, autocast+GradScaler, 2-process DDP with set_epoch and the omitted backend on one GTX 1650 Ti in WSL2; left: torch.compile's default backend succeeding on the GPU, which needs a compiler: V runs 'sudo apt-get install -y build-essential python3.12-dev' in WSL Ubuntu-24.04, then rerun g07_compile.py per that README and update devices-and-speed/torch-compile.md
@@ -64,9 +54,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: From the run reports in research/pytorch/*-2026-12-16/report.md: a DDP constructor-options reference, an ExecuTorch how-to (docs read were 1.5, PyPI had 1.6.0 on 2026-12-16), AOTInductor, SafeTensors and CVE-2025-32434 in serialization, data-loading gaps (padding collate example, /dev/shm, forkserver NumPy seeding), torch.func, FSDP; see knowledge/pytorch/learning-path.md 'Not covered here yet'
 - from: 2026-12-16
 
-### T-j1dc7e PyTorch runs: tool findings on sources.json, the cap check and the probe timeout
+### T-j1dc7e Research tools: CAP from the run, probe timeout, Windows-safe fetch-source lock
 - status: open
-- next: Three findings from the research/pytorch runs of 2026-12-16: (1) parallel research workers overwrote sources.json without a lock, already fixed on branch claude/kb-nextjs-react-f2bcd2 (commit c17a796): check it after that branch merges; (2) the ledger and stage1 checks default to cap 4, so CAP 5 runs need --cap 5 passed by hand: make the checks read the run's CAP; (3) the harness's 10-15 s probe timeout was too short under Docker load: raise it or make it configurable
+- next: (1) the sources.json lock is on main (PR #119); left: (2) make the ledger and stage1 checks read each profile's cap from the run's plan.md instead of --cap flags; (3) raise or make configurable the 10-15 s probe timeout; (4) fetch-source.mjs retries its 'wx' lock only on EEXIST, but on Windows a busy lock file can also give EPERM, EACCES or EBUSY (lock lab 2026-12-17: 547 of 800 increments, then a stale lock): retry on those too; add a scenario for each
 - from: 2026-12-16
 - updated: 2026-12-19
 
@@ -85,39 +75,14 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Six ⚖️ conflicts in knowledge/babylonjs/: Playground build version, localhost over HTTPS for WebXR, WebGL2 morph-target attribute limit, AssetsManager task count, maxSimultaneousLights ceiling, shadow filter default (docs vs 9.40.0 source). Settle each with one lab run or a source read, then edit the doc
 - from: 2026-12-16
 
-### T-8qe4kr fetch-source: parallel workers overwrite sources.json
-- status: open
-- next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
-- from: 2026-12-16
-
-### T-swtdwt Three.js: re-judge the textures-color-and-assets deep dive (draft)
-- status: open
-- next: knowledge/threejs/textures-color-and-assets/textures-color-and-assets-deep-dive.md is status draft after 3 FAIL rounds (4.0, 3.75, 4.25): fix its 3 warning claims from the saved cache in research/threejs/textures-color-and-assets-2026-12-16/, re-run the knowledge-judge once, set verified on PASS (the typed docs are already verified)
-- from: 2026-12-16
-
 ### T-f0cc2n Three.js: cover the 31 manual pages not yet in the KB
 - status: open
 - next: knowledge/threejs/learning-path.md lists them (WebXR, physics, fog, text, lines, OffscreenCanvas, Setup, most Tips and Solutions); also settle the R3F legacy prop conflict (Canvas page says Enables, hooks page says Disables) from the @react-three/fiber 9.8.2 source; plan one research run per group with V's approval
 - from: 2026-12-16
 
-### T-mf6csp Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
-- status: open
-- next: fetch-source.mjs rewrites sources.json without a lock, so parallel research workers erased each other's entries (Three.js R8, 2026-12-16); the ledger check takes one --cap for all profiles, so ground-truth runs with cap 6 fail at the default 4: add a file lock and read each profile's cap from plan.md
-- from: 2026-12-16
-
 ### T-thgfey Vite KB: settle the open conflicts the research left
 - status: open
 - next: Each is marked in its doc: default build.target Baseline date (2026-01-01 vs 2025-05-01), optimizeDeps.entries default, handleHotUpdate per environment, whether the Environment API is recommended, runner.import return type, runInlinedModule, Node require(esm) on <=22, the Vitest browser provider; re-read the pages after the next Vite/Vitest minor or run a small lab probe
-- from: 2026-12-16
-
-### T-a5s0na Vite lab: find why the dev-mode SSR script printed nothing
-- status: open
-- next: research/vite/lab-2026-12-16/ssr/dev.mjs (createServer middleware mode, ssrLoadModule and createServerModuleRunner) printed nothing in 90 s on vite 8.4.4; rerun with DEBUG=vite:* and a timeout, then add a dev-mode SSR claim to knowledge/vite/environments-and-ssr/server-side-rendering.md
-- from: 2026-12-16
-
-### T-578mta research tools: fetch-source overwrites sources.json when workers run in parallel
-- status: open
-- next: Seen in the Vite runs of 2026-12-16 (parallel research workers in one run folder); make fetch-source merge into sources.json under a lock or per-worker files, and add a scenario under frameworks/knowledge/tools/*/tests/
 - from: 2026-12-16
 
 ### T-3bepq6 Vite/Vitest KB: cover what the research left out
@@ -131,11 +96,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - from: 2026-12-16
 - updated: 2026-12-19
 
-### T-39pssv TensorFlow KB: patch the judge's remaining warnings in the six promoted deep dives
-- status: open
-- next: Apply the warnings listed in research/tensorflow/*/verdicts/ to knowledge/tensorflow/*/*-deep-dive.md; the typed docs already carry the corrected wording
-- from: 2026-12-16
-
 ### T-6n41rn TensorFlow KB: settle the open conflicts and unsourced points
 - status: open
 - next: Work through the open conflicts in each doc's pitfalls section (map parallelism default, tf.lite.Interpreter removal version, ai-edge-litert minimum Python, reset_states vs reset_state, REST regress result key) and the gaps in research/tensorflow/*/report.md
@@ -144,11 +104,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 ### T-ht5brk Vue: run the lab probes left open
 - status: open
 - next: Add probes in research/vue/lab-2026-12-16 for Nuxt swr route rules, Vapor .delegate with stopPropagation, getCurrentInstance under Vapor, v-memo issues 4262 and 12708, array params on catch-all routes, devalue escaping; record each result in its vue/ doc
-- from: 2026-12-16
-
-### T-59nm5d Vue: re-judge the TypeScript deep dive (draft, 3 unverified claims)
-- status: open
-- next: Run a knowledge-judge round on knowledge/vue/typescript/typescript-deep-dive.md with the lab results in out/vue-tsc-*.txt and out/sfc-types.txt; mark it verified if it passes
 - from: 2026-12-16
 
 ### T-7d270w Vue: cover the 18 guide pages not yet covered
@@ -167,3 +122,33 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - priority: low
 - next: research/react/typed-docs-judge-2026-12-19/README.md (Left as reported) lists 11 docs whose worked example the judge rated a trace, not a run; pick the ones worth a lab run (next 16.5.2, react 19.3) and replace or extend the trace with recorded input and output
 - from: 2026-12-19 · T-bda7xm, commit d40100f7
+
+### T-aytwn9 Vue TypeScript deep dive: patch the round-4 judge warnings
+- status: open
+- next: research/vue/typescript-2026-12-16/report.md Round 4 lists them: §1 'the same runtime options' holds only outside production (KB-17); the peer-dep message also needs an fs option (R6); with a loader registered and TypeScript missing a relative import fails too, so 'takes the fast path instead' misleads (R7); a commenter's hedge was dropped (R25); §4.6 shows no run. Patch them, then run one knowledge-judge round, since a change no judge saw makes the PASS stale
+- from: 2026-12-19
+
+### T-mzftj7 Three.js textures deep dive: patch the round-4 soft warnings
+- status: open
+- next: research/threejs/textures-color-and-assets-2026-12-16/report.md Round 4 lists them: claims C60 and C62 in §6.1 overstate their sources, and §4 still has only two real runs. Patch §6.1, add a run only if a claim needs one, then run one knowledge-judge round
+- from: 2026-12-19
+
+### T-9zhskp Research tooling: stage1 ledger check fails runs recorded before the 2026-12-19 rank rules
+- status: open
+- next: evaluate-research.mjs stage1 failed the Vue and Three.js runs of 2026-12-16 on 2026-12-19 only because their ledgers record tier B where the rank rules added that day give tier A; make the check accept a ledger's recorded tier for runs older than the rule, or migrate the old ledgers
+- from: 2026-12-19
+
+### T-b5xe9h Research: AI-agent app development process (idea to production)
+- status: open
+- next: V approves research/ai-agent-apps/research-plan.md decisions D1-D6, then start Phase 1 issue-catalog run
+- from: 2026-12-19 · carried over from 2026-12-16
+
+### T-4h8yd2 KB doc: driving the Antigravity agent from another agent (agentapi CLI, permission grants)
+- status: open
+- next: Write a knowledge-doc/v1 how-to under knowledge/ai-agents/ from the 2026-12-19 runs: agentapi lives in %LOCALAPPDATA%/Programs/Antigravity/resources/bin/language_server.exe (agentapi subcommand; needs ANTIGRAVITY_LS_ADDRESS=127.0.0.1:<httpPort> and ANTIGRAVITY_CSRF_TOKEN from ~/.gemini/antigravity/daemon/hub_*.json of the live pid); new-conversation sets no workspace (metadata workspaces: []), so every file and command asked for approval although the global preset was TURBO; adding allow grants command(*), read_url(*), read_file(<dir>), write_file(<dir>) to ~/.gemini/config/config.json userSettings.globalPermissionGrants took effect without restarting (probe conversation 147ca1ff finished unattended); transcript via POST /exa.language_server_pb.LanguageServerService/ConvertTrajectoryToMarkdown with header x-codeium-csrf-token. Check Antigravity's official docs before writing; Antigravity language server 2.32.1.
+- from: 2026-12-19
+
+### T-6pambr Settle where updateTag may be called (two Rank 1 Next.js pages disagree)
+- status: open
+- next: Read the next.js v16.5.2 source for updateTag's caller check (packages/next/src), and run one lab on next 16.5.2 calling it from a Route Handler and from a Server Function that is not a Server Action; then settle the ⚖️ entries in nextjs/data-and-caching/caching-and-revalidation-reference.md (Pitfalls) and revalidation.md (Edge cases). Split from T-0az0t0, which the 2026-12-19 source read closed for its two other conflicts
+- from: 2026-12-19
