@@ -4,6 +4,19 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-10v392 Code harness: runtimes for app-level probes (next build, TypeORM with PostgreSQL, pnpm)
+- status: done
+- next: 8 app/lab claims stay not_checkable (research/judge-leftovers-2026-12-19/app-labs-claude/README.md, on branch claude/leftovers-labs-2026-12-19): run-code-harness only has node:24.22.1-alpine, linlab:1 and tsc images, runs with no network on a read-only disk, rebuilds probes/ from the doc's code blocks and gives each probe 10 s. Add pinned images with the packages built in (next 16.5.2 + react 19.3.1, typeorm 1.1.4 + pg with a PostgreSQL service, pnpm 12.21.0, the auth package), a longer timeout for next build, then write one probe per claim (D1-C2, D3-C3, D3-C6, D2-P2, S2, S3, S5, S10) and re-judge
+- from: 2026-12-19
+- closed: 2026-12-19 · Harness runtimes next16, typeorm1, pnpm12, nestauth1 with per-runtime limits (commit db35827f); probes for 7 of 8 claims pass; D3-C6 moved to T-s8sf27; Antigravity judged the probe-backed claims (judge-antigravity-p3)
+
+### T-y3dtyh Re-judge the six React and Next.js docs patched after round 2 of the typed-docs judge
+- status: done
+- priority: low
+- next: research/react/typed-docs-judge-2026-12-19/README.md (Fixed after round 2) names the passages; copy each run's cache/ into this clone, write a spec for scripts/excerpt.mjs with those lines, and run one knowledge-judge (about 150,000 tokens)
+- from: 2026-12-19 · T-bda7xm, commit d40100f7
+- closed: 2026-12-19 · Independent re-judge on 2026-12-19 (Claude, research/judge-leftovers-2026-12-19/rejudge-claude/): the four WARN passages D1-J3, D1-J10, D1-J1, D2-J5 in the six docs pass; earlier: Codex and Antigravity shares, Claude phase-2 judge
+
 ### T-921t1z Record findings from building the social network app in the knowledge base
 - status: done
 - next: Write up, with the review-knowledge-doc skill: a Server Component calling a function from a 'use client' module fails only at request time (Next.js 16.5.2); TypeORM 1.1.4 UPDATE/DELETE ... RETURNING returns [rows, count]; pnpm 12 allowBuilds for ERR_PNPM_IGNORED_BUILDS; session cookie and trusted origins behind a Next.js rewrite. Evidence: D:/Company/social-network-app/docs/DECISIONS.md
