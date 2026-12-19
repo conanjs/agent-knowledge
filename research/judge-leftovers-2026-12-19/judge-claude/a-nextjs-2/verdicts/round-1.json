@@ -1,0 +1,397 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Next.js 16 caching, revalidation and Server Function reference",
+      "role": "envelope (doc header line, no claims)"
+    },
+    {
+      "heading": "## [D1] Catalog",
+      "role": 5
+    },
+    {
+      "heading": "## [D1] Lookup notes",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-caching]",
+      "url": "https://nextjs.org/docs/app/getting-started/caching",
+      "cache": "cache/f13b7501daa8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-prev-model]",
+      "url": "https://nextjs.org/docs/app/guides/caching",
+      "cache": "cache/757d47316276.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-glossary]",
+      "url": "https://nextjs.org/docs/app/glossary",
+      "cache": "cache/6780609d4829.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-use-cache]",
+      "url": "https://nextjs.org/docs/app/api-reference/directives/use-cache",
+      "cache": "cache/2f3a334d36e7.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-revalidate-tag]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/revalidateTag",
+      "cache": "cache/c1c2fcf7b227.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-cache-tag]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/cacheTag",
+      "cache": "cache/dfffbdcbf57a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-cachelife]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx",
+      "cache": "cache/ecbe425e41ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-upgrade-15]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-15.mdx",
+      "cache": "cache/51e22a060564.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-migrating]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-next16]",
+      "url": "https://nextjs.org/blog/next-16",
+      "cache": "cache/7405f8a4072c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/blog/next-"
+    },
+    {
+      "ref": "[^D1-lab]",
+      "url": "research/nextjs/lab-conflicts-2026-12-16/ (local lab run, run 4)",
+      "cache": "none",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local lab artifact; cited only in Lookup notes (role 6)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 4,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 20,
+    "checked_roles_1_5": 12,
+    "claims_role_6": 7,
+    "checked_role_6": 5,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "A fetch with no cache option, in 16 without Cache Components: fetched once during next build if it is reachable before any Request-time API is used; discovered after one, it runs on every request",
+      "source": "[^D1-prev-model]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is fetched once during next build if it is reachable before any Request-time APIs are used ... Requests discovered after a Request-time API run on every request.",
+      "note": "cache/757d47316276.txt line 409. The page is the v16.5.2 (Latest) docs and states at line 313 that it assumes Cache Components is not used, so the 16-without-Cache-Components label matches."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "In 16: pages are not cached by default but are reused during browser back/forward navigation; the duration is set globally with staleTimes, or per route with the stale property of cacheLife (recommended), which requires cacheComponents",
+      "source": "[^D1-glossary] [^D1-cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Glossary: Pages are not cached by default but are reused during browser back/forward navigation. ... configure the client cache duration with staleTimes globally, or per-route via the stale property in cacheLife (recommended).",
+      "note": "Glossary lines 213 and 217 (v16.5.2 Latest). The cacheComponents requirement is in the cacheLife source line 24: To use cacheLife, first enable the cacheComponents flag."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Layouts and loading states in the Client Cache, in 16: served without a server request during client-side navigation",
+      "source": "[^D1-glossary]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "During client-side navigation, Next.js serves cached layouts and loading states instantly without a server request.",
+      "note": "Glossary line 213; the row heading limits it to the Client Cache, matching the page's cached layouts."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Reading cookies(), headers() or searchParams, in 16 without Cache Components: opts the whole route into dynamic rendering",
+      "source": "[^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Without Cache Components, reading cookies(), headers(), or searchParams opts the whole route into dynamic rendering.",
+      "note": "cache/3ca9e5fc0045.txt line 728 (v16.5.2 docs source); the page's code examples (lines 733-745) say the same."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Outside a <Suspense> boundary the migration guide calls it the blocking-prerender-runtime insight",
+      "source": "[^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With Cache Components, accessing them outside a <Suspense> boundary surfaces the blocking-prerender-runtime insight.",
+      "note": "Line 728. The claim attributes the wording to the migration guide, which is exact. The other cited Rank 1 page, [^D1-caching] line 347, calls the same case the blocking-route insight (see conflicts)."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Inside one, the rest of the page prerenders as a static shell",
+      "source": "[^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Move the access into a component wrapped in <Suspense> so the rest of the page prerenders as a static shell and the dynamic part streams in at request time.",
+      "note": "Line 728; the After example (lines 755-770) agrees: the page prerenders; only Dashboard streams at request time."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Route segment config dynamic, revalidate, fetchCache, in 16 without Cache Components: available on a Page, Layout or Route Handler",
+      "source": "[^D1-prev-model]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can configure caching behavior at the route level by exporting config options from a Page, Layout, or Route Handler.",
+      "note": "Line 371; the dynamic and revalidate snippets name layout.tsx | page.tsx | route.ts."
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Route revalidate default, in 16 without Cache Components: false; a heuristic caches the fetch requests that set 'force-cache' or are discovered before a Request-time API is used",
+      "source": "[^D1-prev-model]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "false (default): The default heuristic to cache any fetch requests that set their cache option to 'force-cache' or are discovered before a Request-time API is used.",
+      "note": "Line 485."
+    },
+    {
+      "id": "D1-J9",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "Pages in development, in 16 without Cache Components: always rendered on demand and never cached",
+      "source": "[^D1-prev-model]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In Development, Pages are always rendered on-demand and are never cached.",
+      "note": "Line 497."
+    },
+    {
+      "id": "D1-J10",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "revalidate: After this time, the next request triggers a background refresh: the server serves the cached version immediately, if one is available, and regenerates in the background; if omitted, 15 minutes",
+      "source": "[^D1-cachelife]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "If omitted, defaults to the `default` profile's `revalidate` value (15 minutes)",
+      "note": "The refresh behaviour matches lines 96 and 114-119. The default is the default profile's value, and the same page says that profile can be redefined (line 158: Redefining `default` also changes the lifetime ...; line 602: stale and expire inherit from 'default' profile). If omitted, 15 minutes drops that condition: with a redefined default profile the omitted value is not 15 minutes."
+    },
+    {
+      "id": "D1-J11",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "updateTag: Not available in a Route Handler; use revalidateTag there",
+      "source": "[^D1-migrating] [^D1-revalidate-tag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Migration guide: updateTag can only be called from a Server Action; calling it elsewhere throws. In Route Handlers or webhooks, use revalidateTag instead with a cache profile.",
+      "note": "Migration guide line 523; revalidateTag page line 404: when invalidation comes from a Route Handler, updateTag is not available."
+    },
+    {
+      "id": "D1-J12",
+      "section": "## [D1] Catalog",
+      "role": 5,
+      "claim": "APIs restricted to Server Actions: refresh",
+      "source": "[^D1-next16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "refresh() is a new Server Actions-only API for refreshing uncached data only.",
+      "note": "cache/7405f8a4072c.txt line 447."
+    },
+    {
+      "id": "D1-J13",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "A tag over 256 characters is skipped with only a console warning",
+      "source": "[^D1-cache-tag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Tags longer than 256 characters are skipped, and any tags past the 128th in one call are dropped. Both cases log a console warning.",
+      "note": "cacheTag page line 353."
+    },
+    {
+      "id": "D1-J14",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "it is never assigned to cached data, so revalidating it does nothing",
+      "source": "[^D1-revalidate-tag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A tag that exceeds the limit is never assigned to cached data, so revalidating it does nothing.",
+      "note": "revalidateTag page line 319."
+    },
+    {
+      "id": "D1-J15",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "With Cache Components, a cookies(), headers() or searchParams read outside <Suspense> is the blocking-prerender-runtime insight in the migration guide",
+      "source": "[^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With Cache Components, accessing them outside a <Suspense> boundary surfaces the blocking-prerender-runtime insight.",
+      "note": "Line 728; attributed to the migration guide, as written."
+    },
+    {
+      "id": "D1-J16",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "The migration guide: only from a Server Action, and calling it elsewhere throws",
+      "source": "[^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "updateTag can only be called from a Server Action; calling it elsewhere throws.",
+      "note": "Line 523."
+    },
+    {
+      "id": "D1-J17",
+      "section": "## [D1] Lookup notes",
+      "role": 6,
+      "claim": "The cacheTag reference: only available inside Server Functions",
+      "source": "[^D1-cache-tag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "updateTag is only available inside Server Functions.",
+      "note": "cacheTag page line 321."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Where updateTag may be called: Server Action only vs any Server Function",
+      "winner": "none: open conflict between Rank 1 pages ([^D1-migrating] line 523 rank 1 vs [^D1-cache-tag] line 321 rank 1)",
+      "loser": "none (left open)",
+      "where_loser_is": "## [D1] Lookup notes (marked open conflict; the Catalog rows only say the pages differ)",
+      "ok": true,
+      "note": "Handled per KB-17. Two more cited Rank 1 pages side with the migration guide and could be listed there: [^D1-next16] line 430 (updateTag() is a new Server Actions-only API) and [^D1-revalidate-tag] line 404."
+    },
+    {
+      "topic": "cookies()/headers()/searchParams read outside <Suspense> with Cache Components: insight or error",
+      "winner": "none: [^D1-migrating] rank 1 calls it an insight; the error side is not cited in this doc",
+      "loser": "uncited Rank 1 pages (named only through another KB doc)",
+      "where_loser_is": "## [D1] Lookup notes (Error or insight)",
+      "ok": false,
+      "note": "The conflict sits in role 6 and the Catalog only attributes the migration guide's wording, so no role 1-5 breach. But the note gives only one side a source of its own and is not marked as an open conflict; the error side is a pointer to another doc. SOFT_WARN."
+    },
+    {
+      "topic": "Name of the insight for a runtime API read outside <Suspense>",
+      "winner": "attributed, not arbitrated: [^D1-migrating] rank 1 says blocking-prerender-runtime; [^D1-caching] rank 1 line 347 says blocking-route",
+      "loser": "none",
+      "where_loser_is": "not stated in the doc",
+      "ok": true,
+      "note": "Both pages agree it is an insight. The doc ties the name to the migration guide, which is exact; the naming difference is not recorded."
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] Catalog",
+      "rule": "grounding",
+      "evidence": "D1-J10: revalidate row says if omitted, 15 minutes; [^D1-cachelife] line 121 says it defaults to the default profile's revalidate value (15 minutes), and line 158 says the default profile can be redefined."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Lookup notes",
+      "rule": "KB-17",
+      "evidence": "Error or insight note: the insight side cites [^D1-migrating] (Rank 1); the error side (other Rank 1 pages) has no footnote in this doc, only a pointer to nextjs/rendering-and-routing/client-cache-and-request-time-data.md, and the note is not marked as an open conflict."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Lookup notes",
+      "rule": "structure",
+      "evidence": "The updateTag note packs the Rank 1 conflict, five lab call sites, two error messages and the untested sites into one paragraph; role 6 content of this shape reads better as a decision table."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Catalog",
+      "action": "In the cacheLife properties table, revalidate row, replace 'if omitted, 15 minutes' with 'if omitted, the `default` profile's `revalidate` value (15 minutes unless `default` is redefined in next.config)', citing [^D1-cachelife] (lines 121 and 158). Check the stale and expire rows for the same wording."
+    },
+    {
+      "section": "## [D1] Lookup notes",
+      "action": "In the Error or insight note, add the ⚖️ open conflict marker and a footnote of its own for each Rank 1 page that calls the read an error (with its rank), next to the existing [^D1-migrating] side; or reword to say this doc cites only the insight side. Optionally note that [^D1-caching] (line 347) names the same case the blocking-route insight."
+    },
+    {
+      "section": "## [D1] Lookup notes",
+      "action": "Turn the lab part of the updateTag note into a table: call site | threw? | data refreshed? | message, with the five call sites from [^D1-lab]; keep the conflict sentence above it, and add [^D1-next16] (line 430) and [^D1-revalidate-tag] (line 404) to the Server Action side."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 17,
+    "claims": 17,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

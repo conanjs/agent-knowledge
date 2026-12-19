@@ -1,0 +1,275 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "claims": 3,
+   "lines_kept": 2
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "claims": 4,
+   "lines_kept": 9
+  },
+  "D3": {
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "claims": 2,
+   "lines_kept": 2
+  },
+  "D4": {
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "claims": 5,
+   "lines_kept": 7
+  },
+  "D5": {
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D6": {
+   "doc": "knowledge/nextjs/best-practices.md",
+   "claims": 2,
+   "lines_kept": 6
+  },
+  "D7": {
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "claims": 2,
+   "lines_kept": 2
+  },
+  "D8": {
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D9": {
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "claims": 2,
+   "lines_kept": 7
+  }
+ },
+ "sample_size": 22,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 59,
+   "line": 10,
+   "heading": "## [D1] How it works",
+   "change": "d8c9ba1f (review item 1)",
+   "claim": "When the page can be prerendered and `generateMetadata` adds no dynamic behaviour, resolving metadata on the server lets Next.js include it in the initial HTML response ✅[^D1-gm]",
+   "context": "1. **The files declare.** A segment exports either a `Metadata` object or a `generateMetadata` function that returns one; both are only supported in Server Components, and one segment cannot export both ✅[^D1-gm]. When the page can be prerendered and `generateMetadata` adds no dynamic behaviour, resolving metadata on the server lets Next.js include it in the initial HTML response ✅[^D1-gm]. When metadata does not depend on request information, the reference says it should be a static `metadata` object rather than `generateMetadata` ✅[^D1-gm]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 86,
+   "line": 13,
+   "heading": "## [D1] Edge cases",
+   "change": "d8c9ba1f (review item 1)",
+   "claim": "Prerenderable pages whose `generateMetadata` adds no dynamic behaviour include metadata in the initial HTML ✅[^D1-gm]",
+   "context": "**Metadata timing depends on the response.** Prerenderable pages whose `generateMetadata` adds no dynamic behaviour include metadata in the initial HTML ✅[^D1-gm]. Otherwise, streaming can send the initial UI before metadata resolves; HTML-limited bots instead wait for metadata before the response starts, and `htmlLimitedBots: /.*/` disables streaming metadata for every user agent ✅[^D1-gm]. See How it works, steps 6–8."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 86,
+   "line": 13,
+   "heading": "## [D1] Edge cases",
+   "change": "d8c9ba1f (review item 1)",
+   "claim": "Otherwise, streaming can send the initial UI before metadata resolves; HTML-limited bots instead wait for metadata before the response starts, and `htmlLimitedBots: /.*/` disables streaming metadata for every user agent ✅[^D1-gm]",
+   "context": "**Metadata timing depends on the response.** Prerenderable pages whose `generateMetadata` adds no dynamic behaviour include metadata in the initial HTML ✅[^D1-gm]. Otherwise, streaming can send the initial UI before metadata resolves; HTML-limited bots instead wait for metadata before the response starts, and `htmlLimitedBots: /.*/` disables streaming metadata for every user agent ✅[^D1-gm]. See How it works, steps 6–8."
+  },
+  {
+   "id": "D2-J1",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 17,
+   "line": 19,
+   "heading": "## [D2] Summary",
+   "change": "d8c9ba1f (review item 2)",
+   "claim": "Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so configure shared caching for consistent cache state. All instances must use the same Server Functions encryption key; configure a deployment ID for rollout version-skew protection and disable proxy buffering when streaming ✅[^D2-self-hosting]",
+   "context": "**TL;DR:** `next build` produces one of three things: the input of a Node.js server (`next start`), a self-contained `.next/standalone` folder with its own `server.js`, or a static `out` folder with no server; the Node.js server and a Docker container support all Next.js features, a static export only a limited set ✅[^D2-deploying][^D2-output][^D2-static-exports]. One server process handles every feature correctly ✅[^D2-platforms]. Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so configure shared caching for consistent cache state. All instances must use the same Server Functions encryption key; configure a deployment ID for rollout version-skew protection and disable proxy buffering when streaming ✅[^D2-self-hosting]."
+  },
+  {
+   "id": "D2-J2",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 89,
+   "line": 31,
+   "heading": "## [D2] Trade-offs",
+   "change": "d8c9ba1f (review item 3)",
+   "claim": "output tracing selects the files needed in production instead of requiring all dependency files ✅[^D2-output]",
+   "context": "| Node.js server (`next build`, `next start`) | Supports all Next.js features; runs on any provider that supports Node.js ✅[^D2-deploying]; output tracing selects the files needed in production instead of requiring all dependency files ✅[^D2-output] | To deploy from the traces, copy the files each `.nft.json` lists to the deployment location ✅[^D2-output] |"
+  },
+  {
+   "id": "D2-J3",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 89,
+   "line": 31,
+   "heading": "## [D2] Trade-offs",
+   "change": "d8c9ba1f (review item 3)",
+   "claim": "To deploy from the traces, copy the files each `.nft.json` lists to the deployment location ✅[^D2-output]",
+   "context": "| Node.js server (`next build`, `next start`) | Supports all Next.js features; runs on any provider that supports Node.js ✅[^D2-deploying]; output tracing selects the files needed in production instead of requiring all dependency files ✅[^D2-output] | To deploy from the traces, copy the files each `.nft.json` lists to the deployment location ✅[^D2-output] |"
+  },
+  {
+   "id": "D2-J4",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 90,
+   "line": 32,
+   "heading": "## [D2] Trade-offs",
+   "change": "d8c9ba1f (review item 2), bb25b9d3 (S15)",
+   "claim": "all instances must use the same Server Functions encryption key; for consistent caching across instances, the guide says to use `'use cache: remote'` with a custom cache handler that stores data in external storage ✅[^D2-self-hosting]",
+   "context": "| Docker container with `output: 'standalone'` | Supports all features; runs on any provider that supports Docker containers, including orchestrators such as Kubernetes ✅[^D2-deploying]; no `node_modules` install in the image ✅[^D2-output] | `public` and `.next/static` must be copied or served by a CDN ✅[^D2-output]; all instances must use the same Server Functions encryption key; for consistent caching across instances, the guide says to use `'use cache: remote'` with a custom cache handler that stores data in external storage ✅[^D2-self-hosting] |"
+  },
+  {
+   "id": "D3-J1",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 17,
+   "line": 38,
+   "heading": "## [D3] Summary",
+   "change": "d8c9ba1f (review item 4)",
+   "claim": "with the default loader and optimization enabled, it points the browser at resized and re-encoded copies served from `/_next/image` (prefixed with `basePath` when configured), for sources that `next.config.js` allows; a custom `images.path` points the browser elsewhere and needs a proxy to route those requests to that server endpoint, and the `sizes` prop decides which widths the browser can pick from ✅[^D3-img]",
+   "context": "**TL;DR:** The `next/image` component extends the HTML `<img>` element for automatic image optimization ✅[^D3-img]: with the default loader and optimization enabled, it points the browser at resized and re-encoded copies served from `/_next/image` (prefixed with `basePath` when configured), for sources that `next.config.js` allows; a custom `images.path` points the browser elsewhere and needs a proxy to route those requests to that server endpoint, and the `sizes` prop decides which widths the browser can pick from ✅[^D3-img]. `next/font` downloads Google fonts at build time and serves every font from your own domain, so the browser sends no requests to Google ✅[^D3-font]; a font is preloaded only on the routes related to the type of file where it is used ✅[^D3-font]."
+  },
+  {
+   "id": "D3-J2",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 40,
+   "line": 42,
+   "heading": "## [D3] Mental model",
+   "change": "d8c9ba1f (review item 4)",
+   "claim": "the server endpoint that changes an image's quality, size or format, unless the image is `unoptimized`; the server always serves it at `/_next/image`, prefixed with `basePath` when configured; `images.path` changes the browser URL, not that server endpoint ✅[^D3-img]",
+   "context": "- **Image Optimization API:** the server endpoint that changes an image's quality, size or format, unless the image is `unoptimized`; the server always serves it at `/_next/image`, prefixed with `basePath` when configured; `images.path` changes the browser URL, not that server endpoint ✅[^D3-img]. Like the shop's back room."
+  },
+  {
+   "id": "D4-J1",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 32,
+   "line": 48,
+   "heading": "## [D4] Steps",
+   "change": "d8c9ba1f (review item 5)",
+   "claim": "Steps 1–3 follow the guide's incremental adoption order: enable the flag, migrate segment configs, then opt out routes that are not ready ✅[^D4-migrating]",
+   "context": "Steps 1–3 follow the guide's incremental adoption order: enable the flag, migrate segment configs, then opt out routes that are not ready ✅[^D4-migrating]. Steps 4–11 organize the remaining per-key migrations; the guide covers them in separate sections."
+  },
+  {
+   "id": "D4-J2",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 45,
+   "line": 50,
+   "heading": "## [D4] Steps",
+   "change": "d8c9ba1f (review item 5, renumbered)",
+   "claim": "**Replace each route segment config.** For every export, apply its row ✅[^D4-migrating]",
+   "context": "2. **Replace each route segment config.** For every export, apply its row ✅[^D4-migrating]:"
+  },
+  {
+   "id": "D4-J3",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 60,
+   "line": 52,
+   "heading": "## [D4] Steps",
+   "change": "d8c9ba1f (review item 5)",
+   "claim": "**Opt out routes that are not ready.** After replacing the segment configs, opt out routes whose validation insights or errors you are not ready to fix. One option is the whole-app codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^D4-migrating]",
+   "context": "3. **Opt out routes that are not ready.** After replacing the segment configs, opt out routes whose validation insights or errors you are not ready to fix. One option is the whole-app codemod, which adds `export const instant = false` to every `page`, `layout` and `default` that does not already declare `instant` ✅[^D4-migrating]:"
+  },
+  {
+   "id": "D4-J4",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 64,
+   "line": 54,
+   "heading": "## [D4] Steps",
+   "change": "d8c9ba1f (review item 5, moved)",
+   "claim": "In a `src/` project pass `./src/app` ✅[^D4-migrating]",
+   "context": "   In a `src/` project pass `./src/app` ✅[^D4-migrating]."
+  },
+  {
+   "id": "D4-J5",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 106,
+   "line": 59,
+   "heading": "## [D4] Troubleshooting",
+   "change": "d8c9ba1f (review item 5)",
+   "claim": "Replace the export as in step 2 ✅[^D4-migrating]",
+   "context": "| An error on a segment right after enabling the flag | The segment still exports `dynamic`, `revalidate` or `fetchCache` ✅[^D4-migrating] | Replace the export as in step 2 ✅[^D4-migrating] |"
+  },
+  {
+   "id": "D5-J1",
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_line": 17,
+   "line": 65,
+   "heading": "## [D5] Summary",
+   "change": "d8c9ba1f (review item 6)",
+   "claim": "The upgrade from 15 has a codemod; four examples of changes to review during the upgrade are: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^D5-upgrade-16]",
+   "context": "**TL;DR:** On 2026-12-16, Next.js 16.x is the Active LTS (long-term support) line and 15.x is in Maintenance LTS, with security releases for 15 published through Jan. 31, 2027 ✅[^D5-support-policy]. Next.js 16 needs Node.js 20.9.0 and TypeScript 5.1.0 at least ✅[^D5-upgrade-16]. The upgrade from 15 has a codemod; four examples of changes to review during the upgrade are: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^D5-upgrade-16]."
+  },
+  {
+   "id": "D6-J1",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 53,
+   "line": 75,
+   "heading": "## [D6] Catalog",
+   "change": "d8c9ba1f (review item 9)",
+   "claim": "The `connection` page names these cases, says queries from synchronous drivers such as `better-sqlite3` can complete during prerendering and that calling `connection()` before them defers them until a real request, puts the nearest boundary's fallback into the static shell, and says to prefer `io()` for excluding content from the shell and `connection()` only when rendering should wait for a real user request ✅[^D6-conn]",
+   "context": "| XB-41 | A component must render per request but reads no request-time API (`Math.random()`, `new Date()`, a query through a synchronous database driver) | Prefer `io()` to exclude that work from the static shell; call `await connection()` before it only when rendering should wait for a real user request, in a component inside `<Suspense>`, and do not wrap `connection()` in `use cache` | cache-components | The `connection` page names these cases, says queries from synchronous drivers such as `better-sqlite3` can complete during prerendering and that calling `connection()` before them defers them until a real request, puts the nearest boundary's fallback into the static shell, and says to prefer `io()` for excluding content from the shell and `connection()` only when rendering should wait for a real user request ✅[^D6-conn]; the Cache fix does not apply to `connection()` ✅[^D6-bpd]; `rendering-and-routing/client-cache-and-request-time-data.md` §How it works 7 to 9, §Edge cases |"
+  },
+  {
+   "id": "D6-J2",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 61,
+   "line": 79,
+   "heading": "## [D6] Catalog",
+   "change": "d8c9ba1f (review item 7)",
+   "claim": "When `prefetch` uses its default value and Partial Prefetching is disabled, a dynamic route that users reach through `<Link>` | Give it a `loading.tsx`, so that a loading state can be prefetched and shown on the click | always | Without one, prefetching of a dynamic route is skipped and the user waits for the server, which the docs say can look as if the app is not responding; their answer is streaming with `loading.tsx` ✅[^D6-linking]",
+   "context": "| XB-8 | When `prefetch` uses its default value and Partial Prefetching is disabled, a dynamic route that users reach through `<Link>` | Give it a `loading.tsx`, so that a loading state can be prefetched and shown on the click | always | Without one, prefetching of a dynamic route is skipped and the user waits for the server, which the docs say can look as if the app is not responding; their answer is streaming with `loading.tsx` ✅[^D6-linking]; `rendering-and-routing/navigation-and-prefetching.md` §How it works 3, §Edge cases |"
+  },
+  {
+   "id": "D7-J1",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 22,
+   "line": 85,
+   "heading": "## [D7] Problem",
+   "change": "d8c9ba1f (review item 8)",
+   "claim": "CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws) also allowed authorization checks in middleware to be bypassed in affected apps ✅[^D7-ghsa]",
+   "context": "A file that sees every request looks like the natural place for access control, and many apps put their only authorization check there. That check is skipped whenever the request does not pass through Proxy: a `matcher` that excludes the path also skips Server Function calls on that path, and a matcher change or a refactor that moves a Server Function to another route can silently remove Proxy coverage ✅[^D7-proxy-ref]. CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws) also allowed authorization checks in middleware to be bypassed in affected apps ✅[^D7-ghsa]."
+  },
+  {
+   "id": "D7-J2",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 53,
+   "line": 89,
+   "heading": "## [D7] How it works",
+   "change": "d8c9ba1f (review item 8)",
+   "claim": "Common uses are modifying headers for all pages or a subset, rewriting to different pages for A/B tests or experiments, and programmatic redirects based on request properties; for simple redirects the guide says to consider the `redirects` configuration in `next.config.ts` first ✅[^D7-proxy-guide]",
+   "context": "6. **What it is for.** Common uses are modifying headers for all pages or a subset, rewriting to different pages for A/B tests or experiments, and programmatic redirects based on request properties; for simple redirects the guide says to consider the `redirects` configuration in `next.config.ts` first ✅[^D7-proxy-guide]."
+  },
+  {
+   "id": "D8-J1",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 22,
+   "line": 95,
+   "heading": "## [D8] Problem",
+   "change": "d8c9ba1f (review item 11)",
+   "claim": "Writing `await` after `await` for requests that do not depend on each other makes them sequential ✅[^D8-fetching]",
+   "context": "When data is fetched in Server Components, it is fetched and rendered on the server for each request, and with any slow data request the whole route is blocked from rendering until all the data is fetched ✅[^D8-fetching]. Writing `await` after `await` for requests that do not depend on each other makes them sequential ✅[^D8-fetching]. Deciding where to fetch shared data can also lead to unnecessary prop plumbing; How it works, step 3 explains how to share a result."
+  },
+  {
+   "id": "D9-J1",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 25,
+   "line": 101,
+   "heading": "## [D9] Mental model",
+   "change": "d8c9ba1f (review item 13)",
+   "note": "An analogy in the Mental model with no mark of its own; the behaviour it pictures is cited in the Trade-offs row for `revalidateTag(tag, 'max')` (shown below) to [^D9-server-actions] and [^D9-revalidate-tag]. Ground it against those pages.",
+   "claim": "`revalidateTag` is a sticker on the cover, \"new edition ordered\": within the stale-serving window, readers keep borrowing the old copy while the new edition is fetched; after that window expires, a reader waits for the new edition.",
+   "context": "**Analogy:** a library with one popular reference book. Time-based expiry is the rule \"order the new edition every year\". `revalidateTag` is a sticker on the cover, \"new edition ordered\": within the stale-serving window, readers keep borrowing the old copy while the new edition is fetched; after that window expires, a reader waits for the new edition. `updateTag` is the librarian taking the book off the shelf at once: the next reader waits at the desk and gets the new edition. `refresh` reprints nothing; it only tells the reader standing at the desk to look at the notice board again."
+  },
+  {
+   "id": "D9-J2",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 95,
+   "line": 107,
+   "heading": "## [D9] Edge cases",
+   "change": "d8c9ba1f (review item 13), bb25b9d3 (S26)",
+   "claim": "The reference explains the rewrite rule this way: `revalidatePath` operates on the route file structure, not the URL visible to users, because cache entries are tagged by the route file that renders them. With `type`, `path` is a route file path; without `type`, it is a literal URL path ✅[^D9-revalidate-path]",
+   "context": "| `revalidatePath` on a route behind a rewrite or inside a route group | With rewrites, pass the destination path, not the source shown in the address bar; with `type`, include the route group, or that page or layout is not invalidated ✅[^D9-revalidate-path] | The reference explains the rewrite rule this way: `revalidatePath` operates on the route file structure, not the URL visible to users, because cache entries are tagged by the route file that renders them. With `type`, `path` is a route file path; without `type`, it is a literal URL path ✅[^D9-revalidate-path] |"
+  }
+ ]
+}

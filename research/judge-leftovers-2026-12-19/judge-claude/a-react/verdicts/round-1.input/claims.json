@@ -1,0 +1,119 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "claims": 2,
+   "lines_kept": 1
+  },
+  "D2": {
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "claims": 8,
+   "lines_kept": 7
+  }
+ },
+ "sample_size": 10,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 17,
+   "line": 9,
+   "heading": "## [D1] Summary",
+   "change": "d40100f7 (patch round 2), c4373b84",
+   "claim": "In the App Router a Server Component prefetches into a per-component or per-request library client (How it works, step 2) and hands the data to the browser's cache (step 3); React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^D1-tq-ssr]",
+   "context": "**TL;DR:** In the App Router a Server Component prefetches into a per-component or per-request library client (How it works, step 2) and hands the data to the browser's cache (step 3); React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^D1-tq-ssr]. A mutation affecting data rendered on both sides therefore touches two layers. For the library's client cache, see How it works, step 8, and the invalidation APIs listed in `react/data-fetching/libraries-compared.md` (Invalidation after a mutation). What Next.js rendered on the server is handled the Next.js way: its docs show `refresh()` in a Server Action to refresh the client router (it does not revalidate tagged data) and `revalidatePath` or `revalidateTag` in a Server Function to revalidate cached data ✅[^D1-next-mutating]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 17,
+   "line": 9,
+   "heading": "## [D1] Summary",
+   "change": "d40100f7 (patch rounds 1 and 2), c4373b84",
+   "claim": "What Next.js rendered on the server is handled the Next.js way: its docs show `refresh()` in a Server Action to refresh the client router (it does not revalidate tagged data) and `revalidatePath` or `revalidateTag` in a Server Function to revalidate cached data ✅[^D1-next-mutating]",
+   "context": "**TL;DR:** In the App Router a Server Component prefetches into a per-component or per-request library client (How it works, step 2) and hands the data to the browser's cache (step 3); React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^D1-tq-ssr]. A mutation affecting data rendered on both sides therefore touches two layers. For the library's client cache, see How it works, step 8, and the invalidation APIs listed in `react/data-fetching/libraries-compared.md` (Invalidation after a mutation). What Next.js rendered on the server is handled the Next.js way: its docs show `refresh()` in a Server Action to refresh the client router (it does not revalidate tagged data) and `revalidatePath` or `revalidateTag` in a Server Function to revalidate cached data ✅[^D1-next-mutating]."
+  },
+  {
+   "id": "D2-J1",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 17,
+   "line": 15,
+   "heading": "## [D2] Summary",
+   "change": "d40100f7 (patch round 1)",
+   "claim": "Across the boundary only serializable props travel (primitives, iterables such as arrays, `Date`, plain objects, Server Functions, elements, Promises): a function that is neither a Server Function nor exported from a client-marked module cannot be passed from a Server Component to a Client Component ✅[^D2-react-use-client]",
+   "context": "**TL;DR:** Whether a Server Component file may import an unstyled (\"headless\") primitive depends on where the library marks its client code. React's reference says a library updated for Server Components already carries its own `'use client'` markers and can then be used directly from Server Components ✅[^D2-react-use-client]. Base UI 1.9.0 and Headless UI 2.2.10 put the directive at the top of the component files read here while their root entry files have none ✅[^D2-baseui-dialogroot][^D2-baseui-button][^D2-baseui-index][^D2-hui-dialog][^D2-hui-index]; for Radix, the `@radix-ui/react-dialog` 1.3.4 file starts with it while the `radix-ui` 1.8.4 root entry has none ✅[^D2-radix-dialog][^D2-radix-index]; React Aria Components 1.23.0 imports `client-only` in its entry files, which its own comment says causes a build-time error when imported from a React Server Component ✅[^D2-rac-index][^D2-rac-button-entry]. Across the boundary only serializable props travel (primitives, iterables such as arrays, `Date`, plain objects, Server Functions, elements, Promises): a function that is neither a Server Function nor exported from a client-marked module cannot be passed from a Server Component t"
+  },
+  {
+   "id": "D2-J2",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 18,
+   "heading": "## [D2] Problem",
+   "change": "d40100f7 (patch rounds 1 and 2), c4373b84",
+   "claim": "A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D2-react-use-client]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D2-react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D2-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D2-radix-dialog][^D2-baseui-dialogroot][^D2-hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D2-rac-index][^D2-rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D2-react-use-client], or, from server code, they pass a render function or a `forwardRef` child to a primitive and hit errors ✅[^D2-react-use-client]."
+  },
+  {
+   "id": "D2-J3",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 18,
+   "heading": "## [D2] Problem",
+   "change": "d40100f7 (patch round 1)",
+   "claim": "and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D2-radix-dialog][^D2-baseui-dialogroot][^D2-hui-dialog]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D2-react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D2-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D2-radix-dialog][^D2-baseui-dialogroot][^D2-hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D2-rac-index][^D2-rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D2-react-use-client], or, from server code, they pass a render function or a `forwardRef` child to a primitive and hit errors ✅[^D2-react-use-client]."
+  },
+  {
+   "id": "D2-J4",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 18,
+   "heading": "## [D2] Problem",
+   "change": "d40100f7, c4373b84",
+   "claim": "while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D2-rac-index][^D2-rac-button-entry]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D2-react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D2-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D2-radix-dialog][^D2-baseui-dialogroot][^D2-hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D2-rac-index][^D2-rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D2-react-use-client], or, from server code, they pass a render function or a `forwardRef` child to a primitive and hit errors ✅[^D2-react-use-client]."
+  },
+  {
+   "id": "D2-J5",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 18,
+   "heading": "## [D2] Problem",
+   "change": "c4373b84, f0c3b2bd (review item 1)",
+   "claim": "or, from server code, they pass a render function or a `forwardRef` child to a primitive and hit errors ✅[^D2-react-use-client]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D2-react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^D2-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D2-radix-dialog][^D2-baseui-dialogroot][^D2-hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D2-rac-index][^D2-rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D2-react-use-client], or, from server code, they pass a render function or a `forwardRef` child to a primitive and hit errors ✅[^D2-react-use-client]."
+  },
+  {
+   "id": "D2-J6",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 93,
+   "line": 22,
+   "heading": "## [D2] How it works",
+   "change": "c4373b84",
+   "claim": "Among the files read here, React Aria Components is the only one whose files state a Next.js RSC outcome: the comment in `dist/exports/index.mjs` (below `import \"client-only\"`) names Next.js as a framework where importing it from a React Server Component causes a build-time error ✅[^D2-rac-index]",
+   "context": "7. **Library: each project's own App Router or SSR advice.** Among the files read here, React Aria Components is the only one whose files state a Next.js RSC outcome: the comment in `dist/exports/index.mjs` (below `import \"client-only\"`) names Next.js as a framework where importing it from a React Server Component causes a build-time error ✅[^D2-rac-index]. Its `SSRProvider` page gives the React-version rule above ✅[^D2-ra-ssrprovider]. Headless UI's Menu page has a Next.js section, but it concerns `Link` in Next.js v12 or older ✅[^D2-hui-menu]. No saved Radix or Base UI page gives an App Router setup step."
+  },
+  {
+   "id": "D2-J7",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 108,
+   "line": 26,
+   "heading": "## [D2] Worked example",
+   "change": "c4373b84",
+   "claim": "A class-name function such as React Aria styling page's `<ListBoxItem className={({isSelected}) => isSelected ? 'selected' : 'unselected'}>` example ✅[^D2-ra-styling]",
+   "context": "   - Fix: import `Button` in a file that starts with `'use client'` and render that component from the page. A class-name function such as React Aria styling page's `<ListBoxItem className={({isSelected}) => isSelected ? 'selected' : 'unselected'}>` example ✅[^D2-ra-styling] lives in a `'use client'` file too."
+  },
+  {
+   "id": "D2-J8",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 127,
+   "line": 32,
+   "heading": "## [D2] Edge cases",
+   "change": "55a0f674",
+   "claim": "React Aria documents its own rule: `SSRProvider` is required for server rendering with React 16 or 17, and unnecessary with React 18 or newer ✅[^D2-ra-ssrprovider]",
+   "context": "| Generated ids in Radix, Base UI or Headless UI | No saved page of these three describes an `SSRProvider` equivalent or an id hydration rule | React Aria documents its own rule: `SSRProvider` is required for server rendering with React 16 or 17, and unnecessary with React 18 or newer ✅[^D2-ra-ssrprovider] |"
+  }
+ ]
+}
