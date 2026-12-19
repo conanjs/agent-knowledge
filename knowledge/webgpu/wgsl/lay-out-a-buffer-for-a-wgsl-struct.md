@@ -106,9 +106,9 @@ struct S { a: f32, b: vec3f, c: f32 }
 - `webgpu/wgsl/wgsl-deep-dive.md` — the deep dive this doc was distilled from.
 - [WebGPU Shading Language, W3C Candidate Recommendation Draft, 28 November 2026](https://www.w3.org/TR/WGSL/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: Steps 1–7, Verify 1, the specification rows of Troubleshooting. [^wgsl]
 - [WebGPU, W3C Candidate Recommendation Draft, 16 November 2026](https://www.w3.org/TR/webgpu/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: Step 7, the minimum buffer binding size. [^webgpu]
+- [What's New in WebGPU (Chrome 144)](https://developer.chrome.com/blog/new-in-webgpu-144) — Chrome for Developers, 2026. Rank 1. Backs: Troubleshooting, detecting `uniform_buffer_standard_layout`. [^chrome144]
 - [WebGPU Memory Layout](https://webgpufundamentals.org/webgpu/lessons/webgpu-memory-layout.html) — WebGPU Fundamentals, living. Rank 3. Backs: Troubleshooting, the silent failure, typed-array views, webgpu-utils. [^wgf-layout]
 - [Get started with GPU Compute on the web](https://developer.chrome.com/docs/capabilities/web-apis/gpu-compute) — Chrome for Developers, 2019, updated 2025. Rank 4. Backs: Step 6, a struct filled through one `Float32Array`. [^chrome-compute]
-- [What's New in WebGPU (Chrome 144)](https://developer.chrome.com/blog/new-in-webgpu-144) — Chrome for Developers, 2026. Rank 4. Backs: Troubleshooting, detecting `uniform_buffer_standard_layout`. [^chrome144]
 
 ## Related
 - `webgpu/wgsl/types-and-memory-layout.md` — the alignment and size of every type, and the `uniform` constraints in full.

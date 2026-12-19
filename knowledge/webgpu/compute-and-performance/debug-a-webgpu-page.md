@@ -130,10 +130,10 @@ ranked-sources: true
 - `webgpu/compute-and-performance/compute-performance-and-debugging-deep-dive.md` — the deep dive this doc was distilled from.
 - [WebGPU, W3C Candidate Recommendation Draft, 16 November 2026](https://www.w3.org/TR/webgpu/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: labels, debug groups, error scopes, uncaptured errors, compilation info, async pipeline errors. [^spec]
 - [WebGPU Explainer](https://gpuweb.github.io/gpuweb/explainer/) — GPU for the Web Community Group, 2026. Rank 1. Backs: Steps 2 and 8; the explainer's side of the `popErrorScope()` conflict. [^explainer]
-- [WebGPU: Troubleshooting tips and fixes](https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips) — Chrome for Developers, 2025. Rank 1. Backs: Chrome versions, `chrome://gpu`, Chrome flags, the Windows adapter limitation. [^chrome-trouble]
 - [What's New in WebGPU (Chrome 121)](https://developer.chrome.com/blog/new-in-webgpu-121?hl=en) — Chrome for Developers, 2024. Rank 1. Backs: Step 10, the developer-features flag and timestamp quantization. [^chrome-121]
 - [webgpu_inspector: Inspection debugger for WebGPU](https://github.com/brendan-duncan/webgpu_inspector) — WebGPU Inspector project, 2026. Rank 1. Backs: Step 9 and the Inspector rows of Troubleshooting. [^inspector]
 - [WebGPU API](https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API) — MDN Web Docs, living. Rank 3. Backs: Troubleshooting, "contagious" errors and MDN's description of `popErrorScope()`. [^mdn]
+- [WebGPU: Troubleshooting tips and fixes](https://developer.chrome.com/docs/web-platform/webgpu/troubleshooting-tips) — Chrome for Developers, 2025. Rank 4. Backs: Chrome versions, `chrome://gpu`, Chrome flags, the Windows adapter limitation. [^chrome-trouble]
 - [Running parallel computations on the GPU](https://developer.chrome.com/docs/modern-web-guidance/guides/performance/data-parallel-computation) — Chrome for Developers, 2026. Rank 4. Backs: Steps 4 and 5; calls that do not throw. [^chrome-guide]
 - [compute(): pipeline-creation validation failure is never surfaced to JS (vgpu issue 416)](https://github.com/vercel-labs/vgpu/issues/416) — GitHub issue, 2026. Rank 6. Backs: Troubleshooting, stale readback, the error cascade, the limit difference. [^vgpu]
 

@@ -4,6 +4,12 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-221 source-ranks: developer.chrome.com/docs/ and webkit.org/blog/ rules
+- status: done
+- next: V decides: as host-wide rules they contradict existing docs (cloudflare/turnstile and js-runtime rate Chrome docs Rank 1, WebKit blog Rank 4); options: no rule (rate per claim), or the rule plus changing those docs
+- from: 2026-12-16
+- closed: 2026-12-19
+
 ### T-216 webgpu: decide the source-rank rules the five runs proposed
 - status: done
 - next: V decides: gpuweb.github.io/gpuweb/ 1, dawn.googlesource.com/dawn/ 1, webkit.org/blog/ 1, www.firefox.com/en-US/firefox/ 1, codelabs.developers.google.com/ 4, developer.chrome.com/docs/ 4, toji.dev/ 6, and webgpufundamentals.org/ (judges rated it 3 in one run and 6 in three); reports are in research/webgpu/*/report.md

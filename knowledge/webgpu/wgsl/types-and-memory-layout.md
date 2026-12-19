@@ -203,8 +203,8 @@ General form: a `matCxR` has the alignment of `vecR` and the size of `array<vecR
 - `webgpu/wgsl/wgsl-deep-dive.md` — the deep dive this doc was distilled from.
 - [WebGPU Shading Language, W3C Candidate Recommendation Draft, 28 November 2026](https://www.w3.org/TR/WGSL/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: every Catalog table except the last, Lookup notes. [^wgsl]
 - [WebGPU, W3C Candidate Recommendation Draft, 16 November 2026](https://www.w3.org/TR/webgpu/) — W3C GPU for the Web Working Group, 2026. Rank 1. Backs: From store type to buffer size, the `atomic_vec2u_min_max` note. [^webgpu]
+- [What's New in WebGPU (Chrome 144)](https://developer.chrome.com/blog/new-in-webgpu-144) — Chrome for Developers, 2026. Rank 1. Backs: Lookup notes, `uniform_buffer_standard_layout` in Chrome. [^chrome144]
 - [WebGPU Memory Layout](https://webgpufundamentals.org/webgpu/lessons/webgpu-memory-layout.html) — WebGPU Fundamentals, living. Rank 3. Backs: Lookup notes, the `vec3<f32>` extra space and the silent failure. [^wgf-layout]
-- [What's New in WebGPU (Chrome 144)](https://developer.chrome.com/blog/new-in-webgpu-144) — Chrome for Developers, 2026. Rank 4. Backs: Lookup notes, `uniform_buffer_standard_layout` in Chrome. [^chrome144]
 
 ## Related
 - `webgpu/wgsl/lay-out-a-buffer-for-a-wgsl-struct.md` — the steps for computing offsets and filling an `ArrayBuffer`.

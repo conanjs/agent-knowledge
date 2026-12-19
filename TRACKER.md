@@ -27,8 +27,3 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
-
-### T-221 source-ranks: developer.chrome.com/docs/ and webkit.org/blog/ rules
-- status: open
-- next: V decides: as host-wide rules they contradict existing docs (cloudflare/turnstile and js-runtime rate Chrome docs Rank 1, WebKit blog Rank 4); options: no rule (rate per claim), or the rule plus changing those docs
-- from: 2026-12-16
