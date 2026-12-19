@@ -103,7 +103,7 @@ The `hours` profile means `stale` 5 minutes, `revalidate` 1 hour, `expire` 1 day
 |---|---|---|
 | `use cache` with the default in-memory handler | Included in the static shell, as long as its lifetime is not too short ✅[^caching] | Per instance, ephemeral on serverless, empty after a deploy ✅[^caching] |
 | `use cache: remote` | Durable, shared across instances ✅[^caching] | A network roundtrip that pays off only at a high hit rate ✅[^caching]; typically platform fees ✅[^use-cache] |
-| `use cache: private` | Request data can be read directly, and the result can join a prefetch ✅[^caching] | Results live only in the browser ✅[^caching]; the docs suggest it very rarely, for compliance requirements or code that cannot be refactored to pass runtime data as arguments ✅[^use-cache] |
+| `use cache: private` | Request data can be read directly, and the result can join a prefetch ✅[^caching] | Results live only in the browser ✅[^caching]; the docs say it might be needed very rarely, for compliance requirements or when code cannot be refactored to pass runtime data as arguments to a `use cache` scope ✅[^use-cache] |
 | No cache, inside `<Suspense>` | Fresh data on every request, and the fallback still ships in the prerendered shell ✅[^caching] | The async work runs at request time ✅[^caching] |
 
 ## Takeaways

@@ -72,13 +72,13 @@ Three actors take part:
    The `"shell"`, `"prefetch"` and `"navigation"` values were added in v16.5.0; `"shell"` and `"prefetch"` are aliases for the default and `true`, and only `"navigation"` adds new behavior ✅[^link].
 5. **What the App Shell prefetch holds.** With Partial Prefetching enabled, the router prefetches each route's App Shell by default; it includes static content and session data derived from `cookies()` and `headers()`. To also prefetch cached content that depends on a link's URL data, such as `searchParams` or dynamic params, set `prefetch={true}` on that link; this per-link prefetch costs a server invocation per prefetchable link ✅[^caching].
 6. **Next.js 16 prefetches less per request.** With layout deduplication, a shared layout is downloaded once when several URLs are prefetched; with incremental prefetching, only the parts not already in the cache are prefetched, rather than entire pages. These changes require no code modifications, and the guide says you may see more individual prefetch requests with much lower total transfer sizes ✅[^upgrade]. The release post adds that the prefetch cache cancels requests when the link leaves the viewport, prioritizes link prefetching on hover or when re-entering the viewport, and re-prefetches links when their data is invalidated ✅[^next16].
-7. **The click.** Instead of reloading the page, Next.js updates the content by keeping any shared layouts and UI (user interface), and replacing the current page with the prefetched loading state or a new page if available ✅[^linking]. `Link` preserves the scroll position when the Page is visible; otherwise it scrolls to the first Page element, unless `scroll={false}` disables that behavior ✅[^link].
+7. **The click.** Instead of reloading the page, Next.js updates the content by keeping any shared layouts and UI (user interface), and replacing the current page with the prefetched loading state or a new page if available ✅[^linking]. When a `<Link>` navigates to a new Page, the scroll position stays the same as long as that Page is visible in the viewport; otherwise Next.js scrolls to the top of the first Page element, unless `scroll={false}` disables that behavior ✅[^link].
 8. **What the Client Cache serves.** During client-side navigation, Next.js serves cached layouts and loading states instantly without a server request; pages are not cached by default but are reused during browser back/forward navigation. The cache is cleared on page refresh, and it can be invalidated programmatically with `revalidateTag`, `revalidatePath`, `updateTag`, `router.refresh`, `cookies.set` or `cookies.delete` ✅[^gloss]. Its duration can be configured with `staleTimes` globally, or per route with the `stale` property in `cacheLife`, which the glossary recommends ✅[^gloss].
 9. **What a layout keeps.** On navigation, layouts preserve state, remain interactive and do not re-render ✅[^layouts]. A template is the opposite choice: it gets a unique key for its own segment level and remounts when that segment, including its dynamic params, changes; navigations within deeper segments do not remount higher-level templates, and search params do not trigger remounts ✅[^template]. On a remount, any Client Component inside the template resets its state, effects re-synchronize, and the DOM (Document Object Model, the browser's tree of page elements) inside is fully recreated ✅[^template].
 10. **Parallel route slots depend on the navigation type.** Next.js keeps track of the active subpage for each slot. On a soft navigation it changes the subpage within the slot while maintaining the other slots' active subpages, even if they do not match the current URL. After a hard navigation it cannot determine the active state for the slots that do not match the current URL, and renders a `default.js` file for them ✅[^parallel].
 
 ## Worked example
-An app with the layout above, a static `/blog` page, and a dynamic `/dashboard` route that has `app/dashboard/loading.tsx`. Partial Prefetching is off, the build runs in production, and the nav also holds `<Link href="/dashboard">`.
+**Source walkthrough, not a recorded run.** Each outcome below is derived from the cited pages for an app with the layout above, a static `/blog` page, and a dynamic `/dashboard` route that has `app/dashboard/loading.tsx`. Partial Prefetching is off, the build runs in production, and the nav also holds `<Link href="/dashboard">`.
 
 | Step | What the user does | What Next.js does |
 |---|---|---|
@@ -89,7 +89,7 @@ An app with the layout above, a static `/blog` page, and a dynamic `/dashboard` 
 | 5 | Clicks "Blog" | The page is replaced with the prefetched page; the layout does not re-render and keeps its state ✅[^layouts] |
 | 6 | Clicks "Contact" | A plain `<a>` was not prefetched ✅[^linking]; it is an ordinary browser navigation, not a `<Link>` transition |
 
-A second run, for slots. `app/layout.js` renders two slots, `@team` and `@analytics`; `@team` has a `/settings` page and `@analytics` does not. A soft navigation to `/settings` changes the subpage in `@team` and keeps the active subpage of `@analytics`. A refresh on `/settings` makes Next.js render `default.js` for `@analytics` ✅[^parallel].
+A second source walkthrough, for slots, from the Parallel Routes reference. `app/layout.js` renders two slots, `@team` and `@analytics`; `@team` has a `/settings` page and `@analytics` does not. A soft navigation to `/settings` changes the subpage in `@team` and keeps the active subpage of `@analytics`. A refresh on `/settings` makes Next.js render `default.js` for `@analytics` ✅[^parallel].
 
 ## Edge cases
 | Case | What happens | Why |
@@ -101,15 +101,15 @@ A second run, for slots. `app/layout.js` renders two slots, `@team` and `@analyt
 | "Layouts re-render on navigation" | Wrong ✅[^layouts]. A `<Suspense>` boundary inside a layout only shows its fallback on first load, while a template shows it on every navigation ✅[^template] | Use `template.js` to resynchronize `useEffect` or to reset the state of child Client Components on navigation ✅[^template] |
 | Navigation that changes only search params, under a `template.js` | The template does not remount ✅[^template] | Its key is tied to its own segment and that segment's dynamic params ✅[^template] |
 | A fallback in a shared layout | It may cover a page load without covering a client navigation within that layout ✅[^shell] | A route may already have instant UI for one entry point but show an insight for another ✅[^shell] |
-| Content behind a sticky or fixed header after navigation | Fix it with the CSS property `scroll-padding-top` ✅[^linking] | For the scroll-position rules and `scroll={false}`, see [How it works, step 7](#how-it-works) |
+| Content behind a sticky or fixed header after navigation | You can fix it with the CSS property `scroll-padding-top` ✅[^linking] | For the scroll-position rules and `scroll={false}`, see [How it works, step 7](#how-it-works) |
 | A Route Handler as a link target | Link to it with a plain `<a>` element instead of `<Link>` ✅[^handlers] | Route Handlers do not participate in layouts or client-side navigations like a page ✅[^handlers] |
 | "With Cache Components, a page whose params are found at runtime is never prefetched" | Superseded. A comment by gnoff of 7 January 2026 in a GitHub issue (Rank 6) says such values are always resolved on navigation ✅[^issue85240]; the closing note of 21 August 2026 in the same issue says runtime prefetching is available through Partial Prefetching with `<Link prefetch={true}>` in Next.js 16.3+, including runtime params ✅[^issue85240] | The Rank 1 Caching page settles it for 16.5.2: with Partial Prefetching, `prefetch={true}` also prefetches cached content that depends on `searchParams` or dynamic params ✅[^caching] |
 
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| Default prefetch, with Partial Prefetching disabled | Static routes arrive in full; dynamic routes with a loading state navigate immediately ✅[^linking] | When `prefetch` uses its default value and Partial Prefetching is disabled, dynamic routes without a loading state are not prefetched ✅[^linking] |
-| `prefetch={true}` with Partial Prefetching | URL-dependent cached content can be ready before the click once its prefetch completes ✅[^caching] | A server invocation per prefetchable link ✅[^caching] |
+| Default prefetch, with Partial Prefetching disabled | Static routes arrive in full; dynamic routes with a loading state navigate immediately ✅[^linking] | When `prefetch` uses its default value and Partial Prefetching is disabled, dynamic routes without a loading state are not prefetched ✅[^linking][^link] |
+| `prefetch={true}` with Partial Prefetching | URL-dependent cached content can be ready before the click once its prefetch completes ✅[^caching] | A server invocation per prefetchable link ✅[^caching]; on slow or unstable networks, prefetching may not finish before the user clicks the link ✅[^linking] |
 | `prefetch={false}` | Avoids unnecessary usage of resources when rendering large lists of links ✅[^linking] | Routes are fetched, or rendered on the server, only after the click ✅[^linking] |
 | `layout.js` | State and interactivity survive navigation ✅[^layouts] | A `<Suspense>` boundary inside it only shows its fallback on first load ✅[^template] |
 | `template.js` | State resets and effects re-synchronize on navigation ✅[^template] | The DOM inside it is fully recreated each time ✅[^template] |
@@ -122,14 +122,14 @@ A second run, for slots. `app/layout.js` renders two slots, `@team` and `@analyt
 - Test prefetching in a production build; `next dev` does not prefetch.
 
 ## Verification status
-- Verified: 69 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 70 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md` — the deep dive this doc was synthesized from.
 - [Glossary](https://nextjs.org/docs/app/glossary) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: prefetching, client-side navigation, Client Cache, App Shell, Partial Prefetching. [^gloss]
 - [Caching](https://nextjs.org/docs/app/getting-started/caching) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: the App Shell prefetch, `prefetch={true}` with Partial Prefetching and its cost. [^caching]
 - [Layouts and Pages](https://nextjs.org/docs/app/getting-started/layouts-and-pages) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: layouts preserve state on navigation. [^layouts]
-- [Linking and Navigating](https://nextjs.org/docs/app/getting-started/linking-and-navigating) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: client-side transitions, static versus dynamic prefetching, `loading.tsx`, disabling prefetching, `scroll-padding-top`. [^linking]
+- [Linking and Navigating](https://nextjs.org/docs/app/getting-started/linking-and-navigating) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: client-side transitions, static versus dynamic prefetching, `loading.tsx`, disabling prefetching, slow networks, `scroll-padding-top`. [^linking]
 - [Route Handlers](https://nextjs.org/docs/app/getting-started/route-handlers) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: Edge cases, linking to a Route Handler. [^handlers]
 - [template.js (docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/template.mdx) — Vercel (Next.js docs source), living (tag v16.5.2). Rank 1. Backs: template remounts, state reset, Suspense fallbacks in layouts and templates. [^template]
 - [Parallel Routes (docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx) — Vercel (Next.js docs source), living (tag v16.5.2). Rank 1. Backs: soft and hard navigation of slots. [^parallel]

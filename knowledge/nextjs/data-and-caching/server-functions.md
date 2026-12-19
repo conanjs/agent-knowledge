@@ -65,7 +65,7 @@ Four actors take part:
 12. **Where the checks live.** For new projects the guide recommends a Data Access Layer, an internal library that only runs on the server, performs authorization checks and returns safe, minimal DTOs, and it says only the DAL should access `process.env`; the same pattern applies to mutations, so that `"use server"` actions stay thin and delegate to it ✅[^data-security].
 
 ## Worked example
-The `completeItem` action of the Server Actions guide ✅[^server-actions]. A to-do app lets a user mark their own items complete. Two versions of the function receive the same forged request.
+**Source walkthrough, not a recorded run.** The `completeItem` action of the Server Actions guide ✅[^server-actions]. A to-do app lets a user mark their own items complete. The table traces, from the guide's code, what two versions of the function do with the same forged request.
 
 The unsafe version takes the whole item from the client: `completeItemUnsafe(item: Item)` runs `db.item.update({ where: { id: item.id }, data: { completed: true } })` with no session and no ownership check. The safe version:
 ```ts

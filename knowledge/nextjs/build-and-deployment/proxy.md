@@ -55,7 +55,7 @@ Three actors take part:
 8. **What happened when it did.** CVE-2025-29927 (GitHub Security Advisory GHSA-f82v-jwr5-mffw, severity Critical, score 9.1 on the Common Vulnerability Scoring System) affected `next` from 11.1.4 to before 12.3.5, 13.0.0 to before 13.5.9, 14.0 to before 14.2.25 and 15.0 to before 15.2.3; it is fixed in 12.3.5, 13.5.9, 14.2.25 and 15.2.3, and for 11.x the advisory gives only a workaround: prevent external requests that carry the `x-middleware-subrequest` header from reaching the application ✅[^ghsa]. The post-mortem explains the mechanism: Next.js used that internal header to detect and prevent recursion, and it bypassed the execution of Middleware; self-hosted apps using `next start` and `output: 'standalone'` were impacted, static exports were ruled out because Middleware is not available without a server runtime, and the publisher's own platform was not vulnerable because its routing logic runs in a separate system ✅[^postmortem].
 
 ## Worked example
-The artifact above (`matcher: '/about/:path*'`, redirect to `/home`) under five requests. The outcomes follow from the matcher rules and the execution order of the convention page ✅[^proxy-ref]:
+**Source walkthrough, not a recorded run.** The artifact above (`matcher: '/about/:path*'`, redirect to `/home`) under five requests. The outcomes are derived from the matcher rules and the execution order of the convention page, not observed ✅[^proxy-ref]:
 
 | Request | Does Proxy run? | Outcome | Rule |
 |---|---|---|---|
@@ -84,7 +84,7 @@ The last row is the reason for step 7: the only check that always runs for that 
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| Optimistic check in Proxy (read the session cookie, redirect) | Runs on every route, so it centralizes redirect logic and pre-filters unauthorized users; the way to protect static routes ✅[^auth] | The guide recommends avoiding database checks for performance; not sufficient alone ✅[^auth] |
+| Optimistic check in Proxy (read the session cookie, redirect) | Runs on every route, so it centralizes redirect logic and pre-filters unauthorized users; the way to protect static routes ✅[^auth] | The guide says to avoid database checks there to prevent performance issues (Edge cases gives the reason); it should not be your only line of defense ✅[^auth] |
 | Check in a Data Access Layer, and inside each Server Function | The placement the guides call for: as close as possible to the data source, and inside each Server Function rather than in Proxy alone ✅[^auth][^proxy-ref] | Does not cover static routes whose shared data was fetched at build time ✅[^auth] |
 
 ## Takeaways
