@@ -28,11 +28,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
 
-### T-bda7xm Have a judge check the claims the React and Next.js typed docs added beyond their deep dives
-- status: open
-- next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
-- from: 2026-12-16
-
 ### T-0az0t0 Settle the two definitional Next.js conflicts: what makes a Server Action, and which APIs are request-time APIs
 - status: open
 - next: No run can settle them: read the next.js source at v16.5.2 (packages/next/src) for how it classifies a Server Action and which APIs it treats as request data, or ask on the Next.js repo; update the ⚖️ entries in nextjs/data-and-caching/server-functions.md, caching-layers.md and data-and-caching-deep-dive.md
@@ -158,3 +153,15 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Pick from the map in knowledge/vue/learning-path.md (Template Syntax, Event Handling, Forms, Custom Directives, Plugins, Testing, Security, Web Components...) and run a research run per group
 - from: 2026-12-16
+
+### T-y3dtyh Re-judge the six React and Next.js docs patched after round 2 of the typed-docs judge
+- status: open
+- priority: low
+- next: research/react/typed-docs-judge-2026-12-19/README.md (Fixed after round 2) names the passages; copy each run's cache/ into this clone, write a spec for scripts/excerpt.mjs with those lines, and run one knowledge-judge (about 150,000 tokens)
+- from: 2026-12-19 · T-bda7xm, commit d40100f7
+
+### T-rvf4k6 Record real runs for the React and Next.js worked examples that only trace a docs page
+- status: open
+- priority: low
+- next: research/react/typed-docs-judge-2026-12-19/README.md (Left as reported) lists 11 docs whose worked example the judge rated a trace, not a run; pick the ones worth a lab run (next 16.5.2, react 19.3) and replace or extend the trace with recorded input and output
+- from: 2026-12-19 · T-bda7xm, commit d40100f7
