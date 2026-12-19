@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: topic
 topic: ai-agents
-last-updated: 2026-11-25
+last-updated: 2026-12-16
 ---
 
 # Ai Agents
 
-Agent and workflow coordination: prompt, context and harness engineering, feedback loops, graph orchestration, the relationship to specification-driven delivery, and how Claude Code, Codex and GitHub Copilot count, report and save tokens, and what each loads at session start (instructions, skills, agents, plugins, MCP tools, memory). Product setup rules live in procedures and framework configuration.
+Agent and workflow coordination: prompt, context and harness engineering, feedback loops, graph orchestration, the relationship to specification-driven delivery, and how Claude Code, Codex and GitHub Copilot count, report and save tokens, how the Antigravity CLI runs headless, and what each loads at session start (instructions, skills, agents, plugins, MCP tools, memory). Product setup rules live in procedures and framework configuration.
 
 ## Docs
 
@@ -33,6 +33,7 @@ Agent and workflow coordination: prompt, context and harness engineering, feedba
 | [Claude Code subagents and skills](claude-code-agents-and-skills.md) | reference | Where agents and skills load, the four ways to call an agent, and the synced claude.ai skills folder | verified |
 | [Token accounting in coding agents](agent-token-accounting.md) | concept | Why one agent turn is many requests, what each usage field counts in Claude Code vs. Codex, cache and compaction effects, counting traps | verified |
 | [Claude Code usage, context and multi-agent controls](claude-code-usage-reference.md) | reference | Where usage is recorded, usage fields, commands, JSON and OpenTelemetry outputs, cache and compaction settings, subagents, teams, workflows, fast mode | verified |
+| [Antigravity CLI headless runs, permissions and harness controls](antigravity-cli-usage-reference.md) | reference | Installing `agy` and its shared desktop sign-in, headless flags, `stream-json` events and usage, `--settings` permission rules (`write_file`, `command`, deny), rule, hook and MCP files, and what a script cannot control per run | verified |
 | [Codex usage, context and multi-agent controls](codex-usage-reference.md) | reference | Rollout and SQLite records, usage fields, `/status` and `/usage`, `exec --json`, OTel, config keys, cache breakers, subagents, fast modes, credits | verified |
 | [Audit agent sessions for token waste](audit-agent-efficiency.md) | how-to | The efficiency auditor: ten waste detectors over the Claude Code, Codex and Copilot logs, weekly reports, trends, and where findings go | verified |
 | [Measure tokens in a Claude Code or Codex session](measure-agent-tokens.md) | how-to | Two tested Python scripts and jq/SQL one-liners that report requests, peak context, output, cache hits and the tool's own totals | verified |
