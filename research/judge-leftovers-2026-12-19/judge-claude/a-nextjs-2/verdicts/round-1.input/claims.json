@@ -1,0 +1,185 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "claims": 17,
+   "lines_kept": 23
+  }
+ },
+ "sample_size": 17,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 37,
+   "line": 13,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "claim": "In 16 without Cache Components: fetched once during `next build` if it is reachable before any Request-time API is used; discovered after one, it runs on every request ✅[^D1-prev-model]",
+   "context": "| A `fetch` with no `cache` option | — | In 16 without Cache Components: fetched once during `next build` if it is reachable before any Request-time API is used; discovered after one, it runs on every request ✅[^D1-prev-model] | For a component that requires fresh data on every request: no `use cache`, and a `<Suspense>` boundary with a fallback around it ✅[^D1-caching] |"
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 39,
+   "line": 15,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "claim": "In 16: pages are not cached by default but are reused during browser back/forward navigation; the duration is set globally with `staleTimes`, or per route with the `stale` property of `cacheLife` (recommended), which requires `cacheComponents` ✅[^D1-glossary] ✅[^D1-cachelife]",
+   "context": "| Page segments in the Client Cache | The guide to 15 words the change as \"no longer reused\" ✅[^D1-upgrade-15] | Not reused on `<Link>` or `useRouter` navigation; still reused on browser back/forward navigation and for shared layouts; `staleTimes` opts pages back in (the guide's example sets `experimental.staleTimes` to `dynamic: 30`, `static: 180`) ✅[^D1-upgrade-15] | In 16: pages are not cached by default but are reused during browser back/forward navigation; the duration is set globally with `staleTimes`, or per route with the `stale` property of `cacheLife` (recommended), which requires `cacheComponents` ✅[^D1-glossary] ✅[^D1-cachelife] |"
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 40,
+   "line": 16,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "claim": "In 16: served without a server request during client-side navigation ✅[^D1-glossary]",
+   "context": "| Layouts and loading states in the Client Cache | — | Still cached and reused on navigation ✅[^D1-upgrade-15] | In 16: served without a server request during client-side navigation ✅[^D1-glossary] |"
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 41,
+   "line": 17,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "claim": "In 16 without Cache Components: opts the whole route into dynamic rendering ✅[^D1-migrating]",
+   "context": "| Reading `cookies()`, `headers()` or `searchParams` | — | In 16 without Cache Components: opts the whole route into dynamic rendering ✅[^D1-migrating] | Outside a `<Suspense>` boundary the migration guide calls it the blocking-prerender-runtime insight ✅[^D1-migrating]; for the pages that call it an error, see Lookup notes. Inside one, the rest of the page prerenders as a static shell ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 41,
+   "line": 17,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7 (patch round 2)",
+   "claim": "Outside a `<Suspense>` boundary the migration guide calls it the blocking-prerender-runtime insight ✅[^D1-migrating]",
+   "context": "| Reading `cookies()`, `headers()` or `searchParams` | — | In 16 without Cache Components: opts the whole route into dynamic rendering ✅[^D1-migrating] | Outside a `<Suspense>` boundary the migration guide calls it the blocking-prerender-runtime insight ✅[^D1-migrating]; for the pages that call it an error, see Lookup notes. Inside one, the rest of the page prerenders as a static shell ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 41,
+   "line": 17,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7 (patch round 2, sentence split)",
+   "claim": "Inside one, the rest of the page prerenders as a static shell ✅[^D1-migrating]",
+   "context": "| Reading `cookies()`, `headers()` or `searchParams` | — | In 16 without Cache Components: opts the whole route into dynamic rendering ✅[^D1-migrating] | Outside a `<Suspense>` boundary the migration guide calls it the blocking-prerender-runtime insight ✅[^D1-migrating]; for the pages that call it an error, see Lookup notes. Inside one, the rest of the page prerenders as a static shell ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-J7",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 42,
+   "line": 18,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "claim": "In 16 without Cache Components: available on a Page, Layout or Route Handler ✅[^D1-prev-model]",
+   "context": "| Route segment config `dynamic`, `revalidate`, `fetchCache` | — | In 16 without Cache Components: available on a Page, Layout or Route Handler ✅[^D1-prev-model] | A segment that still exports one of them errors ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-J8",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 43,
+   "line": 19,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "claim": "In 16 without Cache Components: `false`; a heuristic caches the `fetch` requests that set `'force-cache'` or are discovered before a Request-time API is used ✅[^D1-prev-model]",
+   "context": "| Route `revalidate` default | — | In 16 without Cache Components: `false`; a heuristic caches the `fetch` requests that set `'force-cache'` or are discovered before a Request-time API is used ✅[^D1-prev-model] | Replaced by `cacheLife` inside a `use cache` scope ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-J9",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 49,
+   "line": 21,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "claim": "In 16 without Cache Components: always rendered on demand and never cached ✅[^D1-prev-model]",
+   "context": "| Pages in development | — | In 16 without Cache Components: always rendered on demand and never cached ✅[^D1-prev-model] | — |"
+  },
+  {
+   "id": "D1-J10",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 72,
+   "line": 28,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "note": "The row has no mark of its own: the line above the table, 'All rows ✅[^D1-cachelife].', cites the page for every row of this table.",
+   "claim": "After this time, the next request triggers a background refresh: the server serves the cached version immediately, if one is available, and regenerates in the background; if omitted, 15 minutes",
+   "context": "| `revalidate` | After this time, the next request triggers a background refresh: the server serves the cached version immediately, if one is available, and regenerates in the background; if omitted, 15 minutes |"
+  },
+  {
+   "id": "D1-J11",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 104,
+   "line": 33,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "claim": "Not available in a Route Handler; use `revalidateTag` there ✅[^D1-migrating] ✅[^D1-revalidate-tag]",
+   "context": "| `updateTag` | Used as `updateTag('posts')` ✅[^D1-migrating] | Not available in a Route Handler; use `revalidateTag` there ✅[^D1-migrating] ✅[^D1-revalidate-tag]. Which Server Functions may call it: the pages differ (Lookup notes) | Expires the tag, so the next request waits for fresh data instead of serving stale content ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-J12",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 197,
+   "line": 40,
+   "heading": "## [D1] Catalog",
+   "change": "d40100f7",
+   "claim": "APIs restricted to Server Actions | `refresh` ✅[^D1-next16]",
+   "context": "| APIs restricted to Server Actions | `refresh` ✅[^D1-next16]; for `updateTag` the pages differ on whether any Server Function may call it (Lookup notes) |"
+  },
+  {
+   "id": "D1-J13",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 203,
+   "line": 44,
+   "heading": "## [D1] Lookup notes",
+   "change": "d40100f7",
+   "claim": "A tag over 256 characters is skipped with only a console warning** ✅[^D1-cache-tag]",
+   "context": "- **A tag over 256 characters is skipped with only a console warning** ✅[^D1-cache-tag]: it is never assigned to cached data, so revalidating it does nothing ✅[^D1-revalidate-tag]."
+  },
+  {
+   "id": "D1-J14",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 203,
+   "line": 44,
+   "heading": "## [D1] Lookup notes",
+   "change": "d40100f7 (sentence split)",
+   "claim": "it is never assigned to cached data, so revalidating it does nothing ✅[^D1-revalidate-tag]",
+   "context": "- **A tag over 256 characters is skipped with only a console warning** ✅[^D1-cache-tag]: it is never assigned to cached data, so revalidating it does nothing ✅[^D1-revalidate-tag]."
+  },
+  {
+   "id": "D1-J15",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 207,
+   "line": 46,
+   "heading": "## [D1] Lookup notes",
+   "change": "d40100f7 (patch round 2)",
+   "claim": "With Cache Components, a `cookies()`, `headers()` or `searchParams` read outside `<Suspense>` is the `blocking-prerender-runtime` insight in the migration guide ✅[^D1-migrating]",
+   "context": "- **Error or insight.** With Cache Components, a `cookies()`, `headers()` or `searchParams` read outside `<Suspense>` is the `blocking-prerender-runtime` insight in the migration guide ✅[^D1-migrating] (Rank 1), while other Rank 1 pages call it an error: `nextjs/rendering-and-routing/client-cache-and-request-time-data.md` (Edge cases) cites them and records the two sides as an open conflict, with a lab observation on next 16.5.2."
+  },
+  {
+   "id": "D1-J16",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 211,
+   "line": 48,
+   "heading": "## [D1] Lookup notes",
+   "change": "d40100f7 (conflict header reworded)",
+   "claim": "The migration guide: only from a Server Action, and calling it elsewhere throws ✅[^D1-migrating]",
+   "context": "- **Where `updateTag` may be called: ⚖️ open conflict between two Rank 1 pages; a lab run on next 16.5.2 observed five call sites (below), which is an observation, not a Rank 1 settlement.** The migration guide: only from a Server Action, and calling it elsewhere throws ✅[^D1-migrating] (Rank 1). The `cacheTag` reference: only available inside Server Functions ✅[^D1-cache-tag] (Rank 1). The two terms are not defined as the same thing (see the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no page read for this doc settles which wording is exact. In the lab run (`cacheComponents: true`, `next build` and `next start`, a `'use cache'` function tagged with `cacheTag`), `updateTag` did not throw and the tagged data was refreshed, both in the page that made the call and on the next requests, when the Server Function was bound to `<form action>`, called directly from a client `onClick` handler, or called inside `startTransition` ✅[^D1-lab]. It threw in a Route Handler, with `updateTag can only be called from within a Server Action. To invalidate cache tags in Route Handlers or other contexts, use revalidateTag instead.`, and during a Server Component render, with `"
+  },
+  {
+   "id": "D1-J17",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 211,
+   "line": 48,
+   "heading": "## [D1] Lookup notes",
+   "change": "d40100f7 (conflict header reworded)",
+   "claim": "The `cacheTag` reference: only available inside Server Functions ✅[^D1-cache-tag]",
+   "context": "- **Where `updateTag` may be called: ⚖️ open conflict between two Rank 1 pages; a lab run on next 16.5.2 observed five call sites (below), which is an observation, not a Rank 1 settlement.** The migration guide: only from a Server Action, and calling it elsewhere throws ✅[^D1-migrating] (Rank 1). The `cacheTag` reference: only available inside Server Functions ✅[^D1-cache-tag] (Rank 1). The two terms are not defined as the same thing (see the naming conflict in `nextjs/data-and-caching/server-functions.md`), and no page read for this doc settles which wording is exact. In the lab run (`cacheComponents: true`, `next build` and `next start`, a `'use cache'` function tagged with `cacheTag`), `updateTag` did not throw and the tagged data was refreshed, both in the page that made the call and on the next requests, when the Server Function was bound to `<form action>`, called directly from a client `onClick` handler, or called inside `startTransition` ✅[^D1-lab]. It threw in a Route Handler, with `updateTag can only be called from within a Server Action. To invalidate cache tags in Route Handlers or other contexts, use revalidateTag instead.`, and during a Server Component render, with `"
+  }
+ ]
+}
