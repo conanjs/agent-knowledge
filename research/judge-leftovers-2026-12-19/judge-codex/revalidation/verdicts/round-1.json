@@ -1,0 +1,156 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "Envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^server-actions]",
+      "url": "https://nextjs.org/docs/app/guides/server-actions",
+      "cache": "cache/2afa4435ee71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^revalidate-tag]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/revalidateTag",
+      "cache": "cache/c1c2fcf7b227.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^revalidate-path]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/revalidatePath.mdx",
+      "cache": "cache/ee8ffec84a94.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^cachelife]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx",
+      "cache": "cache/ecbe425e41ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^migrating]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 1,
+    "checked_roles_1_5": 1,
+    "claims_role_6": 2,
+    "checked_role_6": 2,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "**Source walkthrough, not a recorded run.** A shop with the artifact above: `getProducts()` is cached with `cacheLife('hours')` and tagged `products`. The outcomes are derived from the cited pages, not observed.",
+      "source": "[^server-actions] [^revalidate-tag] [^cachelife] [^migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The page reflects the change on a later read.",
+      "note": "The shop and getProducts/products names are hypothetical inputs, not an asserted execution. server-actions:331-375 supports the own-write/background-refresh distinction. revalidate-tag:291-299,404-406 supports stale delivery and expire:0; cachelife supplies the lifetime mechanism; migrating:523 limits updateTag to Server Actions. The new label correctly identifies a deduction, not an observation.",
+      "doc_line": 73
+    },
+    {
+      "id": "C2",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "The reference explains the rewrite rule this way: `revalidatePath` operates on the route file structure, not the URL visible to users, because cache entries are tagged by the route file that renders them. With `type`, `path` is a route file path; without `type`, it is a literal URL path ✅[^revalidate-path]",
+      "source": "[^revalidate-path]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Cache entries are tagged based on which route file renders them.",
+      "note": "revalidate-path:36-39 distinguishes literal URL paths without type and route-file paths with type; :74-101 explains rewrite destinations and file tags; :105 explicitly requires route groups when type is passed. The rewrite-specific attribution avoids presenting the literal path form as a filesystem path.",
+      "doc_line": 95
+    },
+    {
+      "id": "C3",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "Within the stale-serving window (one year with `'max'`, How it works step 3), subsequent reads get the stale value while a fresh fetch happens in the background ✅[^server-actions][^revalidate-tag]",
+      "source": "[^server-actions] [^revalidate-tag]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A one year window, long enough that requests are always served stale content while the revalidation runs.",
+      "note": "revalidate-tag:291-295 explicitly gives the one-year max window and blocking past it; server-actions:375,453,459 gives the later-read behavior and absence of immediate re-render. The claim retains the stale-serving window qualifier.",
+      "doc_line": 110
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "claim_id": "C1",
+      "doc_line": 73,
+      "evidence": "The rewritten section explicitly says it is a source walkthrough, not a recorded run. This is honest attribution, but step 7 requires role 4 to hold real runs with inputs and outputs; the disclosure alone does not meet that requirement."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "claim_id": "C1",
+      "action": "Keep the source-walkthrough disclosure at knowledge/nextjs/data-and-caching/revalidation.md:73. To satisfy role 4's real-run requirement, add a separately recorded run of the own-write and webhook scenarios with runtime version, actual inputs and actual outputs; cite the run and retain the existing official-page citations for the rules. Do not relabel the current deductions as observed results."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 3,
+    "claims": 3,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

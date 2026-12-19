@@ -1,0 +1,116 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gpt-6",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "Envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^proxy-ref]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx",
+      "cache": "cache/677965898532.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^auth]",
+      "url": "https://nextjs.org/docs/app/guides/authentication",
+      "cache": "cache/a45045bebccb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 1,
+    "checked_roles_1_5": 1,
+    "claims_role_6": 1,
+    "checked_role_6": 1,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "**Source walkthrough, not a recorded run.** The artifact above (`matcher: '/about/:path*'`, redirect to `/home`) under five requests. The outcomes are derived from the matcher rules and the execution order of the convention page, not observed ✅[^proxy-ref]:",
+      "source": "[^proxy-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Proxy will be invoked for **every route in your project**.",
+      "note": "proxy-ref:132-136 supplies the matcher rules; :242-255 gives ordering and same-route Server Function POST handling. These support deriving the five hypothetical outcomes. The no-run label is a disclosure, not a claimed observation.",
+      "doc_line": 58
+    },
+    {
+      "id": "C2",
+      "section": "## Trade-offs",
+      "role": 6,
+      "claim": "The guide says to avoid database checks there to prevent performance issues (Edge cases gives the reason); it should not be your only line of defense ✅[^auth]",
+      "source": "[^auth]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it should not be your only line of defense in protecting your data.",
+      "note": "auth:879-883 gives optimistic cookie reads, static-route protection, and the instruction to avoid database checks for performance. :934 supplies the second clause verbatim; :1016 reiterates static-route protection. The edited costs keep the source’s instruction and should modal.",
+      "doc_line": 87
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Worked example",
+      "rule": "structure",
+      "claim_id": "C1",
+      "doc_line": 58,
+      "evidence": "The rewritten section explicitly says it is a source walkthrough, not a recorded run. This is honest attribution, but step 7 requires role 4 to hold real runs with inputs and outputs; the disclosure alone does not meet that requirement."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Worked example",
+      "claim_id": "C1",
+      "action": "Keep the source-walkthrough disclosure at knowledge/nextjs/build-and-deployment/proxy.md:58. To satisfy role 4's real-run requirement, add a separately recorded run of the five matcher requests with runtime version, actual inputs and actual outputs; cite the run and retain the existing official-page citations for the rules. Do not relabel the current deductions as observed results."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 2,
+    "claims": 2,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

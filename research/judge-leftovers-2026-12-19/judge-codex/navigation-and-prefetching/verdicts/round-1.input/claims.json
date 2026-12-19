@@ -1,0 +1,61 @@
+{
+  "sampled": true,
+  "note": "Every non-envelope added or rewritten line in the nine knowledge docs; no random sampling. Changed table cells/sentences are grounded; unchanged siblings remain context only. Rewritten paragraphs are compound claims judged at their worst part. Provenance disclosures are evaluated as structure, not runtime observations.",
+  "sample_size": 6,
+  "claims": [
+    {
+      "id": "C1",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 75,
+      "line": 7,
+      "heading": "## How it works",
+      "claim": "When a `<Link>` navigates to a new Page, the scroll position stays the same as long as that Page is visible in the viewport; otherwise Next.js scrolls to the top of the first Page element, unless `scroll={false}` disables that behavior ✅[^link].",
+      "context": "7. **The click.** Instead of reloading the page, Next.js updates the content by keeping any shared layouts and UI (user interface), and replacing the current page with the prefetched loading state or a new page if available ✅[^linking]. When a `<Link>` navigates to a new Page, the scroll position stays the same as long as that Page is visible in the viewport; otherwise Next.js scrolls to the top of the first Page element, unless `scroll={false}` disables that behavior ✅[^link]."
+    },
+    {
+      "id": "C2",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 81,
+      "line": 10,
+      "heading": "## Worked example",
+      "claim": "**Source walkthrough, not a recorded run.** Each outcome below is derived from the cited pages for an app with the layout above, a static `/blog` page, and a dynamic `/dashboard` route that has `app/dashboard/loading.tsx`. Partial Prefetching is off, the build runs in production, and the nav also holds `<Link href=\"/dashboard\">`.",
+      "context": "**Source walkthrough, not a recorded run.** Each outcome below is derived from the cited pages for an app with the layout above, a static `/blog` page, and a dynamic `/dashboard` route that has `app/dashboard/loading.tsx`. Partial Prefetching is off, the build runs in production, and the nav also holds `<Link href=\"/dashboard\">`."
+    },
+    {
+      "id": "C3",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 92,
+      "line": 21,
+      "heading": "## Worked example",
+      "claim": "A second source walkthrough, for slots, from the Parallel Routes reference. `app/layout.js` renders two slots, `@team` and `@analytics`; `@team` has a `/settings` page and `@analytics` does not. A soft navigation to `/settings` changes the subpage in `@team` and keeps the active subpage of `@analytics`. A refresh on `/settings` makes Next.js render `default.js` for `@analytics` ✅[^parallel].",
+      "context": "A second source walkthrough, for slots, from the Parallel Routes reference. `app/layout.js` renders two slots, `@team` and `@analytics`; `@team` has a `/settings` page and `@analytics` does not. A soft navigation to `/settings` changes the subpage in `@team` and keeps the active subpage of `@analytics`. A refresh on `/settings` makes Next.js render `default.js` for `@analytics` ✅[^parallel]."
+    },
+    {
+      "id": "C4",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 104,
+      "line": 29,
+      "heading": "## Edge cases",
+      "claim": "| Content behind a sticky or fixed header after navigation | You can fix it with the CSS property `scroll-padding-top` ✅[^linking] | For the scroll-position rules and `scroll={false}`, see [How it works, step 7](#how-it-works) |",
+      "context": "| Content behind a sticky or fixed header after navigation | You can fix it with the CSS property `scroll-padding-top` ✅[^linking] | For the scroll-position rules and `scroll={false}`, see [How it works, step 7](#how-it-works) |"
+    },
+    {
+      "id": "C5",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 111,
+      "line": 35,
+      "heading": "## Trade-offs",
+      "claim": "When `prefetch` uses its default value and Partial Prefetching is disabled, dynamic routes without a loading state are not prefetched ✅[^linking][^link]",
+      "context": "| Default prefetch, with Partial Prefetching disabled | Static routes arrive in full; dynamic routes with a loading state navigate immediately ✅[^linking] | When `prefetch` uses its default value and Partial Prefetching is disabled, dynamic routes without a loading state are not prefetched ✅[^linking][^link] |"
+    },
+    {
+      "id": "C6",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 112,
+      "line": 36,
+      "heading": "## Trade-offs",
+      "claim": "on slow or unstable networks, prefetching may not finish before the user clicks the link ✅[^linking]",
+      "context": "| `prefetch={true}` with Partial Prefetching | URL-dependent cached content can be ready before the click once its prefetch completes ✅[^caching] | A server invocation per prefetchable link ✅[^caching]; on slow or unstable networks, prefetching may not finish before the user clicks the link ✅[^linking] |"
+    }
+  ]
+}
