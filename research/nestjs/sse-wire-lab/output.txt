@@ -1,0 +1,24 @@
+
+===== /lab/immediate
+[0.01 ms] client: GET immediate sent
+[53.86 ms] server: handler resolves
+[54.60 ms] server: Nest subscribed; sending connected
+[58.57 ms] server: next(connected) returned
+[59.30 ms] client: TCP read #1 (340 bytes): "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: keep-alive\r\nCache-Control: private, no-cache, no-store, must-revalidate, max-age=0, no-transform\r\nPragma: no-cache\r\nExpire: 0\r\nX-Accel-Buffering: no\r\nDate: Sat, 19 Dec 2026 04:09:52 GMT\r\nTransfer-Encoding: chunked\r\n\r\n37\r\n\nevent: connected\nid: 1\nretry: 1000\ndata: {\"ok\":true}\n\n\r\n"
+[259.90 ms] server: next(payment)
+[261.09 ms] client: TCP read #2 (51 bytes): "2d\r\nevent: payment\nid: 2\ndata: {\"blNos\":[\"B1\"]}\n\n\r\n"
+[459.52 ms] server: complete
+[462.86 ms] client: TCP read #3 (5 bytes): "0\r\n\r\n"
+
+===== /lab/silent
+[0.01 ms] client: GET silent sent
+[1.04 ms] server: handler resolves (Observable emits nothing for 300 ms)
+[1.36 ms] server: Nest subscribed; nothing sent
+[3.12 ms] client: TCP read #1 (285 bytes): "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: keep-alive\r\nCache-Control: private, no-cache, no-store, must-revalidate, max-age=0, no-transform\r\nPragma: no-cache\r\nExpire: 0\r\nX-Accel-Buffering: no\r\nDate: Sat, 19 Dec 2026 04:09:53 GMT\r\nTransfer-Encoding: chunked\r\n\r\n1\r\n\n\r\n"
+[302.62 ms] server: next(ping) at 300 ms
+[304.83 ms] client: TCP read #2 (37 bytes): "1a\r\nevent: ping\nid: 1\ndata: \n\n\r\n0\r\n\r\n"
+
+===== /lab/refuse
+[0.00 ms] client: GET refuse sent
+[52.28 ms] server: handler rejects with 429
+[55.41 ms] client: TCP read #1 (251 bytes): "HTTP/1.1 429 Too Many Requests\r\ncontent-type: application/json; charset=utf-8\r\ncontent-length: 65\r\nDate: Sat, 19 Dec 2026 04:09:54 GMT\r\nConnection: keep-alive\r\nKeep-Alive: timeout=72\r\n\r\n{\"status\":429,\"code\":\"ERR-429\",\"message\":\"Too many open streams\"}"

@@ -1,0 +1,14 @@
+Node v24.22.1, V8 13.6.233.17-node.58, libuv 1.52.1, darwin arm64
+A. CJS main script                 sync > nextTick > promise > queueMicrotask > immediate > timeout0
+B. nested, from CJS main           tick1 > tick-from-tick1 > promise1 > promise-from-tick1 > promise-from-promise1 > tick-from-promise1
+C. scheduled inside a microtask    promise > queueMicrotask > nextTick
+D. inside an fs callback (poll phase) nextTick > promise > immediate > timeout0
+E. microtasks between timers/immediates i1 > i1-promise > i2 > t1 > t1-tick > t1-promise > t2
+(node:50883) TimeoutNegativeWarning: -5 is a negative number.
+Timeout duration was set to 1.
+(Use `node --trace-warnings ...` to show where the warning was created)
+F. 0, -5, 0.5 share the 1 ms list  set with 1 > set with 0 > set with -5 > set with 0.5 > set with 2
+G. setTimeout(0) real delay, 200 runs min 0.024 ms, p50 1.182, p90 1.220, max 5.176
+H. 100,000 chained nextTicks vs a 0 ms timer timer ran after 100000 ticks
+I. main module, 40 fresh processes "immediatetimeout" x39 > "timeout immediate" x1
+J. ESM main module                 sync > promise > queueMicrotask > nextTick > immediate > timeout0

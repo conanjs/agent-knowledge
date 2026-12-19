@@ -73,4 +73,5 @@ A service streams events for up to 9 minutes. The path is browser → Cloudflare
 [^4]: https://html.spec.whatwg.org/multipage/server-sent-events.html
 
 ## Related
+- [sse-on-the-wire.md](sse-on-the-wire.md) — SSE as one long HTTP response; HTTP/1.1 chunks versus HTTP/2 frames on each hop
 - [http-error-mapping.md](http-error-mapping.md) — returning errors before a stream starts

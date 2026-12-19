@@ -70,4 +70,5 @@ A page streams from `/events?token=T` (token valid until 10:15). The server send
 [^1]: https://html.spec.whatwg.org/multipage/server-sent-events.html
 
 ## Related
+- [sse-on-the-wire.md](sse-on-the-wire.md) — what the SSE response looks like on the wire, and why there is no protocol switch
 - [sse-proxy-timeouts.md](sse-proxy-timeouts.md) — why streams get cut, and choosing a heartbeat and a self-close time
