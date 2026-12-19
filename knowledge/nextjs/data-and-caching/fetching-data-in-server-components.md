@@ -73,9 +73,9 @@ result: preload hits=1 startedBeforeCheckDone=true; waterfall hits=1 startedAfte
 ```
 
 Observed in next 16.5.2 with react 19.3.1 in that run ✅[^probe-12].
-1. On `/item/42`, `preload('preload', '42')` started `GET /items/preload/42` `1 ms` **before** `/check/preload` reached the mock server (`itemMinusCheckStartMs=-1`), so both 400 ms calls overlapped ✅[^fetching].
+1. On `/item/42`, `preload('preload', '42')` started `GET /items/preload/42` **before** the 400 ms `/check/preload` call had finished (`startedBeforeCheckDone=true`), so the two calls overlapped ✅[^fetching].
 2. The mock server recorded `hits=1` for `/items/preload/42`, so `<Item>` reused the request that `preload()` started instead of issuing a second `fetch` ✅[^fetching].
-3. On `/item-no-preload/42`, `GET /items/waterfall/42` reached the mock server `402 ms` after `/check/waterfall` started (after the 400 ms check finished): a request waterfall ✅[^fetching].
+3. On `/item-no-preload/42`, `GET /items/waterfall/42` reached the mock server only **after** the 400 ms `/check/waterfall` call had finished (`startedAfterCheckDone=true`): a request waterfall ✅[^fetching].
 
 The page keeps `preload` next to the component that consumes the data, which makes the dependency easier to find if the component is moved or removed ✅[^fetching].
 

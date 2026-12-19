@@ -50,12 +50,14 @@ Each `result:` line is in its `harness.json` and in the doc's output block. Valu
 
 Before the harness runs, each extracted probe was checked with `node --check` only; no scratch run was made.
 
-## Not in scope, same class
+## Same class, fixed in a second commit
 
-The same rule would also catch values in worked examples that no finding named and that these fixes did not touch:
-- `nextjs/data-and-caching/fetching-data-in-server-components.md` (`probe-12`), items 1 and 3: the times "`1 ms` before" and "`402 ms` after" are printed outside `expect=`; only their order relative to the check's end (`startedBeforeCheckDone`, `startedAfterCheckDone`) is checked. Rerunning would change the times, so the items would need rewording to the checked relation.
-- `nextjs/build-and-deployment/proxy.md` (`probe-11`): the static chunk's file name in the table (`/_next/static/chunks/0cz1d0mv5g_q7.js`) is not in the result line, which says only `/_next/static 200`.
-- `nextjs/rendering-and-routing/server-and-client-components.md:102` still says "no browser in the harness".
+The same rule also caught three passages that no finding named. The first commit left them; the coordinator then asked for them, and a second commit fixed them by wording alone, with no probe run, because none of the dropped values is needed for its claim:
+- `nextjs/data-and-caching/fetching-data-in-server-components.md` (`probe-12`), items 1 and 3 gave the times "`1 ms` before" and "`402 ms` after", printed outside `expect=`. They now state the relation `expect=` checks: the item request started before the 400 ms check had finished (`startedBeforeCheckDone=true`), or reached the mock server only after it had (`startedAfterCheckDone=true`). The times stay in the output block.
+- `nextjs/build-and-deployment/proxy.md` (`probe-11`): the table row named the run's chunk file (`/_next/static/chunks/0cz1d0mv5g_q7.js`), which the result line does not check (it says `/_next/static 200 proxy=false`). The row now reads "`GET` of a JavaScript chunk the build wrote under `/_next/static/chunks/`"; the file name stays in the output block.
+- `nextjs/rendering-and-routing/server-and-client-components.md`, under the probe-19 table: "(no browser in the harness)" became "(`probe-19` runs no browser)", since the harness has `browser1` now.
+
+Each of the three docs keeps its ✅ count (51, 53, 63), LF endings and front matter.
 
 ## Review and checks
 
