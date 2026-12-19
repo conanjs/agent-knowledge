@@ -35,7 +35,7 @@ Then('the judge knowledge-doc section map agrees with the schema', function () {
   const roles = { 'Mental model': '1', Mechanism: '3', 'Worked examples': '4', Reference: '5', Pitfalls: '6', Envelope: '—' };
   const schema = rows('frameworks/knowledge/schemas/_system.md', '| Role | Deep-dive heading | knowledge-doc headings | Allowed ranks |')
     .map(([role, , headings, ranks]) => [roles[role], headings, ranks.replace('Rank 6 warns', '6 is a SOFT_WARN').replace('not checked', 'Envelope')]);
-  const judge = rows('frameworks/knowledge/agents/knowledge-judge/body.md', '| Role | knowledge-doc headings | Allowed ranks |');
+  const judge = rows('frameworks/knowledge/agents/knowledge-judge.md', '| Role | knowledge-doc headings | Allowed ranks |');
   assert.equal(schema.length, 6, 'expected all six schema roles');
   assert.deepEqual(judge, schema, 'judge and schema knowledge-doc section maps differ');
 });
