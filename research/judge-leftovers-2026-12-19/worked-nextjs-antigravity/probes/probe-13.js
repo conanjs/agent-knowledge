@@ -1,0 +1,122 @@
+// next 16.5.2, react 19.3.1, cacheComponents: true, partialPrefetching: true:
+// getProducts() with 'use cache', cacheLife('hours'), cacheTag('products').
+// Tests A (Server Action updateTag), B (Route Handler revalidateTag 'max'), C (Route Handler revalidateTag { expire: 0 }).
+const { spawn } = require('node:child_process');
+const http = require('node:http');
+const fs = require('node:fs');
+const path = require('node:path');
+const app = '/tmp/app';
+const next = '/opt/kb/node_modules/next/dist/bin/next';
+const write = (f, s) => { fs.mkdirSync(path.dirname(path.join(app, f)), { recursive: true }); fs.writeFileSync(path.join(app, f), s); };
+const runBuild = () => new Promise((resolve) => {
+  let out = '';
+  const p = spawn(process.execPath, [next, 'build'], { cwd: app });
+  p.stdout.on('data', (d) => { out += d; }); p.stderr.on('data', (d) => { out += d; });
+  p.on('close', (status) => resolve({ status, out }));
+});
+
+let version = 1;
+let apiHits = 0;
+const api = http.createServer((req, res) => {
+  if (req.url === '/bump' && req.method === 'POST') {
+    version++;
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ version }));
+    return;
+  }
+  apiHits++;
+  res.writeHead(200, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify({ label: `catalog-v${version}`, hit: apiHits }));
+});
+
+(async () => {
+  await new Promise((r) => api.listen(0, '127.0.0.1', r));
+  const apiPort = api.address().port;
+  fs.mkdirSync(app, { recursive: true });
+  fs.symlinkSync('/opt/kb/node_modules', path.join(app, 'node_modules'));
+  write('next.config.js', "module.exports = { turbopack: { root: '/' }, outputFileTracingRoot: '/', cacheComponents: true, partialPrefetching: true }\n");
+  write('lib/data.js', `import { cacheLife, cacheTag } from 'next/cache'
+export async function getProducts() {
+  'use cache'
+  cacheLife('hours')
+  cacheTag('products')
+  const res = await fetch('http://127.0.0.1:${apiPort}/products')
+  return res.json()
+}\n`);
+  write('app/layout.js', 'export default function RootLayout({ children }) { return <html><body>{children}</body></html> }\n');
+  write('app/products/actions.js', `'use server'
+import { updateTag } from 'next/cache'
+export async function updateProduct() {
+  await fetch('http://127.0.0.1:${apiPort}/bump', { method: 'POST' })
+  updateTag('products')
+  return 'updated'
+}\n`);
+  write('app/products/page.js', `import { getProducts } from '../../lib/data'
+import { updateProduct } from './actions'
+export default async function Page() {
+  const data = await getProducts()
+  return <div><p>ITEM:{data.label}</p><form action={updateProduct}><button>Save</button></form></div>
+}\n`);
+  write('app/api/webhook/swr/route.js', `import { revalidateTag } from 'next/cache'
+export async function POST() {
+  revalidateTag('products', 'max')
+  return Response.json({ ok: true })
+}\n`);
+  write('app/api/webhook/expire/route.js', `import { revalidateTag } from 'next/cache'
+export async function POST() {
+  revalidateTag('products', { expire: 0 })
+  return Response.json({ ok: true })
+}\n`);
+
+  const versions = ['next', 'react', 'react-dom'].map((p) => `${p} ${require(`/opt/kb/node_modules/${p}/package.json`).version}`).join(', ');
+  console.log(`versions: ${versions}, node ${process.version}`);
+  const b = await runBuild();
+  console.log(`build exit: ${b.status}, buildApiHits: ${apiHits}`);
+  if (b.status !== 0) { console.log(b.out.slice(-2000)); api.close(); process.exit(1); }
+
+  const manifest = JSON.parse(fs.readFileSync(path.join(app, '.next/server/server-reference-manifest.json'), 'utf8'));
+  const hit = Object.entries(manifest.node || {}).find(([, v]) => v.exportedName === 'updateProduct');
+  if (!hit) throw new Error('missing updateProduct action');
+  const actionId = hit[0];
+
+  const extractV = (t) => (t.match(/catalog-(v\d+)/) || [, 'none'])[1];
+  const bump = () => fetch(`http://127.0.0.1:${apiPort}/bump`, { method: 'POST' });
+
+  let log = '';
+  const srv = spawn(process.execPath, [next, 'start', '-H', '127.0.0.1', '-p', '3125'], { cwd: app });
+  srv.stdout.on('data', (d) => { log += d; }); srv.stderr.on('data', (d) => { log += d; });
+  try {
+    for (let i = 0; i < 150 && !/Ready/.test(log); i++) await new Promise((r) => setTimeout(r, 100));
+    const base = 'http://127.0.0.1:3125';
+    const g1 = await (await fetch(`${base}/products`)).text();
+    const g2 = await (await fetch(`${base}/products`)).text();
+    console.log(`before: g1=${extractV(g1)} g2=${extractV(g2)} apiHits=${apiHits}`);
+
+    const actRes = await fetch(`${base}/products`, {
+      method: 'POST',
+      headers: { 'Next-Action': actionId, Origin: base, Accept: 'text/x-component', 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: '[]',
+    });
+    const actBody = await actRes.text();
+    const g3 = await (await fetch(`${base}/products`)).text();
+    console.log(`updateTag: status=${actRes.status} revalidatedHdr=${actRes.headers.get('x-action-revalidated')} bodyV=${extractV(actBody)} nextGet=${extractV(g3)} apiHits=${apiHits}`);
+
+    await bump();
+    const hBeforeSwr = apiHits;
+    const w1 = await (await fetch(`${base}/api/webhook/swr`, { method: 'POST' })).text();
+    const swrDelta = apiHits - hBeforeSwr;
+    const g4 = await (await fetch(`${base}/products`)).text();
+    await new Promise((r) => setTimeout(r, 500));
+    const g5 = await (await fetch(`${base}/products`)).text();
+    console.log(`swr: webhook=${w1} hitsDelta=${swrDelta} firstGet=${extractV(g4)} apiHitsAfterWait=${apiHits} laterGet=${extractV(g5)}`);
+
+    await bump();
+    const hBeforeExp = apiHits;
+    const w2 = await (await fetch(`${base}/api/webhook/expire`, { method: 'POST' })).text();
+    const expDelta = apiHits - hBeforeExp;
+    const g6 = await (await fetch(`${base}/products`)).text();
+    console.log(`expire0: webhook=${w2} hitsDelta=${expDelta} firstGet=${extractV(g6)} apiHits=${apiHits}`);
+
+    console.log(`result: initial=${extractV(g1)} cached=${extractV(g2)}; updateTag actionBody=${extractV(actBody)} nextGet=${extractV(g3)}; swr webhookHitsDelta=${swrDelta} firstGet=${extractV(g4)} laterGet=${extractV(g5)}; expire0 webhookHitsDelta=${expDelta} firstGet=${extractV(g6)}`);
+  } finally { srv.kill(); api.closeAllConnections?.(); api.close(); }
+})();

@@ -70,21 +70,30 @@ Three actors take part:
 3. **Variable fonts first.** The Getting Started guide recommends variable fonts for the best performance and flexibility, and a `weight` when a variable font is not possible ✅[^guide-font]; `weight` is required if the font is not variable ✅[^font]. For a variable Google font only the weight axis is included by default, to keep the file size down; `axes` adds others ✅[^font].
 4. **Local files resolve next to the caller.** With `next/font/local`, `src` is resolved relative to the file that calls `localFont`, and the files can live anywhere in the project, including `public` or inside `app` ✅[^guide-font].
 5. **Preloading follows the file type.** A font is preloaded only on the routes related to where it is called: a page's own route, every route wrapped by a layout, or every route for the root layout ✅[^font]. The `subsets` you list get a preload `<link>` in `<head>` when `preload` is `true`, the default ✅[^font].
-6. **Scope follows the component.** Fonts are scoped to the component they are used in; applying one to the whole app means adding it to the root layout ✅[^guide-font]. A loaded font is applied through its `className`, its `style` object, or a CSS variable named with the `variable` option ✅[^font].
+6. **Scope follows the component.** Fonts are scoped to the component they are used in; applying one to the whole app means adding it to the root layout ✅[^guide-font]. A loaded font is applied through its `className`, its `style` object, or a CSS variable named with the `variable` option ✅[^font]. In the Font Module reference's CSS variable example, the root layout loads `Inter` (`variable: '--font-inter'`) and `Roboto_Mono` (`variable: '--font-roboto-mono'`), puts both `.variable` class names on `<html>`, and global CSS sets `html { font-family: var(--font-inter); }` and `h1 { font-family: var(--font-roboto-mono); }`, applying Inter globally and Roboto Mono to every `<h1>` ✅[^font]. With Tailwind CSS 4, the Vercel Academy fonts lesson maps `--font-sans` to `var(--font-inter)` inside `@theme inline` in `globals.css`, so `font-sans` uses the custom font ✅[^academy-font].
 
 ## Worked example
-**Source walkthrough, not a recorded run.** The responsive gallery of the Vercel Academy images lesson (Rank 1), with the values its code sets and the checks it tells the reader to make; nothing below was run for this doc ✅[^academy-img]:
+**Recorded run** (`probe-15`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, sharp 0.35.6, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The probe adapts the Vercel Academy images lesson's responsive-gallery values (`qualities: [75, 80, 85]`, `formats: ['image/avif', 'image/webp']`, `remotePatterns: [{ protocol: 'https', hostname: 'images.example.com' }]`, hero with `fill`, `preload`, `quality={85}`, `sizes="(max-width: 896px) 100vw, 896px"`, card with `fill`, `quality={80}`, `sizes="(max-width: 768px) 50vw, 400px"`) using two generated local PNGs (`public/hero.png` 1200×600, `public/card.png` 800×600) instead of a remote host because the sandbox has no network. For `next/font`, because `next/font/google` cannot fetch offline, it loads the image's own `geist-latin.woff2` and `geist-mono-latin.woff2` through `next/font/local` with `variable: '--font-geist'` and `'--font-geist-mono'`, applies both `.variable` classes to `<html>`, and references them in `app/globals.css`:
 
-| Step | Value | Effect |
-|---|---|---|
-| 1 | `next.config.ts`: `qualities: [75, 80, 85]`, one `remotePatterns` entry (`https` and the lesson's placeholder-image host), `formats: ['image/avif', 'image/webp']` | The qualities used below are allowed, and AVIF is offered first |
-| 2 | Hero: `fill`, `preload`, `quality={85}`, `sizes="(max-width: 896px) 100vw, 896px"` inside an `aspect-video` wrapper | Preloaded as the page's LCP candidate |
-| 3 | Two-column gallery: `fill`, `quality={80}`, `sizes="(max-width: 768px) 50vw, 400px"` | Half the viewport on narrow screens, 400 pixels otherwise |
-| 4 | The checks the lesson lists (not run here) | Page source holds a `<link rel="preload" ...>` for the hero; smaller images are fetched on mobile viewports; DevTools shows `image/webp` or `image/avif` responses from `/_next/image` |
+```text
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/worked-nextjs-antigravity 1
 
-The lesson's pattern names the host only; by the reference, an omitted `pathname` and `search` imply `**` (Edge cases).
+# output (probe-15, exit 0, 15.3 s):
+versions: next 16.5.2, react 19.3.1, sharp 0.35.6, node v24.22.1
+build exit: 0
+preloadFont: true, html class sample: <html class="_3RN1a_variable SCeuCa_variable">
+avif len=415, webp len=448
+result: preloadLink=true heroSizes=true cardSizes=true avif=200:image/avif webp=200:image/webp badQ=400 badHost=400 fontVars=true
+```
 
-A second source walkthrough, for fonts, follows the Font Module reference's CSS variable example ✅[^font]: the root layout loads `Inter` with `variable: '--font-inter'` and `Roboto_Mono` with `variable: '--font-roboto-mono'`, and puts both `.variable` class names on `<html>`; the global CSS sets `html { font-family: var(--font-inter); }` and `h1 { font-family: var(--font-roboto-mono); }`. The reference gives the result: Inter is applied globally and every `<h1>` is styled with Roboto Mono. With Tailwind CSS 4, the Vercel Academy fonts lesson maps `--font-sans` to `var(--font-inter)` inside `@theme inline` in `globals.css`, so the `font-sans` utility class uses the custom font ✅[^academy-font].
+Observed in next 16.5.2 with sharp 0.35.6 in that run ✅[^probe-15].
+- `GET /` emitted a `<link rel="preload" as="image">` containing `q=85` for the hero, a hero `<img>` with `sizes="(max-width: 896px) 100vw, 896px"` and a `srcset` entry `hero.png&amp;w=828&amp;q=85`, a card `<img>` with `sizes="(max-width: 768px) 50vw, 400px"` and `card.png&amp;w=640&amp;q=80`, and a `<link rel="preload" as="font">`.
+- `GET /_next/image?url=%2Fhero.png&w=640&q=85` answered `200` with `content-type: image/avif` (415 bytes) for `Accept: image/avif,image/webp,*/*`, and `200` with `content-type: image/webp` (448 bytes) for `Accept: image/webp,*/*`.
+- `GET /_next/image` answered `400` both for an unlisted quality (`q=90`) and for an unlisted remote host (`https://evil.example/a.jpg`).
+- Built CSS chunks contained `@font-face`, `.woff2`, `--font-geist`, and `--font-geist-mono`.
+
+Which `srcset` candidate a mobile browser chooses at runtime was not observed (no browser in the harness). The lesson's `remotePatterns` entry names the host only; by the reference, an omitted `pathname` and `search` imply `**` (Edge cases).
 
 ## Edge cases
 | Case | What happens | Why |
@@ -129,6 +138,7 @@ A second source walkthrough, for fonts, follows the Font Module reference's CSS 
 ## References
 - `nextjs/metadata-and-assets/metadata-and-assets-deep-dive.md` — the deep dive this doc was synthesized from.
 - `research/nextjs/lab-gaps-2026-12-16/` — lab run on 2026-12-16 (commands and results in its `README.md`, run E; raw output in `out/E-sharp.txt`): `npm install --save-exact next@16.5.2` with react and react-dom 19.3.1 and four UI libraries, npm 11.19.1, Node.js 24.22.1 on Windows 11. It showed that `sharp` 0.35.6 was installed as an optional dependency of `next`. Whether the image optimizer used it was not checked. Backs: Edge cases (`sharp`). [^lab]
+- [`research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-15.js`](../../../research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-15.js) — `probe-15`, verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, sharp 0.35.6, Node.js 24.22.1, no network), 2026-12-19; result in `verdicts/round-1.harness.json`. Backs: Worked example. [^probe-15]
 - [Image Component](https://nextjs.org/docs/app/api-reference/components/image) — Vercel (Next.js docs), living. Rank 1. Backs: props, `srcset` generation, patterns, qualities, formats, cache, custom loaders, SVG, local IP. [^img]
 - [Image Optimization (Getting Started)](https://nextjs.org/docs/app/getting-started/images) — Vercel (Next.js docs), living. Rank 1. Backs: narrow `remotePatterns` example. [^guide-img]
 - [Font Module](https://nextjs.org/docs/app/api-reference/components/font) — Vercel (Next.js docs), living. Rank 1. Backs: build-time download, instances, options, preloading, CSS variable method. [^font]

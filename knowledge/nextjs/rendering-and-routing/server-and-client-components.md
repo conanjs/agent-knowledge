@@ -74,38 +74,32 @@ Four actors take part:
 10. **Context.** React context is not supported in Server Components; to use it, create a Client Component that accepts `children` and renders the provider ✅[^sc]. Providers should be rendered as deep as possible in the tree, wrapping `{children}` instead of the entire `<html>` document, which makes it easier for Next.js to optimize the static parts of the Server Components ✅[^sc].
 
 ## Worked example
-A source walkthrough, not a recorded run: a cart inside a modal, the composition example of the Next.js docs ✅[^sc]. The table follows that example through the steps the docs describe; nothing was built or run for it, so it shows no output. The runs on next 16.5.2 that this doc records are the lab and the harness probe in Edge cases.
+**Recorded run** (`probe-19`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The JavaScript form of the composition example in the Next.js docs ✅[^sc]: `app/ui/cart.js` imports `'server-only'`, holds a string marker `SERVER_CART_MARKER` (only its length is passed to a DOM attribute), and renders `<p>Cart: 2 items</p>`; `app/ui/modal.js` starts with `'use client'` and renders `<div data-modal="CLIENT_MODAL_MARKER">{children}</div>`. Build A passes `<Cart />` from `app/page.js` into `<Modal>` as `children`; Build B changes `modal.js` to import `cart.js` directly:
 
-```tsx
-// app/ui/modal.tsx
-'use client'
-export default function Modal({ children }: { children: React.ReactNode }) {
-  return <div>{children}</div>   // in the docs' description it toggles visibility with client state
-}
-```
-```tsx
-// app/page.tsx — Server Component
-import Modal from './ui/modal'
-import Cart from './ui/cart'   // no directive: fetches the cart on the server
+```text
+# command:
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/worked-nextjs-antigravity 1
 
-export default function Page() {
-  return (
-    <Modal>
-      <Cart />
-    </Modal>
-  )
-}
+# output (probe-19, exit 0, 18.3 s, trimmed):
+versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
+build A exit: 0
+build B exit: 1
+Error: Turbopack build failed with 2 errors:
+Error: You're importing a module that depends on "server-only" into a React Client Component module.
+Error: 'server-only' cannot be imported from a Client Component module
+result: buildA exit=0 clientHasModal=true clientHasCart=false ssrHasCart=true rscHasCart=true; buildB exit=1 serverOnlyError=true
 ```
 
-| Step | Where | What happens |
+The table records what next 16.5.2 with react 19.3.1 did in that run ✅[^probe-19].
+
+| Step | Where | Observed outcome (Build A) / rule |
 |---|---|---|
-| 1 | Bundler | `modal.tsx` has `'use client'`, so it and everything it imports go into the client bundle. `cart.tsx` is imported by `page.tsx`, never by `modal.tsx`, so it stays a server module ✅[^sc] |
-| 2 | Server | `Page` and `Cart` render. `Cart` is rendered on the server ahead of time even though it is passed as a prop to a Client Component ✅[^sc] |
-| 3 | Server | The RSC Payload holds the rendered result of those Server Components, plus a placeholder for `Modal` and a reference to its JavaScript file ✅[^sc] |
-| 4 | Server | The Client Component and the RSC Payload are used to prerender HTML ✅[^sc] |
-| 5 | Browser | The HTML gives a fast non-interactive preview of the route; then JavaScript hydrates `Modal` ✅[^sc] |
+| 1 | Bundler (`.next/static/chunks/*.js`) | `CLIENT_MODAL_MARKER` appeared in built client JS chunks; `SERVER_CART_MARKER` did not (`cart.js` stayed off the client module graph) ✅[^sc] |
+| 2 | Server (`next start`, `GET /`) | The SSR HTML contained both `data-modal="CLIENT_MODAL_MARKER"` and `Cart: 2 items` ✅[^sc] |
+| 3 | RSC Payload (`self.__next_f.push` scripts) | The serialized flight payload contained `Cart: 2 items` (rendered server output passed as `children`) ✅[^sc] |
+| 4 | Counter-case (Build B: `modal.js` imports `cart.js`) | `next build` exited `1` with `'server-only' cannot be imported from a Client Component module`, confirming all imports of a marked file enter the client module graph ✅[^sc] |
 
-Had `modal.tsx` imported `cart.tsx` itself, step 1 would put `Cart` and its data-fetching code into the client bundle, because all imports of a marked file are included ✅[^sc].
+Browser hydration of `Modal` after the initial HTML preview was not observed (no browser in the harness); the hydration step is covered in How it works, step 6. The other recorded runs on next 16.5.2 are the lab and `probe-03` in Edge cases.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -139,7 +133,7 @@ The Next.js docs list when each type fits: Client Components for state and event
 - Render context providers as deep in the tree as possible, in a Client Component that takes `children`.
 
 ## Verification status
-- Verified: 64 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 63 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -154,6 +148,7 @@ The Next.js docs list when each type fits: Client Components for state and event
 - [`research/nextjs/lab-client-function-2026-12-19/`](../../../research/nextjs/lab-client-function-2026-12-19/README.md) — the lab of 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, Node.js 24.22.1 on Windows 11; raw outputs `out/build-1-static-and-dynamic.txt`, `out/build-2-dynamic-only.txt`, `out/start.txt`, `out/curl-dynamic.txt`. [^lab-client-fn]
 - [`research/social-network-app-2026-12-16/`](../../../research/social-network-app-2026-12-16/README.md) — findings from building an app on next 16.5.2 (entry E1). [^app]
 - [`research/judge-leftovers-2026-12-19/harness-probes/probes/probe-03.js`](../../../research/judge-leftovers-2026-12-19/harness-probes/probes/probe-03.js) — the `probe-03` block of `research/judge-leftovers-2026-12-19/harness-probes/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-next16:16.5.2` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). It rebuilds the lab's four files, adds a per-request page that imports the function from a module without the directive, and sets `turbopack.root` to `/` because the app's `node_modules` links to the image's packages; it prints each `next build`'s exit code and error lines and each request's status. The harness result is in `research/judge-leftovers-2026-12-19/harness-probes/verdicts/round-1.harness.json`. [^probe-03]
+- [`research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-19.js`](../../../research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-19.js) — `probe-19`, verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network), 2026-12-19; result in `verdicts/round-1.harness.json`. Backs: Worked example. [^probe-19]
 
 ## Related
 - `nextjs/rendering-and-routing/rendering-modes-and-streaming.md` — when the server render happens: ahead of time or per request.
