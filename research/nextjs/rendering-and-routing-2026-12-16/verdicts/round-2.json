@@ -1,0 +1,1235 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope",
+      "note": "claims judged as role 3, the strictest role of what they summarize (§2, §3.2, §3.3)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2,
+      "note": "subheadings ### Components and the boundary, ### Routes and their files, ### Rendering vocabulary inherit role 2"
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3,
+      "note": "### 3.1 to ### 3.5 inherit role 3"
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4,
+      "note": "### 4.1 to ### 4.7 inherit role 4"
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5,
+      "note": "all ### subheadings inherit role 5"
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "note": "### Misconceptions, ### Pitfalls, ### Conflicts and superseded claims inherit role 6"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^sc]",
+      "url": "https://nextjs.org/docs/app/getting-started/server-and-client-components",
+      "cache": "cache/f66d8e2f74a8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "rule 2: the project's own docs site (nextjs.org/docs, page shows v16.5.2 docs nav); every claim citing it is about Next.js"
+    },
+    {
+      "ref": "[^gloss]",
+      "url": "https://nextjs.org/docs/app/glossary",
+      "cache": "cache/6780609d4829.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "rule 2: the project's own docs site; claims are about Next.js"
+    },
+    {
+      "ref": "[^caching]",
+      "url": "https://nextjs.org/docs/app/getting-started/caching",
+      "cache": "cache/f13b7501daa8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "rule 2: the project's own docs site; claims are about Next.js"
+    },
+    {
+      "ref": "[^layouts]",
+      "url": "https://nextjs.org/docs/app/getting-started/layouts-and-pages",
+      "cache": "cache/82ae4782619d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "rule 2: the project's own docs site; claims are about Next.js"
+    },
+    {
+      "ref": "[^linking]",
+      "url": "https://nextjs.org/docs/app/getting-started/linking-and-navigating",
+      "cache": "cache/8ac29bef0f41.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "rule 2: the project's own docs site; claims are about Next.js"
+    },
+    {
+      "ref": "[^structure]",
+      "url": "https://nextjs.org/docs/app/getting-started/project-structure",
+      "cache": "cache/6afd76295cc9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "rule 2: the project's own docs site; claims are about Next.js"
+    },
+    {
+      "ref": "[^handlers]",
+      "url": "https://nextjs.org/docs/app/getting-started/route-handlers",
+      "cache": "cache/12112cfd7b4d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "rule 2: the project's own docs site; claims are about Next.js"
+    },
+    {
+      "ref": "[^template]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/template.mdx",
+      "cache": "cache/078eb8151269.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^parallel]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/parallel-routes.mdx",
+      "cache": "cache/4037181ad126.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^link]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/02-components/link.mdx",
+      "cache": "cache/6564fbd2c5af.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^gsp]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/generate-static-params.mdx",
+      "cache": "cache/8e0149e0c35d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^upgrade]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/upgrading/version-16.mdx",
+      "cache": "cache/258be5ad4bec.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^shell]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/optimizing-the-static-shell.mdx",
+      "cache": "cache/49b794a1499d.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^next16]",
+      "url": "https://nextjs.org/blog/next-16",
+      "cache": "cache/7405f8a4072c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "rule 2: the project's official release post on its own site (nextjs.org/blog); claims are about Next.js 16.0"
+    },
+    {
+      "ref": "[^next164]",
+      "url": "https://nextjs.org/blog/next-16-4",
+      "cache": "cache/153343ccc6fd.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Next.js",
+      "rank_basis": "rule 2: the project's official release post on its own site; claims are about Next.js 16.4"
+    },
+    {
+      "ref": "[^rsc]",
+      "url": "https://react.dev/reference/rsc/server-components",
+      "cache": "cache/4598115c4712.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "rule 2: React's own reference docs (react.dev); claims cite it for React's definition of Server Components and SSR"
+    },
+    {
+      "ref": "[^useclient]",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "cache": "cache/710e8089a449.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "rule 2: React's own reference docs; claims are about the React 'use client' directive and serializable props"
+    },
+    {
+      "ref": "[^mistakes]",
+      "url": "https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them",
+      "cache": "cache/85b839bb489a.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 (class): a company engineering blog (Vercel), not the project's docs or release notes; author shown as Lee Robinson, VP of Developer Experience. Cited only in role 6"
+    },
+    {
+      "ref": "[^rwg]",
+      "url": "https://github.com/reactwg/server-components/discussions/4",
+      "cache": "cache/669744f20806.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^issue85240]",
+      "url": "https://github.com/vercel/next.js/issues/85240",
+      "cache": "cache/a9902320145d.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^hydration]",
+      "url": "https://github.com/vercel/next.js/discussions/72537",
+      "cache": "cache/3c4fe210d5e5.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 54,
+    "checked_roles_1_5": 54,
+    "claims_role_6": 26,
+    "checked_role_6": 26,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "layouts and pages are Server Components by default, Client Components are added where a route needs interactivity or browser APIs, and the Server Components render into the RSC Payload that Next.js uses with the Client Components to prerender HTML",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, layouts and pages are Server Components ... When you need interactivity or browser APIs, you can use Client Components to layer in functionality.",
+      "note": "Prerender step: 'Client Components and the RSC Payload are used to prerender HTML.'"
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "With Cache Components enabled, prerendering yields a static shell and the rest streams in at request time, an approach the docs call Partial Prerendering (PPR), the default behavior with Cache Components",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This rendering approach is called Partial Prerendering (PPR), the default behavior with Cache Components.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Server Components render on the server, can fetch data directly, and do not add to the client JavaScript bundle",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Server Components render on the server, can fetch data directly, and don't add to the client JavaScript bundle.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Prerendering is the default for components that do not use Request-time APIs",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Prerendering is the default for components that don't use Request-time APIs.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Server Component: renders ahead of time, before bundling, in an environment separate from the client app or the SSR server; that environment can run once at build time or for each request on a web server",
+      "source": "[^rsc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Server Components can run once at build time on your CI server, or they can be run for each request using a web server.",
+      "note": "Line 303 has the 'ahead of time, before bundling' definition."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Client Component: runs in the browser and can also be rendered on the server during initial page generation; can use state, effects, event handlers and browser APIs; marked with \"use client\"",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In Next.js, Client Components can also be rendered on the server during initial page generation.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "React says the directive introduces a server-client boundary in the module dependency tree, creating a subtree of Client modules",
+      "source": "[^useclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'use client' introduces a server-client boundary in the module dependency tree, effectively creating a subtree of Client modules.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "RSC Payload contents and the definition of hydration",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Hydration is React's process for attaching event handlers to the DOM, to make the static HTML interactive.",
+      "note": "The three payload items (rendered result, placeholders with JS references, props) are listed verbatim at lines 256-262."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Definitions of route segment, page, layout, route group and Route Handler",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Route Handler: A function that handles HTTP requests for a specific route, defined in a route.js file. Route Handlers use the Web Request and Response APIs",
+      "note": "Layout, Page, Route Groups and Route Segment entries also match."
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A template wraps a layout or page like a layout does, but gets a unique key, so its child Client Components reset their state on navigation",
+      "source": "[^template]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "templates are given a unique key, meaning children Client Components reset their state on navigation.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Slots are defined by @folder; they are not route segments and do not change the URL; children is an implicit slot, app/page.js equals app/@children/page.js",
+      "source": "[^parallel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "slots are **not** route segments and do not affect the URL structure.",
+      "note": "Implicit children slot at line 78."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Prerendering happens at build time or during revalidation and its result is cached; dynamic rendering happens at request time",
+      "source": "[^linking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Prerendering happens at build time or during revalidation and the result is cached. Dynamic Rendering happens at request time in response to a client request.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The glossary names cookies(), headers(), searchParams and draftMode() as Request-time APIs that opt a component into dynamic rendering",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Functions that access request-specific data, causing a component to opt into dynamic rendering.",
+      "note": "The four APIs are listed under it."
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The Caching page calls them runtime APIs, lists cookies, headers, searchParams and params, and notes generateStaticParams can prerender specific params values",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "params - Dynamic route parameters. Use generateStaticParams to prerender specific values at build time",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Static shell definition; App Shell is a per-route prerender of URL-independent parts, prefetched by <Link> by default with Partial Prefetching, and the ISR fallback with Cache Components",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a <Link> prefetches a per-route App Shell by default instead of the full page. Enable it with partialPrefetching: true",
+      "note": "App Shell entry: 'the fallback for ISR with Cache Components'."
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Client Cache: in-memory cache of RSC Payload; layouts and loading states served without a server request; pages not cached by default but reused on back/forward",
+      "source": "[^gloss]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Pages are not cached by default but are reused during browser back/forward navigation.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Special files render in the order layout, template, error, loading, not-found, page or nested layout; the hierarchy repeats per segment",
+      "source": "[^structure]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the components of a route segment will be nested inside the components of its parent segment.",
+      "note": "Order list at lines 355-365."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "template.js wraps error.js, loading.js, not-found.js and page.js, but not the layout.js of its own segment",
+      "source": "[^template]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It wraps `error.js`, `loading.js`, `not-found.js`, and `page.js`, but does **not** wrap the `layout.js` in the same segment.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Server splits work into chunks by route segment including slots; RSC Payload and HTML prerender; browser shows HTML, reconciles with RSC Payload, hydrates",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "by individual route segments (layouts and pages), including parallel route slots whether or not they are displayed",
+      "note": "Client steps at lines 268-272."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Props are serialized into the RSC Payload, inlined in the HTML on initial load and fetched on client navigations",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Props are serialized into the RSC Payload, which is inlined in the page's HTML on the initial load and fetched on client-side navigations.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Once a file has \"use client\", its imports and directly rendered components go into the client bundle; Server Components passed as children are rendered on the server and passed as output",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They are rendered on the server and passed to the Client Component as rendered output.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "All code in the Client module sub-tree is sent to and run by the client; a module can be evaluated on server or client depending on importer",
+      "source": "[^useclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All code that is a part of the Client module sub-tree is sent to and run by the client.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Without Cache Components, using searchParams opts the page into dynamic rendering because it needs an incoming request",
+      "source": "[^layouts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using searchParams opts your page into dynamic rendering because it requires an incoming request to read the search parameters from.",
+      "note": "Page states it without a model qualifier; the doc narrows it to the previous model, consistent with [^caching] line 476."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A dynamic segment that could be prerendered but has no generateStaticParams falls back to dynamic rendering at request time",
+      "source": "[^linking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a dynamic segment could be prerendered but isn't because it's missing generateStaticParams, the route will fallback to dynamic rendering at request time.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With Cache Components Next.js requires explicit handling, shows a validation insight naming route and fixes; <Suspense> does not itself make a component dynamic",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Next.js requires you to explicitly handle components that can't complete during prerendering. It surfaces a validation insight in the dev overlay and dev server console",
+      "note": "Suspense point at line 309."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Reading cookies() inside <Suspense> does not opt the whole route into dynamic rendering; static shell is HTML plus serialized RSC Payload; this is PPR",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reading cookies() here doesn't opt-in the whole route into dynamic rendering, the way the previous rendering model did.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Known params give a concrete shell, unknown use the App Shell with ISR; a runtime param awaited in a layout blocks prerendering; pass the promise down; connection() for real requests",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If this param is dynamic (not provided by generateStaticParams), it is runtime data and the layout cannot be prerendered.",
+      "note": "Lines 609, 646 and 511 cover the other parts."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With loading.tsx, Next.js wraps page.tsx contents in <Suspense>; the prefetched fallback shows and is swapped once ready",
+      "source": "[^linking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Next.js will automatically wrap the page.tsx contents in a <Suspense> boundary. The prefetched fallback UI will be shown while the route is loading",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "<Link> client-side transitions keep shared layouts and UI and replace only the current page",
+      "source": "[^linking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Keeping any shared layouts and UI. Replacing the current page with the prefetched loading state or a new page if available.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A template remounts when its own segment including params changes, not for deeper segments or search params; on remount state resets, effects re-sync, DOM recreated",
+      "source": "[^template]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Navigations within deeper segments do not remount higher-level templates. Search params do not trigger remounts.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Prefetching starts when a <Link> enters the viewport; if the prefetched data has expired when the user hovers, Next.js prefetches again; prefetching is only enabled in production",
+      "source": "[^link]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "If the prefetched data has expired by the time the user hovers over a `<Link />`, Next.js will attempt to prefetch it again.",
+      "note": "Dropped qualifier: the page says Next.js 'will attempt to' prefetch again; the claim says it prefetches again. Other parts entail."
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Next.js 16 deduplicates layouts and prefetches incrementally with no code changes; more individual prefetch requests with much lower total transfer sizes",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, you may see more individual prefetch requests with much lower total transfer sizes.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Soft navigation keeps other slots' active subpages; hard navigation renders default.js for unmatched slots",
+      "source": "[^parallel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Next.js cannot determine the active state for the slots that don't match the current URL. Instead, it will render a default.js file for the unmatched slots.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Dynamic segment syntax and the three path-to-URL rows",
+      "source": "[^structure]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "app/docs/[[...slug]]/page.tsx | /docs, /docs/layouts-and-pages, /docs/api-reference/use-router",
+      "note": "All three rows and the syntax sentence match."
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The docs' page example types params as Promise<{ slug: string }> and awaits it",
+      "source": "[^layouts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "params: Promise<{ slug: string }> }) { const { slug } = await params const post = await getPost(slug)",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Returning the first 10 posts renders them at build time and the others on first visit; dynamicParams = false makes every other post a 404",
+      "source": "[^gsp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// All posts besides the top 10 will be a 404 export const dynamicParams = false",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Intercept patterns render another route inside the current layout without changing the URL; the four intercept conventions",
+      "source": "[^structure]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use intercept patterns to render another route inside the current layout without changing the URL, for example, to show a details view as a modal over a list.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A Server Component <Cart> passed as children to a client <Modal> is still rendered on the server; the RSC Payload carries its result plus placeholders",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Server Components are rendered on the server ahead of time, even when passed as props to Client Components.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Navigating to /settings renders @team's /settings page while @analytics keeps its active page; on refresh default.js renders for @analytics",
+      "source": "[^parallel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When navigating to `/settings`, the `@team` slot will render the `/settings` page while maintaining the currently active page for the `@analytics` slot.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "There cannot be a route.js at the same route as a page.js (conflict/valid table)",
+      "source": "[^handlers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There cannot be a route.js file at the same route as page.js.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'use client' must be at the very beginning of a file, comments OK, single or double quotes not backticks; no effect when imported from another client-rendered module",
+      "source": "[^useclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'use client' must be at the very beginning of a file, above any imports or other code (comments are OK).",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Serializable and unsupported prop types; a server module importing other values from a 'use client' module throws",
+      "source": "[^useclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the values must either be a React component or supported serializable prop values to be passed to a Client Component. Any other use case will throw an exception.",
+      "note": "Type lists at lines 514-562 match."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The root layout is required and must contain <html> and <body> tags",
+      "source": "[^layouts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The root layout is required and must contain html and body tags.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "default.js rules for named slots, children, catch-all and childless parents; notFound() gives 404, null renders nothing",
+      "source": "[^parallel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The build doesn't require `default.js` for a named slot that is inside a catch-all segment, or whose parent segment has no child routes.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Supported methods, 405 for others, not cached by default, only GET can opt in, dynamic export unsupported with Cache Components",
+      "source": "[^handlers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The dynamic export is not supported when Cache Components is enabled.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With Cache Components, GET handlers run at request time by default and are prerendered when they read no uncached or runtime data; list of what stops prerendering",
+      "source": "[^handlers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Static example - doesn't access uncached or runtime data, so it will be prerendered at build time",
+      "note": "The definition sentence says 'can be prerendered'; the example on the same page states it will be."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Next.js 15 async with temporary sync compatibility; Next.js 16 removes sync access; list of async-only APIs",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting with **Next.js 16**, synchronous access is fully removed. These APIs can only be accessed asynchronously.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The upgrade codemod does not run every migration codemod; sync readers must also run next-async-request-api",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The `upgrade` codemod does not run every migration codemod.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Components that access runtime APIs should be wrapped in <Suspense>",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Components that access runtime APIs should be wrapped in <Suspense>",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "generateStaticParams must always return an array or the route is dynamic; with Cache Components it must return at least one param, empty array is a build error",
+      "source": "[^gsp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`generateStaticParams` must return **at least one param**. Empty arrays cause a build error.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "dynamicParams controls whether ungenerated paths can render and is only available without Cache Components",
+      "source": "[^gsp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is only available without Cache Components.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "create-next-app defaults enable Cache Components and Partial Prefetching; set partialPrefetching explicitly; both on everywhere in the next major and then removed",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both features will be enabled everywhere in the next major release, and the options will be removed.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Next.js 16 removed the experimental PPR flag and experimental_ppr; PPR is opted into through cacheComponents",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Next.js 16 removes the experimental Partial Prerendering (PPR) flag and configuration options, including the route level segment experimental_ppr.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "<Link prefetch> values table, and \"shell\", \"prefetch\", \"navigation\" added in v16.5.0",
+      "source": "[^link]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`v16.5.0` | Add `\"shell\"`, `\"prefetch\"`, and `\"navigation\"` values to `prefetch` in the App Router.",
+      "note": "Each row matches lines 306-313."
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In Next.js, Client Components are also rendered on the server during initial page generation",
+      "source": "[^gloss]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "In Next.js, Client Components can also be rendered on the server during initial page generation.",
+      "note": "The page says 'can also be rendered'; the claim says 'are also rendered'. §2 words it correctly."
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "gaearon explains Client Components are the components React always had and still get SSR'd; 'Client' means the React Client, which runs in both environments",
+      "source": "[^rwg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React Client typically runs in both environments (in the browser it manages the DOM, in other environments it generates initial HTML).",
+      "note": "Rank 6, in role 6."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "React's own reference defines Client Components as components 'rendered on the client'",
+      "source": "[^useclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Client Components are components in a render tree that are rendered on the client.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "React's hydration error names typeof window, Date.now()/Math.random(), locale dates, external data, invalid nesting, says it won't be patched up, and browser extensions",
+      "source": "[^hydration]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up.",
+      "note": "Rank 6, in role 6."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "React describes SSR as a separate, optional step that turns the bundle into initial HTML",
+      "source": "[^rsc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Optionally, that bundle can then be server-side rendered (SSR) to create the initial HTML for the page.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "RSC adds a new layer that runs before the existing React code; it does not change the earlier model, which included SSR",
+      "source": "[^rwg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RSC does not change that mental model, but it adds a new layer before any of that existing code runs",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "'use client' sets the boundary on the module dependency tree, not the render tree; a Client Component can render a Server Component passed as JSX; the Server Component runs fully first",
+      "source": "[^useclient]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Copyright component is fully executed before InspirationGenerator starts rendering.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Put 'use client' on interactive component files rather than large parts of the UI, to reduce the client bundle",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "add 'use client' at the top of the files that define your interactive components instead of marking large parts of your UI as Client Components.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "On navigation, layouts preserve state, remain interactive and do not re-render",
+      "source": "[^layouts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On navigation, layouts preserve state, remain interactive, and do not rerender.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Suspense inside a layout shows its fallback only on first load; use template.js for effect re-sync or state reset; templates show the fallback every navigation",
+      "source": "[^template]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Suspense boundaries inside layouts only show a fallback on first load, while templates show it on every navigation.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Without Cache Components, a page is dynamically rendered when it uses a Request-time API such as searchParams",
+      "source": "[^layouts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using searchParams opts your page into dynamic rendering",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "or when a dynamic segment lacks generateStaticParams",
+      "source": "[^linking]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "If a dynamic segment could be prerendered but isn't because it's missing generateStaticParams, the route will fallback to dynamic rendering at request time.",
+      "note": "Dropped condition 'could be prerendered'; §3.3 keeps it."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Next.js 16 post says caching with Cache Components is entirely opt-in, dynamic code runs at request time by default, and enables it with cacheComponents: true alone",
+      "source": "[^next16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "caching with Cache Components is entirely opt-in. All dynamic code in any page, layout, or API route is executed at request time by default",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Next.js still produces a static shell for every route and requires explicit handling; an uncached read without <Suspense> raises the blocking-route insight",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Without a <Suspense> boundary around the uncached read, the dev overlay surfaces the blocking-route insight",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Awaiting request-time work near the top can block the whole page; move reads into a Server Component behind <Suspense> so siblings render first",
+      "source": "[^shell]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a layout or page awaits that work near the top, it can block the whole page from rendering.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Props are serialized into the RSC Payload, so pass only the fields used, like post.likes",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Pass Client Components only the fields they use, like post.likes in this example, instead of the whole post object.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A function reading API_KEY can run on the client where unprefixed variables become empty strings; server-only makes it a build-time error",
+      "source": "[^sc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Now, if you try to import the module into a Client Component, there will be a build-time error.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Suspense boundary must sit above the async component; inside it does not work",
+      "source": "[^mistakes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Suspense boundary needs to be placed higher than the async component doing the data fetching. It will not work if the boundary is inside of the async component.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "With prefetch={false}, static routes load only on click and dynamic routes must render on the server before navigation",
+      "source": "[^linking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Static routes will only be fetched when the user clicks the link. Dynamic routes will need to be rendered on the server first",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "gnoff wrote on 7 January 2026 that with Cache Components runtime param values are always resolved on navigation, so the page is not prefetched until click",
+      "source": "[^issue85240]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any values discovered at runtime as considered high cardinality and will always be resolved on navigation.",
+      "note": "Preceded by 'With cache components the heuristic is different.' Rank 6, in role 6."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The closing note of 21 August 2026 says runtime prefetching is available through Partial Prefetching with prefetch={true} in 16.3+, including runtime params",
+      "source": "[^issue85240]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "now available through Partial Prefetching with <Link prefetch={true}> in Next.js 16.3+, including runtime params.",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Caching page settles it: with Partial Prefetching, prefetch={true} also prefetches cached content depending on searchParams or dynamic params",
+      "source": "[^caching]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To also prefetch cached content that depends on a link's URL data, such as searchParams or dynamic params, set prefetch={true} on that link.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 16.4 post: default in Next.js 17, recommended for every app, create-next-app enables it, Partial Prefetching now part of the model",
+      "source": "[^next164]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Cache Components first shipped without Partial Prefetching, but it's now considered part of the model.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 16.0 post presents the upgrade codemod as the automated way to upgrade",
+      "source": "[^next16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Use the automated upgrade CLI npx @next/codemod@canary upgrade latest",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The version 16 upgrade guide says all slots now require explicit default.js and builds fail without them",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All parallel route slots now require explicit default.js files. Builds will fail without them.",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The parallel routes reference states a missing default.js for children does not fail the build and renders a 404",
+      "source": "[^parallel]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike named slots, a missing `default.js` for `children` does not fail the build. Instead, a `404` is rendered for the route.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Does a Request-time API make a component or the whole route dynamic?",
+      "winner": "[^caching] rank 1 (era split: whole route under the previous model, component-level with Cache Components)",
+      "loser": "[^gloss] rank 1 (component wording, unqualified)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Are runtime params prefetched with Cache Components?",
+      "winner": "[^caching] rank 1",
+      "loser": "[^issue85240] rank 6 (7 January 2026 comment)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Cache Components opt-in (16.0) versus recommended default with Partial Prefetching (16.4, 16.5.2 docs)",
+      "winner": "[^caching] / [^next164] rank 1 for 16.4+",
+      "loser": "[^next16] rank 1, held for its release",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Does every parallel route slot need default.js?",
+      "winner": "[^parallel] rank 1 (the convention's reference, same tag, states the children and catch-all exceptions)",
+      "loser": "[^upgrade] rank 1 ('all slots')",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Is the upgrade codemod enough?",
+      "winner": "[^upgrade] rank 1 (second codemod for sync request APIs)",
+      "loser": "[^next16] rank 1 (presents one automated CLI, itself pointing to the guide)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Are Client Components 'rendered on the client' only?",
+      "winner": "[^gloss] rank 1 (Next.js: also rendered on the server)",
+      "loser": "none: [^useclient] rank 1 uses 'client' in React's sense, explained with [^rwg] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C31: the claim says Next.js 'prefetches again' on hover after expiry; [^link] says it 'will attempt to prefetch it again'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C55: 'Client Components are also rendered on the server'; [^gloss] says they 'can also be rendered'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C66: 'when a dynamic segment lacks generateStaticParams' drops the page's condition 'could be prerendered but isn't'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "Role 4 holds the docs' own examples and two convention catalogs (§4.4 intercepting conventions, §4.7 conflict table) rather than executed runs with observed output; no probes back any example."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works (### 3.5 Navigation and prefetching)",
+      "action": "Change 'if the prefetched data has expired when the user hovers, Next.js prefetches again' to 'if the prefetched data has expired when the user hovers, Next.js attempts to prefetch it again' ([^link], line 302)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions (### Misconceptions)",
+      "action": "Change 'In Next.js, Client Components are also rendered on the server during initial page generation' to 'In Next.js, Client Components can also be rendered on the server during initial page generation' ([^gloss], Client Component entry)."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions (### Misconceptions)",
+      "action": "Change 'or when a dynamic segment lacks generateStaticParams' to 'or when a dynamic segment that could be prerendered lacks generateStaticParams' ([^linking], 'Dynamic segments without generateStaticParams')."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: add at least one executed run (a probe of `next build` output showing which routes are prerendered versus dynamic for §4.3, or a soft versus hard navigation trace for §4.6) and move the §4.4 convention catalog to §5."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,1123 @@
+{
+  "profile": "practitioner",
+  "question": "What do Vitest's own guides and release notes tell a user to do, and what changed in Vitest 5 (current 5.1.2)? Vitest 5 announcement and migration notes (breaking changes 4 to 5, new and removed options, changed defaults, minimum Vite and Node.js versions); how to set up projects (root config, per-project config, shared options, extends); the performance guide's advice (pool choice, isolate: false, file parallelism, sharding, caching, what each trades away), each with the conditions it states.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vitest.dev/blog/vitest-5",
+      "cache": "cache/1c98221e1250.txt",
+      "fetched": "2026-12-16T09:31:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vitest official blog, Vitest 5.0 release announcement)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vitest.dev/guide/projects",
+      "cache": "cache/0529bfdfe980.txt",
+      "fetched": "2026-12-16T09:31:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vitest official guide, Test Projects)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vitest.dev/guide/improving-performance",
+      "cache": "cache/ee1f499af23b.txt",
+      "fetched": "2026-12-16T09:31:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vitest official guide, Improving Performance)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vitest.dev/guide/migration",
+      "cache": "cache/de81b5289bfc.txt",
+      "fetched": "2026-12-16T09:26:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vitest official migration guide, Migrating to Vitest 5.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vitest.dev/config/sharedviteserver",
+      "cache": "cache/aa577cea3f23.txt",
+      "fetched": "2026-12-16T09:32:29Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vitest official config reference, sharedViteServer)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vitest-dev/vitest/blob/v5.1.2/docs/config/fsmodulecache.md",
+      "cache": "cache/d8576558f48a.txt",
+      "fetched": "2026-12-16T09:32:30Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vitest repository docs source at tag v5.1.2, config fsModuleCache)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vitest-dev/vitest/blob/v5.1.2/docs/config/pool.md",
+      "cache": "cache/fe07e389a425.txt",
+      "fetched": "2026-12-16T09:32:30Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vitest repository docs source at tag v5.1.2, config pool)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The Vitest 5 announcement states the minimum versions: Vite 6.4.0 and Node.js 22.12.0, and advises reading the migration guide before upgrading.",
+      "quote": "Vitest 5 requires Vite >= 6.4.0 and Node.js >= 22.12.0. Vitest 5 has several breaking changes that could affect you, so we advise reviewing the detailed Migration Guide before upgrading.",
+      "loc": {
+        "heading": "Breaking Changes",
+        "lines": [
+          368,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Performance was the main focus of Vitest 5; the largest measured gains are in vm pools, Browser Mode and large isolated suites, while environment-dominated setups (forks + jsdom + isolation) barely changed.",
+      "quote": "The biggest wins are in the vm pools, in Browser Mode, and in large isolated suites. Cells that were already dominated by the environment setup, like forks with jsdom and isolation, stay within ±3% of Vitest 4.1.",
+      "loc": {
+        "heading": "Performance Improvements",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "In Vitest 5, inline projects that do not change the Vite config reuse the declaring config's Vite server (sharedViteServer).",
+      "quote": "Inline projects share the Vite server. Projects defined in test.projects that don't change the Vite config now reuse the Vite server of the config that declares them, so shared files are transformed once. See sharedViteServer.",
+      "loc": {
+        "heading": "Performance Improvements",
+        "lines": [
+          110,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "fsModuleCache moved from experimental.fsModuleCache to a stable option that persists transformed modules on disk across reruns and processes.",
+      "quote": "File system module cache is stable. The fsModuleCache option (previously experimental.fsModuleCache) persists transformed modules on disk, so they are reused across reruns and separate Vitest processes.",
+      "loc": {
+        "heading": "Performance Improvements",
+        "lines": [
+          112,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Vitest 5 prints performance hints by default and adds a `vitest doctor` command that reruns the suite with alternative configurations.",
+      "quote": "Vitest now also prints performance hints by default when the collected timings show that a configuration change could make the run significantly faster. For a more thorough check, Vitest 5 introduces vitest doctor, which runs your test suite with alternative configurations and recommends options that could make it faster.",
+      "loc": {
+        "heading": "Performance Improvements",
+        "lines": [
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The announcement says inline projects now inherit the root config (including Vite plugins and resolve.alias) by default; in Vitest 4 each project needed extends: true.",
+      "quote": "Inline projects now inherit the root config by default, including Vite options like plugins and resolve.alias. In Vitest 4, you had to set extends: true on every project to get this behavior",
+      "loc": {
+        "heading": "Nested Projects and Config Inheritance",
+        "lines": [
+          156,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "A config file listed in test.projects can now declare its own projects and acts as a container; the --project filter understands the hierarchy and gained a -p shorthand.",
+      "quote": "A config file referenced in test.projects can now declare its own projects. Such a config acts as a container, exactly like the root config, and provides nested projects named app (unit), app (e2e), and so on.",
+      "loc": {
+        "heading": "Nested Projects and Config Inheritance",
+        "lines": [
+          179,
+          192
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "clearMocks now defaults to true (vi.clearAllMocks() before every test); set clearMocks: false to keep the old behaviour.",
+      "quote": "clearMocks now defaults to true. Vitest calls vi.clearAllMocks() before every test, so a mock no longer carries call history from one test into the next while the implementations stay intact.",
+      "loc": {
+        "heading": "clearMocks is Enabled by Default",
+        "lines": [
+          327,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Un-awaited asynchronous assertions (resolves, rejects, toMatchFileSnapshot) now fail the test instead of only warning.",
+      "quote": "Asynchronous assertions like resolves, rejects, and toMatchFileSnapshot now fail the test when they are not awaited. Before, Vitest awaited them at the end of the test and only printed a warning.",
+      "loc": {
+        "heading": "Stricter Assertions",
+        "lines": [
+          274,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The benchmarking API was rewritten: bench is a test-context fixture used inside test(), not a top-level import.",
+      "quote": "The benchmarking API was rewritten. bench is no longer a top-level import; it is a test-context fixture available inside regular test() calls in benchmark files.",
+      "loc": {
+        "heading": "Benchmarking Rewrite",
+        "lines": [
+          223,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Reporter output and other artifacts now go to a single .vitest directory at the project root.",
+      "quote": "Reporters and other integrations now write their output into a single .vitest directory at the project root: the html, json, and junit reporters, attachmentsDir, failure screenshots, and new traces all use it by default.",
+      "loc": {
+        "heading": "Reporters Updates",
+        "lines": [
+          331,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The 'workspace' feature is the deprecated name (since 3.2) of the projects configuration; they are functionally the same.",
+      "quote": "This feature is also known as a workspace. The workspace is deprecated since 3.2 and replaced with the projects configuration. They are functionally the same.",
+      "loc": {
+        "heading": "Test Projects",
+        "lines": [
+          227,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "A glob in test.projects makes every matched folder a project even without a config file; a matched file must be named like vitest.config* / vite.config* or vitest.<name>.config.*.",
+      "quote": "Vitest will treat every folder in packages as a separate project even if it doesn't have a config file inside. If a project entry resolves to a file (either from a glob pattern or a direct file path), Vitest will validate that the name either: starts with vitest.config or vite.config (for example, vitest.config.unit.ts)",
+      "loc": {
+        "heading": "Defining Projects",
+        "lines": [
+          259,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The root config is not itself a project unless listed; it only drives global options like reporters and coverage, though some of its plugin hooks always run.",
+      "quote": "Vitest does not treat the root vitest.config file as a project unless it is explicitly specified in the configuration. Consequently, the root configuration will only influence global options such as reporters and coverage. Note that Vitest will always run certain plugin hooks, like apply, config, configResolved or configureServer, specified in the root config file.",
+      "loc": {
+        "heading": "Defining Projects",
+        "lines": [
+          325,
+          325
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Project names must be unique; unnamed inline projects get a number, and glob projects default to the nearest package.json name or the folder name.",
+      "quote": "All projects must have unique names; otherwise, Vitest will throw an error. If a name is not provided in the inline configuration, Vitest will assign a number. For project configurations defined with glob syntax, Vitest will default to using the \"name\" property in the nearest package.json file or, if none exists, the folder name.",
+      "loc": {
+        "heading": "Defining Projects",
+        "lines": [
+          381,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Use defineProject instead of defineConfig in project config files for type safety, because projects do not support every option.",
+      "quote": "Projects do not support all configuration properties. For better type safety, use the defineProject method instead of defineConfig within project configuration files",
+      "loc": {
+        "heading": "Defining Projects",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "By default process.cwd() in each project's tests is the directory Vitest started in, even when the project root differs.",
+      "quote": "By default, process.cwd() in every project's tests returns the directory where Vitest was started, even if the project has a different root.",
+      "loc": {
+        "heading": "Defining Projects",
+        "lines": [
+          414,
+          414
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "--project can be repeated and supports * wildcards and ! exclusions.",
+      "quote": "The filter supports * wildcards and ! exclusions. A project runs if it matches no negated pattern and, when regular patterns are also given, matches at least one of them",
+      "loc": {
+        "heading": "Running Tests",
+        "lines": [
+          479,
+          479
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Inline projects inherit all root options through the extends option, enabled by default since 5.0; extends: false opts out, and extends can also be a path to another config file.",
+      "quote": "Projects defined with an inline configuration inherit all options from the root-level configuration. This is controlled by the extends option, which is enabled by default since Vitest 5.0",
+      "loc": {
+        "heading": "Configuration",
+        "lines": [
+          489,
+          489
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "extends accepts a path to a config file other than the root config.",
+      "quote": "The extends option also accepts a path to another config file if you want to inherit options from a config file other than the root config",
+      "loc": {
+        "heading": "Configuration",
+        "lines": [
+          522,
+          522
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Merge rules: arrays such as setupFiles are concatenated; name and projects are never inherited; root globalSetup is not inherited (but is from a non-root extended file); a project's tags replace the inherited array.",
+      "quote": "All options from the extended config are merged with the project's own options. Note that arrays like setupFiles are concatenated, not overridden. A few options are treated specially: name and projects are never inherited. globalSetup is not inherited from the root config: the root-level globalSetup already runs once per test run, so inheriting it would run the same files again for every project. It is still inherited when extending a non-root config file. The project's own tags replace the inherited array instead of being merged with it.",
+      "loc": {
+        "heading": "Configuration",
+        "lines": [
+          543,
+          549
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Projects referenced as config files or directories inherit nothing from the root; share options by merging a shared config with mergeConfig and defineProject.",
+      "quote": "Projects referenced as config files or directories do not inherit any options from the root config. You can create a shared config file and merge it with the project config yourself",
+      "loc": {
+        "heading": "Configuration",
+        "lines": [
+          553,
+          553
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Options not allowed in a project config include coverage, reporters, resolveSnapshotPath and attachmentsDir; they can only be set once in the root config.",
+      "quote": "Some of the configuration options are not allowed in a project config. Most notably: coverage: coverage is done for the whole process reporters: only root-level reporters can be supported resolveSnapshotPath: only root-level resolver is respected attachmentsDir: attachments are stored in one root-level directory shared by all projects",
+      "loc": {
+        "heading": "Unsupported Options",
+        "lines": [
+          572,
+          580
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Nested project names are prefixed with the declaring config's name; --project app runs all of them, --project \"app (unit)\" runs one.",
+      "quote": "The names of nested projects are prefixed with the name of the config that declares them, so the example above creates the app (unit) and app (e2e) projects. The --project filter matches the prefix as well",
+      "loc": {
+        "heading": "Nested Projects",
+        "lines": [
+          628,
+          628
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Only config files can declare nested projects; a projects option inside an inline config is not supported.",
+      "quote": "Note that only config files can define nested projects. The projects option inside an inline configuration is not supported.",
+      "loc": {
+        "heading": "Nested Projects",
+        "lines": [
+          654,
+          654
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Set DEBUG=vitest:projects to log how each project was resolved, including whether it shares a Vite server.",
+      "quote": "If projects are not resolved the way you expect, run Vitest with the DEBUG=vitest:projects environment variable",
+      "loc": {
+        "heading": "Debugging Project Resolution",
+        "lines": [
+          658,
+          658
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "The Duration breakdown percentages are shares of the summed phase times, not wall-clock, and in multi-project runs they aggregate across projects.",
+      "quote": "The percentages are relative to the sum of all tracked phases, not to the wall-clock time: phases run in parallel workers, so their sum is usually larger than the run itself.",
+      "loc": {
+        "heading": "Profile First",
+        "lines": [
+          227,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Performance hints never suggest changing an explicitly set option; vitest doctor measures alternatives, including whether tests pass with isolate: false.",
+      "quote": "Hints never suggest changing an option that was set explicitly. vitest doctor measures the alternative configurations instead of estimating them: it runs the suite under each candidate and reports the comparison, including whether the tests pass with isolate: false.",
+      "loc": {
+        "heading": "Profile First",
+        "lines": [
+          243,
+          245
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "Isolation is on by default per pool; the guide says disabling it (--no-isolate or isolate: false) speeds tests up for projects that do not rely on side effects and clean up their state.",
+      "quote": "This greatly increases test times, which might not be desirable for projects that don't rely on side effects and properly cleanup their state (which is usually true for projects with node environment). In this case disabling isolation will improve the speed of your tests.",
+      "loc": {
+        "heading": "Test Isolation",
+        "lines": [
+          257,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "Isolation cannot be disabled with the vmThreads pool; the guide points to the threads pool instead.",
+      "quote": "If you are using vmThreads pool, you cannot disable isolation. Use threads pool instead to improve your tests performance.",
+      "loc": {
+        "heading": "Test Isolation",
+        "lines": [
+          303,
+          303
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "For some projects, disabling file parallelism (--no-file-parallelism or fileParallelism: false) may improve startup time.",
+      "quote": "For some projects, it might also be desirable to disable parallelism to improve startup time. To do that, provide --no-file-parallelism flag to the CLI or set test.fileParallelism property in the config to false.",
+      "loc": {
+        "heading": "Test Isolation",
+        "lines": [
+          305,
+          305
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "DOM environments are costly (jsdom ~200-500 ms per import, happy-dom ~90-200 ms) and with an isolating pool the cost is paid per test file.",
+      "quote": "DOM environments are expensive to create: jsdom costs roughly 200-500ms per import and happy-dom roughly 90-200ms, plus the time to construct the window. With an isolating pool (the default), that cost is paid for every test file, because every file gets a fresh worker.",
+      "loc": {
+        "heading": "Test Environments",
+        "lines": [
+          323,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Trade-off table: forks/threads + isolate: true is safest and slowest; vmThreads risks cross-realm instanceof issues and less reliable memory reclaim; isolate: false shares environment and module state across files in a worker.",
+      "quote": "pool: 'vmThreads' | once per worker | fresh VM context and window per file | test code runs in a VM realm: cross-realm instanceof edge cases with externalized packages, and memory is not reclaimed as reliably (see vmMemoryLimit) |",
+      "loc": {
+        "heading": "Test Environments",
+        "lines": [
+          329,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "isolate: false creates the environment once per worker with no isolation; tests must not depend on a clean window or module state.",
+      "quote": "isolate: false | once per worker | none - files in the same worker share the environment and module state | tests must not depend on a clean window or module state; run vitest doctor to check |",
+      "loc": {
+        "heading": "Test Environments",
+        "lines": [
+          333,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "The guide recommends isolate: false with threads when tests tolerate shared state, vmThreads when each file needs a fresh window and environment cost dominates, and happy-dom over jsdom for creation cost.",
+      "quote": "Prefer isolate: false with threads if the tests tolerate shared state: it is the fastest option and keeps memory behavior simple. Use vmThreads when every file needs a fresh window and the per-file environment cost dominates the run. happy-dom is cheaper to create than jsdom in every setup.",
+      "loc": {
+        "heading": "Test Environments",
+        "lines": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "fsModuleCache is enabled by default and persists the watch-mode transform cache to disk; it helps most when rerunning a few tests over a large module graph.",
+      "quote": "With fsModuleCache (enabled by default), Vitest persists this cache to the file system so it can be reused across reruns. This improvement is most noticeable when rerunning a small number of tests that depend on a large module graph.",
+      "loc": {
+        "heading": "Caching Between Reruns",
+        "lines": [
+          355,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "NODE_COMPILE_CACHE is only worth enabling when its directory survives between runs; NODE_DISABLE_COMPILE_CACHE=1 overrides it, and Vitest disables it in workers when v8 coverage is on.",
+      "quote": "The first run with an empty directory pays for serializing the compiled modules, so this is only worth enabling when the directory survives between runs: local runs, or CI pipelines that cache the directory.",
+      "loc": {
+        "heading": "Node Compile Cache",
+        "lines": [
+          373,
+          375
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "The default pool is forks, better for compatibility (hangs, segfaults) but possibly slightly slower than threads in larger projects.",
+      "quote": "By default Vitest runs tests in pool: 'forks'. While 'forks' pool is better for compatibility issues (hanging process and segfaults), it may be slightly slower than pool: 'threads' in larger projects.",
+      "loc": {
+        "heading": "Pool",
+        "lines": [
+          379,
+          379
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "Sharding uses --shard with --reporter=blob; it splits test files (not test cases), and results in .vitest/blob/ are merged with --merge-reports.",
+      "quote": "To split Vitest tests on multiple different runs, use --shard option with --reporter=blob option",
+      "loc": {
+        "heading": "Sharding",
+        "lines": [
+          401,
+          401
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "Shards are counted in test files: --shard=1/4 of 1000 files runs 250 files regardless of test cases per file.",
+      "quote": "Vitest splits your test files, not your test cases, into shards. If you've got 1000 test files, the --shard=1/4 option will run 250 test files, no matter how many test cases individual files have.",
+      "loc": {
+        "heading": "Sharding",
+        "lines": [
+          408,
+          410
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "On high-CPU machines the single main-thread Vite server can bottleneck; sharding locally with VITEST_MAX_WORKERS spreads load over several Vite servers.",
+      "quote": "In a high CPU-count machine the main thread can become a bottleneck as it cannot handle all the requests coming from the threads. … To reduce the load from main thread's Vite server you can use test sharding. The load can be balanced on multiple Vite server.",
+      "loc": {
+        "heading": "Sharding",
+        "lines": [
+          497,
+          499
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "The migration guide states the prerequisites (Vite 6.4.0, Node.js 22.12.0) and that older versions are unsupported.",
+      "quote": "Vitest 5.0 requires Vite >= 6.4.0 and Node.js >= 22.12.0. Before proceeding with any other migration steps, ensure your environment meets these requirements. Running Vitest 5.0 on older versions of Vite or Node.js is not supported and may result in unexpected errors.",
+      "loc": {
+        "heading": "Prerequisites",
+        "lines": [
+          227,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "vite became a required peer dependency of vitest; Yarn users must add vite explicitly.",
+      "quote": "vite is no longer a direct dependency of vitest. It is now a required peer dependency, so the version of Vite used by Vitest is the one installed in your project. npm, pnpm, Bun, and Deno install peer dependencies automatically. Yarn does not",
+      "loc": {
+        "heading": "Yarn Users Must Install vite Explicitly",
+        "lines": [
+          231,
+          231
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S4",
+      "summary": "The clearMocks default change mostly affects tests that record calls outside the test body (setup files, module top level, beforeAll).",
+      "quote": "Tests that record calls outside of the test body (for example in a setup file, at the top level of a module, or in a beforeAll hook) are the most affected, because that history is cleared before the test that asserts on it runs.",
+      "loc": {
+        "heading": "clearMocks is Enabled by Default",
+        "lines": [
+          260,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "testNamePattern (-t) now matches the full name joined by ' > ' instead of a single space.",
+      "quote": "testNamePattern (the -t CLI flag) now matches against the test's full name with the suite chain and test name joined by ' > ', the same string shown in the reporter output.",
+      "loc": {
+        "heading": "testNamePattern Matches the >-Joined Full Name",
+        "lines": [
+          277,
+          277
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "extends now defaults to true for inline projects; config-file projects are unaffected; arrays like setupFiles are appended; extends: false restores v4 behaviour.",
+      "quote": "The extends option now defaults to true: every project defined as an inline configuration in test.projects inherits all options from the root configuration, including Vite options like plugins or resolve.alias.",
+      "loc": {
+        "heading": "Inline Projects Inherit the Root Config by Default",
+        "lines": [
+          294,
+          294
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "Arrays are merged rather than overridden when inheriting: root setupFiles plus the project's own setupFiles.",
+      "quote": "Keep in mind that arrays are merged, not overridden: if the root config defines setupFiles, the project's own setupFiles are appended to the inherited ones.",
+      "loc": {
+        "heading": "Inline Projects Inherit the Root Config by Default",
+        "lines": [
+          320,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "In Vitest 4 a referenced config's projects field was ignored; now it creates nested projects, so merging the root config into a project config is a common misconfiguration.",
+      "quote": "In Vitest 4 the projects field of a referenced config was silently ignored. Check that your project configs don't carry a projects field unknowingly. The most common way to do that is merging a config that defines it",
+      "loc": {
+        "heading": "Referenced Config Files Can Define Their Own Projects",
+        "lines": [
+          346,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "sharedViteServer (new, on by default) makes inline projects share the declaring Vite server; plugins are then instantiated once, so set sharedViteServer: false if a plugin needs per-project instances.",
+      "quote": "Inline projects that don't modify the Vite config now reuse the Vite server of the config that declares them instead of resolving a new Vite config and creating a new server per project, so shared files are transformed once and tests run faster. This is controlled by the new sharedViteServer option, which is enabled by default",
+      "loc": {
+        "heading": "Inline Projects Share the Vite Server by Default",
+        "lines": [
+          373,
+          373
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "With a shared server the declaring config runs once and plugin config hooks no longer run per project.",
+      "quote": "when the server is shared, the declaring config file is executed once instead of once per project, so its plugins are instantiated once and their config hooks no longer run for every project. If a plugin relies on being re-instantiated per project, disable the sharing",
+      "loc": {
+        "heading": "Inline Projects Share the Vite Server by Default",
+        "lines": [
+          377,
+          377
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "vi.mock, vi.unmock and vi.hoisted called inside a function, block or describe/test callback now throw instead of warning.",
+      "quote": "Calling them inside a function, block, or describe/test callback previously only logged a warning. Vitest 5.0 now throws, because the call does not execute where it is written",
+      "loc": {
+        "heading": "Hoisted Mocking Calls Must Be at the Top Level",
+        "lines": [
+          396,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "Removed benchmark options: bench.skip/only/todo, benchmark.reporters/outputFile, benchmark.compare and --compare, benchmark.outputJson and --outputJson.",
+      "quote": "bench.skip, bench.only, bench.todo are removed. Use the regular test.skip, test.only, test.todo on the surrounding test() instead.",
+      "loc": {
+        "heading": "Benchmarking API Rewrite",
+        "lines": [
+          471,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "test.sequential, describe.sequential and the sequential option are removed; use concurrent: false.",
+      "quote": "Vitest 5.0 removes the deprecated test.sequential, describe.sequential, and sequential test options. Use concurrent: false when you need a test or suite to opt out of inherited or globally configured concurrency.",
+      "loc": {
+        "heading": "Removed test.sequential, describe.sequential, and sequential Options",
+        "lines": [
+          582,
+          582
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "Config files are no longer searched for in parent directories; pass --config and scope with --dir.",
+      "quote": "Vitest no longer searches parent directories for config files. If you previously relied on running vitest from a subdirectory while using a config file from a parent directory, pass the config explicitly and scope test discovery with --dir.",
+      "loc": {
+        "heading": "Config Files Are Not Looked Up From Parent Directories",
+        "lines": [
+          700,
+          700
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "browser.api no longer has any effect; Browser Mode uses the top-level api option, default port 23315.",
+      "quote": "Browser mode now runs on a single Vite server configured by the top-level api option; the default port in browser mode is 23315. The browser.api option is deprecated and no longer has any effect, so move its value to api",
+      "loc": {
+        "heading": "browser.api Is Replaced by the Top-Level api",
+        "lines": [
+          728,
+          728
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "json and junit reporters now write to files under .vitest by default instead of stdout; blob reports moved to .vitest/blob/.",
+      "quote": "The json and junit reporters now write to a file by default instead of printing to stdout. If you piped the report (for example vitest --reporter=json | jq), read the artifact file instead, or opt back into stdout with the reporter's stdout option",
+      "loc": {
+        "heading": "Generated Reports and Artifacts Use the .vitest Directory",
+        "lines": [
+          755,
+          763
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "VITEST_POOL_ID and VITEST_WORKER_ID are now 1-based.",
+      "quote": "Worker and pool identifiers now start at 1 instead of 0. This changes the values of the VITEST_POOL_ID and VITEST_WORKER_ID environment variables, which now range from 1 to the worker count.",
+      "loc": {
+        "heading": "Worker and Concurrency Ids Are 1-based",
+        "lines": [
+          795,
+          795
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S4",
+      "summary": "coverage.include/exclude are now matched against project-relative paths without picomatch's contains option.",
+      "quote": "Patterns are now matched against each file's path relative to the project root, without contains, and a pattern with no glob wildcard is treated as a directory that matches everything inside it",
+      "loc": {
+        "heading": "Coverage include and exclude Match More Precisely",
+        "lines": [
+          683,
+          683
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S4",
+      "summary": "Entry points deprecated in 4.1 are removed: vitest/coverage and vitest/reporters (use vitest/node), vitest/environments and vitest/snapshot (use vitest/runtime), among others.",
+      "quote": "Several entry points were marked as deprecated in Vitest 4.1. This release removes them entirely. vitest/coverage: use vitest/node instead vitest/reporters: use vitest/node instead vitest/environments: use vitest/runtime instead vitest/snapshot: use vitest/runtime instead",
+      "loc": {
+        "heading": "Removed Deprecated Entrypoints",
+        "lines": [
+          837,
+          845
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "sharedViteServer: type boolean, default true, CLI --sharedViteServer=false.",
+      "quote": "Type: boolean Default: true CLI: --sharedViteServer=false",
+      "loc": {
+        "heading": "sharedViteServer",
+        "lines": [
+          271,
+          275
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "A project still gets its own server if it sets server-changing Vite options, if its extends does not point at the declaring config, or if it sets test options that affect the Vite config (alias, browser, css, deps.moduleDirectories, deps.optimizer, mode, root).",
+      "quote": "A project still gets its own Vite server when it defines Vite-level options that change the server (plugins, resolve, and so on), when its extends doesn't point to the declaring config (extends: true and a path that resolves to the declaring config file are equivalent), or when it defines test options that affect the Vite config",
+      "loc": {
+        "heading": "sharedViteServer",
+        "lines": [
+          281,
+          295
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "env, setupFiles, server.deps, environment, an empty plugins list, and define do not prevent sharing.",
+      "quote": "Options like env, setupFiles, server.deps, or environment don't prevent sharing: every project keeps its own module resolution rules, module runner, and module instances on top of the shared server.",
+      "loc": {
+        "heading": "sharedViteServer",
+        "lines": [
+          297,
+          299
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "Tip: move a plugins entry repeated in every project to the declaring config so projects keep sharing the server.",
+      "quote": "If every project repeats the same plugins entry, move it to the declaring config. The projects inherit it from the shared server and keep sharing",
+      "loc": {
+        "heading": "sharedViteServer",
+        "lines": [
+          322,
+          322
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "Warning: with a shared server, plugin config hooks cannot see per-project test options; disable sharing for such plugins (extends: false or a separate config file).",
+      "quote": "Plugins are instantiated once, and their config hooks cannot observe per-project test options. If a plugin needs to behave differently per project, disable this option or don't share the server for that project (for example, set extends: false or define the project in its own config file).",
+      "loc": {
+        "heading": "WARNING",
+        "lines": [
+          347,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "fsModuleCache was added in 5.0.0 as a boolean defaulting to true, toggled with --fsModuleCache / --fsModuleCache=false.",
+      "quote": "# fsModuleCache <Version>5.0.0</Version> - **Type:** `boolean` - **Default:** `true` - **CLI:** `--fsModuleCache`, `--fsModuleCache=false`",
+      "loc": {
+        "heading": "# fsModuleCache <Version>5.0.0</Version>",
+        "lines": [
+          10,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "One cache directory, shared by all projects, lives in node_modules at the workspace root by default; fsModuleCachePath moves it and vitest --clearCache deletes it.",
+      "quote": "A single cache directory is shared by every project in the workspace. By default it lives in `node_modules` at the workspace root (so it is naturally invalidated when dependencies are reinstalled)",
+      "loc": {
+        "heading": "# fsModuleCache <Version>5.0.0</Version>",
+        "lines": [
+          18,
+          18
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "When config and CLI do not set it, the VITEST_FS_MODULE_CACHE environment variable controls the cache.",
+      "quote": "If the config and the CLI do not set this option, Vitest reads it from the `VITEST_FS_MODULE_CACHE` environment variable. Set it to `false` to disable the cache without changing the project",
+      "loc": {
+        "heading": "# fsModuleCache <Version>5.0.0</Version>",
+        "lines": [
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "fsModuleCache currently does not affect Browser Mode.",
+      "quote": "At the moment, this option does not affect [the browser](/guide/browser/).",
+      "loc": {
+        "heading": "# fsModuleCache <Version>5.0.0</Version>",
+        "lines": [
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "Known issue: the cache key cannot track plugin options, so a plugin that reads outside files can leave the cache stale; a cache key generator works around it.",
+      "quote": "At the moment, it is not possible to track your plugin options because there is no standard interface for it. If you have a plugin that relies on things outside the file content or the public configuration (like reading another file or a folder), it's possible that the cache will get stale.",
+      "loc": {
+        "heading": "## Known Issues",
+        "lines": [
+          68,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "pool accepts threads, forks, vmThreads, vmForks; default 'forks'.",
+      "quote": "- **Type:** `'threads' | 'forks' | 'vmThreads' | 'vmForks'` - **Default:** `'forks'`",
+      "loc": {
+        "heading": "# pool",
+        "lines": [
+          12,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "threads pool cannot use process APIs like process.chdir(); native libraries such as Prisma, bcrypt, canvas may segfault, in which case forks is advised.",
+      "quote": "When using threads you are unable to use process related APIs such as `process.chdir()`. … Some libraries written in native languages, such as `Prisma`, `bcrypt` and `canvas`, have problems when running in multiple threads and run into segfaults. In these cases it is advised to use `forks` pool instead.",
+      "loc": {
+        "heading": "## threads",
+        "lines": [
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "forks uses child_process; communication with the main process is slower than threads, but process APIs are available.",
+      "quote": "Similar as `threads` pool but uses `child_process` instead of `worker_threads`. Communication between tests and main process is not as fast as with `threads` pool.",
+      "loc": {
+        "heading": "## forks",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "vmThreads is faster but the VM module is unstable with ESM and leaks memory; workers restart past vmMemoryLimit.",
+      "quote": "This makes tests run faster, but the VM module is unstable when running [ESM code](https://github.com/nodejs/node/issues/37648). Your tests will [leak memory](https://github.com/nodejs/node/issues/33439) - to battle that, workers are restarted when they exceed [`vmMemoryLimit`](/config/vmmemorylimit).",
+      "loc": {
+        "heading": "## vmThreads",
+        "lines": [
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "When a suite is large enough to recycle workers, vmForks is usually noticeably faster than vmThreads.",
+      "quote": "If your test suite is large enough to recycle workers, `vmForks` is usually noticeably faster than `vmThreads`, even though its communication with the main process is slower.",
+      "loc": {
+        "heading": "## vmThreads",
+        "lines": [
+          35,
+          35
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "require() of ES modules works inside vm pools on Node.js 24.9+, except graphs with top-level await (ERR_REQUIRE_ASYNC_MODULE).",
+      "quote": "On Node.js 24.9 and later, `require()` of an ES module is supported inside vm pools",
+      "loc": {
+        "heading": "## vmThreads",
+        "lines": [
+          38,
+          38
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "On large suites that recycle workers regularly, the docs say to prefer vmForks over vmThreads.",
+      "quote": "On large test suites that recycle workers regularly, prefer `vmForks` over `vmThreads`.",
+      "loc": {
+        "heading": "## vmForks",
+        "lines": [
+          75,
+          75
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what an inline project inherits from the root config",
+      "facts": [
+        "F6",
+        "F46",
+        "F21"
+      ],
+      "note": "the announcement and migration guide say inline projects inherit all root options; the projects guide adds that name, projects and root globalSetup are never inherited and tags replace rather than merge"
+    },
+    {
+      "id": "X2",
+      "topic": "when an inline project shares the declaring Vite server",
+      "facts": [
+        "F3",
+        "F49",
+        "F61"
+      ],
+      "note": "announcement and migration guide give only 'does not change the Vite config'; the config page adds extends not pointing to the declaring config and test options (alias, browser, css, deps.*, mode, root) as reasons for a separate server"
+    },
+    {
+      "id": "X3",
+      "topic": "vmThreads versus vmForks for fresh-window-per-file suites",
+      "facts": [
+        "F35",
+        "F74",
+        "F76"
+      ],
+      "note": "the performance guide recommends vmThreads when every file needs a fresh window; the pool config page says vmForks is usually faster once a large suite recycles workers"
+    },
+    {
+      "id": "X4",
+      "topic": "scope of fsModuleCache",
+      "facts": [
+        "F4",
+        "F36",
+        "F68"
+      ],
+      "note": "the announcement and performance guide describe fsModuleCache without limits; the config page says it does not affect Browser Mode"
+    }
+  ]
+}

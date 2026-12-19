@@ -1,0 +1,932 @@
+{
+  "profile": "practitioner",
+  "question": "What concrete worked examples, with real input and output, show how Vue renders and how to make it fast? Vue 3.5.47 stable; Vapor at 3.6.0-rc.19 (a release candidate on 2026-12-16). Find: a template next to its compiled render function showing patch flags, cached static nodes (_cache) and block calls; a keyed list update and what moves; a render function and its JSX equivalent of template features (v-if, v-for, v-model, events, slots, components); v-memo on a large v-for list; shallowRef replacing a large array; the virtual-list libraries the performance guide names; the guide's page-load advice (bundle size, tree-shaking, code splitting, choosing an architecture); update advice (props stability, v-once, v-memo, computed stability); a Vapor component's compiled output and the opt-in steps.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/extras/render-function.html",
+      "cache": "cache/02ea5fcd5160.txt",
+      "fetched": "2026-12-16T08:25:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/best-practices/performance.html",
+      "cache": "cache/aceb021f196f.txt",
+      "fetched": "2026-12-16T08:35:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/guide/extras/rendering-mechanism.html",
+      "cache": "cache/0ca570d2be1a.txt",
+      "fetched": "2026-12-16T08:25:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/CHANGELOG.md",
+      "cache": "cache/0c3c0d3c8cab.txt",
+      "fetched": "2026-12-16T08:26:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core release notes at tag v3.6.0-rc.19)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vuejs.org/api/built-in-directives.html",
+      "cache": "cache/0bbce5775649.txt",
+      "fetched": "2026-12-16T08:26:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference on vuejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://vuejs.org/guide/essentials/list.html",
+      "cache": "cache/14b161dc1f9b.txt",
+      "fetched": "2026-12-16T08:39:32Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/core/blob/v3.5.47/packages/compiler-core/__tests__/transforms/__snapshots__/cacheStatic.spec.ts.snap",
+      "cache": "cache/82ca1ee1f286.txt",
+      "fetched": "2026-12-16T08:39:32Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core compiler-core test snapshots at release tag v3.5.47)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vuejs/core/blob/v3.6.0-rc.19/packages/compiler-vapor/__tests__/__snapshots__/compile.spec.ts.snap",
+      "cache": "cache/fb19249b059e.txt",
+      "fetched": "2026-12-16T08:39:32Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core compiler-vapor test snapshots at release tag v3.6.0-rc.19)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "h() creates a vnode from a type, optional props and children; the guide notes h stands for hyperscript and could be called createVNode().",
+      "quote": "Vue provides an h() function for creating vnodes:",
+      "loc": {
+        "heading": "Creating Vnodes",
+        "lines": [
+          273,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "A template with v-if/v-else becomes a JavaScript ternary in a render function and in JSX.",
+      "quote": "h('div', [ok.value ? h('div', 'yes') : h('span', 'no')])",
+      "loc": {
+        "heading": "v-if",
+        "lines": [
+          541,
+          545
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "A keyed v-for becomes an array map that passes key as a prop in h() or as a key attribute in JSX.",
+      "quote": "return h('li', { key: id }, text) … return <li key={id}>{text}</li>",
+      "loc": {
+        "heading": "v-for",
+        "lines": [
+          570,
+          579
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "In render functions, props named on + uppercase letter are event listeners; onClick corresponds to @click.",
+      "quote": "Props with names that start with on followed by an uppercase letter are treated as event listeners. For example, onClick is the equivalent of @click in templates.",
+      "loc": {
+        "heading": "v-on",
+        "lines": [
+          599,
+          599
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The .passive, .capture and .once modifiers are appended to the event prop name in camelCase, for example onKeyupOnce.",
+      "quote": "For the .passive, .capture, and .once event modifiers, they can be concatenated after the event name using camelCase.",
+      "loc": {
+        "heading": "Event Modifiers",
+        "lines": [
+          623,
+          623
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "To render a component, pass the imported component definition as h()'s first argument; no registration is needed.",
+      "quote": "To create a vnode for a component, the first argument passed to h() should be the component definition. This means when using render functions, it is unnecessary to register components",
+      "loc": {
+        "heading": "Components",
+        "lines": [
+          661,
+          661
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Children of a component are passed as a slot function or an object of slot functions; for named slots null must be passed as props so the object is not taken as props.",
+      "quote": "Instead of an array, we need to pass either a slot function, or an object of slot functions. … notice the `null` is required to avoid",
+      "loc": {
+        "heading": "Passing Slots",
+        "lines": [
+          766,
+          773
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Slots passed as functions are invoked lazily by the child, so the child, not the parent, tracks the slot's dependencies.",
+      "quote": "Passing slots as functions allows them to be invoked lazily by the child component. This leads to the slot's dependencies being tracked by the child instead of the parent, which results in more accurate and efficient updates.",
+      "loc": {
+        "heading": "Passing Slots",
+        "lines": [
+          794,
+          794
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "v-model on a component compiles to a modelValue prop plus an onUpdate:modelValue listener, which a render function must write by hand.",
+      "quote": "The v-model directive is expanded to modelValue and onUpdate:modelValue props during template compilation—we will have to provide these props ourselves:",
+      "loc": {
+        "heading": "v-model",
+        "lines": [
+          852,
+          852
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Vue's JSX transform differs from React's (class and for are allowed, slots differ); TSX needs jsx preserve and, since 3.4, jsxImportSource vue.",
+      "quote": "Vue JSX transform is different from React's JSX transform, so you can't use React's JSX transform in Vue applications. … Starting in Vue 3.4, Vue no longer implicitly registers the global JSX namespace.",
+      "loc": {
+        "heading": "JSX / TSX",
+        "lines": [
+          498,
+          510
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Every vnode in a component tree must be unique; reusing the same vnode object twice is invalid, and a factory function should create copies.",
+      "quote": "All vnodes in the component tree must be unique. That means the following render function is invalid:",
+      "loc": {
+        "heading": "Vnodes Must Be Unique",
+        "lines": [
+          434,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "For load-sensitive use cases the guide advises against a pure client-side SPA and points to SSR or SSG; marketing pages should ship separately as static HTML.",
+      "quote": "If your use case is sensitive to page load performance, avoid shipping it as a pure client-side SPA. You want your server to be directly sending HTML containing the content the users want to see.",
+      "loc": {
+        "heading": "Choosing the Right Architecture",
+        "lines": [
+          293,
+          293
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "With a build step, templates are pre-compiled, so the Vue compiler is not shipped, saving 14kb min+gzipped; unused APIs such as Transition are tree-shaken.",
+      "quote": "if you don't use the built-in <Transition> component, it won't be included in the final production bundle. … When using a build step, templates are pre-compiled so we don't need to ship the Vue compiler to the browser. This saves 14kb min+gzipped JavaScript and avoids the runtime compilation cost.",
+      "loc": {
+        "heading": "Bundle Size and Tree-shaking",
+        "lines": [
+          303,
+          305
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The guide advises ES-module, tree-shakable dependencies (lodash-es over lodash) and names petite-vue (6kb) for build-less progressive enhancement.",
+      "quote": "If using a build step, prefer dependencies that offer ES module formats and are tree-shaking friendly. For example, prefer lodash-es over lodash.",
+      "loc": {
+        "heading": "Bundle Size and Tree-shaking",
+        "lines": [
+          309,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Code splitting uses dynamic import(); defineAsyncComponent creates a separate chunk per component, and lazy loading of route components is strongly recommended.",
+      "quote": "const Foo = defineAsyncComponent(() => import('./Foo.vue')) … For applications using Vue Router, it is strongly recommended to use lazy loading for route components.",
+      "loc": {
+        "heading": "Code Splitting",
+        "lines": [
+          336,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Props stability example: passing :active-id to every ListItem makes all items update when activeId changes; passing a computed :active boolean limits updates to items whose status changed.",
+      "quote": "the problem is that whenever activeId changes, every <ListItem> in the list has to update! … :active=\"item.id === activeId\" /> … Now, for most components the active prop will remain the same when activeId changes, so they no longer need to update.",
+      "loc": {
+        "heading": "Props Stability",
+        "lines": [
+          352,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "v-once skips the whole sub-tree on all future updates; v-memo conditionally skips updates of large sub-trees or v-for lists.",
+      "quote": "The entire sub-tree it is used on will be skipped for all future updates. … v-memo is a built-in directive that can be used to conditionally skip the update of large sub-trees or v-for lists.",
+      "loc": {
+        "heading": "v-once",
+        "lines": [
+          366,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Since Vue 3.4 a computed triggers effects only when its value changes; a computed that returns a new object each time always counts as changed.",
+      "quote": "In Vue 3.4 and above, a computed property will only trigger effects when its computed value has changed from the previous one.",
+      "loc": {
+        "heading": "Computed Stability",
+        "lines": [
+          374,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The guide names three community list-virtualization libraries: vue-virtual-scroller, vue-virtual-scroll-grid and vueuc/VVirtualList.",
+      "quote": "there are existing community libraries that you can directly use: vue-virtual-scroller vue-virtual-scroll-grid vueuc/VVirtualList",
+      "loc": {
+        "heading": "Virtualize Large Lists",
+        "lines": [
+          424,
+          430
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Deep reactivity overhead becomes noticeable around renders that access 100,000+ properties; shallowRef/shallowReactive make only the root reactive.",
+      "quote": "This typically becomes noticeable when dealing with large arrays of deeply nested objects, where a single render needs to access 100,000+ properties, so it should only affect very specific use cases.",
+      "loc": {
+        "heading": "Reduce Reactivity Overhead for Large Immutable Structures",
+        "lines": [
+          434,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "With shallowRef, push() and nested mutation do not trigger updates; replacing .value with a new array does.",
+      "quote": "updates can only be triggered by replacing the root state: … this won't trigger updates … shallowArray.value.push(newObject) … this does: … shallowArray.value = [",
+      "loc": {
+        "heading": "Reduce Reactivity Overhead for Large Immutable Structures",
+        "lines": [
+          436,
+          446
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Component instances cost much more than plain DOM nodes; removing an unneeded abstraction matters most in large lists.",
+      "quote": "component instances are much more expensive than plain DOM nodes, and creating too many of them due to abstraction patterns will incur performance costs.",
+      "loc": {
+        "heading": "Avoid Unnecessary Component Abstractions",
+        "lines": [
+          461,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S2",
+      "summary": "A computed can return its oldValue when nothing changed, but must do the full computation first so the same dependencies are collected each run.",
+      "quote": "Note that you should always perform the full computation before comparing and returning the old value, so that the same dependencies can be collected on every run.",
+      "loc": {
+        "heading": "Computed Stability",
+        "lines": [
+          412,
+          412
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The render pipeline has three steps: compile templates to render functions, mount (run render, build DOM inside a reactive effect), and patch on dependency change.",
+      "quote": "Compile: Vue templates are compiled into render functions: functions that return virtual DOM trees. … Patch: When a dependency used during mount changes, the effect re-runs.",
+      "loc": {
+        "heading": "Render Pipeline",
+        "lines": [
+          272,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Patch is Vue's name for comparing two vnode trees and applying differences, also called diffing or reconciliation.",
+      "quote": "This process is called patch, also known as \"diffing\" or \"reconciliation\".",
+      "loc": {
+        "heading": "Virtual DOM",
+        "lines": [
+          264,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Static nodes are created at first render, cached and reused; diffing them is skipped when old and new vnode are the same.",
+      "quote": "The renderer creates these vnodes during the initial render, caches them, and reuses the same vnodes for every subsequent re-render. The renderer is also able to completely skip diffing them when it notices the old vnode and the new vnode are the same one.",
+      "loc": {
+        "heading": "Cache Static",
+        "lines": [
+          311,
+          311
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Enough consecutive static elements are condensed into one static vnode holding an HTML string, mounted via innerHTML.",
+      "quote": "when there are enough consecutive static elements, they will be condensed into a single \"static vnode\" that contains the plain HTML string for all these nodes (Example). These static vnodes are mounted by directly setting innerHTML.",
+      "loc": {
+        "heading": "Cache Static",
+        "lines": [
+          313,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Compiled output example: a div with :class compiles to createElementVNode with patch flag 2 (CLASS) as the last argument; the runtime tests flags bitwise.",
+      "quote": "}, null, 2 /* CLASS */) … The last argument, 2, is a patch flag. An element can have multiple patch flags, which will be merged into a single number.",
+      "loc": {
+        "heading": "Patch Flags",
+        "lines": [
+          336,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "A multi-root template compiles to an openBlock/createElementBlock Fragment with flag 64 (STABLE_FRAGMENT), letting the runtime skip child-order reconciliation.",
+      "quote": "return (_openBlock(), _createElementBlock(_Fragment, null, [ /* children */ ], 64 /* STABLE_FRAGMENT */)) } … The runtime can thus completely skip child-order reconciliation for the root fragment.",
+      "loc": {
+        "heading": "Patch Flags",
+        "lines": [
+          351,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "A block tracks all descendant nodes with patch flags in a flattened array, so re-render walks only dynamic nodes (tree flattening).",
+      "quote": "Each block tracks any descendant nodes (not just direct children) that have patch flags.",
+      "loc": {
+        "heading": "Tree Flattening",
+        "lines": [
+          371,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "v-if and v-for start new blocks; a child block is tracked in its parent block's dynamic-descendant array.",
+      "quote": "v-if and v-for directives will create new block nodes: … A child block is tracked inside the parent block's array of dynamic descendants. This retains a stable structure for the parent block.",
+      "loc": {
+        "heading": "Tree Flattening",
+        "lines": [
+          390,
+          401
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Vapor Mode works for template-only SFCs and <script setup> SFCs, not the Options API; opt in with <script setup vapor>, its shorthand <script vapor>, or <template vapor>.",
+      "quote": "Vapor Mode supports template-only SFCs and SFCs using `<script setup>`; the Options API is not supported. … `<script vapor>` is shorthand for `<script setup vapor>`: … The `vapor` marker can also be placed on the template, enabling Vapor compilation for the entire SFC:",
+      "loc": {
+        "heading": "Opting In to Vapor Mode",
+        "lines": [
+          833,
+          849
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "An all-Vapor app starts with createVaporApp(App).mount('#app') and so avoids the Virtual DOM runtime code.",
+      "quote": "createVaporApp(App).mount('#app') … Apps created this way avoid pulling in the Virtual DOM runtime code and allow the baseline bundle size to be drastically reduced.",
+      "loc": {
+        "heading": "Pure Vapor Applications",
+        "lines": [
+          867,
+          870
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Vapor components inside a createApp() app require vaporInteropPlugin; installing it in a Vapor app pulls the VDOM runtime back in.",
+      "quote": "createApp(App).use(vaporInteropPlugin).mount('#app') … A Vapor app instance can also install `vaporInteropPlugin` to allow VDOM components to be used inside, but this pulls in the VDOM runtime and offsets the benefits of a smaller bundle.",
+      "loc": {
+        "heading": "Enabling VDOM Interop",
+        "lines": [
+          880,
+          883
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "Render-function and JSX components stay VDOM components and need interop in a Vapor app; the notes recommend distinct regions per rendering mode rather than mixed nesting.",
+      "quote": "Components authored with render functions or JSX remain VDOM components and also require interop when used in a Vapor application. … In general, we recommend having distinct regions in an app where one rendering mode or the other is used, and avoiding mixed nesting as much as possible.",
+      "loc": {
+        "heading": "Enabling VDOM Interop",
+        "lines": [
+          885,
+          889
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "For now the RC notes recommend Vapor for a performance-sensitive page inside an existing app, or for small new all-Vapor apps.",
+      "quote": "Partial usage in existing apps, such as implementing a performance-sensitive page in Vapor Mode. - Building small new apps entirely in Vapor Mode.",
+      "loc": {
+        "heading": "General Stability Notes",
+        "lines": [
+          828,
+          829
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "v-memo is listed among features unsupported or not applicable in Vapor Mode, as are Options API and globalProperties.",
+      "quote": "The following features are currently unsupported or do not apply to Vapor Mode: … - `v-memo`",
+      "loc": {
+        "heading": "Feature Compatibility",
+        "lines": [
+          893,
+          899
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "The rc.1 notes say Vapor delegates eligible events to document, so an ancestor's stopPropagation() stops delegated handlers.",
+      "quote": "Vapor delegates eligible events to `document`. Each element stores its own handler, and a single document listener walks the event path and invokes matching handlers.",
+      "loc": {
+        "heading": "Event Delegation and `stopPropagation()`",
+        "lines": [
+          906,
+          906
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "From 3.6.0-rc.2, Vapor attaches listeners directly by default; document delegation is opt-in per listener with .delegate, and compilerOptions.eventDelegation was removed.",
+      "quote": "DOM event listeners are now attached directly to elements by default. … Use the Vapor-only `.delegate` modifier to opt in for supported static events:",
+      "loc": {
+        "heading": "Vapor event delegation is now opt-in",
+        "lines": [
+          778,
+          780
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "In 3.6.0-rc.13 runtime-core tree-shakes the Vapor interop code when vaporInteropPlugin is not used.",
+      "quote": "**runtime-core:** tree-shake vapor interop code when vaporInteropPlugin is not used",
+      "loc": {
+        "heading": "Performance Improvements",
+        "lines": [
+          340,
+          340
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "v-memo takes a fixed-length dependency array; if all values equal the last render, the sub-tree's updates and even its VNode creation are skipped.",
+      "quote": "If every value in the array was the same as last render, then updates for the entire sub-tree will be skipped. … In fact, even the Virtual DOM VNode creation will also be skipped since the memoized copy of the sub-tree can be reused.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          686,
+          693
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "v-memo with an empty array behaves like v-once; a wrong dependency array can skip needed updates.",
+      "quote": "v-memo with an empty dependency array (v-memo=\"[]\") would be functionally equivalent to v-once.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          695,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Worked example for lists over 1000 items: v-memo=\"[item.id === selected]\" on the keyed v-for element lets unaffected items reuse their VNode; item.id is inferred from :key.",
+      "quote": "<div v-for=\"item in list\" :key=\"item.id\" v-memo=\"[item.id === selected]\"> … This allows every unaffected item to reuse its previous VNode and skip diffing entirely. Note we don't need to include item.id in the memo dependency array here since Vue automatically infers it from the item's :key.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          699,
+          707
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "v-memo must sit on the same element as v-for; it does not work inside v-for.",
+      "quote": "When using v-memo with v-for, make sure they are used on the same element. v-memo does not work inside v-for.",
+      "loc": {
+        "heading": "v-memo",
+        "lines": [
+          711,
+          711
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "v-once renders an element or component once and treats it and its children as static on re-renders.",
+      "quote": "On subsequent re-renders, the element/component and all its children will be treated as static content and skipped.",
+      "loc": {
+        "heading": "v-once",
+        "lines": [
+          653,
+          653
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "Without keys, v-for uses an in-place patch: when order changes, Vue patches each element at its index rather than moving DOM elements.",
+      "quote": "by default it uses an \"in-place patch\" strategy. If the order of the data items has changed, instead of moving the DOM elements to match the order of the items, Vue will patch each element in-place",
+      "loc": {
+        "heading": "Maintaining State with key",
+        "lines": [
+          433,
+          433
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "In-place patch is only suitable when output does not depend on child component state or temporary DOM state such as input values.",
+      "quote": "This default mode is efficient, but only suitable when your list render output does not rely on child component state or temporary DOM state (e.g. form input values).",
+      "loc": {
+        "heading": "Maintaining State with key",
+        "lines": [
+          435,
+          435
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "A unique :key lets Vue track node identity and reuse and reorder existing elements; on <template v-for> the key goes on the template.",
+      "quote": "To give Vue a hint so that it can track each node's identity, and thus reuse and reorder existing elements, you need to provide a unique key attribute for each item:",
+      "loc": {
+        "heading": "Maintaining State with key",
+        "lines": [
+          437,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "Keys should be primitive values (strings, numbers), never objects.",
+      "quote": "The key binding expects primitive values - i.e. strings and numbers. Do not use objects as v-for keys.",
+      "loc": {
+        "heading": "Maintaining State with key",
+        "lines": [
+          457,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "Real 3.5.47 compiler output: a static child is wrapped in _cache[0] inside openBlock/createElementBlock and marked with patch flag -1 (CACHED).",
+      "quote": "return (_openBlock(), _createElementBlock(\"div\", null, [...(_cache[0] || (_cache[0] = [ _createElementVNode(\"span\", { class: \"inline\" }, \"hello\", -1 /* CACHED */)",
+      "loc": {
+        "heading": "exports[`compiler: cacheStatic transform > cache single children array 1`] = `",
+        "lines": [
+          81,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "Static props on an element with dynamic text are hoisted to a module-level _hoisted_1 constant, and the element gets patch flag 1 (TEXT).",
+      "quote": "const _hoisted_1 = { id: \"foo\" } … _createElementVNode(\"div\", _hoisted_1, _toDisplayString(hello), 1 /* TEXT */)",
+      "loc": {
+        "heading": "exports[`compiler: cacheStatic transform > hoist static props for elements with dynamic text children 1`] = `",
+        "lines": [
+          113,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "An element with a dynamic prop is not cached; it gets patch flag 8 (PROPS) plus a hoisted list of dynamic prop names.",
+      "quote": "const _hoisted_1 = [\"id\"] … _createElementVNode(\"div\", { id: foo }, null, 8 /* PROPS */, _hoisted_1)",
+      "loc": {
+        "heading": "exports[`compiler: cacheStatic transform > should NOT cache element with dynamic props (but hoist the props list) 1`] = `",
+        "lines": [
+          366,
+          373
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "A dynamic ref yields patch flag 512 (NEED_PATCH); components are not cached and compile to createVNode.",
+      "quote": "_createElementVNode(\"div\", { ref: foo }, null, 512 /* NEED_PATCH */)",
+      "loc": {
+        "heading": "exports[`compiler: cacheStatic transform > should NOT cache element with dynamic ref 1`] = `",
+        "lines": [
+          387,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "A v-if branch compiles to its own openBlock/createElementBlock with a key in hoisted props, and a v-if comment vnode for the false branch.",
+      "quote": "? (_openBlock(), _createElementBlock(\"div\", _hoisted_1, [...(_cache[0] || (_cache[0] = [ … : _createCommentVNode(\"v-if\", true)",
+      "loc": {
+        "heading": "exports[`compiler: cacheStatic transform > should cache v-if props/children if static 1`] = `",
+        "lines": [
+          397,
+          411
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "An unkeyed v-for compiles to openBlock(true) + a Fragment built with renderList and patch flag 256 (UNKEYED_FRAGMENT); each item is its own block.",
+      "quote": "(_openBlock(true), _createElementBlock(_Fragment, null, _renderList(list, (i) => { … }), 256 /* UNKEYED_FRAGMENT */))",
+      "loc": {
+        "heading": "exports[`compiler: cacheStatic transform > should hoist v-for children if static 1`] = `",
+        "lines": [
+          454,
+          458
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "A dev-mode root fragment carries merged flags 2112 (STABLE_FRAGMENT, DEV_ROOT_FRAGMENT).",
+      "quote": "], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))",
+      "loc": {
+        "heading": "exports[`compiler: cacheStatic transform > should hoist props for root with single element excluding comments 1`] = `",
+        "lines": [
+          438,
+          438
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S8",
+      "summary": "Real 3.6.0-rc.19 Vapor output for a static template: one _template() HTML string, cloned by the render function, with no vnodes.",
+      "quote": "const t0 = _template(\"<div><p>hello</p><input><span>\", 3) export function render(_ctx) { const n0 = t0() return n0",
+      "loc": {
+        "heading": "exports[`compile > static template 1`] = `",
+        "lines": [
+          571,
+          575
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S8",
+      "summary": "Vapor output for a div with a dynamic id and text: the template is cloned once, and a renderEffect calls setProp and setText directly on DOM nodes.",
+      "quote": "const t0 = _template(\"<div> \", 1) export function render(_ctx) { const n0 = t0() const x0 = _txt(n0) _renderEffect(() => { _setProp(n0, \"id\", _ctx.foo) _setText(x0, _toDisplayString(_ctx.bar)) })",
+      "loc": {
+        "heading": "exports[`compile > execution order > basic 1`] = `",
+        "lines": [
+          262,
+          270
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S8",
+      "summary": "Vapor compiles a click handler to an _on(node, \"click\", …) call on the element.",
+      "quote": "_on(n0, \"click\", e => _ctx.handleClick(e))",
+      "loc": {
+        "heading": "exports[`compile > dynamic root nodes and interpolation 1`] = `",
+        "lines": [
+          207,
+          207
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S8",
+      "summary": "Vapor compiles keyed v-for to _createFor(source, render-item, key function, flag 8 IS_SINGLE_NODE), and v-if to _createIf.",
+      "quote": "const n0 = _createFor(() => (_ctx.rows), (_for_item0) => { … }, (row) => (row.id), 8 /* IS_SINGLE_NODE */)",
+      "loc": {
+        "heading": "exports[`compile > expression parsing > keeps member selector source offsets after prefixing 1`] = `",
+        "lines": [
+          398,
+          404
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S8",
+      "summary": "In Vapor output, v-if becomes _createIf with a condition getter and branch function, and v-model on an input becomes _applyTextModel.",
+      "quote": "const n1 = _createIf(() => (_ctx.ok), () => { … _applyTextModel(n5, () => (_ctx.text), _value => (_ctx.text = _value))",
+      "loc": {
+        "heading": "exports[`compile > execution order > applies custom directives after props, children and v-model 1`] = `",
+        "lines": [
+          248,
+          254
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S8",
+      "summary": "A component with a named slot compiles to _createAssetComponent with an object of slot functions that build DOM and a renderEffect.",
+      "quote": "const n1 = _createAssetComponent(\"Comp\", null, { \"foo\": (_slotProps0) => {",
+      "loc": {
+        "heading": "exports[`compile > expression parsing > v-slot 1`] = `",
+        "lines": [
+          450,
+          451
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does Vapor delegate DOM events to document by default?",
+      "facts": [
+        "F37",
+        "F38"
+      ],
+      "note": "the rc.1 section says Vapor delegates eligible events; the later rc.2 breaking change makes delegation opt-in with .delegate (same changelog, different releases)"
+    },
+    {
+      "id": "X2",
+      "topic": "is v-memo available for large v-for lists?",
+      "facts": [
+        "F42",
+        "F17",
+        "F36"
+      ],
+      "note": "the API reference and performance guide recommend v-memo without a mode condition; the 3.6 RC notes list v-memo as unsupported in Vapor Mode"
+    }
+  ]
+}

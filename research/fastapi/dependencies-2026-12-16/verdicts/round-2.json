@@ -1,0 +1,1163 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (its ✅ claims judged as role 3, the strictest role they summarize)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^tut]",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/",
+      "cache": "cache/5ffb54cb899b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site, claims are about FastAPI"
+    },
+    {
+      "ref": "[^ref]",
+      "url": "https://fastapi.tiangolo.com/reference/dependencies/",
+      "cache": "cache/36a0f3f7549b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own API reference"
+    },
+    {
+      "ref": "[^yield]",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/",
+      "cache": "cache/5c0232ed0be9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^subdeps]",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/sub-dependencies/",
+      "cache": "cache/7c664f58f798.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^adv]",
+      "url": "https://fastapi.tiangolo.com/advanced/advanced-dependencies/",
+      "cache": "cache/532064d9603a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^testing]",
+      "url": "https://fastapi.tiangolo.com/advanced/testing-dependencies/",
+      "cache": "cache/2e8c824b856d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^scopes]",
+      "url": "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/",
+      "cache": "cache/f1d39a4be95c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^bigger]",
+      "url": "https://fastapi.tiangolo.com/tutorial/bigger-applications/",
+      "cache": "cache/18edb09b45bf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^relnotes]",
+      "url": "https://fastapi.tiangolo.com/release-notes/",
+      "cache": "cache/ec26c750570f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's official release notes"
+    },
+    {
+      "ref": "[^classes]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/docs/en/docs/tutorial/dependencies/classes-as-dependencies.md",
+      "cache": "cache/092916805e24.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own repository, docs source at tag 0.168.1"
+    },
+    {
+      "ref": "[^params]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/params.py",
+      "cache": "cache/eb0de2eb28c4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own source code at tag 0.168.1"
+    },
+    {
+      "ref": "[^app]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/applications.py",
+      "cache": "cache/3a23e47051f3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own source code at tag 0.168.1"
+    },
+    {
+      "ref": "[^utils]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/dependencies/utils.py",
+      "cache": "cache/2f78d8b36391.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own source code at tag 0.168.1"
+    },
+    {
+      "ref": "[^models]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/dependencies/models.py",
+      "cache": "cache/40e5dda98c84.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own source code at tag 0.168.1"
+    },
+    {
+      "ref": "[^gh11143]",
+      "url": "https://github.com/fastapi/fastapi/issues/11143",
+      "cache": "cache/1a07663b3423.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^gh6834]",
+      "url": "https://github.com/fastapi/fastapi/discussions/6834",
+      "cache": "cache/0d40fa5ce86b.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^devto-blocking]",
+      "url": "https://dev.to/r9v/one-blocking-call-freezes-every-request-fastapis-def-vs-async-def-52lh",
+      "cache": "cache/b4bd182eda41.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (reader comments from line 126, not relied on)"
+    },
+    {
+      "ref": "[^devto-cache]",
+      "url": "https://dev.to/anas_issath/my-fastapi-dependency-ran-once-when-i-needed-it-twice-1dgd",
+      "cache": "cache/e3f3a90cb0ff.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (reader comments from line 191, not relied on)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 57,
+    "checked_roles_1_5": 57,
+    "claims_role_6": 22,
+    "checked_role_6": 22,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "a dependency (\"dependable\") is a callable that FastAPI calls for you ... builds a tree of them, solves sub-dependencies first, and by default calls a dependency only once per request, passing the cached value to every dependant",
+      "source": "[^tut][^subdeps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI will know to call that sub-dependency only once per request. And it will save the returned value in a \"cache\" and pass it to all the \"dependants\"",
+      "note": "tut: 'that function takes parameters in the same way that path operation functions do', 'a hierarchical tree of dependencies is built'; subdeps: 'solve query_extractor first'."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "A dependency with yield ends after the response is sent (scope=\"request\"), before it (scope=\"function\"), or at shutdown (scope=\"lifespan\")",
+      "source": "[^ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"function\": ... end the dependency after the path operation function ends, but before the response is sent back to the client.",
+      "note": "Same page: 'request' ends after the response is sent; 'lifespan' cleanup at shutdown."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "FastAPI's docs define \"Dependency Injection\" as a way for your code to declare the things it requires ... you just pass the function to Depends, with no class to create or registration step",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Notice that you don't have to create a special class and pass it somewhere to FastAPI to \"register\" it or anything similar.",
+      "note": "Definition at tut lines 443-445."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "FastAPI checks that a dependency is a \"callable\" ... processes its parameters the same way as a path operation function's, sub-dependencies included; so a hierarchical tree of dependencies is built and solved on each request",
+      "source": "[^classes][^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it will analyze the parameters for that \"callable\", and process them in the same way as the parameters for a *path operation function*. Including sub-dependencies.",
+      "note": "tut: 'Whenever a new request arrives, FastAPI will take care of: Calling your dependency' and 'a hierarchical tree of dependencies is built'."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Dependency, or \"dependable\": a function that can take all the same parameters that a path operation function can take",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is just a function that can take all the same parameters that a path operation function can take:",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Dependant: the function that declares a dependency, with Depends on one of its parameters, the same way Body or Query are used",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The same way you use Body, Query, etc. with your path operation function parameters, use Depends with a new parameter:",
+      "note": "Heading 'Declare the dependency, in the \"dependant\"'."
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Sub-dependency: a dependency declared by another dependency; FastAPI solves it first and passes its result to the dependant that declared it",
+      "source": "[^subdeps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI will know that it has to solve query_extractor first, to pass the results of that to query_or_cookie_extractor while calling it.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "CommonsDep = Annotated[dict, Depends(common_parameters)], stored once and used in many path operations; standard Python, called a \"type alias\"",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is just standard Python, it's called a \"type alias\", it's actually not specific to FastAPI.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Dependency with yield: does extra steps after finishing; yield replaces return and the extra steps go after it",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To do this, use yield instead of return, and write the extra steps (code) after.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A dependencies list on a path operation decorator, on include_router(), or on FastAPI() as global dependencies that apply to each path operation, including in sub-routers",
+      "source": "[^app]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A list of global dependencies declared with `Depends()` or ... They apply to each *path operation*, including in sub-routers.",
+      "note": "include_router: 'A list of dependencies for all *path operations* in this router'."
+    },
+    {
+      "id": "C11",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "get_dependant reads the callable's typed signature and analyses each parameter in order",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "endpoint_signature = get_typed_signature(call) ... for param_name, param in signature_params.items(): param_details = analyze_param(",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A parameter that carries Depends becomes a sub-dependant, built by a recursive get_dependant call given the parameter's name, its use_cache and its scope, appended to dependant.dependencies",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "name=param_name, ... use_cache=param_details.depends.use_cache, scope=param_details.depends.scope, ... dependant.dependencies.append(sub_dependant)",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When a Depends() has no dependency argument, the parameter's type annotation becomes the dependency",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if depends.dependency is None: return dataclasses.replace(depends, dependency=annotation)",
+      "note": "_resolve_depends called with type_annotation at line 520."
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Dependencies from a dependencies=[...] list are built by a get_dependant call that passes no name, and a value goes into the call arguments only when the sub-dependant has a name",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if sub_dependant.name is not None: values[sub_dependant.name] = solved",
+      "note": "get_parameterless_sub_dependant calls get_dependant without name."
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "For Security(scopes=...), the sub-dependant receives its own OAuth scopes, and the parent's accumulated scopes are passed down as parent_oauth_scopes",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "own_oauth_scopes=sub_own_oauth_scopes, parent_oauth_scopes=current_scopes,",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Scope mismatches fail with DependencyScopeError: a lifespan dependency whose parameter is not a lifespan dependency, or a request-scoped yield dependency that depends on a function one",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "has a scope of \"request\", it cannot depend on dependencies with scope \"function\".",
+      "note": "Also: 'Lifespan dependency ... requires ... to be a dependency with scope=\"lifespan\"'."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "solve_dependencies walks dependant.dependencies in list order and computes each sub-dependant's cache key first",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "for sub_dependant in dependant.dependencies: sub_dependant_cache_key = _get_cache_key(",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With overrides set, FastAPI looks up the original callable as the key and builds a new dependant from the override's signature, keeping the original's name, scope and concurrency",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ".get(original_call, original_call) ... name=sub_dependant.name, ... scope=sub_dependant.scope, concurrency=sub_dependant.concurrency,",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The sub-dependant's own sub-dependencies are solved recursively before it is called",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "solved_result = await solve_dependencies( request=request, dependant=use_sub_dependant,",
+      "note": "Call happens after, with solved_result.values."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When use_cache is true and the cache key is already in dependency_cache, the stored value is reused",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if sub_dependant.use_cache and sub_dependant_cache_key in dependency_cache: solved = dependency_cache[sub_dependant_cache_key]",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A generator is entered on the request's exit stack, or the function's when scope is function; a coroutine is awaited; anything else runs through run_in_threadpool; max_concurrency wraps the call in the semaphore",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if sub_dependant.scope == \"function\": use_astack = function_astack ... solved = await run_in_threadpool(call, **solved_result.values)",
+      "note": "Semaphore for generators via _contextmanager_with_concurrency_limit."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A value goes into the cache only when its key is not there yet",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if sub_dependant_cache_key not in dependency_cache: dependency_cache[sub_dependant_cache_key] = solved",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A class is never classified as a coroutine callable; for other callables FastAPI inspects __call__, so an instance whose __call__ is async def is awaited",
+      "source": "[^models]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if inspect.isclass(_unwrapped_call(call)): return False dunder_call = getattr(_impartial(call), \"__call__\", None)",
+      "note": "Module comment ties classification to 'whether FastAPI awaits a dependency or runs it in a thread'."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The cache key is a tuple of the callable, the sorted OAuth scopes (only when the dependant uses scopes, otherwise empty) and the computed scope",
+      "source": "[^models]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tuple(sorted(set(_get_oauth_scopes(dependant=dependant)))) if _uses_scopes(...) else () ... dependant.call, scopes_for_cache, _get_computed_scope(dependant=dependant) or \"\",",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The computed scope is the explicit scope when set; otherwise \"request\" for a generator or async-generator callable; otherwise None",
+      "source": "[^models]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if dependant.scope: return dependant.scope if _is_gen_callable(dependant.call) or _is_async_gen_callable(dependant.call): return \"request\" return None",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Router dependencies run first, then decorator, then normal parameter dependencies; global dependencies on FastAPI() are combined with each APIRouter's",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The router dependencies are executed first, then the dependencies in the decorator, and then the normal parameter dependencies.",
+      "note": "Also: 'global dependencies that will be combined with the dependencies for each APIRouter'."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "APIRouters are not \"mounted\": FastAPI combines the router prefixes, dependencies and other metadata when handling requests",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "combines the router prefixes, dependencies, tags, responses, and other metadata when handling requests and generating OpenAPI.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The reference defines the three scopes (table: function ends before the response; request ends after; lifespan called once at startup, cleanup at shutdown)",
+      "source": "[^ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"lifespan\" lets requests share a resource such as a database pool. FastAPI calls the dependency once at startup. If it uses yield, FastAPI runs its cleanup at shutdown.",
+      "note": "All three rows match the reference text."
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A yield dependency with no scope given has the scope \"request\"",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If not specified and the dependency has yield, it will have a scope of \"request\" by default.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In a tree of yield dependencies FastAPI runs each exit code in the correct order: dependency_c needs dependency_b's value, dependency_b needs dependency_a's",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI will make sure that the \"exit code\" in each dependency with yield is run in the correct order.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The docs' execution diagram draws the response returned to the client, then the background tasks, then the dependency returning its connection to the pool",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "operation ->> client: Return response to client ... operation -->> tasks: Send background tasks ... Note over dep: Return the connection to the pool",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If a path operation function raises an exception, HTTPException included, FastAPI passes it back to the yield dependencies it entered, which can catch it and raise a different one",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a path operation function raises an exception, including an HTTPException, FastAPI passes it back to the dependencies with yield that it entered for that request.",
+      "note": "Diagram: 'Can catch exception, raise a new HTTPException, raise other exception'."
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If the dependency catches the exception and neither re-raises nor raises a new one, FastAPI cannot notice there was an exception, the same as in regular Python",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI won't be able to notice there was an exception, the same way that would happen with regular Python:",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A SecurityScopes parameter receives scopes merged parent-first, then each own scope not already present",
+      "source": "[^utils][^models]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "dependant.parent_oauth_scopes.copy() ... for scope in dependant.own_oauth_scopes or []: if scope not in scopes: scopes.append(scope)",
+      "note": "utils: values[security_scopes_param_name] = SecurityScopes(scopes=_get_oauth_scopes(dependant=dependant))."
+    },
+    {
+      "id": "C35",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "SecurityScopes.scopes lists the scopes required by the dependency itself and by all dependencies that use it as a sub-dependency; scope_str is one space-separated string",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a list containing all the scopes required by itself and all the dependencies that use this as a sub-dependency.",
+      "note": "scope_str: 'a single string, containing those scopes separated by spaces'."
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The tutorial uses CommonsDep in both /items/ and /users/, and the type information is kept, so editors and tools such as mypy keep working",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the type information will be preserved, which means that your editor will be able to keep providing you with autocompletion, inline errors, etc. The same for other tools like mypy.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "override_dependency returns {q, skip:5, limit:10}, registered for common_parameters; three requests assert status 200 and the listed params",
+      "source": "[^testing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "response = client.get(\"/items/?q=foo&skip=100&limit=200\") assert response.status_code == 200 ... \"params\": {\"q\": \"foo\", \"skip\": 5, \"limit\": 10},",
+      "note": "All three rows match."
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "FixedContentQueryChecker(\"bar\") stores fixed_content; __call__(self, q: str = \"\") returns whether fixed_content is in q; Depends(checker); endpoint returns fixed_content_in_query",
+      "source": "[^adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "def __call__(self, q: str = \"\"): ... return self.fixed_content in q ... checker = FixedContentQueryChecker(\"bar\")",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "FastAPI calls the instance as checker(q=\"somequery\"), reads __call__ for parameters and sub-dependencies, and never touches __init__",
+      "source": "[^adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In this case, FastAPI won't ever touch or care about __init__, we will use it directly in our code.",
+      "note": "Also 'this __call__ is what FastAPI will use to check for additional parameters and sub-dependencies'."
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "get_current_active_user depends on Security(get_current_user, scopes=[\"me\"]), /users/me/items/ on Security(get_current_active_user, scopes=[\"items\"]), get_current_user raises 401 Not enough permissions",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "for scope in security_scopes.scopes: if scope not in token_data.scopes: raise HTTPException( status_code=status.HTTP_401_UNAUTHORIZED, detail=\"Not enough permissions\",",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "security_scopes.scopes is [\"me\",\"items\"] for read_own_items, [\"me\"] for read_users_me, [] for read_system_status",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "security_scopes.scopes will contain [\"me\", \"items\"] for the path operation read_own_items.",
+      "note": "The other two values are stated in the next two lines."
+    },
+    {
+      "id": "C42",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "With Depends(get_username, scope=\"function\"), the finally block runs after the path operation function returns and before the response is sent",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "close the dependency after the path operation function returns, but before the response is sent.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A shared Depends(get_session, max_concurrency=1, use_cache=False) used twice in the same request gets stuck",
+      "source": "[^adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The first call creates a session. The second call waits for it to close. But the first session can't close until the request finishes",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Depends(dependency=None, *, use_cache=True, scope=None, max_concurrency=None) and its parameter table",
+      "source": "[^ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The value must be a positive integer. The default is None, which means there is no limit.",
+      "note": "Signature, defaults, use_cache and scope meanings all match the reference."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Security(dependency=None, *, scopes=None, use_cache=True) differs from a regular dependency only in that it can declare OAuth2 scopes, integrated with OpenAPI and the docs UI",
+      "source": "[^ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The only difference with a regular dependency is that it can declare OAuth2 scopes that will be integrated with OpenAPI and the automatic UI docs",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Where no scopes are needed, plain Depends is enough, and Security with scopes can also go in a decorator's dependencies list",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The same way you can define a list of Depends in the decorator's dependencies parameter ... you could also use Security with scopes there.",
+      "note": "Also 'we don't have to use Security when we don't need to specify security scopes'."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Depends(scope=\"lifespan\") requires use_cache=True, and max_concurrency must be a positive integer or None; otherwise Depends raises ValueError",
+      "source": "[^params]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "raise ValueError('Depends(scope=\"lifespan\") requires use_cache=True') ... raise ValueError(\"max_concurrency must be a positive integer or None\")",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A lifespan dependency can only use other lifespan ones (cleaned up in reverse order); a request yield dependency can use request or lifespan; a function one can use all three",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A \"lifespan\" dependency can only use other \"lifespan\" dependencies. FastAPI runs their cleanup in reverse order at shutdown.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A lifespan dependency used in a request but not initialized at startup raises DependencyScopeError, whose message says to use TestClient as a context manager",
+      "source": "[^utils]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "f\"Lifespan dependency {sub_dependant.call!r} was not initialized. \" ... \"In tests, use TestClient as a context manager.\"",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Use yield one single time per dependency; if you catch an exception you should re-raise the original unless raising another HTTPException or similar",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you catch an exception in a dependency with yield, unless you are raising another HTTPException or similar, you should re-raise the original exception.",
+      "note": "Modal 'should' kept as on the page."
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Annotated was added in FastAPI 0.95.0, and the docs say to upgrade to at least 0.95.1 before using it",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Make sure you Upgrade the FastAPI version to at least 0.95.1 before using Annotated.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With max_concurrency=5, a sixth call waits without using a worker thread; a yield dependency counts until its code after yield finishes",
+      "source": "[^ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "with max_concurrency=5, a sixth call waits until one of the first five finishes. Waiting doesn't use a worker thread.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "The limit belongs to the Depends() object; each new object, event loop and worker process has its own limit; a cached reuse is not another call",
+      "source": "[^ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each new Depends() object has its own limit, even if it uses the same dependency function. Each event loop and worker process also has its own limit.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "FastAPI runs sub-dependencies before applying the limit, so put max_concurrency on the session-creating dependency, not on a scope=\"lifespan\" pool",
+      "source": "[^adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI runs a dependency's sub-dependencies before applying that dependency's limit.",
+      "note": "Also 'put max_concurrency on the dependency that gives each request a session, not on the one with scope=\"lifespan\"'."
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "dependency_overrides is a plain dict: key the original, value the override; FastAPI calls the override wherever the original is used",
+      "source": "[^testing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The original dependency could be used in a path operation function, a path operation decorator (when you don't use the return value), a .include_router() call, etc.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Reset with app.dependency_overrides = {}; to override only in some tests, set at the start and reset at the end of the test function",
+      "source": "[^testing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can set the override at the beginning of the test (inside the test function) and reset it at the end (at the end of the test function).",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Version table: 0.28.0 cache, 0.106.0, 0.110.0, 0.118.0, 0.121.0, 0.163.0, 0.166.0, 0.167.0, 0.168.0",
+      "source": "[^relnotes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "0.163.0 (2026-11-14) Features ✨ Add dependency concurrency limits with Depends(max_concurrency=...).",
+      "note": "Each row checked against its release entry: 0.28.0 'Implement dependency cache per request', 0.106.0 breaking change, 0.110.0 'require raising again', 0.118.0 revert, 0.121.0 scopes, 0.166.0 lifespan, 0.167.0 Annotated in dependencies=, 0.168.0 context managers."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A dependency declared several times, including a common sub-dependency, is called only once per request; use_cache=False makes it run at every declaration",
+      "source": "[^subdeps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can set the parameter use_cache=False when using Depends:",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "One author's two rate-limit checks became one, users who should have been blocked by the IP limit got through in production; invisible to single-reach tests",
+      "source": "[^devto-cache]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Users who should have been blocked by the IP limit were sailing through.",
+      "note": "Article body (line 64, 165), above the comments line 191; Rank 6 in role 6 is allowed and labeled."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Use use_cache=False for a dependency with side effects or one that must give a fresh value",
+      "source": "[^devto-cache]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a silent bug for dependencies with side effects or ones that must produce a fresh value. For those, pass use_cache=False.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "0.106.0 stopped supporting yield resources in background tasks; before it the exit code ran after the response by design; changed to not hold a resource while the response travels",
+      "source": "[^relnotes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using resources from dependencies with yield in background tasks is no longer supported.",
+      "note": "Same entry explains the design and the network-holding reason."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The docs still describe a background task as normally an independent set of logic with its own resources",
+      "source": "[^adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a background task is normally an independent set of logic that should be handled separately, with its own resources (e.g. its own database connection).",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Create a new database session inside the background task and pass the object's ID",
+      "source": "[^relnotes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you would create a new database session inside of the background task ... you would pass the ID of that object",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Between 0.106.0 and 0.117 a StreamingResponse could not use a session from a yield dependency because the exit code had already closed it",
+      "source": "[^relnotes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the StreamingResponse would not be able to use that session while streaming data because the session would have already been closed in the exit code after yield.",
+      "note": "0.118.0 entry says 'Before FastAPI 0.118.0'; the 0.106.0 entry dates the change."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Users reported a psycopg 'the connection is closed', a middleware commit finding the session closed, a 0.115.4 user citing the middleware docs, a team on 0.105 for 18 months",
+      "source": "[^gh11143]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Is there any update on this, we've been stuck on version 0.105 for 18 months at this point...",
+      "note": "Also 'psycopg.OperationalError: the connection is closed' and 'I noticed the same problem (version 0.115.4)'. Labeled Rank 6 in the doc."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Before 0.110.0 a caught exception was forwarded to the exception handlers automatically; 0.110.0 changed this to fix memory consumption and match regular Python",
+      "source": "[^adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This was changed in version 0.110.0 to fix unhandled memory consumption from forwarded exceptions without a handler (internal server errors), and to make it consistent with the behavior of regular Python code.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The client still gets HTTP 500, but the server has no logs or other indication of the error",
+      "source": "[^yield]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the client will see an HTTP 500 Internal Server Error response as it should, ... but the server will not have any logs or any other indication of what was the error.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "When the exit code itself breaks on receiving an exception, the 0.74.0 notes advise a try/finally block",
+      "source": "[^relnotes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "receiving an exception breaks the code after yield, you can use a block with try and finally:",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Router dependencies, like decorator dependencies, pass no value to the path operation function; used to require authentication for a group",
+      "source": "[^bigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that, much like dependencies in path operation decorators, no value will be passed to your path operation function.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In a 2021 discussion the test ran the original dependency and failed with hello foo == hello bar, while plain functions worked",
+      "source": "[^gh6834]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When I run this test, instead of passing, I get AssertionError hello foo == hello bar.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The accepted answer blames the class for not being hashable and uses @dataclass(frozen=True, eq=True) with an equal instance as the key",
+      "source": "[^gh6834]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's because your NameDependency class isn't hashable (so the lookups in the dependency_overrides dict is failing).",
+      "note": "Doc flags the explanation as Rank 6."
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The docs say the same rules apply to dependencies as to path operation functions",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As dependencies will also be called by FastAPI (the same as your path operation functions), the same rules apply while defining your functions.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A blocking call in a coroutine holds the only loop thread; p99 spiked on every endpoint, /health included, after def became async def",
+      "source": "[^devto-blocking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "p99 spikes on every endpoint at once. Not the heavy ones, all of them, including /health",
+      "note": "Article body line 63, above comments line 126."
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "async def only when everything inside is async, plain def when unsure",
+      "source": "[^devto-blocking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "async def only when everything inside is genuinely async, plain def whenever you're not sure",
+      "note": "Line 124, above comments line 126."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "With the default, a session used only to verify a user is held until a slow StreamingResponse finishes sending",
+      "source": "[^adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In this case, the database session would be held until the response is finished being sent",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Two requests can get stuck when each holds what the other waits for; acquire resources in the same order, since FastAPI applies each limit separately",
+      "source": "[^adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "acquire them in the same order. FastAPI applies each limit separately, it doesn't reserve all the resources a request will need in advance.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "0.80.0 fixed the cache when one dependency is used in Security() and in Depends() with different OAuth2 scopes",
+      "source": "[^relnotes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Fix cached dependencies when using a dependency in Security() and other places (e.g. Depends()) with different OAuth2 scopes.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 0.121.0 entry reads 'support scope=\"request\" for dependencies with yield that exit before the response is sent'",
+      "source": "[^relnotes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Add support for dependencies with scopes, support scope=\"request\" for dependencies with yield that exit before the response is sent.",
+      "note": "Records a same-rank disagreement; doc settles it with the Rank 1 reference."
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Advanced Dependencies page says 0.121.0 added Depends(scope=\"function\") for that early exit",
+      "source": "[^adv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In version 0.121.0, FastAPI added support for Depends(scope=\"function\") for dependencies with yield.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Which scope value 0.121.0 added for exiting before the response",
+      "winner": "[^ref] rank 1 (with [^adv] rank 1): scope=\"function\" exits before the response",
+      "loser": "[^relnotes] rank 1 entry wording 'scope=\"request\" ... exit before the response is sent'",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Why an override keyed on a callable instance does not apply",
+      "winner": "[^utils] rank 1: lookup key is the original callable",
+      "loser": "[^gh6834] rank 6: 'class isn't hashable'",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "What broke between 0.106.0 and 0.118.0",
+      "winner": "[^relnotes] rank 1: StreamingResponse session closed; reverted in 0.118.0",
+      "loser": "[^gh11143] rank 6: middleware and psycopg reports",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Using yield resources in background tasks after 0.118.0",
+      "winner": "[^relnotes]/[^adv] rank 1: background tasks should have their own resources",
+      "loser": "none stated as fact; the [^yield] diagram ordering is noted alongside in role 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.3, 4.5 and 4.6 restate the docs' scenarios in prose without a concrete request and its observed output (4.6 describes a deadlock rather than showing a run); 4.1, 4.2 and 4.4 do show inputs and outputs."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "Failure modes are concrete, but there is no decision table; 6.7 is a bullet list of trade-offs."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 4. Worked examples",
+      "action": "For 4.3 add a concrete request and its response (a probe run, or values the Advanced Dependencies page gives), or relabel 4.3, 4.5 and 4.6 as described scenarios; cite [^adv] / [^yield]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "Turn 6.7 into a decision table (situation | choose | why | source), e.g. 'session only for auth + slow StreamingResponse | scope=\"function\" | releases before the response [^adv]'."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,17 @@
+### nginx proxy_read_timeout 5s, upstream silent 8 s, no heartbeat
++5098ms status 504 content-encoding=- transfer-encoding=-
++5100ms chunk 167 bytes "<html>\r\n<head><title>504 Gateway Time-out</title></head>\r\n<body>\r\n<center><h1>504 Gateway Time-out</h1></center>\r\n<hr><center>nginx/1.29.8</center>\r\n</body>\r\n</html>\r\n"
++5101ms end
+### same, heartbeat comment every 2 s
++2122ms status 200 content-encoding=- transfer-encoding=chunked
++2124ms chunk 6 bytes ": hb\n\n"
++4129ms chunk 6 bytes ": hb\n\n"
++6154ms chunk 6 bytes ": hb\n\n"
++8099ms chunk 21 bytes "data: after silence\n\n"
++8100ms end
+2026/12/16 08:54:49 [error] 22#22: *4 upstream timed out (110: Connection timed out) while reading response header from upstream, client: 172.17.0.1, server: , request: "GET /c/sse/tick?silent=8000 HTTP/1.1", upstream: "http://192.168.65.254:8790/sse/tick?silent=8000", host: "localhost:8792"
+### headers and one comment sent at once, then upstream silent 8 s, no heartbeat
++284ms status 200 content-encoding=- transfer-encoding=chunked
++286ms chunk 8 bytes ": open\n\n"
++5314ms error aborted
+2026/12/16 08:55:28 [error] 22#22: *8 upstream timed out (110: Connection timed out) while reading upstream, client: 172.17.0.1, server: , request: "GET /c/sse/tick?silent=8000&prime=1 HTTP/1.1", upstream: "http://192.168.65.254:8790/sse/tick?silent=8000&prime=1", host: "localhost:8792"

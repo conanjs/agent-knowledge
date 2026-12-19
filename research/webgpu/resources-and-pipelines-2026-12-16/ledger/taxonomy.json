@@ -1,0 +1,1031 @@
+{
+  "profile": "taxonomy",
+  "question": "The names and relations of every WebGPU object in scope, as the W3C WebGPU spec (CR Draft, 16 November 2026) and MDN use them; the terms binding, bind group index, layout 'auto', implicit (default) pipeline layout, attachment, load op / store op, buffer mapping, texture view dimension, canvas texture; which object creates which, and which are immutable once created; the term each later worker should search with.",
+  "terms": [
+    "GPUBuffer",
+    "GPUBufferUsage",
+    "GPUTexture",
+    "GPUTextureView",
+    "GPUTextureUsage",
+    "GPUSampler",
+    "GPUBindGroupLayout",
+    "GPUBindGroup",
+    "GPUPipelineLayout",
+    "GPURenderPipeline",
+    "GPUComputePipeline",
+    "GPUShaderModule",
+    "GPUProgrammableStage",
+    "GPUCommandEncoder",
+    "GPURenderPassEncoder",
+    "GPUComputePassEncoder",
+    "GPURenderBundle",
+    "GPURenderBundleEncoder",
+    "GPUCommandBuffer",
+    "GPUQueue",
+    "GPUCanvasContext",
+    "GPUCanvasConfiguration",
+    "binding number",
+    "bind group index",
+    "@group / @binding",
+    "GPUAutoLayoutMode \"auto\"",
+    "default pipeline layout",
+    "getBindGroupLayout",
+    "color attachment",
+    "depth/stencil attachment",
+    "GPULoadOp",
+    "GPUStoreOp",
+    "buffer mapping",
+    "mapAsync",
+    "getMappedRange",
+    "mappedAtCreation",
+    "GPUTextureViewDimension",
+    "current texture",
+    "getCurrentTexture",
+    "supported context formats",
+    "encoder state",
+    "immutable property",
+    "immediate pipeline creation",
+    "WGSL"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.w3.org/TR/webgpu/",
+      "cache": "cache/5f71975aec06.txt",
+      "fetched": "2026-12-16T08:24:41Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebGPU_API",
+      "cache": "cache/57c5e67d5d96.txt",
+      "fetched": "2026-12-16T08:24:41Z",
+      "tier": "A",
+      "rank": 3,
+      "rule": "developer.mozilla.org/en-US/docs/",
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/GPUDevice",
+      "cache": "cache/239b3694feed.txt",
+      "fetched": "2026-12-16T08:25:29Z",
+      "tier": "A",
+      "rank": 3,
+      "rule": "developer.mozilla.org/en-US/docs/",
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/GPUCommandEncoder",
+      "cache": "cache/4858c0a57073.txt",
+      "fetched": "2026-12-16T08:25:29Z",
+      "tier": "A",
+      "rank": 3,
+      "rule": "developer.mozilla.org/en-US/docs/",
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://gpuweb.github.io/gpuweb/explainer/",
+      "cache": "cache/97ed0ab75020.txt",
+      "fetched": "2026-12-16T08:25:29Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (WebGPU Explainer, published by the GPU for the Web Community Group on the gpuweb project site)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://en.wikipedia.org/wiki/WebGPU",
+      "cache": "cache/ef4110fe7253.txt",
+      "fetched": "2026-12-16T08:25:29Z",
+      "tier": "A",
+      "rank": 5,
+      "rule": "*.wikipedia.org/",
+      "rank_basis": "tier A: *.wikipedia.org/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The spec defines an 'immutable property' of a WebGPU object as a read-only slot set when the object is initialized, readable from any timeline.",
+      "quote": "immutable property A read-only slot set during initialization of the object. It can be accessed from any timeline.",
+      "loc": {
+        "heading": "3.1.2. WebGPU Objects",
+        "lines": [
+          1001,
+          1003
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "GPUDevice is the factory for resources (createBuffer, createTexture, createSampler) and exposes its GPUQueue as the queue attribute.",
+      "quote": "[SameObject] readonly attribute GPUQueue queue; … GPUBuffer createBuffer(GPUBufferDescriptor descriptor); GPUTexture createTexture(GPUTextureDescriptor descriptor); GPUSampler createSampler(optional GPUSamplerDescriptor descriptor = {});",
+      "loc": {
+        "heading": "4.4. GPUDevice",
+        "lines": [
+          3557,
+          3563
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The same GPUDevice interface declares the creation methods for bind group layouts, pipeline layouts, bind groups, shader modules, pipelines, command encoders and render bundle encoders.",
+      "quote": "GPUBindGroupLayout createBindGroupLayout(GPUBindGroupLayoutDescriptor descriptor); GPUPipelineLayout createPipelineLayout(GPUPipelineLayoutDescriptor descriptor); GPUBindGroup createBindGroup(GPUBindGroupDescriptor descriptor); GPUShaderModule createShaderModule(GPUShaderModuleDescriptor descriptor); GPUComputePipeline createComputePipeline(GPUComputePipelineDescriptor descriptor); GPURenderPipeline createRenderPipeline(GPURenderPipelineDescriptor descriptor);",
+      "loc": {
+        "heading": "4.4. GPUDevice",
+        "lines": [
+          3566,
+          3572
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "GPUDevice also declares createCommandEncoder and createRenderBundleEncoder.",
+      "quote": "GPUCommandEncoder createCommandEncoder(optional GPUCommandEncoderDescriptor descriptor = {}); GPURenderBundleEncoder createRenderBundleEncoder(GPURenderBundleEncoderDescriptor descriptor);",
+      "loc": {
+        "heading": "4.4. GPUDevice",
+        "lines": [
+          3576,
+          3577
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "A GPUBuffer is a block of linearly laid-out memory; some buffers can be mapped, exposing the memory as an ArrayBuffer called its mapping. Buffers are created with createBuffer() and may be mappedAtCreation.",
+      "quote": "A GPUBuffer represents a block of memory that can be used in GPU operations. Data is stored in linear layout, … Some GPUBuffers can be mapped which makes the block of memory accessible via an ArrayBuffer called its mapping. GPUBuffers are created via createBuffer(). Buffers may be mappedAtCreation.",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3728,
+          3736
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "A GPUBuffer's size and usage are immutable properties; its mapState is a content timeline property, so mapping state changes over the buffer's life.",
+      "quote": "GPUBuffer has the following immutable properties: size, of type GPUSize64Out, readonly The length of the GPUBuffer allocation in bytes. usage, of type GPUFlagsConstant, readonly The allowed usages for this GPUBuffer. GPUBuffer has the following content timeline properties: mapState, of type GPUBufferMapState, readonly",
+      "loc": {
+        "heading": "5.1. GPUBuffer",
+        "lines": [
+          3759,
+          3771
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "GPUBufferUsage is a namespace of flag constants (MAP_READ through QUERY_RESOLVE) that decide how a buffer may be used after creation.",
+      "quote": "namespace GPUBufferUsage { const GPUFlagsConstant MAP_READ = 0x0001; const GPUFlagsConstant MAP_WRITE = 0x0002; const GPUFlagsConstant COPY_SRC = 0x0004; const GPUFlagsConstant COPY_DST = 0x0008; const GPUFlagsConstant INDEX = 0x0010; const GPUFlagsConstant VERTEX = 0x0020; const GPUFlagsConstant UNIFORM = 0x0040; const GPUFlagsConstant STORAGE = 0x0080; const GPUFlagsConstant INDIRECT = 0x0100; const GPUFlagsConstant QUERY_RESOLVE = 0x0200; }; The GPUBufferUsage flags determine how a GPUBuffer may be used after its creation:",
+      "loc": {
+        "heading": "5.1.2. Buffer Usages",
+        "lines": [
+          3918,
+          3931
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Buffer mapping: the application requests a map asynchronously with mapAsync(); a mapped buffer cannot be used by the GPU and must be unmapped with unmap() before work using it is submitted; getMappedRange() gives ArrayBuffer access.",
+      "quote": "Mapping a GPUBuffer is requested asynchronously with mapAsync() so that the user agent can ensure the GPU finished using the GPUBuffer before the application can access its content. A mapped GPUBuffer cannot be used by the GPU and must be unmapped using unmap() before work using it can be submitted to the Queue timeline. Once the GPUBuffer is mapped, the application can synchronously ask for access to ranges of its content with getMappedRange().",
+      "loc": {
+        "heading": "5.2. Buffer Mapping",
+        "lines": [
+          4131,
+          4139
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "A texture is 1d, 2d or 3d arrays of data; how it can be read and written depends on the GPUTextureUsage it is created with; it consists of subresources identified by mip level and (for 2d) array layer and aspect.",
+      "quote": "Textures can be read and written in many ways, depending on the GPUTextureUsage they are created with. … One texture consists of one or more texture subresources, each uniquely identified by a mipmap level and, for 2d textures only, array layer and aspect.",
+      "loc": {
+        "heading": "6.1. GPUTexture",
+        "lines": [
+          4554,
+          4562
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "GPUTexture's width, height, depthOrArrayLayers, mipLevelCount and sampleCount are immutable properties.",
+      "quote": "GPUTexture has the following immutable properties: width, of type GPUIntegerCoordinateOut, readonly",
+      "loc": {
+        "heading": "6.1. GPUTexture",
+        "lines": [
+          4607,
+          4609
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "GPUTextureUsage is a namespace of flags (COPY_SRC, COPY_DST, TEXTURE_BINDING, STORAGE_BINDING, RENDER_ATTACHMENT, TRANSIENT_ATTACHMENT) that decide how a texture may be used after creation.",
+      "quote": "namespace GPUTextureUsage { const GPUFlagsConstant COPY_SRC = 0x01; const GPUFlagsConstant COPY_DST = 0x02; const GPUFlagsConstant TEXTURE_BINDING = 0x04; const GPUFlagsConstant STORAGE_BINDING = 0x08; const GPUFlagsConstant RENDER_ATTACHMENT = 0x10; const GPUFlagsConstant TRANSIENT_ATTACHMENT = 0x20; }; The GPUTextureUsage flags determine how a GPUTexture may be used after its creation:",
+      "loc": {
+        "heading": "6.1.2. Texture Usages",
+        "lines": [
+          4876,
+          4885
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "A GPUTextureView is a view onto a subset of one GPUTexture's subresources; its texture and descriptor are immutable properties. It is created by GPUTexture.createView().",
+      "quote": "A GPUTextureView is a view onto some subset of the texture subresources defined by a particular GPUTexture. … GPUTextureView has the following immutable properties: [[texture]], readonly The GPUTexture into which this is a view. [[descriptor]], readonly The GPUTextureViewDescriptor describing this texture view.",
+      "loc": {
+        "heading": "6.2. GPUTextureView",
+        "lines": [
+          5215,
+          5231
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "createView() creates a GPUTextureView.",
+      "quote": "createView(descriptor) Creates a GPUTextureView.",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5468,
+          5470
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "The texture view dimension (GPUTextureViewDimension) says how the texture is viewed: 1d, 2d, 2d-array, cube, cube-array or 3d.",
+      "quote": "dimension, of type GPUTextureViewDimension The dimension to view the texture as.",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5286,
+          5288
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "The six GPUTextureViewDimension values.",
+      "quote": "enum GPUTextureViewDimension { \"1d\", \"2d\", \"2d-array\", \"cube\", \"cube-array\", \"3d\", };",
+      "loc": {
+        "heading": "6.2.1. Texture View Creation",
+        "lines": [
+          5345,
+          5352
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "A GPUSampler holds transformation and filtering information a shader uses to interpret texture data; it is created by createSampler() and its descriptor is immutable.",
+      "quote": "A GPUSampler encodes transformations and filtering information that can be used in a shader to interpret texture resource data. GPUSamplers are created via createSampler(). … GPUSampler has the following immutable properties: [[descriptor]], of type GPUSamplerDescriptor, readonly",
+      "loc": {
+        "heading": "7.1. GPUSampler",
+        "lines": [
+          6225,
+          6237
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "A GPUBindGroupLayout defines the interface between the resources bound in a GPUBindGroup and their accessibility in shader stages; its descriptor is immutable; it is created by GPUDevice.createBindGroupLayout().",
+      "quote": "A GPUBindGroupLayout defines the interface between a set of resources bound in a GPUBindGroup and their accessibility in shader stages. … GPUBindGroupLayout has the following immutable properties: [[descriptor]], of type GPUBindGroupLayoutDescriptor, readonly 8.1.1. Bind Group Layout Creation A GPUBindGroupLayout is created via GPUDevice.createBindGroupLayout().",
+      "loc": {
+        "heading": "8.1. GPUBindGroupLayout",
+        "lines": [
+          6508,
+          6521
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "The 'binding' of a bind group layout entry is a unique identifier within the layout that corresponds to a GPUBindGroupEntry.binding and to a WGSL @binding attribute in the shader module.",
+      "quote": "binding, of type GPUIndex32 A unique identifier for a resource binding within the GPUBindGroupLayout, corresponding to a GPUBindGroupEntry.binding and a @binding attribute in the GPUShaderModule.",
+      "loc": {
+        "heading": "8.1.1. Bind Group Layout Creation",
+        "lines": [
+          6549,
+          6553
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "A GPUBindGroup defines a set of resources bound together and how they are used in shader stages; its layout and entries are readonly slots set at creation.",
+      "quote": "A GPUBindGroup defines a set of resources to be bound together in a group and how the resources are used in shader stages. … GPUBindGroup has the following device timeline properties: [[layout]], of type GPUBindGroupLayout, readonly The GPUBindGroupLayout associated with this GPUBindGroup. [[entries]], of type sequence<GPUBindGroupEntry>, readonly",
+      "loc": {
+        "heading": "8.2. GPUBindGroup",
+        "lines": [
+          7034,
+          7048
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "The bind group descriptor names the GPUBindGroupLayout its entries must conform to; createBindGroup() creates the GPUBindGroup.",
+      "quote": "layout, of type GPUBindGroupLayout The GPUBindGroupLayout the entries of this bind group will conform to.",
+      "loc": {
+        "heading": "8.2.1. Bind Group Creation",
+        "lines": [
+          7098,
+          7100
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "A GPUPipelineLayout maps the bind groups set with setBindGroup() to the pipeline's shaders; a resource's full binding address is shader stage mask, bind group index and binding number; one bind group covers the binding space for a fixed bind group index.",
+      "quote": "A GPUPipelineLayout defines the mapping between resources of all GPUBindGroup objects set up during command encoding in setBindGroup(), and the shaders of the pipeline … The full binding address of a resource can be defined as a trio of: shader stage mask, to which the resource is visible bind group index binding number",
+      "loc": {
+        "heading": "8.3. GPUPipelineLayout",
+        "lines": [
+          7475,
+          7483
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "A GPUBindGroup with its layout covers the binding space at one fixed bind group index, and its bindings must be a superset of what the shader uses at that index.",
+      "quote": "A GPUBindGroup (with the corresponding GPUBindGroupLayout) covers that space for a fixed bind group index. The contained bindings need to be a superset of the resources used by the shader at this bind group index.",
+      "loc": {
+        "heading": "8.3. GPUPipelineLayout",
+        "lines": [
+          7485,
+          7485
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "The pipeline layout's bindGroupLayouts list is indexed by WGSL @group: the Nth element corresponds to @group(N).",
+      "quote": "bindGroupLayouts, of type sequence<GPUBindGroupLayout?> A list of optional GPUBindGroupLayouts the pipeline will use. Each element corresponds to a @group attribute in the GPUShaderModule, with the Nth element corresponding with @group(N).",
+      "loc": {
+        "heading": "8.3.1. Pipeline Layout Creation",
+        "lines": [
+          7540,
+          7544
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "Reusing one GPUPipelineLayout across many pipelines guarantees the user agent need not rebind resources internally when switching between them.",
+      "quote": "Note: using the same GPUPipelineLayout for many GPURenderPipeline or GPUComputePipeline pipelines guarantees that the user agent doesn’t need to rebind any resources internally when there is a switch between these pipelines.",
+      "loc": {
+        "heading": "8.3. GPUPipelineLayout",
+        "lines": [
+          7503,
+          7503
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "A pipeline (GPUComputePipeline or GPURenderPipeline) combines programmable shader stages and fixed-function state, created as a single object and switched with one setPipeline() command.",
+      "quote": "Structurally, the pipeline consists of a sequence of programmable stages (shaders) and fixed-function states, such as the blending modes. … This combination state is created as a single object (a GPUComputePipeline or GPURenderPipeline) and switched using one command (GPUComputePassEncoder.setPipeline() or GPURenderCommandsMixin.setPipeline() respectively).",
+      "loc": {
+        "heading": "10. Pipelines",
+        "lines": [
+          8048,
+          8060
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "A pipeline descriptor's layout is either a GPUPipelineLayout or the GPUAutoLayoutMode value \"auto\"; with \"auto\" the pipeline cannot share GPUBindGroups with any other pipeline.",
+      "quote": "layout, of type (GPUPipelineLayout or GPUAutoLayoutMode) The GPUPipelineLayout for this pipeline, or \"auto\" to generate the pipeline layout automatically. Note: If \"auto\" is used the pipeline cannot share GPUBindGroups with any other pipelines.",
+      "loc": {
+        "heading": "10.1. Base pipelines",
+        "lines": [
+          8172,
+          8178
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "getBindGroupLayout(index) on a pipeline returns a GPUBindGroupLayout compatible with the pipeline's layout at that index.",
+      "quote": "getBindGroupLayout(index) Gets a GPUBindGroupLayout that is compatible with the GPUPipelineBase’s GPUBindGroupLayout at index.",
+      "loc": {
+        "heading": "10.1. Base pipelines",
+        "lines": [
+          8192,
+          8195
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "The spec's name for the layout made by layout \"auto\" is the 'default pipeline layout'; the spec recommends explicit layouts in most cases, says bind groups from default layouts cannot be used with other pipelines, and warns that changing shaders may change the default layout.",
+      "quote": "A GPUPipelineBase object that was created with a layout set to \"auto\" has a default layout created and used instead. Note: Default layouts are provided as a convenience for simple pipelines, but use of explicit layouts is recommended in most cases. Bind groups created from default layouts cannot be used with other pipelines, and the structure of the default layout may change when altering shaders, causing unexpected bind group creation errors.",
+      "loc": {
+        "heading": "10.1.1. Default pipeline layout",
+        "lines": [
+          8247,
+          8253
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "GPUShaderModule enters a pipeline through GPUProgrammableStage.module, which holds the code the stage executes (with an entryPoint).",
+      "quote": "module, of type GPUShaderModule The GPUShaderModule containing the code that this programmable stage will execute.",
+      "loc": {
+        "heading": "10.1.2. GPUProgrammableStage",
+        "lines": [
+          8458,
+          8460
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "createComputePipeline() and createRenderPipeline() use immediate pipeline creation.",
+      "quote": "createRenderPipeline(descriptor) Creates a GPURenderPipeline using immediate pipeline creation.",
+      "loc": {
+        "heading": "10.3.1. Render Pipeline Creation",
+        "lines": [
+          9176,
+          9178
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "Command buffers are pre-recorded lists of GPU commands submitted to a GPUQueue; a GPUCommandBuffer can be submitted only once, and GPURenderBundle is the way to reuse rendering commands.",
+      "quote": "Command buffers are pre-recorded lists of GPU commands (blocks of queue timeline steps) that can be submitted to a GPUQueue for execution. … A GPUCommandBuffer can only be submitted once, at which point it becomes invalidated. To reuse rendering commands across multiple submissions, use GPURenderBundle.",
+      "loc": {
+        "heading": "12. Command Buffers",
+        "lines": [
+          11786,
+          11792
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S1",
+      "summary": "Encoders have an encoder state: open, locked (a GPUCommandEncoder while a render or compute pass is active), or ended; commands in the ended state generate a validation error.",
+      "quote": "The encoder state may be one of the following: \"open\" The encoder is available to encode new commands. \"locked\" The encoder cannot be used, because it is locked by a child encoder: it is a GPUCommandEncoder, and a GPURenderPassEncoder or GPUComputePassEncoder is active. The encoder becomes \"open\" again when the pass is ended. Any command issued in this state invalidates the encoder. \"ended\" The encoder has been ended and new commands can no longer be encoded. Any command issued in this state will generate a validation error.",
+      "loc": {
+        "heading": "13.1. GPUCommandsMixin",
+        "lines": [
+          11847,
+          11865
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S1",
+      "summary": "GPUCommandEncoder creates the pass encoders: beginRenderPass() returns a GPURenderPassEncoder and beginComputePass() returns a GPUComputePassEncoder.",
+      "quote": "interface GPUCommandEncoder { GPURenderPassEncoder beginRenderPass(GPURenderPassDescriptor descriptor); GPUComputePassEncoder beginComputePass(optional GPUComputePassDescriptor descriptor = {});",
+      "loc": {
+        "heading": "13.2. GPUCommandEncoder",
+        "lines": [
+          11897,
+          11899
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S1",
+      "summary": "GPUCommandEncoder.finish() ends recording and returns the GPUCommandBuffer.",
+      "quote": "finish(descriptor) Completes recording of the commands sequence and returns a corresponding GPUCommandBuffer.",
+      "loc": {
+        "heading": "13.7. Finalization",
+        "lines": [
+          12870,
+          12872
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S1",
+      "summary": "setBindGroup(index, bindGroup, …) sets the current bind group for a bind group index.",
+      "quote": "setBindGroup(index, bindGroup, dynamicOffsets) Sets the current GPUBindGroup for the given index.",
+      "loc": {
+        "heading": "14.1. Bind Groups",
+        "lines": [
+          12971,
+          12973
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S1",
+      "summary": "A render pass's colorAttachments list says which color attachments are written; the depthStencilAttachment is written and tested against.",
+      "quote": "The set of GPURenderPassColorAttachment values in this sequence defines which color attachments will be output to when executing this render pass. … The GPURenderPassDepthStencilAttachment value that defines the depth/stencil attachment that will be output to and tested against when executing this render pass.",
+      "loc": {
+        "heading": "17.1.1. Render Pass Encoder Creation",
+        "lines": [
+          14155,
+          14164
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "A color attachment requires a view (a GPUTexture or GPUTextureView), a loadOp and a storeOp; resolveTarget and clearValue are optional.",
+      "quote": "dictionary GPURenderPassColorAttachment { required (GPUTexture or GPUTextureView) view; GPUIntegerCoordinate depthSlice; (GPUTexture or GPUTextureView) resolveTarget; GPUColor clearValue; required GPULoadOp loadOp; required GPUStoreOp storeOp; };",
+      "loc": {
+        "heading": "17.1.1.1. Color Attachments",
+        "lines": [
+          14256,
+          14264
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S1",
+      "summary": "GPULoadOp is \"load\" (keep the existing value) or \"clear\" (load a clear value); the spec recommends \"clear\" when the initial value does not matter.",
+      "quote": "enum GPULoadOp { \"load\", \"clear\", }; \"load\" Loads the existing value for this attachment into the render pass. \"clear\" Loads a clear value for this attachment into the render pass.",
+      "loc": {
+        "heading": "17.1.1.3. Load & Store Operations",
+        "lines": [
+          14542,
+          14553
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S1",
+      "summary": "GPUStoreOp is \"store\" (keep the pass result) or \"discard\" (drop it).",
+      "quote": "enum GPUStoreOp { \"store\", \"discard\", }; \"store\" Stores the resulting value of the render pass for this attachment. \"discard\" Discards the resulting value of the render pass for this attachment.",
+      "loc": {
+        "heading": "17.1.1.3. Load & Store Operations",
+        "lines": [
+          14562,
+          14573
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S1",
+      "summary": "A GPURenderBundle holds a command list that is submitted into a GPURenderPassEncoder when the bundle is executed; bundles are made with GPUDevice.createRenderBundleEncoder().",
+      "quote": "[[command_list]], of type list<GPU command> A list of GPU commands to be submitted to the GPURenderPassEncoder when the GPURenderBundle is executed.",
+      "loc": {
+        "heading": "18.1. GPURenderBundle",
+        "lines": [
+          16016,
+          16019
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S1",
+      "summary": "GPUQueue takes command buffers through submit() and also offers writeBuffer().",
+      "quote": "interface GPUQueue { undefined submit(sequence<GPUCommandBuffer> commandBuffers); Promise<undefined> onSubmittedWorkDone(); undefined writeBuffer(",
+      "loc": {
+        "heading": "19.2. GPUQueue",
+        "lines": [
+          16245,
+          16250
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S1",
+      "summary": "A GPUCanvasContext is obtained from canvas.getContext('webgpu').",
+      "quote": "A GPUCanvasContext object is created via the getContext() method of an HTMLCanvasElement instance by passing the string literal 'webgpu' as its contextType argument.",
+      "loc": {
+        "heading": "21.1. HTMLCanvasElement.getContext()",
+        "lines": [
+          16974,
+          16976
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S1",
+      "summary": "GPUCanvasContext has configure(), unconfigure(), getConfiguration() and getCurrentTexture() (which returns a GPUTexture).",
+      "quote": "undefined configure(GPUCanvasConfiguration configuration); undefined unconfigure(); GPUCanvasConfiguration? getConfiguration(); GPUTexture getCurrentTexture();",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17012,
+          17016
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S1",
+      "summary": "The canvas's current texture is the GPUTexture to draw into for the current frame; after presentation it is destroyed and reset to null so the next getCurrentTexture() creates a new one.",
+      "quote": "[[currentTexture]], of type GPUTexture?, initially null The GPUTexture to draw into for the current frame. It exposes a writable view onto the underlying [[drawingBuffer]]. getCurrentTexture() populates this slot if null, then returns it. In the steady-state of a visible canvas, any changes to the drawing buffer made through the currentTexture get presented when updating the rendering of a WebGPU canvas. At or before that point, the texture is also destroyed and [[currentTexture]] is set to null, signalling that a new one is to be created by the next call to getCurrentTexture().",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17061,
+          17071
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S1",
+      "summary": "The spec calls the texture from getCurrentTexture() the 'canvas texture' and says an application should call getCurrentTexture() in the same task that renders to it.",
+      "quote": "An application should call getCurrentTexture() in the same task that renders to the canvas texture. Otherwise, the texture could get destroyed by these steps before the application is finished rendering to it.",
+      "loc": {
+        "heading": "21.2. GPUCanvasContext",
+        "lines": [
+          17206,
+          17209
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S1",
+      "summary": "GPUCanvasConfiguration requires device and format; usage defaults to RENDER_ATTACHMENT (0x10), viewFormats to [], colorSpace to \"srgb\", alphaMode to \"opaque\".",
+      "quote": "dictionary GPUCanvasConfiguration { required GPUDevice device; required GPUTextureFormat format; GPUTextureUsageFlags usage = 0x10; // GPUTextureUsage.RENDER_ATTACHMENT",
+      "loc": {
+        "heading": "21.4. GPUCanvasConfiguration",
+        "lines": [
+          17460,
+          17463
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S1",
+      "summary": "The supported context formats for a canvas are bgra8unorm, rgba8unorm and rgba16float.",
+      "quote": "The supported context formats are the set of GPUTextureFormats: «\"bgra8unorm\", \"rgba8unorm\", \"rgba16float\"». These formats must be supported when specified as a GPUCanvasConfiguration.format regardless of the given GPUCanvasConfiguration.device.",
+      "loc": {
+        "heading": "21.4. GPUCanvasConfiguration",
+        "lines": [
+          17444,
+          17448
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S2",
+      "summary": "MDN groups the interfaces: GPUBuffer, GPUSampler, GPUShaderModule, GPUTexture and GPUTextureView under 'Representing pipeline resources'; GPUTextureView is a view onto a subset of one GPUTexture's subresources.",
+      "quote": "Representing pipeline resources GPUBuffer Represents a block of memory that can be used to store raw data to use in GPU operations.",
+      "loc": {
+        "heading": "Representing pipeline resources",
+        "lines": [
+          883,
+          887
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S2",
+      "summary": "MDN: a GPUBindGroup is based on a GPUBindGroupLayout; the layout is a template for bind groups; a GPUPipelineLayout defines the bind group layouts a pipeline uses, and bind groups used with it must have compatible layouts.",
+      "quote": "Based on a GPUBindGroupLayout, a GPUBindGroup defines a set of resources to be bound together in a group and how those resources are used in shader stages. GPUBindGroupLayout Defines the structure and purpose of related GPU resources such as buffers that will be used in a pipeline, and is used as a template when creating GPUBindGroups.",
+      "loc": {
+        "heading": "Representing pipelines",
+        "lines": [
+          913,
+          917
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S2",
+      "summary": "MDN: GPUPipelineLayout defines the bind group layouts a pipeline uses; bind groups used during encoding must have compatible layouts.",
+      "quote": "Defines the GPUBindGroupLayouts used by a pipeline. GPUBindGroups used with the pipeline during command encoding must have compatible GPUBindGroupLayouts.",
+      "loc": {
+        "heading": "Representing pipelines",
+        "lines": [
+          925,
+          925
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S2",
+      "summary": "MDN: a GPURenderBundleEncoder pre-records command bundles that can be reused in render passes through executeBundles() as often as needed.",
+      "quote": "Used to pre-record bundles of commands. These can be reused in GPURenderPassEncoders via the executeBundles() method, as many times as required.",
+      "loc": {
+        "heading": "Encoding and submitting commands to the GPU",
+        "lines": [
+          955,
+          955
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S2",
+      "summary": "MDN describes layout \"auto\" as making the pipeline generate an implicit bind group layout from the bindings in the shader code, and an explicit GPUPipelineLayout as the form used in more complex apps.",
+      "quote": "In more complex apps, this would take the form of a GPUPipelineLayout object, created using GPUDevice.createPipelineLayout() … However, we are specifying the auto value, which will cause the pipeline to generate an implicit bind group layout based on any bindings defined in the shader code.",
+      "loc": {
+        "heading": "Define and create the render pipeline",
+        "lines": [
+          567,
+          567
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S2",
+      "summary": "MDN: the implicit layout can be retrieved with GPUComputePipeline.getBindGroupLayout() or GPURenderPipeline.getBindGroupLayout().",
+      "quote": "You could retrieve an implicit layout to use when creating a bind group by calling the GPUComputePipeline.getBindGroupLayout() method.",
+      "loc": {
+        "heading": "Create a bind group layout",
+        "lines": [
+          750,
+          750
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S2",
+      "summary": "MDN's worked render pass uses a texture view as the color attachment target, made with context.getCurrentTexture().createView().",
+      "quote": "A texture view to render into; we create a new view from the <canvas> via context.getCurrentTexture().createView().",
+      "loc": {
+        "heading": "Running a rendering pass",
+        "lines": [
+          608,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S2",
+      "summary": "MDN's frame flow: end the pass with GPURenderPassEncoder.end(), finish() the encoder into a GPUCommandBuffer, and submit it via the device's queue (GPUDevice.queue, GPUQueue.submit()).",
+      "quote": "We invoke the GPUCommandEncoder.finish() method to complete recording of the issued command sequence and encapsulate it into a GPUCommandBuffer object instance. We submit the GPUCommandBuffer to the device's command queue (represented by a GPUQueue instance) to be sent to the GPU.",
+      "loc": {
+        "heading": "Running a rendering pass",
+        "lines": [
+          649,
+          651
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S2",
+      "summary": "MDN: the bind group layout entry's binding slot matches the shader's @binding number.",
+      "quote": "In this case we give the pipeline access to a single memory buffer, tied to binding slot 0 (this matches the relevant binding number in our shader code — @binding(0)), usable in the compute stage of the pipeline, and with the buffer's purpose defined as storage.",
+      "loc": {
+        "heading": "Create a bind group layout",
+        "lines": [
+          717,
+          717
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S3",
+      "summary": "MDN GPUDevice: createBindGroup() builds a GPUBindGroup based on a GPUBindGroupLayout; createPipelineLayout() builds a GPUPipelineLayout from bind group layouts.",
+      "quote": "Creates a GPUBindGroup based on a GPUBindGroupLayout that defines a set of resources to be bound together in a group and how those resources are used in shader stages.",
+      "loc": {
+        "heading": "Instance methods",
+        "lines": [
+          334,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S3",
+      "summary": "MDN GPUDevice: the queue property returns the device's primary GPUQueue.",
+      "quote": "queue Read only Returns the primary GPUQueue for the device.",
+      "loc": {
+        "heading": "Instance properties",
+        "lines": [
+          324,
+          326
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S3",
+      "summary": "MDN GPUDevice: createRenderPipeline() makes a GPURenderPipeline usable in a GPURenderPassEncoder or GPURenderBundleEncoder; createShaderModule() makes a GPUShaderModule from WGSL source.",
+      "quote": "Creates a GPURenderPipeline that can control the vertex and fragment shader stages and be used in a GPURenderPassEncoder or GPURenderBundleEncoder.",
+      "loc": {
+        "heading": "Instance methods",
+        "lines": [
+          370,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S3",
+      "summary": "MDN GPUDevice: createShaderModule() creates a GPUShaderModule from WGSL source code.",
+      "quote": "createShaderModule() Creates a GPUShaderModule from a string of WGSL source code.",
+      "loc": {
+        "heading": "Instance methods",
+        "lines": [
+          380,
+          382
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S4",
+      "summary": "MDN GPUCommandEncoder: created by GPUDevice.createCommandEncoder(); beginRenderPass() returns a GPURenderPassEncoder and beginComputePass() a GPUComputePassEncoder.",
+      "quote": "A GPUCommandEncoder object instance is created via the GPUDevice.createCommandEncoder() property.",
+      "loc": {
+        "heading": "GPUCommandEncoder",
+        "lines": [
+          280,
+          280
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S4",
+      "summary": "MDN GPUCommandEncoder: finish() completes recording and returns a GPUCommandBuffer.",
+      "quote": "finish() Completes recording of the command sequence encoded on this GPUCommandEncoder, returning a corresponding GPUCommandBuffer.",
+      "loc": {
+        "heading": "Instance methods",
+        "lines": [
+          332,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S4",
+      "summary": "MDN GPUCommandEncoder: beginRenderPass() starts a render pass and returns a GPURenderPassEncoder.",
+      "quote": "beginRenderPass() Starts encoding a render pass, returning a GPURenderPassEncoder that can be used to control rendering.",
+      "loc": {
+        "heading": "Instance methods",
+        "lines": [
+          308,
+          310
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "The explainer describes buffer mapping as an ownership transfer between CPU and GPU, where only one side can access the buffer at a time.",
+      "quote": "That’s why GPUBuffer mapping is done as an ownership transfer between the CPU and the GPU. At each instant, only one of the two can access it, so no race is possible.",
+      "loc": {
+        "heading": "3.5.1. CPU-GPU Ownership Transfer",
+        "lines": [
+          807,
+          808
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "The explainer: GPU-side operations are not issued directly but encoded into GPUCommandBuffers via the builder-like GPUCommandEncoder, then sent with queue.submit().",
+      "quote": "These operations are not issued directly; instead, they are encoded into GPUCommandBuffers via the builder-like GPUCommandEncoder interface, then later sent to the GPU with gpuQueue.submit().",
+      "loc": {
+        "heading": "3.7. Command Encoding and Submission",
+        "lines": [
+          1099,
+          1101
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "The explainer: GPUCanvasContext provides a 'current texture' via getCurrentTexture(), a new drawing buffer wrapped in a GPUTexture for the current frame.",
+      "quote": "A GPUCanvasContext provides a \"current texture\" via getCurrentTexture(). For canvas elements, this returns a texture for the current frame: On getCurrentTexture(), a new [[drawingBuffer]] is created if one doesn’t exist for the current frame, wrapped in a GPUTexture, and returned.",
+      "loc": {
+        "heading": "3.10.2. Current Texture",
+        "lines": [
+          1209,
+          1213
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "Wikipedia places the boundary: WebGPU's shading language is WGSL, specified separately by the W3C.",
+      "quote": "WebGPU uses its own shading language called WebGPU Shading Language (WGSL), which is specified separately by the W3C.",
+      "loc": {
+        "heading": "Technology",
+        "lines": [
+          258,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "Wikipedia: WebGPU is a W3C JavaScript API over Vulkan, Metal or Direct3D 12, intended to supersede WebGL.",
+      "quote": "WebGPU is intended to supersede the older WebGL as the main graphics standard for the Web.",
+      "loc": {
+        "heading": "WebGPU",
+        "lines": [
+          247,
+          247
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what layout \"auto\" produces and its restriction",
+      "facts": [
+        "F28",
+        "F26",
+        "F52"
+      ],
+      "note": "The spec calls it the default pipeline layout and says its bind groups cannot be used with other pipelines; the MDN overview calls it an implicit bind group layout and drops that restriction."
+    },
+    {
+      "id": "X2",
+      "topic": "what a color attachment's view may be",
+      "facts": [
+        "F37",
+        "F54"
+      ],
+      "note": "The spec's GPURenderPassColorAttachment.view accepts a GPUTexture or a GPUTextureView; MDN's walk-through describes only a texture view made with createView()."
+    }
+  ]
+}

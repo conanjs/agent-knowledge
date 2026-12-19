@@ -1,0 +1,871 @@
+{
+ "profile": "ground-truth",
+ "question": "In Babylon.js 9 (9.0.0 to 9.40.0, @babylonjs/havok 1.3.14), what are the exact mechanism and API, from the official docs and the source at tag 9.40.0 of github.com/BabylonJS/Babylon.js? Priority: (1) Physics v2 setup, PhysicsBody/PhysicsShape/PhysicsAggregate, motion types, mass properties, PhysicsMaterial, collision and trigger events; (2) ParticleSystem life cycle, emitters, GPUParticleSystem, SolidParticleSystem; (3) raycast/shape cast, constraints, character controller, sub-emitters, ParticleHelper and particle sets.",
+ "terms": [],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics/rigidBodies",
+   "cache": "cache/94a862d98601.txt",
+   "fetched": "2026-12-16T08:28:07Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics/havokPlugin",
+   "cache": "cache/fbe9b6adefdb.txt",
+   "fetched": "2026-12-16T08:39:23Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation; live URL of the seed usingHavok, whose /v2/ and /physics/usingHavok URLs return 404)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/particle_system/particle_system_intro",
+   "cache": "cache/d6b3bac42192.txt",
+   "fetched": "2026-12-16T08:38:15Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Physics/v2/IPhysicsEnginePlugin.ts",
+   "cache": "cache/932f594f2ca0.txt",
+   "fetched": "2026-12-16T08:28:08Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Physics/v2/physicsAggregate.ts",
+   "cache": "cache/d2299eeafb02.txt",
+   "fetched": "2026-12-16T08:47:31Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Physics/v2/physicsBody.ts",
+   "cache": "cache/31b2f90f9b1c.txt",
+   "fetched": "2026-12-16T08:42:13Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/physics/v2/collisionEvents.md",
+   "cache": "cache/a99f7ffe4748.txt",
+   "fetched": "2026-12-16T08:29:52Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (Babylon.js official Documentation repository at a commit)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "A PhysicsBody is the basic simulation object; it can be tied to a TransformNode, which the simulation updates to match the body. Each body needs a PhysicsShape to detect collisions.",
+   "quote": "The most basic object in the physics engine is a body (PhysicsBody), which can be associated with a TransformNode. A body represents an object in the simulation. The simulation processes all bodies, attempts to make them behave in a physically realistic manner, and then updates the TransformNode to match the position of the simulated body. One obvious example is collision detection, which prevents bodies from intersecting. For a pair of bodies to detect collisions, each body needs a shape.",
+   "loc": {
+    "heading": "Core concepts",
+    "lines": [
+     70,
+     70
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "STATIC bodies never move but still affect other bodies; intended for terrain and fixed objects.",
+   "quote": "Static bodies are bodies which never move. Use this motion type for your terrain or any kind of object which should not move, but should still affect other bodies in the engine.",
+   "loc": {
+    "heading": "Motion type",
+    "lines": [
+     84,
+     84
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "DYNAMIC bodies move; forces and velocities apply, and the engine updates their position after each step while resolving collisions and constraints.",
+   "quote": "Dynamic bodies, on the other hand, are bodies which can move. You can apply forces to these bodies and change their velocities yourself. When stepping the physics engine, the velocity of a body will be taken into account when resolving collisions and constraints and, when the simulation step is complete, the position of the body will be updated.",
+   "loc": {
+    "heading": "Motion type",
+    "lines": [
+     86,
+     86
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "ANIMATED bodies move by their velocity like dynamic ones but are not affected by other bodies, while still pushing dynamic bodies and pulling on constraints.",
+   "quote": "However, the difference is that bodies with an animated motion type won't be affected by any other bodies. Animated bodies will still push dynamic bodies out of the way and pull on constraints but the animated body won't be affected by those collisions.",
+   "loc": {
+    "heading": "Motion type",
+    "lines": [
+     88,
+     88
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "Starting a body asleep is only a performance hint, not a guarantee; the engine also puts resting bodies to sleep automatically.",
+   "quote": "However, sleep mode is not an absolute guarantee. Other factors, such as a nearby body that is not sleeping, can cause the body to wake up from this mode, so avoid having behavior that depends on it and use it only as a performance aid. Even if you don't request that a body start in sleep mode, the physics engine will automatically put bodies to sleep when they have come to rest and wake them up when appropriate.",
+   "loc": {
+    "heading": "Sleep mode",
+    "lines": [
+     92,
+     92
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "The PhysicsBody constructor takes the TransformNode, a motion type, a start-asleep boolean and a scene that must have an active physics engine.",
+   "quote": "You can create a body using the PhysicsBody constructor. It takes the TransformNode associated with that body, a motion type (static vs dynamic vs animated), a boolean indicating whether the body will start in sleep mode, and a scene (which needs to have an active Physics Engine).",
+   "loc": {
+    "heading": "Creating a body",
+    "lines": [
+     98,
+     98
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "Mass properties are mass, center of mass, inertia and inertia orientation; Havok can derive them from the shape, so supplying only mass is common.",
+   "quote": "Some physics engines, such as Havok, can automatically determine the mass properties of a body from the body's shape, so it is very common to supply only the mass parameter and allow the engine to derive the rest of the properties (although the engine will also compute a mass if one is not provided).",
+   "loc": {
+    "heading": "Setting the mass of a body",
+    "lines": [
+     119,
+     121
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "For thin-instance bodies set via thinInstanceSetBuffer, the last argument must be false so physics can change the buffers; per-instance scales and mesh-level transforms are not supported.",
+   "quote": "When setting the instance matrix using the thinInstanceSetBuffer method, you have to set the last argument to false. This ensures that the instance buffers are not static, which allows them to be changed by physics.",
+   "loc": {
+    "heading": "Instanced bodies",
+    "lines": [
+     201,
+     203
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "Instanced bodies may not have per-instance scales or a transform on the instanced mesh itself.",
+   "quote": "Currently, it is not supported to have different scales on each thin instance's matrix. It is also not supported to have transformations at the mesh level; i.e., the instanced mesh's position, rotation, and scale values must remain at their defaults.",
+   "loc": {
+    "heading": "Limitations",
+    "lines": [
+     210,
+     210
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "A shape can be reused by many bodies; a body needs a shape to collide. PhysicsShapeSphere takes center (local space), radius and scene.",
+   "quote": "If multiple bodies share the same or similar enough geometry, the same shape can be reused for all of them, greatly increasing performance. A body needs a shape to be able to collide with other objects.",
+   "loc": {
+    "heading": "Shape",
+    "lines": [
+     214,
+     226
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "A physics material holds friction and restitution, is attached to a shape, and both values are non-negative, usually 0 to 1.",
+   "quote": "A Material holds friction and restitution and is associated with a Physics Shape. … Both friction and restitution are non-negative values, usually between 0 and 1, with higher values indicating greater resistance or energy conservation, respectively.",
+   "loc": {
+    "heading": "Material",
+    "lines": [
+     308,
+     314
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "Disposing a node disposes its body, but the shape is not disposed automatically because it may be shared.",
+   "quote": "When a node associated with a Body is disposed, the corresponding Body is also disposed. However, the shape used by the body is not automatically disposed, as the same shape can be used by multiple bodies.",
+   "loc": {
+    "heading": "Disposing of your elements",
+    "lines": [
+     332,
+     332
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "setTargetTransform sets a body's velocity so it reaches a target position and orientation; mostly used with animated bodies.",
+   "quote": "SetTargetTransform is a method available on the PhysicsBody that takes a target position and orientation and sets the body's velocity so it reaches that target.",
+   "loc": {
+    "heading": "SetTargetTransform",
+    "lines": [
+     370,
+     370
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S2",
+   "summary": "Havok is a WebAssembly module shipped as npm @babylonjs/havok and on the CDN; it requires WebAssembly SIMD, unavailable on iOS below 16.4.",
+   "quote": "The engine is available both as the npm package @babylonjs/havok and on our CDN under the URLs https://cdn.babylonjs.com/havok/HavokPhysics_umd.js or https://cdn.babylonjs.com/havok/HavokPhysics_es.js when using the module script. Please note that it requires WebAssembly SIMD, which is not supported on iOS < 16.4.",
+   "loc": {
+    "heading": "The Havok physics engine",
+    "lines": [
+     77,
+     78
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "The docs say the Babylon CDN should not be used in production; apps should serve packages from their own CDN.",
+   "quote": "The CDN should not be used in production environments.",
+   "loc": {
+    "heading": "The Havok physics engine",
+    "lines": [
+     81,
+     81
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "Havok must be initialized before use by calling the function the package exports (HavokPhysics()), which loads the wasm and resolves to an object used to build the plugin.",
+   "quote": "The engine requires initialization before it can be used in Babylon.js. This is done by calling the function returned by the package or the online version. This function initializes the wasm file and returns an object that can be used to initialize Babylon's Havok plugin.",
+   "loc": {
+    "heading": "The Havok physics engine",
+    "lines": [
+     85,
+     85
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "The plugin is created with new HavokPlugin(true, havokInstance) after awaiting HavokPhysics().",
+   "quote": "const havokInstance = await HavokPhysics(); … const havokPlugin = new HavokPlugin(true, havokInstance);",
+   "loc": {
+    "heading": "The Babylon Havok plugin",
+    "lines": [
+     181,
+     183
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "The plugin first looks for an initialized Havok instance in the HK global variable and falls back to the instance passed to the constructor; passing the instance is the recommended way for real projects.",
+   "quote": "the Havok plugin will look in the HK global variable for an initialized Havok instance. If it is available, it will use it to initialize the plugin. If it is not available, it will use the Havok instance passed to the constructor.",
+   "loc": {
+    "heading": "The HK global variable",
+    "lines": [
+     191,
+     191
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "The recommended approach is to pass the Havok instance to the plugin rather than setting the HK global, which the playgrounds use.",
+   "quote": "However, the recommended way for a project you fully control is not to pollute the global namespace and to pass the Havok instance to the plugin.",
+   "loc": {
+    "heading": "The HK global variable",
+    "lines": [
+     198,
+     198
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "Physics is started with scene.enablePhysics(gravityVector, plugin); the example uses gravity (0, -9.8, 0) and creates PhysicsAggregate objects with options such as mass and restitution.",
+   "quote": "scene.enablePhysics(new BABYLON.Vector3(0, -9.8, 0), hk);",
+   "loc": {
+    "heading": "Full in-browser example using the UMD version",
+    "lines": [
+     321,
+     323
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S2",
+   "summary": "The example builds a dynamic sphere aggregate with mass 1 and restitution 0.75 (size derived automatically) and a static box with mass 0.",
+   "quote": "const sphereAggregate = new BABYLON.PhysicsAggregate(sphere, BABYLON.PhysicsShapeType.SPHERE, { mass: 1, restitution: 0.75 }, scene);",
+   "loc": {
+    "heading": "Full in-browser example using the UMD version",
+    "lines": [
+     325,
+     331
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S4",
+   "summary": "PhysicsMotionType enum at 9.40.0 has STATIC, ANIMATED, DYNAMIC in that order (0, 1, 2).",
+   "quote": "export const enum PhysicsMotionType { STATIC, ANIMATED, DYNAMIC, }",
+   "loc": {
+    "heading": "export const enum PhysicsMotionType {",
+    "lines": [
+     355,
+     359
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S4",
+   "summary": "PhysicsPrestepType controls how changes to the attached TransformNode are handled: DISABLED, TELEPORT, ACTION.",
+   "quote": "Indicates how to handle position/rotation change of transform node attached to a physics body … DISABLED, TELEPORT, ACTION,",
+   "loc": {
+    "heading": "export const enum PhysicsMotionType {",
+    "lines": [
+     362,
+     368
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S4",
+   "summary": "PhysicsShapeType enum order: SPHERE, CAPSULE, CYLINDER, BOX, CONVEX_HULL, CONTAINER, MESH, HEIGHTFIELD.",
+   "quote": "export const enum PhysicsShapeType { SPHERE, CAPSULE, CYLINDER, BOX, CONVEX_HULL, CONTAINER, MESH, HEIGHTFIELD, }",
+   "loc": {
+    "heading": "export const enum PhysicsShapeType {",
+    "lines": [
+     116,
+     125
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S4",
+   "summary": "PhysicsEventType string enum at 9.40.0: COLLISION_STARTED, COLLISION_CONTINUED, COLLISION_FINISHED, TRIGGER_ENTERED, TRIGGER_EXITED.",
+   "quote": "COLLISION_STARTED = \"COLLISION_STARTED\", COLLISION_CONTINUED = \"COLLISION_CONTINUED\", COLLISION_FINISHED = \"COLLISION_FINISHED\", TRIGGER_ENTERED = \"TRIGGER_ENTERED\", TRIGGER_EXITED = \"TRIGGER_EXITED\",",
+   "loc": {
+    "heading": "export const enum PhysicsEventType {",
+    "lines": [
+     134,
+     140
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S4",
+   "summary": "Every collision event carries collider, collidedAgainst, their instance indexes and type; IPhysicsCollisionEvent adds point (world position), distance (penetration), impulse and normal.",
+   "quote": "World position where the collision occurred … point: Nullable<Vector3>; … Penetration distance … distance: number; … Impulse value computed by the solver response … impulse: number; … Collision world normal direction … normal: Nullable<Vector3>;",
+   "loc": {
+    "heading": "export interface IPhysicsCollisionEvent extends IBasePhysicsCollisionEvent {",
+    "lines": [
+     173,
+     187
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S4",
+   "summary": "Mass is in kilograms; a mass of zero means infinite mass; if omitted the engine computes it.",
+   "quote": "The total mass of this object, in kilograms. This … affects how easy it is to move the body. A value … of zero will be used as an infinite mass. … If not provided, the physics engine will compute",
+   "loc": {
+    "heading": "export interface PhysicsMassProperties {",
+    "lines": [
+     319,
+     324
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S4",
+   "summary": "centerOfMass is in local space and is the rotation point; engine computes it when omitted.",
+   "quote": "The center of mass, in local space. This is The … point the body will rotate around when applying … an angular velocity. … If not provided, the physics engine will compute",
+   "loc": {
+    "heading": "export interface PhysicsMassProperties {",
+    "lines": [
+     310,
+     315
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S4",
+   "summary": "inertia holds the principal moments of inertia per unit mass; zero on an axis means infinite inertia on that axis; engine computes it when omitted.",
+   "quote": "The principal moments of inertia of this object … for a unit mass. This determines how easy it is … for the body to rotate. A value of zero on any … axis will be used as infinite inertia about that",
+   "loc": {
+    "heading": "export interface PhysicsMassProperties {",
+    "lines": [
+     328,
+     331
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S4",
+   "summary": "PhysicsConstraintType values: BALL_AND_SOCKET=1, DISTANCE=2, HINGE=3, SLIDER=4, LOCK=5, PRISMATIC=6, SIX_DOF=7; SIX_DOF starts with no limits and limits are added via the constraint interfaces.",
+   "quote": "A generic constraint; this starts with no limits on how the bodies can … move relative to each other, but limits can be added via the PhysicsConstraint … SIX_DOF = 7,",
+   "loc": {
+    "heading": "export const enum PhysicsConstraintType {",
+    "lines": [
+     108,
+     112
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S4",
+   "summary": "A hinge keeps pivots aligned plus two angular axes, leaving one axis free to rotate.",
+   "quote": "A hinge constraint will keep the pivot positions aligned as well … as two angular axes. The remaining angular axis will be free to rotate. … HINGE = 3,",
+   "loc": {
+    "heading": "export const enum PhysicsConstraintType {",
+    "lines": [
+     87,
+     90
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S4",
+   "summary": "PhysicsConstraintMotorType is NONE, VELOCITY or POSITION; a motor drives a body to a velocity or a position.",
+   "quote": "Optional motor which attempts to move a body at a specific velocity, or at a specific position */ export const enum PhysicsConstraintMotorType { NONE, VELOCITY, POSITION, }",
+   "loc": {
+    "heading": "export const enum PhysicsShapeType {",
+    "lines": [
+     127,
+     132
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S5",
+   "summary": "PhysicsAggregateParameters: mass is required; friction, restitution, radius, pointA/pointB, extents, rotation, center, mesh, startAsleep and isTriggerShape are optional.",
+   "quote": "export interface PhysicsAggregateParameters { … The mass of the physics aggregate … mass: number;",
+   "loc": {
+    "heading": "export interface PhysicsAggregateParameters {",
+    "lines": [
+     25,
+     29
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S5",
+   "summary": "The aggregate is a helper, like V1 impostors, that creates the body, shape and material for you; less efficient than handling bodies and shapes directly.",
+   "quote": "This is a transition object that works like Physics Plugin V1 Impostors. … This helper instantiates all mandatory physics objects to get a body/shape and material. … It's less efficient than handling body and shapes independently but for prototyping or … a small numbers of physics objects, it's good enough.",
+   "loc": {
+    "heading": "Helper class to create and interact with a PhysicsAggregate.",
+    "lines": [
+     88,
+     91
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S5",
+   "summary": "Constructor signature: (transformNode, type: PhysicsShapeType | PhysicsShape, options = { mass: 0 }, scene?).",
+   "quote": "public transformNode: TransformNode, … public type: PhysicsShapeType | PhysicsShape, options: PhysicsAggregateParameters = { mass: 0 }, private _scene?: Scene",
+   "loc": {
+    "heading": "export class PhysicsAggregate {",
+    "lines": [
+     119,
+     125
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S5",
+   "summary": "Aggregate defaults: mass 0, friction 0.2, restitution 0.2; mass 0 gives a STATIC body, any other mass a DYNAMIC body; startAsleep defaults to false.",
+   "quote": "this._options.mass = this._options.mass === void 0 ? 0 : this._options.mass; this._options.friction = this._options.friction === void 0 ? 0.2 : this._options.friction; this._options.restitution = this._options.restitution === void 0 ? 0.2 : this._options.restitution; const motionType = this._options.mass === 0 ? PhysicsMotionType.STATIC : PhysicsMotionType.DYNAMIC;",
+   "loc": {
+    "heading": "export class PhysicsAggregate {",
+    "lines": [
+     155,
+     159
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S5",
+   "summary": "The aggregate creates a PhysicsBody, sizes options from the node's bounding box, creates a PhysicsShape (or reuses one passed in, which it then won't dispose), sets isTrigger if requested, assigns the material and calls setMassProperties with only the mass.",
+   "quote": "this.material = { friction: this._options.friction, restitution: this._options.restitution }; this.body.shape = this.shape; this.shape.material = this.material; this.body.setMassProperties({ mass: this._options.mass });",
+   "loc": {
+    "heading": "export class PhysicsAggregate {",
+    "lines": [
+     174,
+     178
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S5",
+   "summary": "The aggregate disposes itself when its TransformNode is disposed.",
+   "quote": "this._nodeDisposeObserver = this.transformNode.onDisposeObservable.add(() => { this.dispose(); });",
+   "loc": {
+    "heading": "export class PhysicsAggregate {",
+    "lines": [
+     180,
+     182
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S5",
+   "summary": "For a sphere aggregate under non-uniform scaling the radius becomes half the biggest bounding-box extent, with a warning.",
+   "quote": "Logger.Warn(\"Non uniform scaling is unsupported for sphere shapes. Setting the radius to the biggest bounding box extent.\");",
+   "loc": {
+    "heading": "export class PhysicsAggregate {",
+    "lines": [
+     224,
+     226
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "MESH, CONVEX_HULL and HEIGHTFIELD aggregates need a mesh with vertices (the node itself or options.mesh), otherwise the constructor throws.",
+   "quote": "\"No valid mesh was provided for mesh or convex hull shape parameter. Please provide a mesh with valid geometry (number of vertices greater than 0).\"",
+   "loc": {
+    "heading": "export class PhysicsAggregate {",
+    "lines": [
+     245,
+     253
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S5",
+   "summary": "Creating an aggregate with nonzero mass for a parented node with thin instances logs a warning because physics works in local space.",
+   "quote": "A physics body has been created for an object which has a parent and thin instances. Babylon physics currently works in local space so unexpected issues may occur.",
+   "loc": {
+    "heading": "export class PhysicsAggregate {",
+    "lines": [
+     139,
+     141
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S6",
+   "summary": "The PhysicsBody constructor throws if the scene has no physics engine, if the plugin version is not 2, or if there is no plugin.",
+   "quote": "throw new Error(\"No Physics Engine available.\"); } this._physicsEngine = physicsEngine; if (physicsEngine.getPluginVersion() != 2) { throw new Error(\"Plugin version is incorrect. Expected version 2.\");",
+   "loc": {
+    "heading": "constructor(transformNode: TransformNode, motionType: PhysicsMotionType, startsAsleep: boolean, scene: Scene) {",
+    "lines": [
+     112,
+     116
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S6",
+   "summary": "The constructor sets rotationQuaternion on the node from its Euler rotation if missing, and turns off physics-to-node sync for STATIC bodies.",
+   "quote": "if (!transformNode.rotationQuaternion) { transformNode.rotationQuaternion = Quaternion.FromEulerAngles(transformNode.rotation.x, transformNode.rotation.y, transformNode.rotation.z); }",
+   "loc": {
+    "heading": "constructor(transformNode: TransformNode, motionType: PhysicsMotionType, startsAsleep: boolean, scene: Scene) {",
+    "lines": [
+     124,
+     126
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S6",
+   "summary": "The source advises the TransformNode have no parent for better performance; startsAsleep defaults to false and is not a guarantee.",
+   "quote": "@param transformNode - The Transform Node to construct the physics body for. For better performance, it is advised that this node does not have a parent.",
+   "loc": {
+    "heading": "export class PhysicsBody {",
+    "lines": [
+     94,
+     99
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S6",
+   "summary": "Prestep (copying node translation/rotation into the body) is disabled by default (PhysicsPrestepType.DISABLED); disablePreStep=false switches it to TELEPORT.",
+   "quote": "Disable pre-step that consists in updating Physics Body from Transform Node Translation/Orientation. … True by default for maximum performance.",
+   "loc": {
+    "heading": "export class PhysicsBody {",
+    "lines": [
+     64,
+     72
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S6",
+   "summary": "computeMassProperties computes mass, inertia and center of mass from the body's shapes, giving starting values the user can customize.",
+   "quote": "Computes the mass properties of the physics object, based on the set of physics shapes this body uses.",
+   "loc": {
+    "heading": "export class PhysicsBody {",
+    "lines": [
+     298,
+     306
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S6",
+   "summary": "setMassProperties(massProps, instanceIndex?) applies to all instances when instanceIndex is undefined.",
+   "quote": "@param instanceIndex - The index of the instance to set the mass properties for. If not defined, the mass properties will be set for all instances.",
+   "loc": {
+    "heading": "export class PhysicsBody {",
+    "lines": [
+     313,
+     319
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S6",
+   "summary": "getCollisionObservable fires when a collision starts or continues; getCollisionEndedObservable fires when it finishes; both take an optional instanceIndex.",
+   "quote": "Returns an observable that will be notified for when a collision starts or continues for this PhysicsBody",
+   "loc": {
+    "heading": "export class PhysicsBody {",
+    "lines": [
+     532,
+     547
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S6",
+   "summary": "setCollisionCallbackEnabled(enabled) and setCollisionEndedCallbackEnabled(enabled) switch on the events that feed the body's observables.",
+   "quote": "public setCollisionCallbackEnabled(enabled: boolean): void { this._collisionCBEnabled = enabled; this._physicsPlugin.setCollisionCallbackEnabled(this, enabled); }",
+   "loc": {
+    "heading": "public setCollisionCallbackEnabled(enabled: boolean): void {",
+    "lines": [
+     553,
+     565
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S7",
+   "summary": "Collision callbacks must first be enabled on the body (setCollisionCallbackEnabled for started/continued, setCollisionEndedCallbackEnabled for ended); then use the body's observable or the world-wide plugin.onCollisionObservable, which the docs call more performant.",
+   "quote": "To use collision callbacks, first, the body needs to enable it. This can be achieved with `setCollisionCallbackEnabled`, for the COLLISION_STARTED and COLLISION_CONTINUED events, or with `setCollisionEndedCallbackEnabled` for the COLLISION_ENDED event. Then, we need to obtain the collision Observable by calling `getCollisionObservable` or `getCollisionEndedObservable` on the body. You can have either a body-specific callback or a world-wide callback. The second option requires filtering for the correct body to process, but it is more performant.",
+   "loc": {
+    "heading": "## How to use",
+    "lines": [
+     36,
+     36
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S7",
+   "summary": "Triggers are made by setting isTrigger = true on the shape and creating a body for it; only the world-wide plugin.onTriggerCollisionObservable reports them.",
+   "quote": "you need to mark the **shape** as a trigger by setting the property `isTrigger` to true, and then by creating a body for that shape. There is no body-specific callback for the triggers, only the world-wide callback.",
+   "loc": {
+    "heading": "## How to use",
+    "lines": [
+     62,
+     70
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S7",
+   "summary": "Collision filtering: two shapes collide only if membership & collide mask is nonzero in both directions (filterMembershipMask, filterCollideMask).",
+   "quote": "If this value is zero (i.e. shapeB only collides with categories which shapeA is not a member of) then the shapes will not collide. Note, the engine will also perform the same test with shapeA and shapeB swapped; the shapes will not collide if either shape has a collideMask which prevents collision with the other shape.",
+   "loc": {
+    "heading": "## Collision filtering",
+    "lines": [
+     84,
+     94
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S3",
+   "summary": "new ParticleSystem(name, capacity, scene?) where capacity is the maximum number of live particles; particles emit at a rate, live a lifetime, then are recycled.",
+   "quote": "The creation of a particle system requires a name and a capacity, which is the maximum number of particles alive at the same time in the system. The system is designed to produce particles that emit at a given rate, move, and last for a set lifetime before they are recycled and re-emitted.",
+   "loc": {
+    "heading": "An Introduction to the Particle System",
+    "lines": [
+     72,
+     78
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S3",
+   "summary": "The emitter can be a mesh, abstract mesh or Vector3 and gives the base position; the emitter shape sets the region particles come from.",
+   "quote": "it can be represented by a mesh, an abstract mesh, or even a simple Vector3 position in your scene. The emitter itself is just the base position for emission",
+   "loc": {
+    "heading": "Emitter",
+    "lines": [
+     86,
+     86
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S3",
+   "summary": "stop() halts new emission but live particles finish their lifetime; stop() plus reset() clears them.",
+   "quote": "While this stops the emission of new particles, the ones already emitted will continue to exist up to their time limit. To stop and clear particles at the same time, use",
+   "loc": {
+    "heading": "Example",
+    "lines": [
+     110,
+     114
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S3",
+   "summary": "Delayed start uses start(ms) or startDelay in milliseconds; targetStopDuration limits run time; disposeOnStop disposes after stopping.",
+   "quote": "myParticleSystem.start(3000); //time in milliseconds",
+   "loc": {
+    "heading": "Example",
+    "lines": [
+     128,
+     132
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S3",
+   "summary": "preWarmCycles (default 0) must be set before start; preWarmStepOffset defaults to 1.",
+   "quote": "system.preWarmCycles: Gets or sets a value indicating how many cycles (or frames) must be executed before first rendering (this value has to be set before starting the system). Default is 0 (i.e., no pre-warming).",
+   "loc": {
+    "heading": "Pre-warming",
+    "lines": [
+     154,
+     156
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S3",
+   "summary": "A pre-warm time step that is too large causes problems when particle lifetime is shorter than the step.",
+   "quote": "But keep in mind that too large a time step will introduce issues if the lifetime of a particle is smaller than the time step.",
+   "loc": {
+    "heading": "Pre-warming",
+    "lines": [
+     166,
+     166
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S3",
+   "summary": "From v8.14 the Node Particle Editor produces a NodeParticleSystemSet, loaded with ParseFromSnippetAsync, built with buildAsync(scene) and started with start().",
+   "quote": "Starting from Babylon.js v8.14, you can also design particle systems visually using the Node Particle Editor (NPE).",
+   "loc": {
+    "heading": "Node-Based Particle Systems",
+    "lines": [
+     250,
+     260
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "name of the collision-ended event",
+   "facts": [
+    "F50",
+    "F25"
+   ],
+   "note": "the collisionEvents doc says COLLISION_ENDED in one sentence while its own list and the 9.40.0 PhysicsEventType enum say COLLISION_FINISHED"
+  }
+ ]
+}

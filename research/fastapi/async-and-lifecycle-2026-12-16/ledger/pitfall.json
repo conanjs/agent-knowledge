@@ -1,0 +1,484 @@
+{
+  "profile": "pitfall",
+  "question": "Misconceptions and failure modes in FastAPI's async and lifecycle features (FastAPI 0.168.1, Starlette 1.10.0, AnyIO 4.x), each with its harm and what to do instead: async def always faster; blocking calls in async def; worker thread limit exhaustion; BackgroundTasks for long or must-not-lose jobs; BaseHTTPMiddleware limits; middleware order; on_event mixed with lifespan; WebSocket disconnects and in-memory connection managers with several workers; client disconnects during StreamingResponse; proxies buffering streaming or SSE.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://goshippo.com/blog/why-is-my-fastapi-throughput-so-low",
+      "cache": "cache/ee14cab52217.txt",
+      "fetched": "2026-12-16T08:33:38Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (company engineering blog, Shippo Engineering, 2024-09-11)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/Kludex/starlette/discussions/1729",
+      "cache": "cache/77f83057265a.txt",
+      "fetched": "2026-12-16T08:33:39Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/fastapi/fastapi/discussions/8312",
+      "cache": "cache/4f4abd76fa7a.txt",
+      "fetched": "2026-12-16T08:39:48Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://dev.to/martin_palopoli/how-i-implemented-end-to-end-sse-streaming-from-llm-to-browser-through-nginx-4bjo",
+      "cache": "cache/d9940d76608a.txt",
+      "fetched": "2026-12-16T08:40:27Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "dev.to/",
+      "rank_basis": "tier A: dev.to/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Shippo's team wrongly assumed FastAPI used many OS threads and event loops; in fact async handlers run on one event loop on the main thread, so a blocking SQS call inside an async def handler blocked the whole server.",
+      "quote": "our initial understanding was that FastAPI was using multiple OS threads to handle requests, and there were many event loops to run them on. We couldn’t be more wrong. Async handlers in FastAPI run on a single event loop on the main thread, sync handlers run on a thread pool. This means that while making a request to post a message to SQS we were blocking the whole web server and it couldn’t handle other requests.",
+      "loc": {
+        "heading": "Async and threads",
+        "lines": [
+          152,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Baseline load test of the async def handler with the blocking call (vegeta, 500 requests/s for 5 s): 59% success, 932 ms fastest response, 42 requests per second.",
+      "quote": "vegeta attack -rate 500 -duration 5s … 59% | 932ms | 42 RPS |",
+      "loc": {
+        "heading": "Baseline",
+        "lines": [
+          134,
+          142
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "After moving the blocking call to the thread pool with run_in_threadpool, the same test gave 78% success and 55 requests per second, which the team called a reasonable improvement but not enough.",
+      "quote": "78% | 894ms | 55 RPS | … A reasonable improvement, but still not there.",
+      "loc": {
+        "heading": "Async and threads",
+        "lines": [
+          182,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The post states the FastAPI thread pool defaults to 40 threads; the team raised it to 100 in the lifespan handler by setting AnyIO's default thread limiter total_tokens.",
+      "quote": "By default, the FastAPI thread pool has 40 threads. We decided to increase it to 100.",
+      "loc": {
+        "heading": "Async and threads",
+        "lines": [
+          188,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The limit is changed with to_thread.current_default_thread_limiter().total_tokens inside the lifespan function; with 100 threads the test reached 85% success and 61 requests per second.",
+      "quote": "to_thread.current_default_thread_limiter().total_tokens = workers … 85% | 886ms | 61 RPS |",
+      "loc": {
+        "heading": "Async and threads",
+        "lines": [
+          204,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Profiling showed a dependency that created an SQS client per request was the hidden cost; the post says dependency resolution follows the same async/thread rules, so a synchronous call there still blocked the main server thread.",
+      "quote": "the issue was in producer: Producer = Depends(Producer). The SQS message producer was instantiating a SQS client, which would make a request to validate the queue in SQS. But resolving handler dependencies follows the same async/threading rules explained previously. It meant that we were still blocking the main web server thread with a synchronous call.",
+      "loc": {
+        "heading": "Profiling",
+        "lines": [
+          260,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Creating the SQS client once (a singleton) instead of per request raised the result to 99% success and 150 requests per second.",
+      "quote": "Since we don’t need to instantiate the SQS client for every request, we moved it to a Singleton and got the following results.",
+      "loc": {
+        "heading": "Singleton",
+        "lines": [
+          285,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Final refactor: the handler became a plain def function (run in the thread pool), with an async dependency reading the body, and the thread limit set to 200.",
+      "quote": "DEFAULT_FASTAPI_THREAD_POOL_WORKERS = 200 … def invoice_handler(",
+      "loc": {
+        "heading": "Refactor",
+        "lines": [
+          335,
+          342
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "With that refactor the 500 requests/s, 5 s test reached 100% success at 195 requests per second.",
+      "quote": "100% | 437ms | 195 RPS |",
+      "loc": {
+        "heading": "Refactor",
+        "lines": [
+          363,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "A 4-minute test at 200 requests per second sustained 198 requests per second with 100% success on one worker process.",
+      "quote": "vegeta attack -rate 200 -duration 4m (sustainable 200 RPS) … 100% | 187ms | 198 RPS |",
+      "loc": {
+        "heading": "Refactor",
+        "lines": [
+          369,
+          377
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The post's wrap-up: going from 40 to 200 requests per second came from understanding sync/async handling, raising the worker thread pool size, removing blocking calls from async handlers and dependency resolution, and avoiding explicit thread-pool calls.",
+      "quote": "We were able to go from 40 RPS to sustainable 200 RPS by understanding how FastAPI handles sync/async requests, increasing the worker thread pool size for sync requests, removing blocking calls from async requests and dependency resolution and avoiding explicit calls to the worker thread pool.",
+      "loc": {
+        "heading": "Wrap up",
+        "lines": [
+          381,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "In July 2022 (Starlette at that time), a contributor listed as a remaining BaseHTTPMiddleware limitation that context variables set downstream do not reach code upstream, because the downstream app runs in a separate task.",
+      "quote": "Context variables that are set downstream cannot go \"upstream\" of a BaseHTTPMiddleware - that is the consequence of the downstream ASGI application being run in a task distinct from the upstream app;",
+      "loc": {
+        "heading": "Remaining bugs/limitations of `BaseHTTPMiddleware` - and what to do about them",
+        "lines": [
+          224,
+          224
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "The same 2022 post says that if dispatch reads the request body, call_next cannot get it: the request may deadlock or lose its first packet, because call_next reads request.receive directly with no buffering.",
+      "quote": "If there is a request body and BaseHTTPMiddleware.dispatch reads from it, then the request body will not be available for call_next - there will be either a deadlock, the first packet will be missing, etc. - that is the consequence of call_next hooking itself directly to request.receive, and of there being no attempt at buffering the request body",
+      "loc": {
+        "heading": "Remaining bugs/limitations of `BaseHTTPMiddleware` - and what to do about them",
+        "lines": [
+          226,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The contextvars break comes from BaseHTTPMiddleware spawning tasks to bridge ASGI to its Request/Response interface; code run in the spawned task cannot set variables the parent task reads.",
+      "quote": "Because of the way that BaseHTTPMiddleware spawns tasks in order to bridge ASGI with the Request/Response API that it exposes, that means that the user code that is run in a spawned task can be unable to set context variables that can be read in the parent task.",
+      "loc": {
+        "heading": "Remaining bugs/limitations of `BaseHTTPMiddleware` - and what to do about them",
+        "lines": [
+          452,
+          452
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Harm and who can fix it: one BaseHTTPMiddleware anywhere in the chain breaks other code's context variables, and only the deployer (stop using it) or the middleware author (stop subclassing it) can fix it, not the affected app.",
+      "quote": "the simple existence of a BaseHTTPMiddleware-based middleware in the chain introduces dysfunctions that can only be fixed by the application deployer (by stopping the usage of middlewares that subclass BaseHTTPMiddleware) or by the middleware implementer (stop subclassing BaseHTTPMiddleware), but not by the victim",
+      "loc": {
+        "heading": "Remaining bugs/limitations of `BaseHTTPMiddleware` - and what to do about them",
+        "lines": [
+          516,
+          516
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "A further 2022 report in the thread: exceptions could be swallowed in BaseHTTPMiddleware because of a race condition around the app_exc variable.",
+      "quote": "it appears that the following issue has also been identified in BaseHTTPMiddleware, which seems to be that exceptions can be swallowed, due to race conditions that exist around the app_exc variable.",
+      "loc": {
+        "heading": "Remaining bugs/limitations of `BaseHTTPMiddleware` - and what to do about them",
+        "lines": [
+          859,
+          859
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The Sentry Starlette integration author reported (August 2022) requests freezing when Sentry read the request body and a later BaseHTTPMiddleware-based middleware read it again.",
+      "quote": "a user has now exact the problem of the request freezing because Sentry reads the request and then a BaseHTTPMiddleware-based middleware tries to read the request again.",
+      "loc": {
+        "heading": "Remaining bugs/limitations of `BaseHTTPMiddleware` - and what to do about them",
+        "lines": [
+          976,
+          976
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "A participant (adriangb) replying to that report first suggested rewriting the middleware as pure ASGI middleware.",
+      "quote": "Could you rewrite it as a pure ASGI middleware?",
+      "loc": {
+        "heading": "Remaining bugs/limitations of `BaseHTTPMiddleware` - and what to do about them",
+        "lines": [
+          1007,
+          1007
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Buffering the whole request body in memory to let several layers read it is called unsuitable for production because of memory exhaustion.",
+      "quote": "The simplest implementation where you just store the body into memory is trivial but is not suitable for production because you can easily run into memory exhaustion.",
+      "loc": {
+        "heading": "Remaining bugs/limitations of `BaseHTTPMiddleware` - and what to do about them",
+        "lines": [
+          1049,
+          1049
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "A user (July 2019) found that an in-process broadcast to WebSocket clients, run under gunicorn with several workers, only reached clients connected to the worker that handled the push; they fixed it with Redis pub/sub telling every worker to broadcast.",
+      "quote": "For production gunicorn, with a bunch of workers, I did implement above the @dmontagu solution, a redis pub/sub message to inform all workers to broadcast a message to all websocket clients connected. I did that because when I was hitting the /push/{message}, only the websocket clients connected with that worker receives the message.",
+      "loc": {
+        "heading": "Websocket Broadcast",
+        "lines": [
+          641,
+          641
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The answer's author says the in-memory notifier must be changed for several workers, with each worker subscribing to one shared notification source, and doubts it can work without an external service because workers are separate processes.",
+      "quote": "you would need to modify this to work with multiple workers; it would probably have to involve each worker subscribing to some single master notification source … But I doubt that it could be done without relying on an external service given that different workers will all be running in different processes.",
+      "loc": {
+        "heading": "Websocket Broadcast",
+        "lines": [
+          674,
+          674
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The same user suggests that without Redis, more code might achieve the same result.",
+      "quote": "Maybe without redis and a bit more code you can achieve the same result.",
+      "loc": {
+        "heading": "Websocket Broadcast",
+        "lines": [
+          643,
+          643
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The accepted example catches WebSocketDisconnect and removes the socket from the in-memory list, and pops connections one by one in case a disconnection is handled during a send.",
+      "quote": "Looping like this is necessary in case a disconnection is handled … except WebSocketDisconnect: notifier.remove(websocket)",
+      "loc": {
+        "heading": "Websocket Broadcast",
+        "lines": [
+          367,
+          384
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Another reply adapted the example to a RabbitMQ broker so each instance pushes to a shared queue consumed by its local notifier, to solve the gunicorn multi-worker problem.",
+      "quote": "I've adapted @dmontagu's example to include a rabbitmq message broker. I think this should solve the gunicorn problem since each instance will push messages to a globally maintained queue which is being consumed by the local notifier created on each instance.",
+      "loc": {
+        "heading": "Websocket Broadcast",
+        "lines": [
+          745,
+          745
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "Without the right Nginx settings, SSE events pile up in Nginx's buffer and reach the browser all at once at the end.",
+      "quote": "Without the correct Nginx configuration, SSE streaming doesn't work. Tokens accumulate in Nginx's buffer and arrive all at once at the end.",
+      "loc": {
+        "heading": "Nginx: The 6 Directives That Make It Work",
+        "lines": [
+          598,
+          598
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "proxy_buffering off is called the most important directive, because Nginx by default buffers the full upstream response before sending it.",
+      "quote": "1. proxy_buffering off — The most important one. By default, Nginx buffers the complete upstream response before sending it to the client. With SSE, each event must reach the client immediately.",
+      "loc": {
+        "heading": "What Each One Does",
+        "lines": [
+          618,
+          618
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "Nginx's proxy_read_timeout defaults to 60 seconds, so a stream longer than that is cut mid-response unless the timeout is raised (the author uses 300s).",
+      "quote": "3. proxy_read_timeout 300s — The default is 60 seconds. An LLM response with agentic search (3 rounds) can take 2-3 minutes. Without this timeout, Nginx closes the connection mid-response.",
+      "loc": {
+        "heading": "What Each One Does",
+        "lines": [
+          622,
+          622
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "The symptom: a spinner for 5 to 30 seconds, then the whole response at once; streaming works on localhost without Nginx but not in production.",
+      "quote": "The \"loading\" spinner stays for 5-30 seconds … Suddenly, the entire response appears at once … Streaming \"works\" on localhost (without Nginx) but not in production",
+      "loc": {
+        "heading": "The Symptom You'll See Without These Directives",
+        "lines": [
+          636,
+          640
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The author says Cloudflare can also buffer, but in practice detects SSE by its text/event-stream content type and disables buffering.",
+      "quote": "Cloudflare can also buffer responses. But in practice, Cloudflare detects SSE automatically by the Content-Type: text/event-stream and disables buffering.",
+      "loc": {
+        "heading": "Cloudflare: The Other Invisible Proxy",
+        "lines": [
+          646,
+          646
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Per-stream cleanup (a concurrency counter decrement) is put in try/finally inside the async generator so it runs even when the client disconnects mid-stream.",
+      "quote": "Increment and decrement are in a try/finally to guarantee the counter decrements always, even if the client disconnects mid-stream:",
+      "loc": {
+        "heading": "The try/finally Pattern",
+        "lines": [
+          681,
+          681
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "If the server crashes mid-stream the finally block never runs, so the author adds a 5-minute TTL on the Redis counter as a safety net.",
+      "quote": "What happens if the server crashes mid-stream? The decrement never executes and the counter stays inflated. The 5-minute TTL solves this",
+      "loc": {
+        "heading": "TTL as Safety Net",
+        "lines": [
+          693,
+          693
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The post (dated Apr 7, no year shown) states FastAPI has no native SSE support and uses sse-starlette's EventSourceResponse.",
+      "quote": "FastAPI doesn't have native SSE support, but sse-starlette solves it in one line:",
+      "loc": {
+        "heading": "The Base: EventSourceResponse",
+        "lines": [
+          125,
+          125
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "can a multi-worker WebSocket broadcast work without an external service?",
+      "facts": [
+        "F18",
+        "F19"
+      ],
+      "note": "the answer's author doubts it can be done without an external service; the asker suggests it might be done without Redis with more code"
+    }
+  ]
+}

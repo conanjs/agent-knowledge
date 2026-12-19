@@ -1,0 +1,1047 @@
+{
+ "profile": "ground-truth",
+ "question": "Exact PyTorch 2.15 contracts for register_parameter/register_buffer and state_dict; load_state_dict(strict, assign) returns/raises; default init of built-in layers vs torch.nn.init; train()/eval() vs no_grad/inference mode; Optimizer.zero_grad(set_to_none) default; Optimizer.step() and closures; scheduler.step() after optimizer.step() since 1.1.0; chaining, SequentialLR, ChainedScheduler; Optimizer and scheduler state_dict/load_state_dict.",
+ "terms": [
+  "Module",
+  "Parameter",
+  "register_parameter()",
+  "buffer",
+  "persistent buffer",
+  "non-persistent buffer",
+  "register_buffer()",
+  "state_dict",
+  "load_state_dict()",
+  "strict",
+  "missing_keys",
+  "unexpected_keys",
+  "assign",
+  "torch.nn.init",
+  "calculate_gain()",
+  "xavier_uniform_()",
+  "kaiming_uniform_()",
+  "He initialization",
+  "training mode",
+  "evaluation mode",
+  "train()",
+  "eval()",
+  "Optimizer",
+  "param_groups",
+  "per-parameter options",
+  "add_param_group()",
+  "zero_grad()",
+  "set_to_none",
+  "step()",
+  "closure",
+  "LRScheduler",
+  "chaining schedulers",
+  "ChainedScheduler",
+  "SequentialLR",
+  "milestones",
+  "ReduceLROnPlateau",
+  "patience"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Module.html",
+   "cache": "cache/a4f8578389e3.txt",
+   "fetched": "2026-12-16T08:25:10Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs, 2.15)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://docs.pytorch.org/docs/2.15/optim.html",
+   "cache": "cache/45154fe0bdc1.txt",
+   "fetched": "2026-12-16T08:25:10Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs, 2.15)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://docs.pytorch.org/docs/2.15/nn.init.html",
+   "cache": "cache/65d2d77e4e73.txt",
+   "fetched": "2026-12-16T08:26:58Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs, 2.15)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://docs.pytorch.org/docs/2.15/notes/modules.html",
+   "cache": "cache/40da9dec4c8e.txt",
+   "fetched": "2026-12-16T08:25:10Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs, 2.15)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.Linear.html",
+   "cache": "cache/79a303cecc98.txt",
+   "fetched": "2026-12-16T08:33:46Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs, 2.15)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://docs.pytorch.org/docs/2.15/notes/autograd.html",
+   "cache": "cache/3e63a3e8ad5e.txt",
+   "fetched": "2026-12-16T08:33:46Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch official docs, 2.15)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/optim/optimizer.py",
+   "cache": "cache/b7fa7039245d.txt",
+   "fetched": "2026-12-16T08:27:00Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch source at release tag v2.15.0)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/optim/lr_scheduler.py",
+   "cache": "cache/f3e46091d4b4.txt",
+   "fetched": "2026-12-16T08:27:00Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (PyTorch source at release tag v2.15.0)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "register_buffer() buffers are persistent by default and saved with parameters; persistent=False keeps a buffer out of state_dict, and that is the only difference.",
+   "quote": "Buffers, by default, are persistent and will be saved alongside parameters. This behavior can be changed by setting persistent to False. The only difference between a persistent buffer and a non-persistent buffer is that the latter will not be a part of this module’s state_dict.",
+   "loc": {
+    "heading": "register_buffer(name, tensor, persistent=True)",
+    "lines": [
+     1903,
+     1908
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "The register_buffer signature defaults persistent to True; a buffer is meant for module state that is not a parameter, such as BatchNorm's running_mean.",
+   "quote": "This is typically used to register a buffer that should not be considered a model parameter. For example, BatchNorm’s running_mean is not a parameter, but is part of the module’s state.",
+   "loc": {
+    "heading": "register_buffer(name, tensor, persistent=True)",
+    "lines": [
+     1901,
+     1903
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "A buffer registered as None is skipped by operations such as cuda and is left out of state_dict.",
+   "quote": "If None, then operations that run on buffers, such as cuda, are ignored. If None, the buffer is not included in the module’s state_dict.",
+   "loc": {
+    "heading": "register_buffer(name, tensor, persistent=True)",
+    "lines": [
+     1917,
+     1919
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "register_parameter(name, param) adds a parameter reachable as an attribute; a None param is skipped by cuda-like operations and left out of state_dict.",
+   "quote": "param (Parameter or None) – parameter to be added to the module. If None, then operations that run on parameters, such as cuda, are ignored. If None, the parameter is not included in the module’s state_dict.",
+   "loc": {
+    "heading": "register_parameter(name, param)",
+    "lines": [
+     2192,
+     2195
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S1",
+   "summary": "state_dict() holds parameters and persistent buffers keyed by their names; entries set to None are left out.",
+   "quote": "Both parameters and persistent buffers (e.g. running averages) are included. Keys are corresponding parameter and buffer names. Parameters and buffers set to None are not included.",
+   "loc": {
+    "heading": "state_dict(*, prefix: str = '', keep_vars: bool = False)",
+    "lines": [
+     2330,
+     2332
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S1",
+   "summary": "The dict state_dict() returns is a shallow copy that references the module's parameters and buffers.",
+   "quote": "The returned object is a shallow copy. It contains references to the module’s parameters and buffers.",
+   "loc": {
+    "heading": "state_dict(*, prefix: str = '', keep_vars: bool = False)",
+    "lines": [
+     2336,
+     2337
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S1",
+   "summary": "load_state_dict defaults are strict=True and assign=False; with strict=True the keys must exactly match the module's own state_dict() keys.",
+   "quote": "load_state_dict(state_dict, strict=True, assign=False)[source]# … If strict is True, then the keys of state_dict must exactly match the keys returned by this module’s state_dict() function.",
+   "loc": {
+    "heading": "load_state_dict(state_dict, strict=True, assign=False)",
+    "lines": [
+     1631,
+     1637
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S1",
+   "summary": "assign=False keeps the current module tensors' properties; assign=True keeps the state dict tensors' properties, except requires_grad of a Parameter, which comes from the module.",
+   "quote": "assign (bool, optional) – When set to False, the properties of the tensors in the current module are preserved whereas setting it to True preserves properties of the Tensors in the state dict. The only exception is the requires_grad field of Parameter for which the value from the module is preserved. Default: False",
+   "loc": {
+    "heading": "load_state_dict(state_dict, strict=True, assign=False)",
+    "lines": [
+     1654,
+     1658
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S1",
+   "summary": "With assign=True the optimizer must be created after load_state_dict, unless get_swap_module_params_on_conversion() is True.",
+   "quote": "If assign is True the optimizer must be created after the call to load_state_dict unless get_swap_module_params_on_conversion() is True.",
+   "loc": {
+    "heading": "load_state_dict(state_dict, strict=True, assign=False)",
+    "lines": [
+     1641,
+     1643
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S1",
+   "summary": "load_state_dict returns a NamedTuple with missing_keys (expected by the module but absent) and unexpected_keys (present but not expected).",
+   "quote": "missing_keys is a list of str containing any keys that are expected … by this module but missing from the provided state_dict. … unexpected_keys is a list of str containing the keys that are not … expected by this module but present in the provided state_dict. … NamedTuple with missing_keys and unexpected_keys fields",
+   "loc": {
+    "heading": "load_state_dict(state_dict, strict=True, assign=False)",
+    "lines": [
+     1662,
+     1672
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S1",
+   "summary": "load_state_dict raises RuntimeError when a parameter or buffer registered as None has a key in the state_dict.",
+   "quote": "If a parameter or buffer is registered as None and its corresponding key exists in state_dict, load_state_dict() will raise a RuntimeError.",
+   "loc": {
+    "heading": "load_state_dict(state_dict, strict=True, assign=False)",
+    "lines": [
+     1676,
+     1678
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S1",
+   "summary": "train(mode=True) sets training mode, which affects only certain modules such as Dropout and BatchNorm; mode defaults to True and the method returns self.",
+   "quote": "This has an effect only on certain modules. See the documentation of particular modules for details of their behaviors in training/evaluation mode, i.e., whether they are affected, e.g. Dropout, BatchNorm, etc. … mode (bool) – whether to set training mode (True) or evaluation mode (False). Default: True.",
+   "loc": {
+    "heading": "train(mode=True)",
+    "lines": [
+     2499,
+     2507
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S1",
+   "summary": "eval() is the same as train(False); the page points to the autograd note for how eval() differs from mechanisms it gets confused with.",
+   "quote": "This is equivalent with self.train(False). … See Locally disabling gradient computation for a comparison between .eval() and several similar mechanisms that may be confused with it.",
+   "loc": {
+    "heading": "eval()",
+    "lines": [
+     1407,
+     1410
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S1",
+   "summary": "Module.zero_grad defaults set_to_none to True and defers to Optimizer.zero_grad for details.",
+   "quote": "zero_grad(set_to_none=True)[source]# … set_to_none (bool) – instead of setting to zero, set the grads to None. See torch.optim.Optimizer.zero_grad() for details.",
+   "loc": {
+    "heading": "zero_grad(set_to_none=True)",
+    "lines": [
+     2562,
+     2571
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S2",
+   "summary": "Per-parameter options: pass an iterable of dicts, each a parameter group with a params key; other keys should match the optimizer's keyword arguments.",
+   "quote": "Each of them will define a separate parameter group, and should contain a params key, containing a list of parameters belonging to it. Other keys should match the keyword arguments accepted by the optimizers, and will be used as optimization options for this group.",
+   "loc": {
+    "heading": "Per-parameter options",
+    "lines": [
+     7689,
+     7692
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S2",
+   "summary": "Keyword options passed to the optimizer act as defaults for groups that do not override them.",
+   "quote": "You can still pass options as keyword arguments. They will be used as defaults, in the groups that didn’t override them.",
+   "loc": {
+    "heading": "Per-parameter options",
+    "lines": [
+     7712,
+     7713
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S2",
+   "summary": "optimizer.step() without arguments is the simplified form most optimizers support, called once gradients are computed, e.g. by backward().",
+   "quote": "This is a simplified version supported by most optimizers. The function can be called once the gradients are computed using e.g. backward().",
+   "loc": {
+    "heading": "Taking an optimization step",
+    "lines": [
+     7742,
+     7744
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S2",
+   "summary": "Algorithms like Conjugate Gradient and LBFGS need step(closure); the closure should clear gradients, compute the loss and return it.",
+   "quote": "Some optimization algorithms such as Conjugate Gradient and LBFGS need to reevaluate the function multiple times, so you have to pass in a closure that allows them to recompute your model. The closure should clear the gradients, compute the loss, and return it.",
+   "loc": {
+    "heading": "optimizer.step(closure)",
+    "lines": [
+     7757,
+     7760
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S2",
+   "summary": "Optimizer params need a deterministic ordering consistent between runs; sets and dict-value iterators do not qualify.",
+   "quote": "Parameters need to be specified as collections that have a deterministic ordering that is consistent between runs. Examples of objects that don’t satisfy those properties are sets and iterators over values of dictionaries.",
+   "loc": {
+    "heading": "class torch.optim.Optimizer(params, defaults)",
+    "lines": [
+     7781,
+     7783
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S2",
+   "summary": "The scheduler step should come after the optimizer update in the training loop.",
+   "quote": "Learning rate scheduling should be applied after optimizer’s update; e.g., you should write your code this way:",
+   "loc": {
+    "heading": "How to adjust learning rate",
+    "lines": [
+     8714,
+     8715
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S2",
+   "summary": "Most schedulers can be chained by calling them back-to-back; each applies to the learning rate left by the previous one.",
+   "quote": "Most learning rate schedulers can be called back-to-back (also referred to as chaining schedulers). The result is that each scheduler is applied one after the other on the learning rate obtained by the one preceding it.",
+   "loc": {
+    "heading": "How to adjust learning rate",
+    "lines": [
+     8731,
+     8733
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S2",
+   "summary": "Before 1.1.0 the scheduler was called before the optimizer update; 1.1.0 reversed this in a BC-breaking way, and calling scheduler.step() first skips the first schedule value.",
+   "quote": "Prior to PyTorch 1.1.0, the learning rate scheduler was expected to be called before the optimizer’s update; 1.1.0 changed this behavior in a BC-breaking way. If you use the learning rate scheduler (calling scheduler.step()) before the optimizer’s update (calling optimizer.step()), this will skip the first value of the learning rate schedule.",
+   "loc": {
+    "heading": "How to adjust learning rate",
+    "lines": [
+     8762,
+     8765
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S2",
+   "summary": "Optimizer.load_state_dict() keeps param_names from the loaded dict but loading still goes by parameter order; using names needs a custom load_state_dict pre-hook.",
+   "quote": "The function load_state_dict() stores the optional param_names content from the loaded state dict if present. However, the process of loading the optimizer state is not affected, as the order of the parameters matters to maintain compatibility (in case of different ordering). To utilize the loaded parameters names from the loaded state dict, a custom register_load_state_dict_pre_hook needs to be implemented according to the desired behavior.",
+   "loc": {
+    "heading": "How to utilize named parameters to load optimizer state dict",
+    "lines": [
+     8867,
+     8871
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "All torch.nn.init functions run in torch.no_grad() mode and are not tracked by autograd.",
+   "quote": "All the functions in this module are intended to be used to initialize neural network parameters, so they all run in torch.no_grad() mode and will not be taken into account by autograd.",
+   "loc": {
+    "heading": "torch.nn.init#",
+    "lines": [
+     7659,
+     7661
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "calculate_gain(nonlinearity, param=None) returns the recommended gain for a nonlinearity.",
+   "quote": "torch.nn.init.calculate_gain(nonlinearity, param=None)[source]# … Return the recommended gain value for the given nonlinearity function.",
+   "loc": {
+    "heading": "torch.nn.init#",
+    "lines": [
+     7663,
+     7665
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "For Self-Normalizing Neural Networks the page says to use nonlinearity='linear' rather than 'selu'.",
+   "quote": "In order to implement Self-Normalizing Neural Networks, you should use nonlinearity='linear' instead of nonlinearity='selu'.",
+   "loc": {
+    "heading": "torch.nn.init.calculate_gain",
+    "lines": [
+     7719,
+     7720
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "xavier_uniform_ defaults gain=1.0 and is also called Glorot initialization.",
+   "quote": "torch.nn.init.xavier_uniform_(tensor, gain=1.0, generator=None)[source]# … Also known as Glorot initialization.",
+   "loc": {
+    "heading": "torch.nn.init.xavier_uniform_",
+    "lines": [
+     7890,
+     7903
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "kaiming_uniform_ defaults are a=0, mode='fan_in', nonlinearity='leaky_relu'; it is also known as He initialization.",
+   "quote": "torch.nn.init.kaiming_uniform_(tensor, a=0, mode='fan_in', nonlinearity='leaky_relu', generator=None)[source]# … Also known as He initialization.",
+   "loc": {
+    "heading": "torch.nn.init.kaiming_uniform_",
+    "lines": [
+     7953,
+     7966
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "mode='fan_in' (default) preserves weight-variance magnitude in the forward pass; 'fan_out' preserves it in the backward pass.",
+   "quote": "mode (Literal['fan_in', 'fan_out']) – either 'fan_in' (default) or 'fan_out'. Choosing 'fan_in' preserves the magnitude of the variance of the weights in the forward pass. Choosing 'fan_out' preserves the magnitudes in the backwards pass.",
+   "loc": {
+    "heading": "torch.nn.init.kaiming_uniform_",
+    "lines": [
+     7975,
+     7978
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "The Kaiming nonlinearity argument is recommended only with 'relu' or 'leaky_relu' (the default).",
+   "quote": "recommended to use only with 'relu' or 'leaky_relu' (default).",
+   "loc": {
+    "heading": "torch.nn.init.kaiming_uniform_",
+    "lines": [
+     7980,
+     7981
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "fan_in and fan_out assume a weight used transposed (x @ w.T, w.shape = [fan_out, fan_in]); for x @ w pass w.T.",
+   "quote": "Be aware that fan_in and fan_out are calculated assuming that the weight matrix is used in a transposed manner, (i.e., x @ w.T in Linear layers, where w.shape = [fan_out, fan_in]). This is important for correct initialization. If you plan to use x @ w, where w.shape = [fan_in, fan_out], pass in a transposed weight matrix, i.e. nn.init.kaiming_uniform_(w.T, ...).",
+   "loc": {
+    "heading": "torch.nn.init.kaiming_uniform_",
+    "lines": [
+     7996,
+     8001
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S4",
+   "summary": "Modules start in training mode; train()/eval() switch modes, and BatchNorm does not update running statistics in evaluation mode.",
+   "quote": "Modules default to training mode and can be switched between training and evaluation modes using train() and eval(). They can behave differently depending on which mode they are in. For example, the BatchNorm module maintains a running mean and variance during training that are not updated when the module is in evaluation mode.",
+   "loc": {
+    "heading": "Neural Network Training with Modules",
+    "lines": [
+     1233,
+     1237
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S4",
+   "summary": "Modules should be in training mode during training and switched to evaluation mode only for inference or evaluation.",
+   "quote": "In general, modules should be in training mode during training and only switched to evaluation mode for inference or evaluation.",
+   "loc": {
+    "heading": "Neural Network Training with Modules",
+    "lines": [
+     1237,
+     1238
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S4",
+   "summary": "The notes list module state kinds: parameters and persistent buffers are in state_dict, non-persistent buffers are not.",
+   "quote": "Parameters : learnable aspects of computation; contained within the state_dict … Persistent buffers: contained within the state_dict (i.e. serialized when saving & loading) … Non-persistent buffers: not contained within the state_dict (i.e. left out of serialization)",
+   "loc": {
+    "heading": "Module State",
+    "lines": [
+     1290,
+     1296
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S4",
+   "summary": "Both persistent and non-persistent buffers follow model-wide device/dtype changes made with to().",
+   "quote": "Both persistent and non-persistent buffers are affected by model-wide device / dtype changes applied with to():",
+   "loc": {
+    "heading": "Module State",
+    "lines": [
+     1334,
+     1335
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S4",
+   "summary": "Built-in torch.nn modules initialize parameters and floating-point buffers at instantiation as float32 on CPU with a module-specific scheme.",
+   "quote": "By default, parameters and floating-point buffers for modules provided by torch.nn are initialized during module instantiation as 32-bit floating point values on the CPU using an initialization scheme determined to perform well historically for the module type.",
+   "loc": {
+    "heading": "Module Initialization#",
+    "lines": [
+     1417,
+     1419
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S4",
+   "summary": "torch.nn.utils.skip_init skips default initialization so a custom init (e.g. orthogonal_) can be applied.",
+   "quote": "# Skip default parameter initialization and perform custom (e.g. orthogonal) initialization. m = torch.nn.utils.skip_init(nn.Linear, 5, 3) nn.init.orthogonal_(m.weight)",
+   "loc": {
+    "heading": "Module Initialization#",
+    "lines": [
+     1430,
+     1432
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S4",
+   "summary": "Module writers should only use torch.nn.init functions on parameters and buffers inside the constructor; this is only required for skip_init().",
+   "quote": "Only use initialization functions (i.e. functions from torch.nn.init) on parameters and buffers within the module’s constructor. Note that this is only required to use skip_init();",
+   "loc": {
+    "heading": "Module Initialization#",
+    "lines": [
+     1451,
+     1452
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "The custom-init example applied via apply() wraps the init function in @torch.no_grad() to keep it out of the autograd graph.",
+   "quote": "# Note that no_grad() is used here to avoid tracking this computation in the autograd graph. @torch.no_grad() def init_weights(m):",
+   "loc": {
+    "heading": "Modules as Building Blocks",
+    "lines": [
+     1153,
+     1155
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S5",
+   "summary": "nn.Linear signature: bias defaults to True.",
+   "quote": "class torch.nn.Linear(in_features, out_features, bias=True, device=None, dtype=None)[source]#",
+   "loc": {
+    "heading": "Linear#",
+    "lines": [
+     1189,
+     1189
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S5",
+   "summary": "nn.Linear weight has shape (out_features, in_features) and is initialized from U(-sqrt(k), sqrt(k)) with k = 1/in_features.",
+   "quote": "weight (torch.Tensor) – the learnable weights of the module of shape … The values are … initialized from U(−k,k)\\mathcal{U}(-\\sqrt{k}, \\sqrt{k}) … k = \\frac{1}{\\text{in\\_features}}",
+   "loc": {
+    "heading": "Linear#",
+    "lines": [
+     1216,
+     1219
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S5",
+   "summary": "When bias is True, nn.Linear bias is initialized from the same U(-sqrt(k), sqrt(k)) with k = 1/in_features.",
+   "quote": "If bias is True, the values are initialized from … \\mathcal{U}(-\\sqrt{k}, \\sqrt{k}) … k = \\frac{1}{\\text{in\\_features}}",
+   "loc": {
+    "heading": "Linear#",
+    "lines": [
+     1222,
+     1224
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S5",
+   "summary": "Linear.reset_parameters() re-applies the initialization used in __init__.",
+   "quote": "reset_parameters()[source]# … Resets parameters based on their initialization used in __init__.",
+   "loc": {
+    "heading": "Linear#",
+    "lines": [
+     1250,
+     1252
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S6",
+   "summary": "Evaluation mode (eval()) is not used to disable gradient computation but is often mixed up with no-grad, inference mode and requires_grad.",
+   "quote": "evaluation mode (nn.Module.eval()), a method that is not used to disable gradient computation but, because of its name, is often mixed up with the three.",
+   "loc": {
+    "heading": "Locally disabling gradient computation",
+    "lines": [
+     1056,
+     1057
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S6",
+   "summary": "module.eval() / train(False) is completely orthogonal to no-grad and inference mode; its effect depends on which modules define training-mode behavior.",
+   "quote": "Evaluation mode is not a mechanism to locally disable gradient computation. … Functionally, module.eval() (or equivalently module.train(False)) are completely orthogonal to no-grad mode and inference mode. How model.eval() affects your model depends entirely on the specific modules used in your model and whether they define any training-mode specific behavior.",
+   "loc": {
+    "heading": "Evaluation Mode (nn.Module.eval())",
+    "lines": [
+     1220,
+     1226
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S6",
+   "summary": "The user is responsible for calling eval()/train() when modules like Dropout or BatchNorm2d behave by mode, e.g. so validation data does not update BatchNorm statistics.",
+   "quote": "You are responsible for calling model.eval() and model.train() if your model relies on modules such as torch.nn.Dropout and torch.nn.BatchNorm2d that may behave differently depending on training mode, for example, to avoid updating your BatchNorm running statistics on validation data.",
+   "loc": {
+    "heading": "Evaluation Mode (nn.Module.eval())",
+    "lines": [
+     1228,
+     1232
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S6",
+   "summary": "It is recommended to always use model.train() for training and model.eval() for evaluation, even when unsure the model has mode-specific behavior.",
+   "quote": "It is recommended that you always use model.train() when training and model.eval() when evaluating your model (validation/testing) even if you aren’t sure your model has training-mode specific behavior, because a module you are using might be updated to behave differently in training and eval modes.",
+   "loc": {
+    "heading": "Evaluation Mode (nn.Module.eval())",
+    "lines": [
+     1234,
+     1238
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S6",
+   "summary": "torch.nn.init implementations rely on no-grad mode so in-place parameter initialization is not tracked by autograd.",
+   "quote": "The implementations in torch.nn.init also rely on no-grad mode when initializing the parameters as to avoid autograd tracking when updating the initialized parameters in-place.",
+   "loc": {
+    "heading": "No-grad Mode",
+    "lines": [
+     1186,
+     1188
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S6",
+   "summary": "Inference mode is recommended for code that needs no autograd tracking, such as model evaluation.",
+   "quote": "It is recommended that you try out inference mode in the parts of your code that do not require autograd tracking (e.g., data processing and model evaluation).",
+   "loc": {
+    "heading": "Inference Mode",
+    "lines": [
+     1203,
+     1204
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S7",
+   "summary": "Optimizer.state_dict() has a state entry: per-parameter optimizer state keyed by parameter id, without the parameters themselves.",
+   "quote": "``state``: a Dict holding current optimization state. Its content differs between optimizer classes, but some common characteristics hold. For example, state is saved per parameter, and the parameter itself is NOT saved.",
+   "loc": {
+    "heading": "def state_dict(self) -> StateDict:",
+    "lines": [
+     727,
+     730
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S7",
+   "summary": "param_groups in the optimizer state dict hold per-group options like lr and weight decay plus the list of parameter IDs; names are saved when the group came from named_parameters().",
+   "quote": "* ``param_groups``: a List containing all parameter groups where each parameter group is a Dict. Each parameter group contains metadata specific to the optimizer, such as learning rate and weight decay, as well as a List of parameter IDs of the parameters in the group. If a param group was initialized with ``named_parameters()`` the names content will also be saved in the state dict.",
+   "loc": {
+    "heading": "def state_dict(self) -> StateDict:",
+    "lines": [
+     732,
+     737
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S7",
+   "summary": "On load, the optimizer zips saved parameter IDs with its current param_groups parameters by order, without further verification.",
+   "quote": "When loading from a state_dict, the optimizer will zip the param_group ``params`` (int IDs) and the optimizer ``param_groups`` (actual ``nn.Parameter`` s) in order to match state WITHOUT additional verification.",
+   "loc": {
+    "heading": "def state_dict(self) -> StateDict:",
+    "lines": [
+     740,
+     743
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S7",
+   "summary": "Optimizer.load_state_dict should be called after creating the LRScheduler, because creating the scheduler afterwards overwrites the loaded learning rates.",
+   "quote": "Make sure this method is called after initializing :class:`torch.optim.lr_scheduler.LRScheduler`, as calling it beforehand will overwrite the loaded learning rates.",
+   "loc": {
+    "heading": "def load_state_dict(self, state_dict: StateDict) -> None:",
+    "lines": [
+     929,
+     931
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S7",
+   "summary": "Optimizer.load_state_dict raises ValueError when the number of parameter groups or the size of a group differs from the saved state.",
+   "quote": "\"loaded state dict has a different number of parameter groups\" … \"loaded state dict contains a parameter group \" \"that doesn't match the size of optimizer's group\"",
+   "loc": {
+    "heading": "def load_state_dict(self, state_dict: StateDict) -> None:",
+    "lines": [
+     982,
+     993
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S7",
+   "summary": "Optimizer.zero_grad defaults set_to_none=True, which generally lowers memory use and can modestly improve performance but changes some behaviors.",
+   "quote": "set_to_none (bool, optional): Instead of setting to zero, set the grads to None. Default: ``True`` … This will in general have lower memory footprint, and can modestly improve performance. However, it changes certain behaviors.",
+   "loc": {
+    "heading": "def zero_grad(self, set_to_none: bool = True) -> None:",
+    "lines": [
+     1074,
+     1077
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S7",
+   "summary": "With set_to_none=True, params that got no gradient in the next backward keep .grad None, and optimizers skip the step for a None grad but step with a 0 grad.",
+   "quote": "If the user requests ``zero_grad(set_to_none=True)`` followed by a backward pass, ``.grad``\\ s are guaranteed to be None for params that did not receive a gradient. … ``torch.optim`` optimizers have a different behavior if the gradient is 0 or None (in one case it does the step with a gradient of 0 and in the other it skips the step altogether).",
+   "loc": {
+    "heading": "def zero_grad(self, set_to_none: bool = True) -> None:",
+    "lines": [
+     1081,
+     1085
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S7",
+   "summary": "step(closure) takes an optional closure that re-evaluates the model and returns the loss; it is optional for most optimizers.",
+   "quote": "closure (Callable): A closure that reevaluates the model and returns the loss. Optional for most optimizers.",
+   "loc": {
+    "heading": "def step(self, closure: Callable[[], float] | None = None) -> float | None:",
+    "lines": [
+     1143,
+     1144
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S7",
+   "summary": "add_param_group adds a parameter group, e.g. to make frozen layers trainable during fine-tuning.",
+   "quote": "This can be useful when fine tuning a pre-trained network as frozen layers can be made trainable and added to the :class:`Optimizer` as training progresses.",
+   "loc": {
+    "heading": "def add_param_group(self, param_group: dict[str, Any]) -> None:",
+    "lines": [
+     1152,
+     1153
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S8",
+   "summary": "LRScheduler.state_dict() holds every instance attribute except the optimizer.",
+   "quote": "It contains an entry for every variable in ``self.__dict__`` which is not the optimizer.",
+   "loc": {
+    "heading": "def state_dict(self) -> dict[str, Any]:",
+    "lines": [
+     189,
+     190
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S8",
+   "summary": "LRScheduler.load_state_dict expects a dict returned by state_dict() and updates the instance __dict__ with it.",
+   "quote": "state_dict (dict): scheduler state. Should be an object returned from a call to :meth:`state_dict`. \"\"\" self.__dict__.update(state_dict)",
+   "loc": {
+    "heading": "def load_state_dict(self, state_dict: dict[str, Any]) -> None:",
+    "lines": [
+     200,
+     203
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S8",
+   "summary": "The step(epoch) argument is deprecated since 1.4; the docstring says to call scheduler.step() after optimizer.step().",
+   "quote": ".. deprecated:: 1.4 … Call this method after calling the optimizer's :meth:`~torch.optim.Optimizer.step`.",
+   "loc": {
+    "heading": "def step(self, epoch: int | None = None) -> None:",
+    "lines": [
+     247,
+     255
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S8",
+   "summary": "On the first scheduler step, if optimizer.step() has not been called, a UserWarning says to call optimizer.step() first in 1.1.0 and later, or the first schedule value is skipped.",
+   "quote": "\"Detected call of `lr_scheduler.step()` before `optimizer.step()`. \" \"In PyTorch 1.1.0 and later, you should call them in the opposite order: \" \"`optimizer.step()` before `lr_scheduler.step()`.  Failure to do this \" \"will result in PyTorch skipping the first value of the learning rate schedule. \"",
+   "loc": {
+    "heading": "def step(self, epoch: int | None = None) -> None:",
+    "lines": [
+     272,
+     277
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S8",
+   "summary": "SequentialLR(optimizer, schedulers, milestones, last_epoch=-1) switches between schedulers at milestone epochs.",
+   "quote": "Specifically, the schedulers will be called according to the milestone points, which should provide exact intervals by which each scheduler should be called at a given epoch.",
+   "loc": {
+    "heading": "class SequentialLR(LRScheduler):",
+    "lines": [
+     1089,
+     1090
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S8",
+   "summary": "SequentialLR raises ValueError unless there is exactly one fewer milestone than schedulers.",
+   "quote": "Sequential Schedulers expects number of schedulers provided to be one more … than the number of milestone points",
+   "loc": {
+    "heading": "class SequentialLR(LRScheduler):",
+    "lines": [
+     1155,
+     1156
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S8",
+   "summary": "SequentialLR (and ChainedScheduler, same code) reject ReduceLROnPlateau with ValueError because its step needs extra arguments.",
+   "quote": "does not support `ReduceLROnPlateau` scheduler as it \" \"requires additional kwargs to be specified when calling `step`, \"",
+   "loc": {
+    "heading": "class SequentialLR(LRScheduler):",
+    "lines": [
+     1142,
+     1143
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S8",
+   "summary": "ChainedScheduler calls the step() of each chained scheduler consecutively in one step() call; its optimizer argument defaults to None.",
+   "quote": "Takes in a sequence of chainable learning rate schedulers and calls their step() functions consecutively in just one call to step().",
+   "loc": {
+    "heading": "class ChainedScheduler(LRScheduler):",
+    "lines": [
+     1485,
+     1486
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S8",
+   "summary": "ReduceLROnPlateau reduces the learning rate when a monitored metric shows no improvement for 'patience' epochs.",
+   "quote": "This scheduler reads a metrics quantity and if no improvement is seen for a 'patience' number of epochs, the learning rate is reduced.",
+   "loc": {
+    "heading": "class ReduceLROnPlateau(LRScheduler):",
+    "lines": [
+     1592,
+     1594
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S8",
+   "summary": "ReduceLROnPlateau factor default is 0.1 (new_lr = lr * factor).",
+   "quote": "factor (float): Factor by which the learning rate will be reduced. new_lr = lr * factor. Default: 0.1.",
+   "loc": {
+    "heading": "class ReduceLROnPlateau(LRScheduler):",
+    "lines": [
+     1602,
+     1603
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "can any scheduler be chained?",
+   "facts": [
+    "F21",
+    "F65"
+   ],
+   "note": "optim.html says 'Most' schedulers can be called back-to-back without naming exceptions; the v2.15.0 source rejects ReduceLROnPlateau inside SequentialLR/ChainedScheduler"
+  },
+  {
+   "id": "X2",
+   "topic": "what to create before loading saved state",
+   "facts": [
+    "F9",
+    "F53"
+   ],
+   "note": "Module.load_state_dict(assign=True) says the optimizer must be created after the module load; Optimizer.load_state_dict says to load only after the LRScheduler is created; two ordering conditions on different objects"
+  }
+ ]
+}

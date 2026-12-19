@@ -1,0 +1,1231 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (Summary; claims judged at role 3, the strictest role it summarizes)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "### 2.1 Dataset types",
+      "role": 2
+    },
+    {
+      "heading": "### 2.2 Samplers (map-style only)",
+      "role": 2
+    },
+    {
+      "heading": "### 2.3 Batching modes and collation",
+      "role": 2
+    },
+    {
+      "heading": "### 2.4 Single- and multi-process loading",
+      "role": 2
+    },
+    {
+      "heading": "### 3.1 Building the sampler chain (constructor)",
+      "role": 3
+    },
+    {
+      "heading": "### 3.2 One batch: index -> fetch -> collate",
+      "role": 3
+    },
+    {
+      "heading": "### 3.3 Workers: creation, work split and shutdown",
+      "role": 3
+    },
+    {
+      "heading": "### 3.4 Seeding in each worker",
+      "role": 3
+    },
+    {
+      "heading": "### 3.5 Start methods",
+      "role": 3
+    },
+    {
+      "heading": "### 3.6 Pinned memory",
+      "role": 3
+    },
+    {
+      "heading": "### 4.1 A custom map-style dataset and one batch",
+      "role": 4
+    },
+    {
+      "heading": "### 4.2 What default_collate and default_convert return",
+      "role": 4
+    },
+    {
+      "heading": "### 4.3 Sharding an IterableDataset across workers",
+      "role": 4
+    },
+    {
+      "heading": "### 4.4 Seeding workers for reproducibility",
+      "role": 4
+    },
+    {
+      "heading": "### 4.5 A custom batch type that pins, and the GPU copy",
+      "role": 4
+    },
+    {
+      "heading": "### 5.1 DataLoader parameters (v2.15.0)",
+      "role": 5
+    },
+    {
+      "heading": "### 5.2 Errors the constructor raises (v2.15.0)",
+      "role": 5
+    },
+    {
+      "heading": "### 5.3 Rules a user must follow",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions (6.1 to 6.9)",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^data]",
+      "url": "https://docs.pytorch.org/docs/2.15/data.html",
+      "cache": "cache/70cb6028203c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the project's own docs site, claims about PyTorch",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^mp]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/multiprocessing.html",
+      "cache": "cache/7720d62420f0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the project's own docs site",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^rand]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html",
+      "cache": "cache/d839198bb613.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the project's own docs site",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^dl-src]",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/utils/data/dataloader.py",
+      "cache": "cache/00dc3d3aff31.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the project's own repository, source at tag v2.15.0",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^collate-src]",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/utils/data/_utils/collate.py",
+      "cache": "cache/f6b8d2de9a66.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the project's own repository, source at tag v2.15.0",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^worker-src]",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/utils/data/_utils/worker.py",
+      "cache": "cache/d2eed501461e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the project's own repository, source at tag v2.15.0",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^tut-basics]",
+      "url": "https://docs.pytorch.org/tutorials/beginner/basics/data_tutorial.html",
+      "cache": "cache/a863b5790185.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: tutorial hosted on the project's own docs site (PyTorch Tutorials 2.15.0)",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^tut-opt]",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/intermediate_data_loading_tutorial.html",
+      "cache": "cache/5f5e5d8d506b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: tutorial on the project's own docs site; named authors do not change the publisher",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^tut-pin]",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/pinmem_nonblock.html",
+      "cache": "cache/d86a891b512d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: tutorial on the project's own docs site",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^blog]",
+      "url": "https://pytorch.org/blog/pytorch-2-15-release-blog/",
+      "cache": "cache/030e5ec8dc11.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_basis": "tier B rule 2: the project's official release notes for 2.15",
+      "rank_scope": "PyTorch (torch.utils.data and its docs)"
+    },
+    {
+      "ref": "[^gh13246]",
+      "url": "https://github.com/pytorch/pytorch/issues/13246",
+      "cache": "cache/9e24d1da4ba8.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^gh130610]",
+      "url": "https://github.com/pytorch/pytorch/issues/130610",
+      "cache": "cache/797796254239.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^forum-shm]",
+      "url": "https://discuss.pytorch.org/t/shm-error-in-docker/22755",
+      "cache": "cache/3b0b1acb4192.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4 class: community forum; the saved page does not show the answerer's maintainer role, so rule 3 does not apply"
+    },
+    {
+      "ref": "[^forum-np]",
+      "url": "https://discuss.pytorch.org/t/dataloader-behaves-the-same-at-every-epoch-with-np-random/19227",
+      "cache": "cache/aa09aa0bb549.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4 class: community forum; no maintainer role shown on the saved page"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 50,
+    "checked_roles_1_5": 50,
+    "claims_role_6": 29,
+    "checked_role_6": 29,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "A DataLoader is a Python iterable over a dataset: a sampler picks indices, the dataset fetches samples, collate_fn turns them into a batch, worker processes can do the fetching, and batches can be put in pinned memory",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It represents a Python iterable over a dataset, with support for map-style and iterable-style datasets, customizing data loading order, automatic batching, single- and multi-process data loading",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Most worker trouble comes from three documented facts: each worker gets its own copy of the dataset, workers start with the platform's start method (fork, forkserver or spawn), and each worker's PyTorch seed is base_seed + worker_id while other libraries' seeds may be duplicated",
+      "source": "[^data]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "By default, each worker will have its PyTorch seed set to base_seed + worker_id ... However, seeds for other libraries may be duplicated upon initializing workers",
+      "note": "The three facts are on the page (copy per worker, default start method per platform, seed rule). The ranking 'most worker trouble comes from' these three is the doc's own generalization; searched [^data] for 'most', 'trouble', 'common' in the worker sections: not found."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "In one Python process the GIL prevents fully parallelizing Python code across threads, so PyTorch offers multi-process data loading, switched on by setting num_workers to a positive integer, to avoid blocking computation code with data loading",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Global Interpreter Lock (GIL) prevents true fully parallelizing Python code across threads. To avoid blocking computation code with data loading, PyTorch provides an easy switch",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "DataLoader represents a Python iterable over a dataset, with support for map-style and iterable-style datasets, customizing the loading order, automatic batching, single- and multi-process loading, and automatic memory pinning",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It represents a Python iterable over a dataset, with support for map-style and iterable-style datasets, customizing data loading order, automatic batching",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "PyTorch 2.15 supports Python 3.11 through 3.15",
+      "source": "[^blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "PyTorch 2.15 supports Python 3.11 through 3.15, including the free-threaded 3.14t and 3.15t builds.",
+      "note": "The sentence's first clause (which pages the doc was written from) describes the doc itself and is not what [^blog] is cited for."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Map-style dataset implements __getitem__()/__len__() and maps (possibly non-integral) indices or keys to samples; iterable-style is a subclass of IterableDataset implementing __iter__(), suited where random reads are expensive or improbable and batch size depends on fetched data",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A map-style dataset is one that implements the __getitem__() and __len__() protocols, and represents a map from (possibly non-integral) indices/keys to data samples.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "For iterable-style datasets the loading order is entirely controlled by the user-defined iterable; for map-style, Sampler classes specify the sequence of indices or keys",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For iterable-style datasets, data loading order is entirely controlled by the user-defined iterable.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Sampler base class (__iter__ required, __len__ optional); SequentialSampler, RandomSampler, BatchSampler, DistributedSampler descriptions",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Every Sampler subclass has to provide an __iter__() method ... and may provide a __len__() method",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Automatic batching is the default (batch_size default 1, batch dim usually first); when both batch_size and batch_sampler are None automatic batching is disabled and each sample is processed with collate_fn",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When both batch_size and batch_sampler are None (default value for batch_sampler is already None), automatic batching is disabled.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "When collate_fn is None, the constructor uses default_collate under automatic batching and default_convert otherwise",
+      "source": "[^dl-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if self._auto_collation: collate_fn = _utils.collate.default_collate else: collate_fn = _utils.collate.default_convert",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Single-process loading is the default; a positive num_workers turns on multi-process loading with that many worker processes",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Setting the argument num_workers as a positive integer will turn on multi-process data loading with the specified number of loader worker processes.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "get_worker_info() returns in a worker an object with id, num_workers, seed and dataset, and None in the main process",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this returns an object guaranteed to have the following attributes: id ... num_workers ... seed ... dataset ... When called in the main process, this returns None.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With no sampler, the v2.15.0 constructor uses _InfiniteConstantSampler (iterable), RandomSampler(dataset, generator=generator) when shuffle, else SequentialSampler; wraps in BatchSampler(sampler, batch_size, drop_last)",
+      "source": "[^dl-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "sampler = _InfiniteConstantSampler() ... sampler = RandomSampler(dataset, generator=generator) ... batch_sampler = BatchSampler(sampler, batch_size, drop_last)",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Roughly-equivalent loops for batched and unbatched loading; with batching disabled the default collate_fn only converts NumPy arrays into tensors",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When automatic batching is disabled, the default collate_fn simply converts NumPy arrays into PyTorch Tensors, and keeps everything else untouched.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "default_collate type mapping: Tensor with outer batch dim; NumPy, float, int to Tensor; str and bytes unchanged; Mapping, NamedTuple, Sequence collated per key/field/position",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.Tensor -> torch.Tensor (with an added outer dimension batch size) ... str -> str (unchanged) ... bytes -> bytes (unchanged)",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In v2.15.0 collate.py, Sequence elements must have equal length or RuntimeError; floats become float64; in a worker tensors stack into shared memory to avoid an extra copy",
+      "source": "[^collate-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "raise RuntimeError(\"each element in list of batch should be of equal size\") ... dtype=torch.float64 ... shared memory tensor to avoid an extra copy",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each iterator creation spawns num_workers workers receiving dataset, collate_fn, worker_init_fn; dataset access, IO, transforms and collate_fn run in the worker",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "num_workers worker processes are created. At this point, the dataset, collate_fn, and worker_init_fn are passed to each worker",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Map-style: main process generates indices and does shuffle; iterable-style: each worker gets a replica, so naive loading often duplicates data",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "since each worker process gets a replica of the dataset object, naive multi-process loading will often result in duplicated data.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Workers are shut down once the end of the iteration is reached, or when the iterator is garbage collected",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Workers are shut down once the end of the iteration is reached, or when the iterator becomes garbage collected.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With persistent_workers and num_workers > 0, the iterator is created once and reset on later epochs",
+      "source": "[^dl-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if self._iterator is None: self._iterator = self._get_iterator() else: self._iterator._reset(self)",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each new iterator draws a base seed as a random int64 using the loader's generator",
+      "source": "[^dl-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "self._base_seed = ( torch.empty((), dtype=torch.int64) .random_(generator=loader.generator) .item() )",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each worker's PyTorch seed is base_seed + worker_id, base seed a long from the main RNG (consuming a state) or the given generator",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "where base_seed is a long generated by main process using its RNG (thereby, consuming a RNG state mandatorily) or a specified generator.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "v2.15.0 worker sets 1 thread, seeds random and torch with base_seed + worker_id, and seeds NumPy's global RNG from base_seed and worker_id if NumPy is installed",
+      "source": "[^worker-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.set_num_threads(1) seed = base_seed + worker_id random.seed(seed) torch.manual_seed(seed) if HAS_NUMPY: np_seed = _generate_state(base_seed, worker_id)",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "worker_init_fn is called with the worker id after seeding and before loading; the seed is available via get_worker_info().seed or torch.initial_seed() to seed other libraries",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you may access the PyTorch seed set for each worker with either torch.utils.data.get_worker_info().seed or torch.initial_seed(), and use it to seed other libraries",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On Unix the default is forkserver for Python >= 3.14 and fork for < 3.14; fork gives workers the dataset through the cloned address space and starts fast but can lead to problems with multi-threaded applications; forkserver spawns from a server process with safer isolation",
+      "source": "[^data]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Using fork(), child workers typically can access the dataset and Python argument functions directly through the cloned address space. This can have a fast start up",
+      "note": "The defaults per Python version are exact. The page hedges fork's behaviour ('typically can access', 'can have a fast start up'); the doc states both as plain facts ('gives workers the dataset', 'starts fast')."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On Windows and macOS the default is spawn: another interpreter runs the main script, then the worker function receives dataset, collate_fn and arguments by pickle",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On Windows and MacOS, spawn() is the default multiprocessing start method. Using spawn(), another interpreter is launched which runs your main script",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The start method can be set with multiprocessing.get_context(...) or multiprocessing.set_start_method(...)",
+      "source": "[^mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The start method can be set via either creating a context with multiprocessing.get_context(...) or directly using multiprocessing.set_start_method(...).",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Host-to-GPU copies are faster from pinned memory; pin_memory=True pins fetched tensors; custom types are returned unpinned unless they define pin_memory()",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To enable memory pinning for custom batch or data type(s), define a pin_memory() method on your custom type(s).",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In v2.15.0 pinning is active only when pin_memory is set and torch.accelerator.is_available(), and is disabled with a warning on MPS",
+      "source": "[^dl-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "self._pin_memory = loader.pin_memory and torch.accelerator.is_available() ... if self._pin_memory_device == \"mps\": self._pin_memory = False",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "CustomImageDataset reads labels.csv with pandas; __len__ returns row count; __getitem__ joins img_dir, decodes, transforms, returns (image, label)",
+      "source": "[^tut-basics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "self.img_labels = pd.read_csv(annotations_file) ... img_path = os.path.join(self.img_dir, self.img_labels.iloc[idx, 0]) image = decode_image(img_path)",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "DataLoader(training_data, batch_size=64, shuffle=True) over FashionMNIST printed torch.Size([64, 1, 28, 28]) and torch.Size([64])",
+      "source": "[^tut-basics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Feature batch shape: torch.Size([64, 1, 28, 28]) Labels batch shape: torch.Size([64])",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Table of default_collate and default_convert calls and outputs (reference page examples)",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ">>> default_collate([(0, 1), (2, 3)]) [tensor([0, 2]), tensor([1, 3])] ... >>> default_convert(0) 0",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "IterableDataset over range(3, 7) gives [3, 4, 5, 6] with num_workers=0 and [3, 3, 4, 4, 5, 5, 6, 6] with num_workers=2",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ">>> print(list(torch.utils.data.DataLoader(ds, num_workers=2))) [3, 3, 4, 4, 5, 5, 6, 6]",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A worker_init_fn narrowing start/end per worker gives [3, 5, 4, 6] with num_workers=2; worker 0 fetched [3, 4], worker 1 [5, 6]",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Worker 0 fetched [3, 4]. Worker 1 fetched [5, 6]. ... [3, 5, 4, 6]",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "seed_worker recipe: torch.initial_seed() % 2**32 seeds numpy and random; Generator g.manual_seed(0) passed as generator=g with worker_init_fn=seed_worker",
+      "source": "[^rand]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "worker_seed = torch.initial_seed() % 2**32 numpy.random.seed(worker_seed) random.seed(worker_seed) g = torch.Generator() g.manual_seed(0)",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "SimpleCustomBatch stacks fields; its pin_memory() pins each field and returns self; collate wrapper with pin_memory=True",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "def pin_memory(self): self.inp = self.inp.pin_memory() self.tgt = self.tgt.pin_memory() return self",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Tuning tutorial's recommended pattern: DataLoader(dataset, pin_memory=True) and non_blocking=True copies in the loop",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Recommended: Let DataLoader handle pinning loader = DataLoader(dataset, pin_memory=True) ... data = data.to(device, non_blocking=True)",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "DataLoader parameter table: defaults and keyword-only parameters match the reference class signature",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "generator=None, *, prefetch_factor=None, persistent_workers=False, pin_memory_device='', in_order=True)",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "sampler: any Iterable with __len__, shuffle must not be specified with it; batch_sampler mutually exclusive with batch_size, shuffle, sampler, drop_last",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Can be any Iterable with __len__ implemented. If specified, shuffle must not be specified. ... Mutually exclusive with batch_size, shuffle, sampler, and drop_last.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "drop_last semantics, including dropping each worker replica's last non-full batch for iterable-style datasets",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "set to True to drop the last incomplete batch, if the dataset size is not divisible by the batch size. If False ... the last batch will be smaller.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "timeout, if positive, is the timeout for collecting a batch from workers, and should always be non-negative",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if positive, the timeout value for collecting a batch from workers. Should always be non-negative. (default: 0)",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "generator is used by RandomSampler for indexes and by multiprocessing for base_seed",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this RNG will be used by RandomSampler to generate random indexes and multiprocessing to generate base_seed for workers.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "prefetch_factor semantics and default (None for 0 workers, 2 otherwise); persistent_workers keeps workers and Dataset instances alive",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If value of num_workers=0 default is None. Otherwise, if value of num_workers > 0 default is 2",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "pin_memory_device is deprecated; in_order=False lets batches leave FIFO order, only when num_workers > 0",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If False, the data loader will not enforce that batches are returned in a first-in, first-out order. Only applies when num_workers > 0.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "v2.15.0 raises ValueError for ... with an IterableDataset, a shuffle other than False or None, a sampler or a batch_sampler; ...",
+      "source": "[^dl-src]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "if isinstance(dataset, IterDataPipe): if shuffle is not None: dataset = ...apply_shuffle_settings(...) ... elif shuffle not in {False, None}: raise ValueError(",
+      "note": "All listed errors are in the code, but the shuffle check is skipped for an IterDataPipe (an IterableDataset subclass), which applies the shuffle instead of raising; the doc drops that exception. The sampler and batch_sampler checks do apply to every IterableDataset."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A map-style dataset with non-integral keys needs a custom sampler because the default sampler yields integral indices",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To make it work with a map-style dataset with non-integral indices/keys, a custom sampler must be provided.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "For Windows (spawn): wrap main code in if __name__ == '__main__', declare collate_fn/worker_init_fn/dataset at top level; with spawn worker_init_fn cannot be unpicklable such as a lambda",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the spawn start method is used, worker_init_fn cannot be an unpicklable object, e.g., a lambda function.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Either the spawn or the forkserver start method is required to use CUDA in subprocesses",
+      "source": "[^mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "either the spawn or forkserver start method are required to use CUDA in subprocesses.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Returning CUDA tensors in multi-process loading is generally not recommended; docs recommend pin_memory=True instead",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is generally not recommended to return CUDA tensors in multi-process loading ... Instead, we recommend using automatic memory pinning",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Setting in_order=False can harm reproducibility and may skew the data distribution with imbalanced data",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Setting in_order to False can harm reproducibility and may lead to a skewed data distribution being fed to the trainer in cases with imbalanced data.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Docs promise only the PyTorch seed base_seed + worker_id and warn other libraries' seeds may be duplicated, causing identical random numbers",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "seeds for other libraries may be duplicated upon initializing workers, causing each worker to return identical random numbers.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Code using NumPy Generator objects instead of the global RNG needs those seeded consistently as well",
+      "source": "[^rand]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "some applications and libraries may use NumPy Random Generator objects, not the global RNG ... and those will need to be seeded consistently as well.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "2018 forum report on torch 0.4: np.random.randint in __getitem__ returns 106, 450, 685, 648, 959 every epoch with num_workers=1; answer calls it a known issue fixed with worker_init_fn",
+      "source": "[^forum-np]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is a knwon issue and is explained in the notes of the DataLoader doc. You should use worker_init_fn to seed other libraries like numpy.",
+      "note": "Rank 6 source, placed in role 6 as the losing side against the v2.15.0 source."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Workers grow to parent memory for accessed Python objects; workers x parent size; workaround is Pandas, NumPy or PyArrow",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The simplest workaround is to replace Python objects with non-refcounted representations such as Pandas, Numpy or PyArrow objects.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A commenter on #13246 explains refcount writes copy memory page by page, and that it probably is not a leak",
+      "source": "[^gh13246]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The refcounts are added memory-page by memory-page ... (which probably isn't a memory leak!)",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Reported harm: memory started around 15 GB and filled all 128 GB",
+      "source": "[^gh13246]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the process starts with around 15GB and fills up the whole 128GB available on the system.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A NumPy object array behaves like a list; editor note: NumPy fixes it only for fork, recommends torch.tensor",
+      "source": "[^gh13246]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can use a numpy array, but it only fixes the issue for the fork start method.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A 2026 contributor comment: spawn helps CUDA safety but is not a fix for memory, since workers re-import torch and pickle the dataset",
+      "source": "[^gh13246]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "each worker must re-import torch and pickle the entire dataset, so it's not a fix for the memory issue",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Each worker gets its own replica, so naive multi-process loading often duplicates data",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "naive multi-process loading will often result in duplicated data.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Poison fork: a non-fork-safe accelerator runtime initialized before fork causes runtime errors in children; avoid early init or use spawn/forkserver",
+      "source": "[^mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This happens when the accelerator's runtime is not fork safe and is initialized before a process forks, leading to runtime errors in child processes.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Background threads are the most common cause of deadlocks; multiprocessing.Queue spawns threads, SimpleQueue uses none",
+      "source": "[^mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the most common cause of deadlocks being background threads ... try using a SimpleQueue, that doesn't use any additional threads.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Rank 6 report: DDP, num_workers > 0, pin_memory=True, several loaders occasionally hung; spawn, no pinning or one loader avoided it; traced to pin-memory thread lock during another loader's fork",
+      "source": "[^gh130610]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There is a small chance to hang ... I set multiprocessing_context='spawn' or close pin memory or just use one dataloader can solve the hang.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Docker report: bus error in worker text and DataLoader worker (pid 87) killed by signal: Bus error",
+      "source": "[^forum-shm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RuntimeError: DataLoader worker (pid 87) is killed by signal: Bus error.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The answer quotes PyTorch's note to raise shm with --ipc=host or --shm-size; poster's company disallowed --ipc=host",
+      "source": "[^forum-shm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you should increase shared memory size either with --ipc=host or --shm-size command line options to nvidia-docker run.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tuning tutorial remedies for shm exhaustion include fewer workers and prefetch_factor 1 instead of 2",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "DataLoader(dataset, num_workers=4, prefetch_factor=1) # Instead of 2",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tuning tutorial: increase workers until throughput plateaus; too many waste memory and can exhaust /dev/shm; 2-4 per GPU; num_workers=0 might be faster in listed cases",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "increase workers until throughput plateaus. Too many workers waste CPU memory ... A good starting point is 2-4 workers per GPU",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Inappropriate multiprocessing can cause CPU oversubscription and low efficiency",
+      "source": "[^mp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Inappropriate multiprocessing can lead to CPU oversubscription, causing different processes to compete for CPU resources, resulting in low efficiency.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Without an available accelerator v2.15.0 warns and does not pin; on MPS it disables pinning",
+      "source": "[^dl-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'pin_memory' argument is set as true but no accelerator is found, then device pinned memory won't be used.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Adding pin_memory=True gave 1.00x over the previous step, attributed to CPU transform time dominating H2D",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vs previous: 1.00x (pin_memory benefit is modest here because CPU transform time dominates H2D transfer)",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The overview signature shows shuffle=False and prefetch_factor=2, and the shuffle text says default False",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "worker_init_fn=None, *, prefetch_factor=2, ... set to True to have the data reshuffled at every epoch (default: False).",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The code has None for both, bool(shuffle) for map-style, and prefetch_factor 2 only when num_workers > 0",
+      "source": "[^dl-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "shuffle: bool | None = None ... prefetch_factor: int | None = None ... elif num_workers > 0 and prefetch_factor is None: prefetch_factor = 2",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The prose says the structure is preserved for tuples",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It preserves the data structure ... Same for list s, tuple s, namedtuple s, etc.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A batch of tuples comes back as a list, marked in the source as backwards compatibility",
+      "source": "[^collate-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if isinstance(elem, tuple): return [ collate(samples, collate_fn_map=collate_fn_map) for samples in transposed ]  # Backwards compatibility.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Beginner tutorial: a custom Dataset must implement __init__, __len__ and __getitem__",
+      "source": "[^tut-basics]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A custom Dataset class must implement three functions: __init__, __len__, and __getitem__.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Reference: subclasses should overwrite __getitem__() and could optionally overwrite __len__(), expected by many Samplers and DataLoader defaults",
+      "source": "[^data]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All subclasses should overwrite __getitem__() ... Subclasses could also optionally overwrite __len__()",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Recorded run: 3.36x for num_workers=4, prefetch_factor=2 over 32.3839 s; 1.09x for persistent_workers (9.6157 s to 8.8189 s)",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Time: 32.3839s ... vs previous: 3.36x ... With persistent_workers: 8.8189s ... vs previous: 1.09x",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The same page's summary table lists about 2.7x and about 1.3x",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "+ num_workers=4, prefetch_factor=2 | ~2.7x | ~2.7x ... + persistent_workers=True | ~3.7x | ~1.3x",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "non_blocking guide: pin().to(non_blocking) can be up to twice as slow, yet benchmark shows 301.4043 ms vs 387.3048 ms",
+      "source": "[^tut-pin]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can be up to twice as slow as a straightforward tensor.to(device). ... copy_to_device(*tensors): 387.3048 ms ... pin_copy_to_device_nonblocking(*tensors): 301.4043 ms",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Tuning tutorial says the manual pattern is slower because pin_memory() is blocking",
+      "source": "[^tut-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this is slower because pin_memory() is blocking",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Defaults of shuffle and prefetch_factor (overview signature vs class signature and source)",
+      "winner": "[^dl-src] rank 1 (with the [^data] class signature, rank 1)",
+      "loser": "[^data] overview signature, rank 1",
+      "where_loser_is": "### 6.8 Doc inconsistencies settled by the v2.15.0 source",
+      "ok": true
+    },
+    {
+      "topic": "default_collate on tuples: prose says structure preserved, source returns a list",
+      "winner": "[^collate-src] rank 1 (and the [^data] example output)",
+      "loser": "[^data] prose, rank 1",
+      "where_loser_is": "### 6.8",
+      "ok": true
+    },
+    {
+      "topic": "What a custom Dataset must implement",
+      "winner": "none: open conflict, rank 1 vs rank 1",
+      "loser": "[^tut-basics] rank 1 vs [^data] rank 1",
+      "where_loser_is": "### 6.9 Open conflicts (marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Recorded speedups vs summary table in the tuning tutorial",
+      "winner": "none: open conflict within one rank 1 page",
+      "loser": "[^tut-opt] rank 1",
+      "where_loser_is": "### 6.9 Open conflicts",
+      "ok": true
+    },
+    {
+      "topic": "Is pin_memory() then a non-blocking copy slower?",
+      "winner": "none: open conflict, rank 1 vs rank 1",
+      "loser": "[^tut-pin] rank 1 vs [^tut-opt] rank 1",
+      "where_loser_is": "### 6.9 Open conflicts",
+      "ok": true
+    },
+    {
+      "topic": "NumPy global RNG repeats across epochs in workers (torch 0.4 report vs v2.15.0 worker seeding)",
+      "winner": "[^worker-src] / [^dl-src] rank 1",
+      "loser": "[^forum-np] rank 6",
+      "where_loser_is": "### 6.1",
+      "ok": true
+    },
+    {
+      "topic": "NumPy arrays as the memory-growth workaround (docs) vs only for fork and not object arrays (issue)",
+      "winner": "[^data] rank 1 governs; the Rank 6 thread narrows it in role 6",
+      "loser": "[^gh13246] rank 6",
+      "where_loser_is": "### 6.2",
+      "ok": true
+    },
+    {
+      "topic": "pin_memory=True recommendation vs multi-loader fork hang report",
+      "winner": "[^data] rank 1 (section 5.3)",
+      "loser": "[^gh130610] rank 6",
+      "where_loser_is": "### 6.4",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "C2: 'Most worker trouble comes from three documented facts' is a ranking the cited page does not make; the three facts themselves are supported."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 3.5 Start methods",
+      "rule": "grounding",
+      "evidence": "C25: the page says fork workers 'typically can access the dataset' and fork 'can have a fast start up'; the doc states 'fork gives workers the dataset ... and starts fast' without the hedges."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 5.2 Errors the constructor raises (v2.15.0)",
+      "rule": "grounding",
+      "evidence": "C45: dataloader.py skips the shuffle ValueError for an IterDataPipe (it applies the shuffle setting instead); the doc says any IterableDataset with shuffle other than False/None raises."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.4 and 4.5 are code recipes without a recorded run or output; 5.1 states each parameter twice (table, then bullets)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Replace 'Most worker trouble comes from three documented facts:' with 'Three documented facts explain many worker problems:' (or drop the ranking), keeping [^data]."
+    },
+    {
+      "section": "### 3.5 Start methods",
+      "action": "Change 'fork gives workers the dataset through the cloned address space and starts fast' to 'with fork, workers typically can access the dataset through the cloned address space, which can give a fast start-up', per [^data]."
+    },
+    {
+      "section": "### 5.2 Errors the constructor raises (v2.15.0)",
+      "action": "After 'with an IterableDataset, a shuffle other than False or None' add '(except an IterDataPipe, whose shuffle setting is applied instead)', per [^dl-src] lines 352-361."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: add recorded output for 4.4 and 4.5 (for example the is_pinned() prints of the SimpleCustomBatch loop) from a cited page or a probe, or move the recipes to section 5; trim the duplicated parameter prose under the 5.1 table."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,496 @@
+{
+  "profile": "practitioner",
+  "question": "For Vite 8 (latest 8.4.4), how do teams apply the configuration options in real projects, with concrete config and outputs: typing import.meta.env, running tsc --noEmit or vue-tsc beside Vite, a staging mode with .env.staging, reading env in vite.config.ts with loadEnv, aliases kept in sync with tsconfig paths (or resolve.tsconfigPaths), monorepo envDir and resolve.dedupe, base for sub-path deploys?",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vite.dev/guide/features",
+      "cache": "cache/917215d85816.txt",
+      "fetched": "2026-12-16T08:38:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official guide, for facts about Vite)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vite.dev/guide/env-and-mode",
+      "cache": "cache/3fc0892e0f58.txt",
+      "fetched": "2026-12-16T08:27:02Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official guide, for facts about Vite)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/docs/config/index.md",
+      "cache": "cache/bf37561aa8d9.txt",
+      "fetched": "2026-12-16T08:41:21Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite docs source at release tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vite.dev/guide/static-deploy",
+      "cache": "cache/161520fd7e42.txt",
+      "fetched": "2026-12-16T08:41:21Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official guide, for facts about Vite)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://raw.githubusercontent.com/vitejs/vite/v8.4.4/packages/create-vite/template-vue-ts/package.json",
+      "cache": "cache/4466cabdf0cd.txt",
+      "fetched": "2026-12-16T08:41:21Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (create-vite starter template in the Vite repo at tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Vite only transpiles .ts files and does not type-check; it leaves type checking to the IDE and build process.",
+      "quote": "Note that Vite only performs transpilation on .ts files and does NOT perform type checking. It assumes type checking is taken care of by your IDE and build process.",
+      "loc": {
+        "heading": "Transpile Only",
+        "lines": [
+          194,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "For production builds the guide suggests running tsc --noEmit alongside the Vite build; in dev, tsc --noEmit --watch in a separate process or vite-plugin-checker.",
+      "quote": "For production builds, you can run tsc --noEmit in addition to Vite's build command. During development, if you need more than IDE hints, we recommend running tsc --noEmit --watch in a separate process, or use vite-plugin-checker if you prefer having type errors directly reported in the browser.",
+      "loc": {
+        "heading": "Transpile Only",
+        "lines": [
+          200,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Vite uses the closest parent tsconfig.json matching each file, and also referenced configs; Vite config values win over tsconfig values.",
+      "quote": "By default, Vite uses the closest parent tsconfig.json that matches each file. A config referenced by that config's references field is used when it matches the file.",
+      "loc": {
+        "heading": "TypeScript Compiler Options",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "When an option is set in both the Vite config and tsconfig.json, the Vite config value takes precedence.",
+      "quote": "When the options are set in both the Vite config and the tsconfig.json, the value in the Vite config takes precedence.",
+      "loc": {
+        "heading": "TypeScript Compiler Options",
+        "lines": [
+          216,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The tsconfig must set isolatedModules: true; skipLibCheck: true can temporarily suppress errors from dependencies that break under it.",
+      "quote": "You must set \"isolatedModules\": true in your tsconfig.json under compilerOptions, so that TS will warn you against the features that do not work with isolated transpilation.",
+      "loc": {
+        "heading": "isolatedModules",
+        "lines": [
+          228,
+          230
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Setting resolve.tsconfigPaths: true makes Vite resolve imports with tsconfig paths, at a performance cost and against the TypeScript team's advice.",
+      "quote": "resolve.tsconfigPaths: true can be specified to tell Vite to use the paths option in tsconfig.json to resolve imports. Note that this feature has a performance cost and is discouraged by the TypeScript team to use this option to change the behavior of the external tools.",
+      "loc": {
+        "heading": "paths",
+        "lines": [
+          260,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Starter templates ship with skipLibCheck: true to avoid type-checking dependencies.",
+      "quote": "Vite starter templates have \"skipLibCheck\": true by default to avoid typechecking dependencies",
+      "loc": {
+        "heading": "skipLibCheck",
+        "lines": [
+          286,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Client typings come from adding vite/client to compilerOptions.types in tsconfig.json; with types set, only listed packages are global (recommended since TS 5.9).",
+      "quote": "To shim the environment of client-side code in a Vite application, you can add vite/client to compilerOptions.types inside tsconfig.json: … Note that if compilerOptions.types is specified, only these packages will be included in the global scope (instead of all visible ”@types” packages). This is recommended since TS 5.9.",
+      "loc": {
+        "heading": "Client Types",
+        "lines": [
+          290,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The alternative is a vite-env.d.ts with a triple-slash reference to vite/client, which shims asset imports, import.meta.env and import.meta.hot types.",
+      "quote": "Alternatively, you can add a d.ts declaration file: … /// <reference types=\"vite/client\" />",
+      "loc": {
+        "heading": "Client Types",
+        "lines": [
+          305,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "To override default typings (e.g. *.svg as React component), put the override reference before vite/client and include the override file in tsconfig when using compilerOptions.types.",
+      "quote": "To override the default typing, add a type definition file that contains your typings. Then, add the type reference before vite/client.",
+      "loc": {
+        "heading": "Client Types",
+        "lines": [
+          322,
+          322
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Only VITE_-prefixed variables reach client code; a non-prefixed one like DB_PASSWORD reads as undefined.",
+      "quote": "console.log(import.meta.env.VITE_SOME_KEY) // \"123\" console.log(import.meta.env.DB_PASSWORD) // undefined",
+      "loc": {
+        "heading": "Env Variables",
+        "lines": [
+          203,
+          204
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Env values are always strings, so numbers and booleans must be converted in code.",
+      "quote": "VITE_SOME_KEY is a number but returns a string when parsed. The same would also happen for boolean env variables. Make sure to convert to the desired type when using it in your code.",
+      "loc": {
+        "heading": "Env Variables",
+        "lines": [
+          210,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Mode-specific files override generic ones, and variables already in the environment when Vite runs override all .env files; .env files load at startup so the server must restart after changes.",
+      "quote": "environment variables that already exist when Vite is executed have the highest priority and will not be overwritten by .env files. For example, when running VITE_SOME_KEY=123 vite build. .env files are loaded at the start of Vite. Restart the server after making changes.",
+      "loc": {
+        "heading": ".env Files",
+        "lines": [
+          231,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Local env files should be git-ignored by adding *.local to .gitignore.",
+      "quote": "You should add *.local to your .gitignore to avoid them being checked into git.",
+      "loc": {
+        "heading": ".env Files",
+        "lines": [
+          265,
+          265
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Custom VITE_ variables get IntelliSense by augmenting ImportMetaEnv in src/vite-env.d.ts; ViteTypeOptions.strictImportMetaEnv makes unknown keys an error.",
+      "quote": "To achieve this, you can create a vite-env.d.ts in the src directory, then augment ImportMetaEnv like this:",
+      "loc": {
+        "heading": "IntelliSense for TypeScript",
+        "lines": [
+          271,
+          289
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "An import statement inside vite-env.d.ts breaks the ImportMetaEnv augmentation.",
+      "quote": "If the ImportMetaEnv augmentation does not work, make sure you do not have any import statements in vite-env.d.ts.",
+      "loc": {
+        "heading": "IntelliSense for TypeScript",
+        "lines": [
+          302,
+          302
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "A staging build is run with vite build --mode staging and reads VITE_APP_TITLE from a .env.staging file.",
+      "quote": "if you want to build your app for a staging mode: bash vite build --mode staging And create a .env.staging file: .env.staging VITE_APP_TITLE=My App (staging)",
+      "loc": {
+        "heading": "Modes",
+        "lines": [
+          328,
+          337
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Mode and NODE_ENV are separate: vite build --mode development still has NODE_ENV production; --mode staging gives import.meta.env.MODE \"staging\".",
+      "quote": "vite build --mode development | \"production\" | \"development\" |",
+      "loc": {
+        "heading": "NODE_ENV and Modes",
+        "lines": [
+          349,
+          353
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Setting NODE_ENV on the command line lets Vite detect it early and makes process.env.NODE_ENV readable in the Vite config, since env files load only after the config is evaluated.",
+      "quote": "The main benefit with NODE_ENV=... in the command is that it allows Vite to detect the value early. It also allows you to read process.env.NODE_ENV in your Vite config as Vite can only load the env files once the config is evaluated.",
+      "loc": {
+        "heading": "NODE_ENV in .env files",
+        "lines": [
+          381,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "import.meta.env.BASE_URL is the base URL the app is served from, set by the base option.",
+      "quote": "import.meta.env.BASE_URL: {string} the base url the app is being served from. This is determined by the base config option.",
+      "loc": {
+        "heading": "Built-in Constants",
+        "lines": [
+          181,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "A config can export a function of { command, mode, isSsrBuild, isPreview } to return dev-specific or build-specific options.",
+      "quote": "export default defineConfig(({ command, mode, isSsrBuild, isPreview }) => {",
+      "loc": {
+        "heading": "## Conditional Config",
+        "lines": [
+          73,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "isSsrBuild and isPreview may be undefined in tools that load the config, so compare explicitly against true and false.",
+      "quote": "Some tools that load the Vite config may not support these flags and will pass `undefined` instead. Hence, it's recommended to use explicit comparison against `true` and `false`.",
+      "loc": {
+        "heading": "## Conditional Config",
+        "lines": [
+          89,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": ".env* files are not in process.env while vite.config runs; they load later, after root, envDir and mode are resolved.",
+      "quote": "variables defined in `.env`, `.env.local`, `.env.[mode]`, or `.env.[mode].local` are **not** automatically injected into `process.env` while your `vite.config.*` is running.",
+      "loc": {
+        "heading": "## Using Environment Variables in Config",
+        "lines": [
+          108,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "When .env values must shape the config (server.port, plugins, define), call loadEnv manually.",
+      "quote": "If, however, values from `.env*` files must influence the config itself (for example to set `server.port`, conditionally enable plugins, or compute `define` replacements), you can load them manually using the exported [`loadEnv`](/guide/api-javascript.html#loadenv) helper.",
+      "loc": {
+        "heading": "## Using Environment Variables in Config",
+        "lines": [
+          112,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Worked example: loadEnv(mode, process.cwd(), '') loads all vars regardless of prefix, feeding define.__APP_ENV__ and server.port with a 5173 fallback.",
+      "quote": "const env = loadEnv(mode, process.cwd(), '') … __APP_ENV__: JSON.stringify(env.APP_ENV), … port: env.APP_PORT ? Number(env.APP_PORT) : 5173,",
+      "loc": {
+        "heading": "## Using Environment Variables in Config",
+        "lines": [
+          117,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "For GitHub Pages at a user site or custom domain, base is '/' (or omitted); for a project site at /<REPO>/, base is '/<REPO>/'.",
+      "quote": "If you are deploying to https://<USERNAME>.github.io/<REPO>/ (eg. your repository is at https://github.com/<USERNAME>/<REPO>), then set base to '/<REPO>/'.",
+      "loc": {
+        "heading": "GitHub Pages",
+        "lines": [
+          224,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The same base rule applies to GitLab Pages project sites.",
+      "quote": "If you are deploying to https://<USERNAME or GROUP>.gitlab.io/<REPO>/, for example your repository is at https://gitlab.com/<USERNAME>/<REPO>, then set base to '/<REPO>/'.",
+      "loc": {
+        "heading": "GitLab Pages and GitLab CI",
+        "lines": [
+          301,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Build output goes to dist by default (changeable with build.outDir); vite preview serves dist at http://localhost:4173 and is not a production server.",
+      "quote": "The vite preview command will boot up a local static web server that serves the files from dist at http://localhost:4173.",
+      "loc": {
+        "heading": "Testing the App Locally",
+        "lines": [
+          203,
+          203
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "vite preview is meant for local previewing of the build, not as a production server.",
+      "quote": "It is important to note that vite preview is intended for previewing the build locally and not meant as a production server.",
+      "loc": {
+        "heading": "Deploying a Static Site",
+        "lines": [
+          181,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The GitHub Actions workflow runs npm ci and npm run build, then uploads ./dist as the Pages artifact.",
+      "quote": "- name: Build run: npm run build",
+      "loc": {
+        "heading": "GitHub Pages",
+        "lines": [
+          282,
+          290
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "The create-vite vue-ts starter at v8.4.4 runs vue-tsc -b before vite build in its build script.",
+      "quote": "\"build\": \"vue-tsc -b && vite build\",",
+      "loc": {
+        "heading": "\"scripts\": {",
+        "lines": [
+          12,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "The vue-ts starter pins vite ^8.4.3, vue-tsc ^3.4.1 and typescript ~6.0.3 as dev dependencies.",
+      "quote": "\"vite\": \"^8.4.3\", \"vue-tsc\": \"^3.4.1\"",
+      "loc": {
+        "heading": "\"devDependencies\": {",
+        "lines": [
+          23,
+          24
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "which type-check command runs beside vite build",
+      "facts": [
+        "F2",
+        "F31"
+      ],
+      "note": "the Features guide suggests tsc --noEmit; the vue-ts starter uses vue-tsc -b (build mode) before vite build"
+    }
+  ]
+}

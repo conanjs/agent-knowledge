@@ -1,0 +1,29 @@
+torch 2.15.0+cpu
+== parameters vs buffers vs plain attributes ==
+state_dict keys: ['running', 'lin.weight', 'lin.bias', 'layers_ok.0.weight', 'layers_ok.0.bias']
+parameter count: 4
+after .double(): lin torch.float64 | buffer torch.float64 | plain torch.float32 | list layer torch.float32
+== load_state_dict strictness ==
+strict RuntimeError: Error(s) in loading state_dict for M: Missing key(s) in state_dict: "running". Unexpected key(s) in state_dict: "extra".
+strict=False returns: _IncompatibleKeys(missing_keys=['running'], unexpected_keys=['extra'])
+== train/eval: dropout and batch norm ==
+train: [0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0, 2.0]
+eval : [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+bn train out: [-0.9999949932098389, 0.9999949932098389] | running_mean: 0.20000000298023224 num_batches_tracked: 1
+bn eval out : [0.7628, 2.6697]
+no_grad does not stop running stats: running_mean = 0.38
+eval() does not disable grad: True
+== zero_grad default sets None ==
+grad after zero_grad(): None
+grad after zero_grad(set_to_none=False): [[0.0, 0.0]]
+== forgetting zero_grad ==
+weight.grad over 3 steps without zero_grad: [1.0, 2.0, 3.0]
+== scheduler before optimizer ==
+warning: Detected call of `lr_scheduler.step()` before `optimizer.step()`. In PyTorch 1.1.0 and later, you should call them in the opposite order: `optimizer.step()` before `lr_sc
+lr after one early scheduler step: [0.1]
+== optimizer holds parameters by reference ==
+new weight updated by optimizer: False | optimizer still holds old tensor: True
+== default init of Linear ==
+weight min/max -0.1000 0.1000, 1/sqrt(fan_in)=0.1000
+== state_dict returns references ==
+saved-in-memory state_dict changed with the model: True

@@ -1,0 +1,16 @@
+three r187, node v24.22.1
+ColorManagement.enabled = true ; workingColorSpace = srgb-linear
+new Color().setHex(0x808080).r = 0.2158605
+new Color().setHex(0x808080, LinearSRGBColorSpace).r = 0.5019608
+Color(0x808080).getHexString() round trip = 808080
+Cache.enabled default = false
+src/loaders/ImageLoader.js: imports Cache = true, Cache.get calls = 1, Cache.add calls = 1
+src/loaders/TextureLoader.js: imports Cache = false, Cache.get calls = 0, Cache.add calls = 0
+src/loaders/FileLoader.js: imports Cache = true, Cache.get calls = 1, Cache.add calls = 1
+src/loaders/ImageBitmapLoader.js: imports Cache = true, Cache.get calls = 1, Cache.add calls = 2
+GLTFLoader meshopt error lines: [[1675,"throw new Error( 'THREE.GLTFLoader: setMeshoptDecoder must be called before loading compressed files' );"]]
+GLTFLoader extension names mentioning meshopt: ["KHR_meshopt_compression","EXT_meshopt_compression"]
+GLTFLoader colorSpace/flipY lines: [[3366,"texture.flipY = false;"]]
+GLTFLoader optional-Meshopt fallback comment: [[1679,"// Assumes that the extension is optional and that fallback buffer data is present"]]
+GLTFLoader texture cache key: [[3355,"const cacheKey = ( sourceDef.uri || sourceDef.bufferView ) + ':' + textureDef.sampler;"]]
+GLTFLoader slots assigned SRGBColorSpace: ["map","sheenColorMap","specularColorMap","emissiveMap"]

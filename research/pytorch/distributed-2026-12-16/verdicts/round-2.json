@@ -1,0 +1,1152 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^dist]",
+      "url": "https://docs.pytorch.org/docs/2.15/distributed.html",
+      "cache": "cache/0cdb679a7aa9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (torch.distributed)",
+      "rank_basis": "step 2 rule 2: the project's own docs site (docs.pytorch.org, version 2.15); every claim citing it is about PyTorch"
+    },
+    {
+      "ref": "[^ddp-api]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.parallel.DistributedDataParallel.html",
+      "cache": "cache/4d696119d7d9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (DistributedDataParallel)",
+      "rank_basis": "step 2 rule 2: the project's own API reference, version 2.15"
+    },
+    {
+      "ref": "[^ddp-note]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/ddp.html",
+      "cache": "cache/3eba59ba6972.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (DDP design)",
+      "rank_basis": "step 2 rule 2: the project's own design note on its docs site; the page says it describes v1.4, which the doc states"
+    },
+    {
+      "ref": "[^torchrun]",
+      "url": "https://docs.pytorch.org/docs/2.15/elastic/run.html",
+      "cache": "cache/962bf419503a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (torchrun)",
+      "rank_basis": "step 2 rule 2: the project's own docs, version 2.15"
+    },
+    {
+      "ref": "[^sbn]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.SyncBatchNorm.html",
+      "cache": "cache/21456de5df98.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (SyncBatchNorm)",
+      "rank_basis": "step 2 rule 2: the project's own API reference, version 2.15"
+    },
+    {
+      "ref": "[^dp]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.nn.DataParallel.html",
+      "cache": "cache/fe0744be6332.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (DataParallel)",
+      "rank_basis": "step 2 rule 2: the project's own API reference, version 2.15"
+    },
+    {
+      "ref": "[^sampler]",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/utils/data/distributed.py",
+      "cache": "cache/02738352d4f5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (DistributedSampler)",
+      "rank_basis": "step 2 rule 2 and class: the project's own repository, source code at tag v2.15.0"
+    },
+    {
+      "ref": "[^sbn-src]",
+      "url": "https://github.com/pytorch/pytorch/blob/v2.15.0/torch/nn/modules/batchnorm.py",
+      "cache": "cache/3fdce65daf11.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (SyncBatchNorm)",
+      "rank_basis": "step 2 rule 2 and class: source code at tag v2.15.0 in the project's own repository"
+    },
+    {
+      "ref": "[^tut]",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/ddp_tutorial.html",
+      "cache": "cache/3321723a2248.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (DDP usage)",
+      "rank_basis": "step 2 rule 2: official tutorial on the project's own docs site (docs.pytorch.org/tutorials)"
+    },
+    {
+      "ref": "[^ft]",
+      "url": "https://docs.pytorch.org/tutorials/beginner/ddp_series_fault_tolerance.html",
+      "cache": "cache/21d16bb1d8fa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (torchrun fault tolerance)",
+      "rank_basis": "step 2 rule 2: official tutorial on the project's own docs site"
+    },
+    {
+      "ref": "[^script]",
+      "url": "https://github.com/pytorch/examples/blob/a308b4e97459b07c1b356642b2a8b4206c6d6de1/distributed/ddp-tutorial-series/multigpu_torchrun.py",
+      "cache": "cache/e6f59eeda5e4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (the tutorial series' script)",
+      "rank_basis": "step 2 rule 2: the pytorch organization's own examples repository, pinned to a commit; the claim is about that script"
+    },
+    {
+      "ref": "[^mgpu]",
+      "url": "https://github.com/pytorch/tutorials/blob/046a3f386a5bdea4a2c08b18bb2c70a66e03abfd/beginner_source/ddp_series_multigpu.rst",
+      "cache": "cache/b4cd42ca3e02.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (DDP usage)",
+      "rank_basis": "step 2 rule 2: source of the official tutorial in the pytorch organization's own tutorials repository, pinned to a commit"
+    },
+    {
+      "ref": "[^forum-epoch]",
+      "url": "https://discuss.pytorch.org/t/why-is-sampler-set-epoch-epoch-needed-for-distributedsampler/149672",
+      "cache": "cache/f88f892a79c9.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "class: community forum thread (unvetted); no rule 1-3 evidence in the input"
+    },
+    {
+      "ref": "[^forum-ckpt]",
+      "url": "https://discuss.pytorch.org/t/what-is-the-proper-way-to-checkpoint-during-training-when-using-distributed-data-parallel-ddp-in-pytorch/139575",
+      "cache": "cache/b63b728c4f7a.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "class: community forum thread; the reply's author writes 'our documentation' but rule 3 covers only official mailing lists, so the class decides"
+    },
+    {
+      "ref": "[^forum-lr]",
+      "url": "https://discuss.pytorch.org/t/should-we-split-batch-size-according-to-ngpu-per-node-when-distributeddataparallel/72769",
+      "cache": "cache/3166754c3641.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "class: community forum thread (unvetted)"
+    },
+    {
+      "ref": "[^forum-hang]",
+      "url": "https://discuss.pytorch.org/t/ddp-only-one-rank-finishing-while-rest-hang/184957",
+      "cache": "cache/0379100602ed.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "class: community forum thread (unvetted)"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.py",
+      "cache": "probes/probe-01.py",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "code probe run by the harness (harness.json status pass, python3 image linlab:1)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 49,
+    "checked_roles_1_5": 49,
+    "claims_role_6": 26,
+    "checked_role_6": 26,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "DDP trains one model on several processes: its reference says you should spawn one process per GPU, and it leaves splitting the data to the user, for example with a DistributedSampler",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you should spawn up N processes ... the user is responsible for defining how to do so, for example through the use of a DistributedSampler.",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Every process holds a full replica, and DDP averages the gradients with bucketed all-reduces during the backward pass, so the gradients should be the same in every process and the replicas can keep in sync",
+      "source": "[^ddp-note]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reducer kicks off an asynchronous allreduce on that bucket to calculate mean of gradients across all processes.",
+      "note": "Same page: grads 'should be the same' and replicas 'can keep in sync'; modal kept."
+    },
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "DataParallel pays for GIL contention, a model replicated every iteration and scatter/gather, so it is usually slower than DDP even on a single machine; one process per model replica is recommended; a GPU cannot be shared between DDP processes",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Due to GIL contention across threads, per-iteration replicated model, and additional overhead introduced by scattering inputs and gathering outputs, DataParallel is usually slower than DistributedDataParallel even on a single machine.",
+      "note": "Also 'GPU devices cannot be shared across DDP processes'."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "torch.distributed provides communication primitives; DDP builds on it; unlike DataParallel it supports network-connected machines and needs a separate script copy per process; each process keeps its own optimizer, so no parameter broadcast step is needed",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each process maintains its own optimizer and performs a complete optimization step with each iteration ... this means that no parameter broadcast step is needed",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Process group row: default group (world), new_group subsets, world_size, rank 0..world_size-1, local rank via LOCAL_RANK populated by torchrun",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default collectives operate on the default group (also called the world) and require all processes to enter the distributed function call.",
+      "note": "Also: 'Torchrun will automatically populate LOCAL_RANK, but other launchers may not'; rank 'between 0 and world_size-1'."
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Four built-in backends (gloo, mpi, nccl, xccl), each with different capabilities",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.distributed supports four built-in backends, each with different capabilities.",
+      "note": "Table header lists gloo, mpi, nccl, xccl."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Rendezvous: processes find each other; outcome is a shared store, rank, process count; stores are TCPStore, FileStore, HashStore",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The outcome of the rendezvous process is a triplet containing a shared key/value store, the rank of the process, and the total number of participating processes.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "torchrun is a console script equivalent to python -m torch.distributed.run, spawning several training processes per node",
+      "source": "[^torchrun]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torchrun is a python console script to the main module torch.distributed.run ... It is equivalent to invoking python -m torch.distributed.run.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "DDP: data parallelism by synchronizing gradients across replicas in a process group, the whole world by default",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This container provides data parallelism by synchronizing gradients across each model replica. The devices to synchronize across are specified by the input process_group, which is the entire world by default.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Reducer synchronizes gradients in backward, buckets them, reduces one bucket at a time, one autograd hook per parameter",
+      "source": "[^ddp-note]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Reducer organizes parameter gradients into buckets, and reduces one bucket at a time",
+      "note": "'one hook per parameter' also on the page."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "DistributedSampler restricts each process's DataLoader to a subset exclusive to it",
+      "source": "[^sampler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Sampler that restricts data loading to a subset of the dataset. ... load a subset of the original dataset that is exclusive to it.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "SyncBatchNorm mean and std computed over all mini-batches of the same process group",
+      "source": "[^sbn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The mean and standard-deviation are calculated per-dimension over all mini-batches of the same process groups.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "DataParallel chunks input along batch dim, replicates module per device in forward, sums replica gradients into the original module",
+      "source": "[^dp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In the forward pass, the module is replicated on each device ... During the backwards pass, gradients from each replica are summed into the original module.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The design note warns it describes DDP as of v1.4 and the implementation evolves",
+      "source": "[^ddp-note]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The implementation of torch.nn.parallel.DistributedDataParallel evolves over time. This design note is written based on the state as of v1.4.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "torchrun launches --nproc-per-node processes per node, at most the GPU count for GPU training, one GPU each from 0 to nproc_per_node-1; sets LOCAL_RANK, RANK, LOCAL_WORLD_SIZE, WORLD_SIZE, MASTER_ADDR, MASTER_PORT",
+      "source": "[^torchrun]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torchrun will launch the given number of processes per node (--nproc-per-node). If used for GPU training, this number needs to be less or equal to the number of GPUs",
+      "note": "Env var list checked in the same page."
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The multi-GPU tutorial calls set_device before initializing the process group, to prevent hangs or excessive memory use on GPU:0",
+      "source": "[^mgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "First, before initializing the group process, call `set_device ...`__, which sets the default GPU for each process. This is important to prevent hangs or excessive memory utilization on `GPU:0`",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "init_process_group with neither init_method nor store uses env://, which reads MASTER_PORT, MASTER_ADDR, WORLD_SIZE, RANK; the call blocks until all processes have joined",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If neither is specified, init_method is assumed to be “env://”. ... Both block until all processes have joined.",
+      "note": "env:// section lists the four variables."
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Constructor broadcasts state_dict from rank 0; local Reducer maps gradients to buckets at construction from bucket_cap_mb and sizes, roughly reverse parameter order; one hook per parameter",
+      "source": "[^ddp-note]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "broadcasts state_dict() from the process with rank 0 to all other processes in the group to make sure that all model replicas start from the exact same state.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Buffers are synchronized at the beginning of forward by default (forward_sync_buffers, True when None)",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Flag that enables syncing (broadcasting) buffers of the module at runtime, including at the beginning of forward ... When None, defaults to True.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With find_unused_parameters=True DDP traverses the graph from the output, marks unused parameters ready so backward does not wait forever; it still reduces all buckets",
+      "source": "[^ddp-note]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "but it would still reduce all buckets. ... it will prevent DDP from waiting for absent gradients forever during the backward pass.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Bucket all-reduce computes the mean; Reducer waits and writes averaged grads; all Reducers must all-reduce in the same order (bucket index order); mismatch can give wrong results or hang; overlap is the performance advantage",
+      "source": "[^ddp-note]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "DDP requires Reducer instances on all processes to invoke allreduce in exactly the same order, which is done by always running allreduce in the bucket index order",
+      "note": "Overlap sentence found in the TorchDynamo DDPOptimizer section of the same page."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Call destroy_process_group() once per trainer process near the end of main(); if not all ranks call it within the timeout, hangs on exit are possible, because ncclCommAbort must be called collectively",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The call should be made once per trainer-process, not at the outer process-launcher level.",
+      "note": "Hang explanation on the same page with the same 'possible' modal."
+    },
+    {
+      "id": "C21",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "multigpu_torchrun.py: Linear(20,1), MyTrainDataset(2048), SGD lr 1e-3, batch 32 default, snapshot.pt default; set_device before init_process_group(nccl); snapshot load with map_location before DDP; set_epoch every epoch; LOCAL_RANK 0 saves every save_every; destroy_process_group; four print formats",
+      "source": "[^script]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if self.gpu_id == 0 and epoch % self.save_every == 0:",
+      "note": "Every listed detail matches lines 17-115 of the saved script."
+    },
+    {
+      "id": "C22",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "torchrun --standalone --nproc_per_node=4 multigpu_torchrun.py 50 10; on failure torchrun logs errors and tries to restart all processes from the last snapshot; a snapshot can hold epochs run, optimizer states",
+      "source": "[^ft]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When a failure occurs, torchrun logs the errors and attempts to automatically restart all the processes from the last saved “snapshot” of the training job.",
+      "note": "Command present in the page's diff."
+    },
+    {
+      "id": "C23",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Each process gets a batch of 32; effective batch 32 * nprocs, 128 on 4 GPUs",
+      "source": "[^mgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each process will receive an input batch of 32 samples; the effective batch size is ``32 * nprocs``, or 128 when using 4 GPUs.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Save on rank 0, barrier, load with map_location; after the next step rank 0 deletes the file without another barrier, because DDP's backward all-reduce synchronized",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Not necessary to use a dist.barrier() to guard the file deletion below as the AllReduce ops in the backward pass of DDP already served as a synchronization.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The sampler pads when drop_last=False and drops the tail when True, so data divides evenly; each rank takes every num_replicas-th index from its rank",
+      "source": "[^sampler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "indices = indices[self.rank : self.total_size : self.num_replicas]",
+      "note": "Docstring for drop_last states both behaviours."
+    },
+    {
+      "id": "C26",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "A standard-library copy of that index arithmetic (transcribed from v2.15.0, shuffle=False) printed this under the python3 runtime of image linlab:1",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "F=[[0,4,8],[1,5,9],[2,6,0],[3,7,1]] T=[[0,4],[1,5],[2,6],[3,7]]",
+      "note": "Probe code matches source lines 98-138 line for line (num_samples, padding, tail drop, rank slicing); it prints computed values and can fail against the expect string; harness status pass. Worded as an observation with runtime."
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Two hosts, 8 processes each, 16 GPUs; same command on both; MASTER_ADDR the same on all nodes; a cluster tool such as SLURM runs it on each node",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we are running the DDP script on two hosts and we run with 8 processes on each host. That is, we are running this job on 16 GPUs.",
+      "note": "srun and SLURM_NODELIST lines also present."
+    },
+    {
+      "id": "C28",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "backend: valid values depend on the build: mpi, gloo, nccl, ucc, xccl, or a third-party plugin; ucc is experimental",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Depending on build-time configurations, valid values include mpi, gloo, nccl, ucc, xccl or one that is registered by a third-party plugin.",
+      "note": "'ucc backend is experimental' on the same parameter."
+    },
+    {
+      "id": "C29",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "init_method: a URL; env:// when neither init_method nor store; mutually exclusive with store",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Default is “env://” if no init_method or store is specified. Mutually exclusive with store.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "world_size and rank both required when store is given; rank should be between 0 and world_size-1",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Rank of the current process (it should be a number between 0 and world_size-1). Required if store is specified.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "timeout: 10 minutes for NCCL, 30 for others; after it collectives are aborted asynchronously and the process crashes",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Default value is 10 minutes for NCCL and 30 minutes for other backends. This is the duration after which collectives will be aborted asynchronously and the process will crash.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "device_id: under NCCL only, communicator formed immediately and sub-groups use ncclCommSplit when possible; on CPU only validates and records",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "on CPU, this currently only validates and records the device, without any of the NCCL-specific optimizations described below.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Init methods: tcp:// needs reachable address and world_size, first form uses rank 0's address and manual ranks; file:// needs a non-existent file on a shared FS, rule of thumb non-existent or empty; env:// default",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The rule of thumb here is that, make sure that the file is non-existent or empty every time init_process_group() is called.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Backends table; rule of thumb; builds: on Linux, Gloo and NCCL are built in, NCCL only in CUDA builds; MPI only from source; Linux/macOS stable, Windows prototype, as of v1.8 all backends but NCCL",
+      "source": "[^dist]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "By default for Linux, the Gloo and NCCL backends are built and included in PyTorch distributed (NCCL only when building with CUDA).",
+      "note": "Table cells match the page for gloo, mpi and nccl. The build sentence drops the qualifier 'By default', turning a default build configuration into a plain statement."
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "torchrun variables table: LOCAL_RANK, RANK, LOCAL_WORLD_SIZE = --nproc-per-node, WORLD_SIZE, MASTER_ADDR/PORT, TORCHELASTIC_RESTART_COUNT/MAX_RESTARTS",
+      "source": "[^torchrun]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "LOCAL_WORLD_SIZE - The local world size (e.g. number of workers running locally); equals to --nproc-per-node specified on torchrun.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "DDP constructor table: device_ids, output_device, broadcast_buffers deprecated 2.13, forward_sync_buffers, init_sync, process_group, bucket_cap_mb 25 MiB, find_unused_parameters, gradient_as_bucket_view, static_graph",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "bucket_cap_mb controls the bucket size in MebiBytes (MiB). If None, a default size of 25 MiB will be used.",
+      "note": "Each row's default and contract checked against the parameter list."
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "no_sync() disables sync, gradients accumulate and sync in the first forward-backward after the context; join(...) shadows collectives of ranks out of inputs, preventing hangs",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Within this context, gradients will be accumulated on module variables, which will later be synchronized in the first forward-backward pass exiting the context.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "DistributedSampler signature; num_replicas and rank default to the current group's; dataset assumed constant size and order",
+      "source": "[^sampler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dataset is assumed to be of constant size and that any instance of it always returns the same elements in the same order.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SyncBatchNorm signature; syncs within process_group, whole world by default; convert_sync_batchnorm converts every BatchNorm*D, returns a new object for a bare BatchNorm*D",
+      "source": "[^sbn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the original module is a BatchNorm*D layer, a new torch.nn.SyncBatchNorm layer object will be returned instead.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Rules from torch.distributed: init first; single-thread group creation (should); nccl exclusive GPU access (must); new_group entered by all, same order (should); file:// cleanup is the user's responsibility",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This function requires that all processes in the main group (i.e. all processes that are part of the distributed job) enter this function, even if they are not going to be members of the group.",
+      "note": "Each bullet's modal matches the page."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Rules from the DDP reference (nine bullets: init first, N processes, registration, never change params, no autograd.grad, forkserver/spawn, throw_on_early_termination, no_sync forward, map_location)",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You should never try to change your model’s parameters after wrapping up your model with DistributedDataParallel.",
+      "note": "Each bullet found with the same modal (should, must, please)."
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Apply DDP wrapper before compiling with TorchDynamo; set find_unused_parameters=True only when necessary",
+      "source": "[^ddp-note]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that traversing the autograd graph introduces extra overheads, so applications should only set find_unused_parameters to True when necessary.",
+      "note": "Page code shows torch.compile(ddp_model) after DDP(...)."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "device_ids needs to be [LOCAL_RANK] and output_device LOCAL_RANK; RANK NOT stable; NEVER hard-code; with elasticity DO NOT hard-code WORLD_SIZE",
+      "source": "[^torchrun]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RANK is NOT stable. Between restarts, the local workers on a node can be assigned a different range of ranks than before.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "set_epoch() at the start of each epoch before the iterator is necessary for shuffling across epochs; seed should be identical across processes",
+      "source": "[^sampler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This number should be identical across all processes in the distributed group.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Use convert_sync_batchnorm() before wrapping with DDP",
+      "source": "[^sbn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use torch.nn.SyncBatchNorm.convert_sync_batchnorm() to convert BatchNorm*D layer to SyncBatchNorm before wrapping Network with DDP.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "When saving on one process and loading on all, make sure no process starts loading before saving finishes",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you use this optimization (i.e. save on one process but restore on all), make sure no process starts loading before the saving is finished.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Code run only on rank 0 should not have any collective call; a needed collective should come before the rank check, because collectives require all ranks",
+      "source": "[^mgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Collective calls require all ranks to run the collective code. ... If you need to make any collective calls, it should be before the ``if self.gpu_id == 0`` check.",
+      "note": "The page states the rule for its rank-0 save; the general reason it gives supports the general form."
+    },
+    {
+      "id": "C48",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A forum user asked exactly this (set_epoch optional; some examples skip it)",
+      "source": "[^forum-epoch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "and some that just skip this entirely. Why is this, and is it really needed for the distributed training to execute correctly?",
+      "note": "Rank 6, role 6 only."
+    },
+    {
+      "id": "C49",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "set_epoch() at the start of each epoch is necessary for shuffling; otherwise the same ordering is always used",
+      "source": "[^sampler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is necessary to make shuffling work properly across multiple epochs. Otherwise, the same ordering will be always used.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Forum user with hand-chunked data and one extra batch on some ranks; extra iteration seemed to cause timeouts; equal batches fixed it; ranks 0-2 in all-reduce 67254 while rank 3 started 67255",
+      "source": "[^forum-hang]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Once I ensured that all ranks had the same number of batches then they all completed.",
+      "note": "Log lines '#67255 started ranks: [3] started ALLREDUCE' and watchdog timeout present."
+    },
+    {
+      "id": "C51",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Constructor, forward and backward are synchronization points; processes are expected to launch the same number in the same order; otherwise fast processes can time out",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Different processes are expected to launch the same number of synchronizations and reach these synchronization points in the same order",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "DDP is stated to be significantly faster than DataParallel for single-node multi-GPU training",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "DistributedDataParallel is proven to be significantly faster than torch.nn.DataParallel for single-node multi-GPU data parallel training.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "DataParallel page recommends DDP even on a single node; forward state updates are lost except in-place updates on device[0]",
+      "source": "[^dp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is recommended to use DistributedDataParallel, instead of this class, to do multi-GPU training, even if there is only a single node.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "DDP averages, not sums: each bucket's all-reduce computes the mean",
+      "source": "[^ddp-note]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Reducer kicks off an asynchronous allreduce on that bucket to calculate mean of gradients across all processes.",
+      "note": "The page's implementation section says allreduce() 'to sum gradients'; the DDP reference ('gradients between different nodes are averaged') settles it for the mean."
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In most cases DDP, DataParallel and single-GPU models can be treated the same (same LR for equivalent batch); only a summed loss differs, M times smaller on M nodes",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But in most cases, you can just treat a DistributedDataParallel wrapped model, a DataParallel wrapped model and an ordinary model on a single GPU as the same",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Forum thread: asker argued 8x; answers keep 1x since DDP averages; later post calls LR scaling an open question and warns 8x may overshoot if gradient magnitude is the same",
+      "source": "[^forum-lr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the gradient is of the same magnitude, we should use 1X lr ... if we use 8X lr, it is more likely to overshoot and hurt converged model accuracy.",
+      "note": "Rank 6, role 6 only, rank stated in text."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A DDP state dict carries a module. prefix; consume_prefix_in_state_dict_if_present() needs to strip it before a non-DDP model loads it",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "consume_prefix_in_state_dict_if_present() needs to be applied to strip the prefix “module.” in the DDP state dict before loading.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Save model.module.state_dict(), as the multi-GPU tutorial does",
+      "source": "[^mgpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ckp = self.model.module.state_dict()",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A forum reply confirms saving on rank 0 and loading on all ranks when resuming",
+      "source": "[^forum-ckpt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Save the model (or any other sync’ed artifacts) to a permanent store on rank 0 during checkpointing, and load it on all ranks while resuming.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Without map_location torch.load loads to CPU then copies each parameter to where it was saved, so all processes on a machine use the same devices",
+      "source": "[^tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If map_location is missing, torch.load will first load the module to CPU and then copy each parameter to where it was saved",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "SyncBatchNorm supports only DDP with one GPU per process; syncs only while training",
+      "source": "[^sbn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently SyncBatchNorm only supports DistributedDataParallel (DDP) with single GPU per process.",
+      "note": "Training-only note also present."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In v2.15.0 a synchronizing forward raises ValueError unless the input is on cuda, hpu, xpu or PrivateUse1",
+      "source": "[^sbn-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if input.device.type not in [ \"cuda\", \"hpu\", \"xpu\", torch._C._get_privateuse1_backend_name(), ]: raise ValueError(",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Gradient checkpointing: use_reentrant=False works without limits; True (default) only with no unused params and each layer checkpointed at most once",
+      "source": "[^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the checkpoint is done with use_reentrant=False (recommended), DDP will work as expected without any limitations.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TORCH_DISTRIBUTED_DEBUG levels with TORCH_CPP_LOG_LEVEL=INFO; monitored_barrier GLOO only, debugging use; example error on rank 0",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RuntimeError: Rank 1 failed to pass monitoredBarrier in 2000 ms",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict on omitted backend: since 2.6 device-type registration vs note that both gloo and nccl are created",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently when no backend is specified, both gloo and nccl backends will be created.",
+      "note": "Both sides found on the same page; marked open conflict; core sections do not state either side."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict on file:// delete: will not delete vs tries its best to clean up",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "File-system initialization will automatically create that file if it doesn’t exist, but will not delete the file.",
+      "note": "The later warning ('try its best to clean up and remove the file') also found."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "get_rank says 0 to world_size; init_process_group says 0 to world_size-1; sampler source rejects ranks outside [0, num_replicas-1]",
+      "source": "[^dist], [^sampler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They are always consecutive integers ranging from 0 to world_size.",
+      "note": "Sampler raises 'rank should be in the interval [0, {num_replicas - 1}]'."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Design note says c10d provides three implementations (v1.4); 2.15 page lists four built-in backends and ucc",
+      "source": "[^ddp-note], [^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The c10d library provides 3 implementations out of the box, namely, ProcessGroupGloo, ProcessGroupNCCL, and ProcessGroupMPI.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "DDP reference names torch.distributed.launch or mp.spawn; torch.distributed page says launch is going to be deprecated for torchrun",
+      "source": "[^ddp-api], [^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This module is going to be deprecated in favor of torchrun.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "ReduceOp first sentence omits AVG; AVG only with NCCL 2.10+; BAND, BOR, BXOR not with NCCL",
+      "source": "[^dist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "AVG is only available with the NCCL backend, and only for NCCL versions 2.10 or later.",
+      "note": "The doc's 'next paragraph' is the third paragraph; content matches."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Note says parameters never broadcast and buffers every iteration; init_sync broadcasts at init; forward_sync_buffers replaces broadcast_buffers; design note has constructor broadcast",
+      "source": "[^ddp-api], [^ddp-note]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Parameters are never broadcast between processes.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Fault-tolerance diff calls torch.load(snapshot_path) without map_location; the script passes one",
+      "source": "[^ft], [^script]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "+ snapshot = torch.load(snapshot_path)",
+      "note": "Script line 45 passes map_location=loc."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Fault-tolerance diff calls init_process_group before set_device; multi-GPU tutorial says set_device first; DDP reference recipe sets the device then initializes, or passes device_id",
+      "source": "[^ft], [^mgpu], [^ddp-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "+ init_process_group(backend=\"nccl\") torch.cuda.set_device(int(os.environ[\"LOCAL_RANK\"]))",
+      "note": "DDP reference: set CUDA_VISIBLE_DEVICES or set_device, then init_process_group, or init_process_group(device_id=i)."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Default backend when backend is omitted",
+      "winner": "none (open conflict, both [^dist] rank 1)",
+      "loser": "none",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Does file:// init delete its file",
+      "winner": "none (open conflict, both [^dist] rank 1); core rule is common to both sides",
+      "loser": "none",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Rank range 0..world_size vs 0..world_size-1",
+      "winner": "[^dist] init_process_group + [^sampler] rank 1",
+      "loser": "[^dist] get_rank sentence rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Number of process group backends",
+      "winner": "[^dist] rank 1 (2.15)",
+      "loser": "[^ddp-note] rank 1 (describes v1.4)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Launcher: torch.distributed.launch vs torchrun",
+      "winner": "[^dist] rank 1",
+      "loser": "[^ddp-api] rank 1 sentence",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Parameters never broadcast vs init broadcast",
+      "winner": "[^ddp-api] init_sync + [^ddp-note] rank 1",
+      "loser": "[^ddp-api] note sentence rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Snapshot load without map_location",
+      "winner": "[^ddp-api] map_location rule + [^script] rank 1",
+      "loser": "[^ft] diff rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "set_device before or after init_process_group",
+      "winner": "[^ddp-api] + [^mgpu] rank 1",
+      "loser": "[^ft] diff rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Learning rate scaling under DDP (8x vs 1x)",
+      "winner": "[^ddp-api] rank 1 (same LR for equivalent batch)",
+      "loser": "[^forum-lr] rank 6 asker's 8x argument",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "Design note: allreduce 'to sum gradients' vs 'calculate mean'",
+      "winner": "[^ddp-note] Reducer text + [^ddp-api] 'gradients ... are averaged', rank 1",
+      "loser": "[^ddp-note] implementation pointer sentence, rank 1 (describes the collective op, not DDP's result)",
+      "where_loser_is": "not recorded in the doc; not needed, core sections state the mean, which two rank-1 passages support",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C34 (§5.2): 'on Linux, Gloo and NCCL are built in' drops the page's qualifier 'By default for Linux, the Gloo and NCCL backends are built and included'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "Only §4.3 shows a real run with output (probe-01). §4.1, §4.2 and §4.4 give code and commands without output; §4.1 says the tutorials show none."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the paragraph under the §5.2 table, change 'the builds (on Linux, Gloo and NCCL are built in, NCCL only in CUDA builds; ...' to 'the builds (by default on Linux, Gloo and NCCL are built in, NCCL only in CUDA builds; ...', per [^dist]: 'By default for Linux, the Gloo and NCCL backends are built and included in PyTorch distributed (NCCL only when building with CUDA).'"
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: add a real run with output for §4.1, §4.2 or §4.4, for example a 2-process gloo CPU run of the §4.2 save/load pattern as a probe; otherwise leave the current note that the tutorials show no output."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 75,
+    "claims": 75,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

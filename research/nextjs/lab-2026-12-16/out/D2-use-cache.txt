@@ -1,0 +1,76 @@
+config: cache-app/next.config.ts = { cacheComponents: true, turbopack.root, outputFileTracingRoot }; build log: out/D2-build.txt (no upstream hit during the build)
+server: npx next start cache-app -p 34110; upstream: the same node scripts/upstream.mjs process as run D1 (5 hits so far)
+
+== /cached: cache-app/app/cached/page.tsx = <Suspense> around a component that awaits connection(), then calls getUpstream(), an async function whose first statement is 'use cache' and that does await fetch(upstream) ==
+
+$ curl -s -i http://127.0.0.1:34110/cached   (request 1; one curl per request)
+HTTP/1.1 200 OK
+x-nextjs-stale-time: 300
+x-nextjs-prerender: 1
+x-nextjs-postponed: 1
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+<p id="upstream">upstream-hit=6<
+
+$ curl -s -i http://127.0.0.1:34110/cached   (request 2; one curl per request)
+HTTP/1.1 200 OK
+x-nextjs-stale-time: 300
+x-nextjs-prerender: 1
+x-nextjs-postponed: 1
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+<p id="upstream">upstream-hit=6<
+
+$ curl -s -i http://127.0.0.1:34110/cached   (request 3; one curl per request)
+HTTP/1.1 200 OK
+x-nextjs-stale-time: 300
+x-nextjs-prerender: 1
+x-nextjs-postponed: 1
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+<p id="upstream">upstream-hit=6<
+
+--- upstream log lines written during these three requests ---
+[upstream] hit #6 GET /
+
+== /plain (control): same page, the fetch is not inside a 'use cache' function ==
+
+$ curl -s -i http://127.0.0.1:34110/plain   (request 1; one curl per request)
+HTTP/1.1 200 OK
+x-nextjs-stale-time: 300
+x-nextjs-prerender: 1
+x-nextjs-postponed: 1
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+<p id="upstream">upstream-hit=7<
+
+$ curl -s -i http://127.0.0.1:34110/plain   (request 2; one curl per request)
+HTTP/1.1 200 OK
+x-nextjs-stale-time: 300
+x-nextjs-prerender: 1
+x-nextjs-postponed: 1
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+<p id="upstream">upstream-hit=8<
+
+$ curl -s -i http://127.0.0.1:34110/plain   (request 3; one curl per request)
+HTTP/1.1 200 OK
+x-nextjs-stale-time: 300
+x-nextjs-prerender: 1
+x-nextjs-postponed: 1
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+<p id="upstream">upstream-hit=9<
+
+--- upstream log lines written during these three requests ---
+[upstream] hit #7 GET /
+[upstream] hit #8 GET /
+[upstream] hit #9 GET /
+
+--- next start log ---
+▲ Next.js 16.5.2
+- Local:         http://localhost:34110
+- Network:       http://<lan-ip>:34110
+✓ Ready in 1428ms
+⚠ `cacheComponents` is enabled without a corresponding `partialPrefetching` option. Set `partialPrefetching` to either `true` or `false`.
+
+The only reason to set `partialPrefetching` to `false` is if you're migrating an older Cache Components app. The initial release of Cache Components did not include Partial Prefetching. New projects should enable both Cache Components and Partial Prefetching.
+
+Both Cache Components and Partial Prefetching will be enabled everywhere in the next major release, and the old configurations will be removed.
+
+Learn more: https://nextjs.org/docs/app/guides/adopting-partial-prefetching
+✓ Running next.config.ts took 387ms

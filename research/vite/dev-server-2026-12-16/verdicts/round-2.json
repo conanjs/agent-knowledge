@@ -1,0 +1,1217 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "summary"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^why]",
+      "url": "https://vite.dev/guide/why",
+      "cache": "cache/1ec8df4302c7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the Vite project's own docs site (vite.dev), claims are about Vite"
+    },
+    {
+      "ref": "[^features]",
+      "url": "https://vite.dev/guide/features",
+      "cache": "cache/917215d85816.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the Vite project's own docs site"
+    },
+    {
+      "ref": "[^prebundle]",
+      "url": "https://vite.dev/guide/dep-pre-bundling",
+      "cache": "cache/291d42e854d0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the Vite project's own docs site"
+    },
+    {
+      "ref": "[^hmr-api]",
+      "url": "https://vite.dev/guide/api-hmr",
+      "cache": "cache/8b9ed702bce5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the Vite project's own docs site"
+    },
+    {
+      "ref": "[^depopt]",
+      "url": "https://vite.dev/config/dep-optimization-options",
+      "cache": "cache/efdb20822ccc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the Vite project's own docs site"
+    },
+    {
+      "ref": "[^perf]",
+      "url": "https://vite.dev/guide/performance",
+      "cache": "cache/61297ab8a004.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the Vite project's own docs site"
+    },
+    {
+      "ref": "[^server-opts]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/docs/config/server-options.md",
+      "cache": "cache/6b423fa8596b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the project's own repository, docs source at tag v8.4.4"
+    },
+    {
+      "ref": "[^env-inst]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/docs/guide/api-environment-instances.md",
+      "cache": "cache/21a0659e2dd9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the project's own repository, docs source at tag v8.4.4"
+    },
+    {
+      "ref": "[^trouble]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/docs/guide/troubleshooting.md",
+      "cache": "cache/20afa601da3d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the project's own repository, docs source at tag v8.4.4"
+    },
+    {
+      "ref": "[^hmr-ts]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/server/hmr.ts",
+      "cache": "cache/596dbbef1f04.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the project's own source code at tag v8.4.4"
+    },
+    {
+      "ref": "[^transform-ts]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/server/middlewares/transform.ts",
+      "cache": "cache/1a637796fa49.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the project's own source code at tag v8.4.4"
+    },
+    {
+      "ref": "[^opt-index]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/optimizer/index.ts",
+      "cache": "cache/623d830babc8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the project's own source code at tag v8.4.4"
+    },
+    {
+      "ref": "[^opt-ts]",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/optimizer/optimizer.ts",
+      "cache": "cache/84e6c0a2f046.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Vite",
+      "rank_basis": "rule 2: the project's own source code at tag v8.4.4"
+    },
+    {
+      "ref": "[^offsec]",
+      "url": "https://www.offsec.com/blog/cve-2025-30208/",
+      "cache": "cache/8f5dfaf93948.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 (class): a company's blog post (OffSec Team) on a third-party CVE; not the Vite project, no originator evidence; vetted engineering literature"
+    },
+    {
+      "ref": "[^disc15834]",
+      "url": "https://github.com/vitejs/vite/discussions/15834",
+      "cache": "cache/be191a955351.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^devto]",
+      "url": "https://dev.to/ttibbs/fixing-vite-hmr-issues-in-react-by-splitting-your-auth-context-56mo",
+      "cache": "cache/2e488a691fec.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/"
+    },
+    {
+      "ref": "[^devto-comments]",
+      "url": "https://dev.to/ttibbs/fixing-vite-hmr-issues-in-react-by-splitting-your-auth-context-56mo#comments",
+      "cache": "cache/2e488a691fec.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: reader comments (#comments), lines 218 on"
+    },
+    {
+      "ref": "[^safeguard]",
+      "url": "https://safeguard.sh/resources/blog/vite-dev-server-host-and-allowedhosts-is-it-safe-to-expose",
+      "cache": "cache/39a40f10d985.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "rule 4 (class): a security vendor's marketing blog (ends in a product pitch and a free-scan call to action); rank 4 (company blog) and rank 6 (unvetted) both fit, so the higher number is taken"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 59,
+    "checked_roles_1_5": 59,
+    "claims_role_6": 21,
+    "checked_role_6": 21,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "The Vite dev server does not bundle your app. It pre-bundles your dependencies, and serves your source code on demand over native ES modules, transforming each file as it is requested",
+      "source": "[^why]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Source code (your application code that changes frequently) is served on-demand over native ESM. The browser loads only what it needs for the current page, and Vite transforms each file as it's requested.",
+      "note": "Dependencies 'pre-bundled once using fast native tooling'; full bundle mode only being explored."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "HMR walks up the module graph to a module that accepts the update; when the walk reaches a module that accepts nothing and has no importers, the page does a full reload",
+      "source": "[^hmr-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "} else { if (!node.importers.size) { return true } } ... if (hasDeadEnd) { needFullReload = hasDeadEnd",
+      "note": "propagateUpdate returns a dead end for a non-accepting node with no importers; updateModules then sends full-reload."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Traditional bundlers process the entire application before anything can be shown in the browser, so the larger the app, the longer the wait. ES modules (ESM) let a browser load JavaScript files directly, without a tool bundling them into one file first",
+      "source": "[^why]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Traditional build tools (often called bundlers) would process your entire application upfront before anything could be shown in the browser. The larger the app, the longer you waited.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Vite splits the work into two parts: dependencies pre-bundled using fast native tooling; source code served on demand over native ESM ... In a bundle-based dev server the entire application is bundled before it can be served; in an ESM-based dev server, modules are served on demand",
+      "source": "[^why]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In a bundle-based dev server, the entire application is bundled before it can be served. In an ESM-based dev server, modules are served on-demand as the browser requests them.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Production still needs bundling, because shipping unbundled ESM costs extra network round trips from nested imports; and a full bundle mode ... is a direction the team is exploring, not the current behaviour",
+      "source": "[^why]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "shipping it in production is still inefficient due to additional network round trips from nested imports. That's why bundling is still necessary for optimized production builds.",
+      "note": "Full bundle mode: 'the team is exploring a mode where the dev server bundles code similarly to production'."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Bare import: native ES imports do not support it, so it throws in the browser; Vite detects bare imports in all served source files",
+      "source": "[^features]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The above import will throw an error in the browser. Vite will detect such bare module imports in all served source files and perform the following:",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Dependency pre-bundling: two purposes, converting CommonJS and UMD dependencies to ESM, and merging ESM dependencies with many internal modules into a single module",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Performance: Vite converts ESM dependencies with many internal modules into a single module to improve subsequent page load performance.",
+      "note": "CommonJS and UMD compatibility is the first purpose on the same page."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Dependency optimizer: unless noted, the optimizeDeps options apply only to it, and it is used only in dev",
+      "source": "[^depopt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unless noted, the options in this section are only applied to the dependency optimizer, which is only used in dev.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "With no cache, Vite crawls source code for bare imports as entry points; result cached in node_modules/.vite; browser caches resolved dependency requests through HTTP headers",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If an existing cache is not found, Vite will crawl your source code and automatically discover dependency imports ... and use these found imports as entry points for the pre-bundle.",
+      "note": "Also 'Vite caches the pre-bundled dependencies in node_modules/.vite' and the Browser Cache section."
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Per request, environment.transformRequest(url) uses the plugin pipeline to resolve the URL to a module id, load it, and transform the code, recording imports and other metadata in the module graph",
+      "source": "[^env-inst]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This function will use the plugin pipeline to resolve the url to a module id, load it ... and then transform the code. While transforming the module, imports and other metadata will be recorded",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Module graph of module nodes with import relationships and cached results; each EnvironmentModuleNode holds importers and importedModules sets plus acceptedHmrDeps and isSelfAccepting",
+      "source": "[^env-inst]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Graph of module nodes, with the imported relationship between processed modules and the cached result of the processed code.",
+      "note": "Class listing shows importers, importedModules, acceptedHmrDeps, isSelfAccepting."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "HMR API on import.meta.hot, intended mainly for framework and tooling authors; a module that accepts hot updates is an HMR boundary",
+      "source": "[^hmr-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The manual HMR API is primarily intended for framework and tooling authors. ... A module that \"accepts\" hot updates is considered an HMR boundary.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "HMR client and HMR server: browser side and server side of HMR, which connect over a WebSocket",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the Vite HMR client fails to connect WebSocket, the client will fall back to connecting the WebSocket directly to the Vite HMR server bypassing the reverse proxies",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Rolldown is the single Rust bundler that replaced esbuild (used in dev) and Rollup (used for builds), and it uses Oxc for parsing, transforming and minifying",
+      "source": "[^why]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Rolldown was built to unify both into a single bundler: written in Rust for native speed ... It uses Oxc for parsing, transforming, and minifying.",
+      "note": "Same section names esbuild for dev and Rollup for production builds."
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Vite transpiles TypeScript with Oxc Transformer and does no type checking",
+      "source": "[^features]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite uses Oxc Transformer to transpile TypeScript into JavaScript ... Vite only performs transpilation on .ts files and does NOT perform type checking.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Unless forced, Vite reuses cached dependency metadata only when both lockfile hash and config hash match; otherwise logs the two Re-optimizing messages. The cache lives in the deps subfolder of cacheDir",
+      "source": "[^opt-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "'Re-optimizing dependencies because lockfile has changed' ... 'Re-optimizing dependencies because vite config has changed' ... path.resolve(environment.config.cacheDir, 'deps')",
+      "note": "Guarded by if (!force)."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Lockfile hash reads the first file found in a list including node_modules/.pnpm/lock.yaml, node_modules/.package-lock.json, node_modules/.yarn-state.yml and bun.lock, re-sorted by npm_config_user_agent, yarn.lock only as fallback; adds each .patch file's name and mtime; config hash covers NODE_ENV (or mode) unless keepProcessEnv, root, tsconfig, resolve, assetsInclude, plugin names, optimizeDeps include, exclude, rolldownOptions",
+      "source": "[^opt-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// Only used when none of the formats above is found ... path: 'yarn.lock' ... content += name + fileStat.mtimeMs.toString()",
+      "note": "getConfigHash lists define (NODE_ENV or mode unless keepProcessEnv), root, tsconfig, resolve, assetsInclude, plugin names, optimizeDeps include/exclude/rolldownOptions."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On a cold start, by default (holdUntilCrawlEnd: true), Vite holds the first optimized result until all static imports are crawled, which avoids full-page reloads when newly discovered dependencies would generate new common chunks",
+      "source": "[^depopt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When enabled, it will hold the first optimized deps results until all static imports are crawled on cold start. This avoids the need for full-page reloads when new dependencies are discovered",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If the request's If-None-Match equals the stored transform etag of the module with that URL, the transform middleware answers 304 at once, except for CSS requests ... those get their own etag check by URL inside the transform middleware. Otherwise it resolves, loads and transforms ... Dep-version-query or optimized-deps URLs get max-age=31536000,immutable; others no-cache",
+      "source": "[^transform-ts]",
+      "verdict": "contradicted",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "// check if we can return 304 early for CSS requests. These aren't handled // by the cachedTransformMiddleware due to the browser possibly mixing the // etags of direct and imported CSS",
+      "note": "The early 304 lives in a separate middleware, cachedTransformMiddleware (export function cachedTransformMiddleware, line 98), not in transformMiddleware (line 134). The claim names one 'transform middleware' for both checks; the source names two and contrasts them. The cache-control part (DEP_VERSION_RE or isOptimizedDepUrl -> immutable, else no-cache) is correct."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Once cached, a dependency request never hits the dev server again; the version query appended to the URL invalidates it when a different version is installed",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Once cached, these requests will never hit the dev server again. They are auto invalidated by the appended version query if a different version is installed",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A file's imports are known only after it is transformed, so a slow transform delays everything it imports: an internal request waterfall, even with Vite's built-in pre-transformation",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The import relationship can only be known after the file is transformed. If BigComponent.vue takes some time to transform, big-utils.js has to wait for its turn, and so on. This causes an internal waterfall even with pre-transformation built-in.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A new dependency import met after start, not in cache, makes Vite re-run bundling and reload if needed; a plugin-transform-created import is a typical case found only when the browser requests the file",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if a new dependency import is encountered that isn't already in the cache, Vite will re-run the dep bundling process and reload the page if needed.",
+      "note": "Plugin transform case: 'it can only discover it after the file is requested by the browser and transformed'."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Vite waits 100 ms for more newly found dependencies before the re-bundle; full reload only on interop mismatch, metadata hash change, or file hash change of a previously optimized dep; the reload invalidates the whole module graph then sends full-reload with path *",
+      "source": "[^opt-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const debounceMs = 100 ... needsInteropMismatch.length > 0 || metadata.hash !== newData.hash || ... fileHash !== ... environment.moduleGraph.invalidateAll() ... type: 'full-reload', path: '*'",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The watcher watches root, and by default skips .git/, node_modules/, test-results/, cacheDir and build.outDir",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Vite server watcher watches the root and skips the .git/, node_modules/, test-results/, and Vite's cacheDir and build.outDir directories by default.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A change to the config file, one of its dependencies, or an env file of the current mode restarts the server; otherwise Vite walks up from each changed module (never-analyzed stops; self-accepting is a boundary, only JS and CSS; accepting importer is a boundary; non-accepting with no importers is a dead end -> full reload)",
+      "source": "[^hmr-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (isConfig || isConfigDependency || isEnv) { // auto restart server ... // if the imports of `node` have not been analyzed, then `node` has not // been loaded in the browser and we should stop propagation.",
+      "note": "isSelfAccepting 'is only true for js and css'; importer.acceptedHmrDeps.has(node) pushes a boundary."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If invalidate() was already called on the module for the same update and a boundary accepts through it, full reload with reason circular import invalidate; client .html template reloads; otherwise update message listing boundaries",
+      "source": "[^hmr-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// If import.meta.hot.invalidate was called already on that module for the same update, // it means any importer of that module can't hot update. We should fallback to full reload.",
+      "note": "needFullReload = 'circular import invalidate'; isClientHtmlChange; hot.send({ type: 'update', updates })."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Vite does not swap the originally imported module: a boundary that re-exports a dependency's imports must update those re-exports itself, and importers above the boundary are not notified",
+      "source": "[^hmr-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite's HMR does not actually swap the originally imported module: if an HMR boundary module re-exports imports from a dep, then it is responsible for updating those re-exports",
+      "note": "'importers up the chain from the boundary module will not be notified of the change.'"
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "import { someMethod } from 'my-dep' is pre-bundled and rewritten to a URL such as /node_modules/.vite/deps/my-dep.js?v=f3sf2ebd",
+      "source": "[^features]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Rewrite the imports to valid URLs like /node_modules/.vite/deps/my-dep.js?v=f3sf2ebd so that the browser can import them properly.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "lodash-es has over 600 internal modules, so import { debounce } fires 600+ HTTP requests and congests the network; pre-bundled, it needs one request",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "lodash-es has over 600 internal modules! When we do import { debounce } from 'lodash-es', the browser fires off 600+ HTTP requests at the same time!",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "This module is its own HMR boundary: the callback receives the updated module, or undefined after a syntax error",
+      "source": "[^hmr-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For a module to self-accept, use import.meta.hot.accept with a callback which receives the updated module ... // newModule is undefined when SyntaxError happened",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "vite --debug transform logs transform time per file (62.95ms BigComponent.vue, 102.54ms big-utils.js); the guide lists those two files under server.warmup.clientFiles",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vite:transform 62.95ms /src/components/BigComponent.vue +1ms vite:transform 102.54ms /src/utils/big-utils.js +1ms",
+      "note": "The config sample lists both files in clientFiles."
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "With the /api proxy config, a request to http://localhost:5173/api/bar goes to http://jsonplaceholder.typicode.com/bar",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// http://localhost:5173/api/bar //   -> http://jsonplaceholder.typicode.com/bar",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.host: string | boolean, default 'localhost'; 0.0.0.0 or true listens on all addresses incl. LAN and public; on WSL 2 host: true alone does not make it reachable from the LAN",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Set this to 0.0.0.0 or true to listen on all addresses, including LAN and public addresses. ... When running Vite on WSL2, it is not sufficient to set host: true",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.allowedHosts: string[] | true, default []; localhost, .localhost, all IPs allowed; skipped under HTTPS; true allows DNS rebinding; docs recommend explicit list; never add a TLD such as .com",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Setting server.allowedHosts to true allows any website to send requests to your dev server through DNS rebinding attacks ... We recommend always using an explicit list of allowed hosts.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.port number, default 5173; next free port if taken; strictPort: true exits instead",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note if the port is already being used, Vite will automatically try the next available port ... Set to true to exit if port is already in use",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.cors: boolean | CorsOptions; the default allows only localhost, 127.0.0.1 and ::1 origins; true allows any origin ...; docs recommend an explicit list of origins",
+      "source": "[^server-opts]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Default: { origin: /^https?:\\/\\/(?:(?:[^:]+\\.)?localhost|127\\.0\\.0\\.1|\\[::1\\])(?::\\d+)?$/ } (allows localhost, 127.0.0.1 and ::1)",
+      "note": "The default regex also admits subdomains of localhost ((?:[^:]+\\.)?localhost), so 'only localhost' narrows the scope the page gives. The rest (true = any origin, explicit-list recommendation) matches."
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.proxy: Record<string, string | ProxyOptions>; key is a path prefix or RegExp when starting with ^; proxied requests not transformed; keys must be prefixed with non-relative base; no WebSocket origin check; rewriteWsOrigin bypasses target's origin check",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite does not check the origin of WebSocket requests before proxying. ... the rewriteWsOrigin option will rewrite the origin to the target origin and will cause the origin check to be bypassed.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.hmr boolean | { overlay?: boolean }; overlay: false turns off overlay; WebSocket sub-options deprecated for server.ws (false or { protocol, host, port, path, timeout, clientPort, server }), timeout default 30000 ms",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The WebSocket-related options (protocol, host, port, path, clientPort, timeout, server) are deprecated. Use server.ws instead. ... timeout - Connection timeout in milliseconds (default: 30000)",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.warmup { clientFiles?, ssrFiles? }, paths or tinyglobby patterns relative to root, transformed and cached in advance; add only frequently used files",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Make sure to only add files that are frequently used to not overload the Vite dev server on startup.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.watch object | null, chokidar options; null watches no files; node_modules files cannot currently be watched",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If set to null, no files will be watched. ... It's currently not possible to watch files and packages in node_modules.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.fs.strict boolean | 'extended', default true since 2.7; 'extended' checks plugin-loaded modules except \\0 IDs; fs.allow defaults to detected workspace root else project root; 403 outside; setting allow disables detection, searchForWorkspaceRoot restores it",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When server.fs.strict is set to true or 'extended', accessing files outside this directory list that aren't imported from an allowed file will result in a 403.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "server.fs.deny string[] with the listed default; takes priority over fs.allow; setting it replaces the default list; does not apply to the public directory",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Setting this option replaces the default list entirely. ... This blocklist does not apply to the public directory.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "entries string | string[]: explicit tinyglobby patterns replace default inference; only node_modules and build.outDir ignored then; include/exclude string[]; include forces linked package; CJS deps should not be excluded; nested CJS as 'esm-dep > cjs-dep'",
+      "source": "[^depopt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only node_modules and build.outDir folders will be ignored by default when optimizeDeps.entries is explicitly defined.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "rolldownOptions minus input and logLevel; output minus format, sourcemap, dir, banner; used for scanning and optimization; esbuildOptions deprecated and converted internally",
+      "source": "[^depopt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This option is converted to optimizeDeps.rolldownOptions internally. Use optimizeDeps.rolldownOptions instead.",
+      "note": "Type line confirms the omitted keys."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "force: true ignores cached deps; noDiscovery default false, true -> only include optimized, CJS-only must be in include; turn optimizer off with noDiscovery: true and empty include",
+      "source": "[^depopt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To disable the optimizer completely, use optimizeDeps.noDiscovery: true to disallow automatic discovery of dependencies and leave optimizeDeps.include undefined or empty.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "holdUntilCrawlEnd and needsInterop both experimental; holdUntilCrawlEnd default true, better off when scanner plus include find every dep; needsInterop forces ESM interop, can avoid full-page reloads on cold start; Vite warns",
+      "source": "[^depopt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Adding these packages to needsInterop can speed up cold start by avoiding full-page reloads. You'll receive a warning if this is the case for one of your dependencies",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "accept forms: self-accept or accept direct deps without reloading; array form only updated module non-null, empty array if update failed",
+      "source": "[^hmr-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The callback receives an array where only the updated module is // non null. If the update was not successful (syntax error for ex.), // the array is empty",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "dispose cleans up side effects of the updated copy; prune runs when no longer imported; data one object per module path, kept across instances, cleared after pruning",
+      "source": "[^hmr-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite creates one import.meta.hot.data object for each module path. The object is persisted across successive instances of the same module during HMR.",
+      "note": "'Vite clears the data after those callbacks complete.'"
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "invalidate invalidates importers as if not self-accepting; decline no-op; on/off; send buffered until connected; built-in events list",
+      "source": "[^hmr-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the HMR server will invalidate the importers of the caller, as if the caller wasn't self-accepting.",
+      "note": "decline 'currently a noop'; send 'buffered and sent once the connection is established'; all eight events listed."
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Guard all HMR API usage with if (import.meta.hot) for tree-shaking; Vite requires the call to appear as import.meta.hot.accept( (whitespace-sensitive) for static analysis",
+      "source": "[^hmr-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite requires that the call to this function appears as import.meta.hot.accept( (whitespace-sensitive) in the source code in order for the module to accept update.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "accept() dependency argument read by a lexer: non-string-literal array element or template with ${ throws the quoted error; first arg neither string nor array literal marks self-accepting",
+      "source": "[^hmr-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// reaching here means the first arg is neither a string literal // nor an Array literal (direct callback) or there is no arg // in both case this indicates a self-accepting module",
+      "note": "error() message matches; template '${' calls error(i)."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Re-exports a boundary updates must use let; do not reassign hot.data, mutate it; always call accept even when calling invalidate right after",
+      "source": "[^hmr-api]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that you should always call import.meta.hot.accept even if you plan to call invalidate immediately afterwards, or else the HMR client won't listen for future changes",
+      "note": "'(and these exports must be using let)'; 're-assignment of data itself is not supported'."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "For an import not discoverable on the initial scan, include or exclude: large/CJS should include, small valid ESM can exclude; linked dep treated as source, needs ESM, else include; restart with --force after changing a linked dep",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the dependency is large (with many internal modules) or is CommonJS, then you should include it; If the dependency is small and is already valid ESM, you can exclude it",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "In a Dev Container or with VS Code port forwarding, server.host may need to be 127.0.0.1, because that port forwarding does not support IPv6",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you may need to set the server.host option to 127.0.0.1 in the config to make it work. This is because the port forwarding feature in VS Code does not support IPv6.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "On WSL 2 watching fails for Windows-app edits, also Docker with WSL 2 backend; recommended WSL 2 editors and moving off Windows FS; usePolling works with high CPU",
+      "source": "[^server-opts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When running Vite on WSL2, file system watching does not work when a file is edited by Windows applications (non-WSL2 process). ... This also applies to running on Docker with a WSL2 backend.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Check that DevTools' Disable Cache is not enabled while using the dev server: it can have a big impact on startup and full-reload times",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Disabling the cache while the Browser Dev Tools are open can have a big impact on startup and full-page reload times. Please check that \"Disable Cache\" isn't enabled",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "To debug a dependency by editing it locally, temporarily disable the cache, restart with --force, and reload",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Temporarily disable cache via the Network tab of your browser devtools. Restart Vite dev server with the --force flag to re-bundle the deps. Reload the page.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Warm up only frequently used files; --open/server.open warms entry or URL; prefer explicit import paths: extensionless .jsx import costs 6 FS checks with default resolve.extensions; narrowing must still work for node_modules",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As shown, a total of 6 filesystem checks is required to resolve an import path.",
+      "note": "Walkthrough is import './Component' for ./Component.jsx with the default list."
+    },
+    {
+      "id": "C59",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Avoid barrel files; buildStart, config and configResolved should not run long operations since startup awaits them; inspect transform time with vite --debug plugin-transform or vite-plugin-inspect",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The buildStart, config, and configResolved hooks should not run long and extensive operations. These hooks are awaited during dev server startup",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Vite does not bundle most files, so the browser may request many; on Linux those requests can go over the file descriptor and inotify limits and stall forever; raise limits (ulimit -Sn 10000, max_user_watches=524288)",
+      "source": "[^trouble]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "file descriptor limits and inotify limits may be causing the issue. As Vite does not bundle most of the files, browsers may request many files which require many file descriptors, going over the limit.",
+      "note": "The page ties the many requests to file descriptors only; inotify limits are a separate possible cause, not something browser requests exceed."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "If HMR is not handled, a full reload happens; within a circular dependency also a full reload; break the loop, vite --debug hmr logs the path",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If HMR is handled but it is within a circular dependency, a full reload will also happen to recover the execution order.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Frameworks with HMR capabilities can use Vite's HMR API to update the page without reloading it or blowing away application state",
+      "source": "[^features]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Frameworks with HMR capabilities can leverage the API to provide instant, precise updates without reloading the page or blowing away application state.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Pre-bundling exists only in dev",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dependency pre-bundling only applies in development mode.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Developed on case-insensitive FS but built on case-sensitive one can fail with ENOENT or Module not found; make import casing correct",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this often occurs when your project was developed on a case-insensitive filesystem (Windows / macOS) but built on a case-sensitive one (Linux). Please make sure that the imports have the correct casing.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The invalidation hash depends on lock contents, patches and bundling-relevant config; change re-bundles on next start; npm link not detected; use vite --force or overrides",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Vite won't invalidate the dependencies when you use a feature like npm link. In case you link or unlink a dependency, you'll need to force re-optimization on the next server start by using vite --force.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Too many files exceed the watcher limit (around 8,192 to 10,000) and Vite crashes with ENOSPC; fixes; FS without events (VirtualBox shared folder, EISDIR), usePolling at high CPU",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Linux has a default limit of around 8,192-10,000 file watchers.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Self-signed certificate: Chrome ignores caching directives Vite relies on, use a trusted cert; ad-blockers can block Vite client requests leaving a white screen",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When using a self-signed SSL certificate, Chrome ignores all caching directives and reloads the content. Vite relies on these caching directives.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A Vite maintainer guesses late deps come from dynamic imports, recommends optimizeDeps.include, notes holdUntilCrawlEnd: false may cause more reloads; a user's Rolldown Vite log shows the pattern",
+      "source": "[^disc15834]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I guess the reason why you are getting page loads are because you have those dependencies inside a dynamic imports.",
+      "note": "Rank 6 in role 6: allowed. Log lines 'new dependencies optimized' and 'optimized dependencies changed. reloading' are present."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "CVE-2025-30208 let remote unauthenticated attackers read files via @fs; ?import&raw?? bypassed the allow list; needed remote reachability; OffSec's mitigations",
+      "source": "[^offsec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "by appending ?import&raw?? to the request, an attacker can bypass this protection and force Vite to read and return arbitrary file contents",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A January 2025 advisory, per a vendor post: any website could send requests and read responses (default CORS, missing WebSocket Origin checks), even local-only; patched 6.0.9, 5.4.12, 4.5.6; exposure steps",
+      "source": "[^safeguard]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Patched versions were 6.0.9, 5.4.12 and 4.5.6.",
+      "note": "Rank 6 in role 6: allowed; the doc labels it as a vendor post's summary."
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The Why page (Rank 1) says dependencies are pre-bundled once",
+      "source": "[^why]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dependencies (libraries that rarely change) are pre-bundled once using fast native tooling, so they're ready instantly.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The pre-bundling guide re-runs the bundling when a new dependency is found after start",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After the server has already started, if a new dependency import is encountered that isn't already in the cache, Vite will re-run the dep bundling process",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The pre-bundling guide lists lockfile content (package-lock.json, yarn.lock, pnpm-lock.yaml), patches folder mtime, relevant config fields, NODE_ENV",
+      "source": "[^prebundle]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Package manager lockfile content, e.g. package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lock, aube-lock.yaml or nub.lock. Patches folder modification time.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The v8.4.4 source hashes node_modules/.package-lock.json, yarn.lock only as fallback, each patch file's time because the folder's time changes only on add/remove, omits NODE_ENV with keepProcessEnv",
+      "source": "[^opt-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// the patches directory's mtime only changes when entries are added // or removed, so use each patch file's mtime to also detect in-place",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Options page: crawls all .html files ignoring node_modules, build.outDir, __tests__, coverage, or top-level input / build.rolldownOptions.input",
+      "source": "[^depopt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, Vite will crawl all your .html files to detect dependencies that need to be pre-bundled (ignoring node_modules, build.outDir, __tests__ and coverage).",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Type comment in v8.4.4 source: crawls index.html, or build.rolldownOptions.input when specified",
+      "source": "[^opt-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, Vite will crawl your `index.html` to detect dependencies that need to be pre-bundled. If `build.rolldownOptions.input` is specified, Vite will crawl those entry points instead.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Performance guide: run vite --profile, visit the site, press p + enter to record a .cpuprofile",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can run vite --profile, visit the site, and press p + enter in your terminal to record a .cpuprofile.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Troubleshooting guide: vite --profile --open, press p to stop the inspector, q to stop the server, profile in vite-profile.cpuprofile in root",
+      "source": "[^trouble]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "press p key (will stop the Node.js inspector) then press q key to stop the dev server. Node.js inspector will generate vite-profile.cpuprofile in the root folder.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The article reports component + hook in one .tsx file logged Could not Fast Refresh (\"useAuth\" export is incompatible), could full-reload; separate .ts file fixed it; ESLint react-refresh/only-export-components detects it",
+      "source": "[^devto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After splitting the files, the Fast Refresh warning disappeared and updates no longer caused the entire page to reload.",
+      "note": "Passage is above the comments line (218): article text, Rank 6, allowed in role 6."
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A reader says the error stayed after moving the hooks to /hooks/auth.ts, and went away only once each hook had its own file named with a use prefix",
+      "source": "[^devto-comments]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "it turns out that the error only occurred when a file starts with lower case. So I moved all my hooks to their own files (starting with use, for example: useAuth.ts), and that works",
+      "note": "The reader says this worked, not that it was the only thing that worked, and gives a different cause (a lower-case file name). 'only once' is the doc's addition."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Dependencies 'pre-bundled once' versus re-run on a newly found dependency",
+      "winner": "[^prebundle] rank 1",
+      "loser": "[^why] rank 1 (holds only while no new dependency appears)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4)",
+      "ok": true
+    },
+    {
+      "topic": "What invalidates the dependency cache (patches folder mtime, NODE_ENV, lockfile names)",
+      "winner": "[^opt-index] rank 1 (v8.4.4 source)",
+      "loser": "[^prebundle] rank 1 (kept as a summary)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4)",
+      "ok": true
+    },
+    {
+      "topic": "Default optimizeDeps.entries (all .html files versus index.html)",
+      "winner": "open: [^depopt] rank 1 versus [^opt-index] rank 1",
+      "loser": "open",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.5, marked open conflict); 5.2 defers to it without stating a default",
+      "ok": true
+    },
+    {
+      "topic": "Recording a dev-server CPU profile (p + enter versus p then q)",
+      "winner": "open: [^perf] rank 1 versus [^trouble] rank 1",
+      "loser": "open",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.5, marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "React Fast Refresh with a component and a hook in one file",
+      "winner": "open: [^devto] rank 6 versus [^devto-comments] rank 6",
+      "loser": "open",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.5, marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Exposing the dev server on the public internet",
+      "winner": "[^offsec] rank 4",
+      "loser": "[^safeguard] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C19 (3.2 step 1): the early 304 for a matching If-None-Match is attributed to 'the transform middleware', the same one that does the CSS etag check. transform.ts at v8.4.4 puts the early check in a separate cachedTransformMiddleware (line 98) and says CSS requests 'aren't handled by the cachedTransformMiddleware'; the CSS check and transformRequest are in transformMiddleware (line 134)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C36 (5.1 server.cors): 'the default allows only localhost, 127.0.0.1 and ::1 origins'; the default regex also admits subdomains of localhost ((?:[^:]+\\.)?localhost)."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C60 (6.1): 'those requests can go over the file descriptor and inotify limits'; the troubleshooting guide links the many requests to file descriptors only, and names inotify limits as a separate possible cause."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C80 (6.5): 'went away only once each hook had its own file named with a use prefix'; the reader says that structure worked and blames a lower-case file name, not that nothing else worked."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "structure",
+      "evidence": "The Transform pipeline and Automatic dependency discovery rows describe steps (resolve, load, transform, record; crawl, cache), which is mechanism text that belongs in section 3. Section 4's examples are copied from the docs and none was run, which the section says."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.2 step 1, name the two middlewares: 'If the request's If-None-Match equals the stored transform etag of the module with that URL, the cached-transform middleware (cachedTransformMiddleware) answers 304 at once, except for CSS requests: because the browser may mix the etags of direct and imported CSS, those get their own etag check by URL inside the transform middleware (transformMiddleware), which otherwise resolves, loads and transforms the module ...' Source: [^transform-ts], lines 98-129 and 258-283."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In the server.cors row, replace 'the default allows only localhost, 127.0.0.1 and ::1 origins' with 'the default allows localhost (and its subdomains), 127.0.0.1 and ::1 origins, on any port, over http or https', per the default regex in [^server-opts]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.1 'The dev server bundles my app', write: 'on Linux, the file descriptor limit or the inotify limits may cause it: the many requests need many file descriptors and can go over the limit, and requests can stall forever.' Source: [^trouble], Requests are stalled forever."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In the 6.5 Fast Refresh conflict, replace 'went away only once each hook had its own file named with a use prefix' with 'went away once each hook had its own file named with a use prefix (for example useAuth.ts); the reader blames a file name starting with lower case'. Source: [^devto-comments]."
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "Keep the Transform pipeline and Automatic dependency discovery rows to what the parts are (for example 'environment.transformRequest(url): processes one URL through the plugin pipeline and records the result in the module graph') and move the step order to section 3. Source: [^env-inst], [^prebundle]."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

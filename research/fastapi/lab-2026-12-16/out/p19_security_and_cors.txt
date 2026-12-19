@@ -1,0 +1,15 @@
+1 HTTPBearer, no header: 401 {'detail': 'Not authenticated'} WWW-Authenticate: Bearer
+7 HTTPBearer403, no header: 403 {'detail': 'Not authenticated'}
+4 HTTPBasic(auto_error=False), 'Basic !!!': 401 {'detail': 'Not authenticated'} Basic
+6 OAuth2PasswordRequestForm grant_type=foo: 422 {"detail":[{"type":"string_pattern_mismatch","loc":["body","grant_type"],"msg":"String should match pattern '^password$'","input":"foo","ctx":{"pattern":"^passw
+8 expired token: 401 {'detail': 'Could not validate credentials'}
+9 token without 'items': 401 {'detail': 'Not enough permissions'} WWW-Authenticate: Bearer scope="items me"
+  token with both scopes: 200 {'user': 'alice'}
+2 allow_origins=['*'], GET /ok: 200 {'access-control-allow-origin': '*', 'vary': 'Origin'} 
+2 allow_origins=['*'], GET /boom (500): 500 {} Internal Server Error
+5 allow_origins=['*'], default allow_methods, preflight POST: 400 {'vary': 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network', 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET', 'access-control-max-age': '600', 'access-control-allow-headers': 'Accept, Accept-Language, Content-Language, Content-Type'} Disallowed CORS method
+2 with an Exception handler, GET /boom: 500 {} {"detail":"handled"}
+2 app wrapped as CORSMiddleware(app=app), GET /boom: 500 {'access-control-allow-origin': '*', 'vary': 'Origin'} Internal Server Error
+3 ['*'] + allow_credentials=True, preflight: 200 {'vary': 'Origin, Access-Control-Request-Method, Access-Control-Request-Headers, Access-Control-Request-Private-Network', 'access-control-allow-methods': 'DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT, QUERY', 'access-control-max-age': '600', 'access-control-allow-headers': 'Accept, Accept-Language, Content-Language, Content-Type', 'access-control-allow-credentials': 'true', 'access-control-allow-origin': 'https://web.example'} 
+3 ['*'] + allow_credentials=True, GET /ok: 200 {'access-control-allow-origin': 'https://web.example', 'access-control-allow-credentials': 'true', 'vary': 'Origin'} 
+3 ['*'] + allow_credentials=True, GET /ok with a cookie: 200 {'access-control-allow-origin': 'https://web.example', 'access-control-allow-credentials': 'true', 'vary': 'Origin'} 

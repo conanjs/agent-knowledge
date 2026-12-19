@@ -1,0 +1,1112 @@
+{
+  "profile": "ground-truth",
+  "question": "For Babylon.js 9 (9.40.0, @babylonjs/gui 9.40.0): exact behaviour, defaults, options and limits of the GUI (AdvancedDynamicTexture fullscreen/texture modes, units, alignment, adaptive scaling, mesh tracking, events, GUI Editor JSON/snippet loading, re-render cost) and of WebXR (default experience and its options, experience helper, enter/exit, WebXRState, class names, session modes and reference spaces, features manager enableFeature, feature needs, W3C platform rules, WebGPU-in-XR status), from Rank 1 sources.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/gui/gui",
+      "cache": "cache/14c1ac892a74.txt",
+      "fetched": "2026-12-16T08:27:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, GUI page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/webXR/webXRExperienceHelpers",
+      "cache": "cache/d2187a5b89c7.txt",
+      "fetched": "2026-12-16T08:27:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, WebXR experience helpers)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://www.w3.org/TR/webxr/",
+      "cache": "cache/775ee05d1abd.txt",
+      "fetched": "2026-12-16T08:38:02Z",
+      "tier": "A",
+      "rank": 1,
+      "rule": "w3.org/TR/",
+      "rank_basis": "tier A: w3.org/TR/",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/gui/src/2D/advancedDynamicTexture.ts",
+      "cache": "cache/aaecad67e02e.txt",
+      "fetched": "2026-12-16T08:38:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/XR/webXRDefaultExperience.ts",
+      "cache": "cache/f7b756f6abe0.txt",
+      "fetched": "2026-12-16T08:38:03Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/webXR/webXRFeaturesManager",
+      "cache": "cache/878c29d07918.txt",
+      "fetched": "2026-12-16T08:37:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, WebXR features manager)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/webXR/webGPUXR",
+      "cache": "cache/0db06c02dde7.txt",
+      "fetched": "2026-12-16T08:44:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, WebGPU in WebXR)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Fullscreen mode covers the whole screen, rescales to the rendering resolution and intercepts clicks and touches; it is created with CreateFullscreenUI.",
+      "quote": "In this mode, Babylon.GUI will cover the entire screen and will rescale to always adapt to your rendering resolution. It will also intercept clicks (including touches).",
+      "loc": {
+        "heading": "Fullscreen mode",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "By default the ratio between rendering resolution and texture size is 1; renderScale changes it, e.g. for crisper text.",
+      "quote": "By default the ratio between rendering resolution and texture size is 1. But you can force it to different values with advancedTexture.renderScale.",
+      "loc": {
+        "heading": "Fullscreen mode",
+        "lines": [
+          116,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Only one fullscreen GUI is allowed per scene, and fullscreen mode is not meant for VR; VR needs texture mode.",
+      "quote": "Please note that only one fullscreen mode GUI is allowed per scene. The fullscreen mode is not intended to be used with WebVR, as it is pure 2D rendering. For WebVR scenarios, you will have to use the texture mode below.",
+      "loc": {
+        "heading": "Fullscreen mode",
+        "lines": [
+          136,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Texture mode uses the GUI as a texture on a mesh and the caller must define the texture resolution; pointer-move handling can be turned off with the fourth CreateForMesh argument because it may be costly on complex meshes.",
+      "quote": "Please note that handling pointer move events could be costly on complex meshes, so you can turn off supporting pointer move events with a fourth parameter:",
+      "loc": {
+        "heading": "Texture mode",
+        "lines": [
+          154,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Controls need isPointerBlocker = true to handle all pointer events; it is on by default for obvious controls like buttons but must be turned on for e.g. images.",
+      "quote": "Please note that controls need to have control.isPointerBlocker = true to correctly handle all the pointer events. This property is set by default on obvious controls like buttons for instance but if you want to have it on controls like images you must turn it on.",
+      "loc": {
+        "heading": "Events",
+        "lines": [
+          176,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "onPointerMoveObservable, onPointerEnterObservable and onPointerOutObservable are only available in fullscreen mode; onPointerUpObservable fires when the pointer is up on the control.",
+      "quote": "Raised when the cursor moves over the control. Only available on fullscreen mode | … onPointerUpObservable | Raised when pointer is up on the control. |",
+      "loc": {
+        "heading": "Events",
+        "lines": [
+          184,
+          200
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "isHitTestVisible makes a control invisible to events so clicks pass through it.",
+      "quote": "You can also define that a control is invisible to events (so you can click through it for instance). To do so, just call control.isHitTestVisible.",
+      "loc": {
+        "heading": "Events",
+        "lines": [
+          218,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "horizontalAlignment and verticalAlignment both default to 2 and take values from the Control.HORIZONTAL_ALIGNMENT_* and Control.VERTICAL_ALIGNMENT_* constants.",
+      "quote": "Values can be taken from BABYLON.GUI.Control.HORIZONTAL_ALIGNMENT_* and BABYLON.GUI.Control.VERTICAL_ALIGNMENT_*.",
+      "loc": {
+        "heading": "Alignments",
+        "lines": [
+          229,
+          243
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Position, size and padding values accept pixels (\"50px\") or percentages (\"50%\"); a bare number uses the property's default unit, so width = 0.5 means 50%.",
+      "quote": "All these properties can be defined using pixels or percentages as units. To set a value in pixels, use this construct: control.left = \"50px\". To set a value as a percentage, use this construct: control.left = \"50%\". You can also omit the unit (in this case, the default unit will be used): control.width = 0.5 (which is equivalent to control.width = \"50%\").",
+      "loc": {
+        "heading": "Position and size",
+        "lines": [
+          327,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "linkWithMesh makes a control track a mesh, offset by linkOffsetX/linkOffsetY; tracking controls must be at the root level of the texture.",
+      "quote": "To do this, just call control.linkWithMesh(mesh). You can then offset the position with control.linkOffsetX and control.linkOffsetY. … Please note that controls that want to track position of a mesh must be at root level (at AdvancedDynamicTexture level).",
+      "loc": {
+        "heading": "Tracking positions",
+        "lines": [
+          338,
+          342
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "moveToVector3 moves a control once to scene coordinates and does not follow later changes of the vector; tracking features work only in fullscreen mode.",
+      "quote": "You can also move a control to specific coordinates in your scene with control.moveToVector3(position). Please note that the control will not stay with the vector if you change it afterward.",
+      "loc": {
+        "heading": "Tracking positions",
+        "lines": [
+          344,
+          350
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Adaptive scaling (fullscreen only): setting idealWidth or idealHeight makes pixel values relative to that resolution; if both are set idealWidth wins; if neither is set the app must resize controls itself.",
+      "quote": "If both are set, the idealWidth will be used. If neither is set, you will be responsible for resizing the UI controls yourself. When an ideal resolution is set, all values expressed in pixels are considered relative to this resolution and scaled accordingly to match the current resolution.",
+      "loc": {
+        "heading": "Adaptive scaling",
+        "lines": [
+          357,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "renderAtIdealSize makes the texture render at the ideal size instead of canvas resolution (mostly for performance); useSmallestIdeal with both ideals set uses idealWidth when the window is narrower than tall, else idealHeight.",
+      "quote": "you can choose (mostly for performance reasons) to force the texture to use the ideal size for its resolution as well. To do so, call myAdvancedDynamicTexture.renderAtIdealSize = true. In order to use both idealWidth and idealHeight, set both of them, and set myAdvancedDynamicTexture.useSmallestIdeal = true. When the window width is smaller than the window height, idealWidth will be used; otherwise, idealHeight will be used.",
+      "loc": {
+        "heading": "Adaptive scaling",
+        "lines": [
+          363,
+          366
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Since v4.0 the GUI uses the Invalidate Rect optimization to update only parts of the texture; it can be turned off with useInvalidateRectOptimization = false, which is recommended when children are not clipped.",
+      "quote": "Starting with Babylon.js v4.0, the GUI system uses the Invalidate Rect optimization, which allows the renderer to update only portions of the texture. If you want to turn it off, you can call adtTexture.useInvalidateRectOptimization = false.",
+      "loc": {
+        "heading": "Optimization",
+        "lines": [
+          425,
+          425
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "Button onPointerClickObservable fires only when both down and up happen while the cursor is over the control.",
+      "quote": "The onPointerClickObservable is raised when a button is clicked, meaning both the down and up events happen while the cursor is over the control.",
+      "loc": {
+        "heading": "Button",
+        "lines": [
+          840,
+          840
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Containers do not block pointer events by default, so the scene underneath still receives them unless isPointerBlocker is set.",
+      "quote": "By default containers do not block pointer events (ie. the underlying scene will receive the pointer event even if the pointer is over a container). You can prevent this behavior by calling container.isPointerBlocker = true.",
+      "loc": {
+        "heading": "Containers",
+        "lines": [
+          1601,
+          1601
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "Turning off child clipping may cause issues with useInvalidateRectOptimization; the page recommends disabling that optimization for unclipped children.",
+      "quote": "Please note that not clipping children may generate issues with adt.useInvalidateRectOptimization so it is recommended to turn this optimization off if you want to use unclipped children.",
+      "loc": {
+        "heading": "Clipping",
+        "lines": [
+          1635,
+          1635
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S4",
+      "summary": "CreateForMesh defaults: width 1024, height 1024, supportPointerMove true, onlyAlphaTesting false, invertY true, sampling TRILINEAR; it creates the texture, a material via the callback, then attaches to the mesh.",
+      "quote": "@param width defines the texture width (1024 by default) … @param supportPointerMove defines a boolean indicating if the texture must capture move events (true by default) … @param onlyAlphaTesting defines a boolean indicating that alpha blending will not be used (only alpha testing) (false by default) … @param invertY defines if the texture needs to be inverted on the y axis during loading (true by default)",
+      "loc": {
+        "heading": "export class AdvancedDynamicTexture extends DynamicTexture {",
+        "lines": [
+          1599,
+          1603
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S4",
+      "summary": "The CreateForMesh signature at 9.40.0, with the sampling default Texture.TRILINEAR_SAMPLINGMODE and the result attached with attachToMesh(mesh, supportPointerMove).",
+      "quote": "public static CreateForMesh( mesh: AbstractMesh, width = 1024, height = 1024, supportPointerMove = true, onlyAlphaTesting = false, invertY?: boolean,",
+      "loc": {
+        "heading": "public static CreateForMesh(",
+        "lines": [
+          1608,
+          1614
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "The default material for CreateForMesh is a StandardMaterial with backFaceCulling off; with onlyAlphaTesting the texture is diffuse+emissive with hasAlpha, otherwise emissive+opacity (alpha blending). StandardMaterial must be imported first.",
+      "quote": "material.backFaceCulling = false; material.diffuseColor = Color3.Black(); material.specularColor = Color3.Black(); if (onlyAlphaTesting) { material.diffuseTexture = texture; material.emissiveTexture = texture; texture.hasAlpha = true; } else { material.emissiveTexture = texture; material.opacityTexture = texture; }",
+      "loc": {
+        "heading": "private static _CreateMaterial(",
+        "lines": [
+          1636,
+          1646
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "CreateFullscreenUI renders through a Layer (layerMask settable), with foreground default true, sampling BILINEAR by default and adaptiveScaling (match hardware scaling) false by default.",
+      "quote": "In this mode the texture will rely on a layer for its rendering. … @param foreground defines a boolean indicating if the texture must be rendered in foreground (default is true) … @param sampling defines the texture sampling mode (Texture.BILINEAR_SAMPLINGMODE by default) … @param adaptiveScaling defines whether to automatically scale root to match hardwarescaling (false by default)",
+      "loc": {
+        "heading": "export class AdvancedDynamicTexture extends DynamicTexture {",
+        "lines": [
+          1674,
+          1682
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "renderScale scales the rendered texture size (2 = twice bigger), useful for more antialiasing; if adjustToEngineHardwareScalingLevel is true, a manually set renderScale is ignored.",
+      "quote": "If set to true, the renderScale will be adjusted automatically to the engine's hardware scaling … If this is set to true, manually setting the renderScale will be ignored … Gets or sets a number used to scale rendering size (2 means that the texture will be twice bigger).",
+      "loc": {
+        "heading": "export class AdvancedDynamicTexture extends DynamicTexture {",
+        "lines": [
+          187,
+          203
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "idealRatio: with useSmallestIdeal and both ideals set it picks the width ratio when window.innerWidth < window.innerHeight, else the height ratio; otherwise idealWidth first, then idealHeight, else 1.",
+      "quote": "if (this._useSmallestIdeal && this._idealWidth && this._idealHeight) { return window.innerWidth < window.innerHeight ? rwidth : rheight; }",
+      "loc": {
+        "heading": "public get idealRatio(): number {",
+        "lines": [
+          305,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "With renderAtIdealSize, the render width becomes idealWidth (height scaled to keep aspect), or else the render height becomes idealHeight.",
+      "quote": "if (this._renderAtIdealSize) { if (this._idealWidth) { renderHeight = (renderHeight * this._idealWidth) / renderWidth; renderWidth = this._idealWidth; } else if (this._idealHeight) { renderWidth = (renderWidth * this._idealHeight) / renderHeight; renderHeight = this._idealHeight;",
+      "loc": {
+        "heading": "let renderWidth = engine.getRenderWidth() * this._renderScale;",
+        "lines": [
+          739,
+          745
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "Before each camera render the texture re-renders and re-uploads only when it or its root container is dirty; markAsDirty forces a complete update.",
+      "quote": "if (!this._isDirty && !this._rootContainer.isDirty) { return; } this._isDirty = false; this._render(skipUpdate); if (!skipUpdate) { this.update(this.applyYInversionOnUpdate, this.premulAlpha, AdvancedDynamicTexture.AllowGPUOptimizations); }",
+      "loc": {
+        "heading": "public _checkUpdate(camera: Nullable<Camera>, skipUpdate?: boolean): void {",
+        "lines": [
+          856,
+          863
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S4",
+      "summary": "useInvalidateRectOptimization defaults to true.",
+      "quote": "private _useInvalidateRectOptimization = true;",
+      "loc": {
+        "heading": "private _useInvalidateRectOptimization = true;",
+        "lines": [
+          554,
+          554
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "invalidateRect does nothing when useInvalidateRectOptimization is off, otherwise it grows one invalidated rectangle (the only area cleared and redrawn); markAsDirty forces a complete update.",
+      "quote": "if (!this._useInvalidateRectOptimization) { return; } … Marks the texture as dirty forcing a complete update",
+      "loc": {
+        "heading": "public invalidateRect(invalidMinX: number, invalidMinY: number, invalidMaxX: number, invalidMaxY: number) {",
+        "lines": [
+          577,
+          593
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "For linked controls in fullscreen mode, a disposed linked mesh is unlinked, and a control whose projected mesh position is outside depth 0..1 is made not renderable.",
+      "quote": "if (!mesh || mesh.isDisposed()) { Tools.SetImmediate(() => { control.linkWithMesh(null); }); continue; } … if (projectedPosition.z < 0 || projectedPosition.z > 1) { control.notRenderable = true; continue; }",
+      "loc": {
+        "heading": "public _checkUpdate(camera: Nullable<Camera>, skipUpdate?: boolean): void {",
+        "lines": [
+          836,
+          847
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "ParseFromSnippetAsync creates a fullscreen ADT when no texture is given, returns it empty for \"_BLANK\", and loads SnippetUrl + \"/\" + the id with '#' replaced by '/'; the instance parseFromSnippetAsync appends to the current texture.",
+      "quote": "const adt = appendToAdt ?? AdvancedDynamicTexture.CreateFullscreenUI(\"ADT from snippet\"); if (snippetId === \"_BLANK\") { return adt; } const serialized = await AdvancedDynamicTexture._LoadURLContentAsync(AdvancedDynamicTexture.SnippetUrl + \"/\" + snippetId.replace(/#/g, \"/\"), true);",
+      "loc": {
+        "heading": "public static async ParseFromSnippetAsync(",
+        "lines": [
+          1498,
+          1503
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "parseFromURLAsync calls ParseFromFileAsync with this texture, which loads the JSON from the URL and calls parseSerializedObject; without a target texture a fullscreen one is created.",
+      "quote": "public async parseFromURLAsync(url: string, scaleToSize?: boolean, urlRewriter?: (url: string) => string): Promise<AdvancedDynamicTexture> { return await AdvancedDynamicTexture.ParseFromFileAsync(url, scaleToSize, this, urlRewriter);",
+      "loc": {
+        "heading": "public async parseFromURLAsync(url: string, scaleToSize?: boolean, urlRewriter?: (url: string) => string): Promise<AdvancedDynamicTexture> {",
+        "lines": [
+          1546,
+          1547
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "parseSerializedObject replaces the root container with the parsed JSON root, and with scaleToSize resizes to the saved width/height; parseContent is a deprecated alias.",
+      "quote": "this._rootContainer = Control.Parse(serializedObject.root, this, urlRewriter) as Container; if (scaleToSize) { const width = serializedObject.width; const height = serializedObject.height;",
+      "loc": {
+        "heading": "public parseSerializedObject(serializedObject: any, scaleToSize?: boolean, urlRewriter?: (url: string) => string) {",
+        "lines": [
+          1433,
+          1436
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "parseContent is deprecated in favour of parseSerializedObject.",
+      "quote": "@deprecated Please use parseSerializedObject instead … public parseContent = this.parseSerializedObject;",
+      "loc": {
+        "heading": "export class AdvancedDynamicTexture extends DynamicTexture {",
+        "lines": [
+          1480,
+          1482
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "getControlByName returns the first descendant of the root container with that name, or null.",
+      "quote": "Will return the first control with the given name … @returns the first control found or null",
+      "loc": {
+        "heading": "export class AdvancedDynamicTexture extends DynamicTexture {",
+        "lines": [
+          362,
+          364
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "usePointerTapForClickEvent (default false) makes click use POINTERTAP instead of POINTERUP.",
+      "quote": "If set to true, the POINTERTAP event type will be used for \"click\", instead of POINTERUP … public usePointerTapForClickEvent = false;",
+      "loc": {
+        "heading": "export class AdvancedDynamicTexture extends DynamicTexture {",
+        "lines": [
+          182,
+          184
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S2",
+      "summary": "The basic experience helper initializes the XR scene, creates an XR camera, initializes the features manager and gives enter/exit helpers.",
+      "quote": "Initialize the XR scene; Create an XR Camera; Initialize the features manager; Provides helper functions to enter and exit the XR session.",
+      "loc": {
+        "heading": "WebXR (Basic) Experience Helper",
+        "lines": [
+          78,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S2",
+      "summary": "WebXRExperienceHelper.CreateAsync throws when the browser does not support XR, so callers must catch it.",
+      "quote": "If the browser does not support XR, an exception will be thrown and you will need to catch it:",
+      "loc": {
+        "heading": "How to use (Basic) Experience Helper",
+        "lines": [
+          102,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S2",
+      "summary": "enterXRAsync takes the session mode, the reference space type and an optional render target, and resolves with the session manager.",
+      "quote": "const sessionManager = await xrHelper.enterXRAsync(\"immersive-vr\", \"local-floor\" /*, optionalRenderTarget */ );",
+      "loc": {
+        "heading": "Entering XR",
+        "lines": [
+          130,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S2",
+      "summary": "With a WebGPU engine, the Layers feature must be enabled (the example uses \"stable\") before enterXRAsync.",
+      "quote": "When the scene uses a WebGPU engine, enable WebXR Layers before calling enterXRAsync:",
+      "loc": {
+        "heading": "Entering XR",
+        "lines": [
+          132,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S2",
+      "summary": "The WebGPU engine must already have been created with xrCompatible: true, and Babylon cannot switch an existing WebGPU engine or scene to WebGL after entry fails.",
+      "quote": "The WebGPU engine must already have been created with { xrCompatible: true }. Babylon cannot change an existing WebGPU engine or scene to WebGL after entry fails.",
+      "loc": {
+        "heading": "Entering XR",
+        "lines": [
+          154,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S2",
+      "summary": "exitXRAsync exits the session; onStateChangedObservable reports WebXRState IN_XR (initialized, one frame submitted), ENTERING_XR, EXITING_XR and NOT_IN_XR.",
+      "quote": "case WebXRState.IN_XR: … XR is initialized and already submitted one frame … case WebXRState.ENTERING_XR: … xr is being initialized, enter XR request was made … case WebXRState.EXITING_XR: … xr exit request was made. not yet done. … case WebXRState.NOT_IN_XR:",
+      "loc": {
+        "heading": "The state observable",
+        "lines": [
+          176,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S2",
+      "summary": "onInitialXRPoseSetObservable fires when the camera pose is set and before the first frame renders, e.g. to apply a height offset.",
+      "quote": "The onInitialXRPoseSetObservable will trigger all observers when the pose of the camera was set and before the first frame was rendered.",
+      "loc": {
+        "heading": "Pose initialized observable",
+        "lines": [
+          198,
+          198
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S2",
+      "summary": "Per the doc, the default helper creates a basic helper, an HTML enter-XR button, the input source class (controllers), and enables pointer selection and teleportation.",
+      "quote": "Create a Basic WebXR Experience Helper and initialize it; Create an HTML UI button to enter XR; Initialize the input source class, which will initialize controllers; Enable the pointer selection and teleportation features.",
+      "loc": {
+        "heading": "WebXR Default Experience Helper",
+        "lines": [
+          214,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S2",
+      "summary": "scene.createDefaultXRExperienceAsync equals WebXRDefaultExperience.CreateAsync; without XR support the button is hidden and baseExperience is not created.",
+      "quote": "If the browser does not support XR, the GUI will not be displayed. To check whether the default experience initialized correctly, make sure the baseExperience variable was created:",
+      "loc": {
+        "heading": "How to use the Default Experience Helper",
+        "lines": [
+          232,
+          232
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S2",
+      "summary": "The enter/exit GUI defaults to an immersive VR session in local-floor reference space; uiOptions.sessionMode changes it, e.g. to immersive-ar.",
+      "quote": "It defaults to a VR immersive session in local-floor reference space. You can change the uiOptions to set up the AR session instead of the VR session:",
+      "loc": {
+        "heading": "Configuring the GUI",
+        "lines": [
+          328,
+          330
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S2",
+      "summary": "The doc describes the default experience's input member as an initialized WebXRInputSource.",
+      "quote": "input - initialized WebXRInputSource",
+      "loc": {
+        "heading": "Further features",
+        "lines": [
+          350,
+          350
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S2",
+      "summary": "The doc's WebXRDefaultExperienceOptions listing shows floorMeshes, disableDefaultUI, outputCanvasOptions, uiOptions, inputOptions and disableTeleportation, all optional.",
+      "quote": "The default XR experience helper takes an options map for configuration. Everything, including the options object itself, is optional:",
+      "loc": {
+        "heading": "Configuration options",
+        "lines": [
+          248,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "WebXRDefaultExperienceOptions at 9.40.0: disablePointerSelection also disables teleportation; disableTeleportation, disableNearInteraction and disableHandTracking each default to false.",
+      "quote": "Should pointer selection not initialize. … Note that disabling pointer selection also disables teleportation. … Should teleportation not initialize. Defaults to false. … Should nearInteraction not initialize. Defaults to false.",
+      "loc": {
+        "heading": "export class WebXRDefaultExperienceOptions {",
+        "lines": [
+          31,
+          43
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "uiOptions carries session mode and reference space type, and its onError receives XR entry failures (including WebGPU negotiation) when the default button is used; with disableDefaultUI the app handles enterXRAsync rejections.",
+      "quote": "Options for the default enter/exit UI, including session mode and reference space type. … Set `onError` here to receive XR entry failures (including WebGPU session negotiation failures) … When `disableDefaultUI` is true, handle rejections from `baseExperience.enterXRAsync()` instead.",
+      "loc": {
+        "heading": "export class WebXRDefaultExperienceOptions {",
+        "lines": [
+          85,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "useStablePlugins makes the default features load the \"stable\" version instead of \"latest\"; optionalFeatures: true adds hit-test, anchors, plane-detection and hand-tracking to the session request.",
+      "quote": "if (typeof options.optionalFeatures === \"boolean\") { uiOptions.optionalFeatures = [\"hit-test\", \"anchors\", \"plane-detection\", \"hand-tracking\"];",
+      "loc": {
+        "heading": "public static async CreateAsync(scene: Scene, options: WebXRDefaultExperienceOptions = {}) {",
+        "lines": [
+          168,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "The default experience's input member is typed WebXRInput (imported from ./webXRInput), and is built from the helper's sessionManager and camera.",
+      "quote": "public input: WebXRInput;",
+      "loc": {
+        "heading": "export class WebXRDefaultExperience {",
+        "lines": [
+          124,
+          124
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "WebXRInput is constructed with xrHelper.sessionManager and xrHelper.camera, plus controllerOptions and inputOptions.",
+      "quote": "result.input = new WebXRInput(xrHelper.sessionManager, xrHelper.camera, {",
+      "loc": {
+        "heading": "public static async CreateAsync(scene: Scene, options: WebXRDefaultExperienceOptions = {}) {",
+        "lines": [
+          190,
+          190
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "Pointer selection, teleportation (with floorMeshes), near interaction and hand tracking are each enabled through featuresManager.enableFeature with \"stable\" or \"latest\"; teleportation only when pointer selection is on.",
+      "quote": "result.pointerSelection = result.baseExperience.featuresManager.enableFeature( WebXRControllerPointerSelection.Name, options.useStablePlugins ? \"stable\" : \"latest\",",
+      "loc": {
+        "heading": "public static async CreateAsync(scene: Scene, options: WebXRDefaultExperienceOptions = {}) {",
+        "lines": [
+          205,
+          207
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "Hand tracking is enabled by default with the fifth enableFeature argument (required) set to false, i.e. as an optional feature.",
+      "quote": "<IWebXRHandTrackingOptions>{ xrInput: result.input, ...options.handSupportOptions, }, undefined, false",
+      "loc": {
+        "heading": "public static async CreateAsync(scene: Scene, options: WebXRDefaultExperienceOptions = {}) {",
+        "lines": [
+          246,
+          251
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "Errors during default-experience setup are logged and the partly built result is still returned (no throw).",
+      "quote": "} catch (error) { Logger.Error(\"Error initializing XR\"); Logger.Error(error); return result; }",
+      "loc": {
+        "heading": "public static async CreateAsync(scene: Scene, options: WebXRDefaultExperienceOptions = {}) {",
+        "lines": [
+          263,
+          267
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S3",
+      "summary": "The cached spec is a W3C Candidate Recommendation Draft dated 4 December 2026.",
+      "quote": "W3C Candidate Recommendation Draft, 4 December 2026",
+      "loc": {
+        "heading": "WebXR Device API",
+        "lines": [
+          9,
+          10
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S3",
+      "summary": "navigator.xr is exposed only in secure contexts ([SecureContext]).",
+      "quote": "[SecureContext, SameObject] readonly attribute XRSystem xr;",
+      "loc": {
+        "heading": "3.1. navigator.xr",
+        "lines": [
+          356,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S3",
+      "summary": "An immersive session request is allowed only with transient activation (or when launching a web application) and with user intent understood via explicit or implicit consent.",
+      "quote": "To determine if an immersive session request is allowed for a given global object the user agent MUST run the following steps: If the request was not made while the global object has transient activation or when launching a web application, return false If user intent to begin an immersive session is not well understood, either via explicit consent or implicit consent, return false",
+      "loc": {
+        "heading": "13.5.1. Immersiveness",
+        "lines": [
+          2876,
+          2880
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S3",
+      "summary": "requestSession rejects with SecurityError when an immersive request is not allowed, and with InvalidStateError while another immersive session is pending or active (one at a time).",
+      "quote": "Check if an immersive session request is allowed for the global object, and if not reject promise with a \"SecurityError\" DOMException and return promise. If pending immersive session is true or active immersive session is not null, reject promise with an \"InvalidStateError\" DOMException and return promise.",
+      "loc": {
+        "heading": "3.2. XRSystem",
+        "lines": [
+          492,
+          494
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S3",
+      "summary": "XRSessionMode values are inline, immersive-vr and immersive-ar; immersive sessions MUST track the viewer and get exclusive access to the immersive XR device.",
+      "quote": "Immersive sessions MUST provide some level of viewer tracking, and content MUST be shown at the proper scale relative to the user and/or the surrounding environment. Additionally, Immersive sessions MUST be given exclusive access to the immersive XR device",
+      "loc": {
+        "heading": "3.3. XRSessionMode",
+        "lines": [
+          596,
+          610
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S3",
+      "summary": "isSessionSupported(\"inline\") always resolves true; for immersive modes a document not allowed the xr-spatial-tracking permissions policy gets SecurityError.",
+      "quote": "If mode is \"inline\", resolve promise with true and return it. If mode is an immersive session mode and the requesting document’s origin is not allowed to use the \"xr-spatial-tracking\" permissions policy, reject promise with a \"SecurityError\" DOMException and return it.",
+      "loc": {
+        "heading": "3.2. XRSystem",
+        "lines": [
+          432,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S3",
+      "summary": "Unsupported or unrecognized requiredFeatures prevent session creation; optionalFeatures are enabled if supported and never block creation.",
+      "quote": "If any feature listed in the requiredFeatures array is not supported by the XR device or, if necessary, has not received a clear signal of user intent the XRSession will not be created. The optionalFeatures array contains any Optional features for the experience. If any value in the list is not a recognized feature descriptor it will be ignored.",
+      "loc": {
+        "heading": "3.4. Feature Dependencies",
+        "lines": [
+          635,
+          637
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S3",
+      "summary": "\"local\" is a default requested feature of immersive sessions, so every immersive session needs explicit or implicit consent.",
+      "quote": "Note: \"local\" is always included in the requested features of immersive sessions as a default feature, and as such immersive sessions always need to obtain explicit consent or implicit consent.",
+      "loc": {
+        "heading": "3.4. Feature Dependencies",
+        "lines": [
+          691,
+          691
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S3",
+      "summary": "Every session MUST support \"viewer\" reference spaces; devices supporting \"local\" MUST support \"local-floor\" (through emulation if necessary) and vice versa.",
+      "quote": "Devices that support \"local\" reference spaces MUST support \"local-floor\" reference spaces, through emulation if necessary, and vice versa.",
+      "loc": {
+        "heading": "6.2. XRReferenceSpace",
+        "lines": [
+          1577,
+          1577
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S3",
+      "summary": "Support check: viewer always; local/local-floor for immersive sessions or devices reporting orientation; bounded-floor only if the device supports bounded spaces; unbounded only with stable tracking over unlimited distance; and the type must be among the granted features.",
+      "quote": "If type is not contained in session’s set of granted features, return false. If type is viewer, return true. If type is local or local-floor, and session is an immersive session, return true.",
+      "loc": {
+        "heading": "6.2. XRReferenceSpace",
+        "lines": [
+          1601,
+          1611
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S3",
+      "summary": "local-floor puts Y = 0 at the floor; if the floor level is unknown it MUST be estimated and rounded to prevent fingerprinting.",
+      "quote": "Passing a type of local-floor creates an XRReferenceSpace instance. It represents a tracking space with a native origin at the floor in a safe position for the user to stand. The Y axis equals 0 at floor level",
+      "loc": {
+        "heading": "6.2. XRReferenceSpace",
+        "lines": [
+          1567,
+          1567
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S6",
+      "summary": "Feature versions are numbers; \"latest\" always maps to the highest version and is always available, \"stable\" to the latest stable one and may be missing for features not yet stable.",
+      "quote": "Two extra definitions are available: stable for the latest stable version of a feature, and latest, which is always updated to the plugin with the highest version number. Keep in mind that latest will always be available, but stable might not be for features that are not yet considered stable.",
+      "loc": {
+        "heading": "Versioning",
+        "lines": [
+          122,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S6",
+      "summary": "Enabling makes a feature ready; attaching makes it act on the scene. enableFeature(name, version) enables it, and enabling another version disables the older implementation.",
+      "quote": "Enabling a feature means that the feature is ready to be used in a working session. When a feature is enabled, it is ready to be attached, which technically means it can actively influence the scene.",
+      "loc": {
+        "heading": "Enable and disable a feature",
+        "lines": [
+          134,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S6",
+      "summary": "Each feature takes its own options object as the third enableFeature argument; enabling a new version disposes of the previously enabled version and its config.",
+      "quote": "// enable version \"1\" of the \"Hit Test\" feature. The previously enabled version and its config will be disposed of",
+      "loc": {
+        "heading": "Configuring the feature",
+        "lines": [
+          200,
+          200
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S6",
+      "summary": "An enabled feature attaches automatically when the XR session starts; pass attachIfPossible = false (default true) to keep control of attaching.",
+      "quote": "Enabling a feature will attach it automatically when an XR session starts. If you want to only enable but not attach a feature (so you have full control of when it starts working), set the attachIfPossible argument to false (defaults to true):",
+      "loc": {
+        "heading": "Attach and detach a feature",
+        "lines": [
+          230,
+          230
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "With ES6 modules only teleportation and pointer selection are registered by default; other features must be imported or enableFeature throws \"feature not found\".",
+      "quote": "When using the ES6 module loader, you will notice that no features apart from teleportation and pointer selection are available. You'll have to import other features (and their versions) yourself.",
+      "loc": {
+        "heading": "ES6 passive loader",
+        "lines": [
+          246,
+          246
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S7",
+      "summary": "WebGPU-XR rendering relies on the browser's experimental XRGPUBinding; support is experimental and may change, and a WebGL entry path should stay available.",
+      "quote": "WebGPU-XR browser and device support is experimental and may change. Test on every target browser and headset, and keep a WebGL entry path available when WebGPU-XR is not supported.",
+      "loc": {
+        "heading": "Experimental WebGPU-XR support",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "Three separate checks: WebGPUEngine.IsSupportedAsync, WebXRSessionManager.IsSessionSupportedAsync(\"immersive-vr\"), and the experimental static WebXRSessionManager.IsWebGPUXRSupported, which is advisory only.",
+      "quote": "IsWebGPUXRSupported is an experimental, static boolean getter. … This remains an advisory API-shape check, not a guarantee that the active device, GPU adapter, permissions, and session will work together. The actual session request can still reject.",
+      "loc": {
+        "heading": "Check the three levels of support",
+        "lines": [
+          82,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "A WebGPU engine for XR must be created with xrCompatible: true; Babylon never swaps an existing WebGPU engine or scene to WebGL.",
+      "quote": "Babylon.js never swaps an existing WebGPU engine or scene to WebGL. If WebGPU session negotiation later fails, falling back requires reloading or fully rebuilding the engine, scene, and all GPU resources with a WebGL engine.",
+      "loc": {
+        "heading": "Select the engine before creating the scene",
+        "lines": [
+          148,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "WebGPU-XR uses an XRProjectionLayer, so the Layers feature is required and must be enabled before enterXRAsync.",
+      "quote": "WebGPU-XR uses an XRProjectionLayer, so the WebXR Layers feature is required. Enable it before calling enterXRAsync:",
+      "loc": {
+        "heading": "Enable WebXR Layers before entering XR",
+        "lines": [
+          152,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "Babylon rejects WebGPU XR entry when the projection path or getViewDescriptor is missing or Layers was not enabled; a NotSupportedError from the browser is kept as the cause.",
+      "quote": "Babylon rejects WebGPU XR entry with actionable guidance when the required XRGPUBinding projection path or XRGPUSubImage.getViewDescriptor support is missing, or when Layers was not enabled.",
+      "loc": {
+        "heading": "Enable WebXR Layers before entering XR",
+        "lines": [
+          182,
+          182
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "On the WebGPU-XR path, multiview, raw camera access and Space Warp are unavailable, and depth sensing needs CPU-optimized depth.",
+      "quote": "Multiview is not available with WebGPU-XR yet. preferMultiviewOnInit does not enable it on this path. Raw Camera Access is unavailable. … Space Warp is unavailable.",
+      "loc": {
+        "heading": "Current feature caveats",
+        "lines": [
+          188,
+          192
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "type of the default experience's input member",
+      "facts": [
+        "F43",
+        "F48"
+      ],
+      "note": "doc says WebXRInputSource; 9.40.0 source types it WebXRInput"
+    },
+    {
+      "id": "X2",
+      "topic": "which features the default experience enables",
+      "facts": [
+        "F40",
+        "F50",
+        "F51"
+      ],
+      "note": "doc lists pointer selection and teleportation only; source also enables near interaction and hand tracking by default"
+    },
+    {
+      "id": "X3",
+      "topic": "WebXRDefaultExperienceOptions members",
+      "facts": [
+        "F44",
+        "F45",
+        "F47"
+      ],
+      "note": "doc listing lacks disablePointerSelection, disableNearInteraction, disableHandTracking, useStablePlugins, optionalFeatures and others present in source"
+    }
+  ]
+}

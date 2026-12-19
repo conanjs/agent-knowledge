@@ -1,0 +1,1259 @@
+{
+ "profile": "ground-truth",
+ "question": "React 19 (19.0-19.3) rules for refs and ref callbacks, hydrateRoot and hydration mismatches, renderToReadableStream/renderToPipeableStream errors and aborts, prerender and resume APIs.",
+ "terms": [
+  "ref object",
+  "ref callback",
+  "ref cleanup function",
+  "ref as a prop",
+  "forwardRef",
+  "useImperativeHandle",
+  "hydrateRoot",
+  "hydration mismatch",
+  "suppressHydrationWarning",
+  "onRecoverableError",
+  "onCaughtError",
+  "onUncaughtError",
+  "shell",
+  "allReady",
+  "prerender",
+  "prelude",
+  "postponed state",
+  "resume"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://react.dev/learn/referencing-values-with-refs",
+   "cache": "cache/c07e154cf9ea.txt",
+   "fetched": "2026-12-16T13:51:11Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "react.dev/",
+   "rank_basis": "tier A: react.dev/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://react.dev/learn/manipulating-the-dom-with-refs",
+   "cache": "cache/2472a2b152e1.txt",
+   "fetched": "2026-12-16T13:51:12Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "react.dev/",
+   "rank_basis": "tier A: react.dev/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://react.dev/reference/react-dom/client/hydrateRoot",
+   "cache": "cache/f814c0e28d2b.txt",
+   "fetched": "2026-12-16T13:51:12Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "react.dev/",
+   "rank_basis": "tier A: react.dev/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://react.dev/reference/react-dom/server/renderToReadableStream",
+   "cache": "cache/504c8078f754.txt",
+   "fetched": "2026-12-16T13:51:12Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "react.dev/",
+   "rank_basis": "tier A: react.dev/",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://react.dev/reference/react-dom/components/common",
+   "cache": "cache/fa183dea181b.txt",
+   "fetched": "2026-12-16T13:51:12Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "react.dev/",
+   "rank_basis": "tier A: react.dev/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://react.dev/blog/2024/12/05/react-19",
+   "cache": "cache/97bbfe53cc07.txt",
+   "fetched": "2026-12-16T13:48:03Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "react.dev/",
+   "rank_basis": "tier A: react.dev/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://react.dev/reference/react-dom/static/prerender",
+   "cache": "cache/c4786aca3b7b.txt",
+   "fetched": "2026-12-16T13:51:12Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "react.dev/",
+   "rank_basis": "tier A: react.dev/",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://react.dev/reference/react-dom/server/resume",
+   "cache": "cache/3e2fbacc02e4.txt",
+   "fetched": "2026-12-16T13:51:13Z",
+   "tier": "A",
+   "rank": 1,
+   "rule": "react.dev/",
+   "rank_basis": "tier A: react.dev/",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S1",
+   "summary": "Best-practice rule: do not read or write ref.current during rendering; information needed for rendering belongs in state.",
+   "quote": "Don’t read or write ref.current during rendering. If some information is needed during rendering, use state instead.",
+   "loc": {
+    "heading": "Best practices for refs",
+    "lines": [
+     410,
+     410
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S1",
+   "summary": "Even reading ref.current while rendering makes behaviour hard to predict, because React does not track its changes; the only exception is the lazy-initialization pattern that sets the ref once on the first render.",
+   "quote": "Since React doesn’t know when ref.current changes, even reading it while rendering makes your component’s behavior difficult to predict. (The only exception to this is code like if (!ref.current) ref.current = new Thing() which only sets the ref once during the first render.)",
+   "loc": {
+    "heading": "Best practices for refs",
+    "lines": [
+     410,
+     410
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S1",
+   "summary": "Mutating ref.current takes effect immediately (unlike the state snapshot), because a ref is a plain JavaScript object.",
+   "quote": "But when you mutate the current value of a ref, it changes immediately",
+   "loc": {
+    "heading": "Best practices for refs",
+    "lines": [
+     412,
+     412
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S1",
+   "summary": "Passing a ref to a JSX ref attribute makes React put the DOM element in ref.current, and set it back to null when the element leaves the DOM.",
+   "quote": "When you pass a ref to a ref attribute in JSX, like <div ref={myRef}>, React will put the corresponding DOM element into myRef.current. Once the element is removed from the DOM, React will update myRef.current to be null.",
+   "loc": {
+    "heading": "Refs and the DOM",
+    "lines": [
+     424,
+     424
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S2",
+   "summary": "Reading a DOM ref during render is too early: on the first render the node does not exist yet (ref.current is null), and during updates the DOM is not yet updated.",
+   "quote": "During the first render, the DOM nodes have not yet been created, so ref.current will be null. And during the rendering of updates, the DOM nodes haven’t been updated yet. So it’s too early to read them.",
+   "loc": {
+    "heading": "When React attaches the refs",
+    "lines": [
+     554,
+     554
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S2",
+   "summary": "React sets ref.current in the commit phase: it sets affected refs to null before updating the DOM and to the DOM nodes right after.",
+   "quote": "React sets ref.current during the commit. Before updating the DOM, React sets the affected ref.current values to null. After updating the DOM, React immediately sets them to the corresponding DOM nodes.",
+   "loc": {
+    "heading": "When React attaches the refs",
+    "lines": [
+     556,
+     556
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S2",
+   "summary": "Refs are usually accessed from event handlers; with no event to use, an Effect may be needed.",
+   "quote": "Usually, you will access refs from event handlers. If you want to do something with a ref, but there is no particular event to do it in, you might need an Effect.",
+   "loc": {
+    "heading": "When React attaches the refs",
+    "lines": [
+     558,
+     558
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S2",
+   "summary": "A ref callback is called with the DOM node when the ref is set, and the cleanup function it returned is called when the ref is cleared.",
+   "quote": "React will call your ref callback with the DOM node when it’s time to set the ref, and call the cleanup function returned from the callback when it’s time to clear it.",
+   "loc": {
+    "heading": "How to manage a list of refs using a ref callback",
+    "lines": [
+     321,
+     321
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S2",
+   "summary": "Under Strict Mode, ref callbacks run twice in development.",
+   "quote": "When Strict Mode is enabled, ref callbacks will run twice in development.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     437,
+     437
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S2",
+   "summary": "A ref can be passed from a parent to a child component like any other prop (the example reads ref from the function component props).",
+   "quote": "You can pass refs from parent component to child components just like any other prop.",
+   "loc": {
+    "heading": "Accessing another component’s DOM nodes",
+    "lines": [
+     447,
+     447
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S2",
+   "summary": "When the child forwards the ref to a built-in element such as <input>, React sets the ref .current to that DOM element.",
+   "quote": "Because <input> is a built-in component React sets the .current property of the ref to the <input> DOM element.",
+   "loc": {
+    "heading": "Accessing another component’s DOM nodes",
+    "lines": [
+     465,
+     465
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S2",
+   "summary": "useImperativeHandle makes React give the parent a custom object as the ref value instead of the DOM node, exposing only the methods defined.",
+   "quote": "useImperativeHandle instructs React to provide your own special object as the value of a ref to the parent component. So inputRef.current inside the Form component will only have the focus method.",
+   "loc": {
+    "heading": "Exposing a subset of the API with an imperative handle",
+    "lines": [
+     544,
+     544
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S2",
+   "summary": "Changing, adding or removing children of DOM nodes React manages can cause inconsistent results or crashes.",
+   "quote": "Avoid changing DOM nodes managed by React. Modifying, adding children to, or removing children from elements that are managed by React can lead to inconsistent visual results or crashes like above.",
+   "loc": {
+    "heading": "Best practices for DOM manipulation with refs",
+    "lines": [
+     744,
+     744
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S3",
+   "summary": "Signature is hydrateRoot(domNode, reactNode, options?); it attaches React to HTML already rendered by React on the server.",
+   "quote": "Call hydrateRoot to “attach” React to existing HTML that was already rendered by React in a server environment.",
+   "loc": {
+    "heading": "hydrateRoot(domNode, reactNode, options?)",
+    "lines": [
+     339,
+     339
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S3",
+   "summary": "onCaughtError option: called when an Error Boundary catches an error, with the error and an errorInfo holding componentStack.",
+   "quote": "optional onCaughtError: Callback called when React catches an error in an Error Boundary. Called with the error caught by the Error Boundary, and an errorInfo object containing the componentStack.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     359,
+     359
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S3",
+   "summary": "onUncaughtError option: called for an error no Error Boundary caught, with the error and errorInfo.componentStack.",
+   "quote": "optional onUncaughtError: Callback called when an error is thrown and not caught by an Error Boundary. Called with the error that was thrown and an errorInfo object containing the componentStack.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     361,
+     361
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S3",
+   "summary": "onRecoverableError option: called when React automatically recovers from errors; some such errors carry the original cause in error.cause.",
+   "quote": "optional onRecoverableError: Callback called when React automatically recovers from errors. Called with the error React throws, and an errorInfo object containing the componentStack. Some recoverable errors may include the original error cause as error.cause.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     363,
+     363
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S3",
+   "summary": "identifierPrefix option: prefix for useId IDs, which must equal the prefix used on the server.",
+   "quote": "optional identifierPrefix: A string prefix React uses for IDs generated by useId. Useful to avoid conflicts when using multiple roots on the same page. Must be the same prefix as used on the server.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     365,
+     365
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "formState option: the form state from a Server Function submission; must equal the formState given to the server renderer.",
+   "quote": "optional formState: The form state from a form submission handled by a Server Function.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     367,
+     367
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "hydrateRoot returns an object with render and unmount methods.",
+   "quote": "hydrateRoot returns an object with two methods: render and unmount.",
+   "loc": {
+    "heading": "Returns",
+    "lines": [
+     371,
+     371
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "hydrateRoot expects identical server and client output; mismatches should be treated as bugs.",
+   "quote": "hydrateRoot() expects the rendered content to be identical with the server-rendered content. You should treat mismatches as bugs and fix them.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     375,
+     375
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "In development React warns about hydration mismatches; attribute differences are not guaranteed to be patched, for performance reasons.",
+   "quote": "In development mode, React warns about mismatches during hydration. There are no guarantees that attribute differences will be patched up in case of mismatches.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     377,
+     377
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "hydrateRoot is not supported for an app with no server-rendered HTML; createRoot is the API for that case.",
+   "quote": "If your app is client-rendered with no HTML rendered already, using hydrateRoot() is not supported. Use createRoot() instead.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     381,
+     381
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "Calling root.render before hydration finishes makes React clear the server HTML and switch the whole root to client rendering.",
+   "quote": "If you call root.render before the root has finished hydrating, React will clear the existing server-rendered HTML content and switch the entire root to client rendering.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     403,
+     403
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "The page lists common hydration-error causes: whitespace around root HTML, typeof window checks, browser-only APIs in render, different data on server and client.",
+   "quote": "Extra whitespace (like newlines) around the React-generated HTML inside the root node. … Using checks like typeof window !== 'undefined' in your rendering logic. … Using browser-only APIs like window.matchMedia in your rendering logic. … Rendering different data on the server and the client.",
+   "loc": {
+    "heading": "Pitfall",
+    "lines": [
+     470,
+     476
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "React recovers from some hydration errors, but they must still be fixed: at best a slowdown, at worst handlers attached to wrong elements.",
+   "quote": "React recovers from some hydration errors, but you must fix them like other bugs. In the best case, they’ll lead to a slowdown; in the worst case, event handlers can get attached to the wrong elements.",
+   "loc": {
+    "heading": "Pitfall",
+    "lines": [
+     478,
+     478
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S3",
+   "summary": "suppressHydrationWarning is for a single element whose attribute or text content is unavoidably different (e.g. a timestamp), set as suppressHydrationWarning={true}.",
+   "quote": "If a single element’s attribute or text content is unavoidably different between the server and the client (for example, a timestamp), you may silence the hydration mismatch warning.",
+   "loc": {
+    "heading": "Suppressing unavoidable hydration mismatch errors",
+    "lines": [
+     524,
+     524
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S3",
+   "summary": "suppressHydrationWarning only works one level deep, is an escape hatch, and React does not patch the mismatched text.",
+   "quote": "This only works one level deep, and is intended to be an escape hatch. Don’t overuse it. React will not attempt to patch mismatched text content.",
+   "loc": {
+    "heading": "Suppressing unavoidable hydration mismatch errors",
+    "lines": [
+     542,
+     542
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S3",
+   "summary": "For content that differs on purpose, use two-pass rendering: an isClient state set to true in an Effect.",
+   "quote": "If you intentionally need to render something different on the server and the client, you can do a two-pass rendering. Components that render something different on the client can read a state variable like isClient, which you can set to true in an Effect",
+   "loc": {
+    "heading": "Handling different client and server content",
+    "lines": [
+     546,
+     546
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S3",
+   "summary": "With two-pass rendering the first client pass matches the server, and another pass runs synchronously right after hydration.",
+   "quote": "This way the initial render pass will render the same content as the server, avoiding mismatches, but an additional pass will happen synchronously right after hydration.",
+   "loc": {
+    "heading": "Handling different client and server content",
+    "lines": [
+     570,
+     570
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S3",
+   "summary": "The 19.3 page adds that a browser-only component can call use(browser()) instead of waiting for an Effect.",
+   "quote": "If a component should render only in the browser, call use(browser()) instead of waiting for an Effect.",
+   "loc": {
+    "heading": "Handling different client and server content",
+    "lines": [
+     574,
+     574
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S3",
+   "summary": "Two-pass rendering slows hydration because components render twice, and the late UI change may feel jarring.",
+   "quote": "This approach makes hydration slower because your components have to render twice.",
+   "loc": {
+    "heading": "Pitfall",
+    "lines": [
+     578,
+     578
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S3",
+   "summary": "By default React logs all errors to the console; onUncaughtError, onCaughtError and onRecoverableError replace that for custom reporting.",
+   "quote": "By default, React will log all errors to the console. To implement your own error reporting, you can provide the optional error handler root options onUncaughtError, onCaughtError and onRecoverableError",
+   "loc": {
+    "heading": "Error logging in production",
+    "lines": [
+     611,
+     611
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S3",
+   "summary": "Root options go to hydrateRoot, not to root.render (a common mistake that produces an error).",
+   "quote": "A common mistake is to pass the options for hydrateRoot to root.render(...)",
+   "loc": {
+    "heading": "I’m getting an error: “You passed a second argument to root.render”",
+    "lines": [
+     678,
+     678
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S4",
+   "summary": "renderToReadableStream needs Web Streams; on Node.js the page points to renderToPipeableStream.",
+   "quote": "This API depends on Web Streams. For Node.js, use renderToPipeableStream instead.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     337,
+     337
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S4",
+   "summary": "bootstrapScripts: script URLs to emit, used to load the script that calls hydrateRoot; omit to run no React on the client.",
+   "quote": "optional bootstrapScripts: An array of string URLs for the <script> tags to emit on the page. Use this to include the <script> that calls hydrateRoot. Omit it if you don’t want to run React on the client at all.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     375,
+     375
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S4",
+   "summary": "identifierPrefix must be the same prefix passed to hydrateRoot.",
+   "quote": "optional identifierPrefix: A string prefix React uses for IDs generated by useId. Useful to avoid conflicts when using multiple roots on the same page. Must be the same prefix as passed to hydrateRoot.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     381,
+     381
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S4",
+   "summary": "onError fires on every server error, recoverable or not; by default it only calls console.error, an override should still call it, and it can set the status code before the shell is emitted.",
+   "quote": "optional onError: A callback that fires whenever there is a server error, whether recoverable or not. By default, this only calls console.error. If you override it to log crash reports, make sure that you still call console.error. You can also use it to adjust the status code before the shell is emitted.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     393,
+     393
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S4",
+   "summary": "signal: an abort signal to stop server rendering and leave the rest to the client.",
+   "quote": "optional signal: An abort signal that lets you abort server rendering and render the rest on the client.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     399,
+     399
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S4",
+   "summary": "It returns a Promise that resolves to a Readable Web Stream once the shell renders, and rejects if the shell fails (to output a fallback shell).",
+   "quote": "If rendering the shell is successful, that Promise will resolve to a Readable Web Stream. … If rendering the shell fails, the Promise will be rejected. Use this to output a fallback shell.",
+   "loc": {
+    "heading": "Returns",
+    "lines": [
+     405,
+     407
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S4",
+   "summary": "The stream has allReady, a Promise resolved when shell and all content are done; awaiting it (crawlers, static generation) gives no progressive loading.",
+   "quote": "allReady: A Promise that resolves when all rendering is complete, including both the shell and all additional content. You can await stream.allReady before returning a response for crawlers and static generation. If you do that, you won’t get any progressive loading.",
+   "loc": {
+    "heading": "Returns",
+    "lines": [
+     411,
+     411
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S4",
+   "summary": "The call resolves to a stream as soon as the whole shell has rendered.",
+   "quote": "The async call to renderToReadableStream will resolve to a stream as soon as the entire shell has been rendered.",
+   "loc": {
+    "heading": "Specifying what goes into the shell",
+    "lines": [
+     747,
+     747
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S4",
+   "summary": "A shell error fires both onError and the catch block; onError is for reporting, the catch block sends fallback HTML (which may be a client-only shell).",
+   "quote": "If there is an error while generating the shell, both onError and your catch block will fire. Use onError for error reporting and use the catch block to send the fallback HTML document.",
+   "loc": {
+    "heading": "Recovering from errors inside the shell",
+    "lines": [
+     861,
+     861
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S4",
+   "summary": "An error inside a Suspense boundary: React emits the closest fallback into the HTML, stops rendering that content on the server, and retries it on the client.",
+   "quote": "It will emit the loading fallback for the closest <Suspense> boundary (PostsGlimmer) into the HTML. … It will “give up” on trying to render the Posts content on the server anymore. … When the JavaScript code loads on the client, React will retry rendering Posts on the client.",
+   "loc": {
+    "heading": "Recovering from errors outside the shell",
+    "lines": [
+     889,
+     893
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S4",
+   "summary": "If the client retry fails, the error is thrown on the client to the closest error boundary; if it succeeds, server onError and client onRecoverableError still fire.",
+   "quote": "If retrying rendering Posts on the client also fails, React will throw the error on the client. … However, the server onError callback and the client onRecoverableError callbacks will fire so that you can get notified about the error.",
+   "loc": {
+    "heading": "Recovering from errors outside the shell",
+    "lines": [
+     895,
+     897
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S4",
+   "summary": "Once streaming starts, the response status code can no longer be set.",
+   "quote": "However, once you start streaming, you can no longer set the response status code.",
+   "loc": {
+    "heading": "Setting the status code",
+    "lines": [
+     901,
+     901
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S4",
+   "summary": "A shell error runs the catch block, where the error status is set; otherwise the app may recover on the client, so OK can be sent.",
+   "quote": "If the shell errors, your catch block will run which lets you set the error status code. Otherwise, you know that the app may recover on the client, so you can send “OK”.",
+   "loc": {
+    "heading": "Setting the status code",
+    "lines": [
+     903,
+     903
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S4",
+   "summary": "An error inside a Suspense boundary does not stop rendering: onError fires but the catch block is not reached.",
+   "quote": "If a component outside the shell (i.e. inside a <Suspense> boundary) throws an error, React will not stop rendering. This means that the onError callback will fire, but your code will continue running without getting into the catch block.",
+   "loc": {
+    "heading": "Setting the status code",
+    "lines": [
+     945,
+     945
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S4",
+   "summary": "A didError flag set in onError only sees errors outside the shell that happened while the initial shell was generated; it is not exhaustive.",
+   "quote": "This will only catch errors outside the shell that happened while generating the initial shell content, so it’s not exhaustive.",
+   "loc": {
+    "heading": "Setting the status code",
+    "lines": [
+     993,
+     993
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S4",
+   "summary": "Server rendering can be forced to give up after a timeout via an AbortController signal (the example aborts after 10000 ms).",
+   "quote": "You can force the server rendering to “give up” after a timeout",
+   "loc": {
+    "heading": "Aborting server rendering",
+    "lines": [
+     1135,
+     1135
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S4",
+   "summary": "On abort, React flushes the remaining fallbacks as HTML and tries to render the rest on the client.",
+   "quote": "React will flush the remaining loading fallbacks as HTML, and will attempt to render the rest on the client.",
+   "loc": {
+    "heading": "Aborting server rendering",
+    "lines": [
+     1169,
+     1169
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S5",
+   "summary": "The ref prop accepts a ref object (useRef or createRef), a ref callback, or a string for legacy refs.",
+   "quote": "ref: A ref object from useRef or createRef, or a ref callback function, or a string for legacy refs.",
+   "loc": {
+    "heading": "Props",
+    "lines": [
+     375,
+     375
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S5",
+   "summary": "suppressHydrationWarning={true} stops React warning about mismatches in that element's attributes and content; it works one level deep only and is an escape hatch.",
+   "quote": "If you set suppressHydrationWarning to true, React will not warn you about mismatches in the attributes and the content of that element. It only works one level deep, and is intended to be used as an escape hatch.",
+   "loc": {
+    "heading": "Props",
+    "lines": [
+     379,
+     379
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S5",
+   "summary": "React calls the ref callback with the DOM node when it is added to the screen, and calls the returned cleanup when the node is removed.",
+   "quote": "When the <div> DOM node is added to the screen, React will call your ref callback with the DOM node as the argument. When that <div> DOM node is removed, React will call the cleanup function returned from the callback.",
+   "loc": {
+    "heading": "ref callback function",
+    "lines": [
+     773,
+     773
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S5",
+   "summary": "Passing a different callback (e.g. an inline arrow each render) makes React call the previous cleanup, then the new callback with the node; without a cleanup the previous callback gets null.",
+   "quote": "When your component re-renders, the cleanup function returned by the previous function will be called, and the next function will be called with the DOM node. If no cleanup function is returned, the previous function will be called with null as the argument instead.",
+   "loc": {
+    "heading": "ref callback function",
+    "lines": [
+     775,
+     775
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S5",
+   "summary": "Unless the same function reference is passed every render, the callback is cleaned up and re-created on every re-render.",
+   "quote": "Unless you pass the same function reference for the ref callback on every render, the callback will get temporarily cleanup and re-create during every re-render of the component.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     779,
+     779
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S5",
+   "summary": "Cleanup functions for ref callbacks were added in React 19; without a returned cleanup the callback is called with null on detach, a fallback to be removed later.",
+   "quote": "React 19 added cleanup functions for ref callbacks. … To support backwards compatibility, if a cleanup function is not returned from the ref callback, node will be called with null when the ref is detached. This behavior will be removed in a future version.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     783,
+     785
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S5",
+   "summary": "Return value: an optional cleanup function called when the ref is detached; otherwise React calls the callback again with null.",
+   "quote": "optional cleanup function: When the ref is detached, React will call the cleanup function. If a function is not returned by the ref callback, React will call the callback again with null as the argument when the ref gets detached.",
+   "loc": {
+    "heading": "Returns",
+    "lines": [
+     789,
+     789
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S5",
+   "summary": "In Strict Mode React runs one extra development-only setup+cleanup cycle of the ref callback before the first real setup.",
+   "quote": "When Strict Mode is on, React will run one extra development-only setup+cleanup cycle before the first real setup.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     793,
+     793
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S6",
+   "summary": "From React 19, function components can read ref as a prop.",
+   "quote": "Starting in React 19, you can now access ref as a prop for function components",
+   "loc": {
+    "heading": "ref as a prop",
+    "lines": [
+     505,
+     505
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S6",
+   "summary": "New function components no longer need forwardRef; the team plans to deprecate and remove forwardRef in future versions, with a codemod.",
+   "quote": "New function components will no longer need forwardRef, and we will be publishing a codemod to automatically update your components to use the new ref prop. In future versions we will deprecate and remove forwardRef.",
+   "loc": {
+    "heading": "ref as a prop",
+    "lines": [
+     517,
+     517
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S6",
+   "summary": "Refs passed to class components are not passed as props, since they refer to the instance.",
+   "quote": "refs passed to classes are not passed as props since they reference the component instance.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     521,
+     521
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S6",
+   "summary": "React 19 logs one hydration error with a diff; the message says the tree will be regenerated on the client.",
+   "quote": "We now log a single message with a diff of the mismatch: … Uncaught Error: Hydration failed because the server rendered HTML didn’t match the client. As a result this tree will be regenerated on the client.",
+   "loc": {
+    "heading": "Diffs for hydration errors",
+    "lines": [
+     545,
+     549
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S6",
+   "summary": "The ref cleanup runs on unmount and works for DOM refs, class component refs and useImperativeHandle.",
+   "quote": "When the component unmounts, React will call the cleanup function returned from the ref callback. This works for DOM refs, refs to class components, and useImperativeHandle.",
+   "loc": {
+    "heading": "Cleanup functions for refs",
+    "lines": [
+     615,
+     615
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S6",
+   "summary": "When a ref callback returns a cleanup, React skips the old call with null on unmount; calling refs with null will be deprecated later.",
+   "quote": "If your ref returns a cleanup function, React will now skip this step. … In future versions, we will deprecate calling refs with null when unmounting components.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     619,
+     621
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S6",
+   "summary": "TypeScript now rejects any non-cleanup return from a ref callback; the fix is to avoid implicit returns (codemod no-implicit-ref-callback-return).",
+   "quote": "Due to the introduction of ref cleanup functions, returning anything else from a ref callback will now be rejected by TypeScript. The fix is usually to stop using implicit returns",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     623,
+     623
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S6",
+   "summary": "On an element mismatch during hydration React forces a client re-render; React 19 skips unexpected tags in head and body (e.g. from extensions) and keeps third-party stylesheets when re-rendering the whole document.",
+   "quote": "When hydrating, if an element that renders on the client doesn’t match the element found in the HTML from the server, React will force a client re-render to fix up the content. … In React 19, unexpected tags in the <head> and <body> will be skipped over, avoiding the mismatch errors.",
+   "loc": {
+    "heading": "Compatibility with third-party scripts and extensions",
+    "lines": [
+     873,
+     875
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S6",
+   "summary": "React 19 added root options onCaughtError and onUncaughtError beside onRecoverableError.",
+   "quote": "Additionally, we’ve added two new root options to complement onRecoverableError:",
+   "loc": {
+    "heading": "Better error reporting",
+    "lines": [
+     920,
+     920
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S7",
+   "summary": "prerender renders to static HTML using a Web Stream and resolves to {prelude, postponed}.",
+   "quote": "prerender renders a React tree to a static HTML string using a Web Stream. … const {prelude, postponed} = await prerender(reactNode, options?)",
+   "loc": {
+    "heading": "prerender",
+    "lines": [
+     305,
+     307
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S7",
+   "summary": "prerender depends on Web Streams; on Node.js the page points to prerenderToNodeStream.",
+   "quote": "This API depends on Web Streams. For Node.js, use prerenderToNodeStream instead.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     329,
+     329
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S7",
+   "summary": "reactNode is expected to be the whole document, rendering the <html> tag.",
+   "quote": "It is expected to represent the entire document, so the App component should render the <html> tag.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     361,
+     361
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S7",
+   "summary": "signal option aborts prerendering, leaving the rest for the client.",
+   "quote": "optional signal: An abort signal that lets you abort prerendering and render the rest on the client.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     387,
+     387
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S7",
+   "summary": "Returns a Promise of an object with prelude (a Web Stream of HTML) and postponed (a JSON-serializable opaque object for resume, or null when the prelude is complete); it rejects if rendering fails.",
+   "quote": "prelude: a Web Stream of HTML. … postponed: a JSON-serializeable, opaque object that can be passed to resume if prerender did not finish. Otherwise null indicating that the prelude contains all the content and no resume is necessary.",
+   "loc": {
+    "heading": "Returns",
+    "lines": [
+     395,
+     397
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S7",
+   "summary": "nonce is not available for prerender, since nonces must be unique per request.",
+   "quote": "nonce is not an available option when prerendering. Nonces must be unique per request",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     403,
+     403
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S7",
+   "summary": "prerender waits for all data before resolving (SSG); for streaming as data loads, a streaming SSR API is the alternative.",
+   "quote": "Unlike renderToString, prerender waits for all data to load before resolving.",
+   "loc": {
+    "heading": "When should I use prerender?",
+    "lines": [
+     409,
+     409
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S7",
+   "summary": "An aborted prerender can be continued with resumeAndPrerender or resumed with resume, for partial pre-rendering.",
+   "quote": "prerender can be aborted and later either continued with resumeAndPrerender or resumed with resume to support partial pre-rendering.",
+   "loc": {
+    "heading": "When should I use prerender?",
+    "lines": [
+     411,
+     411
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S7",
+   "summary": "On abort, Suspense boundaries with unfinished children go into the prelude in their fallback state.",
+   "quote": "Any Suspense boundaries with incomplete children will be included in the prelude in the fallback state.",
+   "loc": {
+    "heading": "Aborting prerendering",
+    "lines": [
+     697,
+     697
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S8",
+   "summary": "resume signature: resume(reactNode, postponedState, options?), resolving to a Readable Web Stream.",
+   "quote": "const stream = await resume(reactNode, postponedState, options?)",
+   "loc": {
+    "heading": "resume",
+    "lines": [
+     307,
+     307
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S8",
+   "summary": "resume depends on Web Streams; on Node.js the page points to resumeToPipeableStream.",
+   "quote": "This API depends on Web Streams. For Node.js, use resumeToPipeableStream instead.",
+   "loc": {
+    "heading": "Note",
+    "lines": [
+     321,
+     321
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S8",
+   "summary": "reactNode must be the node prerender was called with; postponedState is the opaque object a prerender API returned, loaded from storage.",
+   "quote": "reactNode: The React node you called prerender with. … postponedState: The opaque postpone object returned from a prerender API, loaded from wherever you stored it (e.g. redis, a file, or S3).",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     347,
+     349
+    ]
+   }
+  },
+  {
+   "id": "F81",
+   "source": "S8",
+   "summary": "resume options include nonce and signal (plus onBrowserBailout and onError).",
+   "quote": "optional nonce: A nonce string to allow scripts for script-src Content-Security-Policy. … optional signal: An abort signal that lets you abort server rendering and render the rest on the client.",
+   "loc": {
+    "heading": "Parameters",
+    "lines": [
+     353,
+     355
+    ]
+   }
+  },
+  {
+   "id": "F82",
+   "source": "S8",
+   "summary": "resume returns a Promise that resolves to a Readable Web Stream when a shell is produced and rejects with the shell error; the stream has allReady.",
+   "quote": "If an error happens in the shell, the Promise will reject with that error.",
+   "loc": {
+    "heading": "Returns",
+    "lines": [
+     367,
+     367
+    ]
+   }
+  },
+  {
+   "id": "F83",
+   "source": "S8",
+   "summary": "resume takes no bootstrap options; they go to the prerender call that produced postponedState.",
+   "quote": "resume does not accept options for bootstrapScripts, bootstrapScriptContent, or bootstrapModules. Instead, you need to pass these options to the prerender call that generates the postponedState.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     375,
+     375
+    ]
+   }
+  },
+  {
+   "id": "F84",
+   "source": "S8",
+   "summary": "resume takes no identifierPrefix, since it must match between prerender and resume; nonce should be passed to resume only if prerender got no scripts.",
+   "quote": "resume does not accept identifierPrefix since the prefix needs to be the same in both prerender and resume. … Since nonce cannot be provided to prerender, you should only provide nonce to resume if you’re not providing scripts to prerender.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     377,
+     379
+    ]
+   }
+  },
+  {
+   "id": "F85",
+   "source": "S8",
+   "summary": "resume re-renders from the root until it finds a component not fully pre-rendered; only fully prerendered components are skipped.",
+   "quote": "resume re-renders from the root until it finds a component that was not fully pre-rendered. Only fully prerendered Components (the Component and its children finished prerendering) are skipped entirely.",
+   "loc": {
+    "heading": "Caveats",
+    "lines": [
+     381,
+     381
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "what React does on a hydration mismatch",
+   "facts": [
+    "F22",
+    "F63",
+    "F67"
+   ],
+   "note": "hydrateRoot reference speaks of a development warning and unpatched attributes; the React 19 post speaks of an Uncaught Error and a client re-render of the tree (element/text mismatch)."
+  },
+  {
+   "id": "X2",
+   "topic": "future of the null call to ref callbacks without cleanup",
+   "facts": [
+    "F57",
+    "F65"
+   ],
+   "note": "common components page says the null call will be removed; the React 19 post says it will be deprecated."
+  },
+  {
+   "id": "X3",
+   "topic": "scope of suppressHydrationWarning",
+   "facts": [
+    "F53",
+    "F28"
+   ],
+   "note": "both say one level deep; only hydrateRoot adds that React does not patch the mismatched text, the common page names attributes and content."
+  }
+ ]
+}

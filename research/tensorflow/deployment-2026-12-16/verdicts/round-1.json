@@ -1,0 +1,1150 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (its claims judged as role 1)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture (2.1-2.3)",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works (3.1-3.7)",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples (4.1-4.7)",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants (5.1-5.2)",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions (6.1-6.8)",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^ckpt]",
+      "url": "https://www.tensorflow.org/guide/checkpoint?hl=en",
+      "cache": "cache/18ec7b20f202.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^sm]",
+      "url": "https://www.tensorflow.org/guide/saved_model?hl=en",
+      "cache": "cache/08805208cc8e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^ckptapi]",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/train/Checkpoint?hl=en",
+      "cache": "cache/118b6d7ef226.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^kexport]",
+      "url": "https://keras.io/api/models/model_saving_apis/export/",
+      "cache": "cache/067273f6eaff.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Keras",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^kser]",
+      "url": "https://keras.io/guides/serialization_and_saving/",
+      "cache": "cache/0ad72d20701c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Keras",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^kmig]",
+      "url": "https://keras.io/guides/migrating_to_keras_3/",
+      "cache": "cache/a781a4d71dd5.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Keras",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^arch]",
+      "url": "https://www.tensorflow.org/tfx/serving/architecture?hl=en",
+      "cache": "cache/70d155ceedf6.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow Serving",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^basic]",
+      "url": "https://www.tensorflow.org/tfx/serving/serving_basic?hl=en",
+      "cache": "cache/6726b42619bd.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow Serving",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^rest]",
+      "url": "https://www.tensorflow.org/tfx/serving/api_rest?hl=en",
+      "cache": "cache/70c668fa3ca9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow Serving",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^docker]",
+      "url": "https://www.tensorflow.org/tfx/serving/docker?hl=en",
+      "cache": "cache/4705758f271e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow Serving",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^litert]",
+      "url": "https://ai.google.dev/edge/litert",
+      "cache": "cache/6ace29220997.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LiteRT",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^litmig]",
+      "url": "https://ai.google.dev/edge/litert/migration?hl=en",
+      "cache": "cache/e67a3587f366.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LiteRT (and its migration from TensorFlow Lite)",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^conv]",
+      "url": "https://ai.google.dev/edge/litert/models/convert_tf?hl=en",
+      "cache": "cache/1d40b1005248.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LiteRT",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^ops]",
+      "url": "https://ai.google.dev/edge/litert/models/ops_select?hl=en",
+      "cache": "cache/99acd36c32a3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "LiteRT",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^interp]",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/lite/Interpreter?hl=en",
+      "cache": "cache/7849f7ce972a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow (tf.lite API, v2.22.0)",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^rel220]",
+      "url": "https://github.com/tensorflow/tensorflow/releases/tag/v2.20.0",
+      "cache": "cache/434aa2a3de23.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow",
+      "rank_basis": "tier B, rule 2 (project's own home): the project's official release notes on its own repository"
+    },
+    {
+      "ref": "[^tfjs]",
+      "url": "https://www.tensorflow.org/js/guide/conversion?hl=en",
+      "cache": "cache/5eeb3a02c545.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow.js",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^tfjsreadme]",
+      "url": "https://github.com/tensorflow/tfjs/blob/tfjs-v4.22.0/tfjs-converter/README.md",
+      "cache": "cache/b53eb0659170.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorFlow.js converter (tfjs-v4.22.0)",
+      "rank_basis": "tier B, rule 2 (project's own home): the project's own repository README at a tag (also class Rank 1: source at a tag)"
+    },
+    {
+      "ref": "[^tb]",
+      "url": "https://www.tensorflow.org/tensorboard/get_started?hl=en",
+      "cache": "cache/7575d01d861b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TensorBoard (TensorFlow)",
+      "rank_basis": "tier B, rule 2 (project's own home): the official documentation site of the project the claims are about"
+    },
+    {
+      "ref": "[^issue]",
+      "url": "https://github.com/tensorflow/tensorflow/issues/69307",
+      "cache": "cache/7d0d780122bd.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 4,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 53,
+    "checked_roles_1_5": 53,
+    "claims_role_6": 26,
+    "checked_role_6": 18,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "A checkpoint stores only the values of a model's variables, while a SavedModel also stores a serialized description of the computation, so it is independent of the code that built it and suitable for deployment through TensorFlow Serving, TensorFlow Lite and TensorFlow.js",
+      "source": "[^ckpt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Checkpoints do not contain any description of the computation ... Models in this format are independent of the source code ... suitable for deployment via TensorFlow Serving, TensorFlow Lite, TensorFlow.js",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "In Keras 3, model.save() no longer writes a SavedModel; model.export(filepath) does",
+      "source": "[^kmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Saving to the TF SavedModel format via model.save() is no longer supported in Keras 3. ... How to fix it: use model.export(filepath) instead of model.save(filepath)",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "TensorFlow Lite is now LiteRT, its Python packages move to ai-edge-litert, and the TensorFlow 2.20.0 release notes say tf.lite will be deprecated",
+      "source": "[^litmig][^rel220]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "[^litmig]: 'Python (tflite-runtime, ai-edge-torch, ai-edge-quantizer) | ai-edge-litert, litert-torch, litert-quantizer'; 'replace the pip package from tflite-runtime to ai-edge-litert'. [^rel220]: 'tf.lite will be deprecated'",
+      "note": "Wider scope: the migration guide moves only the tflite-runtime package to ai-edge-litert; the other Python packages map to litert-torch and litert-quantizer. The LiteRT rename and the 2.20.0 deprecation note are supported."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "'Saving a TensorFlow model' typically means one of two things, checkpoints or SavedModel; checkpoints capture the exact value of all tf.Variable parameters but no description of the computation, so they are typically only useful when the source code that will use those values is available",
+      "source": "[^ckpt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The phrase \"Saving a TensorFlow model\" typically means one of two things: Checkpoints, OR SavedModel. Checkpoints capture the exact value of all parameters (tf.Variable objects)",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The SavedModel format adds a serialized description of the computation, is independent of the source code that created the model, and is suitable for deployment through TF Serving, TF Lite, TF.js, or the C, C++, Java, Go, Rust and C# APIs",
+      "source": "[^ckpt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "suitable for deployment via TensorFlow Serving, TensorFlow Lite, TensorFlow.js, or programs in other programming languages (the C, C++, Java, Go, Rust, C# etc. TensorFlow APIs)",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "tf.saved_model.save(model, path_to_dir) writes a SavedModel and tf.saved_model.load(path_to_dir) reads it back",
+      "source": "[^sm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Save: tf.saved_model.save(model, path_to_dir) Load: model = tf.saved_model.load(path_to_dir)",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A checkpoint path such as ./tf_ckpts/ckpt-10 is a prefix for an index file and one or more data files; the prefixes are grouped in a single checkpoint file where CheckpointManager saves its state",
+      "source": "[^ckpt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These paths, e.g. './tf_ckpts/ckpt-10', are not files on disk. Instead they are prefixes for an index file and one or more data files",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "SavedModel directory: saved_model.pb with the program and named signatures, variables (a standard training checkpoint), assets, optional assets.extra unused by TensorFlow, fingerprint.pb with 64-bit hashes through an experimental API",
+      "source": "[^sm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The fingerprint.pb file contains the fingerprint of the SavedModel, which is composed of several 64-bit hashes ... The fingerprinting API is currently experimental",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "tf.function traces Python code into a ConcreteFunction; saving a tf.function saves its cache of ConcreteFunctions; serving signatures tell TF Serving and saved_model_cli which ConcreteFunctions to use",
+      "source": "[^sm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When saving a tf.function, you're really saving the tf.function's cache of ConcreteFunctions.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": ".keras file is a zip archive with config.json, an H5-based state file such as model.weights.h5, and a JSON metadata file storing things such as the current Keras version",
+      "source": "[^kser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is a zip archive consisting of the following: A JSON-based configuration file (config.json) ... A H5-based state file, such as model.weights.h5",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Servable, versions, servable stream, model as one or more servables; a typical servable is a SavedModelBundle",
+      "source": "[^arch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A servable stream is the sequence of versions of a servable, sorted by increasing version numbers. ... TensorFlow Serving represents a model as one or more servables.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Loaders, Sources, aspired versions, Manager (may refuse to load if resources are not available); a version policy sets the order, either Availability Preserving or Resource Preserving",
+      "source": "[^arch]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "TensorFlow Serving includes two policies that accommodate most known use-cases. These are the Availability Preserving Policy ... and the Resource Preserving Policy",
+      "note": "Wider scope: the page lists Version Policy among extension points and says Serving 'includes two policies' for 'most known use-cases'; the doc's 'either ... or' presents them as the only options. The Loader, Source, aspired-version and Manager parts are supported."
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "LiteRT is Google's high-performance, cross-platform inference runtime for deploying models on edge devices",
+      "source": "[^litert]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "LiteRT is Google's high-performance, cross-platform inference runtime for deploying models on edge devices.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "TensorFlow Lite is now LiteRT, existing .tflite models run without changes, and the guide offers two paths: keep the Interpreter API (supported on CPU in LiteRT 2.x) or upgrade to the CompiledModel API, which it recommends",
+      "source": "[^litmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Keep your code (fastest migration): The Interpreter API is supported on the CPU in LiteRT 2.x ... Upgrade to the CompiledModel API (recommended)",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A LiteRT model is an optimized FlatBuffer format identified by the .tflite extension, produced by the LiteRT converter",
+      "source": "[^conv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "convert a TensorFlow model to a LiteRT model (an optimized FlatBuffer format identified by the .tflite file extension) using the LiteRT converter.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The TF.js converter writes model.json plus group1-shard*of* files; Keras HDF5 to a layers model supports full inference and training, to a graph model only inference, generally faster",
+      "source": "[^tfjsreadme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The loaded model supports only inference, but the speed of inference is generally faster than that of a tfjs_layers_model (see above row) thanks to the graph optimization",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On load, TensorFlow matches variables to checkpointed values by traversing a directed graph with named edges, starting from the object being loaded",
+      "source": "[^ckpt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "TensorFlow matches variables to checkpointed values by traversing a directed graph with named edges, starting from the object being loaded.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "save wraps write: it numbers checkpoints with save_counter and updates the metadata tf.train.latest_checkpoint uses, while write does none of this",
+      "source": "[^ckptapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "write does not number checkpoints, increment save_counter, or update the metadata used by tf.train.latest_checkpoint.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "restore() assigns values immediately if the variables already exist, or defers restoration until they are created",
+      "source": "[^ckptapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "restore() either assigns values immediately if variables to restore have been created already, or defers restoration until the variables are created.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Layers may defer creating their variables to their first call, so a restore must happen between a variable's creation and its first use",
+      "source": "[^ckpt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Layer objects in TensorFlow may defer the creation of variables to their first call ... a restore must happen between the variable's creation and its first use.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Saving a tf.Module saves tf.Variable attributes, tf.function methods and tf.Modules found by recursive traversal; Python attributes, functions and data are lost; loading restores them in the same object structure",
+      "source": "[^sm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When you load a SavedModel in Python, all tf.Variable attributes, tf.function-decorated methods, and tf.Modules are restored in the same object structure",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A custom tf.Module declares no signatures by default; tf.keras.Models specify serving signatures automatically; one ConcreteFunction gets key serving_default (DEFAULT_SERVING_SIGNATURE_DEF_KEY); a dictionary exports several",
+      "source": "[^sm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When specifying a single signature, its signature key will be 'serving_default', which is saved as the constant tf.saved_model.DEFAULT_SERVING_SIGNATURE_DEF_KEY.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Output tensor names default to generic names like output_0 unless the function returns a dictionary, input names come from argument names, imported signatures always return dictionaries",
+      "source": "[^sm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, the output tensor names are fairly generic, like output_0. ... The names of inputs are derived from the Python function arg names.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Saving to the TF SavedModel format through model.save() is no longer supported in Keras 3",
+      "source": "[^kmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Saving to the TF SavedModel format via model.save() is no longer supported in Keras 3.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "model.export(path, format='tf_saved_model') writes the SavedModel, another process reloads it with tf.saved_model.load and calls .serve(input_data); input_signature is optional, computed automatically",
+      "source": "[^kexport]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If not provided, it will be automatically computed. Defaults to None. ... reloaded_artifact = tf.saved_model.load(\"path/to/location\") predictions = reloaded_artifact.serve(input_data)",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "ExportArchive: track(), add_endpoint(), write_out(); tracking mostly not required, but lookup layers (IntegerLookup, StringLookup, TextVectorization) must be tracked explicitly",
+      "source": "[^kexport]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "most of the time calling .track(model) is not strictly required. However, if your model uses lookup layers ... it will need to be tracked explicitly via .track(model).",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The last path component of the save path (1/) is a version number that lets TF Serving reason about the relative freshness of a model",
+      "source": "[^sm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the last path component (1/ here) is a version number for your model - it allows tools like Tensorflow Serving to reason about the relative freshness.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The Docker image runs tensorflow_model_server --port=8500 --rest_api_port=8501 --model_name=${MODEL_NAME} --model_base_path=${MODEL_BASE_PATH}/${MODEL_NAME}",
+      "source": "[^docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the serving image runs ModelServer, it runs it as follows: tensorflow_model_server --port=8500 --rest_api_port=8501 --model_name=${MODEL_NAME}",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Predict URL; latest version used when none given; default serving signature when signature_name absent; instances gets predictions, inputs gets outputs",
+      "source": "[^rest]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Including /versions/${VERSION} or /labels/${LABEL} is optional. If omitted the latest version is used. ... If unspecifed default serving signature is used.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Python API recommended, command line supports only basic conversion, TFLiteConverter has from_saved_model() (recommended), from_keras_model(), from_concrete_functions()",
+      "source": "[^conv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Command line: This only supports basic model conversion. ... tf.lite.TFLiteConverter.from_saved_model() (recommended): Converts a SavedModel.",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Builtin library supports a limited number of TF operators, so not every model is convertible; supported_ops = [TFLITE_BUILTINS, SELECT_TF_OPS] enables both LiteRT and TF ops",
+      "source": "[^ops]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since the LiteRT builtin operator library only supports a limited number of TensorFlow operators, not every model is convertible.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In LiteRT, conversion and quantization are two steps; LiteRT Quantizer replaces post-training options of tf.lite.TFLiteConverter such as converter.optimizations",
+      "source": "[^litmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In LiteRT, these are two steps. First convert the model to an unquantized .tflite file, then quantize that file with LiteRT Quantizer.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The interpreter pre-plans tensor allocations, so allocate_tensors() before inference, then set_tensor(), invoke(), get_tensor(); get_signature_runner() returns a callable taking keyword numpy args and returning a dict of numpy values",
+      "source": "[^interp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since TensorFlow Lite pre-plans tensor allocations to optimize inference, the user needs to call allocate_tensors() before any inference.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The TF.js converter checks each op is supported, shards weights into 4MB files so browsers can cache them, and attempts to simplify the graph with Grappler",
+      "source": "[^tfjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We try to optimize the model for being served on the web by sharding the weights into 4MB files - that way they can be cached by browsers.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In most cases --output_format can be omitted because it is inferred from --input_format; a converted SavedModel loads with tf.loadGraphModel() and a converted Keras model with tf.loadLayersModel()",
+      "source": "[^tfjsreadme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we can infer the value of `--output_format` from the value of `--input_format`. So the `--output_format` flag can be omitted in most cases.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With Model.fit(), the TensorBoard callback writes the logs, and histogram_freq=1 enables histogram computation every epoch, off by default",
+      "source": "[^tb]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "enable histogram computation every epoch with histogram_freq=1 (this is off by default)",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "tf.summary.create_file_writer(log_dir) creates a writer, and tf.summary.scalar() within as_default() writes values to disk",
+      "source": "[^tb]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use tf.summary.scalar() to log metrics (loss and accuracy) during training/testing within the scope of the summary writers to write the summaries to disk.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Checkpoint guide run: first run prints 'Initializing from scratch.' and saves ckpt-1..ckpt-5; second run 'Restored from ./tf_ckpts/ckpt-5' to ckpt-10; manager.checkpoints lists ckpt-8, ckpt-9, ckpt-10",
+      "source": "[^ckpt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Restored from ./tf_ckpts/ckpt-5 ... ['./tf_ckpts/ckpt-8', './tf_ckpts/ckpt-9', './tf_ckpts/ckpt-10']",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "MobileNet saved to .../mobilenet/1/ lists 'assets fingerprint.pb saved_model.pb variables'; signature ['serving_default']; saved_model_cli lists __saved_model_init_op and serving_default",
+      "source": "[^sm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "assets fingerprint.pb saved_model.pb variables ... SignatureDef key: \"__saved_model_init_op\" SignatureDef key: \"serving_default\"",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "sequential_model.export('saved_model') prints 'Saved artifact at ...' then Endpoint 'serve' with args_0 TensorSpec(shape=(3, 5), dtype=tf.float32, name='keras_tensor')",
+      "source": "[^kmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "* Endpoint 'serve' args_0 (POSITIONAL_ONLY): TensorSpec(shape=(3, 5), dtype=tf.float32, name='keras_tensor')",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Docker run on Half Plus Two (0.5 * x + 2) returns predictions [2.5, 3.0, 4.5]; REST status call returns version 123 AVAILABLE; unknown model 'half' returns 404 with 'Servable not found for request: Latest(half)'",
+      "source": "[^docker][^rest]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^docker]: '# Returns => { \"predictions\": [2.5, 3.0, 4.5] }'. [^rest]: 'HTTP/1.1 404 Not Found ... { \"error\": \"Servable not found for request: Latest(half)\" }'",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The LiteRT conversion guide converts a SavedModel directory and writes model.tflite with these lines",
+      "source": "[^conv]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "converter = tf.lite.TFLiteConverter.from_saved_model(saved_model_dir) ... with open('model.tflite', 'wb') as f: f.write(tflite_model)",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "README's SavedModel example command; in Node.js with @tensorflow/tfjs-node the result loads with tf.loadGraphModel('file:///tmp/mobilenet/model.json')",
+      "source": "[^tfjsreadme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "import * as tf from '@tensorflow/tfjs-node'; const MODEL_PATH = 'file:///tmp/mobilenet/model.json'; const model = await tf.loadGraphModel(MODEL_PATH);",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "TensorBoard guide writes logs under logs/gradient_tape/<time>/train and /test, opens with %tensorboard --logdir logs/gradient_tape, or without % on the command line",
+      "source": "[^tb]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "train_log_dir = 'logs/gradient_tape/' + current_time + '/train' ... %tensorboard --logdir logs/gradient_tape",
+      "note": "The commands match the page; the doc leaves out the per-epoch output the page prints."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Serving Docker image: 8500 gRPC, 8501 REST; MODEL_NAME defaults to model, MODEL_BASE_PATH to /models",
+      "source": "[^docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Port 8500 exposed for gRPC ... Optional environment variable MODEL_NAME (defaults to model) Optional environment variable MODEL_BASE_PATH (defaults to /models)",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "REST status GET returns status for all versions when no version is given; .../metadata returns the latest version's metadata",
+      "source": "[^rest]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If omitted status for all versions is returned in the response. ... If omitted the model metadata for the latest version is returned in the response.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Model.export formats: tf_saved_model (default), xla_saved_model, onnx, openvino, litert, torch",
+      "source": "[^kexport]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Supported values: \"tf_saved_model\", \"xla_saved_model\", \"onnx\", \"openvino\", \"litert\", and \"torch\". Defaults to \"tf_saved_model\".",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "tensorflowjs_converter: --output_format is tfjs_layers_model, tfjs_graph_model or keras; --signature_name defaults to serving_default for SavedModel; --saved_model_tags defaults to serve; --weight_shard_size_bytes defaults to 4 MB (4194304 bytes)",
+      "source": "[^tfjsreadme]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Must be `tfjs_layers_model`, `tfjs_graph_model` or `keras`. ... | `tfjs_layers_model` | `keras_saved_model` | Convert a TensorFlow.js Layers model ... to the tf.keras SavedModel format.",
+      "note": "The flag row lists three values, but the same README's conversion table shows a fourth output format, keras_saved_model. The doc presents the three as complete. The defaults are supported."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Checkpoints written with write must be read with read",
+      "source": "[^ckptapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Checkpoints written with write must be read with read.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "When exporting a newer version of the same model, you should specify a larger integer version; each version goes to its own sub-directory",
+      "source": "[^basic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You should specify a larger integer value when exporting a newer version of the same model. Each version will be exported to a different sub-directory under the given path.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A REST predict request can have instances or inputs but NOT both; use row format if all named inputs share the 0-th dimension, otherwise columnar",
+      "source": "[^rest]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A request can have either of them but NOT both. ... Use this format if all named input tensors have the same 0-th dimension. If they don't, use the columnar format",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Call allocate_tensors() before any inference; before invoke() set input sizes, allocate tensors and fill values; no other function should be called while invoke() has not finished",
+      "source": "[^interp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Be sure to set the input sizes, allocate tensors and fill values before calling this. ... No other function on this object should be called while the invoke() call has not finished.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A LiteRT model converted with select TF ops must run on a LiteRT runtime that includes the necessary library of TF ops",
+      "source": "[^ops]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the client must also use a LiteRT runtime that includes the necessary library of TensorFlow ops.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.1",
+      "role": 6,
+      "claim": "Checkpoints do not contain any description of the computation, so they are typically only useful when the source code that will use the saved values is available",
+      "source": "[^ckpt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Checkpoints do not contain any description of the computation defined by the model and thus are typically only useful when source code that will use the saved parameter values is available.",
+      "note": "Sampled (first of the non-mandatory role-6 claims)."
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.2",
+      "role": 6,
+      "claim": "In one user report, SavedModels saved from Keras 3 models with tf.saved_model.save came back from tf.saved_model.load as a _UserObject without trainable_variables or __call__",
+      "source": "[^issue]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# got: AttributeError: '_UserObject' object has no attribute 'trainable_variables'. ... # got: AttributeError: '_UserObject' object has no attribute '__call__'.",
+      "note": "Rank 6 source in role 6: allowed; the doc words it as one user report."
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.2",
+      "role": 6,
+      "claim": "Keras 3's load_model() supports .keras and legacy .h5, and its error points to keras.layers.TFSMLayer(saved_model, call_endpoint='serving_default') to reload a SavedModel as an inference-only layer",
+      "source": "[^kmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In order to reload a TensorFlow SavedModel as an inference-only layer in Keras 3, use `keras.layers.TFSMLayer(saved_model, call_endpoint='serving_default')`",
+      "note": "Sampled."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "role": 6,
+      "claim": "Running LiteRT models with TF ops pulls in the core TF runtime; on Android C++ binary 796 KB built-in only vs 23.0 MB with TF ops (APK 561 KB vs 8.0 MB)",
+      "source": "[^ops]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Only built-in ops | 796 KB | 561 KB | Built-in ops + TF ops | 23.0 MB | 8.0 MB",
+      "note": "Sampled. The page also offers selective builds (4.1 MB) to avoid the cost; the doc omits this but says nothing against it."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.4",
+      "role": 6,
+      "claim": "The TF 2.20.0 release notes say tf.lite will be deprecated in favor of the LiteRT repository and the duplicated source will be removed from the TF repo",
+      "source": "[^rel220]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tf.lite will be deprecated, in favor of the new repo https://github.com/google-ai-edge/LiteRT. The duplicated source will also be removed from the TF repo.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.4",
+      "role": 6,
+      "claim": "Replace tflite-runtime with ai-edge-litert and import from ai_edge_litert.interpreter import Interpreter; Interpreter code keeps working after the package swap",
+      "source": "[^litmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To migrate Python code using TensorFlow Lite, replace the pip package from tflite-runtime to ai-edge-litert. ... from ai_edge_litert.interpreter import Interpreter",
+      "note": "Sampled."
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.4",
+      "role": 6,
+      "claim": "When the old side still holds: the v2.22.0 API reference still documents tf.lite.Interpreter as the interpreter interface, and the Keras export reference still loads a format='litert' artifact with tf.lite.Interpreter",
+      "source": "[^interp][^kexport]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^interp]: 'Interpreter interface for running TensorFlow Lite models.' (page titled TensorFlow v2.22.0). [^kexport]: 'interpreter = tf.lite.Interpreter(model_path=\"path/to/location\")'",
+      "note": "Records a disagreement; each side checked against its own source."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.5",
+      "role": 6,
+      "claim": "Keras 3's own error message says to use model.export(filepath) to export a SavedModel for use with TFLite or TFServing",
+      "source": "[^kmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use `model.export(filepath)` if you want to export a SavedModel for use with TFLite/TFServing/etc.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.6",
+      "role": 6,
+      "claim": "Keras 3's save error calls .keras the native format '(recommended)' with .h5 as the alternative, and its load error calls H5 a 'legacy' format",
+      "source": "[^kmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Please add either a `.keras` extension for the native Keras format (recommended) or a `.h5` extension.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.6",
+      "role": 6,
+      "claim": "Where the belief comes from: the TF.js conversion guide (last updated 2023-10-12) says Keras models are generally saved as an HDF5 file, and the converter's keras input format means Keras HDF5",
+      "source": "[^tfjs][^tfjsreadme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^tfjs]: 'Keras models are generally saved as an HDF5 file.' ... 'Last updated 2023-10-12 UTC.' [^tfjsreadme]: '`keras` for Keras HDF5'",
+      "note": "Records where the refuted belief comes from."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.7",
+      "role": 6,
+      "claim": "The key serving_default names the default serving signature in TensorFlow Serving",
+      "source": "[^basic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The special signature key serving_default specifies the default serving signature.",
+      "note": "Sampled."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.7",
+      "role": 6,
+      "claim": "A 2024 report: subclassed Keras 3 model with two inputs saved by tf.saved_model.save had empty signatures, TFSMLayer failed with 'Available endpoints for this SavedModel: []'; explicit signatures produced serving_default; Keras fix pushed July 2024",
+      "source": "[^issue]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "loaded3: _SignatureMap({}) ... Available endpoints for this SavedModel: [] ... added a commit that references this issue on Jul 2, 2024 Fix `tf.save_model.save()`",
+      "note": "Rank 6 source in role 6: allowed."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.8",
+      "role": 6,
+      "claim": "Open conflict side 1: LiteRT home page gives pip install ai-edge-litert for Linux, macOS and Windows with Python 3.9+",
+      "source": "[^litert]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Platform: Linux, macOS, Windows (Python 3.9+) pip install ai-edge-litert",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.8",
+      "role": 6,
+      "claim": "Open conflict side 2: migration guide says to use Python 3.11 or later with ai-edge-litert because the packages are dropping Python 3.10",
+      "source": "[^litmig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: Use Python 3.11 or later with ai-edge-litert, litert-torch, litert-quantizer, and the LiteRT CLI. These packages are dropping Python 3.10",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.8",
+      "role": 6,
+      "claim": "Open conflict side 1: REST guide's format section names the regress response key \"result\"",
+      "source": "[^rest]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// One regression value for each example in the request in the same order. \"result\": [ <value1>, <value2>, <value3>, ...]",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.8",
+      "role": 6,
+      "claim": "Open conflict side 2: the REST guide's curl example returns \"results\": [3.5, 4.0]",
+      "source": "[^rest]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "-X POST http://localhost:8501/v1/models/saved_model_half_plus_three:regress { \"results\": [3.5, 4.0] }",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.8",
+      "role": 6,
+      "claim": "Open conflict side 1: TF.js conversion guide says tf.loadGraphModel returns a tf.FrozenModel whose parameters are fixed",
+      "source": "[^tfjs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The tf.loadGraphModel API returns a tf.FrozenModel, which means that the parameters are fixed",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.8",
+      "role": 6,
+      "claim": "Open conflict side 2: the converter README at tfjs-v4.22.0 points to tf.GraphModel for the loaded model's methods",
+      "source": "[^tfjsreadme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To see what other methods exist on a `Model`, see [`tf.LayersModel`](...) and [`tf.GraphModel`]",
+      "note": "Link targets elided in the quote."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Minimum Python version for ai-edge-litert (3.9+ vs 3.11+)",
+      "winner": "none: [^litert] rank 1 vs [^litmig] rank 1, left open",
+      "loser": "n/a",
+      "where_loser_is": "## 6 / 6.8 (marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "REST regress response key (\"result\" vs \"results\")",
+      "winner": "none: [^rest] rank 1 disagrees with itself, left open",
+      "loser": "n/a",
+      "where_loser_is": "## 6 / 6.8 (marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "Return type of tf.loadGraphModel (tf.FrozenModel vs tf.GraphModel)",
+      "winner": "none: [^tfjs] rank 1 vs [^tfjsreadme] rank 1, left open",
+      "loser": "n/a",
+      "where_loser_is": "## 6 / 6.8 (marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "tf.lite deprecation announced vs the v2.22.0 API still documenting tf.lite.Interpreter",
+      "winner": "[^rel220] rank 1 governs; [^interp]/[^kexport] rank 1 recorded as when the old side still holds",
+      "loser": "n/a",
+      "where_loser_is": "## 6 / 6.4",
+      "ok": true
+    },
+    {
+      "topic": "Select TensorFlow ops in LiteRT: [^conv] recommends using the TF op (Flex) to fix unsupported ops; [^litmig] says the LiteRT Maven packages don't include the select TF ops (Flex) delegate, lists 'None' as the replacement for tensorflow-lite-select-tf-ops, and advises converting with built-in ops only",
+      "winner": "none: [^conv]/[^ops] rank 1 vs [^litmig] rank 1, not arbitrated",
+      "loser": "n/a",
+      "where_loser_is": "## 6 / 6.3 (only the conversion-guide side is stated; the conflict is not marked)",
+      "ok": false
+    },
+    {
+      "topic": "Is .h5 still a save format in Keras 3: the Keras 3 save error offers a .h5 extension; the Keras saving guide says the only supported format in Keras 3 is .keras",
+      "winner": "none: [^kmig] rank 1 vs [^kser] rank 1, not arbitrated",
+      "loser": "n/a",
+      "where_loser_is": "## 6 / 6.6 (quoted side by side, not marked as a conflict)",
+      "ok": false
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "'its Python packages move to ai-edge-litert': [^litmig] maps only tflite-runtime to ai-edge-litert; ai-edge-torch and ai-edge-quantizer map to litert-torch and litert-quantizer (wider scope)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 2. Concept architecture / 2.2",
+      "rule": "grounding",
+      "evidence": "'a version policy sets the order, either Availability Preserving ... or Resource Preserving': [^arch] says Serving 'includes two policies that accommodate most known use-cases' and lists Version Policy among extension points (wider scope)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants / 5.1",
+      "rule": "grounding",
+      "evidence": "The tensorflowjs_converter row lists --output_format as tfjs_layers_model, tfjs_graph_model or keras; the same [^tfjsreadme] README's conversion table also has the output format keras_saved_model."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.3",
+      "rule": "KB-17",
+      "evidence": "[^conv] recommends using the TF op (select TF ops) to fix unsupported-op errors; [^litmig] says 'The LiteRT Maven packages don't include the select TensorFlow ops (Flex) delegate' and advises built-in ops only. Same-rank disagreement not recorded as an open conflict; §6.3 'Instead' advises enabling SELECT_TF_OPS without this caveat."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.6",
+      "rule": "KB-17",
+      "evidence": "[^kmig] save error offers '.keras ... (recommended) or a .h5 extension'; [^kser] says 'The only supported format in Keras 3 is the \"Keras v3\" format'. Quoted side by side but not marked as an open conflict."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "§4.5, §4.6 and §4.7 show code but no outputs (the page behind §4.7 prints per-epoch loss and accuracy that the doc leaves out); role 4 asks for real runs with inputs and outputs. §6 has no decision table."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Replace 'its Python packages move to `ai-edge-litert`' with 'its `tflite-runtime` Python package is replaced by `ai-edge-litert`' [^litmig] ('replace the pip package from tflite-runtime to ai-edge-litert')."
+    },
+    {
+      "section": "## 2. Concept architecture / 2.2",
+      "action": "Replace 'a version policy sets the order, either Availability Preserving (...) or Resource Preserving (...)' with 'Serving includes two version policies that cover most known use-cases, Availability Preserving (...) and Resource Preserving (...); the version policy is also an extension point' [^arch]."
+    },
+    {
+      "section": "## 5. Reference & invariants / 5.1",
+      "action": "In the tensorflowjs_converter row, add that the README's conversion table also lists `keras_saved_model` as an output format (from `tfjs_layers_model`), or write 'the flag table lists ...' [^tfjsreadme]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.8 and 6.3",
+      "action": "Add a '⚖️ open conflict' entry: [^conv] (Rank 1) recommends using the TF op in the LiteRT model to fix unsupported ops, while [^litmig] (Rank 1) says the LiteRT Maven packages don't include the select TensorFlow ops (Flex) delegate and advises converting with built-in LiteRT ops only. In §6.3 'Instead', add this caveat to the SELECT_TF_OPS advice."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions / 6.6 or 6.8",
+      "action": "Mark the .h5 disagreement as an open conflict: [^kmig] (Rank 1) save error accepts a `.h5` extension; [^kser] (Rank 1) says the only supported format in Keras 3 is `.keras`; give each side its source and rank."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "In §4.7 add the page's printed output (for example 'Epoch 1, Loss: 0.2432..., Accuracy: 92.84..., Test Loss: 0.1300..., Test Accuracy: 95.90') [^tb]; for §4.5 and §4.6 say the cited pages print no output, or add a probe that records one."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 71,
+    "claims": 71,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

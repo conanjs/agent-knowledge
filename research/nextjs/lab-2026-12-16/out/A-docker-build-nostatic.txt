@@ -1,0 +1,35 @@
+$ docker build --progress=plain --build-arg NEXT_PUBLIC_LAB=build-time-value -f Dockerfile.nostatic -t kb-nextjs-lab-nostatic:2026-12-16 .
+(trimmed the same way; builder stages come from the layer cache of the first build)
+#0 building with "desktop-linux" instance using docker driver
+#1 [internal] load build definition from Dockerfile.nostatic
+#1 DONE 0.0s
+#2 [internal] load metadata for docker.io/library/node:24.13.0-slim
+#2 DONE 0.1s
+#3 [internal] load .dockerignore
+#3 DONE 0.1s
+#4 [internal] load build context
+#4 DONE 0.0s
+#5 [dependencies 1/4] FROM docker.io/library/node:24.13.0-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f
+#5 DONE 0.1s
+#6 [dependencies 2/4] WORKDIR /app
+#6 CACHED
+#4 [internal] load build context
+#4 DONE 0.0s
+#7 [dependencies 4/4] RUN --mount=type=cache,target=/root/.npm     --mount=type=cache,target=/usr/local/share/.cache/yarn     --mount=type=cache,target=/root/.local/share/pnpm/store   if [ -f package-lock.json ]; then     npm ci --no-audit --no-fund;   elif [ -f yarn.lock ]; then     corepack enable yarn && yarn install --frozen-lockfile --production=false;   elif [ -f pnpm-lock.yaml ]; then     corepack enable pnpm && pnpm install --frozen-lockfile;   else     echo "No lockfile found." && exit 1;   fi
+#7 CACHED
+#8 [dependencies 3/4] COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* pnpm-workspace.yaml* .npmrc* ./
+#8 CACHED
+#9 [builder 3/5] COPY --from=dependencies /app/node_modules ./node_modules
+#9 CACHED
+#10 [builder 4/5] COPY . .
+#10 CACHED
+#11 [builder 5/5] RUN if [ -f package-lock.json ]; then     npm run build;   elif [ -f yarn.lock ]; then     corepack enable yarn && yarn build;   elif [ -f pnpm-lock.yaml ]; then     corepack enable pnpm && pnpm build;   else     echo "No lockfile found." && exit 1;   fi
+#11 CACHED
+#12 [runner 3/5] RUN mkdir .next
+#12 DONE 0.9s
+#13 [runner 4/5] RUN chown node:node .next
+#13 DONE 1.4s
+#14 [runner 5/5] COPY --from=builder --chown=node:node /app/.next/standalone ./
+#14 DONE 1.5s
+#15 DONE 7.6s
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/dgzkt6b4rokxrfaklgmiv66uc

@@ -1,0 +1,847 @@
+{
+  "profile": "taxonomy",
+  "question": "In Babylon.js 9 (9.0.0 published 2026-03-26; latest 9.40.0 published 2026-12-14), name the parts and terms Babylon.js itself uses for its two rendering backends, and which official page or source file defines each: Engine, ThinEngine / AbstractEngine, WebGPUEngine, WebGPUEngineOptions, WebGPUEngine.IsSupportedAsync, WebGPUEngine.CreateAsync, initAsync, compatibility mode vs non-compatibility mode, snapshot rendering (snapshotRendering, snapshotRenderingMode, fast vs standard), render bundles, ShaderLanguage (GLSL, WGSL), ShaderStore, glslang and twgsl (GLSL-to-WGSL conversion), ComputeShader, StorageBuffer, UniformBuffer; plus the documented WebGPU status (supported / partial / missing features) and the WebGL2 support page (what WebGL1 lacks compared with WebGL2). Give the official definition of each term and the page that owns it. Out of scope: the raw WebGPU API itself, scene/mesh/material basics, WebXR.",
+  "terms": [
+    "Engine",
+    "ThinEngine",
+    "AbstractEngine",
+    "ThinWebGPUEngine",
+    "WebGPUEngine",
+    "WebGPUEngineOptions",
+    "WebGPUEngine.IsSupportedAsync",
+    "WebGPUEngine.CreateAsync",
+    "initAsync",
+    "compatibility mode",
+    "non compatibility mode",
+    "snapshot rendering",
+    "snapshotRenderingMode",
+    "Constants.SNAPSHOTRENDERING_STANDARD",
+    "Constants.SNAPSHOTRENDERING_FAST",
+    "snapshotRenderingReset",
+    "SnapshotRenderingHelper",
+    "render bundle (bundle list, WebGPUBundleList)",
+    "ShaderLanguage.GLSL",
+    "ShaderLanguage.WGSL",
+    "GLSLang (glslang)",
+    "TintWASM (twgsl)",
+    "ShaderStore.ShadersStoreWGSL",
+    "leftover buffer",
+    "ComputeShader",
+    "StorageBuffer",
+    "UniformBuffer",
+    "engine.webGLVersion"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/setup/support/webGPU/webGPUStatus",
+      "cache": "cache/96d00e641772.txt",
+      "fetched": "2026-12-16T08:26:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/setup/support/webGL2",
+      "cache": "cache/a52b9d64dc7e.txt",
+      "fetched": "2026-12-16T08:26:28Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/setup/support/webGPU/webGPUInternals/webGPUOverview",
+      "cache": "cache/877e7e68e8eb.txt",
+      "fetched": "2026-12-16T08:27:27Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/setup/support/webGPU/webGPUOptimization/webGPUSnapshotRendering",
+      "cache": "cache/403f7abd8e4b.txt",
+      "fetched": "2026-12-16T08:27:27Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Engines/webgpuEngine.pure.ts",
+      "cache": "cache/2d041a200583.txt",
+      "fetched": "2026-12-16T08:28:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js repository, source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Compute/computeShader.pure.ts",
+      "cache": "cache/52db2448efe3.txt",
+      "fetched": "2026-12-16T08:29:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js repository, source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The WebGPU Status page states the WebGPU port is complete and that, apart from a few exceptions, every feature works in both WebGPU and WebGL.",
+      "quote": "The implementation in WebGPU is complete and, besides a few exceptions, all features are available both in WebGPU and WebGL:",
+      "loc": {
+        "heading": "Make it work: Current status of the port",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Listed under incomplete support: the Point Cloud System, because WebGPU ignores any point size other than 1.",
+      "quote": "Point Cloud System WebGPU does not support a point size different from 1, so setting the point size to a value other than 1 will not be taken into account",
+      "loc": {
+        "heading": "Features with incomplete support",
+        "lines": [
+          72,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Listed as not implemented yet: triangle fan and line loop drawing modes, which WebGPU lacks and Babylon.js would have to emulate with strips.",
+      "quote": "Support for triangle fan / line loop drawing mode WebGPU does not support those modes, so we will need to emulate them with triangle strip and line strip",
+      "loc": {
+        "heading": "Features not working because not implemented yet",
+        "lines": [
+          84,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Browser caveat: GPU timing in the Inspector needs timestamp queries, which Chrome disables unless started with a Dawn flag.",
+      "quote": "GPU timing in the Inspector does not work because timestamp queries are currently disabled in Chrome. You can start Chrome with the --enable-dawn-features=allow_unsafe_apis flag if you want to enable them.",
+      "loc": {
+        "heading": "Browser Caveats",
+        "lines": [
+          104,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Listed as possible further optimizations (not done): compute shaders for buffer-read conversions and for mipmap generation, and CreatePipelineAsync.",
+      "quote": "Use compute shaders to perform some conversions when reading data from buffers",
+      "loc": {
+        "heading": "Make it fast: Optimizations",
+        "lines": [
+          92,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "Since v3.0 Babylon.js renders with WebGL1 or WebGL2 contexts; the engine asks for WebGL2 by default and falls back to WebGL1 when none is available.",
+      "quote": "Starting with v3.0, Babylon.js supports rendering with both WebGL1 and WebGL2 contexts. This support is transparent to developers. By default, the engine tries to get a WebGL2 context. If none is available, it falls back to a WebGL1 context.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          64,
+          65
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "The engine.webGLVersion property reports which WebGL version is active.",
+      "quote": "You can check which version of WebGL is enabled with the engine.webGLVersion property.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          67,
+          67
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "With WebGL2 the shaders are converted automatically to GLSL v3.0; custom shaders are best written as GLSL v2.0 so they run on both contexts.",
+      "quote": "When WebGL2 is enabled, the shaders are automatically converted to GLSL v3.0. … If you are using custom shaders, the best approach is to provide GLSL v2.0 shaders. This way, your code will work on both contexts.",
+      "loc": {
+        "heading": "Shaders",
+        "lines": [
+          71,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "Uniform buffer objects (UBO) are not available on WebGL1: uniforms are sent one by one there.",
+      "quote": "A uniform buffer object (or UBO) lets you specify a group of uniforms from a buffer | No. Uniforms are handled independently on a WebGL1 context",
+      "loc": {
+        "heading": "Supported features",
+        "lines": [
+          132,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "3D textures and 2D array textures cannot be created in WebGL1.",
+      "quote": "3D textures are textures with a 3rd dimension. You can see them as multiple 2D textures where every texture is a slice in the 3d texture. | No. Cannot be created in WebGL1",
+      "loc": {
+        "heading": "Supported features",
+        "lines": [
+          162,
+          166
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Transform feedback buffers, which Babylon.js uses for GPU particles, are not supported on WebGL1.",
+      "quote": "Transform feedback buffer can be used to update vertex buffers from GPU. Babylon.js uses it to implement GPU particles | No. Not supported on WebGL1",
+      "loc": {
+        "heading": "Supported features",
+        "lines": [
+          194,
+          196
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Shadow samplers (hardware PCF) are not supported on WebGL1, where shadows fall back to poisson sampling; 32-bit shadow depth falls back to 16 bits.",
+      "quote": "No. Not supported on WebGL1 (shadows fall back to poisson sampling)",
+      "loc": {
+        "heading": "Supported features",
+        "lines": [
+          204,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Multisample render targets (renderTarget.samples > 1) do nothing on WebGL1 and enable multisampling on WebGL2.",
+      "quote": "To turn it on, set renderTarget.samples to a value greater than 1. On a WebGL1 context, this does nothing. On a WebGL2 context, it enables multisampling.",
+      "loc": {
+        "heading": "Multisample render targets",
+        "lines": [
+          224,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "On WebGL1 every texture is resized to a power of two; on WebGL2 no resize is needed.",
+      "quote": "On WebGL1 context, all textures are resized to a power of two to produce the best quality. This resize may impact performance.",
+      "loc": {
+        "heading": "Power of two textures",
+        "lines": [
+          283,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "VAO, MRT, occlusion queries, standard derivatives, texture LOD and frag depth work on WebGL1 only through an extension.",
+      "quote": "Vertex array objects (VAO) | A Vertex Array Object (or VAO) is an object that describes how the vertex attributes are stored in a Vertex Buffer Object (or VBO) | Yes through an extension",
+      "loc": {
+        "heading": "Supported features",
+        "lines": [
+          122,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "The internals page names four engine types: Null, Native, WebGPU and Engine, the last implementing WebGL plus extras such as audio.",
+      "quote": "There are currently four types of engines: Null, Native, WebGPU, and Engine, which implements WebGL as well as additional components like audio.",
+      "loc": {
+        "heading": "WebGPU Internals - Overview",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "The internals page says the other three engines extend Engine, and Engine extends ThinEngine, described as a low-level, graphics-only engine API.",
+      "quote": "The first three extend Engine, and Engine extends ThinEngine, which is a low-level, graphics-only API for engines.",
+      "loc": {
+        "heading": "WebGPU Internals - Overview",
+        "lines": [
+          72,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The internals page defines WebGPUEngine as the main entry point of the WebGPU implementation and says it extends Engine.",
+      "quote": "This class is the main entry point for the WebGPU implementation. It extends Engine and implements all the APIs needed by the higher layers to work with WebGPU.",
+      "loc": {
+        "heading": "WebGPUEngine",
+        "lines": [
+          84,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The internals page says WebGPU uses the same GLSL shaders as WebGL, converted to SPIR-V by GLSLang and then to WGSL by TintWASM, a WASM port of Tint.",
+      "quote": "We currently use the same GLSL shaders in WebGPU that we use in WebGL. Those shaders are converted to SpirV with GLSLang, and SpirV is converted to WGSL by a port of Tint to WASM, called TintWASM.",
+      "loc": {
+        "heading": "WebGPUEngine",
+        "lines": [
+          86,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "WebGPUTintWASM is the thin wrapper class around the TintWASM bundle that converts SPIR-V to WGSL.",
+      "quote": "This class is a thin wrapper around the TintWASM bundle and is used to convert SpirV to WGSL.",
+      "loc": {
+        "heading": "WebGPUTintWASM",
+        "lines": [
+          126,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "WebGPUSnapshotRendering records a render bundle per render texture and replays it; it keeps a bundle list because some calls (setViewport, setScissorRect) are not allowed in bundles.",
+      "quote": "It creates a bundle for each render texture, either a render target texture or the swap chain texture, at recording time and replays that bundle for all subsequent frames.",
+      "loc": {
+        "heading": "WebGPUSnapshotRendering",
+        "lines": [
+          120,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "WebGPUBundleList exists because a render bundle cannot hold calls such as setViewport, setScissorRect and setStencilReference.",
+      "quote": "That is because a bundle itself cannot contain a number of API calls like setViewport, setScissorRect, and setStencilReference.",
+      "loc": {
+        "heading": "WebGPUBundleList",
+        "lines": [
+          292,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The internals page calls non compatibility mode the expected way to use WebGPU; in it setBindGroup calls happen only once, when the bundle is created.",
+      "quote": "However, the expected way to use WebGPU is in non compatibility mode, and in this mode the number of setBindGroup calls is less relevant because we make them only once at bundle-creation time.",
+      "loc": {
+        "heading": "WebGPUShaderProcessingContext",
+        "lines": [
+          210,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "WebGPUDrawContext.fastBundle is the bundle used in non compatibility mode; instanced draws there use an indirect draw so the instance count can change without rebuilding the bundle.",
+      "quote": "fastBundle. It is the bundle used in the non compatibility mode",
+      "loc": {
+        "heading": "WebGPUDrawContext",
+        "lines": [
+          252,
+          256
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The shader processors build a 'leftover buffer', a uniform buffer holding uniforms declared outside any uniform buffer, since WebGPU forbids loose uniforms.",
+      "quote": "These classes also create a description of a special uniform buffer called the leftover buffer, which contains all the uniform variables declared with the uniform VarType VarName; syntax in the shader, or uniform VarName : VarType; for WGSL shaders.",
+      "loc": {
+        "heading": "WebGPUShaderProcessor, WebGPUShaderProcessorGLSL, WebGPUShaderProcessorWGSL",
+        "lines": [
+          202,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "WebGPUComputeContext builds and caches the bind groups for compute shaders; the ComputeShader class must mark them dirty when a resource changes.",
+      "quote": "This class is more or less the mirror of WebGPUDrawContext, but for compute shaders. Its task is to create bind groups based on the resources used by the shader.",
+      "loc": {
+        "heading": "WebGPUComputeContext",
+        "lines": [
+          268,
+          268
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Snapshot rendering exists since v5.0 and only WebGPU supports it; turning it on in WebGL has no effect.",
+      "quote": "Snapshot rendering is a new rendering mode available starting with Babylon.js v5.0. Only WebGPU supports it: activating this mode in WebGL has no effect.",
+      "loc": {
+        "heading": "WebGPU Snapshot Rendering",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Snapshot rendering records the draw calls of one frame and replays them for later frames, so the scene should be mostly static.",
+      "quote": "It works by recording the draw calls during one frame and by replaying this recording for all subsequent frames. So, the scene should be mostly static for this mode to work as expected.",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          76,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The speed-up is on the JavaScript side only; GPU time stays about the same.",
+      "quote": "Note that the performance improvement is on the JavaScript side only: GPU performance will be more or less the same with or without SR enabled",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          78,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "It is turned on with engine.snapshotRendering = true; engine.snapshotRenderingReset() discards the snapshot and records a new one on the next frame.",
+      "quote": "engine.snapshotRendering = true; When doing this, the next frame will be recorded (and of course also displayed as usual!) and the recorded snapshot will be replayed in all subsequent frames until you either disable the mode or use engine.snapshotRenderingReset().",
+      "loc": {
+        "heading": "Enabling snapshot rendering mode",
+        "lines": [
+          94,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Standard mode (Constants.SNAPSHOTRENDERING_STANDARD) still updates uniform buffers, so some material changes keep working.",
+      "quote": "Standard mode (Constants.SNAPSHOTRENDERING_STANDARD). In this mode, the uniform buffers are still updated, so some dynamic behavior is still supported",
+      "loc": {
+        "heading": "Standard and Fast modes",
+        "lines": [
+          104,
+          104
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Fast mode (Constants.SNAPSHOTRENDERING_FAST) updates only the scene uniform buffer automatically (camera moves work); mesh uniform buffers can be updated by hand.",
+      "quote": "Fast mode (Constants.SNAPSHOTRENDERING_FAST). In this mode, only the scene uniform buffer is updated automatically by the system (meaning moving the camera works as expected).",
+      "loc": {
+        "heading": "Standard and Fast modes",
+        "lines": [
+          106,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "In either mode, adding or removing meshes does not work while snapshot rendering is on.",
+      "quote": "Whatever the mode, as the draw calls of a given frame are recorded and replayed for all subsequent frames, adding or removing meshes won't work.",
+      "loc": {
+        "heading": "Standard and Fast modes",
+        "lines": [
+          108,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "The SnapshotRenderingHelper class, available from 7.32.0, eases the use of fast mode.",
+      "quote": "To simplify the use of fast SR mode, we have created a SnapshotRenderingHelper class to help you work with this mode. This class is available as of Babylon.js version 7.32.0.",
+      "loc": {
+        "heading": "The SnapshotRenderingHelper class",
+        "lines": [
+          152,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "WebGPUEngineOptions is the options interface for creating the WebGPU engine; it extends AbstractEngineOptions and the WebGPU GPURequestAdapterOptions.",
+      "quote": "Options to create the WebGPU engine … export interface WebGPUEngineOptions extends AbstractEngineOptions, GPURequestAdapterOptions {",
+      "loc": {
+        "heading": "export interface GlslangOptions {",
+        "lines": [
+          153,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "WebGPUEngineOptions.enableAllFeatures and setMaximumLimits both default to false and are ignored when deviceDescriptor sets requiredFeatures or requiredLimits.",
+      "quote": "When requesting the device, enable all the features supported by the adapter. Default: false … Note that this setting is ignored if you explicitely set deviceDescriptor.requiredFeatures",
+      "loc": {
+        "heading": "export interface WebGPUEngineOptions extends AbstractEngineOptions, GPURequestAdapterOptions {",
+        "lines": [
+          193,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "WebGPUEngineOptions carries glslangOptions and twgslOptions, the options to load the Glslang and Twgsl libraries.",
+      "quote": "Options to load the associated Glslang library … glslangOptions?: GlslangOptions; … Options to load the associated Twgsl library … twgslOptions?: TwgslOptions;",
+      "loc": {
+        "heading": "export interface WebGPUEngineOptions extends AbstractEngineOptions, GPURequestAdapterOptions {",
+        "lines": [
+          237,
+          244
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "At tag 9.40.0 the WebGPUEngine class (since 5.0.0) extends ThinWebGPUEngine, imported from ./thinWebGPUEngine.",
+      "quote": "The web GPU engine class provides support for WebGPU version of babylon.js. … @since 5.0.0 … export class WebGPUEngine extends ThinWebGPUEngine {",
+      "loc": {
+        "heading": "function CollectShaderModuleCompilationErrors(info: GPUCompilationInfo, stageName: string, getModuleCode: () => Nullable<string>, errors: string[]): void {",
+        "lines": [
+          366,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "WebGPUEngine.IsSupportedAsync is a static getter returning a Promise<boolean> that resolves true when navigator.gpu exists and requestAdapter() yields an adapter.",
+      "quote": "Gets a Promise<boolean> indicating if the engine can be instantiated (ie. if a WebGPU context can be found)",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          750,
+          765
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "The synchronous WebGPUEngine.IsSupported is not supported: it logs a warning and returns false.",
+      "quote": "Not supported by WebGPU, you should call IsSupportedAsync instead!",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          768,
+          772
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "compatibilityMode (WebGPU only) defaults to true, giving WebGL-identical rendering; false is faster but may break scenes without precautions, and links the non-compatibility-mode doc page.",
+      "quote": "(WebGPU only) True (default) to be in compatibility mode, meaning rendering all existing scenes without artifacts (same rendering than WebGL). … Setting the property to false will improve performances but may not work in some scenes if some precautions are not taken.",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          831,
+          833
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "WebGPUEngine.CreateAsync(canvas, options) constructs the engine, awaits initAsync with the glslang/twgsl options, and disposes the engine if init fails.",
+      "quote": "public static async CreateAsync(canvas: HTMLCanvasElement, options: WebGPUEngineOptions = {}): Promise<WebGPUEngine> { const engine = new WebGPUEngine(canvas, options);",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          852,
+          866
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "initAsync(glslangOptions?, twgslOptions?) initializes the WebGPU context and its dependencies and returns a promise that resolves when the engine is ready.",
+      "quote": "Initializes the WebGPU context and dependencies, including the effect used for scissored clears. … @param glslangOptions Defines the GLSLang compiler options if necessary … @param twgslOptions Defines the Twgsl compiler options if necessary … @returns a promise notifying the readiness of the engine.",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          953,
+          959
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "The snapshotRendering property enables or disables snapshot rendering; the source notes the WebGL engine ignores it.",
+      "quote": "Enables or disables the snapshot rendering mode … Note that the WebGL engine does not support snapshot rendering so setting the value won't have any effect for this engine",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          637,
+          640
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "snapshotRenderingMode gets or sets the snapshot rendering mode (a number); snapshotRenderingReset creates a new snapshot at the next frame using that mode.",
+      "quote": "Gets or sets the snapshot rendering mode … Creates a new snapshot at the next frame using the current snapshotRenderingMode",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          562,
+          580
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "glslang and TintWASM (twgsl) are loaded by prepareGlslangAndTintAsync, which the engine awaits only for a shader whose language is ShaderLanguage.GLSL.",
+      "quote": "if (shaderLanguage === ShaderLanguage.GLSL && !this._glslangAndTintAreFullyLoaded) { await this.prepareGlslangAndTintAsync();",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          2989,
+          2990
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "The SPIR-V to WGSL conversion through TintWASM runs only when the shader language is ShaderLanguage.GLSL; WGSL code is passed to the device as is.",
+      "quote": "if (this._tintWASM && shaderLanguage === ShaderLanguage.GLSL) { vertexShader = this._tintWASM.convertSpirV2WGSL(vertexShader as Uint32Array, disableUniformityAnalysisInVertex);",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          2855,
+          2857
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "ShaderLanguage (imported from Materials/shaderLanguage) selects the shader processor: the WGSL processor for ShaderLanguage.WGSL, otherwise the GLSL one.",
+      "quote": "if (shaderLanguage === ShaderLanguage.WGSL) { return this._shaderProcessorWGSL; } return this._shaderProcessor;",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          1586,
+          1589
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "The WebGPU engine's caps declare compute shader support (supportComputeShaders: true) and no transform feedback (supportTransformFeedbacks: false).",
+      "quote": "supportComputeShaders: true,",
+      "loc": {
+        "heading": "export class WebGPUEngine extends ThinWebGPUEngine {",
+        "lines": [
+          1228,
+          1230
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "ComputeShader is the class that runs a compute shader on the GPU when the engine supports it.",
+      "quote": "The ComputeShader object lets you execute a compute shader on your GPU (if supported by the engine)",
+      "loc": {
+        "heading": "export interface IComputeShaderOptions {",
+        "lines": [
+          66,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "The ComputeShader constructor takes an AbstractEngine and logs an error and stops when the engine caps lack supportComputeShaders.",
+      "quote": "if (!this._engine.getCaps().supportComputeShaders) { Logger.Error(\"This engine does not support compute shaders!\");",
+      "loc": {
+        "heading": "export class ComputeShader {",
+        "lines": [
+          147,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "Compute shader code can come from ShaderStore.ShadersStoreWGSL, from a script tag, from a source string, or from a .compute.fx file.",
+      "quote": "string: try first to find the code in ShaderStore.ShadersStoreWGSL[shaderPath + \"ComputeShader\"]. If not, assumes it is a file with name shaderPath.compute.fx in index.html folder.",
+      "loc": {
+        "heading": "export class ComputeShader {",
+        "lines": [
+          140,
+          144
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "IComputeShaderOptions.bindingsMapping must be given because browsers do not offer reflection on WGSL shaders.",
+      "quote": "Must be provided because browsers don't support reflection for wgsl shaders yet (so there's no way to query the binding/group from a variable name)",
+      "loc": {
+        "heading": "export interface IComputeShaderOptions {",
+        "lines": [
+          36,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "ComputeShader.setUniformBuffer binds a UniformBuffer (or DataBuffer) to the compute shader by binding name.",
+      "quote": "Binds a uniform buffer to the shader … public setUniformBuffer(name: string, buffer: UniformBuffer | DataBuffer): void {",
+      "loc": {
+        "heading": "export class ComputeShader {",
+        "lines": [
+          268,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "ComputeShader.setStorageBuffer binds a StorageBuffer (or DataBuffer) to the compute shader by binding name.",
+      "quote": "Binds a storage buffer to the shader … public setStorageBuffer(name: string, buffer: StorageBuffer | DataBuffer): void {",
+      "loc": {
+        "heading": "export class ComputeShader {",
+        "lines": [
+          285,
+          289
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Which class does WebGPUEngine extend?",
+      "facts": [
+        "F18",
+        "F17",
+        "F38"
+      ],
+      "note": "The internals doc page says WebGPUEngine extends Engine; the 9.40.0 source declares it extends ThinWebGPUEngine."
+    },
+    {
+      "id": "X2",
+      "topic": "Are GLSL shaders always converted for WebGPU?",
+      "facts": [
+        "F19",
+        "F46",
+        "F47"
+      ],
+      "note": "The internals page says WebGPU uses the same GLSL shaders, converted via GLSLang and TintWASM; the source converts only when ShaderLanguage is GLSL and loads glslang/Tint lazily for such shaders."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+# node v24.22.1 | 2026-12-16T08:26:39Z | node src/reactivity.mjs
+vue 3.5.47
+computed: getter runs before any read = 0
+computed: after two reads = 1
+computed: after a write, before a read = 1
+computed: after a read = 2
+computed: dep changed then restored, after a read = 3
+flush order: sync > after-write > sync > after-second-write > pre > post > after-nextTick
+pre watcher calls after two writes in one tick = 1
+destructured = 0 | toRefs = 5
+reactive(raw) === raw: false | reactive(raw) === reactive(raw): true | toRaw(proxy) === raw: true | isReactive: true
+ref in reactive array unwrapped: false | ref in reactive object unwrapped: true
+onWatcherCleanup events: run 1, cleanup 1, run 2, cleanup 2
+exit=0

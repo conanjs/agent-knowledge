@@ -1,0 +1,20 @@
+$ curl -s -w 'HTTP %{http_code}' -o page.html http://127.0.0.1:34130/d-radix
+HTTP 200
+$ grep -o '<button[^>]*id="radix-trigger"[^>]*>[^<]*</button>' page.html
+<button id="radix-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" data-state="closed">Open Radix dialog</button>
+
+$ curl -s -w 'HTTP %{http_code}' -o page.html http://127.0.0.1:34130/d-baseui
+HTTP 200
+$ grep -o '<button[^>]*id="baseui-trigger"[^>]*>[^<]*</button>' page.html
+<button type="button" tabindex="0" data-base-ui-click-trigger="" id="baseui-trigger" aria-haspopup="dialog" aria-expanded="false">Open Base UI dialog</button>
+
+$ curl -s -w 'HTTP %{http_code}' -o page.html http://127.0.0.1:34130/d-headless
+HTTP 200
+$ grep -o '<button[^>]*id="headless-trigger"[^>]*>[^<]*</button>' page.html
+<button data-headlessui-state="" id="headless-trigger" type="button" aria-haspopup="menu" aria-expanded="false">Headless UI menu</button>
+
+$ curl -s -w 'HTTP %{http_code}' -o page.html http://127.0.0.1:34130/d-radix-server-child
+HTTP 200
+$ grep -o '<button[^>]*id="radix-server-child"[^>]*>[^<]*</button>' page.html
+<button id="radix-server-child" data-from="server-rendered" type="button" aria-haspopup="dialog" aria-expanded="false" data-state="closed">Open (Server Component child)</button>
+

@@ -1,0 +1,1084 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope",
+      "note": "its claims take role 3, the strictest role of the sections it summarizes"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^sec-tut]",
+      "url": "https://fastapi.tiangolo.com/tutorial/security/",
+      "cache": "cache/c2d779e53552.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository). For claims about OAuth2, OpenAPI or JWT in general (outside FastAPI), rated by class as an authoritative secondary reference, Rank 3; every such use sits in a role that allows Rank 3."
+    },
+    {
+      "ref": "[^sec-ref]",
+      "url": "https://fastapi.tiangolo.com/reference/security/",
+      "cache": "cache/077aff608a5c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository)"
+    },
+    {
+      "ref": "[^oauth2-py]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/security/oauth2.py",
+      "cache": "cache/53643cf0e741.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository); also class 1, source at a tag. For claims about OAuth2, OpenAPI or JWT in general (outside FastAPI), rated by class as an authoritative secondary reference, Rank 3; every such use sits in a role that allows Rank 3."
+    },
+    {
+      "ref": "[^http-py]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/security/http.py",
+      "cache": "cache/71e4c7ad626f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository); also class 1, source at a tag"
+    },
+    {
+      "ref": "[^apikey-py]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/security/api_key.py",
+      "cache": "cache/5e78d083c55b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository); also class 1, source at a tag"
+    },
+    {
+      "ref": "[^oidc-py]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/security/open_id_connect_url.py",
+      "cache": "cache/b660a96c486a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository); also class 1, source at a tag"
+    },
+    {
+      "ref": "[^jwt-tut]",
+      "url": "https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/",
+      "cache": "cache/657ba8327e78.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository). For claims about OAuth2, OpenAPI or JWT in general (outside FastAPI), rated by class as an authoritative secondary reference, Rank 3; every such use sits in a role that allows Rank 3."
+    },
+    {
+      "ref": "[^scopes]",
+      "url": "https://fastapi.tiangolo.com/advanced/security/oauth2-scopes/",
+      "cache": "cache/f1d39a4be95c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository). For claims about OAuth2, OpenAPI or JWT in general (outside FastAPI), rated by class as an authoritative secondary reference, Rank 3; every such use sits in a role that allows Rank 3."
+    },
+    {
+      "ref": "[^basic]",
+      "url": "https://fastapi.tiangolo.com/advanced/security/http-basic-auth/",
+      "cache": "cache/3f9034ac65e0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository)"
+    },
+    {
+      "ref": "[^cors-tut]",
+      "url": "https://fastapi.tiangolo.com/tutorial/cors/",
+      "cache": "cache/4f1cea92e7bc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI (including CORSMiddleware as FastAPI exposes it)",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository)"
+    },
+    {
+      "ref": "[^cors-py]",
+      "url": "https://github.com/Kludex/starlette/blob/1.10.0/starlette/middleware/cors.py",
+      "cache": "cache/94e32976bd03.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette",
+      "rank_basis": "tier B: rule 2, the project's own home (Starlette's own docs or source at tag 1.10.0); also class 1, source at a tag"
+    },
+    {
+      "ref": "[^st-mw]",
+      "url": "https://starlette.dev/middleware/",
+      "cache": "cache/294d4022c4ef.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette",
+      "rank_basis": "tier B: rule 2, the project's own home (Starlette's own docs or source at tag 1.10.0)"
+    },
+    {
+      "ref": "[^st-exc]",
+      "url": "https://starlette.dev/exceptions/",
+      "cache": "cache/8ae94b459bc2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette",
+      "rank_basis": "tier B: rule 2, the project's own home (Starlette's own docs or source at tag 1.10.0)"
+    },
+    {
+      "ref": "[^fa-mw]",
+      "url": "https://fastapi.tiangolo.com/tutorial/middleware/",
+      "cache": "cache/6bcf3c711186.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository)"
+    },
+    {
+      "ref": "[^fa-adv-mw]",
+      "url": "https://fastapi.tiangolo.com/advanced/middleware/",
+      "cache": "cache/58f3bb62cec2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository)"
+    },
+    {
+      "ref": "[^release]",
+      "url": "https://fastapi.tiangolo.com/release-notes/",
+      "cache": "cache/ec26c750570f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository) (official release notes)"
+    },
+    {
+      "ref": "[^howto-403]",
+      "url": "https://fastapi.tiangolo.com/how-to/authentication-error-status-code/",
+      "cache": "cache/3098b69ec647.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B: rule 2, the project's own home (FastAPI's own docs site or repository)"
+    },
+    {
+      "ref": "[^mdn]",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS",
+      "cache": "cache/6265cf028385.txt",
+      "tier": "A",
+      "rank": 3,
+      "rank_basis": "tier A: developer.mozilla.org/en-US/docs/"
+    },
+    {
+      "ref": "[^d13398]",
+      "url": "https://github.com/fastapi/fastapi/discussions/13398",
+      "cache": "cache/e0cdec0167cd.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^d9587]",
+      "url": "https://github.com/fastapi/fastapi/discussions/9587",
+      "cache": "cache/5019e071135d.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 53,
+    "checked_roles_1_5": 53,
+    "claims_role_6": 25,
+    "checked_role_6": 17,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "OAuth2PasswordBearer returns whatever string follows Bearer in the Authorization header, and the API key classes return any non-empty key value",
+      "source": "[^oauth2-py][^apikey-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if not authorization or scheme.lower() != \"bearer\": ... return param (oauth2.py) | if not api_key: ... return None return api_key (api_key.py)",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "In the official tutorial it decodes a JWT with PyJWT and verifies passwords with pwdlib and Argon2",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM]) ... The recommended algorithm is \"Argon2\".",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Starlette's CORSMiddleware answers browser preflight requests itself and adds CORS headers to responses for requests that carry an Origin header",
+      "source": "[^cors-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any request with an Origin header. In this case the middleware will pass the request through as normal, but will include appropriate CORS headers on the response.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "OAuth2 defines several ways to handle authentication and authorization; it does not specify how to encrypt the communication and expects HTTPS",
+      "source": "[^sec-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "OAuth2 doesn't specify how to encrypt the communication, it expects you to have your application served with HTTPS.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Under the same-origin policy, browser script can read a cross-origin response only if that response carries the right CORS headers",
+      "source": "[^mdn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can only request resources from the same origin the application was loaded from unless the response from other origins includes the right CORS headers.",
+      "note": "Line 362 adds: the server still must opt-in using Access-Control-Allow-Origin to share the response with the script."
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "fastapi.security has tools for each security scheme that OpenAPI defines",
+      "source": "[^sec-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI provides several tools for each of these security schemes in the fastapi.security module",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Starlette's source says it answers a disallowed preflight with 400 only because that is more informative, since 'its up to the browser to enforce the CORS policy'",
+      "source": "[^cors-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We don't strictly need to use 400 responses here, since its up to the browser to enforce the CORS policy, but its more informative if we do.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "FastAPI 0.168.1 is the newest release in the release notes, dated 2026-12-14",
+      "source": "[^release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "0.168.1 (2026-12-14)",
+      "note": "First version heading after the unreleased 'Latest Changes' block."
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "OpenAPI security schemes: apiKey (query, header, cookie); http (bearer, Basic, Digest); oauth2 flows implicit, clientCredentials, authorizationCode and password (authentication in the same application); openIdConnect for automatic discovery",
+      "source": "[^sec-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "openIdConnect: has a way to define how to discover OAuth2 authentication data automatically.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "OAuth2PasswordBearer / OAuth2AuthorizationCodeBearer declare oauth2 password or authorizationCode flows and return the token string after Bearer",
+      "source": "[^oauth2-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "password=cast( Any, { \"tokenUrl\": tokenUrl, \"refreshUrl\": refreshUrl, \"scopes\": scopes, }, ) ... return param",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "OAuth2 is the base class normally used through subclasses; OpenIdConnect declares openIdConnect but is a stub that does not use the URL; both return the raw Authorization header",
+      "source": "[^sec-ref][^oauth2-py][^oidc-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it doesn't implement the full OpenIdConnect scheme, for example, it doesn't use the OpenIDConnect URL.",
+      "note": "oauth2.py and open_id_connect_url.py both end __call__ with 'return authorization'."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "HTTPBearer/HTTPDigest/HTTPBasic declare http schemes; HTTPDigest is a stub; result is HTTPAuthorizationCredentials split at the first space, or HTTPBasicCredentials",
+      "source": "[^http-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The HTTP authorization header value is split by the first space.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "APIKeyHeader/Query/Cookie declare apiKey with in and name; the result is the key as a string",
+      "source": "[^sec-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The dependency result will be a string containing the key value.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "OAuth2PasswordRequestForm collects username and password as form data; grant_type optional but must match ^password$ when sent (Strict makes it required); scope split on whitespace into form_data.scopes",
+      "source": "[^sec-ref][^oauth2-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Nevertheless, this dependency class is permissive and allows not passing it. If you want to enforce it, use instead the `OAuth2PasswordRequestFormStrict` dependency.",
+      "note": "Form(pattern=\"^password$\") and self.scopes = scope.split() in oauth2.py."
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "OAuth2 scopes are space-separated strings that should not contain spaces and represent permissions; Security declares a dependency like Depends plus scopes; SecurityScopes receives the scopes of all dependencies in the chain",
+      "source": "[^scopes][^sec-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The content of each of these strings can have any format, but should not contain spaces.",
+      "note": "Also: 'Security is actually a subclass of Depends' (scopes page); 'obtain the OAuth2 scopes required by all the dependencies in the same chain' (reference)."
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Every class takes auto_error, True by default; with False the result is None; uses: optional auth, or auth arriving in one of several ways such as a cookie or HTTP Bearer token",
+      "source": "[^sec-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is also useful when you want to have authentication that can be provided in one of multiple optional ways (for example, in a cookie or in an HTTP Bearer token).",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "OAuth2 bearer classes raise or return None when the header is missing or the scheme is not bearer (case-insensitive); otherwise return the rest of the header unchecked",
+      "source": "[^oauth2-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if not authorization or scheme.lower() != \"bearer\": if self.auto_error: raise self.make_not_authenticated_error() else: return None return param",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "HTTPBearer and HTTPDigest need both scheme and credentials, scheme bearer (or digest) ignoring case; anything else gives the error or None",
+      "source": "[^http-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if not (authorization and scheme and credentials): ... if scheme.lower() != \"bearer\":",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "HTTPBasic base64-decodes as ASCII, splits at the first colon; decode failure or no colon raises whatever auto_error says",
+      "source": "[^http-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "data = b64decode(param).decode(\"ascii\") except (ValueError, UnicodeDecodeError, binascii.Error) as e: raise self.make_not_authenticated_error() from e",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "API key classes: missing or empty value raises with auto_error on, None when off, else the value; OpenIdConnect returns any other value as sent",
+      "source": "[^apikey-py][^oidc-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if not api_key: if self.auto_error: raise self.make_not_authenticated_error() return None return api_key",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A JWT encodes a JSON object as a long string; signed, not encrypted: anyone can read it, the issuer can verify it",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is not encrypted, so, anyone could recover the information from the contents. But it's signed.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Login runs verify_password against DUMMY_HASH for unknown usernames to keep response time similar; a failed login raises 401 'Incorrect username or password' with WWW-Authenticate: Bearer",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This ensures the endpoint takes roughly the same amount of time to respond whether the username is valid or not, preventing timing attacks",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "create_access_token sets exp to now (UTC) + expires_delta (15 minutes default) and signs with jwt.encode; the endpoint returns Token(..., token_type='bearer')",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "expire = datetime.now(UTC) + timedelta(minutes=15) to_encode.update({\"exp\": expire}) encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "get_current_user decodes the token; missing sub, InvalidTokenError or unknown user raise 401 'Could not validate credentials'; a disabled user gets 400 'Inactive user'",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "except InvalidTokenError: raise credentials_exception ... raise HTTPException(status_code=400, detail=\"Inactive user\")",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "OAuth2PasswordBearer takes a scopes dict; /docs lets the user pick scopes; the token endpoint writes ' '.join(form_data.scopes) into a scope claim next to sub",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The scopes parameter receives a dict with each scope as a key and the description as the value",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "get_current_active_user uses Security(get_current_user, scopes=['me']); /users/me/items/ uses Security(get_current_active_user, scopes=['items'])",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "current_user: Annotated[User, Security(get_current_active_user, scopes=[\"items\"])],",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "security_scopes.scopes lists the function's and its dependants' scopes; WWW-Authenticate is Bearer scope=... or Bearer; 401 'Not enough permissions' for a missing scope",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a list containing all the scopes required by itself and all the dependencies that use this as a sub-dependency.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "One central function can verify the token while each path operation declares different scopes, checked independently",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can use it to verify that a token has the required scopes in a central dependency function, and then declare different scope requirements in different path operations.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "compare_digest accepts bytes or an ASCII-only str, so the docs encode to UTF-8; a failure raises 401 with WWW-Authenticate: Basic, the same status as missing credentials",
+      "source": "[^basic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "secrets.compare_digest() needs to take bytes or a str that only contains ASCII characters",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Preflight detection, origin/method/header checks; '*' in allow_headers mirrors the requested headers",
+      "source": "[^cors-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if origin is not None and method == \"OPTIONS\" and \"access-control-request-method\" in headers:",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A failed preflight gets 400 'Disallowed CORS ' plus the failures, otherwise 200 OK; both carry Vary, Allow-Methods and Max-Age",
+      "source": "[^cors-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "failure_text = \"Disallowed CORS \" + \", \".join(failures) return PlainTextResponse(failure_text, status_code=400, headers=headers)",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Other requests go to the app; with an Origin the CORS headers are added; an allowed specific origin is echoed and Origin added to Vary",
+      "source": "[^cors-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# If we only allow specific origins, then we have to mirror back the Origin header in the response.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Starlette: ServerErrorMiddleware outermost, ExceptionMiddleware maps handled exceptions, installed middleware between; handled exceptions go through the stack as responses, errors bubble (logging middleware re-raises)",
+      "source": "[^st-mw][^st-exc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Errors are any other exception that occurs within the application. These cases should bubble through the entire middleware stack as exceptions.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In FastAPI each add_middleware()/@app.middleware() call wraps the app; the last one added is outermost",
+      "source": "[^fa-mw]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "each new middleware wraps the application, forming a stack. The last middleware added is the outermost, and the first is the innermost.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "For Authorization: Bearer deadbeef12346, HTTPBearer returns scheme 'Bearer' and credentials 'deadbeef12346'",
+      "source": "[^sec-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "scheme will have the value \"Bearer\" credentials will have the value \"deadbeef12346\"",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "johndoe/secret stored only as the Argon2 hash; GET /users/me/ returns the user JSON; later requests send only the token, Authorization starting with Bearer",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Notice the header Authorization, with a value that starts with Bearer.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "security_scopes.scopes is ['me','items'], ['me'], [] per path operation; access outcomes depend on the scopes selected",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "And if you select the scope me but not the scope items, you will be able to access /users/me/ but not /users/me/items/.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "allow_origins=['https://app.example.com'] with default allow_methods ('GET',): a POST preflight gets 400 'Disallowed CORS method'",
+      "source": "[^cors-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if requested_method not in self.allow_methods: failures.append(\"method\")",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "HTTPBearer403 subclass returns HTTPException(403, 'Not authenticated') from make_not_authenticated_error",
+      "source": "[^howto-403]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "class HTTPBearer403(HTTPBearer): def make_not_authenticated_error(self) -> HTTPException: return HTTPException( status_code=status.HTTP_403_FORBIDDEN, detail=\"Not authenticated\"",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "OAuth2 classes and OpenIdConnect send WWW-Authenticate: Bearer; OAuth2 defines no challenge; 'probably the most common one'; override for non-bearer OAuth2 schemes",
+      "source": "[^oauth2-py][^oidc-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For practical reasons, this method uses the `Bearer` challenge by default, as it's probably the most common one.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "HTTP classes: scheme name in title case; HTTPBasic sends Basic realm=\"<realm>\" when realm is set, else Basic",
+      "source": "[^http-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "return {\"WWW-Authenticate\": f\"{self.model.scheme.title()}\"}",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "API key classes send the custom challenge APIKey: none is standardized, but HTTP requires WWW-Authenticate on a 401",
+      "source": "[^sec-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The WWW-Authenticate header is not standardized for API Key authentication but the HTTP specification requires that an error of 401 \"Unauthorized\" must include a WWW-Authenticate header.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "To change the error, override make_not_authenticated_error. It must return the exception instance, not raise it: FastAPI's internal code does the raising",
+      "source": "[^howto-403]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Notice that the function returns the exception instance, it doesn't raise it. The raising is done in the rest of the internal code.",
+      "note": "The page describes what its example function does (returns, does not raise); it states no requirement that every override must return rather than raise. The claim widens an observation about the example into a rule ('must'). Wider scope, so WARN."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "CORSMiddleware defaults and Notes-column behaviour (allow_origins (), allow_methods ('GET',) and the '*' expansion, safelisted headers, credentials, private network, expose_headers, max_age 600) are those of 1.10.0",
+      "source": "[^cors-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ALL_METHODS = (\"DELETE\", \"GET\", \"HEAD\", \"OPTIONS\", \"PATCH\", \"POST\", \"PUT\", \"QUERY\") SAFELISTED_HEADERS = {\"Accept\", \"Accept-Language\", \"Content-Language\", \"Content-Type\"}",
+      "note": "Every default and every Notes-column behaviour matches __init__, preflight_response and send."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "allow_origin_regex: Starlette's docs say to avoid .* and .+ (they match /, @, #, ?) and use classes like [a-zA-Z0-9-]+",
+      "source": "[^st-mw]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Avoid using .* or .+ as they match URL special characters (/, @, #, ?) and may result in overly permissive origin matching.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "max_age is a maximum time in seconds for browsers to cache CORS responses",
+      "source": "[^st-mw]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "max_age - Sets a maximum time in seconds for browsers to cache CORS responses. Defaults to 600.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "fastapi.middleware.cors.CORSMiddleware is Starlette's class, provided for convenience; a custom header browser script must read has to be listed in expose_headers",
+      "source": "[^cors-tut][^fa-mw]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI provides several middlewares in fastapi.middleware just as a convenience for you, the developer. But most of the available middlewares come directly from Starlette.",
+      "note": "fa-mw: 'you need to add them to your CORS configurations ... using the parameter expose_headers'. cors-tut also shows 'from starlette.middleware.cors import CORSMiddleware' as the alternative import."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Generate SECRET_KEY with openssl rand -hex 32 and do not use the example value; HS256; ACCESS_TOKEN_EXPIRE_MINUTES = 30",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "And copy the output to the variable SECRET_KEY (don't use the one in the example).",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Install PyJWT with uv add pyjwt; for RSA or ECDSA install the extra pyjwt[crypto]",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you are planning to use digital signature algorithms like RSA or ECDSA, you should install the cryptography library dependency pyjwt[crypto].",
+      "note": "The imperative in a list of recommendations mirrors the page's 'should install'; not raised to MUST."
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Hash with pwdlib[argon2], Argon2 recommended; pwdlib supports bcrypt, no legacy algorithms; passlib recommended for outdated hashes",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pwdlib also supports the bcrypt hashing algorithm but does not include legacy algorithms - for working with outdated hashes, it is recommended to use the passlib library.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "sub should hold an application-wide unique identifier and be a string; prefix such as username:johndoe avoids collisions",
+      "source": "[^jwt-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the sub key should have a unique identifier across the entire application, and it should be a string.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Only put into a token the scopes the user can have, or predefined scopes; the example copies requested scopes for simplicity",
+      "source": "[^scopes]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you should make sure you only add the scopes that the user is actually able to have, or the ones you have predefined.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Compare credentials with secrets.compare_digest(), not with ==",
+      "source": "[^basic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But by using the secrets.compare_digest() it will be secure against a type of attacks called \"timing attacks\".",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "OAuth2PasswordBearer.__call__ checks only header presence and the bearer scheme, then returns the rest; check_api_key returns any non-empty key",
+      "source": "[^oauth2-py][^apikey-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if not authorization or scheme.lower() != \"bearer\": ... return param",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The release notes list PR #13786 in 0.122.0 (2025-11-24) under Fixes, call the old 403 'less correct' and point to the override page",
+      "source": "[^release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your code depended on these classes raising the old (less correct) 403 status code, check the new docs about how to override the classes",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "An error that is not an HTTPException is meant to bubble out past the middleware you added",
+      "source": "[^st-exc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These cases should bubble through the entire middleware stack as exceptions.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A FastAPI user on 0.115.8 reported no ACAO header for Exception but one for HTTPException 500; handler workaround; Kludex 'No plans' marked as answer; PR welcome to document in Starlette",
+      "source": "[^d13398]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "No plans. I think uvicorn should add a cors option at some point. ... PR welcome to document in Starlette.",
+      "note": "Rank 6 source, cited in role 6 only and labelled a single report."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Wrapping puts the headers on 500s; for middleware in general the page prefers the middleware= list (single outermost ServerErrorMiddleware, preserves the top-level app)",
+      "source": "[^st-mw]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it is preferable to use the middleware=<List of Middleware instances> style, as it will: Ensure that everything remains wrapped in a single outermost ServerErrorMiddleware.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict, docs side: '*' excludes credentials; none of the three can be '*' with allow_credentials=True; yet the tutorial's example combines them",
+      "source": "[^cors-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "None of allow_origins, allow_methods and allow_headers can be set to ['*'] if allow_credentials is set to True.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Starlette's docs say the same as the tutorial's text",
+      "source": "[^st-mw]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "allow_origins, allow_methods and allow_headers cannot be set to ['*'] for credentials to be allowed, all of them must be explicitly specified.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict, source side: the middleware does not reject the combination; it echoes the origin when credentials are allowed and mirrors headers with '*'",
+      "source": "[^cors-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# If credentials are allowed, then we must respond with the specific origin instead of '*'.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A browser blocks a credentialed response whose ACAO is '*' and allows it when the header names the origin",
+      "source": "[^mdn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the response includes an Access-Control-Allow-Origin: * header (that is, with the wildcard), the browser will block access to the response",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The FastAPI docs note was added in 0.61.2 and clarified in 0.115.13 as 'wildcards and credentials are mutually exclusive'",
+      "source": "[^release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Clarify in CORS docs that wildcards and credentials are mutually exclusive. PR #9829",
+      "note": "This line sits under 0.115.13 (2025-06-17); 'Add note in CORS tutorial about allow_origins with [\"*\"] and allow_credentials. PR #1895' sits under 0.61.2."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "CORS governs what script may read; some requests skip preflight; servers must already protect against CSRF because a form can send them to any origin",
+      "source": "[^mdn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "can submit simple requests to any origin, so anyone writing a server must already be protecting against cross-site request forgery (CSRF).",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "JWT docs: PyJWT to python-jose in 0.59.0 (2020-07-10), back to PyJWT in 0.111.1 (2024-07-14), passlib to pwdlib with Argon2 in 0.118.0 (2025-09-29)",
+      "source": "[^release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Update JWT auth documentation to use PyJWT instead of python-jose. PR #11589",
+      "note": "Also 'Update JWT docs to use Python-jose instead of PyJWT' under 0.59.0 and 'use pwdlib with Argon2 instead of passlib' under 0.118.0; dates match the headings."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The accepted answer (2024-04-23) gave python-jose's last release in 2021 and its security issues; a user reported an ecdsa alert that ecdsa will not fix",
+      "source": "[^d9587]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We are aware of the situation of python-jose having the last version in 2021 and the security issues about it.",
+      "note": "Rank 6 source, cited in role 6 only."
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "With auto_error=False the result is None 'when the HTTP Basic authentication is not available'",
+      "source": "[^sec-ref]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If auto_error is set to False, when the HTTP Basic authentication is not available, instead of erroring out, the dependency result will be None.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The OpenAPI openIdConnect scheme describes automatic discovery",
+      "source": "[^sec-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "openIdConnect: has a way to define how to discover OAuth2 authentication data automatically.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The FastAPI CORS tutorial's argument list has no allow_private_network and its regex example is 'https://.*\\.example\\.org'",
+      "source": "[^cors-tut]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "allow_origin_regex - A regex string to match against origins that should be permitted to make cross-origin requests. e.g. 'https://.*\\.example\\.org'.",
+      "note": "Searched the tutorial for allow_private_network: not in the argument list."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Starlette 1.10.0 has allow_private_network, defaulting to False",
+      "source": "[^cors-py]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "allow_private_network: bool = False,",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "CORSMiddleware with '*' and allow_credentials=True: the docs say it is not allowed; Starlette 1.10.0's source accepts it and echoes the origin",
+      "winner": "none: both sides Rank 1 ([^cors-tut], [^st-mw] vs [^cors-py]); left as an open conflict with [^mdn] Rank 3 as context",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (Wildcard origins together with credentials, marked open conflict)",
+      "ok": true
+    },
+    {
+      "topic": "allow_origin_regex: the FastAPI tutorial's example uses .*, Starlette's docs advise against .*",
+      "winner": "[^st-mw] rank 1 (Starlette, the class's own project) governs role 5",
+      "loser": "[^cors-tut] rank 1 example",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (Docs that drift from the code)",
+      "ok": true
+    },
+    {
+      "topic": "CORS headers on unhandled-exception 500s: Rank 6 workaround (an Exception handler) vs Starlette's recommended wrapping",
+      "winner": "[^st-mw] rank 1",
+      "loser": "[^d13398] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    },
+    {
+      "topic": "403 vs 401 for missing credentials",
+      "winner": "[^howto-403] and [^release] rank 1, separated by version (before / from 0.122.0)",
+      "loser": "behaviour before 0.122.0",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C43: 'It must return the exception instance, not raise it' turns the how-to page's note on its example ('Notice that the function returns the exception instance, it doesn't raise it.') into a rule for every override; the page states no such requirement."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.4 is a trace derived from reading cors.py and 4.5 is code with no request and response; neither is a run with real input and output. 4.1 to 4.3 are fine."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "Replace 'It must return the exception instance, not raise it: FastAPI's internal code does the raising' with 'In the docs' example it returns the exception instance instead of raising it; the raising is done in the rest of FastAPI's internal code' ✅[^howto-403]."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: give 4.4 and 4.5 a concrete request and its response (4.4: the OPTIONS request headers and the 400 'Disallowed CORS method' body; 4.5: a request with no Authorization header and the 403 {\"detail\": \"Not authenticated\"} body), citing the same sources or a probe with its runtime version."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 70,
+    "claims": 70,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

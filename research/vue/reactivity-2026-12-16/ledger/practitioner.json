@@ -1,0 +1,1167 @@
+{
+  "profile": "practitioner",
+  "question": "How do Vue's maintainers and official guide show reactivity used in practice (Vue 3.5.47 stable; 3.6.0-rc.19 release candidate), with real code and its output: computed and watchers guide pages, Reactivity in Depth, the Vue 3.5 release post, and a maintainer's write-up or release note on 3.6 reactivity (alien-signals port)?",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/essentials/computed.html",
+      "cache": "cache/99c5fce52982.txt",
+      "fetched": "2026-12-16T08:34:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/essentials/watchers.html",
+      "cache": "cache/a9fef6e9ac7b.txt",
+      "fetched": "2026-12-16T08:25:48Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/guide/extras/reactivity-in-depth.html",
+      "cache": "cache/a739f10cfc1f.txt",
+      "fetched": "2026-12-16T08:24:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://blog.vuejs.org/posts/vue-3-5",
+      "cache": "cache/361722899f0e.txt",
+      "fetched": "2026-12-16T08:43:37Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue blog release announcement)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vuejs.org/api/reactivity-core.html",
+      "cache": "cache/efd887c8196d.txt",
+      "fetched": "2026-12-16T08:24:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/releases/tag/v3.6.0-beta.1",
+      "cache": "cache/e6b3a98baae9.txt",
+      "fetched": "2026-12-16T08:39:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (vuejs/core release notes)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/stackblitz/alien-signals",
+      "cache": "cache/3a5830de6ca4.txt",
+      "fetched": "2026-12-16T08:39:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (alien-signals repository README, for facts about alien-signals)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "computed() takes a getter and returns a computed ref; script code reads it via .value, while templates auto-unwrap it.",
+      "quote": "The computed() function expects to be passed a getter function, and the returned value is a computed ref. Similar to normal refs, you can access the computed result as publishedBooksMessage.value. Computed refs are also auto-unwrapped in templates so you can reference them without .value in template expressions.",
+      "loc": {
+        "heading": "Basic Example",
+        "lines": [
+          340,
+          340
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "A computed property is cached on its reactive dependencies and re-evaluates only when one of them changes; repeated access returns the cached result.",
+      "quote": "computed properties are cached based on their reactive dependencies. A computed property will only re-evaluate when some of its reactive dependencies have changed. This means as long as author.books has not changed, multiple access to publishedBooksMessage will immediately return the previously computed result without having to run the getter function again.",
+      "loc": {
+        "heading": "Computed Caching vs. Methods",
+        "lines": [
+          367,
+          367
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "A computed over Date.now() never updates, because Date.now() is not a reactive dependency.",
+      "quote": "This also means the following computed property will never update, because Date.now() is not a reactive dependency: … const now = computed(() => Date.now())",
+      "loc": {
+        "heading": "Computed Caching vs. Methods",
+        "lines": [
+          369,
+          379
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A method called in the template runs on every re-render; the guide says to use a method when caching is not wanted.",
+      "quote": "In comparison, a method invocation will always run the function whenever a re-render happens.",
+      "loc": {
+        "heading": "Computed Caching vs. Methods",
+        "lines": [
+          381,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The guide motivates caching with an expensive computed list that other computeds depend on, and says to use a method call when caching is not wanted.",
+      "quote": "Without caching, we would be executing list’s getter many more times than necessary! In cases where you do not want caching, use a method call instead.",
+      "loc": {
+        "heading": "Computed Caching vs. Methods",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Computed properties are getter-only by default; assigning to one gives a runtime warning; a writable computed needs both a getter and a setter.",
+      "quote": "Computed properties are by default getter-only. If you attempt to assign a new value to a computed property, you will receive a runtime warning. In the rare cases where you need a \"writable\" computed property, you can create one by providing both a getter and a setter:",
+      "loc": {
+        "heading": "Writable Computed",
+        "lines": [
+          387,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Worked example: a writable fullName computed whose setter splits the string; assigning fullName.value = 'John Doe' updates firstName and lastName.",
+      "quote": "Now when you run fullName.value = 'John Doe', the setter will be invoked and firstName and lastName will be updated accordingly.",
+      "loc": {
+        "heading": "Writable Computed",
+        "lines": [
+          434,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Since 3.4 the computed getter receives the previous value; in Composition API it is the getter's first argument.",
+      "quote": "Only supported in 3.4+ … In case you need it, you can get the previous value returned by the computed property accessing the first argument of the getter:",
+      "loc": {
+        "heading": "Getting the Previous Value",
+        "lines": [
+          438,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Worked example alwaysSmall: returns count while count <= 3, otherwise keeps returning the last value that met the condition.",
+      "quote": "When count is >=4, the last value that fulfilled our condition will be returned … instead until count is less or equal to 3 const alwaysSmall = computed((previous) => { if (count.value <= 3) { return count.value }",
+      "loc": {
+        "heading": "Getting the Previous Value",
+        "lines": [
+          472,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Computed getters must be pure: no mutating other state, no async requests, no DOM mutation.",
+      "quote": "computed getter functions should only perform pure computation and be free of side effects. For example, don't mutate other state, make async requests, or mutate the DOM inside a computed getter!",
+      "loc": {
+        "heading": "Getters should be side-effect free",
+        "lines": [
+          532,
+          532
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A computed's returned value is a derived snapshot and should be treated as read-only; update the source state instead.",
+      "quote": "a computed return value should be treated as read-only and never be mutated - instead, update the source state it depends on to trigger new computations.",
+      "loc": {
+        "heading": "Avoid mutating computed value",
+        "lines": [
+          536,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "watch() sources can be a ref (including computed refs), a reactive object, a getter function, or an array of these.",
+      "quote": "watch's first argument can be different types of reactive \"sources\": it can be a ref (including computed refs), a reactive object, a getter function, or an array of multiple sources:",
+      "loc": {
+        "heading": "Watch Source Types",
+        "lines": [
+          340,
+          340
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Worked example: watching an array of sources logs both new values together.",
+      "quote": "watch([x, () => y.value], ([newX, newY]) => { console.log(`x is ${newX} and y is ${newY}`)",
+      "loc": {
+        "heading": "Watch Source Types",
+        "lines": [
+          360,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Passing obj.count of a reactive object to watch() does not work because it passes a number; use a getter () => obj.count instead.",
+      "quote": "Do note that you can't watch a property of a reactive object like this: … // this won't work because we are passing a number to watch() … Instead, use a getter:",
+      "loc": {
+        "heading": "Watch Source Types",
+        "lines": [
+          364,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "watch is shallow by default: the callback fires on reassignment of the watched property, not on nested changes, unless a deep watcher is used.",
+      "quote": "watch is shallow by default: the callback will only trigger when the watched property has been assigned a new value - it won't trigger on nested property changes. If you want the callback to fire on all nested mutations, you need to use a deep watcher:",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          387,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Watching a reactive object directly creates an implicit deep watcher, and newValue equals oldValue on nested mutations because both point to the same object.",
+      "quote": "When you call watch() directly on a reactive object, it will implicitly create a deep watcher - the callback will be triggered on all nested mutations: … Note: `newValue` will be equal to `oldValue` here … because they both point to the same object!",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          403,
+          411
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "A getter returning a reactive object fires only when the getter returns a different object, unless deep is set explicitly.",
+      "quote": "This should be differentiated with a getter that returns a reactive object - in the latter case, the callback will only fire if the getter returns a different object:",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          416,
+          416
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Since Vue 3.5 the deep option may be a number giving the maximum traversal depth.",
+      "quote": "In Vue 3.5+, the deep option can also be a number indicating the max traversal depth - i.e. how many levels should Vue traverse an object's nested properties.",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          438,
+          438
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Deep watching traverses all nested properties and can be expensive on large structures; the guide says to use it only when necessary.",
+      "quote": "Deep watch requires traversing all nested properties in the watched object, and can be expensive when used on large data structures. Use it only when necessary and beware of the performance implications.",
+      "loc": {
+        "heading": "Deep Watchers",
+        "lines": [
+          442,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "immediate: true makes the watch callback run at creation and then on each change.",
+      "quote": "// executed immediately, then again when `source` changes",
+      "loc": {
+        "heading": "Eager Watchers",
+        "lines": [
+          473,
+          473
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Since 3.4, once: true makes the callback trigger only once when the source changes.",
+      "quote": "Only supported in 3.4+ … If you want the callback to trigger only once when the source changes, use the once: true option.",
+      "loc": {
+        "heading": "Once Watchers",
+        "lines": [
+          480,
+          482
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "watchEffect runs immediately without needing immediate: true and tracks the reactive values read during its run (todoId.value in the fetch example), re-running when they change.",
+      "quote": "Here, the callback will run immediately, there's no need to specify immediate: true. During its execution, it will automatically track todoId.value as a dependency (similar to computed properties). Whenever todoId.value changes, the callback will be run again.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          536,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "watchEffect only tracks during synchronous execution; with an async callback only reads before the first await are tracked.",
+      "quote": "watchEffect only tracks dependencies during its synchronous execution. When using it with an async callback, only properties accessed before the first await tick will be tracked.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          544,
+          544
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "watch tracks only its explicit source and fires only when the source actually changed; watchEffect tracks everything read during its synchronous run.",
+      "quote": "watch only tracks the explicitly watched source. It won't track anything accessed inside the callback. In addition, the callback only triggers when the source has actually changed.",
+      "loc": {
+        "heading": "watch vs. watchEffect",
+        "lines": [
+          550,
+          550
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "onWatcherCleanup() registers a cleanup that runs when the watcher is invalidated and about to re-run; the example aborts a stale fetch with an AbortController.",
+      "quote": "We can use the onWatcherCleanup() API to register a cleanup function that will be called when the watcher is invalidated and is about to re-run:",
+      "loc": {
+        "heading": "Side Effect Cleanup",
+        "lines": [
+          578,
+          578
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "onWatcherCleanup needs Vue 3.5+ and must be called synchronously in the effect or callback, not after an await.",
+      "quote": "Note that onWatcherCleanup is only supported in Vue 3.5+ and must be called during the synchronous execution of a watchEffect effect function or watch callback function: you cannot call it after an await statement in an async function.",
+      "loc": {
+        "heading": "Side Effect Cleanup",
+        "lines": [
+          616,
+          616
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "The onCleanup argument (third for watch callbacks, first for watchEffect) is bound to the watcher, so it has no synchronous-call constraint.",
+      "quote": "onCleanup passed via function argument is bound to the watcher instance so it is not subject to the synchronous constraint of onWatcherCleanup.",
+      "loc": {
+        "heading": "Side Effect Cleanup",
+        "lines": [
+          647,
+          647
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "User watcher callbacks are batched, so pushing a thousand items synchronously does not fire the watcher a thousand times.",
+      "quote": "user-created watcher callbacks are batched to avoid duplicate invocations. For example, we probably don't want a watcher to fire a thousand times if we synchronously push a thousand items into an array being watched.",
+      "loc": {
+        "heading": "Callback Flush Timing",
+        "lines": [
+          653,
+          653
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "By default a watcher callback runs after parent component updates and before the owner component's DOM update, so the owner's DOM is in its pre-update state.",
+      "quote": "By default, a watcher's callback is called after parent component updates (if any), and before the owner component's DOM updates. This means if you attempt to access the owner component's own DOM inside a watcher callback, the DOM will be in a pre-update state.",
+      "loc": {
+        "heading": "Callback Flush Timing",
+        "lines": [
+          655,
+          655
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "flush: 'post' lets the callback see the owner component's DOM after Vue updates it.",
+      "quote": "If you want to access the owner component's DOM in a watcher callback after Vue has updated it, you need to specify the flush: 'post' option:",
+      "loc": {
+        "heading": "Post Watchers",
+        "lines": [
+          659,
+          659
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S2",
+      "summary": "watchPostEffect() is the alias for a post-flush watchEffect.",
+      "quote": "Post-flush watchEffect() also has a convenience alias, watchPostEffect():",
+      "loc": {
+        "heading": "Post Watchers",
+        "lines": [
+          681,
+          681
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "flush: 'sync' watchers (alias watchSyncEffect) have no batching and fire on every mutation; avoid them on sources mutated many times, such as arrays.",
+      "quote": "Sync watchers do not have batching and triggers every time a reactive mutation is detected. It's ok to use them to watch simple boolean values, but avoid using them on data sources that might be synchronously mutated many times, e.g. arrays.",
+      "loc": {
+        "heading": "Sync Watchers",
+        "lines": [
+          725,
+          725
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "A watcher created inside an async callback (e.g. setTimeout) is not bound to the component and must be stopped manually to avoid leaks.",
+      "quote": "The key here is that the watcher must be created synchronously: if the watcher is created in an async callback, it won't be bound to the owner component and must be stopped manually to avoid memory leaks.",
+      "loc": {
+        "heading": "Stopping a Watcher",
+        "lines": [
+          756,
+          756
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "watch and watchEffect return a handle function that stops the watcher when called.",
+      "quote": "To manually stop a watcher, use the returned handle function. This works for both watch and watchEffect: … const unwatch = watchEffect(() => {})",
+      "loc": {
+        "heading": "Stopping a Watcher",
+        "lines": [
+          771,
+          774
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Plain JavaScript example: after A0 = 2, a previously computed A2 still logs 3, showing that variables are not reactive.",
+      "quote": "console.log(A2) // 3 … A0 = 2 console.log(A2) // Still 3",
+      "loc": {
+        "heading": "What is Reactivity?",
+        "lines": [
+          290,
+          293
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Vue 3 uses Proxies for reactive objects and getter/setters for refs.",
+      "quote": "In Vue 3, Proxies are used for reactive objects and getter / setters are used for refs.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          329,
+          329
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "The simplified model calls track(target, key) in the proxy get trap and trigger(target, key) in the set trap after writing.",
+      "quote": "get(target, key) { track(target, key) return target[key] … set(target, key, value) { target[key] = value trigger(target, key)",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          334,
+          340
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "The page states its track/trigger code is simplified pseudo-code that omits details and edge cases.",
+      "quote": "Code snippets here and below are meant to explain the core concepts in the simplest form possible, so many details are omitted, and edge cases ignored.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          361,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "In the simplified model, subscriptions live in a global WeakMap<target, Map<key, Set<effect>>>, created on first track.",
+      "quote": "Effect subscriptions are stored in a global WeakMap<target, Map<key, Set<effect>>> data structure. If no subscribing effects Set was found for a property (tracked for the first time), it will be created.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "The page calls an effect that tracks its own dependencies and re-runs when they change a Reactive Effect, and points to watchEffect() as the API for it.",
+      "quote": "At this point, we have created an effect that automatically tracks its dependencies, and re-runs whenever a dependency changes. We call this a Reactive Effect.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          407,
+          407
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "Worked example: A2 = computed(() => A0.value + A1.value) replaces the effect; computed uses a reactive effect internally.",
+      "quote": "const A2 = computed(() => A0.value + A1.value) … Internally, computed manages its invalidation and re-computation using a reactive effect.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          433,
+          437
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "A watchEffect writing count into document.body.innerHTML illustrates how each component instance renders through a reactive effect.",
+      "quote": "each component instance creates a reactive effect to render and update the DOM. Of course, Vue components use much more efficient ways to update the DOM than innerHTML.",
+      "loc": {
+        "heading": "How Reactivity Works in Vue",
+        "lines": [
+          453,
+          453
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "Component render debug hooks work in development mode only.",
+      "quote": "Component debug hooks only work in development mode.",
+      "loc": {
+        "heading": "Component Debugging Hooks",
+        "lines": [
+          498,
+          498
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S3",
+      "summary": "onRenderTracked / onRenderTriggered receive a debugger event about which dependency a component render tracked or which one triggered an update.",
+      "quote": "We can debug what dependencies are used during a component's render and which dependency is triggering an update using the renderTrackedonRenderTracked and renderTriggeredonRenderTriggered lifecycle hooks.",
+      "loc": {
+        "heading": "Component Debugging Hooks",
+        "lines": [
+          471,
+          471
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "computed() accepts a second options object with onTrack (dependency tracked) and onTrigger (dependency mutation) callbacks.",
+      "quote": "We can debug computed properties by passing computed() a second options object with onTrack and onTrigger callbacks: onTrack will be called when a reactive property or ref is tracked as a dependency. onTrigger will be called when the watcher callback is triggered by the mutation of a dependency.",
+      "loc": {
+        "heading": "Computed Debugging",
+        "lines": [
+          517,
+          521
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "Worked example: reading plusOne.value fires onTrack, and count.value++ fires onTrigger.",
+      "quote": "// access plusOne, should trigger onTrack console.log(plusOne.value) … // mutate count.value, should trigger onTrigger count.value++",
+      "loc": {
+        "heading": "Computed Debugging",
+        "lines": [
+          537,
+          541
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "Computed onTrack/onTrigger work only in development mode and only through the Composition API computed().",
+      "quote": "onTrack and onTrigger computed options only work in development mode. … Computed debugging options are only available via the Composition API computed() function.",
+      "loc": {
+        "heading": "Computed Debugging",
+        "lines": [
+          545,
+          547
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "watch and watchEffect also accept onTrack/onTrigger, again development mode only.",
+      "quote": "onTrack and onTrigger watcher options only work in development mode.",
+      "loc": {
+        "heading": "Watcher Debugging",
+        "lines": [
+          593,
+          593
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "To integrate external state, hold it in a shallowRef (reactive only on .value, inner value left intact) and replace .value when the external state changes.",
+      "quote": "The general idea of integrating Vue's reactivity system with an external state management solution is to hold the external state in a shallowRef. A shallow ref is only reactive when its .value property is accessed - the inner value is left intact. When the external state changes, replace the ref value to trigger updates.",
+      "loc": {
+        "heading": "Integration with External State Systems",
+        "lines": [
+          599,
+          599
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "Worked example useImmer: a shallowRef holds the state and update() replaces it with Immer's produce() result.",
+      "quote": "const state = shallowRef(baseState) const update = (updater) => { state.value = produce(state.value, updater)",
+      "loc": {
+        "heading": "Immutable Data",
+        "lines": [
+          614,
+          616
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "Worked example useMachine: XState transitions assign the new state to a shallowRef.",
+      "quote": "const state = shallowRef(machine.initialState) const service = interpret(machine) .onTransition((newState) => (state.value = newState))",
+      "loc": {
+        "heading": "State Machines",
+        "lines": [
+          636,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S3",
+      "summary": "The guide says signals are the same kind of reactivity primitive as Vue refs.",
+      "quote": "Fundamentally, signals are the same kind of reactivity primitive as Vue refs. It's a value container that provides dependency tracking on access, and side-effect triggering on mutation.",
+      "loc": {
+        "heading": "Connection to Signals",
+        "lines": [
+          663,
+          663
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S3",
+      "summary": "Worked example: a Solid-style createSignal built on shallowRef calls triggerRef when options.equals is false.",
+      "quote": "const r = shallowRef(value) const get = () => r.value … if (options?.equals === false) triggerRef(r)",
+      "loc": {
+        "heading": "Solid Signals",
+        "lines": [
+          687,
+          691
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "The Vue 3.5 announcement (Evan You) is dated September 1, 2024 and states the minor release has no breaking changes.",
+      "quote": "This minor release contains no breaking changes and includes both internal improvements and useful new features.",
+      "loc": {
+        "heading": "Announcing Vue 3.5",
+        "lines": [
+          28,
+          28
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "Publication date of the Vue 3.5 announcement.",
+      "quote": "Published on … September 1, 2024",
+      "loc": {
+        "heading": "Announcing Vue 3.5 | The Vue Point",
+        "lines": [
+          10,
+          12
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "The 3.5 reactivity refactor improved performance and cut memory usage by 56% with no behavior changes, and fixed stale computed values and hanging-computed memory issues in SSR.",
+      "quote": "In 3.5, Vue's reactivity system has undergone another major refactor that achieves better performance and significantly improved memory usage (-56%) with no behavior changes. The refactor also resolves stale computed values and memory issues caused by hanging computeds during SSR.",
+      "loc": {
+        "heading": "Reactivity System Optimizations",
+        "lines": [
+          54,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "3.5 made tracking on large, deeply reactive arrays up to 10x faster in some cases; details in PR#10397 and PR#9511.",
+      "quote": "3.5 also optimizes reactivity tracking for large, deeply reactive arrays, making such operations up to 10x faster in some cases. … Details: PR#10397, PR#9511",
+      "loc": {
+        "heading": "Reactivity System Optimizations",
+        "lines": [
+          56,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "3.5 introduced the globally imported onWatcherCleanup() for registering watcher cleanups, shown with an AbortController example.",
+      "quote": "3.5 introduces a globally imported API, onWatcherCleanup(), for registering cleanup callbacks in watchers:",
+      "loc": {
+        "heading": "onWatcherCleanup()",
+        "lines": [
+          217,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "API example with output: ref(0) logs 0, then after assigning 1 logs 1.",
+      "quote": "const count = ref(0) console.log(count.value) // 0 … count.value = 1 console.log(count.value) // 1",
+      "loc": {
+        "heading": "ref()",
+        "lines": [
+          217,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "API example with output: a readonly computed plusOne logs 2 for count 1, and plusOne.value++ is an error.",
+      "quote": "const plusOne = computed(() => count.value + 1) … console.log(plusOne.value) // 2 … plusOne.value++ // error",
+      "loc": {
+        "heading": "computed()",
+        "lines": [
+          258,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "API example with output: a writable computed whose setter does count.value = val - 1; after plusOne.value = 1, count.value logs 0.",
+      "quote": "plusOne.value = 1 console.log(count.value) // 0",
+      "loc": {
+        "heading": "computed()",
+        "lines": [
+          275,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "API example with output: a ref placed in a reactive object is unwrapped and kept in sync both ways (values 2 then 3).",
+      "quote": "// it will update `obj.count` count.value++ console.log(count.value) // 2 console.log(obj.count) // 2",
+      "loc": {
+        "heading": "reactive()",
+        "lines": [
+          336,
+          339
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "watchEffect flush defaults to 'pre'; the returned WatchHandle is callable (same as stop) and has pause, resume and stop.",
+      "quote": "flush?: 'pre' | 'post' | 'sync' // default: 'pre' … interface WatchHandle { (): void // callable, same as `stop` pause: () => void resume: () => void stop: () => void",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          424,
+          433
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "flush: 'sync' fires immediately on change but may cause performance and data-consistency problems when several properties update at once.",
+      "quote": "This can be achieved using flush: 'sync'. However, this setting should be used with caution, as it can lead to problems with performance and data consistency if multiple properties are being updated at the same time.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          442,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S5",
+      "summary": "The API page says watchers run by default just before component rendering, and flush: 'post' defers them until after rendering.",
+      "quote": "By default, watchers will run just prior to component rendering. Setting flush: 'post' will defer the watcher until after component rendering.",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          442,
+          442
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "API example with output: watchEffect logging count.value logs 0 at once, then logs 1 after count.value++.",
+      "quote": "watchEffect(() => console.log(count.value)) … -> logs 0 … count.value++ … -> logs 1",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          451,
+          455
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "API example: destructure stop, pause and resume from the watchEffect handle to pause temporarily and resume later.",
+      "quote": "const { stop, pause, resume } = watchEffect(() => {}) … // temporarily pause the watcher pause() … // resume later resume()",
+      "loc": {
+        "heading": "watchEffect()",
+        "lines": [
+          468,
+          474
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "WatchOptions defaults: immediate false, deep boolean or number (default false), flush 'pre', once false (3.4+).",
+      "quote": "immediate?: boolean // default: false deep?: boolean | number // default: false flush?: 'pre' | 'post' | 'sync' // default: 'pre' … once?: boolean // default: false (3.4+)",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          563,
+          568
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "With immediate, the old value is undefined on the first call; once stops the watcher automatically after the first callback.",
+      "quote": "immediate: trigger the callback immediately on watcher creation. Old value will be undefined on the first call. … once: (3.4+) run the callback only once. The watcher is automatically stopped after the first callback run.",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          600,
+          608
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "A getter source fires only when its return value changes; in deep mode, a deep mutation gives the same object as new and old value.",
+      "quote": "When using a getter source, the watcher only fires if the getter's return value has changed. If you want the callback to fire even on deep mutations, you need to explicitly force the watcher into deep mode with { deep: true }. Note in deep mode, the new value and the old will be the same object if the callback was triggered by a deep mutation:",
+      "loc": {
+        "heading": "watch()",
+        "lines": [
+          646,
+          646
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S6",
+      "summary": "The v3.6.0-beta.1 release note states 3.6 includes a major @vue/reactivity refactor based on alien-signals that significantly improves performance and memory; it gives no numbers.",
+      "quote": "3.6 also includes a major refactor of @vue/reactivity based on alien-signals, which significantly improves the reactivity system's performance and memory usage.",
+      "loc": {
+        "heading": "v3.6.0-beta.1",
+        "lines": [
+          234,
+          234
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S6",
+      "summary": "The same note says 3.6 entered beta because Vapor Mode reached feature parity with stable Virtual DOM features.",
+      "quote": "Vue 3.6 is now entering beta phase as we have completed the intended feature set for Vapor Mode as outlined in the roadmap!",
+      "loc": {
+        "heading": "v3.6.0-beta.1",
+        "lines": [
+          232,
+          232
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S7",
+      "summary": "alien-signals explores a push-pull signal algorithm, drawing on Vue 3's propagation, Preact's doubly linked list, Svelte's effect scheduling and Reactively's graph coloring.",
+      "quote": "This project explores a push-pull based signal algorithm. The implementation is related to the following frontend projects: Propagation algorithm of Vue 3 … Preact’s double-linked-list approach",
+      "loc": {
+        "heading": "alien-signals",
+        "lines": [
+          439,
+          443
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S7",
+      "summary": "Its algorithmic core avoids Array/Set/Map and function recursion for performance.",
+      "quote": "We impose some constraints (such as not using Array/Set/Map and disallowing function recursion in the algorithmic core) to ensure performance.",
+      "loc": {
+        "heading": "alien-signals",
+        "lines": [
+          449,
+          449
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S7",
+      "summary": "The README author says he wrote the reactivity code for both Vue and alien-signals and that the core algorithm was ported back to Vue 3.6.",
+      "quote": "I wrote the reactivity code for both Vue and alien-signals. Below is a benchmark comparison against Vue 3.4 and other frameworks. The core algorithm has since been ported back to Vue 3.6.",
+      "loc": {
+        "heading": "alien-signals",
+        "lines": [
+          451,
+          451
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S7",
+      "summary": "The README says Vue 3.5 switched to a pull-based algorithm similar to Preact's, and push-pull research continued in alien-signals.",
+      "quote": "Since Vue 3.5 switched to a pull-based algorithm similar to Preact, I decided to continue researching a push-pull based implementation in a separate project.",
+      "loc": {
+        "heading": "Background",
+        "lines": [
+          457,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S7",
+      "summary": "The adoption list gives vuejs/core PR #12349 as the port into v3.6.",
+      "quote": "vuejs/core: The core algorithm has been ported to v3.6 (PR: vuejs/core#12349)",
+      "loc": {
+        "heading": "Adoption",
+        "lines": [
+          505,
+          505
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "alien-signals basic usage with output: the effect logs 'Count is: 1', doubleCount is 2; after count(2) the effect logs 'Count is: 2' and doubleCount is 4.",
+      "quote": "}); // Console: Count is: 1 … console.log(doubleCount()); // 2 … count(2); // Console: Count is: 2 … console.log(doubleCount()); // 4",
+      "loc": {
+        "heading": "Basic APIs",
+        "lines": [
+          528,
+          534
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "After stopScope(), changing count produces no console output, because the scope's effects were stopped.",
+      "quote": "stopScope(); … count(3); // No console output",
+      "loc": {
+        "heading": "Effect Scope",
+        "lines": [
+          550,
+          552
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "Mutating a signal's array in place does not update a computed until trigger() is called; then length goes from 0 to 1.",
+      "quote": "// Direct mutation doesn't automatically trigger updates arr().push(1); console.log(length()); // Still 0 … trigger(arr); console.log(length()); // 1",
+      "loc": {
+        "heading": "Manual Triggering",
+        "lines": [
+          590,
+          596
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "The real propagate and checkDirty functions in system.ts use iterative stack-based traversal instead of recursion for performance.",
+      "quote": "The actual implementations of propagate and checkDirty in system.ts replace recursive calls with iterative stack-based traversal for performance.",
+      "loc": {
+        "heading": "About propagate and checkDirty functions",
+        "lines": [
+          628,
+          628
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "default (pre) flush timing of a watcher",
+      "facts": [
+        "F29",
+        "F79"
+      ],
+      "note": "The guide says the callback runs after parent component updates and before the owner's DOM update; the API page gives only default 'pre' and says watchers run just before component rendering, without the parent-updates condition."
+    },
+    {
+      "id": "X2",
+      "topic": "how 3.6 reactivity relates to 3.5",
+      "facts": [
+        "F54",
+        "F73",
+        "F68"
+      ],
+      "note": "The 3.5 post reports a refactor with -56% memory and no behavior changes; the alien-signals README calls 3.5 pull-based and says a push-pull core was ported to 3.6; the 3.6 beta note claims gains with no figures."
+    }
+  ]
+}

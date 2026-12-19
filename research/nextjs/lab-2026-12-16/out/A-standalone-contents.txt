@@ -1,0 +1,46 @@
+$ ls -a .next/standalone
+.
+..
+.next
+node_modules
+package.json
+server.js
+
+$ ls -a .next/standalone/.next
+.
+..
+BUILD_ID
+app-path-routes-manifest.json
+build-manifest.json
+package.json
+prerender-manifest.json
+required-server-files.json
+routes-manifest.json
+server
+
+$ test -d .next/standalone/public; test -d .next/standalone/.next/static
+public: NOT in standalone
+.next/static: NOT in standalone
+
+$ ls .next/static (the build output outside standalone)
+chunks
+dagGJ_KEW_E9rgQID8IYO
+
+$ ls public
+lab.txt
+
+$ ls .next/standalone/node_modules
+@img
+@next
+@swc
+client-only
+detect-libc
+next
+react
+react-dom
+semver
+sharp
+styled-jsx
+
+$ du -sh .next/standalone
+19M	.next/standalone

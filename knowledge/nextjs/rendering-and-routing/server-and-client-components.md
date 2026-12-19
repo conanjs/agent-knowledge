@@ -1,0 +1,161 @@
+---
+schema: knowledge-doc/v1
+type: concept
+topic: nextjs/rendering-and-routing
+status: verified
+applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3"]
+last-verified: 2026-12-16
+last-updated: 2026-12-16
+tags: [nextjs, react, app-router, server-components, client-components, use-client, rsc-payload, hydration, serialization, server-only]
+derived-from: [nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md]
+ranked-sources: true
+---
+
+# Server and Client Components in the Next.js App Router
+
+## Summary
+**TL;DR:** In the App Router, layouts and pages are Server Components by default, and Client Components are added where a route needs interactivity or browser APIs ✅[^sc]. The `'use client'` directive draws a boundary in the module dependency tree (the graph of files linked by `import`), not in the render tree ✅[^useclient], so a Client Component can still show a Server Component that is passed to it as `children` ✅[^sc]. Client Components can also be rendered on the server during initial page generation ✅[^gloss], so "client" never means "browser only".
+**Use this when:** you decide which file gets `'use client'`, a prop fails to cross from a Server Component to a Client Component, a hydration error appears, server code or a secret ends up in a module that the browser loads, or a review finds `'use client'` at the top of a layout or page.
+**Not this doc:** when a route is prerendered or rendered per request, and streaming → `nextjs/rendering-and-routing/rendering-modes-and-streaming.md`; which file is a layout, page or template → `nextjs/rendering-and-routing/file-conventions-reference.md`; Server Functions (`'use server'`) → `nextjs/data-and-caching/`; where `'use client'` goes for UI (user interface) libraries → `react/ui-libraries/styling-and-server-components.md`.
+
+## Problem
+The two names suggest two machines: Server Components on the server, Client Components in the browser. Three wrong conclusions follow from that reading, and each one costs something:
+- "A Client Component only runs in the browser", so code that reads `window` or `Date.now()` during render looks safe, and then produces a hydration error.
+- "A Client Component cannot contain server-rendered UI", so `'use client'` is moved up to a layout or page, and every module below it is shipped to the browser.
+- "Anything can be passed as a prop", so a class instance or a plain function is handed across the boundary and the render fails.
+
+## Mental model
+**Analogy:** a restaurant with a kitchen and tables. Most dishes are finished in the kitchen and arrive ready to eat (Server Components: only the result leaves the kitchen). A few dishes are tabletop grills (Client Components): the kitchen still plates them so they look right on arrival, and the waiter also brings the burner and the instructions so the guest can cook at the table. `'use client'` is a mark on a recipe card, not on a plate: the mark says "this recipe and every recipe it refers to travels to the table". A finished kitchen dish can still be set down inside a tabletop set, because it arrives as a result, not as a recipe.
+
+**Artifact:** a Server Component page that passes one number to a Client Component, following the example of the Next.js docs ✅[^sc] (the docs leave the body of the button as `// ...`; it is filled in here for illustration):
+```tsx
+// app/[id]/page.tsx — a Server Component (no directive)
+import LikeButton from '@/app/ui/like-button'
+import { getPost } from '@/lib/data'
+
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params
+  const post = await getPost(id)
+  return <LikeButton likes={post.likes} />   // only `likes` crosses the boundary
+}
+```
+```tsx
+// app/ui/like-button.tsx — a Client Component
+'use client'
+import { useState } from 'react'
+
+export default function LikeButton({ likes }: { likes: number }) {
+  const [count, setCount] = useState(likes)
+  return <button onClick={() => setCount(count + 1)}>{count} likes</button>
+}
+```
+
+Terms used below:
+- **RSC Payload** (React Server Component Payload): the serialized result of rendering the Server Components, like the kitchen's ticket that lists each finished dish and where the tabletop grills go. Example: for the page above it holds the rendered output of `Page`, a placeholder for `LikeButton` with a reference to its JavaScript file, and the prop `likes`.
+- **Hydration:** React attaching event handlers to HTML that is already on screen, like plugging in a display model that was delivered assembled. Example: the `<button>` is visible before hydration, and its `onClick` works after it.
+- **SSR** (server-side rendering): turning components into the page's first HTML on a server.
+
+## How it works
+Four actors take part:
+- **The bundler** — its job: decide which modules belong to the server and which to the client, via the `'use client'` directive and the `import` statements.
+- **The React Server environment** — its job: render the Server Components and serialize the result, via the RSC Payload.
+- **The Next.js server** — its job: produce the first HTML, via the RSC Payload plus the Client Components.
+- **The browser** — its job: show the HTML and make the Client Components interactive, via hydration.
+
+1. **Two component types.** React defines a Server Component as a component that renders ahead of time, before bundling, in an environment separate from the client app or the SSR server; that environment can run once at build time on a CI (continuous integration) server or for each request on a web server ✅[^rsc]. In Next.js terms, Server Components are the default component type in the App Router: they render on the server, can fetch data directly, do not add to the client JavaScript bundle, and cannot use state or browser APIs ✅[^gloss]. A Client Component is a component that runs in the browser; in Next.js it can also be rendered on the server during initial page generation, it can use state, effects, event handlers and browser APIs, and it is marked with `"use client"` at the top of a file ✅[^gloss]. There is no directive for Server Components ✅[^rsc].
+2. **The directive.** `'use client'` must be at the very beginning of a file, above any imports or other code (comments are OK), written with single or double quotes but not backticks; in a module that is imported from another client-rendered module the directive has no effect ✅[^useclient].
+3. **The boundary is in the module graph.** A module graph is a graph of file dependencies: each file is a node, and import/export relationships form the edges ✅[^gloss]. React says `'use client'` introduces a server-client boundary in the module dependency tree, creating a subtree of Client modules ✅[^useclient]; Next.js says it declares a boundary between the Server and Client module graphs ✅[^sc]. Once a file is marked, all of its imports and the components it directly renders are included in the client bundle, so the directive is not needed on every component meant for the client ✅[^sc].
+4. **What falls on the client side.** A component usage is a Client Component if it is defined in a module with the directive or is a transitive dependency of such a module; otherwise it is a Server Component ✅[^useclient]. All code that is part of the Client module sub-tree, not only components, is sent to and run by the client, and a single module may be evaluated on the server when imported from server code and on the client when imported from client code ✅[^useclient].
+5. **Rendering on the server.** Next.js splits the rendering work into chunks by route segment (layouts and pages), including parallel route slots whether or not they are displayed; Server Components are rendered into the RSC Payload, and Client Components and the RSC Payload are used to prerender HTML ✅[^sc]. The RSC Payload is a compact, serialized representation of the rendered Server Components tree that contains the rendered result of Server Components, placeholders for where Client Components should be rendered with references to their JavaScript files, and any props passed from a Server Component to a Client Component ✅[^sc].
+6. **First load in the browser.** The HTML immediately shows a fast non-interactive preview of the route, the RSC Payload is used to reconcile the Client and Server Component trees, and JavaScript hydrates the Client Components; hydration is React's process for attaching event handlers to the DOM (Document Object Model, the browser's tree of page elements) to make the static HTML interactive ✅[^sc].
+7. **Later navigations.** The RSC Payload is prefetched and cached for instant navigation, and Client Components are rendered entirely on the client, without the server-rendered HTML ✅[^sc]. Prefetching and the cache are explained in `nextjs/rendering-and-routing/navigation-and-prefetching.md`.
+8. **Props must be serializable.** Props are serialized into the RSC Payload, which is inlined in the page's HTML on the initial load and fetched on client-side navigations ✅[^sc]. Serializable props are: primitives (a symbol only when registered with `Symbol.for`), iterables containing serializable values (String, Array, Map, Set, TypedArray and ArrayBuffer), Date, plain objects with serializable properties, functions that are Server Functions, Client or Server Component elements (JSX), and Promises ✅[^useclient]. Not supported: functions that are neither exported from client-marked modules nor marked with `'use server'`, classes, objects that are instances of any other class or that have a null prototype, and symbols not registered globally ✅[^useclient]. When a server-evaluated module imports values from a `'use client'` module, the values must be a React component or supported serializable prop values to be passed to a Client Component; any other use throws an exception ✅[^useclient].
+9. **Composition.** A Server Component can be passed as a prop to a Client Component, commonly as `children`; such components are not imported into the Client Component's module graph, they are rendered on the server and passed in as rendered output ✅[^sc]. React states the reason: Client Components can render Server Components because JSX can be passed as props, and a parent-child render relationship does not guarantee the same render environment ✅[^useclient].
+10. **Context.** React context is not supported in Server Components; to use it, create a Client Component that accepts `children` and renders the provider ✅[^sc]. Providers should be rendered as deep as possible in the tree, wrapping `{children}` instead of the entire `<html>` document, which makes it easier for Next.js to optimize the static parts of the Server Components ✅[^sc].
+
+## Worked example
+A cart inside a modal, the composition example of the Next.js docs ✅[^sc].
+
+```tsx
+// app/ui/modal.tsx
+'use client'
+export default function Modal({ children }: { children: React.ReactNode }) {
+  return <div>{children}</div>   // in the docs' description it toggles visibility with client state
+}
+```
+```tsx
+// app/page.tsx — Server Component
+import Modal from './ui/modal'
+import Cart from './ui/cart'   // no directive: fetches the cart on the server
+
+export default function Page() {
+  return (
+    <Modal>
+      <Cart />
+    </Modal>
+  )
+}
+```
+
+| Step | Where | What happens |
+|---|---|---|
+| 1 | Bundler | `modal.tsx` has `'use client'`, so it and everything it imports go into the client bundle. `cart.tsx` is imported by `page.tsx`, never by `modal.tsx`, so it stays a server module ✅[^sc] |
+| 2 | Server | `Page` and `Cart` render. `Cart` is rendered on the server ahead of time even though it is passed as a prop to a Client Component ✅[^sc] |
+| 3 | Server | The RSC Payload holds the rendered result of those Server Components, plus a placeholder for `Modal` and a reference to its JavaScript file ✅[^sc] |
+| 4 | Server | The Client Component and the RSC Payload are used to prerender HTML ✅[^sc] |
+| 5 | Browser | The HTML gives a fast non-interactive preview of the route; then JavaScript hydrates `Modal` ✅[^sc] |
+
+Had `modal.tsx` imported `cart.tsx` itself, step 1 would put `Cart` and its data-fetching code into the client bundle, because all imports of a marked file are included ✅[^sc].
+
+## Edge cases
+| Case | What happens | Why |
+|---|---|---|
+| Belief: "`'use client'` means the component renders only in the browser" | Wrong: in Next.js, Client Components can also be rendered on the server during initial page generation ✅[^gloss] | In the React working group's discussion (a GitHub discussion, Rank 6), the participant gaearon explains that Client Components are the components React always had, they could be rendered to HTML on a server before, so they still are; "Client" means the "React Client", which typically runs in both environments: in the browser it manages the DOM, elsewhere it generates the initial HTML ✅[^rwg]. React's reference calls Client Components the components "rendered on the client" ✅[^useclient], which holds for that sense of "client" |
+| A Client Component whose render uses a `typeof window` branch, `Date.now()` or `Math.random()`, date formatting in the user's locale, external changing data without a snapshot, or invalid HTML nesting | React reports that server-rendered attributes did not match the client properties and that this "won't be patched up"; a browser extension that changes the HTML before React loads can cause the same error ✅[^hydration] | The component rendered once for the first HTML and again in the browser, with different results (error text quoted in a GitHub discussion, Rank 6) |
+| Belief: "Server Components replace server-side rendering" | Wrong: React describes SSR as an optional later step that turns the bundle of rendered Server Components and Client Components into the page's initial HTML ✅[^rsc] | RSC adds a new layer that runs before the existing React code and does not change the earlier model (working group discussion, Rank 6) ✅[^rwg] |
+| Belief: "a Client Component cannot have Server Component children" | Wrong: a Server Component passed as JSX is fully executed before the Client Component that receives it starts rendering ✅[^useclient] | The boundary is on the module dependency tree, not the render tree ✅[^useclient] |
+| A whole object passed as a prop, for example `post` instead of `post.likes` | Every field is serialized into the RSC Payload; the docs say to pass Client Components only the fields they use ✅[^sc] | Props travel in the HTML on the initial load and in the fetched payload on navigations ✅[^sc] |
+| A module that reads `process.env.API_KEY` is imported by client code | It can be imported and executed on the client, but will not work as expected: only variables prefixed with `NEXT_PUBLIC_` are included in the client bundle, and others are replaced with an empty string ✅[^sc] | JavaScript modules can be shared between Server and Client Component modules ✅[^sc] |
+| The same module with `import 'server-only'` at the top | Importing it into a Client Component is a build-time error ✅[^sc] | The `server-only` package exists to prevent that accidental usage; a matching `client-only` package marks modules with client-only logic such as code that accesses `window` ✅[^sc] |
+| A third-party component that uses `useState` but whose module has no `"use client"` | It works inside a Client Component; used directly in a Server Component it causes an error ✅[^sc] | Next.js does not know it uses client-only features; the fix is to re-export it from your own file that starts with `'use client'` ✅[^sc]. Library-specific placement is in `react/ui-libraries/styling-and-server-components.md` |
+| `"use client"` added to every file below a boundary | Not needed ✅[^mistakes] | Siblings of a component that is already inside the client boundary become Client Components (a vendor engineering blog, Rank 4) ✅[^mistakes] |
+
+## Trade-offs
+| Option | Gains | Costs |
+|---|---|---|
+| `'use client'` on the files of interactive components only | Smaller client JavaScript bundles: the docs recommend this instead of marking large parts of the UI as Client Components ✅[^sc] | More files, and data must be passed down as serializable props |
+| `'use client'` on a layout, page or widely imported module | One directive | All of its imports and the components it renders directly are included in the client bundle ✅[^sc] |
+| Server UI passed as `children` into a Client Component | The server part stays out of the Client Component's module graph ✅[^sc] | The Client Component cannot import that component itself; a parent Server Component has to do the wiring |
+
+The Next.js docs list when each type fits: Client Components for state and event handlers, lifecycle logic such as `useEffect`, browser-only APIs and custom hooks; Server Components for fetching data close to the source, using API keys and other secrets without exposing them to the client, and reducing the JavaScript sent to the browser ✅[^sc].
+
+## Takeaways
+- Put `'use client'` on the files of interactive components, never on a layout or page for convenience; this is rule `JB-F9` in `javascript/best-practices/browser-component-frameworks.md`. [rule-candidate]
+- Pass server-rendered UI into a Client Component as `children` instead of importing it there. [rule-candidate]
+- Pass a Client Component only the fields it uses, and only serializable values. [rule-candidate]
+- Add `import 'server-only'` to every module that reads a secret or talks to the database. [rule-candidate]
+- Treat a Client Component's render as code that also runs on the server: no `window`, time or random values during render.
+- Render context providers as deep in the tree as possible, in a Client Component that takes `children`.
+
+## Verification status
+- Verified: 57 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+
+## References
+- `nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md` — the deep dive this doc was synthesized from.
+- [Server and Client Components](https://nextjs.org/docs/app/getting-started/server-and-client-components) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: defaults, the render flow, the RSC Payload, hydration, the module graph, props, composition, context, third-party components, `server-only`. [^sc]
+- [Glossary](https://nextjs.org/docs/app/glossary) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: definitions of Server Component, Client Component and module graph. [^gloss]
+- [Server Components](https://react.dev/reference/rsc/server-components) — React team, living (v19.3). Rank 1. Backs: React's definition of a Server Component, SSR as an optional step, no directive for Server Components. [^rsc]
+- ['use client'](https://react.dev/reference/rsc/use-client) — React team, living (v19.3). Rank 1. Backs: directive rules, the module dependency tree, serializable props, Server Components as JSX props. [^useclient]
+- [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024 (updated December 2026). Rank 4. Backs: Edge cases, `"use client"` on every file. [^mistakes]
+- [Why do Client Components get SSR'd to HTML? (reactwg/server-components discussion 4)](https://github.com/reactwg/server-components/discussions/4) — React working group discussion, 2023. Rank 6. Backs: Edge cases, the two "Client" and SSR misconceptions. [^rwg]
+- [Hydration Error (discussion 72537)](https://github.com/vercel/next.js/discussions/72537) — GitHub discussion, 2024. Rank 6. Backs: Edge cases, the hydration error text. [^hydration]
+
+## Related
+- `nextjs/rendering-and-routing/rendering-modes-and-streaming.md` — when the server render happens: ahead of time or per request.
+- `nextjs/rendering-and-routing/navigation-and-prefetching.md` — how the RSC Payload is prefetched and cached between pages.
+- `nextjs/rendering-and-routing/file-conventions-reference.md` — the files that become layouts, pages and templates.
+- `nextjs/data-and-caching/server-functions.md` — Server Functions, the functions that may cross the boundary as props.
+- `nextjs/data-and-caching/` — fetching, caching and revalidating the data that Server Components render.
+- `react/ui-libraries/styling-and-server-components.md` — `'use client'` placement for UI libraries.
+- `javascript/best-practices/browser-component-frameworks.md` — rule `JB-F9`, `'use client'` on interactive leaves.
+- `react/core/suspense-transitions-and-actions.md` — Suspense and Transitions in React itself.

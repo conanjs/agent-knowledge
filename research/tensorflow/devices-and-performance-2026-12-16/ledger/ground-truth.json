@@ -1,0 +1,927 @@
+{
+  "profile": "ground-truth",
+  "question": "The exact behaviour and rules, from the TensorFlow and Keras API reference, guides, source and release notes for TensorFlow 2.22 / Keras 3.16: GPU memory allocation by default; when set_memory_growth, set_visible_devices and set_logical_device_configuration must be called and the error otherwise; on which GPUs and under which conditions mixed precision speeds things up, what must stay float32, how Keras applies loss scaling in fit and what a custom loop must do in Keras 3; what jit_compile=True requires; what each strategy does, what must be created under strategy.scope(), and how batch size and loss reduction are defined.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.tensorflow.org/guide/mixed_precision",
+      "cache": "cache/d349d4bae335.txt",
+      "fetched": "2026-12-16T08:26:05Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.tensorflow.org/xla?hl=en",
+      "cache": "cache/cf726bcdb1b0.txt",
+      "fetched": "2026-12-16T08:33:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (XLA documentation landing page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/config/experimental/set_memory_growth?hl=en",
+      "cache": "cache/f023905e3782.txt",
+      "fetched": "2026-12-16T08:33:58Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow v2.22.0 API reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/distribute/MirroredStrategy?hl=en",
+      "cache": "cache/1041e2385927.txt",
+      "fetched": "2026-12-16T08:34:06Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow v2.22.0 API reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/keras-team/keras/blob/v3.16.0/keras/src/optimizers/loss_scale_optimizer.py",
+      "cache": "cache/481e04fbdbd2.txt",
+      "fetched": "2026-12-16T08:40:29Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Keras repository source at release tag v3.16.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/keras-team/keras/blob/v3.16.0/keras/src/trainers/trainer.py",
+      "cache": "cache/c37d66535e74.txt",
+      "fetched": "2026-12-16T08:40:30Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Keras repository source at release tag v3.16.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://keras.io/guides/migrating_to_keras_3/",
+      "cache": "cache/a781a4d71dd5.txt",
+      "fetched": "2026-12-16T08:40:30Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Keras documentation, migration guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://openxla.org/xla/tf2xla",
+      "cache": "cache/6cc9fe3a8216.txt",
+      "fetched": "2026-12-16T08:26:05Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official XLA documentation, TensorFlow integration page)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "NVIDIA GPUs with compute capability 7.0 or higher gain most from mixed precision because of Tensor Cores; older GPUs get no math speedup, only possible memory and bandwidth savings.",
+      "quote": "Among NVIDIA GPUs, those with compute capability 7.0 or higher will see the greatest performance benefit from mixed precision because they have special hardware units, called Tensor Cores, to accelerate float16 matrix multiplications and convolutions. Older GPUs offer no math performance benefit for using mixed precision, however memory and bandwidth savings can enable some speedups.",
+      "loc": {
+        "heading": "Supported hardware",
+        "lines": [
+          443,
+          443
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Mixed precision runs on most hardware but speeds up only recent NVIDIA GPUs, Cloud TPUs and recent Intel CPUs; NVIDIA GPUs mix float16 with float32, TPUs and Intel CPUs mix bfloat16 with float32.",
+      "quote": "While mixed precision will run on most hardware, it will only speed up models on recent NVIDIA GPUs, Cloud TPUs and recent Intel CPUs. NVIDIA GPUs support using a mix of float16 and float32, while TPUs and Intel CPUs support a mix of bfloat16 and float32.",
+      "loc": {
+        "heading": "Supported hardware",
+        "lines": [
+          441,
+          441
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "mixed_float16 on any x86 CPU, and mixed_bfloat16 on CPUs without AMX, run significantly slower.",
+      "quote": "However, mixed_bfloat16 on CPUs without AMX instructions and mixed_float16 on all x86 CPUs will run significantly slower.",
+      "loc": {
+        "heading": "Supported hardware",
+        "lines": [
+          461,
+          461
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "On GPUs with compute capability 8.0+ (Ampere and later) the guide's toy model shows no gain over float32 because TensorFloat-32 already speeds float32 matmuls; real models still typically gain from bandwidth savings.",
+      "quote": "On GPUs with compute capability of at least 8.0 (Ampere GPUs and above), you likely will see no performance improvement in the toy model in this guide when using mixed precision compared to float32. This is due to the use of TensorFloat-32, which automatically uses lower precision math in certain float32 ops such as tf.linalg.matmul.",
+      "loc": {
+        "heading": "Training the model with Model.fit",
+        "lines": [
+          597,
+          597
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "A softmax at the end of the model should be float32 (a float16 softmax in the middle is fine), since a float16 or bfloat16 tensor flowing into the loss may cause numeric issues.",
+      "quote": "Adding a float16 softmax in the middle of a model is fine, but a softmax at the end of the model should be in float32. The reason is that if the intermediate tensor flowing from the softmax to the loss is float16 or bfloat16, numeric issues may occur.",
+      "loc": {
+        "heading": "Building the model",
+        "lines": [
+          539,
+          539
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The summary rule: a softmax ending must be float32, and the model output must be float32 whatever the last layer is.",
+      "quote": "If your model ends in softmax, make sure it is float32. And regardless of what your model ends in, make sure the output is float32.",
+      "loc": {
+        "heading": "Summary",
+        "lines": [
+          764,
+          764
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Tensor Cores need certain tensor dimensions to be multiples of 8.",
+      "quote": "However, Tensor Cores requires certain dimensions of tensors to be a multiple of 8.",
+      "loc": {
+        "heading": "Ensuring GPU Tensor Cores are used",
+        "lines": [
+          729,
+          729
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The guide (written against tf.keras) says Model.fit performs loss scaling automatically under the mixed_float16 policy.",
+      "quote": "Loss scaling is a technique which tf.keras.Model.fit automatically performs with the mixed_float16 policy to avoid numeric underflow.",
+      "loc": {
+        "heading": "Loss scaling",
+        "lines": [
+          605,
+          605
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The guide says a custom training loop must explicitly use the LossScaleOptimizer wrapper (tf.keras name) to get loss scaling.",
+      "quote": "If you use a custom training loop, you must explicitly use the special optimizer wrapper tf.keras.mixed_precision.LossScaleOptimizer in order to use loss scaling.",
+      "loc": {
+        "heading": "Loss scaling overview",
+        "lines": [
+          642,
+          642
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The guide's custom loop uses get_scaled_loss to multiply the loss by the scale and get_unscaled_gradients to divide the gradients back, then passes the unscaled gradients to apply_gradients.",
+      "quote": "get_scaled_loss(loss): Multiplies the loss by the loss scale … get_unscaled_gradients(gradients): Takes in a list of scaled gradients as inputs, and divides each one by the loss scale to unscale them",
+      "loc": {
+        "heading": "Training the model with a custom training loop",
+        "lines": [
+          670,
+          672
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "In the guide, LossScaleOptimizer.apply_gradients applies gradients only if none have Infs or NaNs, halves the scale when they do and may raise it otherwise.",
+      "quote": "LossScaleOptimizer.apply_gradients will then apply gradients if none of them have Infs or NaNs. It will also update the loss scale, halving it if the gradients had Infs or NaNs and potentially increasing it otherwise.",
+      "loc": {
+        "heading": "Training the model with a custom training loop",
+        "lines": [
+          674,
+          674
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The guide names the dtype-policy class tf.keras.mixed_precision.Policy and builds the global policy from the string 'mixed_float16'.",
+      "quote": "To use mixed precision in Keras, you need to create a tf.keras.mixed_precision.Policy, typically referred to as a dtype policy.",
+      "loc": {
+        "heading": "Setting the dtype policy",
+        "lines": [
+          465,
+          465
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "Because float16 tensors use half the memory, the guide suggests trying double the batch size if model quality is unaffected.",
+      "quote": "If it doesn't affect model quality, try running with double the batch size when using mixed precision. As float16 tensors use half the memory, this often allows you to double your batch size without running out of memory.",
+      "loc": {
+        "heading": "Increasing your batch size",
+        "lines": [
+          725,
+          725
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The XLA landing page defines XLA (Accelerated Linear Algebra) as an open-source ML compiler that takes TensorFlow, PyTorch and JAX models and optimizes them for GPUs, CPUs and ML accelerators.",
+      "quote": "XLA (Accelerated Linear Algebra) is an open-source compiler for machine learning. The XLA compiler takes models from popular frameworks such as PyTorch, TensorFlow, and JAX, and optimizes the models for high-performance execution across different hardware platforms including GPUs, CPUs, and ML accelerators.",
+      "loc": {
+        "heading": "XLA",
+        "lines": [
+          373,
+          376
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "The set_memory_growth API page (TensorFlow v2.22.0) says that with memory growth on, runtime initialization will not allocate all memory on the device.",
+      "quote": "If memory growth is enabled for a PhysicalDevice, the runtime initialization will not allocate all memory on the device.",
+      "loc": {
+        "heading": "tf.config.experimental.set_memory_growth",
+        "lines": [
+          11020,
+          11021
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "Memory growth cannot be configured on a physical device that already has virtual (logical) devices configured.",
+      "quote": "Memory growth cannot be configured on a PhysicalDevice with virtual devices configured.",
+      "loc": {
+        "heading": "tf.config.experimental.set_memory_growth",
+        "lines": [
+          11021,
+          11022
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "set_memory_growth raises RuntimeError when the runtime is already initialized.",
+      "quote": "RuntimeError | Runtime is already initialized.",
+      "loc": {
+        "heading": "Raises",
+        "lines": [
+          11057,
+          11060
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "set_memory_growth raises ValueError for an invalid PhysicalDevice.",
+      "quote": "ValueError | Invalid PhysicalDevice specified.",
+      "loc": {
+        "heading": "Raises",
+        "lines": [
+          11051,
+          11054
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The API page is the TensorFlow v2.22.0 reference for tf.config.experimental.set_memory_growth(device, enable).",
+      "quote": "tf.config.experimental.set_memory_growth | TensorFlow v2.22.0",
+      "loc": {
+        "heading": "tf.config.experimental.set_memory_growth | TensorFlow v2.22.0",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "The TensorFlow v2.22.0 API page defines MirroredStrategy as synchronous training across multiple replicas on one machine.",
+      "quote": "Synchronous training across multiple replicas on one machine.",
+      "loc": {
+        "heading": "tf.distribute.MirroredStrategy | TensorFlow v2.22.0",
+        "lines": [
+          10983,
+          10983
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "With no devices given, MirroredStrategy uses all available GPUs, or the CPUs if no GPU is found; all CPUs of a machine count as one device.",
+      "quote": "If no devices are specified in the constructor argument of the strategy then it will use all the available GPUs. If no GPUs are found, it will use the available CPUs. Note that TensorFlow treats all CPUs on a machine as a single device, and uses threads internally for parallelism.",
+      "loc": {
+        "heading": "tf.distribute.MirroredStrategy | TensorFlow v2.22.0",
+        "lines": [
+          11026,
+          11029
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "All variable creation should happen inside the strategy's scope; the variables are replicated on every replica and kept in sync with all-reduce.",
+      "quote": "While using distribution strategies, all the variable creation should be done within the strategy's scope. This will replicate the variables across all the replicas and keep them in sync using an all-reduce algorithm.",
+      "loc": {
+        "heading": "tf.distribute.MirroredStrategy | TensorFlow v2.22.0",
+        "lines": [
+          11040,
+          11042
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "cross_device_ops defaults to NcclAllReduce(); change it if NCCL is unavailable or a hardware-specific implementation exists.",
+      "quote": "optional, a descendant of CrossDeviceOps. If this is not set, NcclAllReduce() will be used by default. One would customize this if NCCL isn't available or if a special implementation that exploits the particular hardware is available.",
+      "loc": {
+        "heading": "Args",
+        "lines": [
+          11101,
+          11104
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "experimental_distribute_dataset takes a dataset batched by the global batch size and rebatches it to global batch size divided by the number of replicas in sync.",
+      "quote": "In the code snippet above, dataset is batched by global_batch_size, and calling experimental_distribute_dataset on it rebatches dataset to a new batch size that is equal to the global batch size divided by the number of replicas in sync.",
+      "loc": {
+        "heading": "tf.distribute.MirroredStrategy | TensorFlow v2.22.0",
+        "lines": [
+          11310,
+          11313
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "For multi-worker training, autosharding gives each worker a subset of the dataset so that each step processes a global batch of non-overlapping elements.",
+      "quote": "autosharding a dataset over a set of workers means that each worker is assigned a subset of the entire dataset (if the right tf.data.experimental.AutoShardPolicy is set). This is to ensure that at each step, a global batch size of non-overlapping dataset elements will be processed by each worker.",
+      "loc": {
+        "heading": "tf.distribute.MirroredStrategy | TensorFlow v2.22.0",
+        "lines": [
+          11322,
+          11326
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "Strategy.reduce with axis=None aggregates only across replicas (e.g. global batch 8 on 2 replicas gives element-wise sums), which suits scalar values such as a loss or gradient.",
+      "quote": "For example, if you have a global batch size of 8 and 2 replicas, values for examples [0, 1, 2, 3] will be on replica 0 and [4, 5, 6, 7] will be on replica 1. With axis=None, reduce will aggregate only across replicas, returning [0+4, 1+5, 2+6, 3+7].",
+      "loc": {
+        "heading": "What should axis be?",
+        "lines": [
+          11696,
+          11699
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "With a partial last batch, give an axis; ReduceOp.MEAN with axis=0 uses the true denominator, unlike averaging per-replica means.",
+      "quote": "If you specify tf.distribute.ReduceOp.MEAN, using axis=0 will use the correct denominator of 6. Contrast this with computing reduce_mean to get a scalar value on each replica and this function to average those means, which will weigh some values 1/8 and others 1/4.",
+      "loc": {
+        "heading": "What should axis be?",
+        "lines": [
+          11715,
+          11719
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Anything creating variables meant to be distributed must be called inside strategy.scope(); variables created outside are not distributed; Models, Optimizers and Metrics should always be initialized in scope.",
+      "quote": "Anything that creates variables that should be distributed variables must be called in a strategy.scope. … Any variable that is created outside scope will not be distributed and may have performance implications. Some common objects that create variables in TF are Models, Optimizers, Metrics. Such objects should always be initialized in the scope",
+      "loc": {
+        "heading": "What should be in scope and what should be outside?",
+        "lines": [
+          11945,
+          11952
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Entering the scope does not distribute computation by itself, except in model.fit-style frameworks; otherwise strategy.run must be used.",
+      "quote": "Note: Entering a scope does not automatically distribute a computation, except in the case of high level training framework like keras model.fit. If you're not using model.fit, you need to use strategy.run API to explicitly distribute that computation.",
+      "loc": {
+        "heading": "What happens when Strategy.scope is entered?",
+        "lines": [
+          11932,
+          11935
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Sync strategies (Mirrored, TPU, MultiWorkerMirrored) replicate variables on each replica, while ParameterServerStrategy creates them on the parameter servers; MultiWorkerMirroredStrategy enters a default /CPU:0 device scope on each worker.",
+      "quote": "Sync strategies like MirroredStrategy, TPUStrategy and MultiWorkerMiroredStrategy create variables replicated on each replica, whereas ParameterServerStrategy creates variables on the parameter servers.",
+      "loc": {
+        "heading": "What happens when Strategy.scope is entered?",
+        "lines": [
+          11922,
+          11926
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Calling model(..) does not enter the model's captured scope; only compile, fit, evaluate and predict do.",
+      "quote": "WARNING: Simply calling model(..) does not automatically enter the captured scope -- only high level training framework APIs support this behavior: model.compile, model.fit, model.evaluate, model.predict",
+      "loc": {
+        "heading": "What should be in scope and what should be outside?",
+        "lines": [
+          11972,
+          11974
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "In Keras 3.16.0 the class is exported as keras.optimizers.LossScaleOptimizer and keras.mixed_precision.LossScaleOptimizer, a subclass of the Keras Optimizer.",
+      "quote": "\"keras.optimizers.LossScaleOptimizer\", \"keras.mixed_precision.LossScaleOptimizer\", ] ) class LossScaleOptimizer(optimizer.Optimizer):",
+      "loc": {
+        "heading": "@keras_export(",
+        "lines": [
+          17,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "Constructor defaults at v3.16.0: initial_scale=2.0**15 (32768) and dynamic_growth_steps=2000.",
+      "quote": "initial_scale=2.0**15, dynamic_growth_steps=2000,",
+      "loc": {
+        "heading": "def __init__(",
+        "lines": [
+          54,
+          55
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Passing dynamic=False raises ValueError; for a fixed scale, loss_scale_factor is set on the inner optimizer instead.",
+      "quote": "\"LossScaleOptimizer no longer supports `dynamic=False`. \" \"Instead, simply set `loss_scale_factor` directly on the \" \"`inner_optimizer`.\"",
+      "loc": {
+        "heading": "def __init__(",
+        "lines": [
+          61,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "The wrapper sets the inner optimizer's loss_scale_factor to None so gradients are not scaled twice.",
+      "quote": "Disable the inner optimizer's loss scaling, otherwise … gradients will be scaled twice. … self.inner_optimizer.loss_scale_factor = None",
+      "loc": {
+        "heading": "def __init__(",
+        "lines": [
+          104,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "Keras 3's method to scale the loss is scale_loss(loss): it multiplies the loss by the dynamic scale (or initial_scale before the optimizer is built).",
+      "quote": "def scale_loss(self, loss): scale = self.dynamic_scale if self.built else self.initial_scale return backend.ops.numpy.multiply(loss, scale)",
+      "loc": {
+        "heading": "def scale_loss(self, loss):",
+        "lines": [
+          335,
+          337
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "When gradients are finite, apply divides them by the loss scale itself (_unscale_grads) before calling the inner optimizer's apply, so the gradients it receives are the scaled ones.",
+      "quote": "def _stateful_handle_finite_grads(self, grads, trainable_variables): tvs = trainable_variables or self._trainable_variables unscaled_grads = self._unscale_grads(grads, tvs) self.inner_optimizer.apply( unscaled_grads, trainable_variables=trainable_variables )",
+      "loc": {
+        "heading": "def _stateful_handle_finite_grads(self, grads, trainable_variables):",
+        "lines": [
+          229,
+          234
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "_unscale_grads divides each gradient by dynamic_scale.",
+      "quote": "else backend.ops.numpy.divide(g, self.dynamic_scale)",
+      "loc": {
+        "heading": "def _unscale_grads(self, grads, variables):",
+        "lines": [
+          155,
+          155
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "On non-finite gradients the step is not applied: the counter resets and the scale is halved.",
+      "quote": "# If any inf or nan in grads, downscale loss and reset counter. self.step_counter.assign(0) self.dynamic_scale.assign( backend.ops.numpy.multiply(self.dynamic_scale, 0.5) )",
+      "loc": {
+        "heading": "def _stateful_handle_non_finite_grads(self):",
+        "lines": [
+          255,
+          259
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "With the TensorFlow backend, apply() raises ValueError if called in a cross-replica context; it must be called in a replica context.",
+      "quote": "if tf.distribute.in_cross_replica_context(): raise ValueError(\"apply() must be called in a replica context.\")",
+      "loc": {
+        "heading": "def _tf_apply(self, grads, trainable_variables=None):",
+        "lines": [
+          275,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S6",
+      "summary": "compile's auto_scale_loss argument: if True and the model dtype policy is mixed_float16, the optimizer is wrapped automatically in a LossScaleOptimizer.",
+      "quote": "auto_scale_loss: Bool. If `True` and the model dtype policy is `\"mixed_float16\"`, the passed optimizer will be automatically wrapped in a `LossScaleOptimizer`, which will dynamically scale the loss to prevent underflow.",
+      "loc": {
+        "heading": "def compile(",
+        "lines": [
+          157,
+          160
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "compile's signature at v3.16.0 defaults jit_compile to \"auto\" and auto_scale_loss to True.",
+      "quote": "jit_compile=\"auto\", auto_scale_loss=True,",
+      "loc": {
+        "heading": "def compile(",
+        "lines": [
+          58,
+          59
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "The wrapping code: only when auto_scale_loss is on, the policy name is mixed_float16, and the optimizer is not already a LossScaleOptimizer (mixed_bfloat16 is not wrapped).",
+      "quote": "auto_scale_loss and self.dtype_policy.name == \"mixed_float16\" and self.optimizer and not isinstance(self.optimizer, LossScaleOptimizer) ): self.optimizer = LossScaleOptimizer( self.optimizer, name=\"loss_scale_optimizer\" )",
+      "loc": {
+        "heading": "def compile(",
+        "lines": [
+          188,
+          195
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "For JAX and TensorFlow backends, jit_compile=\"auto\" enables XLA if the model supports it and disables it otherwise.",
+      "quote": "jit_compile: Bool or `\"auto\"`. Whether to use XLA compilation when compiling a model. For `jax` and `tensorflow` backends, `jit_compile=\"auto\"` enables XLA compilation if the model supports it, and disabled otherwise.",
+      "loc": {
+        "heading": "def compile(",
+        "lines": [
+          139,
+          142
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "Under the TensorFlow backend, \"auto\" resolves to no XLA on CPU-only machines and whenever a tf.distribute strategy is in use.",
+      "quote": "Disable XLA on CPU-only machines. … if self._distribute_strategy or tf.distribute.has_strategy(): … Disable XLA with tf.distribute",
+      "loc": {
+        "heading": "def _resolve_auto_jit_compile(self):",
+        "lines": [
+          283,
+          288
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "An explicit jit_compile=True with a multi-replica tf.distribute strategy (other than TPUStrategy) only warns and falls back to jit_compile=False.",
+      "quote": "\"`jit_compile=True` is not supported with a multi-replica \" \"`tf.distribute` strategy. Proceeding with \" \"`jit_compile=False`.\"",
+      "loc": {
+        "heading": "def jit_compile(self, value):",
+        "lines": [
+          265,
+          267
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "jit_compile=True together with run_eagerly=True is disabled with a warning.",
+      "quote": "\"If `run_eagerly` is True, then `jit_compile` \" \"cannot also be True. Disabling `jit_compile`.\",",
+      "loc": {
+        "heading": "def compile(",
+        "lines": [
+          217,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "model_supports_jit returns False if any layer does not support jit, if op determinism is enabled under TensorFlow, or for TensorFlow on Apple-silicon macOS with a GPU.",
+      "quote": "XLA not supported by some layers … if all(x.supports_jit for x in model._flatten_layers()): … disable XLA with determinism enabled since not all ops are",
+      "loc": {
+        "heading": "def model_supports_jit(model):",
+        "lines": [
+          1253,
+          1262
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "From TensorFlow 2.16, pip install tensorflow installs Keras 3, and tf.keras is Keras 3 by default.",
+      "quote": "Starting with TensorFlow 2.16, doing pip install tensorflow will install Keras 3. When you have TensorFlow >= 2.16 and Keras 3, then by default from tensorflow import keras (tf.keras) will be Keras 3.",
+      "loc": {
+        "heading": "Using Keras 2 (legacy)",
+        "lines": [
+          764,
+          765
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "To keep tf.keras on Keras 2 with TF 2.16+, install tf_keras (not installed by default) and set TF_USE_LEGACY_KERAS=1 before any import of tensorflow.",
+      "quote": "Make sure to install tf_keras. Note that TensorFlow does not install it by default. … Export the environment variable TF_USE_LEGACY_KERAS=1. … These lines would need to be before any import tensorflow statement.",
+      "loc": {
+        "heading": "Using Keras 2 (legacy)",
+        "lines": [
+          774,
+          789
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "The migration guide says Keras 3 sets jit_compile to True by default on GPU.",
+      "quote": "The default value of the jit_compile argument to the Model constructor has been set to True on GPU in Keras 3. This means that models will be compiled with Just-In-Time (JIT) compilation by default on GPU.",
+      "loc": {
+        "heading": "jit_compile is set to True by default on GPU.",
+        "lines": [
+          229,
+          231
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "XLA may not work with all TensorFlow ops; a custom model or layer that hits an XLA error needs jit_compile=False; the error reads 'Detected unsupported operations when trying to compile graph'.",
+      "quote": "JIT compilation can improve the performance of some models. However, it may not work with all TensorFlow operations. If you are using a custom model or layer and you see an XLA-related error, you may need to set the jit_compile argument to False.",
+      "loc": {
+        "heading": "jit_compile is set to True by default on GPU.",
+        "lines": [
+          233,
+          235
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "Example of an unsupported op class: tf.strings ops are not supported by XLA; the fix is jit_compile=False in compile or on the model attribute.",
+      "quote": "How to fix it: set jit_compile=False in model.compile(..., jit_compile=False), or set the jit_compile attribute to False",
+      "loc": {
+        "heading": "jit_compile is set to True by default on GPU.",
+        "lines": [
+          260,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "The error message text for unsupported ops under XLA on GPU.",
+      "quote": "Detected unsupported operations when trying to compile graph __inference_one_step_on_data_125[] on XLA_GPU_JIT",
+      "loc": {
+        "heading": "jit_compile is set to True by default on GPU.",
+        "lines": [
+          242,
+          243
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S8",
+      "summary": "tf.function(jit_compile=True) has must-compile semantics: the whole function compiles with XLA or errors.InvalidArgumentError is raised.",
+      "quote": "The jit_compile API has must-compile semantics: either the entire function is compiled with XLA, or an errors.InvalidArgumentError exception is thrown.",
+      "loc": {
+        "heading": "Explicit compilation with tf.function(jit_compile=True)",
+        "lines": [
+          424,
+          426
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S8",
+      "summary": "XLA cannot compile functions whose tensor dimensions cannot be inferred without running the computation; tf.unique is the example that will not compile.",
+      "quote": "XLA can not currently compile functions where dimensions are not inferrable: that is, if it's not possible to infer the dimensions of all tensors without running the entire computation.",
+      "loc": {
+        "heading": "Explicit compilation with tf.function(jit_compile=True)",
+        "lines": [
+          426,
+          428
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S8",
+      "summary": "Shapes may vary between calls; the example function named recompiled_on_launch is called with [1,10] then [1,100] inputs, i.e. compiled again for the new shape.",
+      "quote": "Shapes can vary across the runs though: @tf.function(jit_compile=True) def recompiled_on_launch(a, b): return a + b",
+      "loc": {
+        "heading": "Explicit compilation with tf.function(jit_compile=True)",
+        "lines": [
+          435,
+          439
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S8",
+      "summary": "A function is compiled if at least one function in its call stack has jit_compile=True.",
+      "quote": "Note: Nesting behavior: the function will be compiled if at least one function in its call stack has jit_compile=True.",
+      "loc": {
+        "heading": "Explicit compilation with tf.function(jit_compile=True)",
+        "lines": [
+          444,
+          445
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S8",
+      "summary": "XLA:GPU can be used with MirroredStrategy or MultiWorkerMirroredStrategy by annotating the step function (run via strategy.run) with jit_compile=True.",
+      "quote": "XLA:GPU can be used with TF distributed strategy (MirroredStrategy or MultiWorkerMirroredStrategy) by annotating step function with jit_compile=True:",
+      "loc": {
+        "heading": "Usage with distributed strategy",
+        "lines": [
+          461,
+          465
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "custom-loop loss scaling API: get_scaled_loss/get_unscaled_gradients versus scale_loss with unscaling inside apply",
+      "facts": [
+        "F10",
+        "F36",
+        "F37",
+        "F49"
+      ],
+      "note": "the TF guide (tf.keras, Keras 2 API) unscales gradients by hand before apply_gradients; the Keras 3.16.0 source has scale_loss and divides gradients by the scale inside apply, and tf.keras is Keras 3 from TF 2.16"
+    },
+    {
+      "id": "X2",
+      "topic": "dtype policy and LossScaleOptimizer names for TF 2.22",
+      "facts": [
+        "F12",
+        "F9",
+        "F32",
+        "F49"
+      ],
+      "note": "the guide names tf.keras.mixed_precision.Policy and tf.keras.mixed_precision.LossScaleOptimizer; Keras 3.16.0 exports keras.optimizers / keras.mixed_precision.LossScaleOptimizer and tf.keras resolves to Keras 3"
+    },
+    {
+      "id": "X3",
+      "topic": "XLA with tf.distribute",
+      "facts": [
+        "F59",
+        "F45",
+        "F46"
+      ],
+      "note": "the XLA page says jit_compile=True works with Mirrored/MultiWorkerMirrored step functions; Keras 3.16 compile turns jit_compile off under a multi-replica tf.distribute strategy (fit path vs custom step function)"
+    },
+    {
+      "id": "X4",
+      "topic": "Keras 3 jit_compile default on GPU",
+      "facts": [
+        "F51",
+        "F44",
+        "F45",
+        "F48"
+      ],
+      "note": "the migration guide says True by default on GPU; the v3.16.0 source says compile defaults to \"auto\", which drops to False on CPU-only machines, under tf.distribute, with op determinism, or for unsupported layers"
+    },
+    {
+      "id": "X5",
+      "topic": "how fit applies loss scaling",
+      "facts": [
+        "F8",
+        "F41",
+        "F43"
+      ],
+      "note": "the guide says fit performs loss scaling under mixed_float16; the Keras 3.16 source adds the condition auto_scale_loss=True and wraps the optimizer at compile time"
+    }
+  ]
+}

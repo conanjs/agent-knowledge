@@ -1,0 +1,687 @@
+{
+  "profile": "taxonomy",
+  "question": "In FastAPI 0.168.1 (current release, 2026-12-14), what vocabulary do the official docs use for the dependency-injection system, and how does each term define its thing? Terms: dependency / dependable, dependant, sub-dependency, Depends and its parameters (use_cache, scope), Annotated dependency aliases, classes as dependencies, path operation decorator dependencies, router dependencies, global (app) dependencies, dependencies with yield, the scope option and its allowed values, Security, SecurityScopes, app.dependency_overrides. For each term, the official name and the page that defines it.",
+  "terms": [
+    "Dependency Injection",
+    "dependency",
+    "dependable",
+    "dependant",
+    "sub-dependencies",
+    "Depends()",
+    "use_cache",
+    "scope",
+    "function scope",
+    "request scope",
+    "lifespan scope",
+    "Lifespan dependencies",
+    "max_concurrency",
+    "type alias (Annotated dependency)",
+    "Classes as Dependencies",
+    "Dependencies in path operation decorators",
+    "Global Dependencies",
+    "router dependencies (include_router dependencies)",
+    "Dependencies with yield",
+    "exit code",
+    "Security()",
+    "OAuth2 scopes",
+    "dependency_overrides",
+    "Testing Dependencies with Overrides"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/",
+      "cache": "cache/5ffb54cb899b.txt",
+      "fetched": "2026-12-16T08:25:34Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs, tutorial)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://fastapi.tiangolo.com/reference/dependencies/",
+      "cache": "cache/36a0f3f7549b.txt",
+      "fetched": "2026-12-16T08:26:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official API reference, generated from param_functions.py)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-with-yield/",
+      "cache": "cache/5c0232ed0be9.txt",
+      "fetched": "2026-12-16T08:27:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (FastAPI official docs, tutorial)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/params.py",
+      "cache": "cache/eb0de2eb28c4.txt",
+      "fetched": "2026-12-16T08:26:05Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (fastapi/fastapi source at release tag 0.168.1)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/applications.py",
+      "cache": "cache/3a23e47051f3.txt",
+      "fetched": "2026-12-16T08:27:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (fastapi/fastapi source at release tag 0.168.1)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The docs define Dependency Injection as path operation functions declaring what they need (\"dependencies\") and FastAPI providing (\"injecting\") them.",
+      "quote": "\"Dependency Injection\" means, in programming, that there is a way for your code (in this case, your path operation functions) to declare things that it requires to work and use: \"dependencies\". And then, that system (in this case FastAPI) will take care of doing whatever is needed to provide your code with those needed dependencies (\"inject\" the dependencies).",
+      "loc": {
+        "heading": "What is \"Dependency Injection\"&para;",
+        "lines": [
+          443,
+          445
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The thing a path operation depends on is called a dependency, or \"dependable\"; it is a function taking the same parameters a path operation function can take.",
+      "quote": "Create a dependency, or \"dependable\"&para; Let's first focus on the dependency. It is just a function that can take all the same parameters that a path operation function can take:",
+      "loc": {
+        "heading": "Create a dependency, or \"dependable\"&para;",
+        "lines": [
+          465,
+          469
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The function that declares a dependency is called the \"dependant\"; it declares it with Depends on a parameter, the same way as Body or Query.",
+      "quote": "Declare the dependency, in the \"dependant\"&para; The same way you use Body, Query, etc. with your path operation function parameters, use Depends with a new parameter:",
+      "loc": {
+        "heading": "Declare the dependency, in the \"dependant\"&para;",
+        "lines": [
+          581,
+          583
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Depends takes a single parameter, something like a function, passed uncalled.",
+      "quote": "You only give Depends a single parameter. This parameter must be something like a function. You don't call it directly (don't add the parenthesis at the end), you just pass it as a parameter to Depends().",
+      "loc": {
+        "heading": "Declare the dependency, in the \"dependant\"&para;",
+        "lines": [
+          627,
+          631
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "On each request FastAPI calls the dependable with the right parameters and assigns its result to the path operation parameter.",
+      "quote": "Whenever a new request arrives, FastAPI will take care of: Calling your dependency (\"dependable\") function with the correct parameters. Get the result from your function. Assign that result to the parameter in your path operation function.",
+      "loc": {
+        "heading": "Declare the dependency, in the \"dependant\"&para;",
+        "lines": [
+          639,
+          645
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "A reusable Annotated[..., Depends(...)] stored in a variable is called a \"type alias\" by the docs, which note it is standard Python, not FastAPI-specific.",
+      "quote": "This is just standard Python, it's called a \"type alias\", it's actually not specific to FastAPI.",
+      "loc": {
+        "heading": "Share Annotated dependencies&para;",
+        "lines": [
+          695,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Annotated support was added in FastAPI 0.95.0; the docs require at least 0.95.1 before using it.",
+      "quote": "FastAPI added support for Annotated (and started recommending it) in version 0.95.0. If you have an older version, you would get errors when trying to use Annotated. Make sure you Upgrade the FastAPI version to at least 0.95.1 before using Annotated.",
+      "loc": {
+        "heading": "Create a dependency, or \"dependable\"&para;",
+        "lines": [
+          533,
+          537
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Dependencies may be async def or plain def, mixed freely with def or async def path operation functions.",
+      "quote": "You can use async def or normal def. And you can declare dependencies with async def inside of normal def path operation functions, or def dependencies inside of async def path operation functions, etc.",
+      "loc": {
+        "heading": "To async or not to async&para;",
+        "lines": [
+          707,
+          709
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Dependencies that declare their own dependencies form a hierarchical tree; the inner ones are called sub-dependencies.",
+      "quote": "You can define dependencies that in turn can define dependencies themselves. In the end, a hierarchical tree of dependencies is built, and the Dependency Injection system takes care of solving all these dependencies for you (and their sub-dependencies) and providing (injecting) the results at each step.",
+      "loc": {
+        "heading": "Simple and Powerful&para;",
+        "lines": [
+          777,
+          779
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The page lists other common names for the same idea: resources, providers, services, injectables, components.",
+      "quote": "Other common terms for this same idea of \"dependency injection\" are: resources providers services injectables components",
+      "loc": {
+        "heading": "Simple usage&para;",
+        "lines": [
+          733,
+          743
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The docs navigation names the tutorial pages under Dependencies: Classes as Dependencies, Sub-dependencies, Dependencies in path operation decorators, Global Dependencies, Dependencies with yield.",
+      "quote": "Dependencies Classes as Dependencies Sub-dependencies Dependencies in path operation decorators Global Dependencies Dependencies with yield",
+      "loc": {
+        "heading": "Tutorial - User Guide",
+        "lines": [
+          149,
+          159
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "The Advanced User Guide navigation names the pages Lifespan Dependencies and Testing Dependencies with Overrides.",
+      "quote": "Lifespan Dependencies … Testing Dependencies with Overrides",
+      "loc": {
+        "heading": "Advanced User Guide",
+        "lines": [
+          237,
+          245
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S1",
+      "summary": "The Advanced User Guide navigation has a page named Advanced Dependencies.",
+      "quote": "Response - Change Status Code Advanced Dependencies",
+      "loc": {
+        "heading": "Advanced User Guide",
+        "lines": [
+          213,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S1",
+      "summary": "The Reference section names the API page for Depends and Security \"Dependencies - Depends() and Security()\".",
+      "quote": "Dependencies - Depends() and Security()",
+      "loc": {
+        "heading": "Reference",
+        "lines": [
+          327,
+          327
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "The tutorial says things other than functions can be dependencies, covered in the next chapter (Classes as Dependencies).",
+      "quote": "You'll see what other \"things\", apart from functions, can be used as dependencies in the next chapter.",
+      "loc": {
+        "heading": "Declare the dependency, in the \"dependant\"&para;",
+        "lines": [
+          637,
+          637
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Depends() takes a callable; its signature in 0.168.1 is Depends(dependency=None, *, use_cache=True, scope=None, max_concurrency=None).",
+      "quote": "Dependencies are handled mainly with the special function Depends() that takes a callable.",
+      "loc": {
+        "heading": "Depends()&para;",
+        "lines": [
+          429,
+          429
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The Depends signature shown: dependency defaults to None, use_cache to True, scope to None, max_concurrency to None (keyword-only after *).",
+      "quote": "use_cache=True, scope=None, max_concurrency=None",
+      "loc": {
+        "heading": "Depends()&para;",
+        "lines": [
+          444,
+          446
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The reference calls the dependency argument a \"dependable\" callable that FastAPI calls itself.",
+      "quote": "Declare a FastAPI dependency. It takes a single \"dependable\" callable (like a function). Don't call it directly, FastAPI will call it for you.",
+      "loc": {
+        "heading": "Depends()&para;",
+        "lines": [
+          449,
+          453
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "use_cache (default True) reuses a dependency's value for the rest of one request; False makes FastAPI call it again; with scope=\"lifespan\" use_cache must be True.",
+      "quote": "By default, after a dependency is called the first time in a request, if the dependency is declared again for the rest of the request (for example if the dependency is needed by several dependencies), the value will be re-used for the rest of the request. Set use_cache to False to disable this behavior and ensure the dependency is called again (if declared more than once) in the same request. With scope=\"lifespan\", all requests share the value and use_cache must be True.",
+      "loc": {
+        "heading": "Depends()&para;",
+        "lines": [
+          498,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "scope, mainly for yield dependencies, sets when the code before and after yield runs; \"function\" wraps only the path operation function, ending before the response is sent.",
+      "quote": "Mainly for dependencies with yield, define when the dependency function should start (the code before yield) and when it should end (the code after yield). \"function\": start the dependency before the path operation function that handles the request, end the dependency after the path operation function ends, but before the response is sent back to the client.",
+      "loc": {
+        "heading": "Depends()&para;",
+        "lines": [
+          522,
+          528
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "\"request\" scope ends the dependency after the response is sent; \"lifespan\" scope calls it once at startup and runs its yield cleanup at shutdown.",
+      "quote": "\"request\": start the dependency before the path operation function that handles the request (similar to when using \"function\"), but end after the response is sent back to the client. So, the dependency function will be executed around the request and response cycle. \"lifespan\" lets requests share a resource such as a database pool. FastAPI calls the dependency once at startup. If it uses yield, FastAPI runs its cleanup at shutdown.",
+      "loc": {
+        "heading": "Depends()&para;",
+        "lines": [
+          532,
+          539
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "scope's documented type is Literal['function', 'request', 'lifespan'] | None with default None.",
+      "quote": "Literal['function', 'request', 'lifespan'] | None",
+      "loc": {
+        "heading": "Depends()&para;",
+        "lines": [
+          545,
+          545
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "max_concurrency caps simultaneous calls of one Depends() object; the limit is per Depends() object, event loop and worker process; default None means no limit.",
+      "quote": "The maximum number of calls to this dependency that can run at the same time. … Each new Depends() object has its own limit, even if it uses the same dependency function. Each event loop and worker process also has its own limit.",
+      "loc": {
+        "heading": "Depends()&para;",
+        "lines": [
+          555,
+          570
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "max_concurrency must be a positive integer; None (the default) means no limit.",
+      "quote": "The value must be a positive integer. The default is None, which means there is no limit.",
+      "loc": {
+        "heading": "Depends()&para;",
+        "lines": [
+          575,
+          576
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Security() is used instead of Depends() when OAuth2 scopes must be declared; its signature is Security(dependency=None, *, scopes=None, use_cache=True).",
+      "quote": "But when you want to also declare OAuth2 scopes, you can use Security() instead of Depends(). … Security(dependency=None, *, scopes=None, use_cache=True)",
+      "loc": {
+        "heading": "Security()&para;",
+        "lines": [
+          723,
+          733
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Security's only difference from a regular dependency is that it can declare OAuth2 scopes integrated with OpenAPI and the docs UI.",
+      "quote": "Declare a FastAPI Security dependency. The only difference with a regular dependency is that it can declare OAuth2 scopes that will be integrated with OpenAPI and the automatic UI docs (by default at /docs).",
+      "loc": {
+        "heading": "Security()&para;",
+        "lines": [
+          735,
+          739
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Security's scopes parameter lists the OAuth2 scopes the path operation requires; the docs say the term comes from the OAuth2 spec and usually means permissions, sometimes roles.",
+      "quote": "OAuth2 scopes required for the path operation that uses this Security dependency. The term \"scope\" comes from the OAuth2 specification, it seems to be intentionally vague and interpretable. It normally refers to permissions, in cases to roles.",
+      "loc": {
+        "heading": "Security()&para;",
+        "lines": [
+          792,
+          797
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "A dependency with yield does extra steps after finishing: yield replaces return and the extra code goes after it, and yield should be used once per dependency.",
+      "quote": "FastAPI supports dependencies that do some extra steps after finishing. To do this, use yield instead of return, and write the extra steps (code) after. Tip Make sure to use yield one single time per dependency.",
+      "loc": {
+        "heading": "Dependencies with yield&para;",
+        "lines": [
+          475,
+          481
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Any function valid for contextlib.contextmanager or asynccontextmanager is a valid FastAPI dependency, and FastAPI uses those decorators internally.",
+      "quote": "Any function that is valid to use with: @contextlib.contextmanager or @contextlib.asynccontextmanager would be valid to use as a FastAPI dependency. In fact, FastAPI uses those two decorators internally.",
+      "loc": {
+        "heading": "Dependencies with yield&para;",
+        "lines": [
+          485,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "The page calls the code after yield the \"exit code\" and says FastAPI runs it in the correct order across trees of sub-dependencies.",
+      "quote": "FastAPI will make sure that the \"exit code\" in each dependency with yield is run in the correct order.",
+      "loc": {
+        "heading": "Sub-dependencies with yield&para;",
+        "lines": [
+          561,
+          561
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "\"Lifespan dependencies\" are resources held open from startup to shutdown, declared with Depends(..., scope=\"lifespan\").",
+      "quote": "Some resources need to stay open for the application's whole lifespan, from startup to shutdown. For example, suppose get_http_client() opens an HTTP client and yields it. With Depends(get_http_client, scope=\"lifespan\"), FastAPI calls the dependency once at startup, shares the client across requests, and runs the cleanup after yield at shutdown.",
+      "loc": {
+        "heading": "Lifespan dependencies&para;",
+        "lines": [
+          534,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "By default the exit code of a yield dependency runs after the response is sent; Depends(scope=\"function\") closes it after the path operation function returns and before the response.",
+      "quote": "Normally the exit code of dependencies with yield is executed after the response is sent to the client. But if you know that you won't need to use the dependency after returning from the path operation function, you can use Depends(scope=\"function\") to tell FastAPI that it should close the dependency after the path operation function returns, but before the response is sent.",
+      "loc": {
+        "heading": "Early exit and scope&para;",
+        "lines": [
+          963,
+          965
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Depends() takes a scope of \"function\", \"request\" or \"lifespan\"; a yield dependency with no scope given defaults to \"request\".",
+      "quote": "Depends() receives a scope parameter that can be: … \"lifespan\" lets requests share a value from startup until shutdown, as in the section about Lifespan dependencies. If not specified and the dependency has yield, it will have a scope of \"request\" by default.",
+      "loc": {
+        "heading": "Early exit and scope&para;",
+        "lines": [
+          1005,
+          1013
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Scope rules for sub-dependencies: lifespan may use only lifespan; request with yield may use request or lifespan; function may use all three.",
+      "quote": "A \"lifespan\" dependency can only use other \"lifespan\" dependencies. FastAPI runs their cleanup in reverse order at shutdown. A \"request\" dependency with yield can use \"request\" or \"lifespan\" dependencies. A \"function\" dependency can use all three scopes.",
+      "loc": {
+        "heading": "scope for sub-dependencies&para;",
+        "lines": [
+          1019,
+          1023
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "An exception raised by the path operation function, HTTPException included, is passed back to the yield dependencies entered for that request, which in most cases should re-raise it or a new one.",
+      "quote": "If a path operation function raises an exception, including an HTTPException, FastAPI passes it back to the dependencies with yield that it entered for that request. In most cases you will want to re-raise that same exception or a new one from the dependency with yield to make sure it's properly handled.",
+      "loc": {
+        "heading": "Execution of dependencies with yield&para;",
+        "lines": [
+          959,
+          959
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "In the 0.168.1 source, Depends is a frozen dataclass with fields dependency (default None), use_cache (True), scope (Literal function/request/lifespan or None, default None) and keyword-only max_concurrency (None).",
+      "quote": "class Depends: dependency: Callable[..., Any] | None = None use_cache: bool = True scope: Literal[\"function\", \"request\", \"lifespan\"] | None = None max_concurrency: int | None = field(default=None, kw_only=True)",
+      "loc": {
+        "heading": "class Depends:",
+        "lines": [
+          796,
+          800
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Depends raises ValueError when scope is \"lifespan\" and use_cache is False, and when max_concurrency is not a positive int or None.",
+      "quote": "if self.scope == \"lifespan\" and not self.use_cache: raise ValueError('Depends(scope=\"lifespan\") requires use_cache=True') … raise ValueError(\"max_concurrency must be a positive integer or None\")",
+      "loc": {
+        "heading": "class Depends:",
+        "lines": [
+          809,
+          815
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "In the source, Security is a subclass of Depends that adds one field, scopes (default None).",
+      "quote": "class Security(Depends): scopes: Sequence[str] | None = None",
+      "loc": {
+        "heading": "class Security(Depends):",
+        "lines": [
+          827,
+          828
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "The source defines a type alias Dependency as Depends or a type form.",
+      "quote": "Dependency: TypeAlias = Depends | TypeForm[Any]",
+      "loc": {
+        "heading": "class Security(Depends):",
+        "lines": [
+          831,
+          831
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "FastAPI(dependencies=...) takes global dependencies that apply to every path operation, sub-routers included; the docs page is Global Dependencies.",
+      "quote": "A list of global dependencies declared with `Depends()` or `Annotated[T, Depends(dependency_function)]`. They apply to each *path operation*, including in sub-routers. Read more about it in the [FastAPI docs for Global Dependencies](https://fastapi.tiangolo.com/tutorial/dependencies/global-dependencies/).",
+      "loc": {
+        "heading": "def __init__(",
+        "lines": [
+          364,
+          369
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "app.dependency_overrides is a dict keyed by the original dependency callable, whose value is the callable to call instead, meant for testing; the docs page is Testing Dependencies with Overrides.",
+      "quote": "A dictionary with overrides for the dependencies. Each key is the original dependency callable, and the value is the actual dependency that should be called. This is for testing, to replace expensive dependencies with testing versions.",
+      "loc": {
+        "heading": "def __init__(",
+        "lines": [
+          994,
+          1000
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "The dependency_overrides docstring links the page \"Testing Dependencies with Overrides\" at /advanced/testing-dependencies/.",
+      "quote": "[FastAPI docs for Testing Dependencies with Overrides](https://fastapi.tiangolo.com/advanced/testing-dependencies/)",
+      "loc": {
+        "heading": "def __init__(",
+        "lines": [
+          1003,
+          1003
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "include_router(dependencies=...) applies its dependencies to all path operations in that router; the docs point to Bigger Applications - Multiple Files.",
+      "quote": "A list of dependencies for all *path operations* in this router, declared with `Depends()` or `Annotated[T, Depends(dependency_function)]`.",
+      "loc": {
+        "heading": "def include_router(",
+        "lines": [
+          1590,
+          1591
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "A path operation decorator (for example app.get) takes dependencies=[...] for that path operation; the docs page is Dependencies in path operation decorators.",
+      "quote": "A list of dependencies for this *path operation*, declared with `Depends()` or `Annotated[T, Depends(dependency_function)]`. Read more about it in the [FastAPI docs for Dependencies in path operation decorators](https://fastapi.tiangolo.com/tutorial/dependencies/dependencies-in-path-operation-decorators/).",
+      "loc": {
+        "heading": "def get(",
+        "lines": [
+          1875,
+          1879
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "default value of Depends scope",
+      "facts": [
+        "F20",
+        "F34",
+        "F31"
+      ],
+      "note": "the reference and source give scope default None; the yield tutorial adds the condition that a yield dependency with no scope behaves as \"request\""
+    },
+    {
+      "id": "X2",
+      "topic": "does Security take scope and max_concurrency",
+      "facts": [
+        "F23",
+        "F36"
+      ],
+      "note": "the public Security() function exposes only dependency, scopes and use_cache, while the params.Security class inherits every Depends field, scope and max_concurrency included"
+    }
+  ]
+}

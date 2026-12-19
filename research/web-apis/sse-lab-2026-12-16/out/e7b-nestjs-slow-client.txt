@@ -1,0 +1,4 @@
+# E7b NestJS 12.6.3 on Express, Node.js 24.22.1, 2026-12-16: @Sse('flood', { maxPendingDataLength: 256 * 1024 }) emits a 1,024-character event every 1 ms;
+# the client reads one chunk, then pauses. clientCloseAtMs stays null because a paused response emits no close event; the server-side drop is the WARN line and the unsubscribe time.
+[Nest] 26416  - 16/12/2026, 5:05:59 pm    WARN [RouterResponseController] The client is not reading its events: 263168 character(s) of events are queued for it, which exceeds the maximum allowed 262144
+{"nestjsCore":"12.6.3","maxPendingDataLength":262144,"emitted":524,"clientBytesRead":1039,"observableUnsubscribedAtMs":8246,"clientCloseAtMs":null}

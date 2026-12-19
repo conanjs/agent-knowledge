@@ -1,0 +1,1766 @@
+{
+  "profile": "ground-truth",
+  "question": "The normative facts (with modal verbs, defaults, conditions and version notes) of PyTorch's current stable release on CUDA devices and its speed/reproducibility tools: async execution and sync points (CUDA_LAUNCH_BLOCKING); stream semantics and cross-stream rules (record_stream, wait_stream); caching allocator, memory_allocated / memory_reserved, PYTORCH_ALLOC_CONF options; autocast op lists on CUDA and CPU, op eligibility, GradScaler per-step behaviour and order with clipping / accumulation; torch.compile signature, defaults, modes, graph breaks, recompilation and recompile limit; torch.channels_last; torch.profiler API, schedule, record_function; torch.use_deterministic_algorithms guarantees, raising ops, CUBLAS_WORKSPACE_CONFIG; what the randomness note says is never guaranteed; install page Python versions and CUDA / ROCm / CPU build variants.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/cuda.html",
+      "cache": "cache/9f758aa591a1.txt",
+      "fetched": "2026-12-16T08:51:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, CUDA semantics note)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://docs.pytorch.org/docs/2.15/amp.html",
+      "cache": "cache/b59adaba38ed.txt",
+      "fetched": "2026-12-16T08:51:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, torch.amp reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.compile.html",
+      "cache": "cache/2b3b67cc40f1.txt",
+      "fetched": "2026-12-16T08:52:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, torch.compile reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/randomness.html",
+      "cache": "cache/d839198bb613.txt",
+      "fetched": "2026-12-16T08:52:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, reproducibility note)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://docs.pytorch.org/docs/2.15/profiler.html",
+      "cache": "cache/59d5149bfe4d.txt",
+      "fetched": "2026-12-16T08:52:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, torch.profiler reference)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://pytorch.org/get-started/locally/",
+      "cache": "cache/b79fa08652f1.txt",
+      "fetched": "2026-12-16T09:00:11Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch official install page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.use_deterministic_algorithms.html",
+      "cache": "cache/f5dfcd424d2f.txt",
+      "fetched": "2026-12-16T09:00:41Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, API reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/amp_examples.html",
+      "cache": "cache/47d55411a7b3.txt",
+      "fetched": "2026-12-16T08:54:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, AMP examples note)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://raw.githubusercontent.com/pytorch/pytorch/v2.15.0/torch/amp/grad_scaler.py",
+      "cache": "cache/4f3b77e37179.txt",
+      "fetched": "2026-12-16T09:04:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch source at release tag v2.15.0, GradScaler docstrings)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S10",
+      "url": "https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/compile/programming_model.dynamo_core_concepts.html",
+      "cache": "cache/e501717279b4.txt",
+      "fetched": "2026-12-16T08:52:45Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, Dynamo core concepts)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S11",
+      "url": "https://docs.pytorch.org/docs/2.15/tensor_attributes.html",
+      "cache": "cache/48203523807f.txt",
+      "fetched": "2026-12-16T08:52:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (PyTorch 2.15 official docs, tensor attributes / torch.memory_format)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "GPU operations are asynchronous by default: they are queued on the device and may run later.",
+      "quote": "By default, GPU operations are asynchronous. When you call a function that uses the GPU, the operations are enqueued to the particular device, but not necessarily executed until later.",
+      "loc": {
+        "heading": "Asynchronous execution#",
+        "lines": [
+          1165,
+          1167
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Async execution is invisible to the caller because each device runs ops in queue order and PyTorch synchronizes automatically on CPU<->GPU and GPU<->GPU copies.",
+      "quote": "In general, the effect of asynchronous computation is invisible to the caller, because (1) each device executes operations in the order they are queued, and (2) PyTorch automatically performs necessary synchronization when copying data between CPU and GPU or between two GPUs.",
+      "loc": {
+        "heading": "Asynchronous execution#",
+        "lines": [
+          1170,
+          1173
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "CUDA_LAUNCH_BLOCKING=1 forces synchronous execution; useful for GPU errors because async errors are reported after the op runs, so the stack trace misses the call site.",
+      "quote": "You can force synchronous computation by setting environment variable CUDA_LAUNCH_BLOCKING=1. This can be handy when an error occurs on the GPU. (With asynchronous execution, such an error isn’t reported until after the operation is actually executed, so the stack trace does not show where it was requested.)",
+      "loc": {
+        "heading": "Asynchronous execution#",
+        "lines": [
+          1176,
+          1180
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Timing without synchronization is inaccurate; call torch.cuda.synchronize() before measuring or use torch.cuda.Event.",
+      "quote": "A consequence of the asynchronous computation is that time measurements without synchronizations are not accurate. To get precise measurements, one should either call torch.cuda.synchronize() before measuring, or use torch.cuda.Event",
+      "loc": {
+        "heading": "Asynchronous execution#",
+        "lines": [
+          1182,
+          1184
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "to() and copy_() accept non_blocking to bypass synchronization; CUDA streams are the other exception.",
+      "quote": "As an exception, several functions such as to() and copy_() admit an explicit non_blocking argument, which lets the caller bypass synchronization when it is unnecessary. Another exception is CUDA streams, explained below.",
+      "loc": {
+        "heading": "Asynchronous execution#",
+        "lines": [
+          1197,
+          1200
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "A CUDA stream is a linear sequence of execution on one device; each device uses its own default stream.",
+      "quote": "A CUDA stream is a linear sequence of execution that belongs to a specific device. You normally do not need to create one explicitly: by default, each device uses its own “default” stream.",
+      "loc": {
+        "heading": "CUDA streams#",
+        "lines": [
+          1204,
+          1206
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Ops within a stream are serialized; ops on different streams can run concurrently in any order unless synchronize() or wait_stream() is used.",
+      "quote": "Operations inside each stream are serialized in the order they are created, but operations from different streams can execute concurrently in any relative order, unless explicit synchronization functions (such as synchronize() or wait_stream()) are used.",
+      "loc": {
+        "heading": "CUDA streams#",
+        "lines": [
+          1208,
+          1212
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Automatic synchronization applies when the current stream is the default stream; with non-default streams the user is responsible for synchronization.",
+      "quote": "When the “current stream” is the default stream, PyTorch automatically performs necessary synchronization when data is moved around, as explained above. However, when using non-default streams, it is the user’s responsibility to ensure proper synchronization.",
+      "loc": {
+        "heading": "CUDA streams#",
+        "lines": [
+          1221,
+          1224
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "wait_stream() makes the side stream wait for prior default-stream work; record_stream() prevents the tensor from being deallocated before the side-stream work completes.",
+      "quote": "The torch.cuda.Stream.wait_stream() call ensures that the normal_() execution has finished before we start running sum(A) on a side stream. The torch.Tensor.record_stream() (see for more details) ensures that we do not deallocate A before sum(A) has completed.",
+      "loc": {
+        "heading": "CUDA streams#",
+        "lines": [
+          1234,
+          1238
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Cross-stream synchronization is needed even with no read dependency, because the caching allocator may hand out memory with pending operations from its previous owner.",
+      "quote": "Note that this synchronization is necessary even when there is no read dependency, e.g., as seen in this example: … it is still necessary to synchronize, because A may correspond to memory reallocated by the CUDA caching allocator, with pending operations from the old (deallocated) memory.",
+      "loc": {
+        "heading": "CUDA streams#",
+        "lines": [
+          1245,
+          1259
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Each backward CUDA op runs on the same stream as its forward op.",
+      "quote": "Each backward CUDA op runs on the same stream that was used for its corresponding forward op.",
+      "loc": {
+        "heading": "Stream semantics of backward passes#",
+        "lines": [
+          1263,
+          1263
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Version note: up to PyTorch 1.9 autograd synced the default stream with backward ops; now, if backward() and use of grads are in different stream contexts, the streams must be synced.",
+      "quote": "In prior versions of PyTorch (1.9 and earlier), the autograd engine always synced the default stream with all backward ops … In present PyTorch, that pattern is no longer safe. If backward() and use grads are in different stream contexts, you must sync the streams:",
+      "loc": {
+        "heading": "BC note: Using grads on the default stream#",
+        "lines": [
+          1325,
+          1334
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "PyTorch uses a caching allocator so frees need no device sync; cached-but-unused memory still appears used in nvidia-smi.",
+      "quote": "PyTorch uses a caching memory allocator to speed up memory allocations. This allows fast memory deallocation without device synchronizations. However, the unused memory managed by the allocator will still show as if used in nvidia-smi.",
+      "loc": {
+        "heading": "Memory management#",
+        "lines": [
+          1345,
+          1348
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "memory_allocated / max_memory_allocated report memory occupied by tensors; memory_reserved / max_memory_reserved report total memory managed by the caching allocator.",
+      "quote": "You can use memory_allocated() and max_memory_allocated() to monitor memory occupied by tensors, and use memory_reserved() and max_memory_reserved() to monitor the total amount of memory managed by the caching allocator.",
+      "loc": {
+        "heading": "Memory management#",
+        "lines": [
+          1348,
+          1352
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "empty_cache() releases unused cached memory to other GPU applications but does not free tensor-occupied memory, so it does not increase memory available to PyTorch.",
+      "quote": "Calling empty_cache() releases all unused cached memory from PyTorch so that those can be used by other GPU applications. However, the occupied GPU memory by tensors will not be freed so it can not increase the amount of GPU memory available for PyTorch.",
+      "loc": {
+        "heading": "Memory management#",
+        "lines": [
+          1352,
+          1355
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "memory_snapshot() captures the full allocator state; memory_stats() gives detailed benchmarking.",
+      "quote": "We also offer the capability to capture a complete snapshot of the memory allocator state via memory_snapshot(), which can help you understand the underlying allocation patterns produced by your code.",
+      "loc": {
+        "heading": "Memory management#",
+        "lines": [
+          1361,
+          1364
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "PYTORCH_NO_CUDA_MEMORY_CACHING=1 disables caching, for debugging with cuda-memcheck.",
+      "quote": "To debug memory errors using cuda-memcheck, set PYTORCH_NO_CUDA_MEMORY_CACHING=1 in your environment to disable caching.",
+      "loc": {
+        "heading": "Optimizing memory usage with PYTORCH_ALLOC_CONF#",
+        "lines": [
+          1369,
+          1370
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "Allocator behaviour is set via PYTORCH_ALLOC_CONF; PYTORCH_CUDA_ALLOC_CONF is a backward-compatible alias; format is comma-separated option:value pairs.",
+      "quote": "The behavior of the caching allocator can be controlled via the environment variable PYTORCH_ALLOC_CONF. PYTORCH_CUDA_ALLOC_CONF is its alias and is provided only for backward compatibility. The format is PYTORCH_ALLOC_CONF=<option>:<value>,<option2>:<value2>...",
+      "loc": {
+        "heading": "Optimizing memory usage with PYTORCH_ALLOC_CONF#",
+        "lines": [
+          1372,
+          1375
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "backend option: native (default) or cudaMallocAsync (needs CUDA 11.4+); applies to all devices of the process, not per device.",
+      "quote": "backend allows selecting the underlying allocator implementation. Currently, valid options are native, which uses PyTorch’s native implementation, and cudaMallocAsync, which uses CUDA’s built-in asynchronous allocator. cudaMallocAsync requires CUDA 11.4 or newer. The default is native. backend applies to all devices used by the process, and can’t be specified on a per-device basis.",
+      "loc": {
+        "heading": "Optimizing memory usage with PYTORCH_ALLOC_CONF#",
+        "lines": [
+          1378,
+          1384
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "max_split_size_mb stops the native allocator splitting blocks above the size; default unlimited; a last resort for OOM with many inactive split blocks; ignored with cudaMallocAsync.",
+      "quote": "max_split_size_mb prevents the native allocator from splitting blocks larger than this size (in MB). This can reduce fragmentation and may allow some borderline workloads to complete without running out of memory. … Default value is unlimited, i.e. all blocks can be split. … This option should be used as a last resort for a workload that is aborting due to ‘out of memory’ and showing a large amount of inactive split blocks. max_split_size_mb is only meaningful with backend:native. With backend:cudaMallocAsync, max_split_size_mb is ignored.",
+      "loc": {
+        "heading": "Optimizing memory usage with PYTORCH_ALLOC_CONF#",
+        "lines": [
+          1390,
+          1401
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "large_segment_size_mb sets the native allocator's large-block size; default 20 MB.",
+      "quote": "large_segment_size_mb the native allocator uses small and large blocks to manage allocated memory. This setting is used to configure the size of the large block. The default value is 20 MB.",
+      "loc": {
+        "heading": "Optimizing memory usage with PYTORCH_ALLOC_CONF#",
+        "lines": [
+          1386,
+          1388
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "roundup_power2_divisions rounds allocation sizes to power-of-2 divisions; native backend only, ignored with cudaMallocAsync.",
+      "quote": "roundup_power2_divisions is only meaningful with backend:native. With backend:cudaMallocAsync, roundup_power2_divisions is ignored.",
+      "loc": {
+        "heading": "Optimizing memory usage with PYTORCH_ALLOC_CONF#",
+        "lines": [
+          1421,
+          1422
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "garbage_collection_threshold (between 0.0 and 1.0, default 1.0) makes the native allocator reclaim old unused blocks once usage exceeds the threshold fraction.",
+      "quote": "Upon setting this threshold (e.g., 0.8), the allocator will start reclaiming GPU memory blocks if the GPU memory capacity usage exceeds the threshold (i.e., 80% of the total memory allocated to the GPU application). The algorithm prefers to free old & unused blocks first to avoid freeing blocks that are actively being reused. The threshold value should be between greater than 0.0 and less than 1.0. The default value is set at 1.0.",
+      "loc": {
+        "heading": "Optimizing memory usage with PYTORCH_ALLOC_CONF#",
+        "lines": [
+          1435,
+          1440
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "expandable_segments is experimental, default False; when True allocations can be expanded later, helping when allocation sizes change (e.g. changing batch size).",
+      "quote": "expandable_segments (experimental, default: False) If set to True, this setting instructs the allocator to create CUDA allocations that can later be expanded to better handle cases where a job changing allocation sizes frequently, such as having a changing batch size.",
+      "loc": {
+        "heading": "Optimizing memory usage with PYTORCH_ALLOC_CONF#",
+        "lines": [
+          1445,
+          1447
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "With expandable_segments the allocator makes one growing segment per stream instead of one segment per allocation.",
+      "quote": "expandable_segments allows the allocator to create a segment initially and then expand its size later when more memory is needed. Instead of making one segment per allocation, it tries to make one segment (per stream) that grows as necessary.",
+      "loc": {
+        "heading": "Optimizing memory usage with PYTORCH_ALLOC_CONF#",
+        "lines": [
+          1470,
+          1473
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "CUBLAS_WORKSPACE_CONFIG uses the format :[SIZE]:[COUNT] for cuBLAS workspace size; :0:0 disables workspaces. The page shows :4096:2:16:8 as an example.",
+      "quote": "The workspace size per allocation can be specified via CUBLAS_WORKSPACE_CONFIG with the format :[SIZE]:[COUNT]. For example, CUBLAS_WORKSPACE_CONFIG=:4096:2:16:8 specifies a total size of 2 * 4096 + 8 * 16 KiB. To force cuBLAS to avoid using workspaces, set CUBLAS_WORKSPACE_CONFIG=:0:0.",
+      "loc": {
+        "heading": "cuBLAS workspaces#",
+        "lines": [
+          1920,
+          1923
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "By default ATen allocates a cuBLAS workspace per operation from the caching allocator; TORCH_CUBLAS_WORKSPACE_CACHE=1 keeps one per handle and stream.",
+      "quote": "By default, ATen allocates a cuBLAS workspace for each operation from the CUDA caching allocator and releases it when the operation returns. Set TORCH_CUBLAS_WORKSPACE_CACHE=1 to instead retain one workspace for each cuBLAS handle and CUDA stream",
+      "loc": {
+        "heading": "cuBLAS workspaces#",
+        "lines": [
+          1912,
+          1914
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "CUDA graph capture constraints: capture on a non-default stream, and CPU-GPU syncing ops such as .item() are prohibited; violations likely raise a runtime error.",
+      "quote": "Violating any of these will likely cause a runtime error: … Capture must occur on a non-default stream. … Ops that synchronize the CPU with the GPU (e.g., .item() calls) are prohibited.",
+      "loc": {
+        "heading": "Constraints#",
+        "lines": [
+          2225,
+          2237
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "torch.amp mixes float32 with a lower-precision type (lower_precision_fp), which is float16 or bfloat16.",
+      "quote": "torch.amp provides convenience methods for mixed precision, where some operations use the torch.float32 (float) datatype and other operations use lower precision floating point datatype (lower_precision_fp): torch.float16 (half) or torch.bfloat16.",
+      "loc": {
+        "heading": "Automatic Mixed Precision package - torch.amp#",
+        "lines": [
+          7657,
+          7659
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "float16 AMP training ordinarily uses autocast plus GradScaler; bfloat16 AMP on CPU uses only autocast.",
+      "quote": "Ordinarily, “automatic mixed precision training” with datatype of torch.float16 uses torch.autocast and torch.amp.GradScaler together … “automatic mixed precision training/inference” on CPU with datatype of torch.bfloat16 only uses torch.autocast.",
+      "loc": {
+        "heading": "Automatic Mixed Precision package - torch.amp#",
+        "lines": [
+          7663,
+          7668
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "torch.cuda.amp.* and torch.cpu.amp.* autocast and GradScaler are deprecated in favour of torch.amp.autocast(device) and torch.amp.GradScaler(device).",
+      "quote": "torch.cuda.amp.autocast(args...) and torch.cpu.amp.autocast(args...) is deprecated. Please use torch.amp.autocast(\"cuda\", args...) or torch.amp.autocast(\"cpu\", args...) instead. torch.cuda.amp.GradScaler(args...) and torch.cpu.amp.GradScaler(args...) is deprecated. Please use torch.amp.GradScaler(\"cuda\", args...) or torch.amp.GradScaler(\"cpu\", args...) instead.",
+      "loc": {
+        "heading": "Automatic Mixed Precision package - torch.amp#",
+        "lines": [
+          7672,
+          7673
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "With torch.compile, backward_pass_autocast defaults to \"same_as_forward\"; if backward runs outside autocast (the recommended pattern), set it to \"off\" for the compiled region.",
+      "quote": "When combining AMP with torch.compile, note that the default torch._functorch.config.backward_pass_autocast setting is \"same_as_forward\". This assumes the compiled backward runs under the same autocast context as the compiled forward. If you follow AMP’s recommended training pattern and run backward outside autocast, set torch._functorch.config.backward_pass_autocast to \"off\" for the compiled region.",
+      "loc": {
+        "heading": "Automatic Mixed Precision package - torch.amp#",
+        "lines": [
+          7677,
+          7682
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "Signature torch.autocast(device_type, dtype=None, enabled=True, cache_enabled=None).",
+      "quote": "class torch.autocast(device_type, dtype=None, enabled=True, cache_enabled=None)",
+      "loc": {
+        "heading": "Autocasting#",
+        "lines": [
+          7737,
+          7737
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S2",
+      "summary": "Do not call half()/bfloat16() on model or inputs under autocast; autocast should wrap only the forward pass and loss; backward under autocast is not recommended; backward ops use the forward op's autocast type.",
+      "quote": "You should not call half() or bfloat16() on your model(s) or inputs when using autocasting. autocast should wrap only the forward pass(es) of your network, including the loss computation(s). Backward passes under autocast are not recommended. Backward ops run in the same type that autocast used for corresponding forward ops.",
+      "loc": {
+        "heading": "Autocasting#",
+        "lines": [
+          7747,
+          7751
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S2",
+      "summary": "Autocast state is thread-local; a new thread must enter the context manager itself.",
+      "quote": "The autocast state is thread-local. If you want it enabled in a new thread, the context manager or decorator must be invoked in that thread.",
+      "loc": {
+        "heading": "Autocasting#",
+        "lines": [
+          7886,
+          7887
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S2",
+      "summary": "Default autocast dtype when dtype is None: float16 on CUDA, bfloat16 on CPU.",
+      "quote": "dtype (torch_dtype, optional) – Data type for ops run in autocast. It uses the default value (torch.float16 for CUDA and torch.bfloat16 for CPU), given by get_autocast_dtype(), if dtype is None.",
+      "loc": {
+        "heading": "Autocasting#",
+        "lines": [
+          7900,
+          7902
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S2",
+      "summary": "Gradient scaling multiplies the loss by a scale factor so small float16 gradients do not underflow; gradients should be unscaled before the optimizer updates parameters.",
+      "quote": "To prevent underflow, “gradient scaling” multiplies the network’s loss(es) by a scale factor and invokes a backward pass on the scaled loss(es). … Each parameter’s gradient (.grad attribute) should be unscaled before the optimizer updates the parameters, so the scale factor does not interfere with the learning rate.",
+      "loc": {
+        "heading": "Gradient Scaling#",
+        "lines": [
+          7974,
+          7980
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S2",
+      "summary": "The scale factor may drop below 1 (e.g. bf16-pretrained models overflowing fp16); GradScaler does not guarantee scale stays above 1.",
+      "quote": "the scale factor may decrease under 1 as an attempt to bring gradients to a number representable in the fp16 dynamic range. While one may expect the scale to always be above 1, our GradScaler does NOT make this guarantee to maintain performance.",
+      "loc": {
+        "heading": "Gradient Scaling#",
+        "lines": [
+          7986,
+          7988
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S2",
+      "summary": "Ops in float64 or non-floating dtypes are not eligible for autocast.",
+      "quote": "Ops that run in float64 or non-floating-point dtypes are not eligible, and will run in these types whether or not autocast is enabled.",
+      "loc": {
+        "heading": "Op Eligibility#",
+        "lines": [
+          8005,
+          8006
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S2",
+      "summary": "Only out-of-place ops and Tensor methods are eligible; in-place variants and out= calls run but are not autocast.",
+      "quote": "Only out-of-place ops and Tensor methods are eligible. In-place variants and calls that explicitly supply an out=... Tensor are allowed in autocast-enabled regions, but won’t go through autocasting. For example, in an autocast-enabled region a.addmm(b, c) can autocast, but a.addmm_(b, c) and a.addmm(b, c, out=d) cannot.",
+      "loc": {
+        "heading": "Op Eligibility#",
+        "lines": [
+          8008,
+          8012
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S2",
+      "summary": "Ops called with an explicit dtype= argument are not eligible.",
+      "quote": "Ops called with an explicit dtype=... argument are not eligible, and will produce output that respects the dtype argument.",
+      "loc": {
+        "heading": "Op Eligibility#",
+        "lines": [
+          8016,
+          8017
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S2",
+      "summary": "Unlisted ops are not autocast and run in their input type, though upstream autocast may change that type.",
+      "quote": "Ops not listed below do not go through autocasting. They run in the type defined by their inputs. However, autocasting may still change the type in which unlisted ops run if they’re downstream from autocasted ops.",
+      "loc": {
+        "heading": "CUDA Op-Specific Behavior#",
+        "lines": [
+          8026,
+          8028
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S2",
+      "summary": "CUDA ops autocast to float16 include matmul-family, convolutions, linear, mm, RNN cells.",
+      "quote": "__matmul__, addbmm, addmm, addmv, addr, baddbmm, bmm, chain_matmul, multi_dot, conv1d, conv2d, conv3d, conv_transpose1d, conv_transpose2d, conv_transpose3d, GRUCell, linear, LSTMCell, matmul, mm,",
+      "loc": {
+        "heading": "CUDA Ops that can autocast to float16#",
+        "lines": [
+          8036,
+          8055
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S2",
+      "summary": "CUDA ops autocast to float32 include exp/log family, losses, norms, softmax/log_softmax, sum, prod, pow, cumsum (list part 1).",
+      "quote": "acos, asin, binary_cross_entropy_with_logits, cosh, cosine_embedding_loss, cdist, cosine_similarity, cross_entropy, cumprod, cumsum, dist, erfinv, exp, expm1, group_norm, hinge_embedding_loss, kl_div, l1_loss, layer_norm,",
+      "loc": {
+        "heading": "CUDA Ops that can autocast to float32#",
+        "lines": [
+          8066,
+          8084
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S2",
+      "summary": "CUDA float32 autocast list, part 2 (losses, norm, softmax, sum, etc.).",
+      "quote": "mse_loss, multilabel_margin_loss, multi_margin_loss, nll_loss, norm, normalize, pdist, poisson_nll_loss, pow, prod, reciprocal, rsqrt, sinh, smooth_l1_loss, soft_margin_loss, softmax, softmin, softplus, sum,",
+      "loc": {
+        "heading": "CUDA Ops that can autocast to float32#",
+        "lines": [
+          8091,
+          8109
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S2",
+      "summary": "Promote-to-widest ops run in float16 only if all inputs are float16; any float32 input makes them run in float32.",
+      "quote": "These ops don’t require a particular dtype for stability, but take multiple inputs and require that the inputs’ dtypes match. If all of the inputs are float16, the op runs in float16. If any of the inputs is float32, autocast casts all inputs to float32 and runs the op in float32.",
+      "loc": {
+        "heading": "CUDA Ops that promote to the widest input type#",
+        "lines": [
+          8116,
+          8119
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S2",
+      "summary": "binary_cross_entropy and BCELoss raise an error in autocast regions; use binary_cross_entropy_with_logits / BCEWithLogitsLoss.",
+      "quote": "Therefore, binary_cross_entropy and BCELoss raise an error in autocast-enabled regions.",
+      "loc": {
+        "heading": "Prefer binary_cross_entropy_with_logits over binary_cross_entropy#",
+        "lines": [
+          8143,
+          8143
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S2",
+      "summary": "On CPU, unlisted ops are assumed stable in bfloat16, and float16 uses the same lists as bfloat16.",
+      "quote": "If an op is unlisted, we assume it’s numerically stable in bfloat16. If you believe an unlisted op is numerically unstable in bfloat16, please file an issue. float16 shares the lists of bfloat16.",
+      "loc": {
+        "heading": "CPU Op-Specific Behavior#",
+        "lines": [
+          8250,
+          8252
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S2",
+      "summary": "CPU ops autocast to bfloat16: convolutions, bmm, mm, linear, matmul, addmm family, prelu, scaled_dot_product_attention and more.",
+      "quote": "conv1d, conv2d, conv3d, bmm, mm, linalg_vecdot, baddbmm, addmm, addbmm, linear, matmul, _convolution, conv_tbc, mkldnn_rnn_layer, conv_transpose1d, conv_transpose2d, conv_transpose3d, prelu, scaled_dot_product_attention, _native_multi_head_attention",
+      "loc": {
+        "heading": "CPU Ops that can autocast to bfloat16#",
+        "lines": [
+          8257,
+          8276
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S3",
+      "summary": "The page is the PyTorch 2.15 documentation of torch.compile.",
+      "quote": "torch.compile — PyTorch 2.15 documentation",
+      "loc": {
+        "heading": "torch.compile — PyTorch 2.15 documentation",
+        "lines": [
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S3",
+      "summary": "torch.compile signature and defaults: fullgraph=False, dynamic=None, backend='inductor', mode=None, options=None, name=None, disable=False, dynamic_shapes=None.",
+      "quote": "torch.compile(model: Callable[[_InputT], _RetT], *, fullgraph: bool = False, dynamic: bool | None = None, backend: str | Callable[[...], Any] = 'inductor', mode: str | None = None, options: dict[str, str | int | bool | Callable[[...], Any]] | None = None, name: str | None = None, disable: bool = False, dynamic_shapes: Any = None)",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2119,
+          2119
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S3",
+      "summary": "torch.compile uses TorchDynamo plus a backend; nn.Module.compile() compiles a module in place.",
+      "quote": "Optimizes given model/function using TorchDynamo and specified backend. If you are compiling an torch.nn.Module, you can also use torch.nn.Module.compile() to compile the module inplace without changing its structure.",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2123,
+          2125
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S3",
+      "summary": "A frame is recompiled on guard failure; compiled results per frame are capped by torch._dynamo.config.recompile_limit (default 8), after which it falls back to eager; caches are per code object.",
+      "quote": "A single frame may be compiled multiple times if previous compiled results are not applicable for subsequent calls (this is called a “guard failure”), you can use TORCH_LOGS=guards to debug these situations. Multiple compiled results can be associated with a frame up to torch._dynamo.config.recompile_limit, which defaults to 8; at which point we will fall back to eager. Note that compile caches are per code object, not frame;",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2129,
+          2135
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S3",
+      "summary": "fullgraph=False (default) allows graph breaks; fullgraph=True requires one graph and raises on graph breaks.",
+      "quote": "fullgraph (bool) – If False (default), torch.compile attempts to discover compilable regions in the function that it will optimize. If True, then we require that the entire function be capturable into a single graph. If this is not possible (that is, if there are graph breaks), then this will raise an error.",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2142,
+          2145
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S3",
+      "summary": "dynamic=True compiles as dynamic as possible up front; False always specializes; None (default) detects dynamism and recompiles a more dynamic kernel.",
+      "quote": "dynamic (bool or None) – Use dynamic shape tracing. When this is True, we will up-front attempt to generate a kernel that is as dynamic as possible to avoid recompilations when sizes change. … When this is False, we will NEVER generate dynamic kernels, we will always specialize. By default (None), we automatically detect if dynamism has occurred and compile a more dynamic kernel upon recompile.",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2148,
+          2154
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S3",
+      "summary": "\"inductor\" is the default backend.",
+      "quote": "”inductor” is the default backend, which is a good balance between performance and overhead",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2159,
+          2159
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S3",
+      "summary": "Modes: default, reduce-overhead, max-autotune, max-autotune-no-cudagraphs; \"default\" is the default.",
+      "quote": "Can be either “default”, “reduce-overhead”, “max-autotune” or “max-autotune-no-cudagraphs” ”default” is the default mode, which is a good balance between performance and overhead",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2169,
+          2171
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S3",
+      "summary": "reduce-overhead uses CUDA graphs, may use more memory, and only reduces overhead for CUDA-only graphs that do not mutate inputs.",
+      "quote": "”reduce-overhead” is a mode that reduces the overhead of python with CUDA graphs, useful for small batches. Reduction of overhead can come at the cost of more memory usage, as we will cache the workspace memory required for the invocation so that we do not have to reallocate it on subsequent runs. Reduction of overhead is not guaranteed to work; today, we only reduce overhead for CUDA only graphs which do not mutate inputs.",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2173,
+          2177
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S3",
+      "summary": "max-autotune uses Triton/template matmuls and Triton convolutions and enables CUDA graphs by default on GPU; max-autotune-no-cudagraphs is the same without CUDA graphs.",
+      "quote": "”max-autotune” is a mode that leverages Triton or template based matrix multiplications on supported devices and Triton based convolutions on GPU. It enables CUDA graphs by default on GPU. ”max-autotune-no-cudagraphs” is a mode similar to “max-autotune” but without CUDA graphs",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2181,
+          2185
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S3",
+      "summary": "Parameter list documents recompile_limit per call (None uses the global default 8); with fullgraph=True exceeding it raises FailOnRecompileLimitHit.",
+      "quote": "recompile_limit (int or None) – Maximum number of recompilations allowed for this torch.compile() call before falling back to eager. If None (default), uses the global torch._dynamo.config.recompile_limit (default 8). With fullgraph=True, exceeding the limit raises FailOnRecompileLimitHit.",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2221,
+          2224
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S3",
+      "summary": "By default all torch.compile calls on one function share compiled entries, so recompilations count against each other's limit, unless isolate_recompiles=True (default False).",
+      "quote": "By default, all torch.compile() calls on the same function share a single set of compiled entries, so one call’s recompilations count against every other call’s limit. With isolate_recompiles=True, each call gets its own isolated set of entries.",
+      "loc": {
+        "heading": "torch.compile#",
+        "lines": [
+          2227,
+          2230
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S4",
+      "summary": "Fully reproducible results are not guaranteed across releases, commits or platforms, nor between CPU and GPU even with identical seeds.",
+      "quote": "Completely reproducible results are not guaranteed across PyTorch releases, individual commits, or different platforms. Furthermore, results may not be reproducible between CPU and GPU executions, even when using identical seeds.",
+      "loc": {
+        "heading": "Reproducibility#",
+        "lines": [
+          887,
+          889
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S4",
+      "summary": "Deterministic operations are often slower than nondeterministic ones.",
+      "quote": "Deterministic operations are often slower than nondeterministic operations, so single-run performance may decrease for your model.",
+      "loc": {
+        "heading": "Reproducibility#",
+        "lines": [
+          900,
+          901
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S4",
+      "summary": "torch.manual_seed() seeds the RNG for all devices, CPU and CUDA.",
+      "quote": "You can use torch.manual_seed() to seed the RNG for all devices (both CPU and CUDA):",
+      "loc": {
+        "heading": "PyTorch random number generator#",
+        "lines": [
+          909,
+          910
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S4",
+      "summary": "cuDNN benchmarking may pick different algorithms across runs; cudnn.benchmark = False makes cuDNN select an algorithm deterministically, possibly slower.",
+      "quote": "Due to benchmarking noise and different hardware, the benchmark may select different algorithms on subsequent runs, even on the same machine. Disabling the benchmarking feature with torch.backends.cudnn.benchmark = False causes cuDNN to deterministically select an algorithm, possibly at the cost of reduced performance.",
+      "loc": {
+        "heading": "CUDA convolution benchmarking#",
+        "lines": [
+          956,
+          961
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S4",
+      "summary": "use_deterministic_algorithms() selects deterministic algorithms where available and raises for ops known to be nondeterministic without an alternative.",
+      "quote": "torch.use_deterministic_algorithms() lets you configure PyTorch to use deterministic algorithms instead of nondeterministic ones where available, and to throw an error if an operation is known to be nondeterministic (and without a deterministic alternative).",
+      "loc": {
+        "heading": "Avoiding nondeterministic algorithms#",
+        "lines": [
+          972,
+          975
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S4",
+      "summary": "The chosen cuDNN convolution algorithm may itself be nondeterministic unless use_deterministic_algorithms(True) or cudnn.deterministic = True; the latter controls only this.",
+      "quote": "that algorithm itself may be nondeterministic, unless either torch.use_deterministic_algorithms(True) or torch.backends.cudnn.deterministic = True is set. The latter setting controls only this behavior, unlike torch.use_deterministic_algorithms() which will make other PyTorch operations behave deterministically, too.",
+      "loc": {
+        "heading": "CUDA convolution determinism#",
+        "lines": [
+          1009,
+          1014
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S4",
+      "summary": "With warn_only=True the fused SDPA backends only warn and keep nondeterministic paths; warn_only=False is needed to enforce determinism.",
+      "quote": "When torch.use_deterministic_algorithms(True, warn_only=True) is set, the fused backends (Flash, Efficient, and cuDNN) emit a one-time warning but still use their default non-deterministic code paths. To actually enforce determinism, pass warn_only=False.",
+      "loc": {
+        "heading": "CUDA Scaled Dot Product Attention#",
+        "lines": [
+          1097,
+          1100
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S4",
+      "summary": "Bitwise-identical results across SDPA backends are not guaranteed.",
+      "quote": "Bitwise matching numerics across different SDPA backends are not guaranteed, even for the same inputs and dtype.",
+      "loc": {
+        "heading": "CUDA Scaled Dot Product Attention#",
+        "lines": [
+          1104,
+          1105
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S4",
+      "summary": "fill_uninitialized_memory defaults to True and fills uninitialized memory when deterministic algorithms are on.",
+      "quote": "torch.utils.deterministic.fill_uninitialized_memory is set to True by default, which will fill the uninitialized memory with a known value if torch.use_deterministic_algorithms(True) is set.",
+      "loc": {
+        "heading": "Filling uninitialized memory#",
+        "lines": [
+          1146,
+          1148
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "The older torch.autograd profiler API is legacy and will be deprecated.",
+      "quote": "An earlier version of the API in torch.autograd module is considered legacy and will be deprecated.",
+      "loc": {
+        "heading": "Overview#",
+        "lines": [
+          7665,
+          7665
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S5",
+      "summary": "schedule(wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0): skip skip_first steps, then cycles of wait, warmup, active; repeat=0 cycles until profiling ends.",
+      "quote": "torch.profiler.profiler.schedule(*, wait, warmup, active, repeat=0, skip_first=0, skip_first_wait=0)[source]# Returns a callable that can be used as profiler schedule argument. The profiler will skip the first skip_first steps, then wait for wait steps, then do the warmup for the next warmup steps, then do the active recording for the next active steps and then repeat the cycle starting with wait steps. The optional number of cycles is specified with the repeat parameter, the zero value means that the cycles will continue until the profiling is finished.",
+      "loc": {
+        "heading": "Overview#",
+        "lines": [
+          7667,
+          7673
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S5",
+      "summary": "The profiler uses CUPTI for CUDA kernels; without CUPTI it falls back to legacy CUDA profiling, with CUDA time in the table but not in the JSON trace.",
+      "quote": "Note: profiler uses CUPTI library to trace on-device CUDA kernels. In case when CUDA is enabled but CUPTI is not available, passing ProfilerActivity.CUDA to profiler results in using the legacy CUDA profiling code (same as in the legacy torch.autograd.profiler). This, in turn, results in including CUDA time in the profiler table output, but not in the JSON trace.",
+      "loc": {
+        "heading": "Overview#",
+        "lines": [
+          7690,
+          7695
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S5",
+      "summary": "tensorboard_trace_handler writes trace files to a directory usable as a TensorBoard logdir; worker_name defaults to [hostname]_[pid].",
+      "quote": "Outputs tracing files to directory of dir_name, then that directory can be directly delivered to tensorboard as logdir. worker_name should be unique for each worker in distributed scenario, it will be set to ‘[hostname]_[pid]’ by default.",
+      "loc": {
+        "heading": "Overview#",
+        "lines": [
+          7699,
+          7702
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S5",
+      "summary": "torch.profiler.profile keyword-only signature with defaults (record_shapes, profile_memory, with_stack, with_flops all False).",
+      "quote": "class torch.profiler.profile(*, activities=None, schedule=None, on_trace_ready=None, record_shapes=False, profile_memory=False, with_stack=False, with_flops=False, with_modules=False, experimental_config=None, execution_trace_observer=None, acc_events=False, custom_trace_id_callback=None, post_processing_timeout_s=None)",
+      "loc": {
+        "heading": "API Reference#",
+        "lines": [
+          7706,
+          7706
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S5",
+      "summary": "Default activities: CPU plus CUDA or XPU when available.",
+      "quote": "Default value: ProfilerActivity.CPU and (when available) ProfilerActivity.CUDA or (when available) ProfilerActivity.XPU.",
+      "loc": {
+        "heading": "API Reference#",
+        "lines": [
+          7716,
+          7717
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S5",
+      "summary": "on_trace_ready is called at the end of each cycle (RECORD_AND_SAVE) with the profile instance.",
+      "quote": "on_trace_ready (Callable) – callable invoked at the end of each profiling cycle (when schedule returns ProfilerAction.RECORD_AND_SAVE). Receives the profile instance as its only argument, typically used to export the trace (e.g. via export_chrome_trace()) or print a summary.",
+      "loc": {
+        "heading": "API Reference#",
+        "lines": [
+          7732,
+          7735
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S5",
+      "summary": "Without a schedule the profiler records all events for the whole context.",
+      "quote": "The default schedule simply records all the events continuously for the duration of the context manager.",
+      "loc": {
+        "heading": "API Reference#",
+        "lines": [
+          7782,
+          7783
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S5",
+      "summary": "Shape and stack tracing add overhead; record_shapes=True holds tensor references and may add copies.",
+      "quote": "Enabling shape and stack tracing results in additional overhead. When record_shapes=True is specified, profiler will temporarily hold references to the tensors; that may further prevent certain optimizations that depend on the reference count and introduce extra tensor copies.",
+      "loc": {
+        "heading": "API Reference#",
+        "lines": [
+          7801,
+          7804
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S5",
+      "summary": "With a schedule, p.step() must be called each iteration to tell the profiler a new step started.",
+      "quote": "# send a signal to the profiler that the next iteration has started p.step()",
+      "loc": {
+        "heading": "API Reference#",
+        "lines": [
+          7847,
+          7848
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S6",
+      "summary": "Stable is the most tested supported version; Preview builds are nightly and not fully tested.",
+      "quote": "Stable represents the most currently tested and supported version of PyTorch. This should be suitable for many users. Preview is available if you want the latest, not fully tested and supported, builds that are generated nightly.",
+      "loc": {
+        "heading": "Start Locally",
+        "lines": [
+          135,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S6",
+      "summary": "Banner: latest stable requires Python 3.11 or later.",
+      "quote": "NOTE: Latest Stable PyTorch requires Python 3.11 or later.",
+      "loc": {
+        "heading": "Start Locally",
+        "lines": [
+          140,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S6",
+      "summary": "The saved static selector labels the Stable build as 2.7.0.",
+      "quote": "Stable (2.7.0)",
+      "loc": {
+        "heading": "Start Locally",
+        "lines": [
+          156,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S6",
+      "summary": "Windows section: only Python 3.10-3.14 supported; Python 2 not supported.",
+      "quote": "Currently, PyTorch on Windows only supports Python 3.10-3.14; Python 2.x is not supported.",
+      "loc": {
+        "heading": "Installing on Windows",
+        "lines": [
+          399,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S6",
+      "summary": "Linux: supported on distributions with glibc >= 2.28.",
+      "quote": "PyTorch is supported on Linux distributions that use glibc >= v2.28, which include the following:",
+      "loc": {
+        "heading": "Supported Linux Distributions",
+        "lines": [
+          273,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S6",
+      "summary": "Without a CUDA/ROCm GPU, choose Compute Platform: CPU in the selector.",
+      "quote": "To install PyTorch via pip, and do not have a CUDA-capable or ROCm-capable system or do not require CUDA/ROCm (i.e. GPU support), in the above selector, choose OS: Linux, Package: Pip, Language: Python and Compute Platform: CPU.",
+      "loc": {
+        "heading": "No CUDA",
+        "lines": [
+          331,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S6",
+      "summary": "With a CUDA system choose the CUDA version suited to the machine; often the latest is better.",
+      "quote": "To install PyTorch via pip, and do have a CUDA-capable system, in the above selector, choose OS: Linux, Package: Pip, Language: Python and the CUDA version suited to your machine. Often, the latest CUDA version is better.",
+      "loc": {
+        "heading": "With CUDA",
+        "lines": [
+          336,
+          336
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S6",
+      "summary": "torch.cuda.is_available() checks whether the GPU driver and CUDA/ROCm are accessible; ROCm builds use the same Python API.",
+      "quote": "to check if your GPU driver and CUDA/ROCm is enabled and accessible by PyTorch, run the following commands to return whether or not the GPU driver is enabled (the ROCm build of PyTorch uses the same semantics at the python API level link, so the below commands should also work for ROCm): import torch torch.cuda.is_available()",
+      "loc": {
+        "heading": "Verification",
+        "lines": [
+          360,
+          363
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S7",
+      "summary": "use_deterministic_algorithms(mode, *, warn_only=False): ops use deterministic algorithms when available, otherwise raise RuntimeError.",
+      "quote": "Sets whether PyTorch operations must use “deterministic” algorithms. That is, algorithms which, given the same input, and when run on the same software and hardware, always produce the same output. When enabled, operations will use deterministic algorithms when available, and if only nondeterministic algorithms are available they will throw a RuntimeError when called.",
+      "loc": {
+        "heading": "torch.use_deterministic_algorithms#",
+        "lines": [
+          2121,
+          2126
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S7",
+      "summary": "This setting alone is not always enough for reproducibility.",
+      "quote": "This setting alone is not always enough to make an application reproducible.",
+      "loc": {
+        "heading": "torch.use_deterministic_algorithms#",
+        "lines": [
+          2130,
+          2131
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S7",
+      "summary": "Some ops switch to deterministic versions with mode=True, e.g. CUDA convolutions, CUDA scatter_add_, CUDA index_add.",
+      "quote": "The following normally-nondeterministic operations will act deterministically when mode=True: torch.nn.Conv1d when called on CUDA tensor",
+      "loc": {
+        "heading": "torch.use_deterministic_algorithms#",
+        "lines": [
+          2138,
+          2141
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S7",
+      "summary": "Ops that raise RuntimeError with mode=True include backward of CUDA AvgPool3d and AdaptiveAvgPool2d.",
+      "quote": "The following normally-nondeterministic operations will throw a RuntimeError when mode=True: torch.nn.AvgPool3d when attempting to differentiate a CUDA tensor torch.nn.AdaptiveAvgPool2d when attempting to differentiate a CUDA tensor",
+      "loc": {
+        "heading": "torch.use_deterministic_algorithms#",
+        "lines": [
+          2194,
+          2199
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S7",
+      "summary": "Also raising: NLLLoss on CUDA, histc on CUDA, bincount with weights on CUDA, median with indices on CUDA.",
+      "quote": "torch.nn.NLLLoss when called on a CUDA tensor … torch.histc() when called on a CUDA tensor … torch.median() with indices output when called on a CUDA tensor",
+      "loc": {
+        "heading": "torch.use_deterministic_algorithms#",
+        "lines": [
+          2232,
+          2248
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S7",
+      "summary": "Turning it on also turns on Inductor deterministic mode, which avoids on-device benchmarking that changes numerics.",
+      "quote": "When this setting is turned on, the Inductor deterministic mode is also tuned on automatically. In deterministic mode, Inductor would avoid doing on device benchmarking that affect numerics.",
+      "loc": {
+        "heading": "torch.use_deterministic_algorithms#",
+        "lines": [
+          2284,
+          2286
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S7",
+      "summary": "The flag does not catch nondeterminism from in-place ops on tensors with internal memory overlap.",
+      "quote": "This flag does not detect or prevent nondeterministic behavior caused by calling an inplace operation on a tensor with an internal memory overlap or by giving such a tensor as the out argument for an operation.",
+      "loc": {
+        "heading": "torch.use_deterministic_algorithms#",
+        "lines": [
+          2310,
+          2313
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S7",
+      "summary": "warn_only=True turns the errors into warnings; default False.",
+      "quote": "warn_only (bool, optional) – If True, operations that do not have a deterministic implementation will throw a warning instead of an error. Default: False",
+      "loc": {
+        "heading": "torch.use_deterministic_algorithms#",
+        "lines": [
+          2324,
+          2326
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S8",
+      "summary": "Typical loop: scaler.scale(loss).backward(); scaler.step(optimizer) unscales and skips optimizer.step() on inf/NaN; scaler.update() updates the scale.",
+      "quote": "scaler.step() first unscales the gradients of the optimizer's assigned params. … If these gradients do not contain infs or NaNs, optimizer.step() is then called, … otherwise, optimizer.step() is skipped.",
+      "loc": {
+        "heading": "Typical Mixed Precision Training#",
+        "lines": [
+          956,
+          962
+        ]
+      }
+    },
+    {
+      "id": "F98",
+      "source": "S8",
+      "summary": "Gradients must be unscaled before inspecting or modifying them (e.g. clipping), otherwise the clipping threshold applies to scaled values.",
+      "quote": "If you wish to modify or inspect the parameters’ .grad attributes between backward() and scaler.step(optimizer), you should unscale them first.",
+      "loc": {
+        "heading": "Working with Unscaled Gradients#",
+        "lines": [
+          966,
+          968
+        ]
+      }
+    },
+    {
+      "id": "F99",
+      "source": "S8",
+      "summary": "Clipping order: unscale_(optimizer), then clip_grad_norm_, then scaler.step (which still skips on inf/NaN), then update.",
+      "quote": "Since the gradients of optimizer's assigned params are unscaled, clips as usual: … torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm) … optimizer's gradients are already unscaled, so scaler.step does not unscale them, … although it still skips optimizer.step() if the gradients contain infs or NaNs.",
+      "loc": {
+        "heading": "Gradient clipping#",
+        "lines": [
+          994,
+          1001
+        ]
+      }
+    },
+    {
+      "id": "F100",
+      "source": "S8",
+      "summary": "unscale_ should be called once per optimizer per step, after all grads are accumulated; calling it twice raises RuntimeError.",
+      "quote": "unscale_ should only be called once per optimizer per step call, and only after all gradients for that optimizer’s assigned parameters have been accumulated. Calling unscale_ twice for a given optimizer between each step triggers a RuntimeError.",
+      "loc": {
+        "heading": "Gradient clipping#",
+        "lines": [
+          1012,
+          1014
+        ]
+      }
+    },
+    {
+      "id": "F101",
+      "source": "S8",
+      "summary": "With accumulation, inf/NaN checks, skipping and scale updates happen per effective batch; grads stay scaled and the scale constant during accumulation.",
+      "quote": "The scale should be calibrated for the effective batch, which means inf/NaN checking, step skipping if inf/NaN grads are found, and scale updates should occur at effective-batch granularity. Also, grads should remain scaled, and the scale factor should remain constant, while grads for a given effective batch are accumulated.",
+      "loc": {
+        "heading": "Gradient accumulation#",
+        "lines": [
+          1021,
+          1024
+        ]
+      }
+    },
+    {
+      "id": "F102",
+      "source": "S8",
+      "summary": "Under accumulation, call unscale_ just before step after all grads are accumulated, and update only at the end of iterations that stepped.",
+      "quote": "Therefore, if you want to unscale_ grads (e.g., to allow clipping unscaled grads), call unscale_ just before step, after all (scaled) grads for the upcoming step have been accumulated. Also, only call update at the end of iterations where you called step for a full effective batch:",
+      "loc": {
+        "heading": "Gradient accumulation#",
+        "lines": [
+          1028,
+          1031
+        ]
+      }
+    },
+    {
+      "id": "F103",
+      "source": "S8",
+      "summary": "Multiple losses: scale each one; multiple optimizers: unscale_ any individually and step each individually.",
+      "quote": "If your network has multiple losses, you must call scaler.scale on each of them individually. If your network has multiple optimizers, you may call scaler.unscale_ on any of them individually, and you must call scaler.step on each of them individually.",
+      "loc": {
+        "heading": "Working with Multiple Models, Losses, and Optimizers#",
+        "lines": [
+          1133,
+          1135
+        ]
+      }
+    },
+    {
+      "id": "F104",
+      "source": "S9",
+      "summary": "Inf/NaN found: step skips optimizer.step() and update multiplies scale by backoff_factor; otherwise after growth_interval consecutive unskipped iterations update multiplies by growth_factor.",
+      "quote": "If infs/NaNs are found, ``scaler.step(optimizer)`` skips the underlying ``optimizer.step()`` (so the params themselves remain uncorrupted) and ``update()`` multiplies the scale by ``backoff_factor``. … If no infs/NaNs are found, ``scaler.step(optimizer)`` runs the underlying ``optimizer.step()`` as usual. If ``growth_interval`` unskipped iterations occur consecutively, ``update()`` multiplies the scale by ``growth_factor``.",
+      "loc": {
+        "heading": "class GradScaler:",
+        "lines": [
+          100,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F105",
+      "source": "S9",
+      "summary": "Skipped steps are common in the first iterations while the scale calibrates, then rare.",
+      "quote": "The scale factor often causes infs/NaNs to appear in gradients for the first few iterations as its value calibrates.  ``scaler.step`` will skip the underlying ``optimizer.step()`` for these iterations.  After that, step skipping should occur rarely (once every few hundred or thousand iterations).",
+      "loc": {
+        "heading": "class GradScaler:",
+        "lines": [
+          107,
+          109
+        ]
+      }
+    },
+    {
+      "id": "F106",
+      "source": "S9",
+      "summary": "GradScaler defaults: device='cuda', init_scale=2**16, growth_factor=2.0, backoff_factor=0.5, growth_interval=2000, enabled=True.",
+      "quote": "device: str = \"cuda\", init_scale: float = 2.0**16, growth_factor: float = 2.0, backoff_factor: float = 0.5, growth_interval: int = 2000, enabled: bool = True,",
+      "loc": {
+        "heading": "class GradScaler:",
+        "lines": [
+          129,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F107",
+      "source": "S9",
+      "summary": "If enabled on cuda but CUDA is unavailable, GradScaler warns and disables itself; enabled=False makes step() call optimizer.step() and other methods no-ops.",
+      "quote": "\"torch.cuda.amp.GradScaler is enabled, but CUDA is not available.  Disabling.\",",
+      "loc": {
+        "heading": "class GradScaler:",
+        "lines": [
+          141,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F108",
+      "source": "S9",
+      "summary": "unscale_ is optional: without it, step() unscales automatically; unscale_ does not cause a CPU-GPU sync.",
+      "quote": "If :meth:`unscale_` is not called explicitly, gradients will be unscaled automatically during :meth:`step`.",
+      "loc": {
+        "heading": "def unscale_(self, optimizer: torch.optim.Optimizer) -> None:",
+        "lines": [
+          313,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F109",
+      "source": "S9",
+      "summary": "unscale_ does not incur a CPU-GPU sync.",
+      "quote": ":meth:`unscale_` does not incur a CPU-GPU sync.",
+      "loc": {
+        "heading": "def unscale_(self, optimizer: torch.optim.Optimizer) -> None:",
+        "lines": [
+          328,
+          328
+        ]
+      }
+    },
+    {
+      "id": "F110",
+      "source": "S9",
+      "summary": "Closures are not supported in scaler.step.",
+      "quote": "Closure use is not currently supported.",
+      "loc": {
+        "heading": "def step(",
+        "lines": [
+          401,
+          401
+        ]
+      }
+    },
+    {
+      "id": "F111",
+      "source": "S9",
+      "summary": "update() should be called only at the end of the iteration, after step() for all optimizers; the scale is not checked to stay above 1.",
+      "quote": ":meth:`update` should only be called at the end of the iteration, after ``scaler.step(optimizer)`` has been invoked for all optimizers used this iteration.",
+      "loc": {
+        "heading": "def update(self, new_scale: float | torch.Tensor | None = None) -> None:",
+        "lines": [
+          504,
+          505
+        ]
+      }
+    },
+    {
+      "id": "F112",
+      "source": "S10",
+      "summary": "Dynamo traces Python into an FX graph, residual bytecode and guards (conditions under which they are valid).",
+      "quote": "Dynamo, torch.compile’s frontend, performs tracing to capture the semantics of a Python function (and its nested function calls) into a linear sequence of operations (the “(FX) graph”), residual bytecode, and “guards” (a list of conditions under which the graph and bytecode are valid).",
+      "loc": {
+        "heading": "Summary:",
+        "lines": [
+          889,
+          891
+        ]
+      }
+    },
+    {
+      "id": "F113",
+      "source": "S10",
+      "summary": "A graph break compiles the graph so far, runs the untraceable code in Python, then resumes tracing into a new graph.",
+      "quote": "When encountering code that can’t be traced, a “graph break” occurs. In the default torch.compile settings, a graph break involves compiling the FX graph that has been determined so far, running the unsupported code in regular Python, then resuming tracing after the unsupported code with a new FX graph.",
+      "loc": {
+        "heading": "Graph Breaks#",
+        "lines": [
+          918,
+          920
+        ]
+      }
+    },
+    {
+      "id": "F114",
+      "source": "S10",
+      "summary": "Graph breaks may occur on data-dependent if-statements, many Python built-ins and C functions.",
+      "quote": "Graph breaks may occur on things like: Data-dependent if-statements Many Python built-in functions C functions",
+      "loc": {
+        "heading": "Graph Breaks#",
+        "lines": [
+          927,
+          933
+        ]
+      }
+    },
+    {
+      "id": "F115",
+      "source": "S10",
+      "summary": "Guards are runtime checks of tracing assumptions, run on every call; they add per-call overhead.",
+      "quote": "During tracing, we generate “guards”, which are runtime checks for these assumptions. Guards are run in future calls to the compiled function to determine if we can reuse previously compiled code. Examples of runtime checks are constant values, types, and object IDs. Because guards run on every call, they add some per-call overhead.",
+      "loc": {
+        "heading": "Guards#",
+        "lines": [
+          963,
+          967
+        ]
+      }
+    },
+    {
+      "id": "F116",
+      "source": "S10",
+      "summary": "When guards fail for all compiled versions, the function is recompiled (e.g. a changed input shape).",
+      "quote": "If the guards fail for every instance of previously compiled code, then torch.compile must “recompile” the function, requiring the original code to be traced again.",
+      "loc": {
+        "heading": "Recompilations#",
+        "lines": [
+          980,
+          981
+        ]
+      }
+    },
+    {
+      "id": "F117",
+      "source": "S10",
+      "summary": "Shapes start static; with dynamic=None automatic dynamic shapes recompile with dynamic shapes on a shape mismatch.",
+      "quote": "By default, automatic dynamic shapes are enabled in torch.compile(dynamic=None) - if compilation fails due to shape mismatch, recompilation is attempted with dynamic shapes. Dynamic shapes can also be fully enabled (dynamic=True) or disabled (dynamic=False).",
+      "loc": {
+        "heading": "Dynamic Shapes#",
+        "lines": [
+          996,
+          997
+        ]
+      }
+    },
+    {
+      "id": "F118",
+      "source": "S11",
+      "summary": "torch.memory_format describes how a tensor is or will be laid out in memory.",
+      "quote": "A torch.memory_format is an object representing the memory format on which a torch.Tensor is or will be allocated.",
+      "loc": {
+        "heading": "torch.memory_format#",
+        "lines": [
+          8110,
+          8111
+        ]
+      }
+    },
+    {
+      "id": "F119",
+      "source": "S11",
+      "summary": "contiguous_format: dense, strides decreasing. channels_last: dense with NHWC stride order (channel stride 1).",
+      "quote": "torch.contiguous_format: Tensor is or will be allocated in dense non-overlapping memory. Strides represented by values in decreasing order. torch.channels_last: Tensor is or will be allocated in dense non-overlapping memory. Strides represented by values in strides[0] > strides[2] > strides[3] > strides[1] == 1 aka NHWC order.",
+      "loc": {
+        "heading": "torch.memory_format#",
+        "lines": [
+          8115,
+          8120
+        ]
+      }
+    },
+    {
+      "id": "F120",
+      "source": "S11",
+      "summary": "channels_last_3d: NDHWC stride order.",
+      "quote": "torch.channels_last_3d: Tensor is or will be allocated in dense non-overlapping memory. Strides represented by values in strides[0] > strides[2] > strides[3] > strides[4] > strides[1] == 1 aka NDHWC order.",
+      "loc": {
+        "heading": "torch.memory_format#",
+        "lines": [
+          8122,
+          8124
+        ]
+      }
+    },
+    {
+      "id": "F121",
+      "source": "S11",
+      "summary": "preserve_format (e.g. in clone) copies input strides if the input is dense non-overlapping, else falls back to contiguous_format.",
+      "quote": "torch.preserve_format: Used in functions like clone to preserve the memory format of the input tensor. If input tensor is allocated in dense non-overlapping memory, the output tensor strides will be copied from the input. Otherwise output strides will follow torch.contiguous_format",
+      "loc": {
+        "heading": "torch.memory_format#",
+        "lines": [
+          8126,
+          8129
+        ]
+      }
+    },
+    {
+      "id": "F122",
+      "source": "S6",
+      "summary": "The saved static selector lists compute platforms CUDA 11.8, CUDA 12.6, CUDA 12.8, ROCm 6.3 and CPU.",
+      "quote": "CUDA 11.8 CUDA 12.6 CUDA 12.8 ROCm 6.3 CPU",
+      "loc": {
+        "heading": "Start Locally",
+        "lines": [
+          184,
+          192
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "supported Python versions on the install page",
+      "facts": [
+        "F82",
+        "F84"
+      ],
+      "note": "the banner says latest stable requires Python 3.11+, the Windows section (and macOS/Linux) says 3.10-3.14"
+    },
+    {
+      "id": "X2",
+      "topic": "current stable version and CUDA / ROCm variants",
+      "facts": [
+        "F83",
+        "F122",
+        "F50"
+      ],
+      "note": "the saved static selector shows Stable (2.7.0) with CUDA 11.8/12.6/12.8 and ROCm 6.3, while the docs are 2.15; the selector is likely filled by JavaScript, so its static text may be stale"
+    },
+    {
+      "id": "X3",
+      "topic": "is recompile_limit a torch.compile parameter?",
+      "facts": [
+        "F51",
+        "F60"
+      ],
+      "note": "the rendered signature has no recompile_limit / isolate_recompiles, but the parameter list documents both"
+    },
+    {
+      "id": "X4",
+      "topic": "backward pass under autocast",
+      "facts": [
+        "F34",
+        "F32"
+      ],
+      "note": "autocast docs say backward outside autocast; with torch.compile the default backward_pass_autocast assumes backward under the same autocast, so it must be set to \"off\""
+    }
+  ]
+}

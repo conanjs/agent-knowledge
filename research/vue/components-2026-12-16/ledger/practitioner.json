@@ -1,0 +1,1412 @@
+{
+  "profile": "practitioner",
+  "question": "For Vue 3.5 (vue 3.5.47) components with <script setup>: worked examples with real inputs and outputs for slots (default, named, conditional, dynamic, scoped, renderless), composables (useMouse, useFetch, toValue, conventions), template refs (useTemplateRef, v-for refs, function refs, component refs and defineExpose), async components (defineAsyncComponent, registration, loading/error components, delay, timeout) and Transition (six classes, named transitions, mode out-in, JavaScript hooks, appear).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/components/slots.html",
+      "cache": "cache/659d3d04ebd9.txt",
+      "fetched": "2026-12-16T08:35:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/guide/reusability/composables.html",
+      "cache": "cache/be48ef86ff31.txt",
+      "fetched": "2026-12-16T08:35:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/guide/essentials/template-refs.html",
+      "cache": "cache/fcc5bd628201.txt",
+      "fetched": "2026-12-16T08:35:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vuejs.org/guide/components/async.html",
+      "cache": "cache/e6007dc4a56d.txt",
+      "fetched": "2026-12-16T08:35:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://vuejs.org/guide/built-ins/transition.html",
+      "cache": "cache/a2d9e136cd1f.txt",
+      "fetched": "2026-12-16T08:35:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide on vuejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://blog.vuejs.org/posts/vue-3-5",
+      "cache": "cache/361722899f0e.txt",
+      "fetched": "2026-12-16T08:39:37Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Vue blog, 3.5 release announcement)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://vuejs.org/api/general.html",
+      "cache": "cache/74478c02bbdc.txt",
+      "fetched": "2026-12-16T08:39:38Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://vuejs.org/guide/typescript/composition-api.html",
+      "cache": "cache/6b49a3dd656b.txt",
+      "fetched": "2026-12-16T08:39:38Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, TypeScript with Composition API)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://vueuse.org/core/usemouse/",
+      "cache": "cache/0396eeacce2b.txt",
+      "fetched": "2026-12-16T08:39:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (VueUse docs, for facts about VueUse's useMouse only)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Default slot: the child's <slot> outlet marks where parent content goes; <FancyButton>Click me!</FancyButton> renders a button containing the text.",
+      "quote": "The <slot> element is a slot outlet that indicates where the parent-provided slot content should be rendered. And the final rendered DOM: html <button class=\"fancy-btn\">Click me!</button>",
+      "loc": {
+        "heading": "Slot Content and Outlet",
+        "lines": [
+          259,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Slot content is compiled in the parent's scope and cannot read the child's data.",
+      "quote": "Slot content does not have access to the child component's data. Expressions in Vue templates can only access the scope it is defined in, consistent with JavaScript's lexical scoping. In other words: Expressions in the parent template only have access to the parent scope; expressions in the child template only have access to the child scope.",
+      "loc": {
+        "heading": "Render Scope",
+        "lines": [
+          311,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "A child's <style scoped> does not apply to slotted content; style it from the parent or with :deep().",
+      "quote": "Because slot content is part of the parent's render scope, a <style scoped> block declared in the child component will not apply to it. If you need to style slotted content, do so from the parent component, or use the :deep() modifier in the child's scoped stylesheet",
+      "loc": {
+        "heading": "Render Scope",
+        "lines": [
+          317,
+          317
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Fallback content between <slot> tags renders only when the parent passes nothing: <SubmitButton /> gives 'Submit', <SubmitButton>Save</SubmitButton> gives 'Save'.",
+      "quote": "This will render the fallback content, \"Submit\": html <button type=\"submit\">Submit</button> But if we provide content: template <SubmitButton>Save</SubmitButton> Then the provided content will be rendered instead: html <button type=\"submit\">Save</button>",
+      "loc": {
+        "heading": "Fallback Content",
+        "lines": [
+          342,
+          355
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "A <slot> without a name attribute is the slot named 'default'.",
+      "quote": "A <slot> outlet without name implicitly has the name \"default\".",
+      "loc": {
+        "heading": "Named Slots",
+        "lines": [
+          393,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Named slot content is passed with <template v-slot:name>, shorthand #name.",
+      "quote": "v-slot has a dedicated shorthand #, so <template v-slot:header> can be shortened to just <template #header>.",
+      "loc": {
+        "heading": "Named Slots",
+        "lines": [
+          406,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "When a component has both default and named slots, top-level nodes outside any <template> go to the default slot.",
+      "quote": "When a component accepts both a default slot and named slots, all top-level non-<template> nodes are implicitly treated as content for the default slot.",
+      "loc": {
+        "heading": "Named Slots",
+        "lines": [
+          426,
+          426
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "BaseLayout example output: header, default and footer content land in <header>, <main> and <footer>.",
+      "quote": "The final rendered HTML will be: html <div class=\"container\"> <header> <h1>Here might be a page title</h1> </header> <main> <p>A paragraph for the main content.</p>",
+      "loc": {
+        "heading": "Named Slots",
+        "lines": [
+          443,
+          451
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Conditional slots: check $slots.<name> with v-if to render a wrapper only when that slot has content (Card example).",
+      "quote": "You can use the $slots property in combination with a v-if to achieve this. … <div v-if=\"$slots.header\" class=\"card-header\"> <slot name=\"header\" /> </div>",
+      "loc": {
+        "heading": "Conditional Slots",
+        "lines": [
+          486,
+          495
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Dynamic slot names use a dynamic directive argument on v-slot, long or shorthand form, under the dynamic-argument syntax rules.",
+      "quote": "Dynamic directive arguments also work on v-slot, allowing the definition of dynamic slot names: … <template #[dynamicSlotName]> … Do note the expression is subject to the syntax constraints of dynamic directive arguments.",
+      "loc": {
+        "heading": "Dynamic Slot Names",
+        "lines": [
+          511,
+          525
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Scoped slot: the child passes attributes on <slot> (text='hello', :count='1'); the parent receives them as the v-slot value.",
+      "quote": "<ChildComponent v-slot=\"receivedProps\"> {{ receivedProps.text }} {{ receivedProps.count }} </ChildComponent> … <slot text=\"hello\" :count=\"1\" />",
+      "loc": {
+        "heading": "Scoped Slots",
+        "lines": [
+          537,
+          547
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Slot props can be destructured in v-slot like function arguments.",
+      "quote": "Just like with function arguments, we can use destructuring in v-slot: template <ChildComponent v-slot=\"{ text, count }\">",
+      "loc": {
+        "heading": "Scoped Slots",
+        "lines": [
+          574,
+          577
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "The slot's name attribute is reserved and not passed as a slot prop: <slot name='header' message='hello' /> gives { message: 'hello' }.",
+      "quote": "Note the name of a slot won't be included in the props because it is reserved - so the resulting headerProps would be { message: 'hello' }.",
+      "loc": {
+        "heading": "Named Scoped Slots",
+        "lines": [
+          605,
+          605
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Mixing a scoped default slot with named slots requires an explicit <template #default>; v-slot on the component tag then fails to compile.",
+      "quote": "If you are mixing named slots with the default scoped slot, you need to use an explicit <template> tag for the default slot. Attempting to place the v-slot directive directly on the component will result in a compilation error.",
+      "loc": {
+        "heading": "Named Scoped Slots",
+        "lines": [
+          607,
+          607
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "FancyList: the parent styles each item through a scoped #item slot; the child renders the slot per item with v-bind passing the item object as slot props.",
+      "quote": "<template #item=\"{ body, username, likes }\"> … Inside <FancyList>, we can render the same <slot> multiple times with different item data (notice we are using v-bind to pass an object as slot props): template <ul> <li v-for=\"item in items\"> <slot name=\"item\" v-bind=\"item\" />",
+      "loc": {
+        "heading": "Fancy List Example",
+        "lines": [
+          646,
+          659
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "A renderless component only holds logic and hands all output to scoped slots; the MouseTracker example exposes x and y (the page shows usage only, the implementation is in the Playground).",
+      "quote": "We call this type of component a Renderless Component. An example renderless component could be one that encapsulates the logic of tracking the current mouse position: template <MouseTracker v-slot=\"{ x, y }\"> Mouse is at: {{ x }}, {{ y }} </MouseTracker>",
+      "loc": {
+        "heading": "Renderless Components",
+        "lines": [
+          671,
+          678
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "The page says composables do most renderless-component jobs more efficiently, while scoped slots remain useful when logic and visual output are both composed.",
+      "quote": "most of what can be achieved with Renderless Components can be achieved in a more efficient fashion with Composition API, without incurring the overhead of extra component nesting.",
+      "loc": {
+        "heading": "Renderless Components",
+        "lines": [
+          684,
+          684
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "A composable is a function using the Composition API to encapsulate and reuse stateful logic.",
+      "quote": "a \"composable\" is a function that leverages Vue's Composition API to encapsulate and reuse stateful logic.",
+      "loc": {
+        "heading": "What is a \"Composable\"?",
+        "lines": [
+          245,
+          245
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "useMouse holds x/y refs, adds a mousemove listener in onMounted, removes it in onUnmounted, and returns { x, y }.",
+      "quote": "by convention, composable function names start with \"use\" export function useMouse() { … onMounted(() => window.addEventListener('mousemove', update)) onUnmounted(() => window.removeEventListener('mousemove', update)) expose managed state as return value return { x, y }",
+      "loc": {
+        "heading": "Mouse Tracker Example",
+        "lines": [
+          282,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Used in <script setup> by destructuring; the page's rendered demo shows the initial output 'Mouse position is at: 0, 0'.",
+      "quote": "const { x, y } = useMouse() </script> <template>Mouse position is at: {{ x }}, {{ y }}</template> Mouse position is at: 0, 0",
+      "loc": {
+        "heading": "Mouse Tracker Example",
+        "lines": [
+          311,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Composables can nest: useEventListener(target, event, callback) wraps add/remove in onMounted/onUnmounted and useMouse is rebuilt on it.",
+      "quote": "export function useEventListener(target, event, callback) { … onMounted(() => target.addEventListener(event, callback)) onUnmounted(() => target.removeEventListener(event, callback))",
+      "loc": {
+        "heading": "Mouse Tracker Example",
+        "lines": [
+          331,
+          335
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Each component calling useMouse() gets its own x and y; shared state needs State Management instead.",
+      "quote": "Each component instance calling useMouse() will create its own copies of x and y state so they won't interfere with one another.",
+      "loc": {
+        "heading": "Mouse Tracker Example",
+        "lines": [
+          360,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Basic useFetch(url) creates data and error refs, runs fetch once, and returns { data, error }.",
+      "quote": "export function useFetch(url) { const data = ref(null) const error = ref(null) fetch(url) .then((res) => res.json()) .then((json) => (data.value = json)) .catch((err) => (error.value = err)) return { data, error }",
+      "loc": {
+        "heading": "Async State Example",
+        "lines": [
+          395,
+          404
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Inputs: useFetch should accept a ref (changing url.value re-fetches) or a getter such as () => `/posts/${props.id}`.",
+      "quote": "const url = ref('/initial-url') const { data, error } = useFetch(url) this should trigger a re-fetch url.value = '/new-url' … const { data, error } = useFetch(() => `/posts/${props.id}`)",
+      "loc": {
+        "heading": "Accepting Reactive State",
+        "lines": [
+          423,
+          434
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Refactored useFetch resets state, calls fetch(toValue(url)) and runs it inside watchEffect.",
+      "quote": "fetch(toValue(url)) .then((res) => res.json()) .then((json) => (data.value = json)) .catch((err) => (error.value = err)) } watchEffect(() => { fetchData() })",
+      "loc": {
+        "heading": "Accepting Reactive State",
+        "lines": [
+          452,
+          460
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "toValue() (added in 3.3) returns a ref's value, calls a getter, or returns other values as-is.",
+      "quote": "toValue() is an API added in 3.3. It is designed to normalize refs or getters into values. If the argument is a ref, it returns the ref's value; if the argument is a function, it will call the function and return its return value. Otherwise, it returns the argument as-is.",
+      "loc": {
+        "heading": "Accepting Reactive State",
+        "lines": [
+          465,
+          465
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "toValue(url) must be called inside the watchEffect callback so its dependencies are tracked; a plain string runs once, tracked deps re-run on change.",
+      "quote": "Notice that toValue(url) is called inside the watchEffect callback. This ensures that any reactive dependencies accessed during the toValue() normalization are tracked by the watcher. … If no dependencies are tracked (e.g. url is already a string), the effect runs only once; otherwise, it will re-run whenever a tracked dependency changes.",
+      "loc": {
+        "heading": "Accepting Reactive State",
+        "lines": [
+          467,
+          469
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S2",
+      "summary": "Naming convention: camelCase starting with 'use'.",
+      "quote": "It is a convention to name composable functions with camelCase names that start with \"use\".",
+      "loc": {
+        "heading": "Naming",
+        "lines": [
+          477,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S2",
+      "summary": "When a composable makes reactive effects from a ref/getter input, it must watch() it or call toValue() inside watchEffect().",
+      "quote": "If your composable creates reactive effects when the input is a ref or a getter, make sure to either explicitly watch the ref / getter with watch(), or call toValue() inside a watchEffect() so that it is properly tracked.",
+      "loc": {
+        "heading": "Input Arguments",
+        "lines": [
+          493,
+          493
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S2",
+      "summary": "Composables should return a plain non-reactive object of refs so destructuring keeps reactivity; returning reactive() loses it on destructure.",
+      "quote": "The recommended convention is for composables to always return a plain, non-reactive object containing multiple refs. This allows it to be destructured in components while retaining reactivity: … Returning a reactive object from a composable will cause such destructures to lose the reactivity connection to the state inside the composable, while the refs will retain that connection.",
+      "loc": {
+        "heading": "Return Values",
+        "lines": [
+          499,
+          505
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S2",
+      "summary": "To use results as object properties, wrap the returned object in reactive() so refs unwrap (mouse.x).",
+      "quote": "If you prefer to use returned state from composables as object properties, you can wrap the returned object with reactive() so that the refs are unwrapped. For example: js const mouse = reactive(useMouse())",
+      "loc": {
+        "heading": "Return Values",
+        "lines": [
+          507,
+          510
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S2",
+      "summary": "Side effects: with SSR, DOM effects go in post-mount hooks like onMounted(); clean side effects up in onUnmounted().",
+      "quote": "If you are working on an application that uses Server-Side Rendering (SSR), make sure to perform DOM-specific side effects in post-mount lifecycle hooks, e.g. onMounted(). … Remember to clean up side effects in onUnmounted(). For example, if a composable sets up a DOM event listener, it should remove that listener in onUnmounted()",
+      "loc": {
+        "heading": "Side Effects",
+        "lines": [
+          521,
+          523
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S2",
+      "summary": "Composables should be called only in <script setup> or setup(), synchronously; sometimes also in lifecycle hooks like onMounted().",
+      "quote": "Composables should only be called in <script setup> or the setup() hook. They should also be called synchronously in these contexts. In some cases, you can also call them in lifecycle hooks like onMounted().",
+      "loc": {
+        "heading": "Usage Restrictions",
+        "lines": [
+          527,
+          527
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S2",
+      "summary": "The reason: Vue needs the active component instance to register lifecycle hooks and link watchers for disposal on unmount.",
+      "quote": "These restrictions are important because these are the contexts where Vue is able to determine the current active component instance. Access to an active component instance is necessary so that: Lifecycle hooks can be registered to it. Watchers can be linked to it, so that they can be disposed when the instance is unmounted to prevent memory leaks.",
+      "loc": {
+        "heading": "Usage Restrictions",
+        "lines": [
+          529,
+          533
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S2",
+      "summary": "Only <script setup> allows calling composables after await, because the compiler restores the instance context.",
+      "quote": "<script setup> is the only place where you can call composables after using await. The compiler automatically restores the active instance context for you after the async operation.",
+      "loc": {
+        "heading": "Usage Restrictions",
+        "lines": [
+          537,
+          537
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S2",
+      "summary": "Composables avoid the extra component instances of renderless components; use composables for pure logic and components for logic plus layout.",
+      "quote": "The main advantage of composables over renderless components is that composables do not incur the extra component instance overhead. … The recommendation is to use composables when reusing pure logic, and use components when reusing both logic and visual layout.",
+      "loc": {
+        "heading": "vs. Renderless Components",
+        "lines": [
+          595,
+          597
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "useTemplateRef('my-input') pairs with ref=\"my-input\"; the element is available in onMounted (focus example).",
+      "quote": "// the first argument must match the ref value in the template const input = useTemplateRef('my-input') onMounted(() => { input.value.focus() }) </script> <template> <input ref=\"my-input\" />",
+      "loc": {
+        "heading": "Accessing the Refs",
+        "lines": [
+          246,
+          255
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "With TypeScript, IDE support and vue-tsc infer input.value's type from the element/component carrying the matching ref.",
+      "quote": "When using TypeScript, Vue's IDE support and vue-tsc will automatically infer the type of input.value based on what element or component the matching ref attribute is used on.",
+      "loc": {
+        "heading": "Accessing the Refs",
+        "lines": [
+          258,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "Before 3.5, a ref(null) whose variable name matches the ref attribute value was used instead.",
+      "quote": "In versions before 3.5 where useTemplateRef() was not introduced, we need to declare a ref with a name that matches the template ref attribute's value:",
+      "loc": {
+        "heading": "Accessing the Refs",
+        "lines": [
+          262,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "The ref is filled only after mount; watchers on it must handle null (not mounted yet or removed by v-if).",
+      "quote": "Note that you can only access the ref after the component is mounted. … If you are trying to watch the changes of a template ref, make sure to account for the case where the ref has null value:",
+      "loc": {
+        "heading": "Accessing the Refs",
+        "lines": [
+          309,
+          311
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "A ref on a child component gives its instance: useTemplateRef('child') with <Child ref=\"child\" />.",
+      "quote": "const childRef = useTemplateRef('child') onMounted(() => { childRef.value will hold an instance of <Child /> }) </script> <template> <Child ref=\"child\" />",
+      "loc": {
+        "heading": "Ref on Component",
+        "lines": [
+          335,
+          343
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "Component refs should be a last resort; props and emits are preferred for parent/child interaction.",
+      "quote": "component refs should be only used when absolutely needed - in most cases, you should try to implement parent / child interactions using the standard props and emit interfaces first.",
+      "loc": {
+        "heading": "Ref on Component",
+        "lines": [
+          382,
+          382
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "<script setup> components are private by default; the parent sees nothing unless the child uses defineExpose.",
+      "quote": "components using <script setup> are private by default: a parent component referencing a child component using <script setup> won't be able to access anything unless the child component chooses to expose a public interface using the defineExpose macro:",
+      "loc": {
+        "heading": "Ref on Component",
+        "lines": [
+          384,
+          384
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "defineExpose({ a, b }) with a = 1 and b = ref(2) gives the parent an instance shaped { a: number, b: number }, refs unwrapped; no import needed.",
+      "quote": "// Compiler macros, such as defineExpose, don't need to be imported defineExpose({ a, b }) </script> When a parent gets an instance of this component via template refs, the retrieved instance will be of the shape { a: number, b: number } (refs are automatically unwrapped just like on normal instances).",
+      "loc": {
+        "heading": "Ref on Component",
+        "lines": [
+          393,
+          400
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "defineExpose must be called before any await, or what it exposes after the await is not accessible.",
+      "quote": "Note that defineExpose must be called before any await operation. Otherwise, properties and methods exposed after the await operation will not be accessible.",
+      "loc": {
+        "heading": "Ref on Component",
+        "lines": [
+          402,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S3",
+      "summary": "Refs inside v-for (marked 'Requires v3.5 or above' for this form): useTemplateRef('items') with ref=\"items\" on the v-for element holds an array after mount.",
+      "quote": "Requires v3.5 or above When ref is used inside v-for, the corresponding ref should contain an Array value, which will be populated with the elements after mount:",
+      "loc": {
+        "heading": "Refs inside v-for",
+        "lines": [
+          431,
+          433
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S3",
+      "summary": "The v-for code: itemRefs = useTemplateRef('items'), logged in onMounted, with <li v-for=\"item in list\" ref=\"items\">.",
+      "quote": "const itemRefs = useTemplateRef('items') onMounted(() => console.log(itemRefs.value)) </script> <template> <ul> <li v-for=\"item in list\" ref=\"items\">",
+      "loc": {
+        "heading": "Refs inside v-for",
+        "lines": [
+          443,
+          450
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S3",
+      "summary": "The ref array order is not guaranteed to match the source array.",
+      "quote": "It should be noted that the ref array does not guarantee the same order as the source array.",
+      "loc": {
+        "heading": "Refs inside v-for",
+        "lines": [
+          511,
+          511
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S3",
+      "summary": "Function refs: :ref bound to a function called on each update with the element; the argument is null on unmount.",
+      "quote": "the ref attribute can also be bound to a function, which will be called on each component update and gives you full flexibility on where to store the element reference. The function receives the element reference as the first argument: … When the element is unmounted, the argument will be null.",
+      "loc": {
+        "heading": "Function Refs",
+        "lines": [
+          515,
+          520
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "defineAsyncComponent takes a loader returning a Promise; resolve with the component definition or reject(reason) on failure.",
+      "quote": "defineAsyncComponent accepts a loader function that returns a Promise. The Promise's resolve callback should be called when you have retrieved your component definition from the server. You can also call reject(reason) to indicate the load has failed.",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          246,
+          246
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "Usual form: loader returns import('./components/MyComponent.vue'); the wrapper loads only when rendered and forwards props and slots.",
+      "quote": "const AsyncComp = defineAsyncComponent(() => import('./components/MyComponent.vue') ) The resulting AsyncComp is a wrapper component that only calls the loader function when it is actually rendered on the page. In addition, it will pass along any props and slots to the inner component",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          253,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "Global registration through app.component() with defineAsyncComponent.",
+      "quote": "async components can be registered globally using app.component(): js app.component('MyComponent', defineAsyncComponent(() => import('./components/MyComponent.vue') ))",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          259,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "In <script setup> an async component is defined as a const and used directly in the template (<AdminPage />).",
+      "quote": "They can also be defined directly inside their parent component: vue <script setup> import { defineAsyncComponent } from 'vue' const AdminPage = defineAsyncComponent(() => import('./components/AdminPageComponent.vue') ) </script> <template> <AdminPage />",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          285,
+          297
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "Options form: loader, loadingComponent, delay (default 200ms), errorComponent, timeout (default Infinity; example 3000).",
+      "quote": "loader: () => import('./Foo.vue'), … loadingComponent: LoadingComponent, Delay before showing the loading component. Default: 200ms. delay: 200, … errorComponent: ErrorComponent, The error component will be displayed if a timeout is provided and exceeded. Default: Infinity. timeout: 3000",
+      "loc": {
+        "heading": "Loading and Error States",
+        "lines": [
+          307,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "The loading component shows after a default 200ms delay to avoid a flicker on fast networks.",
+      "quote": "There is a default 200ms delay before the loading component is shown - this is because on fast networks, an instant loading state may get replaced too fast and end up looking like a flicker.",
+      "loc": {
+        "heading": "Loading and Error States",
+        "lines": [
+          321,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "The error component shows when the loader's Promise rejects, or when a given timeout is exceeded.",
+      "quote": "If an error component is provided, it will be displayed when the Promise returned by the loader function is rejected. You can also specify a timeout to show the error component when the request is taking too long.",
+      "loc": {
+        "heading": "Loading and Error States",
+        "lines": [
+          323,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "SSR only: since 3.5, async components accept a hydrate strategy (hydrateOnIdle, hydrateOnVisible, hydrateOnMediaQuery, hydrateOnInteraction, custom).",
+      "quote": "In Vue 3.5+, async components can control when they are hydrated by providing a hydration strategy.",
+      "loc": {
+        "heading": "Lazy Hydration",
+        "lines": [
+          329,
+          329
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "Transition enter/leave is triggered by v-if, v-show, <component> switching, or a changing key.",
+      "quote": "The enter or leave can be triggered by one of the following: Conditional rendering via v-if Conditional display via v-show Dynamic components toggling via the <component> special element Changing the special key attribute",
+      "loc": {
+        "heading": "The <Transition> Component",
+        "lines": [
+          253,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "Basic fade: a Toggle button flips show, <Transition> wraps <p v-if=\"show\">, and v-enter-active/v-leave-active set an opacity transition of 0.5s with v-enter-from/v-leave-to at opacity 0.",
+      "quote": "<button @click=\"show = !show\">Toggle</button> <Transition> <p v-if=\"show\">hello</p> </Transition> … .v-enter-active, .v-leave-active { transition: opacity 0.5s ease; } .v-enter-from, .v-leave-to { opacity: 0; }",
+      "loc": {
+        "heading": "The <Transition> Component",
+        "lines": [
+          266,
+          281
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "Transition accepts one element or component as slot content, and a component child must have a single root element.",
+      "quote": "<Transition> only supports a single element or component as its slot content. If the content is a component, the component must also have only one single root element.",
+      "loc": {
+        "heading": "The <Transition> Component",
+        "lines": [
+          292,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "On insert/remove Vue sniffs CSS transitions/animations, calls JS hooks if present, else does the DOM change on the next animation frame.",
+      "quote": "Vue will automatically sniff whether the target element has CSS transitions or animations applied. If it does, a number of CSS transition classes will be added / removed at appropriate timings. … If no CSS transitions / animations are detected and no JavaScript hooks are provided, the DOM operations for insertion and/or removal will be executed on the browser's next animation frame.",
+      "loc": {
+        "heading": "The <Transition> Component",
+        "lines": [
+          296,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "v-enter-from: added before insert, removed one frame after insert.",
+      "quote": "v-enter-from: Starting state for enter. Added before the element is inserted, removed one frame after the element is inserted.",
+      "loc": {
+        "heading": "Transition Classes",
+        "lines": [
+          308,
+          308
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "v-enter-active: whole entering phase, added before insert, removed when it finishes; where duration, delay, easing go.",
+      "quote": "v-enter-active: Active state for enter. Applied during the entire entering phase. Added before the element is inserted, removed when the transition/animation finishes. This class can be used to define the duration, delay and easing curve for the entering transition.",
+      "loc": {
+        "heading": "Transition Classes",
+        "lines": [
+          310,
+          310
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "v-enter-to: added one frame after insert (as v-enter-from goes), removed at the end.",
+      "quote": "v-enter-to: Ending state for enter. Added one frame after the element is inserted (at the same time v-enter-from is removed), removed when the transition/animation finishes.",
+      "loc": {
+        "heading": "Transition Classes",
+        "lines": [
+          312,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "v-leave-from: added immediately when leave starts, removed after one frame.",
+      "quote": "v-leave-from: Starting state for leave. Added immediately when a leaving transition is triggered, removed after one frame.",
+      "loc": {
+        "heading": "Transition Classes",
+        "lines": [
+          314,
+          314
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "v-leave-active: whole leaving phase, added immediately, removed at the end; holds leave duration, delay, easing.",
+      "quote": "v-leave-active: Active state for leave. Applied during the entire leaving phase. Added immediately when a leaving transition is triggered, removed when the transition/animation finishes.",
+      "loc": {
+        "heading": "Transition Classes",
+        "lines": [
+          316,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "v-leave-to: added one frame after leave starts (as v-leave-from goes), removed at the end.",
+      "quote": "v-leave-to: Ending state for leave. Added one frame after a leaving transition is triggered (at the same time v-leave-from is removed), removed when the transition/animation finishes.",
+      "loc": {
+        "heading": "Transition Classes",
+        "lines": [
+          318,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "Named transitions: name=\"fade\" prefixes the classes with fade- instead of v- (fade-enter-active).",
+      "quote": "For a named transition, its transition classes will be prefixed with its name instead of v. For example, the applied class for the above transition will be fade-enter-active instead of v-enter-active.",
+      "loc": {
+        "heading": "Named Transitions",
+        "lines": [
+          331,
+          331
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "slide-fade example: enter 0.3s ease-out, leave 0.8s cubic-bezier, from/to states translateX(20px) and opacity 0.",
+      "quote": ".slide-fade-enter-active { transition: all 0.3s ease-out; } .slide-fade-leave-active { transition: all 0.8s cubic-bezier(1, 0.5, 0.8, 1); } .slide-fade-enter-from, .slide-fade-leave-to { transform: translateX(20px); opacity: 0; }",
+      "loc": {
+        "heading": "CSS Transitions",
+        "lines": [
+          360,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "With CSS animations, *-enter-from is removed on animationend rather than right after insert.",
+      "quote": "Native CSS animations are applied in the same way as CSS transitions, with the difference being that *-enter-from is not removed immediately after the element is inserted, but on an animationend event.",
+      "loc": {
+        "heading": "CSS Animations",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "Custom class props (enter-active-class etc.) override the conventional names, e.g. for Animate.css.",
+      "quote": "These will override the conventional class names. This is especially useful when you want to combine Vue's transition system with an existing CSS animation library, such as Animate.css:",
+      "loc": {
+        "heading": "Custom Transition Classes",
+        "lines": [
+          436,
+          436
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S5",
+      "summary": "When both transitions and animations are on one element, the type prop ('animation' or 'transition') says which end event to wait for.",
+      "quote": "you will have to explicitly declare the type you want Vue to care about by passing the type prop, with a value of either animation or transition:",
+      "loc": {
+        "heading": "Using Transitions and Animations Together",
+        "lines": [
+          456,
+          456
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S5",
+      "summary": "For nested/staggered transitions, the duration prop (ms) sets the total time, or an { enter, leave } object.",
+      "quote": "In such cases you can specify an explicit transition duration (in milliseconds) using the duration prop on the <Transition> component. The total duration should match the delay plus transition duration of the inner element: template <Transition :duration=\"550\">...</Transition>",
+      "loc": {
+        "heading": "Nested Transitions and Explicit Transition Durations",
+        "lines": [
+          499,
+          502
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S5",
+      "summary": "JavaScript hooks are events on <Transition>: before-enter, enter, after-enter, enter-cancelled, before-leave, leave, after-leave, leave-cancelled.",
+      "quote": "<Transition @before-enter=\"onBeforeEnter\" @enter=\"onEnter\" @after-enter=\"onAfterEnter\" @enter-cancelled=\"onEnterCancelled\" @before-leave=\"onBeforeLeave\" @leave=\"onLeave\" @after-leave=\"onAfterLeave\" @leave-cancelled=\"onLeaveCancelled\"",
+      "loc": {
+        "heading": "JavaScript Hooks",
+        "lines": [
+          530,
+          539
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S5",
+      "summary": "onEnter(el, done) runs one frame after insert; calling done marks the end and is optional with CSS.",
+      "quote": "called one frame after the element is inserted. use this to start the entering animation. function onEnter(el, done) { call the done callback to indicate transition end optional if used in combination with CSS done() }",
+      "loc": {
+        "heading": "JavaScript Hooks",
+        "lines": [
+          548,
+          554
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S5",
+      "summary": "onLeaveCancelled exists only for v-show transitions.",
+      "quote": "// only available with v-show transitions function onLeaveCancelled(el) {}",
+      "loc": {
+        "heading": "JavaScript Hooks",
+        "lines": [
+          578,
+          579
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S5",
+      "summary": "For JS-only transitions add :css=\"false\"; then done is required in @enter and @leave or the transition ends at once.",
+      "quote": "When using JavaScript-only transitions, it is usually a good idea to add the :css=\"false\" prop. … With :css=\"false\", we are also fully responsible for controlling when the transition ends. In this case, the done callbacks are required for the @enter and @leave hooks. Otherwise, the hooks will be called synchronously and the transition will finish immediately.",
+      "loc": {
+        "heading": "JavaScript Hooks",
+        "lines": [
+          626,
+          636
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S5",
+      "summary": "Reusable transition: a component wrapping <Transition> and passing down <slot>; avoid <style scoped> there as it does not reach slot content.",
+      "quote": "<!-- wrap the built-in Transition component --> <Transition name=\"my-transition\" @enter=\"onEnter\" @leave=\"onLeave\"> <slot></slot> <!-- pass down slot content --> </Transition> … Note: avoid using <style scoped> here since it does not apply to slot content.",
+      "loc": {
+        "heading": "Reusable Transitions",
+        "lines": [
+          658,
+          671
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S5",
+      "summary": "The appear prop applies the transition on the initial render.",
+      "quote": "If you also want to apply a transition on the initial render of a node, you can add the appear prop: template <Transition appear>",
+      "loc": {
+        "heading": "Transition on Appear",
+        "lines": [
+          684,
+          687
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S5",
+      "summary": "Transitions between v-if/v-else-if elements work if only one is shown at a time (Edit/Save/Cancel buttons demo).",
+      "quote": "we can also transition between two elements using v-if / v-else / v-else-if, as long as we make sure that there is only one element being shown at any given moment:",
+      "loc": {
+        "heading": "Transition Between Elements",
+        "lines": [
+          693,
+          693
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S5",
+      "summary": "By default leave and enter run together; mode=\"out-in\" animates the old element out before inserting the new one; in-out exists but is rare.",
+      "quote": "We may want the leaving element to be animated out first, and for the entering element to only be inserted after the leaving animation has finished. … we can enable this behavior by passing <Transition> a mode prop: template <Transition mode=\"out-in\"> … <Transition> also supports mode=\"in-out\", although it's much less frequently used.",
+      "loc": {
+        "heading": "Transition Modes",
+        "lines": [
+          711,
+          723
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S5",
+      "summary": "Transition around a dynamic component with name='fade' and mode='out-in'.",
+      "quote": "<Transition name=\"fade\" mode=\"out-in\"> <component :is=\"activeComponent\"></component> </Transition>",
+      "loc": {
+        "heading": "Transition Between Components",
+        "lines": [
+          730,
+          732
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S5",
+      "summary": "A changing :key forces a new element so the counter transitions; without key only the text node updates and nothing animates.",
+      "quote": "If we had excluded the key attribute, only the text node would be updated and thus no transition would occur. However, with the key attribute in place, Vue knows to create a new span element whenever count changes and thus the Transition component has 2 different elements to transition between.",
+      "loc": {
+        "heading": "Transitions with the Key Attribute",
+        "lines": [
+          800,
+          800
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S6",
+      "summary": "The 3.5 announcement introduces useTemplateRef('input') matched to <input ref=\"input\">.",
+      "quote": "3.5 introduces a new way of obtaining Template Refs via the useTemplateRef() API: vue <script setup> import { useTemplateRef } from 'vue' const inputRef = useTemplateRef('input') </script> <template> <input ref=\"input\">",
+      "loc": {
+        "heading": "useTemplateRef()",
+        "lines": [
+          184,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S6",
+      "summary": "useTemplateRef matches by runtime string IDs, so dynamic ref bindings work; the old variable-name approach was limited to static ref attributes.",
+      "quote": "The old approach required the ref attributes to be analyzable by the compiler and thus was limited to static ref attributes. In comparison, useTemplateRef() matches the refs via runtime string IDs, therefore supporting dynamic ref bindings to changing IDs.",
+      "loc": {
+        "heading": "useTemplateRef()",
+        "lines": [
+          197,
+          197
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S6",
+      "summary": "@vue/language-tools 2.1 offers auto-completion and warnings for useTemplateRef based on ref attributes in the template.",
+      "quote": "@vue/language-tools 2.1 has also implemented special support for the new syntax, so you will get auto-completion and warnings when using useTemplateRef() based on presence of ref attributes in your template",
+      "loc": {
+        "heading": "useTemplateRef()",
+        "lines": [
+          199,
+          199
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S7",
+      "summary": "API reference: defineAsyncComponent takes a loader or an options object and lazy-loads only when rendered.",
+      "quote": "Define an async component which is lazy loaded only when it is rendered. The argument can either be a loader function, or an options object for more advanced control of the loading behavior.",
+      "loc": {
+        "heading": "defineAsyncComponent()",
+        "lines": [
+          356,
+          356
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S7",
+      "summary": "AsyncComponentOptions also include suspensible and onError(error, retry, fail, attempts), which the guide page does not show; no defaults are given here.",
+      "quote": "interface AsyncComponentOptions { loader: AsyncComponentLoader loadingComponent?: Component errorComponent?: Component delay?: number timeout?: number suspensible?: boolean onError?: ( error: Error, retry: () => void, fail: () => void, attempts: number ) => any }",
+      "loc": {
+        "heading": "defineAsyncComponent()",
+        "lines": [
+          367,
+          380
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S8",
+      "summary": "Vue 3.5 with @vue/language-tools 2.1 infers useTemplateRef types for static refs; otherwise pass a generic like useTemplateRef<HTMLInputElement>('el').",
+      "quote": "With Vue 3.5 and @vue/language-tools 2.1 (powering both the IDE language service and vue-tsc), the type of refs created by useTemplateRef() in SFCs can be automatically inferred for static refs based on what element the matching ref attribute is used on. In cases where auto-inference is not possible, you can still cast the template ref to an explicit type via the generic argument: ts const el = useTemplateRef<HTMLInputElement>('el')",
+      "loc": {
+        "heading": "Typing Template Refs",
+        "lines": [
+          614,
+          619
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S8",
+      "summary": "Strict typing needs optional chaining on el.value because it is null before mount and after a v-if unmount.",
+      "quote": "Note that for strict type safety, it is necessary to use optional chaining or type guards when accessing el.value. This is because the initial ref value is null until the component is mounted, and it can also be set to null if the referenced element is unmounted by v-if.",
+      "loc": {
+        "heading": "Typing Template Refs",
+        "lines": [
+          642,
+          642
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S8",
+      "summary": "Component ref typing: InstanceType<typeof Foo>, shown with a dynamic <component :is> and useTemplateRef<FooType | BarType>('comp').",
+      "quote": "type FooType = InstanceType<typeof Foo> type BarType = InstanceType<typeof Bar> const compRef = useTemplateRef<FooType | BarType>('comp') </script> <template> <component :is=\"Math.random() > 0.5 ? Foo : Bar\" ref=\"comp\" />",
+      "loc": {
+        "heading": "Typing Component Template Refs",
+        "lines": [
+          660,
+          667
+        ]
+      }
+    },
+    {
+      "id": "F92",
+      "source": "S8",
+      "summary": "ComponentPublicInstance can type a component ref when the exact type is unknown; it holds only shared properties like $el.",
+      "quote": "In cases where the exact type of the component isn't available or isn't important, ComponentPublicInstance can be used instead. This will only include properties that are shared by all components, such as $el:",
+      "loc": {
+        "heading": "Typing Component Template Refs",
+        "lines": [
+          670,
+          670
+        ]
+      }
+    },
+    {
+      "id": "F93",
+      "source": "S8",
+      "summary": "A generic child that defineExpose's open() is typed with ComponentExposed from vue-component-type-helpers, then called as modal.value?.open('newValue').",
+      "quote": "It needs to be referenced using ComponentExposed from the vue-component-type-helpers library as InstanceType won't work. … const modal = useTemplateRef<ComponentExposed<typeof MyGenericModal>>('modal') const openModal = () => { modal.value?.open('newValue') }",
+      "loc": {
+        "heading": "Typing Component Template Refs",
+        "lines": [
+          695,
+          710
+        ]
+      }
+    },
+    {
+      "id": "F94",
+      "source": "S9",
+      "summary": "VueUse useMouse listens to touch by default; useMouse({ touch: false }) tracks mouse only.",
+      "quote": "Touch is enabled by default. To only detect mouse changes, set touch to false. The dragover event is used to track mouse position while dragging.",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          802,
+          802
+        ]
+      }
+    },
+    {
+      "id": "F95",
+      "source": "S9",
+      "summary": "The page's demo renders 'x: 0 y: 0 sourceType: null' before any mouse move.",
+      "quote": "Basic Usage x: 0 y: 0 sourceType: null",
+      "loc": {
+        "heading": "Demo",
+        "lines": [
+          768,
+          772
+        ]
+      }
+    },
+    {
+      "id": "F96",
+      "source": "S9",
+      "summary": "VueUse ships a renderless <UseMouse> component in @vueuse/components, used with v-slot=\"{ x, y }\".",
+      "quote": "This function also provides a renderless component version via the @vueuse/components package.",
+      "loc": {
+        "heading": "Component Usage",
+        "lines": [
+          919,
+          919
+        ]
+      }
+    },
+    {
+      "id": "F97",
+      "source": "S9",
+      "summary": "A custom extractor and target can be passed: useMouse({ target: parentEl, type: extractor }) using offsetX/offsetY.",
+      "quote": "const extractor = (event) => event instanceof MouseEvent ? [event.offsetX, event.offsetY] : null const { x, y, sourceType } = useMouse({ target: parentEl, type: extractor })",
+      "loc": {
+        "heading": "Custom Extractor",
+        "lines": [
+          913,
+          915
+        ]
+      }
+    },
+    {
+      "id": "F98",
+      "source": "S9",
+      "summary": "VueUse's useMouse option type defaults to 'page' coordinates.",
+      "quote": "Mouse position based by page, client, screen, or relative to previous position @default 'page'",
+      "loc": {
+        "heading": "Type Declarations",
+        "lines": [
+          972,
+          974
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "defineAsyncComponent defaults for delay and timeout",
+      "facts": [
+        "F54",
+        "F88"
+      ],
+      "note": "the guide states delay 200ms and timeout Infinity; the API type signature lists delay and timeout as optional with no defaults and adds suspensible/onError the guide omits"
+    },
+    {
+      "id": "X2",
+      "topic": "renderless components versus composables for mouse tracking",
+      "facts": [
+        "F17",
+        "F36",
+        "F96"
+      ],
+      "note": "Vue docs advise composables over renderless components for pure logic (instance overhead); VueUse still ships a renderless <UseMouse> alongside useMouse"
+    }
+  ]
+}

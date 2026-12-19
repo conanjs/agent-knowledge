@@ -1,0 +1,763 @@
+{
+  "profile": "pitfall",
+  "question": "Misconceptions and failure modes in Vue 3.5 (3.5.47) with TypeScript and vue-tsc 3.4.2, each with the guide's warning, or an issue and the version that fixed it: reactive props destructure and defaults (withDefaults vs destructure defaults, losing reactivity); the guide's advice against passing a generic argument to reactive() (unwrapping mismatch); a ref whose unwrapped type differs from the declared one; inject() returning T | undefined; a template ref typed null before mount; imported or complex types in defineProps / defineEmits failing at compile time (\"Unresolvable type reference\" and the related errors); augmentation files that silently do nothing (missing top-level import/export so the file is not a module; augmenting 'vue' vs '@vue/runtime-core'); a vue-tsc version that mismatches the editor extension or TypeScript; outdated advice about Takeover Mode / Hybrid Mode and what the 3.x language tools do instead (the CHANGELOG.md at github.com/vuejs/language-tools tag v3.4.2, 3.0.0 entry); Vetur left enabled in Vue 3 projects.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vuejs.org/guide/typescript/overview.html",
+      "cache": "cache/ba88d5b70e1d.txt",
+      "fetched": "2026-12-16T08:25:04Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vuejs.org/api/sfc-script-setup.html",
+      "cache": "cache/1a1a7c529b0f.txt",
+      "fetched": "2026-12-16T08:25:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official API reference, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vuejs.org/guide/typescript/composition-api.html",
+      "cache": "cache/6b49a3dd656b.txt",
+      "fetched": "2026-12-16T08:26:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vue official guide, facts about Vue)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/vuejs/language-tools/blob/v3.4.2/CHANGELOG.md",
+      "cache": "cache/d9f5c6a9cb1b.txt",
+      "fetched": "2026-12-16T08:27:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (language-tools release notes at tag v3.4.2)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vuejs/language-tools",
+      "cache": "cache/1dfb851ce02f.txt",
+      "fetched": "2026-12-16T08:25:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (language-tools repository README)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vuejs/core/issues/8612",
+      "cache": "cache/9e1a61c04bb1.txt",
+      "fetched": "2026-12-16T08:41:09Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vuejs/language-tools/issues/5018",
+      "cache": "cache/1c4c7f89cddc.txt",
+      "fetched": "2026-12-16T08:41:11Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://nuxt.com/blog/v3-13",
+      "cache": "cache/8c83c269dc04.txt",
+      "fetched": "2026-12-16T08:42:22Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (vendor engineering blog / release post; facts are about Vue ecosystem augmentation, not Nuxt itself)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S9",
+      "url": "https://github.com/vitejs/vite/discussions/2164",
+      "cache": "cache/b81ae3e1e6b4.txt",
+      "fetched": "2026-12-16T08:41:13Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The guide says the Vue - Official extension replaces Vetur (the Vue 2 extension) and that Vetur must be disabled in Vue 3 projects if installed.",
+      "quote": "Vue - Official extension replaces Vetur, our previous official VS Code extension for Vue 2. If you have Vetur currently installed, make sure to disable it in Vue 3 projects.",
+      "loc": {
+        "heading": "IDE Support",
+        "lines": [
+          273,
+          273
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "In a Vite setup the dev server and bundler only transpile TypeScript and do no type checking, so type errors are not caught by the build itself.",
+      "quote": "With a Vite-based setup, the dev server and the bundler are transpilation-only and do not perform any type-checking.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          257,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "vue-tsc is a wrapper around tsc that also supports SFCs and is the guide's tool for command-line type checking and declaration generation.",
+      "quote": "If using SFCs, use the vue-tsc utility for command line type checking and type declaration generation. vue-tsc is a wrapper around tsc, TypeScript's own command line interface.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          261,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A resolver alias configured in the build tool (such as @/*) must also be configured in compilerOptions.paths for TypeScript.",
+      "quote": "If you have configured resolver aliases in your build tool, for example the @/* alias configured by default in a create-vue project, you need to also configure it for TypeScript via compilerOptions.paths.",
+      "loc": {
+        "heading": "Configuring tsconfig.json",
+        "lines": [
+          287,
+          287
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "Options passed to defineProps/defineEmits are hoisted to module scope, so referencing a setup-scope local variable is a compile error; imported bindings are allowed.",
+      "quote": "The options passed to defineProps and defineEmits will be hoisted out of setup into module scope. Therefore, the options cannot reference local variables declared in setup scope. Doing so will result in a compile error.",
+      "loc": {
+        "heading": "defineProps() & defineEmits()",
+        "lines": [
+          362,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "Mixing runtime declaration and type declaration in one defineProps or defineEmits call is a compile error.",
+      "quote": "defineProps or defineEmits can only use either runtime declaration OR type declaration. Using both at the same time will result in a compile error.",
+      "loc": {
+        "heading": "Type-only props/emit declarations",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "Imported types in type-based props are resolved only when TypeScript is installed as a peer dependency.",
+      "quote": "Imported types are also resolved, provided TypeScript is installed as a peer dependency.",
+      "loc": {
+        "heading": "Type-only props/emit declarations",
+        "lines": [
+          389,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "Up to 3.2 the defineProps type argument had to be a type literal or local interface; 3.3 allows imported and a limited set of complex types, but because conversion is AST-based, conditional types for the whole props object are not supported.",
+      "quote": "In version 3.2 and below, the generic type parameter for defineProps() were limited to a type literal or a reference to a local interface. … This limitation was resolved in 3.3. The latest version of Vue supports referencing imported and a limited set of complex types in the type parameter position. However, because the type to runtime conversion is still AST-based, some complex types that require actual type analysis, e.g. conditional types, are not supported. You can use conditional types for the type of a single prop, but not the entire props object.",
+      "loc": {
+        "heading": "Type-only props/emit declarations",
+        "lines": [
+          393,
+          395
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "From Vue 3.5, variables destructured from defineProps are reactive because the compiler rewrites them to props.<name> in the same script setup block; before 3.5 a watchEffect reading a destructured prop ran only once.",
+      "quote": "In Vue 3.5 and above, variables destructured from the return value of defineProps are reactive. Vue's compiler automatically prepends props. when code in the same <script setup> block accesses variables destructured from defineProps:",
+      "loc": {
+        "heading": "Reactive Props Destructure",
+        "lines": [
+          399,
+          399
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "The example comments state the behaviour change: the effect runs only once before 3.5 and re-runs on prop change in 3.5+.",
+      "quote": "runs only once before 3.5 … re-runs when the \"foo\" prop changes in 3.5+",
+      "loc": {
+        "heading": "Reactive Props Destructure",
+        "lines": [
+          405,
+          406
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "In 3.5+ defaults can be declared with destructure; in 3.4 and below destructure is not enabled by default and withDefaults is needed for type-based defaults.",
+      "quote": "In 3.5 and above, default values can be naturally declared when using Reactive Props Destructure. But in 3.4 and below, Reactive Props Destructure is not enabled by default. In order to declare props default values with type-based declaration, the withDefaults compiler macro is needed:",
+      "loc": {
+        "heading": "Default props values when using type declaration",
+        "lines": [
+          432,
+          432
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "With withDefaults, array or object defaults should be wrapped in factory functions so each instance gets its own copy; destructure defaults do not need this.",
+      "quote": "Note that default values for mutable reference types (like arrays or objects) should be wrapped in functions when using withDefaults to avoid accidental modification and external side effects. This ensures each component instance gets its own copy of the default value. This is not necessary when using default values with destructure.",
+      "loc": {
+        "heading": "Default props values when using type declaration",
+        "lines": [
+          449,
+          449
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "A defineModel default with no value passed by the parent desynchronizes parent and child (parent undefined, child holds the default).",
+      "quote": "If you have a default value for defineModel prop and you don't provide any value for this prop from the parent component, it can cause a de-synchronization between parent and child components.",
+      "loc": {
+        "heading": "defineModel()",
+        "lines": [
+          480,
+          480
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "Type-based props may use a type imported by relative path, path alias or from node_modules; this requires TypeScript as a peer dependency of Vue.",
+      "quote": "This also works if Props is imported from another file such as a relative import, a path alias (e.g., @/types), or an external dependency (e.g., node_modules). This feature requires TypeScript to be a peer dependency of Vue.",
+      "loc": {
+        "heading": "Using <script setup>",
+        "lines": [
+          294,
+          294
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "With type-based declaration, defaults are lost unless Reactive Props Destructure (3.5+) or withDefaults (3.4 and below) is used.",
+      "quote": "When using type-based declaration, we lose the ability to declare default values for the props. This can be resolved by using Reactive Props Destructure :",
+      "loc": {
+        "heading": "Props Default Values",
+        "lines": [
+          311,
+          311
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "withDefaults type-checks the defaults and removes the optional flag from props that have a default.",
+      "quote": "the withDefaults helper provides type checks for the default values, and ensures the returned props type has the optional flags removed for properties that do have default values declared.",
+      "loc": {
+        "heading": "Props Default Values",
+        "lines": [
+          334,
+          334
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "Giving ref() a type argument but no initial value yields a type that includes undefined (Ref<number | undefined>).",
+      "quote": "If you specify a generic type argument but omit the initial value, the resulting type will be a union type that includes undefined:",
+      "loc": {
+        "heading": "Typing ref()",
+        "lines": [
+          502,
+          506
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The guide advises against reactive()'s generic argument because the returned type unwraps nested refs and so differs from the argument type; annotate the variable with an interface instead.",
+      "quote": "It's not recommended to use the generic argument of reactive() because the returned type, which handles nested ref unwrapping, is different from the generic argument type.",
+      "loc": {
+        "heading": "Typing reactive()",
+        "lines": [
+          532,
+          532
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "inject() with an InjectionKey<string> returns string | undefined.",
+      "quote": "const foo = inject(key) // type of foo: string | undefined",
+      "loc": {
+        "heading": "Typing Provide / Inject",
+        "lines": [
+          591,
+          591
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The injected value can still be undefined because nothing guarantees a provider at runtime; a default value removes undefined, or a cast can force the type.",
+      "quote": "Notice the injected value can still be undefined, because there is no guarantee that a provider will provide this value at runtime. … The undefined type can be removed by providing a default value:",
+      "loc": {
+        "heading": "Typing Provide / Inject",
+        "lines": [
+          600,
+          602
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "With string injection keys the injected type is unknown unless given via a type argument.",
+      "quote": "When using string injection keys, the type of the injected value will be unknown, and needs to be explicitly declared via a generic type argument:",
+      "loc": {
+        "heading": "Typing Provide / Inject",
+        "lines": [
+          595,
+          595
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Automatic inference of useTemplateRef types for static refs needs Vue 3.5 and @vue/language-tools 2.1.",
+      "quote": "With Vue 3.5 and @vue/language-tools 2.1 (powering both the IDE language service and vue-tsc), the type of refs created by useTemplateRef() in SFCs can be automatically inferred for static refs based on what element the matching ref attribute is used on.",
+      "loc": {
+        "heading": "Typing Template Refs",
+        "lines": [
+          614,
+          614
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "A template ref is null until mount and can become null again when v-if unmounts the element, so strict code needs optional chaining or type guards.",
+      "quote": "Note that for strict type safety, it is necessary to use optional chaining or type guards when accessing el.value. This is because the initial ref value is null until the component is mounted, and it can also be set to null if the referenced element is unmounted by v-if.",
+      "loc": {
+        "heading": "Typing Template Refs",
+        "lines": [
+          642,
+          642
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Before 3.5, template refs had to be created with an explicit type argument and an initial value of null.",
+      "quote": "Template refs should be created with an explicit generic type argument and an initial value of null:",
+      "loc": {
+        "heading": "Typing Template Refs",
+        "lines": [
+          623,
+          629
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The guide's global-directive augmentation example augments the 'vue' module, not '@vue/runtime-core'.",
+      "quote": "declare module 'vue' { export interface GlobalDirectives {",
+      "loc": {
+        "heading": "Typing Global Custom Directives",
+        "lines": [
+          726,
+          727
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "language-tools 3.0.0 (2025-07-01) removed the Hybrid Mode configuration, the doctor, and the split editor and virtual files features from the VS Code extension.",
+      "quote": "remove hybrid mode configuration, the doctor, and the split editor and virtual files features",
+      "loc": {
+        "heading": "### vscode",
+        "lines": [
+          1125,
+          1125
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "In 3.0.0 the VS Code extension communicates with tsserver by forwarding requests.",
+      "quote": "communicate with tsserver based on request forwarding",
+      "loc": {
+        "heading": "### vscode",
+        "lines": [
+          1121,
+          1121
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "In 3.0.0 the extension's display name changed to \"Vue (Official)\".",
+      "quote": "change the display name to \"Vue (Official)\"",
+      "loc": {
+        "heading": "### vscode",
+        "lines": [
+          1127,
+          1127
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "language-tools 3.3.12 fixed union props being lost when withDefaults is used.",
+      "quote": "keep union props when using withDefaults",
+      "loc": {
+        "heading": "### language-core",
+        "lines": [
+          195,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "language-tools 3.3.8 moved the workspace to TypeScript 7 and added support for @typescript/typescript6.",
+      "quote": "upgrade to TypeScript 7 and support `@typescript/typescript6`",
+      "loc": {
+        "heading": "### workspace",
+        "lines": [
+          304,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "language-tools 3.3.14 fixed literal bindings being lost on TS 7.1 in the __VLS_unwrap helper.",
+      "quote": "use a const type parameter in `__VLS_unwrap` to keep literal bindings on TS 7.1",
+      "loc": {
+        "heading": "### language-core",
+        "lines": [
+          153,
+          160
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "The README installs vue-tsc together with the project's own typescript package as dev dependencies.",
+      "quote": "npm install vue-tsc typescript --save-dev",
+      "loc": {
+        "heading": "Command-Line Type Checking",
+        "lines": [
+          539,
+          539
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S6",
+      "summary": "On Vue 3.3.4, defineProps<Test>() with a global interface from a .d.ts that was not imported failed the vite build with the compiler-sfc error 'Unresolvable type reference or unsupported built-in utility type'.",
+      "quote": "[vite:vue] [@vue/compiler-sfc] Unresolvable type reference or unsupported built-in utility type",
+      "loc": {
+        "heading": "Steps to reproduce",
+        "lines": [
+          229,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S6",
+      "summary": "The reporter's workaround was to import the type explicitly and export the interface from the .d.ts.",
+      "quote": "The current workaround is to explictly import the type and export the interface",
+      "loc": {
+        "heading": "What is actually happening?",
+        "lines": [
+          252,
+          252
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S6",
+      "summary": "The reporter notes the IDE showed no error for the same type, so the editor and the SFC compiler disagreed.",
+      "quote": "Also, at least with vscode and the correct extensions you get no ide error (different topic anyway).",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S6",
+      "summary": "A commenter claimed only types from the current file can be used in defineProps.",
+      "quote": "You can only use the current file's type or interface at present.",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          284,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S6",
+      "summary": "A Vue core member answered that external imported types are supported since 3.3 and that global types need the plugin-vue script.globalTypeFiles option pointing at the .d.ts.",
+      "quote": "external imports type are already supported in 3.3. … for global type … globalTypeFiles: [ './src/types/index.d.ts' ]",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          372,
+          380
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S7",
+      "summary": "Reported setup: vue-tsc 2.1.10 with Vue 3.5.13 and TypeScript 5.7.2.",
+      "quote": "Vue - Official extension or vue-tsc version 2.1.10 … Vue version 3.5.13 … TypeScript version 5.7.2",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          217,
+          231
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S7",
+      "summary": "After updating TypeScript to 5.7.2, vue-tsc 2.1.10 crashed with 'Search string not found'.",
+      "quote": "Search string not found: \"/supportedTSExtensions = .*(?=;)/\"",
+      "loc": {
+        "heading": "What is actually happening?",
+        "lines": [
+          330,
+          330
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S7",
+      "summary": "A commenter traced the failure to @volar/typescript patching tsc code that changed in the TypeScript 5.7 release.",
+      "quote": "The incompatibility appears to be in the Volar repo, specifically where @volar/typescript patches the tsc code, because the tsc code changed with the typescript 5.7 release.",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          458,
+          458
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S7",
+      "summary": "A commenter explains that typescript/lib/tsc.js became a shim and the code moved to _tsc.js.",
+      "quote": "This file is now typescript/lib/_tsc.js, because the former file is now just a shim.",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          526,
+          526
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S7",
+      "summary": "Users worked around it by pinning TypeScript to 5.6.x until a fix shipped.",
+      "quote": "I found the issue, Typescript was updated 1 hour ago to version 5.7.2. … For me, version 5.6.2 is working.",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          391,
+          393
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S7",
+      "summary": "The fix (PR #5020) was released in vue-tsc 2.2.0.",
+      "quote": "Fixed in #5020. Released in 2.2.0.",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          680,
+          680
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S8",
+      "summary": "Nuxt 3.13 notes that augmenting @vue/runtime-core breaks the types of projects that augment 'vue', which is the officially recommended way to augment ComponentCustomProperties, GlobalComponents and similar interfaces.",
+      "quote": "For a while, in the Vue ecosystem, we've been augmenting @vue/runtime-core to add custom properties and more to vue. However, this inadvertently breaks the types for projects that augment vue - which is now the officially recommended and documented way to augment these interfaces (for example, ComponentCustomProperties, GlobalComponents and so on).",
+      "loc": {
+        "heading": "Vue TypeScript Changes",
+        "lines": [
+          150,
+          150
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S8",
+      "summary": "The post says every library must switch, or it breaks the types of libraries that augment 'vue'.",
+      "quote": "This means all libraries must update their code (or it will break the types of libraries that augment vue instead).",
+      "loc": {
+        "heading": "Vue TypeScript Changes",
+        "lines": [
+          152,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S8",
+      "summary": "The post's workaround is a root declarations.d.ts that makes the @vue/runtime-core interfaces extend the ones imported from 'vue'.",
+      "quote": "declare module '@vue/runtime-core' { interface ComponentCustomProperties extends _ComponentCustomProperties {}",
+      "loc": {
+        "heading": "Vue TypeScript Changes",
+        "lines": [
+          165,
+          166
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S9",
+      "summary": "Adding a declare module '@vue/runtime-core' block to the non-module vue-shims.d.ts broke the build with TS2305: 'vue' has no exported member 'defineComponent'.",
+      "quote": "src/vue-shims.d.ts:5:15 - error 2305: Module '\"../node_modules/vue/dist/vue\"' has no exported member 'defineComponent'.",
+      "loc": {
+        "heading": "Extend typescript definition for global properties",
+        "lines": [
+          242,
+          250
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S9",
+      "summary": "The accepted answer fixed it by moving the augmentation to its own file with a top-level export {}, which makes the file a module.",
+      "quote": "Fixed by moving to separate file and exporting an empty object. export {} declare module '@vue/runtime-core' {",
+      "loc": {
+        "heading": "Extend typescript definition for global properties",
+        "lines": [
+          273,
+          277
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "can defineProps use a type declared outside the current file?",
+      "facts": [
+        "F36",
+        "F14",
+        "F37"
+      ],
+      "note": "an issue commenter says only current-file types work; the guide and a core member say imported types work since 3.3 (global types need globalTypeFiles)"
+    },
+    {
+      "id": "X2",
+      "topic": "which module to augment for ComponentCustomProperties",
+      "facts": [
+        "F48",
+        "F44",
+        "F25"
+      ],
+      "note": "the 2021 accepted answer augments '@vue/runtime-core'; the Nuxt 3.13 post and the guide's example augment 'vue'"
+    }
+  ]
+}

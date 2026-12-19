@@ -1,0 +1,38 @@
+[p00] tensorflow 2.22.0 eager: True
+  python print, x = 1
+  python print, x = 2
+  python print, x = 3
+[p01] after f(1), f(2), f(3): traces = 3 len(calls) = 3
+  python print, x = Tensor("x:0", shape=(), dtype=int32)
+[p01] after f(tf.constant(1..3)) as well: traces = 4 len(calls) = 4
+  python print, x = Tensor("x:0", shape=(), dtype=float32)
+[p01] after a float32 tensor: traces = 5
+  python print, x = Tensor("x:0", shape=(2,), dtype=int32)
+[p01] after an int32 tensor of shape (2,): traces = 6
+[p02] after 5 calls: python counter = 1 tf.Variable = 5
+[p03] ValueError: in user code: ... ValueError: tf.function only supports singleton tf.Variables created on the first call. Make sure the tf.Variable is only created once or created outside tf.function. This also applies when creating tf.Variables in a layer or model call(), including tf.Variables passed to ops such as tf.nn.embedding_lookup. See https://www.tensorflow.org/guide/function#creating_tfvariables for mo
+[p03] variable created only on the first call: 2.0 3.0
+[p04] traces = 8 | warnings logged = 2
+[p04] first warning: 5 out of the last 5 calls to <function g at 0x0000020FDC79B060> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has red
+[p05] input_signature [None] int32, 3 lengths: traces = 1
+[p05] TypeError: Binding inputs to tf.function failed due to `Can not cast TensorSpec(shape=(1,), dtype=tf.float32, name=None) to TensorSpec(shape=(None,), dtype=tf.int32, name=None)`. Received args: (<tf.Tensor: shape=(1,), dtype=float32, numpy=array([1.], dtype=float32)>,) and kwargs: {} for signature: (x: TensorSpec(shape=(None,), dtype=tf.int32, name=None)).
+[p05] no signature, 3 lengths: traces = 3
+[p05] reduce_retracing=True, 3 lengths: traces = 2
+[p06-dtype] InvalidArgumentError: cannot compute AddV2 as input #1(zero-based) was expected to be a int32 tensor but is a float tensor [Op:AddV2] name:
+[p06-dtype] float32 tensor + Python int 1: float32 | tf.constant(1).dtype = int32 | tf.constant(1.0).dtype = float32
+[p06-shape] InvalidArgumentError: {{function_node __wrapped__AddV2_device_/job:localhost/replica:0/task:0/device:CPU:0}} Incompatible shapes: [2,3] vs. [2,4] [Op:AddV2] name:
+[p06-shape] broadcast (2,3)+(3,): (2, 3) | (3,1)+(1,4): (3, 4)
+[p06-matmul] InvalidArgumentError: {{function_node __wrapped__MatMul_device_/job:localhost/replica:0/task:0/device:CPU:0}} Matrix size-incompatible: In[0]: [2,3], In[1]: [2,3] [Op:MatMul] name:
+[p06-assign] ValueError: Cannot assign value to variable ' Variable:0': Shape mismatch.The variable shape (2,), and the assigned value shape (3,) are incompatible.
+[p06-immutable] AttributeError: 'tensorflow.python.framework.ops.EagerTensor' object has no attribute '__setitem__'
+[p07] dy/dx at 3.0 = 6.0
+[p07-second-call] RuntimeError: A non-persistent GradientTape can only be used to compute one set of gradients (or jacobians)
+[p07] persistent tape: dy/dx = 6.0 dz/dx = 108.0
+[p07] constant not watched -> None
+[p07] constant watched -> 6.0
+[p07] integer variable -> None
+[p07] computation through NumPy -> None
+[p07] after assign_add inside the tape: dy/dx = 8.0
+[p07] x = x + 1 rebinding: type = EagerTensor | gradient wrt new x: True
+[p08] collatz(6) = 8 collatz(27) = 111 traces = 1
+[p08] graph has While op: True

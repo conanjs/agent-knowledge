@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>three r187 lab: R1/R2 WebGL probes</title>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+<style>canvas{width:400px;height:200px;display:block}</style></head>
+<body><canvas id="c"></canvas><pre id="out">running…</pre>
+<script type="module">
+import * as THREE from 'three';
+const out = { three: THREE.REVISION, userAgent: navigator.userAgent, devicePixelRatio: devicePixelRatio };
+const warnings = []; const origWarn = console.warn; console.warn = (...a) => { warnings.push(a.join(' ')); origWarn(...a); };
+const errors = []; const origErr = console.error; console.error = (...a) => { errors.push(a.join(' ')); origErr(...a); };
+const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(50, 2, 0.1, 100); camera.position.z = 5;
+// R1: getSize vs getDrawingBufferSize, reversedDepthBuffer capability
+{
+  const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), reversedDepthBuffer: true });
+  r.setPixelRatio(2); r.setSize(400, 200, false);
+  out.r1 = { getSize: r.getSize(new THREE.Vector2()).toArray(), getDrawingBufferSize: r.getDrawingBufferSize(new THREE.Vector2()).toArray(),
+    canvasWidthHeight: [r.domElement.width, r.domElement.height], capabilitiesReversedDepthBuffer: r.capabilities.reversedDepthBuffer,
+    EXT_clip_control: !!r.getContext().getExtension('EXT_clip_control') };
+  r.dispose();
+}
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c') });
+renderer.setSize(400, 200, false);
+// R2a: resizing an uploaded attribute: throws on the next render only after needsUpdate?
+{
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0,0,0, 1,0,0, 0,1,0]), 3));
+  const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial()); scene.add(m); renderer.render(scene, camera);
+  const attr = g.attributes.position; attr.array = new Float32Array(18);           // bigger array, version unchanged
+  let noFlag = 'no error'; try { renderer.render(scene, camera); } catch (e) { noFlag = 'threw: ' + e.message; }
+  attr.needsUpdate = true;
+  let withFlag = 'no error'; try { renderer.render(scene, camera); } catch (e) { withFlag = 'threw: ' + e.message; }
+  out.r2_resize = { renderAfterBiggerArrayWithoutNeedsUpdate: noFlag, renderAfterNeedsUpdate: withFlag };
+  scene.remove(m); g.dispose();
+}
+// R2b: two onBeforeCompile materials that bake different constants, with and without customProgramCacheKey
+async function programsFor(useKey) {
+  const r = new THREE.WebGLRenderer({ canvas: document.createElement('canvas') }); r.setSize(64, 64, false);
+  const s = new THREE.Scene(); const geo = new THREE.PlaneGeometry();
+  const mats = [0.25, 0.75].map((amount) => { const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    mat.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <dithering_fragment>', `#include <dithering_fragment>\n gl_FragColor.rgb *= ${amount.toFixed(2)};`); };
+    if (useKey) mat.customProgramCacheKey = () => amount.toFixed(2);
+    return mat; });
+  mats.forEach((mat, i) => { const mesh = new THREE.Mesh(geo, mat); mesh.position.x = i ? 0.5 : -0.5; mesh.scale.setScalar(0.9); s.add(mesh); });
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 10); cam.position.z = 1;
+  r.render(s, cam);
+  const gl = r.getContext(); const px = new Uint8Array(4); const read = (x) => { gl.readPixels(x, 32, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return px[0]; };
+  const res = { programs: r.info.programs.length, leftRed: read(16), rightRed: read(48) }; r.dispose(); return res;
+}
+out.r2_cacheKey = { withoutKey: await programsFor(false), withKey: await programsFor(true) };
+// R2c: PCFSoftShadowMap warning and fallback
+{
+  warnings.length = 0;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const light = new THREE.DirectionalLight(); light.castShadow = true; light.position.set(1, 2, 3); scene.add(light);
+  const box = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()); box.castShadow = true; scene.add(box);
+  renderer.render(scene, camera);
+  out.r2_pcfSoft = { typeAfterRender: renderer.shadowMap.type, warnings: [...warnings] };
+}
+out.errors = errors;
+document.getElementById('out').textContent = JSON.stringify(out, null, 1);
+fetch('/result/r1-r2-webgl', { method: 'POST', body: JSON.stringify(out, null, 1) });
+</script></body></html>

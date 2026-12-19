@@ -1,0 +1,66 @@
+# node v24.22.1 | 2026-12-16T09:29:21Z | node src/vapor-more.mjs
+--- v-for single root
+import { setInsertionState as _setInsertionState, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+const t0 = _template("<li> ")
+const t1 = _template("<ul>", 1)
+
+export function render(_ctx) {
+  const n3 = t1()
+  _setInsertionState(n3)
+  const n0 = _createFor(() => (_ctx.l), (_for_item0) => {
+    const n2 = t0()
+    const x2 = _txt(n2)
+    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+    return n2
+  }, (i) => (i), 9 /* FAST_REMOVE, IS_SINGLE_NODE */)
+  return n3
+}
+--- v-for multi-root
+import { setInsertionState as _setInsertionState, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+const t0 = _template("<li> </li>")
+const t1 = _template("<li>x")
+const t2 = _template("<ul>", 1)
+
+export function render(_ctx) {
+  const n4 = t2()
+  _setInsertionState(n4)
+  const n0 = _createFor(() => (_ctx.l), (_for_item0) => {
+    const n2 = t0()
+    const n3 = t1()
+    const x2 = _txt(n2)
+    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+    return [n2, n3]
+  }, (i) => (i), 65 /* FAST_REMOVE, WRAPPED_ROWS */)
+  return n4
+}
+--- v-memo
+import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+const t0 = _template("<div> ", 1)
+
+export function render(_ctx) {
+  const n0 = t0()
+  const x0 = _txt(n0)
+  _renderEffect(() => _setText(x0, _toDisplayString(_ctx.a)))
+  return n0
+}
+--- @click
+import { on as _on, template as _template } from 'vue';
+const t0 = _template("<button>x", 1)
+
+export function render(_ctx) {
+  const n0 = t0()
+  _on(n0, "click", e => _ctx.f(e))
+  return n0
+}
+--- @click.delegate
+import { createInvoker as _createInvoker, delegateEvents as _delegateEvents, template as _template } from 'vue';
+const t0 = _template("<button>x", 1)
+_delegateEvents("click")
+
+export function render(_ctx) {
+  const n0 = t0()
+  n0.$evtclick = _createInvoker(e => _ctx.f(e))
+  return n0
+}
+warnings/errors: ["onWarn: v-memo is not supported in Vapor mode and will be ignored."]
+exit=0

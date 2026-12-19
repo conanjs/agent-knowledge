@@ -1,0 +1,67 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>three r187 lab: R7 performance probes</title>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head>
+<body><canvas id="c"></canvas><pre id="out">running…</pre>
+<script type="module">
+import * as THREE from 'three';
+const out = { three: THREE.REVISION, userAgent: navigator.userAgent };
+const errors = []; const origErr = console.error; console.error = (...a) => { errors.push(a.join(' ')); origErr(...a); };
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c') }); renderer.setSize(200, 200, false);
+const gl = renderer.getContext(); out.WEBGL_multi_draw = !!gl.getExtension('WEBGL_multi_draw');
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 1000); camera.position.set(0, 0, 60);
+const box = new THREE.BoxGeometry();          // indexed, 12 triangles
+const mat = new THREE.MeshBasicMaterial();
+const info = () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles });
+const place = (i, m) => m.makeTranslation((i % 30) - 15, Math.floor(i / 30) - 15, 0);
+// R7a: 900 meshes vs one InstancedMesh of 900 vs one BatchedMesh of 900 (indexed box geometry)
+{
+  const s = new THREE.Scene(); const m = new THREE.Matrix4();
+  for (let i = 0; i < 900; i++) { const mesh = new THREE.Mesh(box, mat); mesh.applyMatrix4(place(i, m)); s.add(mesh); }
+  renderer.render(s, camera); out.r7_meshes900 = info();
+}
+{
+  const s = new THREE.Scene(); const im = new THREE.InstancedMesh(box, mat, 900); const m = new THREE.Matrix4();
+  for (let i = 0; i < 900; i++) im.setMatrixAt(i, place(i, m)); im.instanceMatrix.needsUpdate = true; s.add(im);
+  renderer.render(s, camera); out.r7_instanced900 = info();
+}
+{
+  const s = new THREE.Scene(); const geos = [box, new THREE.SphereGeometry(0.5, 8, 6), new THREE.ConeGeometry(0.5, 1, 8)];
+  const vtx = geos.reduce((a, g) => a + g.attributes.position.count, 0), idx = geos.reduce((a, g) => a + g.index.count, 0);
+  const bm = new THREE.BatchedMesh(900, vtx, idx, mat); const ids = geos.map((g) => bm.addGeometry(g)); const m = new THREE.Matrix4();
+  for (let i = 0; i < 900; i++) { const id = bm.addInstance(ids[i % 3]); bm.setMatrixAt(id, place(i, m)); }
+  s.add(bm); renderer.render(s, camera); out.r7_batched900 = info();
+}
+// R7b: two render() calls per frame, autoReset on and off
+{
+  const s1 = new THREE.Scene(); s1.add(new THREE.Mesh(box, mat)); const s2 = new THREE.Scene(); for (let i = 0; i < 3; i++) s2.add(new THREE.Mesh(box, mat));
+  renderer.render(s1, camera); renderer.render(s2, camera); const on = info();
+  renderer.info.autoReset = false; renderer.info.reset(); renderer.render(s1, camera); renderer.render(s2, camera); const off = info();
+  renderer.info.autoReset = true;
+  out.r7_autoReset = { autoResetTrue_afterRenders_1_then_3_meshes: on, autoResetFalse_sameFrame: off };
+}
+// R7c: an InstancedMesh culled after setMatrixAt moved its only instance, until computeBoundingSphere()
+{
+  const s = new THREE.Scene(); const im = new THREE.InstancedMesh(box, mat, 1); s.add(im);
+  const cam = new THREE.PerspectiveCamera(50, 1, 0.1, 1000); cam.position.set(0, 0, 10); cam.lookAt(0, 0, 0);
+  renderer.render(s, cam); const atOrigin = info(); const sphereAfterFirst = im.boundingSphere && im.boundingSphere.center.toArray();
+  im.setMatrixAt(0, new THREE.Matrix4().makeTranslation(100, 0, 0)); im.instanceMatrix.needsUpdate = true;
+  cam.position.set(100, 0, 10); cam.lookAt(100, 0, 0);
+  renderer.render(s, cam); const movedNoRecompute = info();
+  im.computeBoundingSphere(); renderer.render(s, cam); const afterRecompute = info();
+  out.r7_culling = { atOrigin, sphereCenterAfterFirstRender: sphereAfterFirst, movedInstanceNoRecompute: movedNoRecompute, afterComputeBoundingSphere: afterRecompute };
+}
+// R7d: info.memory after removing a mesh, then after dispose()
+{
+  const s = new THREE.Scene(); const g = new THREE.TorusGeometry(); const tex = new THREE.DataTexture(new Uint8Array(4), 1, 1); tex.needsUpdate = true;
+  const mm = new THREE.MeshBasicMaterial({ map: tex }); const mesh = new THREE.Mesh(g, mm); s.add(mesh); renderer.render(s, camera);
+  const loaded = { ...renderer.info.memory };
+  s.remove(mesh); renderer.render(s, camera); const removed = { ...renderer.info.memory };
+  g.dispose(); mm.dispose(); const afterGeoMat = { ...renderer.info.memory };
+  tex.dispose(); const afterTex = { ...renderer.info.memory };
+  out.r7_memory = { loaded, removedFromScene: removed, afterGeometryAndMaterialDispose: afterGeoMat, afterTextureDispose: afterTex };
+}
+out.errors = errors;
+document.getElementById('out').textContent = JSON.stringify(out, null, 1);
+fetch('/result/r7-performance', { method: 'POST', body: JSON.stringify(out, null, 1) });
+</script></body></html>

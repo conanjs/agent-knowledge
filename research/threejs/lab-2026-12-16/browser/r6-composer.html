@@ -1,0 +1,25 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>three r187 lab: R6 EffectComposer sizing</title>
+<script type="importmap">{ "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }</script>
+</head>
+<body><canvas id="c"></canvas><pre id="out">running…</pre>
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+const out = { three: THREE.REVISION, userAgent: navigator.userAgent };
+const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), antialias: true });
+renderer.setPixelRatio(2); renderer.setSize(400, 200, false);
+const composer = new EffectComposer(renderer);
+const size = () => [composer.renderTarget1.width, composer.renderTarget1.height];
+out.r6_sizes = { canvas: [renderer.domElement.width, renderer.domElement.height], afterConstruct: size(),
+  bufferType: composer.renderTarget1.texture.type === THREE.HalfFloatType ? 'HalfFloatType' : composer.renderTarget1.texture.type,
+  samples: composer.renderTarget1.samples, rendererAntialiasContextAttribute: renderer.getContext().getContextAttributes().antialias };
+composer.setSize(400, 200); out.r6_sizes.setSizeLogical_400x200 = size();
+composer.setSize(renderer.domElement.width, renderer.domElement.height); out.r6_sizes.setSizeCanvasWidthHeight_800x400 = size();
+renderer.setPixelRatio(1); renderer.setSize(400, 200, false); composer.setSize(400, 200); out.r6_sizes.afterRendererPixelRatio1_thenComposerSetSize = size();
+composer.setPixelRatio(1); out.r6_sizes.afterComposerSetPixelRatio1 = size();
+const msaa = new EffectComposer(renderer, new THREE.WebGLRenderTarget(400, 200, { type: THREE.HalfFloatType, samples: 4 }));
+out.r6_sizes.passedTargetSamples = [msaa.renderTarget1.samples, msaa.renderTarget2.samples];
+document.getElementById('out').textContent = JSON.stringify(out, null, 1);
+fetch('/result/r6-composer', { method: 'POST', body: JSON.stringify(out, null, 1) });
+</script></body></html>

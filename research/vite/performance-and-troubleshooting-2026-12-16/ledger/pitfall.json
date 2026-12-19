@@ -1,0 +1,561 @@
+{
+  "profile": "pitfall",
+  "question": "Misconceptions and failure stories about Vite 8 (latest 8.4.4) performance, troubleshooting and upgrades, each with the harm it causes (what breaks, for whom, how badly) and what to do instead.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://github.com/vitejs/vite/issues/22303",
+      "cache": "cache/99604327136c.txt",
+      "fetched": "2026-12-16T09:16:21Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/vitejs/vite/discussions/22820",
+      "cache": "cache/e84f6298f052.txt",
+      "fetched": "2026-12-16T09:16:23Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://dev.to/rickcogley/migrating-8-sveltekit-sites-to-vite-8-in-a-day-what-we-learned-4le8",
+      "cache": "cache/239a813b7322.txt",
+      "fetched": "2026-12-16T09:16:23Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "dev.to/",
+      "rank_basis": "tier A: dev.to/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://dev.to/thepassle/barrel-files-a-case-study-o5p",
+      "cache": "cache/0871e450cffe.txt",
+      "fetched": "2026-12-16T09:16:24Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "dev.to/",
+      "rank_basis": "tier A: dev.to/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "When a lazily imported module reaches a dependency subpath the optimizer had not seen, the optimizer re-runs during navigation and changes that subpath's ?v= hash.",
+      "quote": "When a lazy-loaded module (dynamic import()) reaches a dependency subpath that Vite's dep optimizer hasn't seen yet, the optimizer re-runs mid-navigation and bumps the per-subpath ?v= hash.",
+      "loc": {
+        "heading": "Describe the bug",
+        "lines": [
+          219,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Modules already served still point at the old hash, Vite answers 504 Outdated Optimize Dep, and the dynamic import fails in the browser with a TypeError.",
+      "quote": "Any already-served module whose transformed output hard-codes the previous ?v= for that subpath now points at a URL Vite rejects with 504 Outdated Optimize Dep.",
+      "loc": {
+        "heading": "Describe the bug",
+        "lines": [
+          219,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The visible error is a failed dynamic import of the lazy route module.",
+      "quote": "Uncaught TypeError: Failed to fetch dynamically imported module: .../Counter.lazy.tsx",
+      "loc": {
+        "heading": "Describe the bug",
+        "lines": [
+          221,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "In the report the trigger is a framework plugin adding workspace packages to optimizeDeps.exclude; the scanner does not follow imports into excluded workspaces, so their dependencies are not pre-bundled at cold start.",
+      "quote": "adds any workspace package that declares @tanstack/react-start in its peerDependencies to optimizeDeps.exclude. The esbuild scanner does not follow imports into excluded workspaces.",
+      "loc": {
+        "heading": "Concrete trigger in the repro",
+        "lines": [
+          229,
+          229
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The reported workaround is listing every such subpath in optimizeDeps.include, which the reporter calls error-prone because a forgotten subpath on a rarely visited lazy route leaves a latent 504.",
+      "quote": "Today the workaround is to manually enumerate every subpath in optimizeDeps.include. For libraries like react-aria-components that publish ~40 per-component subpaths, this is error-prone: forgetting any subpath only imported from a rarely-visited lazy route (especially one in a workspace that's excluded via crawlFrameworkPkgs) leaves a latent 504.",
+      "loc": {
+        "heading": "Expected behavior",
+        "lines": [
+          252,
+          252
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The concrete fix in the repro is one optimizeDeps.include entry for the missed subpath.",
+      "quote": "Uncommenting this block in apps/web/vite.config.ts fixes the issue: … include: [\"react-aria-components/Button\"]",
+      "loc": {
+        "heading": "Workaround",
+        "lines": [
+          273,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The bug was reported against Vite 8.0.9.",
+      "quote": "vite: 8.0.9 @vitejs/plugin-react: 6.0.1",
+      "loc": {
+        "heading": "System Info",
+        "lines": [
+          291,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The report lists related 504 causes: a browserHash mismatch between in-memory and persisted metadata across restarts (fixed in #20609) and a race after vite --force (#14284).",
+      "quote": "fix(optimizer): ensure consistent browserHash between in-memory and persisted metadata #20609 — metadata/in-memory hash divergence across restarts (fixed)",
+      "loc": {
+        "heading": "Related",
+        "lines": [
+          308,
+          308
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Restarting with --force (which clears and rebuilds the optimizer cache) is itself listed as a 504 trigger through a race.",
+      "quote": "Error \"504 (Outdated Optimize Dep)\" when force re-optimization on the server start by using vite --force #14284 — 504 after --force race (restart-triggered)",
+      "loc": {
+        "heading": "Related",
+        "lines": [
+          312,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "A user on Vite 8.1.0 with Qwik had the build break and asked for a temporary Rollup fallback.",
+      "quote": "I'm using Qwik. They are slow in upgrading to the latest tech. I want to use Vite's 8 features. I updated to Vite 8.1.0. But my build broke (of course):",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          222,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "One reply states Vite 8 has no switch back to Rollup; build.rollupOptions is a compatibility-shaped config surface, and the safe path is keeping that build on Vite 7.",
+      "quote": "Short answer: no, Vite 8 does not have a config/env switch that makes the production build use Rollup again. Vite 8's build pipeline is Rolldown. build.rollupOptions is mostly the compatibility-shaped config surface, now moving to build.rolldownOptions; it is not a Rollup backend toggle.",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          261,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Another reply says setting rollupOptions does not bring Rollup back and suggests aliasing a second Vite 7 install for production builds while using Vite 8 for dev.",
+      "quote": "In Vite 8 that's always Rolldown, so setting rollupOptions won't get you actual Rollup back, it's kept around purely for backward-compat shape.",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          286,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "The suggested dual-version setup: vite 8 for dev and an npm alias vite7 for the build script.",
+      "quote": "\"vite7\": \"npm:vite@^7.1.0\" … \"build\": \"vite7 build\"",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          292,
+          299
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "A reply states Rollup is not in Vite 8's dependency tree at all and that build.rollupOptions is deprecated, configuring Rolldown either way.",
+      "quote": "Rollup isn't even in the dependency tree anymore, so there's nothing to fall back to. And don't be fooled by build.rollupOptions still existing in your config — it's just been renamed to build.rolldownOptions and the old name is deprecated.",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          421,
+          421
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The same reply suggests turning off native Rust plugins as a workaround for builds that worked on 7 and fail on 8.",
+      "quote": "Set experimental: { enableNativePlugin: false } in your config. Native Rust plugins are on by default now, and turning them off (or setting 'resolver') is the documented workaround when things break.",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          429,
+          429
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "One reply (unconfirmed) claims a builder: 'rollup' option exists in Vite 8 to switch the build back to Rollup.",
+      "quote": "Yeah, you can. Vite 8 uses Rolldown by default but still ships Rollup for the fallback path:",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          458,
+          458
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The same reply's claimed config line.",
+      "quote": "builder: 'rollup', // <-- this is the flag",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          464,
+          464
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "A later reply states that build.rollupOptions is a deprecated alias of build.rolldownOptions and that build.rolldown: false, overriding the rollup package, or changing rollupOptions will not make Vite 8 build with Rollup.",
+      "quote": "build.rollupOptions still exists for compatibility, but the current Vite docs mark it as deprecated and define it as an alias of build.rolldownOptions; it does not select the Rollup backend. So options such as build.rolldown: false, overriding the rollup package, or changing rollupOptions will not make Vite 8 build with Rollup.",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          496,
+          498
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "That reply cautions that a Vite 8 dev plus Vite 7 production split needs isolation and that the two configurations are not interchangeable.",
+      "quote": "Using Vite 8 for development and a separate Vite 7 installation for production is technically possible if you isolate them, for example in separate workspace packages, but I would not treat the two configurations as interchangeable. Plugins and configuration behavior can differ between the major versions.",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          502,
+          502
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "A reply notes the build.target defaults changed in Vite 8 and advises setting browser targets explicitly.",
+      "quote": "build.target defaults have changed, worth double checking your browser targets explicitly",
+      "loc": {
+        "heading": "I there a way in Vite 8.1.0 to use Rollup temporarily?",
+        "lines": [
+          401,
+          401
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "In a migration of eight SvelteKit sites, the deprecated keys (build.rollupOptions, worker.rollupOptions, optimizeDeps.esbuildOptions, top-level esbuild) still worked through a compatibility layer, but the author advises migrating to avoid warnings and future breakage.",
+      "quote": "Vite 8 deprecates a handful of config keys. The old names still work through a compatibility layer, but migrating now avoids warnings and future breakage:",
+      "loc": {
+        "heading": "Config Renames",
+        "lines": [
+          99,
+          99
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "esbuild.drop moves to build.rolldownOptions.output.minify.compress.drop, and the compat layer treats an empty drop array differently from Vite 7's esbuild, so it should be undefined instead.",
+      "quote": "If you use esbuild: { drop: ['console', 'debugger'] } to strip debug statements in production builds, the replacement lives in a different location: build.rolldownOptions.output.minify.compress.drop … One subtle gotcha: if you pass an empty array [] for drop in non-production mode, change it to undefined — the compat layer doesn't handle empty arrays the same way Vite 7's esbuild did.",
+      "loc": {
+        "heading": "Config Renames",
+        "lines": [
+          116,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Vite 8 removes the object form of output.manualChunks and deprecates the function form; the replacement is Rolldown's codeSplitting option.",
+      "quote": "Vite 8 removes the object form of output.manualChunks entirely3, so you might need to handle this. The function form is deprecated.",
+      "loc": {
+        "heading": "The manualChunks Removal",
+        "lines": [
+          122,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The unified CommonJS default-import interop broke two of eight projects at runtime with 'Cannot read properties of undefined' on older packages with ambiguous CJS exports.",
+      "quote": "This bit us on two of eight projects. The symptom: Cannot read properties of undefined on a default import that worked fine in Vite 7. Both cases involved older npm packages that publish ambiguous CommonJS exports.",
+      "loc": {
+        "heading": "CommonJS Interop: The Quiet Breakage",
+        "lines": [
+          141,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Type checking does not catch the CJS interop change; only a full build and smoke test found it.",
+      "quote": "But finding these required a full build-and-smoke-test cycle. Type checking won't catch this; the types are correct, it's the runtime module resolution that changes.",
+      "loc": {
+        "heading": "CommonJS Interop: The Quiet Breakage",
+        "lines": [
+          143,
+          143
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "legacy.inconsistentCjsInterop: true is a temporary escape hatch that the author says not to ship.",
+      "quote": "inconsistentCjsInterop: true … Don't ship with this flag. It exists to make the migration incremental, not permanent.",
+      "loc": {
+        "heading": "CommonJS Interop: The Quiet Breakage",
+        "lines": [
+          150,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Build time gains (mostly 10-15%) are in bundling; builds dominated by plugins improve less.",
+      "quote": "One caveat: Vite 8 gains are in the bundling phase of the build, but if your build time is dominated by Vite plugins (Sentry, SvelteKit preprocessing, etc.), the improvement will be smaller.",
+      "loc": {
+        "heading": "What Vite 8 Changes",
+        "lines": [
+          76,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Rolldown emits PLUGIN_TIMINGS warnings showing each plugin's share of build time; in one project a single plugin took 71%.",
+      "quote": "After migrating, we noticed Rolldown emitting PLUGIN_TIMINGS warnings in build output, showing what percentage of build time each Vite plugin consumes. Rollup didn't report this. For one of our projects, it showed vite-plugin-sveltekit-guard consuming 71% of total build time",
+      "loc": {
+        "heading": "Plugin Timing Warnings",
+        "lines": [
+          192,
+          192
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "Vitest 3.x does not support Vite 8's Rolldown; the author advises upgrading Vitest to 4.x on Vite 7 first, as a separate step.",
+      "quote": "Vitest 3.x does not support Vite 8's Rolldown bundler1. We'd recommend upgrading vitest to 4.x first on Vite 7, verifying your test suite still passes, then doing the Vite 8 bump as a separate step.",
+      "loc": {
+        "heading": "The Migration Itself",
+        "lines": [
+          89,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "Chunk filenames and content hashes differ under Rolldown, so filename-based cache busting invalidates the whole cache on the first deploy.",
+      "quote": "Chunk filenames and content hashes are different under Rolldown, so if you cache-bust by filename (aren't you?), expect a full cache invalidation on first deploy.",
+      "loc": {
+        "heading": "Cloudflare Workers: No Surprises (Almost)",
+        "lines": [
+          158,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "The gradual path: stay on Vite 7 with rolldown-vite to isolate Rolldown issues, then move to Vite 8.",
+      "quote": "Stay on Vite 7 but swap to rolldown-vite to isolate Rolldown-specific behavior:",
+      "loc": {
+        "heading": "The Gradual Path",
+        "lines": [
+          214,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "In unbundled local development, 179 of 184 browser requests on a page came from one library imported through barrel files.",
+      "quote": "I set out to investigate, and noticed that out of 184 requests on the page, 179 were caused by MSW. For our local development environment, and also for running our unit tests, we don't bundle; we use buildless development",
+      "loc": {
+        "heading": "Barrel files: A case study",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Unbundled scenarios, including local development, get no tree shaking.",
+      "quote": "These are all scenarios and examples of cases where we typically don't (or can't) bundle code, and we don't benefit from treeshaking.",
+      "loc": {
+        "heading": "Barrel files: A case study",
+        "lines": [
+          86,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "Barrel files also slow bundlers, and export * / import * as patterns often defeat tree shaking.",
+      "quote": "Additionally, barrel files also cause bundlers to slow down, and barrel files also often contain code like export * from or import * as foo, which bundlers often can't treeshake correctly.",
+      "loc": {
+        "heading": "Barrel files: A case study",
+        "lines": [
+          88,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Importing one name from a barrel loads that barrel's whole module graph.",
+      "quote": "A barrel file is essentially just an index file that re-exports everything else from the package. Which means that if you import only one thing from that barrel file, you end up loaded everything in its module graph.",
+      "loc": {
+        "heading": "Untangling MSW's module graph",
+        "lines": [
+          98,
+          98
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Changing one barrel import to a deep import cut the module count from 179 to 74.",
+      "quote": "import { parse } from 'graphql/language/parser.mjs'; … We're down from 179 modules to 74 modules.",
+      "loc": {
+        "heading": "Automating it",
+        "lines": [
+          139,
+          143
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Removing barrels brought 179 modules down to 45 and, without an objective benchmark, about 67% faster page load on the author's laptop.",
+      "quote": "Down from 179 modules to 45 modules. That's a pretty significant difference! I didn't run any objective benchmarks, but on my personal macbook this improved the performance of the page load by 67%.",
+      "loc": {
+        "heading": "Automating it",
+        "lines": [
+          157,
+          157
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "can Vite 8 switch its build back to Rollup?",
+      "facts": [
+        "F16",
+        "F17",
+        "F11",
+        "F14",
+        "F18"
+      ],
+      "note": "one reply claims a builder: 'rollup' option; three other replies say no switch exists and Rollup is not in the dependency tree"
+    },
+    {
+      "id": "X2",
+      "topic": "running Vite 8 for dev and Vite 7 for production builds",
+      "facts": [
+        "F13",
+        "F19"
+      ],
+      "note": "one reply proposes a side-by-side npm alias; another says it needs isolation and the two configs are not interchangeable"
+    }
+  ]
+}

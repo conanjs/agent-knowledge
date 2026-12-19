@@ -1,0 +1,1318 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (its ✅ claims judged as role 2, the strictest role of the sections they summarize)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "### 2.1 Physics objects",
+      "role": 2
+    },
+    {
+      "heading": "### 2.2 Particle objects",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "### 3.1 Starting Havok",
+      "role": 3
+    },
+    {
+      "heading": "### 3.2 A body's life cycle",
+      "role": 3
+    },
+    {
+      "heading": "### 3.3 What `PhysicsAggregate` does",
+      "role": 3
+    },
+    {
+      "heading": "### 3.4 Collision and trigger events",
+      "role": 3
+    },
+    {
+      "heading": "### 3.5 Particle life cycles",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "### 5.1 Enums at tag 9.40.0",
+      "role": 5
+    },
+    {
+      "heading": "### 5.2 Values and units",
+      "role": 5
+    },
+    {
+      "heading": "### 5.3 Rules",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "### 6.1 Physics",
+      "role": 6
+    },
+    {
+      "heading": "### 6.2 Particles",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^phys-overview]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics",
+      "cache": "cache/4972655aa921.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: the project's own documentation site (page title 'Physics | Babylon.js Documentation'), claims are about Babylon.js"
+    },
+    {
+      "ref": "[^rigid]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics/rigidBodies",
+      "cache": "cache/94a862d98601.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own documentation site"
+    },
+    {
+      "ref": "[^havok-doc]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics/havokPlugin",
+      "cache": "cache/fbe9b6adefdb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js and its Havok integration",
+      "rank_basis": "step 2 rule 2: Babylon.js's own documentation site"
+    },
+    {
+      "ref": "[^havok-readme]",
+      "url": "https://unpkg.com/@babylonjs/havok@1.3.14/README.md",
+      "cache": "cache/06b795ff85d7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "@babylonjs/havok and its use with Babylon.js's HavokPlugin",
+      "rank_basis": "step 2 rule 2: the package's own README at version 1.3.14, published under the @babylonjs scope; it signs off as the Babylon team"
+    },
+    {
+      "ref": "[^plugin-ts]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Physics/v2/IPhysicsEnginePlugin.ts",
+      "cache": "cache/932f594f2ca0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: the project's own repository, source at tag 9.40.0"
+    },
+    {
+      "ref": "[^body-ts]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Physics/v2/physicsBody.ts",
+      "cache": "cache/31b2f90f9b1c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: the project's own repository, source at tag 9.40.0"
+    },
+    {
+      "ref": "[^aggregate-ts]",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Physics/v2/physicsAggregate.ts",
+      "cache": "cache/d2299eeafb02.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: the project's own repository, source at tag 9.40.0"
+    },
+    {
+      "ref": "[^collisions]",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/physics/v2/collisionEvents.md",
+      "cache": "cache/a99f7ffe4748.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: the source of Babylon.js's own docs site, in the BabylonJS org's Documentation repository at a fixed commit"
+    },
+    {
+      "ref": "[^perf]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/physics/perfTips",
+      "cache": "cache/6faaab84b425.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own documentation site"
+    },
+    {
+      "ref": "[^migrate]",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/physics/v2/migrateFromV1.md",
+      "cache": "cache/d45c1703e9f2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own docs source at a fixed commit"
+    },
+    {
+      "ref": "[^particles]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles",
+      "cache": "cache/9281c3f06249.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own documentation site"
+    },
+    {
+      "ref": "[^ps-intro]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/particle_system/particle_system_intro",
+      "cache": "cache/d6b3bac42192.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own documentation site"
+    },
+    {
+      "ref": "[^emitters]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/particle_system/shape_emitters",
+      "cache": "cache/55119d6e7ba1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own documentation site"
+    },
+    {
+      "ref": "[^gpu]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/particle_system/gpu_particles",
+      "cache": "cache/d5d3d8cc6c21.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own documentation site"
+    },
+    {
+      "ref": "[^sps]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/solid_particle_system",
+      "cache": "cache/e9ac7544de35.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own documentation site"
+    },
+    {
+      "ref": "[^sps-opt]",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/particles/solid_particle_system/optimize_sps",
+      "cache": "cache/05af57293e7e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own documentation site"
+    },
+    {
+      "ref": "[^sps-manage]",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/particles/solid_particle_system/manage_sps.md",
+      "cache": "cache/2fcc31cd05f2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own docs source at a fixed commit"
+    },
+    {
+      "ref": "[^sps-vis]",
+      "url": "https://github.com/BabylonJS/Documentation/blob/c64b40b8a26eddf61fdc54bc1aa132557689be04/content/features/featuresDeepDive/particles/solid_particle_system/sps_visibility.md",
+      "cache": "cache/b1ffc7431f3c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Babylon.js",
+      "rank_basis": "step 2 rule 2: Babylon.js's own docs source at a fixed commit"
+    },
+    {
+      "ref": "[^forum-prestep]",
+      "url": "https://forum.babylonjs.com/t/moving-meshes-manually-with-physics-enabled/51351",
+      "cache": "cache/4f05d05a1a07.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "step 2 rule 4, class 6: community forum thread; rule 3 does not apply because the saved page shows no author role for the replying user"
+    },
+    {
+      "ref": "[^forum-trigger]",
+      "url": "https://forum.babylonjs.com/t/using-meshes-to-trigger-collision-events/46965",
+      "cache": "cache/bac2f2d40453.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "step 2 rule 4, class 6: community forum thread; the reply says 'my fault' but the saved page shows no maintainer role, so rule 3 does not apply"
+    },
+    {
+      "ref": "[^vite-pr]",
+      "url": "https://github.com/tyler4400/merge-models/pull/2",
+      "cache": "cache/0f68a5074a4b.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/pull/"
+    },
+    {
+      "ref": "[^abratabia]",
+      "url": "https://www.abratabia.com/game-physics/havok.php",
+      "cache": "cache/48113b94737e.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "step 2 rule 4, class 6: unvetted commercial tutorial site with partner links; not the project's home, no originator evidence"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 54,
+    "checked_roles_1_5": 54,
+    "claims_role_6": 25,
+    "checked_role_6": 25,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 2,
+      "claim": "Babylon.js has two physics architectures; the docs strongly recommend V2, and V2 has a plugin for one engine, Havok, which needs to be enabled before use",
+      "source": "[^phys-overview]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There are 2 physics architectures in Babylon.js. … We strongly recommend using V2 over V1. … There are plugins for 1 physics engine: … It needs to be enabled before use.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 2,
+      "claim": "Particles come in three kinds, based on sprites (ParticleSystem, with GPUParticleSystem as its WebGL2 variant), meshes (SPS) and points",
+      "source": "[^particles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Babylon.js supports three types of particles. These are based on sprites, meshes, and points.",
+      "note": "The same page says GPU particles are available where the browser supports WebGL2."
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A physics engine is a third-party program plugged into Babylon.js; it emulates real-life interactions between objects, which can be meshes, solid particles of the SPS, or some cameras",
+      "source": "[^phys-overview]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Depending on their features, they emulate \"real-life\" interactions between objects, which can be meshes, solid particles from the solid particle system, or some cameras.",
+      "note": "The claim drops the qualifier 'Depending on their features' and states the emulation for every engine without condition."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The simulation processes all bodies, makes them behave in a physically realistic way, then updates each body's TransformNode to match; collision detection uses a shape that is usually simpler than the render meshes, to keep the calculation small",
+      "source": "[^rigid]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The simulation processes all bodies, attempts to make them behave in a physically realistic manner, and then updates the TransformNode to match the position of the simulated body.",
+      "note": "The page says the simulation 'attempts to' make bodies behave realistically; the claim states it as achieved. The shape part is entailed ('usually simpler than the render meshes')."
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "V2 separates collision shapes from physical bodies, so one shape can be used by numerous bodies, which the docs say gives a lower memory footprint",
+      "source": "[^phys-overview]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A typical use case is to have one collision shape used by numerous bodies. This allows a lower memory footprint and more efficient memory addressing.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "### 2.1 Physics objects",
+      "role": 2,
+      "claim": "PhysicsBody represents an object in the simulation and can be associated with a TransformNode; PhysicsShape is its collision geometry, reusable by several bodies, without which a body cannot collide; PhysicsMaterial holds friction and restitution (and density); PhysicsConstraint links two bodies",
+      "source": "[^rigid]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If multiple bodies share the same or similar enough geometry, the same shape can be reused for all of them, greatly increasing performance. A body needs a shape to be able to collide",
+      "note": "Body, material (with density usable to calculate mass properties) and constraint definitions all appear in the core-concepts section of the same page."
+    },
+    {
+      "id": "C7",
+      "section": "### 2.1 Physics objects",
+      "role": 2,
+      "claim": "PhysicsAggregate is a helper that creates all mandatory physics objects (body, shape and material); it works like the V1 impostors and is less efficient than handling bodies and shapes independently, but good enough for prototyping or a small number of objects",
+      "source": "[^aggregate-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is a transition object that works like Physics Plugin V1 Impostors. This helper instantiates all mandatory physics objects to get a body/shape and material.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "### 2.1 Physics objects",
+      "role": 2,
+      "claim": "Motion types: STATIC never move but affect other bodies; DYNAMIC move, take forces and velocity changes, position updated after each step; ANIMATED move by velocity, not affected by other bodies, still push dynamic bodies and pull constraints (elevator)",
+      "source": "[^rigid]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Animated bodies will still push dynamic bodies out of the way and pull on constraints but the animated body won't be affected by those collisions.",
+      "note": "STATIC and DYNAMIC wording matches the page's Motion type section."
+    },
+    {
+      "id": "C9",
+      "section": "### 2.1 Physics objects",
+      "role": 2,
+      "claim": "A collision either causes a physical response or not; the ones without a response are trigger collisions, and both are reported through the Observable system",
+      "source": "[^collisions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Collisions can either cause a physical response (like pushing the player back), or not, in which case they are called trigger collisions. The collision event system uses the Observable and Observer system",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "### 2.2 Particle objects",
+      "role": 2,
+      "claim": "ParticleSystem: created with a name and a capacity (max particles alive at once); particles emit at a rate, move, last a set lifetime, are recycled; emitter (mesh, abstract mesh or Vector3) is the base position, emitter shape sets the region",
+      "source": "[^ps-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The creation of a particle system requires a name and a capacity, which is the maximum number of particles alive at the same time in the system.",
+      "note": "Emitter and emitter-shape wording matches the page's Emitter section."
+    },
+    {
+      "id": "C11",
+      "section": "### 2.2 Particle objects",
+      "role": 2,
+      "claim": "Emitter types since 3.2: Point, Box, Sphere, Hemisphere, Cylinder, Cone, Mesh and Custom",
+      "source": "[^emitters]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting from Babylon.js 3.2, you can shape the region particles are emitted from by using a specific emitter type:",
+      "note": "The list that follows has the same eight types."
+    },
+    {
+      "id": "C12",
+      "section": "### 2.2 Particle objects",
+      "role": 2,
+      "claim": "GPUParticleSystem uses the WebGL2 transform feedback buffer so the GPU does both animation and rendering, where regular particles animate on the CPU",
+      "source": "[^gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Whereas regular particles use the CPU for animation and the GPU for rendering, the new WebGL2 API allows Babylon.js to use the GPU for both animation and rendering.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "### 2.2 Particle objects",
+      "role": 2,
+      "claim": "SPS: a cloud of particles from one or more base meshes; the result is a single mesh needing a single draw call per frame, and you implement each particle's behaviour yourself",
+      "source": "[^sps]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The resulting system is itself a single mesh that requires a single draw call per frame and has the same properties as any mesh.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "### 2.2 Particle objects",
+      "role": 2,
+      "claim": "Node Particle Editor: since v8.14, a graph editor whose blocks define creation, update and rendering logic; it produces a NodeParticleSystemSet",
+      "source": "[^particles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting from Babylon.js v8.14, the Node Particle Editor (NPE) provides a visual, graph-based way to design particle systems.",
+      "note": "The page continues: blocks define creation, update, and rendering logic; NPE produces a NodeParticleSystemSet."
+    },
+    {
+      "id": "C15",
+      "section": "### 3.1 Starting Havok",
+      "role": 3,
+      "claim": "Havok for the web is a WebAssembly build, shipped as the npm package @babylonjs/havok and on the Babylon CDN; it requires WebAssembly SIMD, which iOS below 16.4 does not support",
+      "source": "[^havok-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Please note that it requires WebAssembly SIMD, which is not supported on iOS < 16.4.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "### 3.1 Starting Havok",
+      "role": 3,
+      "claim": "The engine must be initialised before Babylon.js can use it: you call the function the package exports (HavokPhysics()), which initialises the wasm file and returns the object used to build the plugin",
+      "source": "[^havok-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The engine requires initialization before it can be used in Babylon.js. … This function initializes the wasm file and returns an object that can be used to initialize Babylon's Havok plugin.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "### 3.1 Starting Havok",
+      "role": 3,
+      "claim": "That function returns a promise; the awaited object goes in as the second argument of HavokPlugin, and the plugin goes to scene.enablePhysics; the README passes undefined for the plugin's first argument and for the gravity",
+      "source": "[^havok-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note that `HavokPhysics` returns a promise with the initialized engine. … new HavokPlugin(undefined /* or the value that fits your usecase */, havokInterface);",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "### 3.1 Starting Havok",
+      "role": 3,
+      "claim": "The plugin first looks in the HK global and uses the constructor's instance only when HK is not set; playgrounds use HK; for a project you control the docs recommend passing the instance",
+      "source": "[^havok-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If it is available, it will use it to initialize the plugin. If it is not available, it will use the Havok instance passed to the constructor.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "### 3.2 A body's life cycle",
+      "role": 3,
+      "claim": "new PhysicsBody(transformNode, motionType, startsAsleep, scene): startsAsleep documented as 'not a guarantee' with a default of false; the source advises the node have no parent, for better performance",
+      "source": "[^body-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@param startsAsleep - Whether the physics body should start in a sleeping state (not a guarantee). Defaults to false.",
+      "note": "The transformNode param says it is advised that this node does not have a parent, for better performance."
+    },
+    {
+      "id": "C20",
+      "section": "### 3.2 A body's life cycle",
+      "role": 3,
+      "claim": "The constructor creates a rotationQuaternion from the node's Euler rotation when the node has none, and turns off physics-to-node sync for STATIC bodies",
+      "source": "[^body-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// only dynamic and animated body needs sync from physics to transformNode this.disableSync = motionType == PhysicsMotionType.STATIC;",
+      "note": "The rotationQuaternion line (Quaternion.FromEulerAngles) is at the start of the constructor."
+    },
+    {
+      "id": "C21",
+      "section": "### 3.2 A body's life cycle",
+      "role": 3,
+      "claim": "A sleeping body's calculations are skipped until needed to collide or a force is applied; a nearby awake body can wake it, so use sleep only as a performance aid; the engine also puts resting bodies to sleep",
+      "source": "[^rigid]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Other factors, such as a nearby body that is not sleeping, can cause the body to wake up from this mode, so avoid having behavior that depends on it",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "### 3.2 A body's life cycle",
+      "role": 3,
+      "claim": "The pre-step copies the node's translation and orientation into the body; disablePreStep is true by default 'for maximum performance', and setting it to false switches the body to PhysicsPrestepType.TELEPORT",
+      "source": "[^body-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Disable pre-step that consists in updating Physics Body from Transform Node Translation/Orientation. True by default for maximum performance.",
+      "note": "The setter maps false to PhysicsPrestepType.TELEPORT."
+    },
+    {
+      "id": "C23",
+      "section": "### 3.2 A body's life cycle",
+      "role": 3,
+      "claim": "Mass properties are mass, center of mass, inertia and inertia orientation; Havok can derive them from the shape, so supplying only the mass is common",
+      "source": "[^rigid]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Some physics engines, such as Havok, can automatically determine the mass properties of a body from the body's shape, so it is very common to supply only the mass parameter",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "### 3.2 A body's life cycle",
+      "role": 3,
+      "claim": "Disposing the node disposes its body, but not the shape, since other bodies may use it",
+      "source": "[^rigid]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, the shape used by the body is not automatically disposed, as the same shape can be used by multiple bodies.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "### 3.3 What `PhysicsAggregate` does",
+      "role": 3,
+      "claim": "It fills defaults (mass 0, friction 0.2, restitution 0.2, startAsleep false), creates a STATIC body for mass 0 and DYNAMIC otherwise, builds the material, attaches shape to body and material to shape, and calls setMassProperties with the mass only",
+      "source": "[^aggregate-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const motionType = this._options.mass === 0 ? PhysicsMotionType.STATIC : PhysicsMotionType.DYNAMIC;",
+      "note": "Defaults, material, attachments and setMassProperties({ mass }) all appear in the constructor."
+    },
+    {
+      "id": "C26",
+      "section": "### 3.3 What `PhysicsAggregate` does",
+      "role": 3,
+      "claim": "For MESH, CONVEX_HULL and HEIGHTFIELD it needs a mesh with vertices and otherwise throws; for a sphere under non-uniform scaling it logs a warning and uses half the biggest bounding-box extent as the radius; it disposes itself when its TransformNode is disposed",
+      "source": "[^aggregate-ts]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "} else if (!this._options.radius) { Logger.Warn(\"Non uniform scaling is unsupported for sphere shapes. Setting the radius to the biggest bounding box extent.\");",
+      "note": "The warning and the computed radius happen only when no radius option is given; with an explicit radius there is no warning. The claim drops that condition. The mesh-shape throw and the self-disposal are entailed."
+    },
+    {
+      "id": "C27",
+      "section": "### 3.4 Collision and trigger events",
+      "role": 3,
+      "claim": "A body must first enable its callbacks (setCollisionCallbackEnabled for started/continued, setCollisionEndedCallbackEnabled for ended) before observing getCollisionObservable/getCollisionEndedObservable; plugin.onCollisionObservable is the alternative, needs filtering, more performant",
+      "source": "[^collisions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To use collision callbacks, first, the body needs to enable it. … The second option requires filtering for the correct body to process, but it is more performant.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "### 3.4 Collision and trigger events",
+      "role": 3,
+      "claim": "A trigger is a shape with isTrigger set to true plus a body for that shape; triggers have no body-specific callback, only plugin.onTriggerCollisionObservable",
+      "source": "[^collisions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There is no body-specific callback for the triggers, only the world-wide callback.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "### 3.4 Collision and trigger events",
+      "role": 3,
+      "claim": "Two shapes collide only when shapeA.filterMembershipMask & shapeB.filterCollideMask is non-zero, and the engine also runs the same test with the shapes swapped",
+      "source": "[^collisions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note, the engine will also perform the same test with shapeA and shapeB swapped; the shapes will not collide if either shape has a collideMask which prevents collision with the other shape.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "### 3.4 Collision and trigger events",
+      "role": 3,
+      "claim": "Every event carries collider, collidedAgainst and the event type; a collision event adds the world point, penetration distance, solver impulse and world normal",
+      "source": "[^plugin-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "World position where the collision occurred … Penetration distance … Impulse value computed by the solver response … Collision world normal direction",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "### 3.5 Particle life cycles",
+      "role": 3,
+      "claim": "stop() ends emission while live particles last; stop() then reset() clears them; start(3000)/startDelay = 3000 in ms; preWarmCycles (default 0) must be set before starting, preWarmStepOffset (default 1) multiplies the time step; a time step larger than a lifetime introduces issues",
+      "source": "[^ps-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "too large a time step will introduce issues if the lifetime of a particle is smaller than the time step.",
+      "note": "preWarmCycles 'has to be set before starting the system', default 0; preWarmStepOffset default 1."
+    },
+    {
+      "id": "C32",
+      "section": "### 3.5 Particle life cycles",
+      "role": 3,
+      "claim": "GPU system: stop() stops new particles, but particles are still rendered; to stop completely you call dispose()",
+      "source": "[^gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, particles will still be rendered even when they are not visible. To completely stop a GPUParticleSystem, you have to call dispose() on it.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "### 3.5 Particle life cycles",
+      "role": 3,
+      "claim": "Any SPS animation calls setParticles() on every render frame, and its updateParticle() is often called each frame for each particle",
+      "source": "[^sps-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For any solid particle animation, setParticles() is called on every render frame.",
+      "note": "Also: 'updateParticle() is often called each frame for each particle or each particle vertex'."
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Falling sphere: diameter 2 at y = 4, 10 x 10 ground, gravity (0, -9.8, 0), sphere aggregate mass 1 restitution 0.75 (size automatic), static box aggregate mass 0",
+      "source": "[^havok-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const sphereAggregate = new BABYLON.PhysicsAggregate(sphere, BABYLON.PhysicsShapeType.SPHERE, { mass: 1, restitution: 0.75 }, scene);",
+      "note": "Sphere, ground, gravity and the ground aggregate match the page's UMD example."
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Teleporting for one frame: disablePreStep = false, set position (1, 2, 3), set disablePreStep = true again in scene.onAfterRenderObservable.addOnce(...)",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can solve this by enabling the pre-step for a frame and then disabling it again on the next frame:",
+      "note": "The code that follows matches the doc's snippet."
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "new PhysicsImpostor(sphere, SphereImpostor, { mass: 1, friction: 0.2, restitution: 0.3 }, scene) becomes new PhysicsAggregate(sphere, PhysicsShapeType.SPHERE, { same options }, scene)",
+      "source": "[^migrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note we switched the constructor from `PhysicsImpostor` to `PhysicsAggregate`, and the second parameter … to `BABYLON.PhysicsShapeType.SPHERE`.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Without an aggregate: PhysicsShapeSphere at (0,0,0) radius 1, DYNAMIC PhysicsBody with false as third argument, material { friction: 0.2, restitution: 0.3 } on the shape, shape on the body, setMassProperties({ mass: 1 })",
+      "source": "[^migrate]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const sphereShape = new BABYLON.PhysicsShapeSphere(new BABYLON.Vector3(0, 0, 0), 1, scene);",
+      "note": "The rest of the snippet matches."
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "new GPUParticleSystem(\"particles\", { capacity: 1000000, randomTextureSize: 4096 }, scene); activeParticleCount limits active particles to limit GPU usage",
+      "source": "[^gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can use particleSystem.activeParticleCount to define the number of active particles if you want to limit GPU usage.",
+      "note": "The constructor call with randomTextureSize: 4096 appears verbatim."
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "10,000-particle SPS over three frames: setParticles(0, 3300, false), setParticles(3301, 6600, false), setParticles(6601, 9999, true), which also updates the mesh",
+      "source": "[^sps-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "frame 3 : setParticles(6601, 9999, true) computes everything for particles from 6601 to 9999 and finally updates the mesh.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "With 30,000 particles, new Vector3 plus velocity.add(accel) in updateParticle creates two objects per call, 60,000 over the update; the fix declares accel outside and calls addInPlace",
+      "source": "[^sps-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Code like the above would create two new Vector3 objects each call, or 60 000 new objects over the course of the update.",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "await NodeParticleSystemSet.ParseFromSnippetAsync(\"#8O4BJ2\"), then await npe.buildAsync(scene), then particleSystemSet.start()",
+      "source": "[^ps-intro]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const npe = await NodeParticleSystemSet.ParseFromSnippetAsync(\"#8O4BJ2\"); const particleSystemSet = await npe.buildAsync(scene); particleSystemSet.start();",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "### 5.1 Enums at tag 9.40.0",
+      "role": 5,
+      "claim": "The enum values in the table are as IPhysicsEnginePlugin.ts declares them at tag 9.40.0, in declaration order",
+      "source": "[^plugin-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "export const enum PhysicsMotionType { STATIC, ANIMATED, DYNAMIC, }",
+      "note": "All six enums checked: values and order match, including PhysicsConstraintType 1–7 and the five PhysicsEventType strings."
+    },
+    {
+      "id": "C43",
+      "section": "### 5.1 Enums at tag 9.40.0",
+      "role": 5,
+      "claim": "CAPSULE is a cylinder with a half sphere at top and bottom; CONVEX_HULL the smallest convex shape containing the points; MESH the render mesh or simpler; CONTAINER holds other shapes; HEIGHTFIELD a 2D surface with height data",
+      "source": "[^rigid]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A cylinder with a half sphere at top and bottom | … A height field mesh is a 2D surface with height data.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "### 5.2 Values and units",
+      "role": 5,
+      "claim": "Mass in kg, 0 means infinite; center of mass in local space; inertia principal moments for unit mass, 0 on an axis infinite; the engine computes any you leave out",
+      "source": "[^plugin-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The total mass of this object, in kilograms. … A value of zero will be used as an infinite mass. If not provided, the physics engine will compute an appropriate value.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### 5.2 Values and units",
+      "role": 5,
+      "claim": "Friction and restitution are non-negative, usually between 0 and 1",
+      "source": "[^rigid]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both friction and restitution are non-negative values, usually between 0 and 1",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "### 5.2 Values and units",
+      "role": 5,
+      "claim": "PhysicsAggregate options: mass required; friction, restitution, radius, pointA, pointB, extents, rotation, center, mesh, startAsleep and isTriggerShape optional",
+      "source": "[^aggregate-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "mass: number; … friction?: number; … isTriggerShape?: boolean;",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### 5.2 Values and units",
+      "role": 5,
+      "claim": "setParticles(start, stop, update) defaults to 0, nbParticles - 1 (inclusive) and true; a larger stop is clamped to nbParticles - 1",
+      "source": "[^sps-opt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you pass a stop value greater than nbParticles - 1, the iteration will stop at nbParticles - 1 to prevent access to undefined elements.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "### 5.2 Values and units",
+      "role": 5,
+      "claim": "computeParticleRotation, computeParticleTexture and computeParticleColor default to true, computeParticleVertex (calls updateParticleVertex()) to false",
+      "source": "[^sps-manage]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SPS.computeParticleVertex | Boolean | false | allows or prevents calling the custom updateParticleVertex() function",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "### 5.2 Values and units",
+      "role": 5,
+      "claim": "Emitter factories: createPointEmitter, createBoxEmitter, createSphereEmitter, createHemisphericEmitter, createCylinderEmitter, createConeEmitter(radius, angle) in radians, Y axis, vertex at bottom; MeshParticleEmitter emits from a mesh's surface",
+      "source": "[^emitters]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "angle: Number — measured in radians; the vertex angle of the cone The cone is created with its axis along the Y-axis and its vertex at the bottom.",
+      "note": "Parameter lists of the other factories match the page."
+    },
+    {
+      "id": "C50",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "With thinInstanceSetBuffer you 'have to set the last argument to false'; different scales per thin instance and a transform on the instanced mesh are not supported",
+      "source": "[^rigid]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When setting the instance matrix using the thinInstanceSetBuffer method, you have to set the last argument to false.",
+      "note": "The limitations paragraph says these are 'currently' not supported; the doc is scoped to the docs as read on 2026-12-16."
+    },
+    {
+      "id": "C51",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "The Babylon CDN 'should not be used in production'; serve the packages from your own CDN",
+      "source": "[^havok-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The CDN should not be used in production environments. … you should serve all packages from your own CDN.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "GPUParticleSystem.IsSupported tells whether GPU particles can be used; GPU particles do not support ManualEmitCount, disposeOnStop, two values per gradient, emit rate gradients, start size gradients, the mesh emitter, or sub emitters",
+      "source": "[^gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: Sub emitters are not supported in GPU particles.",
+      "note": "The unsupported-features list on the same page has the other six items."
+    },
+    {
+      "id": "C53",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "Keep collision observables simple: they can run as often as every frame, and the simulation waits for them to finish",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since this can happen as often as every frame, it's important to avoid complex computations, or else the simulation will have to wait for these observables to finish before continuing.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "### 5.3 Rules",
+      "role": 5,
+      "claim": "Reuse objects: reset bodies to a default state instead of disposing and recreating them, and share one PhysicsShape among bodies of the same shape",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since bowling pins have the same shape, you can create only one PhysicsShape for all of them.",
+      "note": "The reuse advice is the page's 'main point'; written as advice, not as engine behaviour."
+    },
+    {
+      "id": "C55",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "One sentence of the collision-events page calls it COLLISION_ENDED, but the same page's list says COLLISION_FINISHED",
+      "source": "[^collisions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "or with `setCollisionEndedCallbackEnabled` for the COLLISION_ENDED event.",
+      "note": "The list above it has COLLISION_FINISHED."
+    },
+    {
+      "id": "C56",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "and so does the PhysicsEventType enum at tag 9.40.0",
+      "source": "[^plugin-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "COLLISION_FINISHED = \"COLLISION_FINISHED\",",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "A tutorial page says the third argument decides whether the body starts as a trigger volume",
+      "source": "[^abratabia]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The third parameter controls whether the body starts as a sensor (trigger volume that detects overlaps without producing collision response).",
+      "note": "Reported as the Rank 6 page's claim, then refuted."
+    },
+    {
+      "id": "C58",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "the third argument is startsAsleep, whether the body should start in a sleeping state",
+      "source": "[^body-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@param startsAsleep - Whether the physics body should start in a sleeping state (not a guarantee).",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "The same page says to listen to the sensor body's collision observable",
+      "source": "[^abratabia]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "create a body with the sensor flag set to true and listen to its collision observable to detect when players enter or leave the zone.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "triggers have no body-specific callback, only the world-wide plugin.onTriggerCollisionObservable",
+      "source": "[^collisions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "There is no body-specific callback for the triggers, only the world-wide callback.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "The page subscribes to the body's observable without enabling anything",
+      "source": "[^abratabia]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Subscribe with body.getCollisionObservable().add((event) => { ... }).",
+      "note": "Searched the page for setCollisionCallbackEnabled and 'enable': only enablePhysics appears."
+    },
+    {
+      "id": "C62",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "setCollisionCallbackEnabled(true) makes the body's collisions raise an event and notify the observable, and setCollisionEndedCallbackEnabled(true) does the same for the ended event",
+      "source": "[^body-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@param enabled true if PhysicsBody's collision will rise a collision event and notifies the observable",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "The page names the masks filterMembership and filterCollideMask",
+      "source": "[^abratabia]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "using body.shape.filterMembership and body.shape.filterCollideMask.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "The official names are filterMembershipMask and filterCollideMask",
+      "source": "[^collisions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The property `filterMembershipMask` is a bitmask of categories which this shape is a member of.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "The page says the plugin synchronises mesh transforms with body states each frame, with no condition",
+      "source": "[^abratabia]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The Babylon.js HavokPlugin bridges the engine to the scene, automatically synchronizing mesh transforms with physics body states each frame.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "Only the body-to-node direction is automatic, and not for STATIC bodies; the node-to-body pre-step is disabled by default for performance",
+      "source": "[^body-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "True by default for maximum performance. … this.disableSync = motionType == PhysicsMotionType.STATIC;",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "by default, changing the properties of the node associated with a body has no effect",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, when you change the properties of the node associated with a body, there will be no effect.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "The same page says the first HavokPlugin argument enables debug rendering and that Havok averages friction and takes the maximum restitution",
+      "source": "[^abratabia]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The first argument enables debug rendering (set to false in production). … Havok combines them using a formula that averages friction and takes the maximum restitution.",
+      "note": "Searched every cached page for 'debug' and 'averag': only this page has them, so the doc's 'no saved official page states either rule' holds."
+    },
+    {
+      "id": "C69",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "Forum users advise toggling the pre-step; one poster found turning it off in an observer could run before the node was updated; a reply says disablePreStep was introduced to disable unnecessary updates, so toggling for a few objects may not make a huge difference but makes code more complex",
+      "source": "[^forum-prestep]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "I don't think enable/disable prestep will make a huge difference and it might make your code more complex.",
+      "note": "The reply says the toggle 'might' make code more complex; the doc states it as certain. The rest is entailed."
+    },
+    {
+      "id": "C70",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "The toggle may or may not let the body enter sleep mode, depending on the engine",
+      "source": "[^perf]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Please note that doing so may or may not allow the body to enter sleep mode, depending on the physics engine.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "Avoid using the whole mesh as a collision shape, especially a very high-poly one; use compounds or convex hull shapes instead",
+      "source": "[^perf]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Whenever possible, don't use the entire mesh as a collision shape, especially when it's a very high poly mesh. Try to use compounds or convex hull shapes instead.",
+      "note": "Drops the qualifier 'Whenever possible'."
+    },
+    {
+      "id": "C72",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "A forum thread of January 2024 reports a PhysicsShapeMesh trigger did not fire while a PhysicsShapeSphere did; the developer's reply ('my fault') ties it to trigger filtering for raycasts, names no fixed version, and says mesh triggers cost more CPU and detect only surface overlap",
+      "source": "[^forum-trigger]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Whoops, looks like we broke something when adding support for filtering triggers to raycasts (my fault, acutally.)",
+      "note": "The CPU-cost and surface-only remarks are in the same reply; no version is named."
+    },
+    {
+      "id": "C73",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "An aggregate with non-zero mass on a node with a parent and thin instances logs that 'Babylon physics currently works in local space so unexpected issues may occur'",
+      "source": "[^aggregate-ts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (this.transformNode.parent && this._options.mass !== 0 && m.hasThinInstances) { Logger.Warn(",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "### 6.1 Physics",
+      "role": 6,
+      "claim": "A project's PR reports @babylonjs/havok contains new URL(\"HavokPhysics.wasm\", import.meta.url), Vite emits a hashed wasm, locateFile into public/ left two 2 MB wasm files in dist; dev pre-bundling changes import.meta.url; optimizeDeps.exclude fixes dev",
+      "source": "[^vite-pr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "结果 dist 里有两份各 2 MB 的 wasm，实际只用到其中一份。",
+      "note": "The optimizeDeps.exclude and node_modules/.vite/deps explanation is on the same page."
+    },
+    {
+      "id": "C75",
+      "section": "### 6.2 Particles",
+      "role": 6,
+      "claim": "The particles overview says a GPUParticleSystem falls back to ParticleSystem automatically when WebGL2 is not available",
+      "source": "[^particles]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When WebGL2 is not available, the GPUParticleSystem will fall back to the ParticleSystem automatically.",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "### 6.2 Particles",
+      "role": 6,
+      "claim": "The CPU cannot animate as many particles as the GPU, so you will probably have to reduce the capacity when not using the GPU system",
+      "source": "[^gpu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Keep in mind that the CPU cannot animate as many particles as the GPU can, so you will probably have to reduce the capacity of your system",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "### 6.2 Particles",
+      "role": 6,
+      "claim": "Unupdated world matrix keeps the SPS bounding box small and the whole SPS is culled once it leaves the frustum; fixes: isAlwaysVisible, refreshVisibleSize() once at the limits, setVisibilityBox(size), computeBoundingBox (and autoUpdateSubMeshes)",
+      "source": "[^sps-vis]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "So, if this small BBox moves out of the screen (for example, due to camera rotation), the whole SPS can disappear at once.",
+      "note": "Each fix and its caveat matches the page's options list and closing advice."
+    },
+    {
+      "id": "C78",
+      "section": "### 6.2 Particles",
+      "role": 6,
+      "claim": "All SPS particles are always passed to the GPU; the isInFrustum test has its own CPU cost and only pays off to skip expensive per-particle work, such as with computeParticleVertex",
+      "source": "[^sps-vis]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Ultimately, it is up to you to decide whether the test is worth it for your needs. … the frustum test could be faster than the particle computation",
+      "note": "The page leaves the pay-off to the reader and says the test 'could be' faster for intensive work; 'only pays off' is stronger."
+    },
+    {
+      "id": "C79",
+      "section": "### 6.2 Particles",
+      "role": 6,
+      "claim": "Setting unused computeParticle* flags to false saves their updates; the flags affect only setParticles(); turning computeParticleColor off after the first call keeps initParticles() colours; free memory with SPS.dispose() and set the reference to null",
+      "source": "[^sps-manage]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "These properties affect only the *SPS.setParticles()* process.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Name of the collision-ended event: COLLISION_ENDED (one sentence of the collision-events page) versus COLLISION_FINISHED (its own list and the enum)",
+      "winner": "[^plugin-ts] rank 1 (source at tag 9.40.0), with the list in [^collisions] rank 1",
+      "loser": "the COLLISION_ENDED sentence in [^collisions] rank 1",
+      "where_loser_is": "### 6.1 Physics",
+      "ok": true
+    },
+    {
+      "topic": "Third PhysicsBody constructor argument: trigger/sensor flag versus startsAsleep",
+      "winner": "[^body-ts] rank 1",
+      "loser": "[^abratabia] rank 6",
+      "where_loser_is": "### 6.1 Physics",
+      "ok": true
+    },
+    {
+      "topic": "Where trigger events are delivered: body collision observable versus plugin.onTriggerCollisionObservable",
+      "winner": "[^collisions] rank 1",
+      "loser": "[^abratabia] rank 6",
+      "where_loser_is": "### 6.1 Physics",
+      "ok": true
+    },
+    {
+      "topic": "Whether body collision observables need setCollisionCallbackEnabled",
+      "winner": "[^body-ts] rank 1, [^collisions] rank 1",
+      "loser": "[^abratabia] rank 6",
+      "where_loser_is": "### 6.1 Physics",
+      "ok": true
+    },
+    {
+      "topic": "Filter mask property name: filterMembership versus filterMembershipMask",
+      "winner": "[^collisions] rank 1",
+      "loser": "[^abratabia] rank 6",
+      "where_loser_is": "### 6.1 Physics",
+      "ok": true
+    },
+    {
+      "topic": "Two-way automatic node/body sync every frame versus body-to-node only with pre-step disabled by default",
+      "winner": "[^body-ts] rank 1, [^perf] rank 1",
+      "loser": "[^abratabia] rank 6",
+      "where_loser_is": "### 6.1 Physics",
+      "ok": true
+    },
+    {
+      "topic": "First HavokPlugin argument as debug rendering, and Havok's friction/restitution combining rule",
+      "winner": "no Rank 1 page states either; left unconfirmed",
+      "loser": "[^abratabia] rank 6",
+      "where_loser_is": "### 6.1 Physics",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "C3: the claim drops the page's qualifier 'Depending on their features' and says every physics engine emulates real-life interactions ([^phys-overview])."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "C4: the claim says the simulation 'makes them behave in a physically realistic way'; [^rigid] says it 'attempts to make them behave in a physically realistic manner'."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 3.3 What `PhysicsAggregate` does",
+      "rule": "grounding",
+      "evidence": "C26: in physicsAggregate.ts the non-uniform-scaling warning and the computed radius apply only when `options.radius` is not given (`else if (!this._options.radius)`); the claim drops that condition."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.1 Physics",
+      "rule": "grounding",
+      "evidence": "C69: the forum reply says toggling 'might make your code more complex'; the doc says it 'makes code more complex'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.1 Physics",
+      "rule": "grounding",
+      "evidence": "C71: [^perf] says 'Whenever possible, don't use the entire mesh'; the doc drops 'whenever possible'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.2 Particles",
+      "rule": "grounding",
+      "evidence": "C78: [^sps-vis] says it is up to the reader whether isInFrustum is worth it and that it 'could be faster' for intensive work; the doc says it 'only pays off' for expensive per-particle work."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "The worked examples are code from the docs with their inputs, but only the SPS garbage and three-frame examples state an outcome; none shows an observed output of a run (what the falling sphere does, what the teleport changes, what the NPE set renders)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 1. Mental model",
+      "action": "In 'The problem', change 'it emulates real-life interactions between objects' to 'depending on its features, it emulates real-life interactions between objects' ([^phys-overview]: 'Depending on their features, they emulate \"real-life\" interactions')."
+    },
+    {
+      "section": "## 1. Mental model",
+      "action": "In 'The problem', change 'makes them behave in a physically realistic way' to 'attempts to make them behave in a physically realistic way' ([^rigid])."
+    },
+    {
+      "section": "### 3.3 What `PhysicsAggregate` does",
+      "action": "In step 2, change 'for a sphere under non-uniform scaling it logs a warning and uses half the biggest bounding-box extent as the radius' to 'for a sphere with no `radius` option under non-uniform scaling it logs a warning and uses half the biggest bounding-box extent as the radius; an explicit `radius` skips both' ([^aggregate-ts], `_addSizeOptions`, case SPHERE)."
+    },
+    {
+      "section": "### 6.1 Physics",
+      "action": "In 'Toggling the pre-step', change 'but makes code more complex' to 'and might make code more complex' ([^forum-prestep])."
+    },
+    {
+      "section": "### 6.1 Physics",
+      "action": "In 'Mesh shapes', change 'Avoid using the whole mesh as a collision shape' to 'Whenever possible, avoid using the whole mesh as a collision shape' ([^perf])."
+    },
+    {
+      "section": "### 6.2 Particles",
+      "action": "In '`isInFrustum()` does not cull SPS particles', change 'only pays off to skip expensive per-particle work' to 'is worth it, per the docs, only when you judge it so; it can be faster than expensive per-particle work, such as with `computeParticleVertex`' ([^sps-vis])."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: for at least the falling-sphere and teleport examples, state the observed outcome (for example what the sphere does on landing, or the body position after the frame), from a docs playground description or a local run recorded as a probe."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

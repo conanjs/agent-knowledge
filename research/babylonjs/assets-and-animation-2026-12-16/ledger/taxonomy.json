@@ -1,0 +1,888 @@
+{
+  "profile": "taxonomy",
+  "question": "What are the official names and parts of asset loading and animation in Babylon.js 9.x (9.0.0 of 2026-03-26 to 9.40.0 of 2026-12-14)? Loading entry points (SceneLoader class methods vs module-level functions, current vs deprecated); AssetContainer and InstantiatedEntries; AssetsManager and its task types; loader plugins and registration; glTF loader and extension names; Animation, Animatable, AnimationGroup, TargetedAnimation, easing functions; Skeleton, Bone; MorphTarget, MorphTargetManager.",
+  "terms": [
+    "SceneLoader (class, deprecated)",
+    "ImportMeshAsync (module-level function)",
+    "LoadAssetContainerAsync (module-level function)",
+    "AppendSceneAsync (module-level function)",
+    "LoadSceneAsync (module-level function)",
+    "ImportAnimationsAsync (module-level function)",
+    "SceneLoader.ImportMeshAsync",
+    "SceneLoader.LoadAssetContainerAsync",
+    "SceneLoader.AppendAsync",
+    "SceneLoader.LoadAsync",
+    "SceneLoader.ImportAnimationsAsync",
+    "SceneLoader.RegisterPlugin",
+    "ISceneLoaderAsyncResult",
+    "AssetContainer",
+    "@babylonjs/loaders",
+    "@babylonjs/loaders/dynamic",
+    "registerBuiltInLoaders",
+    "RegisterSceneLoaderPlugin",
+    "registerSceneLoaderPlugin (deprecated)",
+    "ISceneLoaderPlugin",
+    "ISceneLoaderPluginAsync",
+    "ISceneLoaderPluginFactory",
+    "pluginOptions",
+    "pluginExtension",
+    "extensionOptions",
+    "MSFT_lod",
+    ".glTF File Loader Plugin",
+    "SceneLoader class (legacy)",
+    "Asset Containers",
+    "Smart Assets",
+    "AssetsManager",
+    "AbstractAssetTask",
+    "IAssetTask",
+    "AssetTaskState",
+    "MeshAssetTask",
+    "TextFileAssetTask",
+    "BinaryFileAssetTask",
+    "ImageAssetTask",
+    "TextureAssetTask",
+    "CubeTextureAssetTask",
+    "HDRCubeTextureAssetTask",
+    "EquiRectangularCubeTextureAssetTask",
+    "useDefaultLoadingScreen",
+    "ShowLoadingScreen",
+    "Animation",
+    "AnimationGroup",
+    "TargetedAnimation",
+    "Animatable",
+    "addTargetedAnimation",
+    "targetedAnimations",
+    "weight",
+    "isAdditive",
+    "blendingSpeed",
+    "AnimationGroupMergeAnimationGroups",
+    "Skeleton",
+    "Animation Retargeting",
+    "Root Motion",
+    "Baked Texture Animations"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/importers",
+      "cache": "cache/d94d69de5e7d.txt",
+      "fetched": "2026-12-16T08:23:51Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, Importing Assets index)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/animation",
+      "cache": "cache/c0352409d6bc.txt",
+      "fetched": "2026-12-16T08:23:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, Animation index)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/importers/loadingFileTypes",
+      "cache": "cache/60a005211cfc.txt",
+      "fetched": "2026-12-16T08:25:12Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, Loading Any File Type)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/importers/assetManager",
+      "cache": "cache/0d1a14aaee91.txt",
+      "fetched": "2026-12-16T08:25:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, Asset Manager)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Loading/sceneLoader.ts",
+      "cache": "cache/f920259e9023.txt",
+      "fetched": "2026-12-16T08:25:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js repository, source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Animations/animationGroup.pure.ts",
+      "cache": "cache/defc717dcc5d.txt",
+      "fetched": "2026-12-16T08:27:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js repository, source at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The .babylon format loads without a plugin; every other file type needs a loader plugin.",
+      "quote": "The built-in file type is .babylon, and Babylon.js can load it without a plugin. All other file types require a plugin, as described in this section.",
+      "loc": {
+        "heading": "Importing Assets",
+        "lines": [
+          62,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The importable file types named are glTF, OpenUSD, splat, OBJ and STL, and an asset manager is provided to manage imports.",
+      "quote": "Possible file types include glTF, OpenUSD, splat, OBJ, and STL. To help you manage imported assets, Babylon.js provides an asset manager.",
+      "loc": {
+        "heading": "Importing Assets",
+        "lines": [
+          64,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The importers section has sub-pages named Asset Manager, Asset Containers and Smart Assets; Smart Assets is a scene-level registry mapping stable keys to asset URLs.",
+      "quote": "Asset Manager … Asset Containers … Smart Assets A scene-level registry that maps stable keys to asset URLs so models, textures, and materials can be reloaded, swapped, and persisted independently of the runtime objects they create.",
+      "loc": {
+        "heading": "Coming next",
+        "lines": [
+          100,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The importers section names a '.glTF File Loader Plugin' page and a 'SceneLoader class (legacy)' page.",
+      "quote": ".glTF File Loader Plugin Learn about the .glTF File Loader Plugin available in Babylon.js.",
+      "loc": {
+        "heading": "Coming next",
+        "lines": [
+          80,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The docs title the SceneLoader class page as legacy.",
+      "quote": "SceneLoader class (legacy) Documentation page for SceneLoader class (legacy)",
+      "loc": {
+        "heading": "Coming next",
+        "lines": [
+          116,
+          118
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "The animation overview names two ways to animate: the Animation method, and changing object properties during the rendering cycle.",
+      "quote": "There are two main ways to produce an animation in BABYLON.js. You can change the properties of an object within a scene during the rendering cycle. We will take a look at that after describing the Animation method.",
+      "loc": {
+        "heading": "Animation",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "Animation sub-topics include Sequencing, Grouping and Combining Animations.",
+      "quote": "Sequencing Animations Learn how to sequence animations one after another. Grouping Animations Learn how to group animations together for easier management. Combining Animations",
+      "loc": {
+        "heading": "Coming next",
+        "lines": [
+          80,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S2",
+      "summary": "Animation sub-topics also include Baked Texture Animations (on the GPU), Animation Retargeting and Root Motion.",
+      "quote": "Baked Texture Animations Efficient animations on the GPU. Animation Retargeting A description of the retargeting system implemented in Babylon.js. Root Motion",
+      "loc": {
+        "heading": "Coming next",
+        "lines": [
+          104,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "A file type needs its plugin referenced before loading; plugins exist for glTF/GLB, USD variants, OBJ, STL and splat formats.",
+      "quote": "To load a file of a given type, Babylon must first have a reference to the plugin for that file type. Plugins are currently available for: .gltf (also used for binary version .glb) .usd, .usda, .usdc, .usdz .obj .stl .ply, .compressed.ply, .splat, .spz",
+      "loc": {
+        "heading": "Basic Usage",
+        "lines": [
+          70,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "With npm, the preferred registration is registerBuiltInLoaders from @babylonjs/loaders/dynamic, which loads each importer on demand by dynamic import.",
+      "quote": "The preferred way to bring in the loaders is via: import { registerBuiltInLoaders } from \"@babylonjs/loaders/dynamic\"; ... registerBuiltInLoaders(); This will register all supported loaders, but internally uses dynamic imports to only download/load a specific importer (e.g. glTF, splat, etc.) when a model of that type is first loaded.",
+      "loc": {
+        "heading": "NPM",
+        "lines": [
+          111,
+          119
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "Static registration with import \"@babylonjs/loaders\" puts all loaders in the main bundle and is not recommended.",
+      "quote": "You can also register all loaders statically (e.g. they will all be included in your primary bundle). This is not recommended, but can be done via: Warning If possible, prefer registerBuiltInLoaders rather than statically importing loaders. import \"@babylonjs/loaders\";",
+      "loc": {
+        "heading": "NPM",
+        "lines": [
+          121,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "The UMD package does not support dynamic loading; importers must be registered before the scene loader functions are used.",
+      "quote": "If you are using the UMD package, dynamic loading is not supported. Instead, you should use the static import approach. See babylonjs-loaders. Importers must be registered with one of these approaches before the scene loader functions can be used.",
+      "loc": {
+        "heading": "NPM",
+        "lines": [
+          128,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "LoadAssetContainerAsync, imported from @babylonjs/core/Loading/sceneLoader, loads assets without adding them to the scene and returns an AssetContainer.",
+      "quote": "Loads all Babylon assets from the file and does not append them to the scene. Instead, they are returned in an AssetContainer object. ES6ES6 pureUMD import { LoadAssetContainerAsync } from \"@babylonjs/core/Loading/sceneLoader\";",
+      "loc": {
+        "heading": "LoadAssetContainerAsync",
+        "lines": [
+          134,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "AppendSceneAsync loads all assets from the file and appends them to an existing scene.",
+      "quote": "Loads all Babylon assets from the file and appends them to the scene. ES6ES6 pureUMD import { AppendSceneAsync } from \"@babylonjs/core/Loading/sceneLoader\";",
+      "loc": {
+        "heading": "AppendSceneAsync",
+        "lines": [
+          146,
+          150
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "LoadSceneAsync loads the file into a new scene, taking an engine.",
+      "quote": "Loads all Babylon assets from the file and creates a new scene. ES6ES6 pureUMD import { LoadSceneAsync } from \"@babylonjs/core/Loading/sceneLoader\"; const scene = await LoadSceneAsync(\"path/to/model\", engine);",
+      "loc": {
+        "heading": "LoadSceneAsync",
+        "lines": [
+          158,
+          164
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "ImportAnimationsAsync loads only the animations from a file and merges them into the scene.",
+      "quote": "Loads the animations from the file and merges them into the scene. You can customize the import process using options and callbacks.",
+      "loc": {
+        "heading": "ImportAnimationsAsync",
+        "lines": [
+          168,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "ImportMeshAsync loads the meshes from a file and appends them to the scene.",
+      "quote": "Loads the meshes from the file and appends them to the scene. ES6ES6 pureUMD import { ImportMeshAsync } from \"@babylonjs/core/Loading/sceneLoader\";",
+      "loc": {
+        "heading": "ImportMeshAsync",
+        "lines": [
+          181,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "When loading non-glTF data from a string, the pluginExtension option must name the loader to use.",
+      "quote": "When loading from a string that is not glTF data, you must specify the pluginExtension option to tell Babylon which loader to use.",
+      "loc": {
+        "heading": "String encoded model sources",
+        "lines": [
+          221,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "Every load function takes an options object; loader-specific options go under pluginOptions (e.g. gltf), with per-extension options under extensionOptions, shown for the MSFT_lod glTF extension.",
+      "quote": "You can also pass in loader specific options. For example, with the glTF loader, you can pass in general glTF options and even options for individual glTF extensions. For example: … pluginOptions: { gltf: { skipMaterials: false, extensionOptions: { MSFT_lod: { maxLODsToLoad: 1,",
+      "loc": {
+        "heading": "Advanced usage",
+        "lines": [
+          245,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The docs describe the SceneLoader class as legacy, effectively replaced by the module-level functions for better tree shaking and simpler loader options.",
+      "quote": "The SceneLoader class can also be used to load model files, but it has effectively been replaced by module-level scene loader functions, as they result in better tree shaking (smaller bundles) and offer a simple solution for passing in loader options.",
+      "loc": {
+        "heading": "SceneLoader class (legacy)",
+        "lines": [
+          277,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "AssetsManager is the class for loading multiple assets (meshes, text and binary files), introduced in version 1.14.",
+      "quote": "In order to help developers load multiple assets, Babylon.js (starting with version 1.14) introduced the AssetsManager class. This class can be used to import meshes into a scene or load text and binary files.",
+      "loc": {
+        "heading": "How To Load Files with Assets Manager",
+        "lines": [
+          68,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "AssetsManager is imported from @babylonjs/core/Misc/assetsManager and constructed with the scene; tasks are added with methods such as addMeshTask.",
+      "quote": "import { AssetsManager } from \"@babylonjs/core/Misc/assetsManager\"; const assetsManager = new AssetsManager(scene); Then you can add tasks to the manager: const meshTask = assetsManager.addMeshTask(\"skull task\", \"\", \"scenes/\", \"skull.babylon\");",
+      "loc": {
+        "heading": "Initializing and creating tasks",
+        "lines": [
+          82,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "Each task's state is the AssetTaskState enum with four values: INIT, RUNNING, DONE, ERROR.",
+      "quote": "The state is represented by an enum, BABYLON.AssetTaskState, and has four states: INIT - before the task started executing RUNNING - when the task started executing but hasn't finished yet. DONE - when the task successfully finished execution ERROR - when the task failed.",
+      "loc": {
+        "heading": "Task state and error handling",
+        "lines": [
+          164,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "The guide states there are 7 task types, each extending AbstractAssetTask and implementing IAssetTask.",
+      "quote": "There are 7 types of tasks that can be executed using the assets manager. Each task extends the AbstractAssetTask class (and implements the IAssetTask interface) with the following properties:",
+      "loc": {
+        "heading": "Available tasks",
+        "lines": [
+          264,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "MeshAssetTask loads an external model (.babylon, .obj, .gltf, ...) and exposes loadedMeshes, loadedParticleSystems and loadedSkeletons.",
+      "quote": "The mesh asset task is used to load a model externally (a .babylon, .obj, .gltf and so on). … public loadedMeshes: Array<AbstractMesh>; public loadedParticleSystems: Array<ParticleSystem>; public loadedSkeletons: Array<Skeleton>;",
+      "loc": {
+        "heading": "MeshAssetTask",
+        "lines": [
+          284,
+          296
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "TextFileAssetTask loads a text file; BinaryFileAssetTask loads a binary file into an ArrayBuffer.",
+      "quote": "BinaryFileAssetTask This task is used to load a binary file. The main difference between this and the TextFileAssetTask is that the data is stored in an ArrayBuffer.",
+      "loc": {
+        "heading": "BinaryFileAssetTask",
+        "lines": [
+          312,
+          314
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "ImageAssetTask loads an image into an HTMLImageElement; TextureAssetTask creates a Texture from a URL.",
+      "quote": "ImageAssetTask This task loads an image (.png, .jpg, .gif). It creates an HTMLImageElement object.",
+      "loc": {
+        "heading": "ImageAssetTask",
+        "lines": [
+          326,
+          328
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "TextureAssetTask creates a Texture from a URL.",
+      "quote": "TextureAssetTask This creates a new BABYLON.Texture from a provided URL.",
+      "loc": {
+        "heading": "TextureAssetTask",
+        "lines": [
+          340,
+          342
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "CubeTextureAssetTask and HDRCubeTextureAssetTask are cube-texture task variants.",
+      "quote": "CubeTextureAssetTask This is the same as the TextureAssetTask, but for a cube texture. … HDRCubeTextureAssetTask This is the same as the CubeTextureAssetTask, but for HDR cube textures.",
+      "loc": {
+        "heading": "CubeTextureAssetTask",
+        "lines": [
+          356,
+          370
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "EquiRectangularCubeTextureAssetTask is the equirectangular cube-texture task variant.",
+      "quote": "EquiRectangularCubeTextureAssetTask This is the same as the CubeTextureAssetTask, but for equirectangular cube textures.",
+      "loc": {
+        "heading": "EquiRectangularCubeTextureAssetTask",
+        "lines": [
+          378,
+          380
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "AssetsManager shows a loading screen by default, turned off with useDefaultLoadingScreen = false; SceneLoader shows one when ShowLoadingScreen is true (the default).",
+      "quote": "By default, the AssetsManager will display a loading screen while loading assets: If you want to disable the loading screen, you have to set useDefaultLoadingScreen to false: assetsManager.useDefaultLoadingScreen = false; The loading screen will also be displayed while loading a scene using SceneLoader if ShowLoadingScreen is set to true (by default).",
+      "loc": {
+        "heading": "Using a loading screen",
+        "lines": [
+          390,
+          396
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "At tag 9.40.0 the whole SceneLoader class is marked @deprecated in favour of the module-level functions, but it will remain available.",
+      "quote": "@deprecated The module level functions are more efficient for bundler tree shaking and allow plugin options to be passed through. Future improvements to scene loading will primarily be in the module level functions. The SceneLoader class will remain available, but it will be beneficial to prefer the module level functions.",
+      "loc": {
+        "heading": "Class used to load scene from various file formats using registered plugins",
+        "lines": [
+          1314,
+          1317
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "The module-level replacements listed for SceneLoader are ImportMeshAsync, LoadSceneAsync, AppendSceneAsync, ImportAnimationsAsync and LoadAssetContainerAsync.",
+      "quote": "@see {@link ImportMeshAsync}, {@link LoadSceneAsync}, {@link AppendSceneAsync}, {@link ImportAnimationsAsync}, {@link LoadAssetContainerAsync}",
+      "loc": {
+        "heading": "Class used to load scene from various file formats using registered plugins",
+        "lines": [
+          1315,
+          1315
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "SceneLoader.ImportMeshAsync (and ImportMesh) is deprecated in favour of the module-level ImportMeshAsync.",
+      "quote": "@deprecated Please use the module level {@link ImportMeshAsync} instead … public static async ImportMeshAsync(",
+      "loc": {
+        "heading": "export class SceneLoader {",
+        "lines": [
+          1484,
+          1486
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "SceneLoader.LoadAsync (and Load) is deprecated in favour of the module-level LoadSceneAsync.",
+      "quote": "@deprecated Please use the module level {@link LoadSceneAsync} instead … public static async LoadAsync(",
+      "loc": {
+        "heading": "export class SceneLoader {",
+        "lines": [
+          1539,
+          1541
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "SceneLoader.AppendAsync (and Append) is deprecated in favour of the module-level AppendSceneAsync.",
+      "quote": "@deprecated Please use the module level {@link AppendSceneAsync} instead … public static async AppendAsync(",
+      "loc": {
+        "heading": "export class SceneLoader {",
+        "lines": [
+          1594,
+          1596
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "SceneLoader.LoadAssetContainerAsync (and LoadAssetContainer) is deprecated in favour of the module-level LoadAssetContainerAsync.",
+      "quote": "@deprecated Please use the module level {@link LoadAssetContainerAsync} instead … public static async LoadAssetContainerAsync(",
+      "loc": {
+        "heading": "export class SceneLoader {",
+        "lines": [
+          1649,
+          1651
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "SceneLoader.ImportAnimationsAsync (and ImportAnimations) is deprecated in favour of the module-level ImportAnimationsAsync.",
+      "quote": "@deprecated Please use the module level {@link ImportAnimationsAsync} instead … public static async ImportAnimationsAsync(",
+      "loc": {
+        "heading": "export class SceneLoader {",
+        "lines": [
+          1715,
+          1717
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "Lower-camel-case module functions such as loadSceneAsync are deprecated aliases of the PascalCase ones (LoadSceneAsync).",
+      "quote": "@deprecated Please use {@link LoadSceneAsync} instead. … export async function loadSceneAsync(source: SceneSource, engine: AbstractEngine, options?: LoadOptions): Promise<Scene> {",
+      "loc": {
+        "heading": "Load a scene",
+        "lines": [
+          1061,
+          1067
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "The module-level ImportMeshAsync takes (source, scene, options) and returns an ISceneLoaderAsyncResult.",
+      "quote": "export async function ImportMeshAsync(source: SceneSource, scene: Scene, options?: ImportMeshOptions): Promise<ISceneLoaderAsyncResult> {",
+      "loc": {
+        "heading": "Import meshes into a scene",
+        "lines": [
+          969,
+          969
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "ISceneLoaderAsyncResult holds arrays of loaded meshes, particle systems, skeletons (Skeleton), animation groups (AnimationGroup) and transform nodes.",
+      "quote": "export interface ISceneLoaderAsyncResult { … The array of loaded meshes … readonly meshes: AbstractMesh[]; … readonly skeletons: Skeleton[]; … The array of loaded animation groups … readonly animationGroups: AnimationGroup[];",
+      "loc": {
+        "heading": "Interface used for the result of ImportMeshAsync",
+        "lines": [
+          47,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "The module-level LoadAssetContainerAsync takes (source, scene, options) and returns an AssetContainer.",
+      "quote": "export async function LoadAssetContainerAsync(source: SceneSource, scene: Scene, options?: LoadAssetContainerOptions): Promise<AssetContainer> {",
+      "loc": {
+        "heading": "Load a scene into an asset container",
+        "lines": [
+          1201,
+          1201
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Plugins are registered with the module-level RegisterSceneLoaderPlugin, which accepts an ISceneLoaderPlugin, ISceneLoaderPluginAsync or ISceneLoaderPluginFactory and keys it by extension.",
+      "quote": "export function RegisterSceneLoaderPlugin(plugin: ISceneLoaderPlugin | ISceneLoaderPluginAsync | ISceneLoaderPluginFactory): void {",
+      "loc": {
+        "heading": "Adds a new plugin to the list of registered plugins",
+        "lines": [
+          902,
+          902
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The lower-case registerSceneLoaderPlugin is deprecated in favour of RegisterSceneLoaderPlugin; SceneLoader.RegisterPlugin also delegates to it.",
+      "quote": "@deprecated Please use {@link RegisterSceneLoaderPlugin} instead.",
+      "loc": {
+        "heading": "Adds a new plugin to the list of registered plugins",
+        "lines": [
+          924,
+          924
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "SceneLoader.RegisterPlugin calls RegisterSceneLoaderPlugin.",
+      "quote": "public static RegisterPlugin(plugin: ISceneLoaderPlugin | ISceneLoaderPluginAsync | ISceneLoaderPluginFactory): void { RegisterSceneLoaderPlugin(plugin);",
+      "loc": {
+        "heading": "export class SceneLoader {",
+        "lines": [
+          1424,
+          1425
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "An ISceneLoaderPluginFactory creates a plugin through createPlugin, receiving the plugin options passed to the load operation.",
+      "quote": "Interface used by SceneLoader plugin factory … export interface ISceneLoaderPluginFactory extends ISceneLoaderPluginMetadata { … Function called to create a new plugin @param options plugin options that were passed to the SceneLoader operation",
+      "loc": {
+        "heading": "Interface used by SceneLoader plugin factory",
+        "lines": [
+          146,
+          151
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "TargetedAnimation is the class that pairs an Animation with its target.",
+      "quote": "This class defines the direct association between an animation and a target … export class TargetedAnimation { … Animation to perform … public animation: Animation; … Target to animate … public target: any;",
+      "loc": {
+        "heading": "This class defines the direct association between an animation and a target",
+        "lines": [
+          23,
+          34
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "AnimationGroup is the class for coordinated animations on several targets.",
+      "quote": "Use this class to create coordinated animations on multiple targets … export class AnimationGroup implements IDisposable {",
+      "loc": {
+        "heading": "Use this class to create coordinated animations on multiple targets",
+        "lines": [
+          84,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "An AnimationGroup has an isAdditive flag for evaluating all its animations additively.",
+      "quote": "Gets or sets if all animations should be evaluated additively … public get isAdditive(): boolean {",
+      "loc": {
+        "heading": "export class AnimationGroup implements IDisposable {",
+        "lines": [
+          342,
+          344
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "An AnimationGroup has a weight applied to all its animations.",
+      "quote": "Gets or sets the weight to apply to all animations of the group … public get weight(): number {",
+      "loc": {
+        "heading": "export class AnimationGroup implements IDisposable {",
+        "lines": [
+          362,
+          364
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "AnimationGroup.targetedAnimations lists its TargetedAnimation entries; animatables lists the Animatable objects it controls.",
+      "quote": "Gets the targeted animations for this animation group … public get targetedAnimations(): Array<TargetedAnimation> { … returning the list of animatables controlled by this animation group. … public get animatables(): Array<Animatable> {",
+      "loc": {
+        "heading": "export class AnimationGroup implements IDisposable {",
+        "lines": [
+          378,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "AnimationGroup.blendingSpeed set to null means each animation keeps its own Animation.blendingSpeed.",
+      "quote": "Gets or sets the animation blending speed Note that a null value means that each animation will use their own existing blending configuration (Animation.blendingSpeed)",
+      "loc": {
+        "heading": "export class AnimationGroup implements IDisposable {",
+        "lines": [
+          444,
+          445
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "addTargetedAnimation(animation, target) adds an Animation with its target to the group and returns a TargetedAnimation.",
+      "quote": "Add an animation (with its target) in the group @param animation defines the animation we want to add @param target defines the target of the animation @returns the TargetedAnimation object … public addTargetedAnimation(animation: Animation, target: any): TargetedAnimation {",
+      "loc": {
+        "heading": "export class AnimationGroup implements IDisposable {",
+        "lines": [
+          516,
+          522
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "AnimationGroup.start(loop, speedRatio, from, to, isAdditive) starts all animations; loop defaults to false and speedRatio to 1.",
+      "quote": "public start(loop = false, speedRatio = 1, from?: number, to?: number, isAdditive?: boolean): AnimationGroup {",
+      "loc": {
+        "heading": "export class AnimationGroup implements IDisposable {",
+        "lines": [
+          644,
+          644
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "AnimationGroup.play starts the animations if not started, or restarts them if paused.",
+      "quote": "Play all animations to initial state This function will start() the animations if they were not started or will restart() them if they were paused",
+      "loc": {
+        "heading": "export class AnimationGroup implements IDisposable {",
+        "lines": [
+          771,
+          772
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "At 9.40.0, merging groups is the module-level function AnimationGroupMergeAnimationGroups, whose disposeSource defaults to true.",
+      "quote": "export function AnimationGroupMergeAnimationGroups(animationGroups: Array<AnimationGroup>, disposeSource = true, normalize = false, weight?: number): Nullable<AnimationGroup> {",
+      "loc": {
+        "heading": "Merge the array of animation groups into a new animation group",
+        "lines": [
+          1218,
+          1218
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "status of the SceneLoader class in 9.x",
+      "facts": [
+        "F20",
+        "F31"
+      ],
+      "note": "the docs page calls SceneLoader legacy and 'effectively replaced' without the word deprecated; the 9.40.0 source marks the class @deprecated yet says it 'will remain available'"
+    },
+    {
+      "id": "X2",
+      "topic": "the number of AssetsManager task types",
+      "facts": [
+        "F24",
+        "F29"
+      ],
+      "note": "the Asset Manager guide says 7 task types but itself documents 8 task classes (Mesh, TextFile, BinaryFile, Image, Texture, CubeTexture, HDRCubeTexture, EquiRectangularCubeTexture); it also omits ContainerAssetTask, which the API reference lists (not saved here)"
+    }
+  ]
+}

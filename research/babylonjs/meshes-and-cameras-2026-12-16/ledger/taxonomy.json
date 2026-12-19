@@ -1,0 +1,950 @@
+{
+  "profile": "taxonomy",
+  "question": "What are the vocabulary and class hierarchy of the Babylon.js 9 (latest 9.40.0) scene graph, as Babylon.js itself names them? Find each term's definition on an official page (doc.babylonjs.com, or source at tag 9.40.0 of github.com/BabylonJS/Babylon.js): Node -> TransformNode -> AbstractMesh -> Mesh (and InstancedMesh); Camera -> TargetCamera -> FreeCamera / UniversalCamera / ArcRotateCamera / FollowCamera and the other built-in cameras; MeshBuilder vs VertexData; SubMesh; BoundingInfo; PickingInfo; CameraInputsManager; layerMask; viewport; scene.activeCameras; local vs world space (Space). Output the checked terms later workers should search with.",
+  "terms": [
+    "Node",
+    "parent",
+    "setParent",
+    "TransformNode",
+    "AbstractMesh",
+    "Mesh",
+    "InstancedMesh",
+    "createInstance",
+    "subMeshes",
+    "SubMesh",
+    "BoundingInfo",
+    "getBoundingInfo",
+    "PickingInfo",
+    "isPickable",
+    "layerMask",
+    "MeshBuilder",
+    "VertexData",
+    "Space.LOCAL",
+    "Space.WORLD",
+    "Space.BONE",
+    "Camera",
+    "TargetCamera",
+    "FreeCamera",
+    "TouchCamera",
+    "UniversalCamera",
+    "GamepadCamera",
+    "ArcRotateCamera",
+    "FollowCamera",
+    "ArcFollowCamera",
+    "FlyCamera",
+    "GeospatialCamera",
+    "DeviceOrientationCamera",
+    "VirtualJoysticksCamera",
+    "WebXRCamera",
+    "AnaglyphArcRotateCamera",
+    "AnaglyphUniversalCamera",
+    "CameraInputsManager",
+    "inputs",
+    "attachControl",
+    "activeCameras",
+    "activeCamera",
+    "viewport",
+    "PERSPECTIVE_CAMERA",
+    "ORTHOGRAPHIC_CAMERA",
+    "lockedTarget"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh",
+      "cache": "cache/ea60e14b30ec.txt",
+      "fetched": "2026-12-16T08:23:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/cameras",
+      "cache": "cache/a97a52385bd2.txt",
+      "fetched": "2026-12-16T08:23:56Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.module.d.ts",
+      "cache": "cache/738023ade1a3.txt",
+      "fetched": "2026-12-16T08:27:20Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (the babylonjs 9.40.0 npm release, type declarations generated from the 9.40.0 source, served by jsDelivr)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/cameras/camera_introduction",
+      "cache": "cache/69c53451804f.txt",
+      "fetched": "2026-12-16T08:24:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/mesh/creation",
+      "cache": "cache/dbe1d20efc0d.txt",
+      "fetched": "2026-12-16T08:30:19Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (official Babylon.js documentation)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/BabylonJS/Babylon.js/blob/9.40.0/packages/dev/core/src/Cameras/camera.pure.ts",
+      "cache": "cache/54a28f86d1c9.txt",
+      "fetched": "2026-12-16T08:31:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js repository at release tag 9.40.0)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The mesh overview defines a mesh as a set of triangular facets, each made from three vertices.",
+      "quote": "shapes are built from meshes: lots of triangular facets joined together, each made from three vertices.",
+      "loc": {
+        "heading": "Meshes",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Babylon.js offers predefined meshes, custom meshes and imported meshes, and exposes the underlying data structure of every mesh for update.",
+      "quote": "Babylon.js provides predefined meshes, supports your own custom meshes, and can import meshes created by 3D design software. For all meshes, the underlying data structure is exposed and can be updated.",
+      "loc": {
+        "heading": "Meshes",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S2",
+      "summary": "The cameras overview names the universal and arcRotate cameras as probably the two most used.",
+      "quote": "Probably the two most used are the universal and arcRotate cameras and increasingly virtual reality ones.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "The overview positions the Universal Camera for first-person games (collisions, gravity) and the Arc Rotate Camera as an orbit around a target it always faces.",
+      "quote": "Universal Camera - the one to choose for first person shooter type games, and works with all the keyboard, mouse, touch and gamepads. With this camera you can check for collisions and apply gravity. … Arc Rotate Camera - which acts like a satellite in orbit around a target and always points towards the target position.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          66,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S2",
+      "summary": "The Follow Camera follows a target mesh; it comes as followCamera (free-camera version) and arcFollowCamera (arc-rotate version).",
+      "quote": "Follow Camera - this takes a mesh as a target and follows it as it moves. Both a free camera version followCamera and an arc rotate version arcFollowCamera are available.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S2",
+      "summary": "The overview lists the other built-in camera families: Anaglyph, Device Orientation, Virtual Joysticks, Geospatial and Virtual Reality cameras.",
+      "quote": "Anaglyph Camera - extending the use of the Universal and Arc Rotate Cameras for use with red and cyan 3D glasses. … Geospatial Camera - a camera designed for map-like navigation around a spherical planet.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          72,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S2",
+      "summary": "The overview names camera inputs and multiple cameras as the two customisation areas.",
+      "quote": "Methods are available to change how a camera reacts to inputs and to use multiple cameras.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          82,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S3",
+      "summary": "Node is the base class of all scene objects, including meshes, lights and cameras.",
+      "quote": "Node is the basic class for all scene objects (Mesh, Light, Camera.) … export class Node implements IBehaviorAware<Node> {",
+      "loc": {
+        "heading": "declare module \"babylonjs/node\" {",
+        "lines": [
+          600,
+          602
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "Node.parent sets the parent without keeping the node's current position in the scene.",
+      "quote": "Gets or sets the parent of the node (without keeping the current position in the scene) … set parent(parent: Nullable<Node>);",
+      "loc": {
+        "heading": "declare module \"babylonjs/node\" {",
+        "lines": [
+          714,
+          717
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "TransformNode extends Node; it is never rendered and serves as a centre of transformation, an alternative to an empty mesh as parent or a pivot matrix.",
+      "quote": "A TransformNode is an object that is not rendered but can be used as a center of transformation. This can decrease memory usage and increase rendering speed compared to using an empty mesh as a parent and is less complicated than using a pivot matrix. … export class TransformNode extends Node {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/transformNode.pure\" {",
+        "lines": [
+          70594,
+          70597
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "TransformNode.setParent keeps the node where it is in the world (updating its position and rotation), unlike assigning through the parent accessor; a pivot can still move it unless updatePivot is true.",
+      "quote": "The node will remain exactly where it is and its position / rotation will be updated accordingly. … If you don't want to preserve the current rotation / position, assign the parent through parent accessor. … setParent(node: Nullable<Node>, preserveScalingSign?: boolean, updatePivot?: boolean): TransformNode;",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/transformNode.pure\" {",
+        "lines": [
+          70931,
+          70943
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "AbstractMesh is an abstract class extending TransformNode that holds the properties common to all meshes.",
+      "quote": "Class used to store all common mesh properties … export abstract class AbstractMesh extends TransformNode implements IDisposable, ICullable, IGetSetVerticesData {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/abstractMesh.pure\" {",
+        "lines": [
+          63471,
+          63473
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "Mesh extends AbstractMesh and represents renderable models.",
+      "quote": "Class used to represent renderable models … export class Mesh extends AbstractMesh implements IGetSetVerticesData {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/mesh.pure\" {",
+        "lines": [
+          66703,
+          66705
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "InstancedMesh is an instance based on a source mesh and extends AbstractMesh directly, not Mesh.",
+      "quote": "Creates an instance based on a source mesh. … export class InstancedMesh extends AbstractMesh {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/instancedMesh.pure\" {",
+        "lines": [
+          65861,
+          65863
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "Mesh.createInstance(name) creates an InstancedMesh from the mesh model.",
+      "quote": "Creates a new InstancedMesh object from the mesh model. … createInstance(name: string): InstancedMesh;",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/mesh.pure\" {",
+        "lines": [
+          67768,
+          67773
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "AbstractMesh.subMeshes holds the mesh's list of SubMesh objects.",
+      "quote": "Gets or sets the list of subMeshes … subMeshes: SubMesh[];",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/abstractMesh.pure\" {",
+        "lines": [
+          63869,
+          63873
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "SubMesh is defined as a subdivision inside a mesh.",
+      "quote": "Defines a subdivision inside a mesh … export class SubMesh implements ICullable {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/subMesh.pure\" {",
+        "lines": [
+          70015,
+          70017
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "BoundingInfo holds the bounding data of a mesh.",
+      "quote": "Info for a bounding data of a mesh … export class BoundingInfo implements ICullable {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Culling/boundingInfo\" {",
+        "lines": [
+          176978,
+          176980
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "getBoundingInfo() returns the mesh's BoundingInfo, shallow (children excluded, thin instances included); getHierarchyBoundingVectors covers children.",
+      "quote": "Returns the mesh BoundingInfo object or creates a new one and returns if it was undefined. … Note that it returns a shallow bounding of the mesh (i.e. it does not include children). … To get the full bounding of all children, call `getHierarchyBoundingVectors` instead.",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/abstractMesh.pure\" {",
+        "lines": [
+          64115,
+          64121
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "PickingInfo is the result of picking within a scene, with fields such as hit, distance, pickedPoint and pickedMesh.",
+      "quote": "Information about the result of picking within a scene … export class PickingInfo { … If the pick collided with an object … hit: boolean; … The mesh corresponding the pick collision … pickedMesh: Nullable<AbstractMesh>;",
+      "loc": {
+        "heading": "declare module \"babylonjs/Collisions/pickingInfo\" {",
+        "lines": [
+          179046,
+          179065
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "AbstractMesh.isPickable says whether the mesh can be picked, by scene.pick or actions; its default comes from AbstractMesh.DefaultIsPickable (true unless changed).",
+      "quote": "Gets or sets a boolean indicating if the mesh can be picked (by scene.pick for instance or through actions). … Default value is determined by {@link AbstractMesh.DefaultIsPickable} (true unless changed).",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/abstractMesh.pure\" {",
+        "lines": [
+          63666,
+          63669
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "AbstractMesh.layerMask is the mesh's layer mask, default 0x0FFFFFFF.",
+      "quote": "Gets or sets the current layer mask (default is 0x0FFFFFFF) … get layerMask(): number;",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/abstractMesh.pure\" {",
+        "lines": [
+          63791,
+          63796
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "MeshBuilder is a constant object of static functions that build meshes procedurally (CreateBox and others).",
+      "quote": "Class containing static functions to help procedurally build meshes … export const MeshBuilder: {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/meshBuilder.pure\" {",
+        "lines": [
+          69311,
+          69313
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "VertexData holds the per-vertex data of a mesh that sets its shape and appearance.",
+      "quote": "This class contains the various kinds of data on every vertex of a mesh used in determining its shape and appearance … export class VertexData implements IVertexDataLike {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Meshes/mesh.vertexData\" {",
+        "lines": [
+          68469,
+          68471
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "The Space enum has three members: LOCAL (object space) = 0, WORLD = 1 and BONE = 2.",
+      "quote": "Defines supported spaces … export enum Space { … Local (object) space … LOCAL = 0, … World space … WORLD = 1, … Bone space … BONE = 2",
+      "loc": {
+        "heading": "declare module \"babylonjs/Maths/math.axis\" {",
+        "lines": [
+          85022,
+          85030
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Camera is the base class of all cameras and extends Node.",
+      "quote": "This is the base class of all the camera used in the application. … export class Camera extends Node {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/camera.pure\" {",
+        "lines": [
+          179841,
+          179844
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "TargetCamera extends Camera; it keeps looking at a mesh or position and is the base of the follow, arc rotate and free cameras.",
+      "quote": "A target camera takes a mesh or position as a target and continues to look at it while it moves. … This is the base of the follow, arc rotate cameras and Free camera … export class TargetCamera extends Camera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/targetCamera.pure\" {",
+        "lines": [
+          182431,
+          182435
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "FreeCamera extends TargetCamera; it is a first-person camera and the declarations advise UniversalCamera instead.",
+      "quote": "This represents a free type of camera. It can be useful in First Person Shooter game for instance. … Please consider using the new UniversalCamera instead as it adds more functionality like the gamepad. … export class FreeCamera extends TargetCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/freeCamera.pure\" {",
+        "lines": [
+          181372,
+          181376
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "TouchCamera extends FreeCamera and is a touch-controlled first-person camera, a universal camera without gamepad controls.",
+      "quote": "This represents a FPS type of camera controlled by touch. … This is like a universal camera minus the Gamepad controls. … export class TouchCamera extends FreeCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/touchCamera.pure\" {",
+        "lines": [
+          182706,
+          182710
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "UniversalCamera extends TouchCamera; it handles keyboard, mouse, touch and gamepads and replaces the earlier Free Camera.",
+      "quote": "The Universal Camera is the one to choose for first person shooter type games, and works with all the keyboard, mouse, touch and gamepads. This replaces the earlier Free Camera, … export class UniversalCamera extends TouchCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/universalCamera.pure\" {",
+        "lines": [
+          182762,
+          182766
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "GamepadCamera extends UniversalCamera, is kept only for backward compatibility and is identical to UniversalCamera.",
+      "quote": "This is only here for back compat purpose. … Please use the UniversalCamera instead as both are identical. … export class GamepadCamera extends UniversalCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/gamepadCamera.pure\" {",
+        "lines": [
+          181632,
+          181636
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "ArcRotateCamera extends TargetCamera; it is an orbital camera placed by alpha, beta (radians) and radius around its target.",
+      "quote": "This represents an orbital type of camera. … alpha (radians) the longitudinal rotation, beta (radians) the latitudinal rotation and radius the distance from the target position. … export class ArcRotateCamera extends TargetCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/arcRotateCamera.pure\" {",
+        "lines": [
+          179162,
+          179168
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "FollowCamera extends TargetCamera and follows a target mesh as it moves.",
+      "quote": "A follow camera takes a mesh as a target and follows it as it moves. … export class FollowCamera extends TargetCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/followCamera.pure\" {",
+        "lines": [
+          181168,
+          181172
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "ArcFollowCamera extends TargetCamera and follows a mesh in arc-rotate fashion.",
+      "quote": "Arc Rotate version of the follow camera. … It still follows a Defined mesh but in an Arc Rotate Camera fashion. … export class ArcFollowCamera extends TargetCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/followCamera.pure\" {",
+        "lines": [
+          181263,
+          181267
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "FlyCamera extends TargetCamera and is built for 3D movement and rotation in all directions.",
+      "quote": "This is a flying camera, designed for 3D movement and rotation in all directions, … export class FlyCamera extends TargetCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/flyCamera.pure\" {",
+        "lines": [
+          180916,
+          180919
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "GeospatialCamera extends Camera directly (not TargetCamera) and orbits a spherical planet centred at the world origin.",
+      "quote": "Camera equipped to orbit a spherical planet centered at world origin … export class GeospatialCamera extends Camera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/geospatialCamera.pure\" {",
+        "lines": [
+          181691,
+          181693
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "DeviceOrientationCamera extends FreeCamera and reacts to device orientation events.",
+      "quote": "This is a camera specifically designed to react to device orientation events such as a modern mobile device … export class DeviceOrientationCamera extends FreeCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/deviceOrientationCamera.pure\" {",
+        "lines": [
+          180848,
+          180851
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "VirtualJoysticksCamera extends FreeCamera; it is a free camera plus a virtual joystick by default.",
+      "quote": "It is identical to the Free Camera and simply adds by default a virtual joystick. … export class VirtualJoysticksCamera extends FreeCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/virtualJoysticksCamera.pure\" {",
+        "lines": [
+          182816,
+          182820
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "WebXRCamera extends FreeCamera and holds the views for the XR session.",
+      "quote": "WebXR Camera which holds the views for the xrSession … export class WebXRCamera extends FreeCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/XR/webXRCamera\" {",
+        "lines": [
+          4436,
+          4439
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "AnaglyphArcRotateCamera extends ArcRotateCamera.",
+      "quote": "export class AnaglyphArcRotateCamera extends ArcRotateCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/Stereoscopic/anaglyphArcRotateCamera.pure\" {",
+        "lines": [
+          183494,
+          183494
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "AnaglyphUniversalCamera extends UniversalCamera.",
+      "quote": "export class AnaglyphUniversalCamera extends UniversalCamera {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/Stereoscopic/anaglyphUniversalCamera.pure\" {",
+        "lines": [
+          183617,
+          183617
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "CameraInputsManager is the input manager inside a camera that handles all the inputs attached to it.",
+      "quote": "This represents the input manager used within a camera. … It helps dealing with all the different kind of input attached to a camera. … export class CameraInputsManager<Tcamera extends Camera> {",
+      "loc": {
+        "heading": "declare module \"babylonjs/Cameras/cameraInputsManager\" {",
+        "lines": [
+          180514,
+          180518
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "Camera.inputs is the camera's CameraInputsManager.",
+      "quote": "Define the input manager associated with the camera. … inputs: CameraInputsManager<Camera>;",
+      "loc": {
+        "heading": "export class Camera extends Node {",
+        "lines": [
+          179908,
+          179910
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "Scene.activeCameras holds all the active cameras added to the scene; Scene.activeCamera is the current active camera.",
+      "quote": "All of the active cameras added to this scene. … get activeCameras(): Nullable<Camera[]>; … Gets or sets the current active camera … get activeCamera(): Nullable<Camera>;",
+      "loc": {
+        "heading": "declare module \"babylonjs/scene.pure\" {",
+        "lines": [
+          2103,
+          2110
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S4",
+      "summary": "The camera introduction names Universal Camera, ArcRotateCamera and WebXRCamera as probably the three most used.",
+      "quote": "the three most used are probably the Universal Camera, used for \"first-person\" movement, ArcRotateCamera, an orbital camera, and WebXRCamera, used for modern virtual reality experiences.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "A camera takes user input only once attached to the canvas with attachControl; the optional second argument defaults to false, which prevents canvas default actions.",
+      "quote": "To allow user input, a camera must be attached to the canvas using: … camera.attachControl(canvas, true); … The second parameter is optional and defaults to false, which prevents default actions on a canvas event. Set to true to allow canvas default actions.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          70,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "The Universal Camera extends and replaces the Free, Touch and Gamepad cameras (still available) and is Babylon.js's default camera.",
+      "quote": "This extends and replaces the Free Camera, the Touch Camera and the Gamepad Camera, which are all still available. … The Universal Camera is now the default camera used by Babylon.js",
+      "loc": {
+        "heading": "Universal Camera",
+        "lines": [
+          84,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "The Arc Rotate Camera always points at a target and orbits it; alpha, beta and radius set its position relative to the target.",
+      "quote": "This camera always points toward a given target position and can be rotated around that target, with the target as the center of rotation. … alpha (the longitudinal rotation, in radians), … beta (the latitudinal rotation, in radians), and … radius (the distance from the target).",
+      "loc": {
+        "heading": "Arc Rotate Camera",
+        "lines": [
+          130,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "FollowCamera moves to a goal position set by radius, heightOffset and rotationOffset to view its target mesh, and moves when the target moves.",
+      "quote": "Give it a mesh as a target, and from whatever position it is currently at, it will move to a goal position from which to view the target. … radius: the distance from the target … heightOffset: the height above the target; … rotationOffset: the goal angle in degrees around the target in the x-y plane.",
+      "loc": {
+        "heading": "FollowCamera",
+        "lines": [
+          206,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "The FollowCamera target property is lockedTarget from version 2.5 onwards (target in 2.4 and earlier).",
+      "quote": "camera.target = targetMesh; // version 2.4 and earlier … camera.lockedTarget = targetMesh; //version 2.5 onwards",
+      "loc": {
+        "heading": "FollowCamera",
+        "lines": [
+          258,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "AnaglyphUniversalCamera and AnaglyphArcRotateCamera extend the Universal and Arc Rotate cameras for red/cyan glasses using post-processing.",
+      "quote": "The AnaglyphUniversalCamera and AnaglyphArcRotateCamera extend the Universal and Arc Rotate Cameras for use with red and cyan 3D glasses. They use post-processing filtering techniques.",
+      "loc": {
+        "heading": "AnaglyphCameras",
+        "lines": [
+          266,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "WebVR was removed in Babylon.js 7.0; WebVRFreeCamera is gone and WebXR replaces it.",
+      "quote": "NOTE: WebVR has been removed from Babylon.js as of version 7.0. Please use WebXR instead. … The WebVRFreeCamera is no longer available.",
+      "loc": {
+        "heading": "WebVR Free Camera",
+        "lines": [
+          442,
+          444
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "FlyCamera imitates free movement in 3D space, with optional roll correction and banked turns.",
+      "quote": "FlyCamera imitates free movement in 3D space, think \"a ghost in space.\" It comes with an option to gradually correct Roll, and also an option to mimic banked-turns.",
+      "loc": {
+        "heading": "FlyCamera",
+        "lines": [
+          456,
+          458
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "Cameras move from user inputs through presets; each camera has an input manager for customising or replacing inputs.",
+      "quote": "The cameras rely upon user inputs to move the camera. … Those cameras have an input manager that is designed for these advanced scenarios.",
+      "loc": {
+        "heading": "Customizing inputs",
+        "lines": [
+          520,
+          524
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S5",
+      "summary": "The docs sort meshes into four categories: set shapes, parametric shapes, polyhedra, and custom meshes built from your own vertices.",
+      "quote": "They fall into four broad categories, the first three of which require a single Babylon.js method to build. … Set Shapes - which usually have names in everyday use … Parametric Shapes - these have no everyday names … Polyhedra - three dimensional regular solids … Custom - those you design yourself and build from your own set of vertices connected into triangular facets as you choose.",
+      "loc": {
+        "heading": "The Creation of Different Types of Mesh",
+        "lines": [
+          68,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S5",
+      "summary": "MeshBuilder is the current way to create a mesh: MeshBuilder.Create<MeshType>(name, options, scene), the scene being optional.",
+      "quote": "The current way to create a mesh is to use MeshBuilder. … The options object will have different properties according to the type of mesh and can be empty . The scene parameter is optional and defaults to the current scene.",
+      "loc": {
+        "heading": "The Creation of Different Types of Mesh",
+        "lines": [
+          78,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S5",
+      "summary": "The older Mesh.Create<MeshType> form with positional parameters is deprecated and kept for backward compatibility.",
+      "quote": "There is an older, deprecated method, retained for backwards compatibility, which uses Mesh and a string of parameters.",
+      "loc": {
+        "heading": "The Creation of Different Types of Mesh",
+        "lines": [
+          88,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "At tag 9.40.0 the source declares Camera as the base class of all cameras, extending Node.",
+      "quote": "This is the base class of all the camera used in the application. … export class Camera extends Node {",
+      "loc": {
+        "heading": "export interface IObliqueParams {",
+        "lines": [
+          47,
+          51
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "Camera has two projection modes: PERSPECTIVE_CAMERA (the default) and ORTHOGRAPHIC_CAMERA.",
+      "quote": "This is the default projection mode used by the cameras. … public static readonly PERSPECTIVE_CAMERA = Constants.PERSPECTIVE_CAMERA; … public static readonly ORTHOGRAPHIC_CAMERA = Constants.ORTHOGRAPHIC_CAMERA;",
+      "loc": {
+        "heading": "export class Camera extends Node {",
+        "lines": [
+          60,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S6",
+      "summary": "Camera.viewport is the part of the screen the camera renders to, in normalised 0-1 units; default Viewport(0, 0, 1.0, 1.0).",
+      "quote": "Define the viewport of the camera. … This correspond to the portion of the screen the camera will render to in normalized 0 to 1 unit. … public viewport = new Viewport(0, 0, 1.0, 1.0);",
+      "loc": {
+        "heading": "export class Camera extends Node {",
+        "lines": [
+          343,
+          347
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S6",
+      "summary": "Camera.layerMask restricts what the camera sees: a mesh renders when mesh.layerMask & camera.layerMask is not 0; default 0x0fffffff.",
+      "quote": "Restricts the camera to viewing objects with the same layerMask. … A camera with a layerMask of 1 will render mesh.layerMask & camera.layerMask!== 0 … public layerMask: number = 0x0fffffff;",
+      "loc": {
+        "heading": "export class Camera extends Node {",
+        "lines": [
+          349,
+          354
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "what UniversalCamera inherits from",
+      "facts": [
+        "F47",
+        "F30",
+        "F31"
+      ],
+      "note": "the camera introduction says UniversalCamera extends and replaces the Free, Touch and Gamepad cameras; the 9.40.0 declarations show UniversalCamera extends TouchCamera and GamepadCamera extends UniversalCamera"
+    },
+    {
+      "id": "X2",
+      "topic": "which cameras are most used",
+      "facts": [
+        "F3",
+        "F45"
+      ],
+      "note": "the cameras overview names two (universal, arcRotate); the camera introduction names three, adding WebXRCamera"
+    },
+    {
+      "id": "X3",
+      "topic": "what FollowCamera is a version of",
+      "facts": [
+        "F5",
+        "F33"
+      ],
+      "note": "the overview calls followCamera a free camera version; the declarations show FollowCamera extends TargetCamera, not FreeCamera"
+    }
+  ]
+}

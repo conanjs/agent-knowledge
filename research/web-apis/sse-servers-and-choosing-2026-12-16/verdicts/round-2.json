@@ -1,0 +1,1294 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "summary (claims judged as role 3, the strictest role summarized)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^html-sse]",
+      "url": "https://html.spec.whatwg.org/multipage/server-sent-events.html",
+      "cache": "cache/f47a21cc6a1c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: *.spec.whatwg.org/"
+    },
+    {
+      "ref": "[^rfc6202]",
+      "url": "https://www.rfc-editor.org/rfc/rfc6202",
+      "cache": "cache/7c6dd06ec1c8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: rfc-editor.org/rfc/"
+    },
+    {
+      "ref": "[^rfc6455]",
+      "url": "https://www.rfc-editor.org/rfc/rfc6455",
+      "cache": "cache/6d091ad3b5c7.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: rfc-editor.org/rfc/"
+    },
+    {
+      "ref": "[^websockets]",
+      "url": "https://websockets.spec.whatwg.org/",
+      "cache": "cache/7865c8555a54.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: *.spec.whatwg.org/"
+    },
+    {
+      "ref": "[^webtransport]",
+      "url": "https://www.w3.org/TR/webtransport/",
+      "cache": "cache/8e4ccdac63bf.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: w3.org/TR/"
+    },
+    {
+      "ref": "[^streams]",
+      "url": "https://streams.spec.whatwg.org/",
+      "cache": "cache/6e81d496e6aa.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: *.spec.whatwg.org/"
+    },
+    {
+      "ref": "[^fetch]",
+      "url": "https://fetch.spec.whatwg.org/",
+      "cache": "cache/4232cb73fabc.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: *.spec.whatwg.org/"
+    },
+    {
+      "ref": "[^rfc6750]",
+      "url": "https://www.rfc-editor.org/rfc/rfc6750",
+      "cache": "cache/6450ea2bfd6e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: rfc-editor.org/rfc/"
+    },
+    {
+      "ref": "[^redis]",
+      "url": "https://redis.io/docs/latest/develop/pubsub/",
+      "cache": "cache/2733aa8adf0f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Redis Pub/Sub and Redis Streams",
+      "rank_basis": "step 2 rule 2: redis.io docs are the project's own documentation; every claim citing it is about Redis"
+    },
+    {
+      "ref": "[^nest-stream]",
+      "url": "https://github.com/nestjs/nest/blob/v11.1.6/packages/core/router/sse-stream.ts",
+      "cache": "cache/06dd80bede09.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "NestJS 11.1.6",
+      "rank_basis": "step 2 rule 2: the project's own repository, source at tag v11.1.6"
+    },
+    {
+      "ref": "[^nest-rrc]",
+      "url": "https://github.com/nestjs/nest/blob/v11.1.6/packages/core/router/router-response-controller.ts",
+      "cache": "cache/27f646ef2ce2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "NestJS 11.1.6",
+      "rank_basis": "step 2 rule 2: the project's own repository, source at tag v11.1.6"
+    },
+    {
+      "ref": "[^fastapi]",
+      "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+      "cache": "cache/fa46f3b7824f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "step 2 rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^starlette]",
+      "url": "https://starlette.dev/responses/",
+      "cache": "cache/87875739f085.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette",
+      "rank_basis": "step 2 rule 2: Starlette's own docs site"
+    },
+    {
+      "ref": "[^sse-starlette]",
+      "url": "https://github.com/sysid/sse-starlette",
+      "cache": "cache/e1d8ec3f5f55.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "sse-starlette",
+      "rank_basis": "step 2 rule 2: the project's own repository README (main branch)"
+    },
+    {
+      "ref": "[^go-http]",
+      "url": "https://pkg.go.dev/net/http",
+      "cache": "cache/75405f80decc.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Go net/http (go1.27.5)",
+      "rank_basis": "step 2 rule 2: the Go project's official package documentation, generated from the standard library at go1.27.5 (page shows 'Version: go1.27.5')"
+    },
+    {
+      "ref": "[^aspnet]",
+      "url": "https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses",
+      "cache": "cache/d67ea71c2036.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com/"
+    },
+    {
+      "ref": "[^dotnet-sse]",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.serversentevents",
+      "cache": "cache/3f1997508403.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com/"
+    },
+    {
+      "ref": "[^sseformatter]",
+      "url": "https://learn.microsoft.com/en-us/dotnet/api/system.net.serversentevents.sseformatter",
+      "cache": "cache/719b15bd0f9e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com/"
+    },
+    {
+      "ref": "[^k8s-term]",
+      "url": "https://kubernetes.io/docs/concepts/workloads/pods/pod-termination/",
+      "cache": "cache/0a26c80a9a19.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: kubernetes.io/docs/"
+    },
+    {
+      "ref": "[^anthropic]",
+      "url": "https://platform.claude.com/docs/en/build-with-claude/streaming",
+      "cache": "cache/0712ffc466da.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: platform.claude.com/docs/"
+    },
+    {
+      "ref": "[^openai]",
+      "url": "https://developers.openai.com/api/docs/guides/streaming-responses",
+      "cache": "cache/b16a48647092.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: developers.openai.com/"
+    },
+    {
+      "ref": "[^mercure-roll]",
+      "url": "https://mercure.rocks/docs/production/rolling-updates",
+      "cache": "cache/efba6abd0fe7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Mercure hub",
+      "rank_basis": "step 2 rule 2: Mercure's own docs site. For the general statement in §3.2 that a load balancer cannot migrate an established SSE connection (outside the scope), the class rule gives Rank 4 (vendor engineering guidance; higher number of 1 and 4), still allowed in role 3"
+    },
+    {
+      "ref": "[^mercure-hist]",
+      "url": "https://mercure.rocks/docs/concepts/reconnection-and-history",
+      "cache": "cache/5006c59fafbb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "the Mercure hub",
+      "rank_basis": "step 2 rule 2: Mercure's own docs site; its general advice is cited only in role 6"
+    },
+    {
+      "ref": "[^avalanche]",
+      "url": "https://evilmartians.com/chronicles/connection-avalanche-safety-tips-and-prepping-for-realtime-applications",
+      "cache": "cache/4a1bdd11be14.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "step 2 rule 4 (class): a company's engineering blog (Evil Martians team blog, by a Principal Engineer); cited only in role 6"
+    },
+    {
+      "ref": "[^html-2177]",
+      "url": "https://github.com/whatwg/html/issues/2177",
+      "cache": "cache/85f5ea311e5b.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^llm10k]",
+      "url": "https://dev.to/software_mvp-factory/streaming-llm-tokens-to-10k-concurrent-users-3kj2",
+      "cache": "cache/4bca471cca08.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (reader comments from line 175 also Rank 6; no claim rests on them)"
+    },
+    {
+      "ref": "[^owasp]",
+      "url": "https://owasp.org/www-community/vulnerabilities/Information_exposure_through_query_strings_in_url",
+      "cache": "cache/cacec37ce9dc.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "step 2 rule 4 (class): OWASP community wiki page by individual community authors; it fits a curated reference (3) or community content (6), so the higher number, 6; cited only in role 6"
+    },
+    {
+      "ref": "[^harness]",
+      "url": "verdicts/round-<n>.harness.json",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local harness result"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.js",
+      "cache": "probes/probe-01.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe"
+    },
+    {
+      "ref": "[^probe-02]",
+      "url": "probes/probe-02.js",
+      "cache": "probes/probe-02.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 58,
+    "checked_roles_1_5": 58,
+    "claims_role_6": 22,
+    "checked_role_6": 22,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "browsers reconnect on their own and send the last event ID they saw in a Last-Event-ID header",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Clients will reconnect if the connection is closed ... If the EventSource object's last event ID string is not the empty string ... Set (`Last-Event-ID`, lastEventIDValue)",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "EventSource can send cookies: withCredentials sets the credentials mode of its requests to \"include\", and credentials are HTTP cookies, TLS client certificates and HTTP authentication entries",
+      "source": "[^html-sse][^fetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "html-sse: \"will set the credentials mode for connection requests to url to \"include\".\" fetch: \"Credentials are HTTP cookies, TLS client certificates, and authentication entries (for HTTP authentication).\"",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "HTML's server-sent events let servers push data to web pages over HTTP through the EventSource interface",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To enable servers to push data to web pages over HTTP or using dedicated server-push protocols, this specification introduces the EventSource interface.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "HTTP streaming: the server keeps a request open indefinitely and never closes it, even after it pushes data",
+      "source": "[^rfc6202]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The server keeps a request open indefinitely; that is, it never terminates the request or closes the connection, even after it pushes data to the client.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Clients reconnect when the connection closes; 204 stops them; status not 200 or Content-Type not text/event-stream fails the connection, after which the client does not reconnect",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if res's status is not 200, or if res's `Content-Type` is not `text/event-stream`, then fail the connection ... it does not attempt to reconnect.",
+      "note": "204 passage also found: \"a client can be told to stop reconnecting using the HTTP 204 No Content response code\"."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Each EventSource keeps a last event ID string, initially empty, and the Last-Event-ID request header reports it when the user agent re-establishes the connection",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A last event ID string. This must initially be the empty string. ... reports an EventSource object's last event ID string to the server when the user agent is to reestablish the connection.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Mercure's BoltDB transport keeps the last 10,000 updates by default, and its local transport keeps no replay history",
+      "source": "[^mercure-hist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "BoltDB stores history on disk; transport local has no replay history. BoltDB keeps the last 10,000 updates by default",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "in Redis, messages sent to a channel are pushed to all subscribed clients, in publish order",
+      "source": "[^redis]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Messages sent by other clients to these channels will be pushed by Redis to all the subscribed clients. Subscribers receive the messages in the order that the messages are published.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "a readable stream's internal queue holds chunks enqueued but not yet read; high water mark minus total size is the desired size",
+      "source": "[^streams]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the internal queue contains chunks that have been enqueued by the underlying source, but not yet read ... high water mark minus total size, is used to determine the desired size",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Redis Pub/Sub is at-most-once, a message a subscriber fails to handle is lost forever; Redis Streams are persisted and support at-least-once",
+      "source": "[^redis]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the subscriber is unable to handle the message (for example, due to an error or a network disconnect) the message is forever lost.",
+      "note": "Also: \"Messages in streams are persisted, and support both at-most-once as well as at-least-once delivery semantics.\""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "WebSocket: two-way communication between a client running untrusted code and an opted-in remote host; opening handshake then message framing over TCP",
+      "source": "[^rfc6455]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The protocol consists of an opening handshake followed by basic message framing, layered over TCP.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "HTTP long polling: the server attempts to hold each request open and defers its response until an update is available or a status or timeout has occurred",
+      "source": "[^rfc6202]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The server defers its response until an update is available or until a particular status or timeout has occurred.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "a request's or response's body returns it as a ReadableStream, and textStream() returns the body as a ReadableStream of string chunks",
+      "source": "[^fetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Returns requestOrResponse's body as ReadableStream. ... Returns a ReadableStream object with requestOrResponse's body as string chunks.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "WebTransport: like WebSockets with multiple streams, unidirectional streams, out-of-order, reliable and unreliable; API a preliminary proposal likely to change significantly",
+      "source": "[^webtransport]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "represents a preliminary proposal ... both the protocol and API are likely to change significantly going forward.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "An id: field sets the last event ID buffer unless it contains U+0000 NULL; on dispatch the last event ID string takes the buffer's value and keeps it, the buffer is not reset",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the field value does not contain U+0000 NULL, then set the last event ID buffer to the field value. Otherwise, ignore the field.",
+      "note": "Dispatch: \"The buffer does not get reset\"."
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The user agent waits the reconnection time (set by a retry: field of ASCII digits), and may wait more: after a failed attempt it might add an exponential backoff",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Optionally, wait some more. In particular, if the previous attempt failed, then user agents might introduce an exponential backoff delay",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If the last event ID string is not empty, the user agent sets Last-Event-ID to it; otherwise it deletes the header",
+      "source": "[^html-sse]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Set (`Last-Event-ID`, lastEventIDValue) in request's header list. Otherwise, delete `Last-Event-ID` from request's header list.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The Mercure hub uses the header to find the place in its history and replays everything after that ID before resuming the live stream",
+      "source": "[^mercure-hist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The hub uses it to find the right place in its history and replays everything after that ID before resuming the live stream.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "browsers cannot set HTTP headers on the first EventSource request, so Mercure takes the initial cursor in a last_event_id query parameter and uses the header on automatic reconnects",
+      "source": "[^mercure-hist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Browsers can't set HTTP headers on the first EventSource request, so the query parameter is the only option here. The header (Last-Event-ID) is what the browser uses on automatic reconnects.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "To detect a gap, the hub sets a Mercure-Last-Event-ID response header to the ID of the event before the first one it actually sent",
+      "source": "[^mercure-hist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Whenever a request carries a resumption cursor, the hub sets the Mercure-Last-Event-ID HTTP response header to the ID of the event preceding the first one it actually sent",
+      "note": "The cursor condition is carried by the claim's own clause about comparing what the client asked for."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A shared transport lets a reconnecting client resume on another replica, but clients on a restarting replica still reconnect, because a load balancer cannot migrate an established SSE connection",
+      "source": "[^mercure-roll]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A shared transport lets a reconnecting client resume on another replica. Clients attached to a restarting replica still reconnect; a load balancer cannot migrate an established SSE connection.",
+      "note": "General statement outside the Mercure scope: Rank 4 by class, allowed in role 3."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "a signal propagates backwards until the original source is told to slow down; an underlying source can use the desired size as that signal, slowing chunk generation to keep it at or above zero",
+      "source": "[^streams]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "an underlying source can use this desired size as a backpressure signal, slowing down chunk generation so as to try to keep the desired size above or at zero.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "ResponseController.SetWriteDeadline sets the deadline for writing the response, after which writes do not block but may still succeed if the data has been buffered",
+      "source": "[^go-http]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SetWriteDeadline sets the deadline for writing the response. Writes to the response body after the deadline has been exceeded will not block, but may succeed if the data has been buffered.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "for incoming server requests, Request.Context() is canceled when the client's connection closes, the request is canceled (HTTP/2), or ServeHTTP returns",
+      "source": "[^go-http]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For incoming server requests, the context is canceled when the client's connection closes, the request is canceled (with HTTP/2), or when the ServeHTTP method returns.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "NestJS 11.1.6: on the request's 'close' event it unsubscribes from the handler's Observable and ends the stream",
+      "source": "[^nest-rrc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "request.on('close', () => { subscription.unsubscribe(); if (!stream.writableEnded) { stream.end(); }",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "sse-starlette: when http.disconnect arrives, the stream is cancelled and the close handler starts, in that order and without delay",
+      "source": "[^sse-starlette]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When http.disconnect arrives, the stream is cancelled and the handler starts, in that order and without delay.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "kubelet runs preStop if defined and terminationGracePeriodSeconds is not 0 (default 30 s); runtime sends TERM (or STOPSIGNAL); at grace-period expiry SIGKILL",
+      "source": "[^k8s-term]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Many container runtimes respect the STOPSIGNAL value defined in the container image and, if different, send the container image configured STOPSIGNAL instead of TERM.",
+      "note": "Also found: \"The default terminationGracePeriodSeconds setting is 30 seconds\" and \"The container runtime sends SIGKILL to any processes still running\". Page lists v1.37 as the current version."
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "the control plane evaluates removing the Pod from EndpointSlices, and terminating endpoints report ready as false so load balancers do not use them",
+      "source": "[^k8s-term]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Terminating endpoints always have their ready status as false (for backward compatibility with versions before 1.26), so load balancers will not use it for regular traffic.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Go's Server.Shutdown closes listeners, then idle connections, then waits indefinitely; if its context expires first, it returns the context's error",
+      "source": "[^go-http]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "first closing all open listeners, then closing all idle connections, and then waiting indefinitely for connections to return to idle",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "sse-starlette cancels generators immediately on shutdown by default; with cooperative shutdown, shutdown_event, farewell events, clean exit within shutdown_grace_period, else force-cancelled",
+      "source": "[^sse-starlette]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default, generators are cancelled immediately when the server shuts down. With cooperative shutdown, generators can detect the shutdown signal, send farewell events to clients",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On a shutdown signal the Mercure hub keeps subscriber handlers running until the client disconnects or the per-connection write deadline fires, randomized between 80% and 100% of write_timeout",
+      "source": "[^mercure-roll]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "With write_timeout 0s, the hub closes subscribers immediately on shutdown, unless drain_timeout is set.",
+      "note": "The first passage entails the default case, but the same page narrows it further down: with write_timeout 0s handlers do not stay running. The claim states the behaviour with no condition (dropped exception)."
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A drain_timeout bounds the drain: on termination the hub moves each subscriber's close to a random time within it",
+      "source": "[^mercure-roll]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The hub moves each subscriber's close to a random time within drain_timeout. A connection already set to close sooner keeps its deadline.",
+      "note": "The next sentence on the page is an exception the claim drops: connections already due to close sooner are not moved."
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "the Fetch Standard's own example reads a body progressively with res.body.getReader() without holding the whole body in memory",
+      "source": "[^fetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ".then(res => consume(res.body.getReader())) .then(() => log(\"consumed the entire body without keeping the whole thing in memory!\"))",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Anthropic: with stream true, message_start, per block content_block_start / deltas / content_block_stop, one or more message_delta, final message_stop",
+      "source": "[^anthropic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A series of content blocks, each of which has a content_block_start, any number of content_block_delta events, and a content_block_stop event.",
+      "note": "Also: \"One or more message_delta events\" and \"A final message_stop event.\""
+    },
+    {
+      "id": "C35",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "OpenAI Chat Completions and legacy Completions stream data-only SSE; Responses API common events response.created, response.output_text.delta, response.completed, error",
+      "source": "[^openai]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "set stream=True when calling the Chat Completions or legacy Completions endpoints. This returns an object that streams back the response as data-only server-sent events.",
+      "note": "Event list found at lines 2030-2033."
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "documented curl request with -d JSON body, max_tokens 256, stream true; response ends with message_delta (end_turn, output tokens) then message_stop",
+      "source": "[^anthropic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"max_tokens\": 256, \"stream\": true ... data: {\"type\": \"message_delta\", \"delta\": {\"stop_reason\": \"end_turn\", \"stop_sequence\":null}, \"usage\": {\"output_tokens\": 15}}",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "FastAPI's resume example reads Last-Event-ID as a header parameter, starts at last_event_id + 1, and yields ServerSentEvent(data=item, id=str(i))",
+      "source": "[^fastapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "start = last_event_id + 1 if last_event_id is not None else 0 ... yield ServerSentEvent(data=item, id=str(i))",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "example write_timeout 1200s / drain_timeout 300s with rule stop timeout >= shutdown_delay + drain_timeout + margin; Helm 660, maxSurge 1, maxUnavailable 0, minReadySeconds 30",
+      "source": "[^mercure-roll]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The rule (with drain_timeout): stop timeout >= shutdown_delay + drain_timeout + small margin.",
+      "note": "Helm values found: terminationGracePeriodSeconds: 660, maxSurge: 1, maxUnavailable: 0, minReadySeconds: 30."
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Without a strategy argument, a ReadableStream behaves like a CountQueuingStrategy with a high water mark of 1",
+      "source": "[^streams]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If it is not provided, the default behavior will be the same as a CountQueuingStrategy with a high water mark of 1.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "On Node.js 24.22.1 (node:24.22.1-alpine) the probe printed before=1,after=-2",
+      "source": "[^harness][^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "harness.json probe-01: status pass, exit_code 0, stdout \"before=1,after=-2\"",
+      "note": "Probe computes desiredSize before and after three enqueues and prints them; a different value would change stdout and fail the expect. Worded as an observation with its runtime version."
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "By the spec's arithmetic (high water mark minus total size), the first queued chunk brings the desired size to 0 and each further chunk takes it below zero",
+      "source": "[^streams]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The resulting difference, high water mark minus total size, is used to determine the desired size to fill the stream's queue.",
+      "note": "Count strategy size is 1 per chunk (\"size() { return 1; }\")."
+    },
+    {
+      "id": "C42",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "On Node.js 24.22.1 the probe printed text/event-stream auth-ok,echo:hi: the Authorization header and the JSON body reached the SSE handler, and the client read the events from res.body",
+      "source": "[^harness][^probe-02]",
+      "verdict": "observed",
+      "probe": "probe-02",
+      "severity": "none",
+      "page_says": "harness.json probe-02: status pass, exit_code 0, stdout \"text/event-stream auth-ok,echo:hi\"",
+      "note": "Server prints auth-missing without the header and JSON.parse throws without the body, so the probe can fail; client reads res.body through TextDecoderStream."
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "NestJS: non-Observable throws ReferenceError; sequential writes waiting for the callback; error sent as event type error with its message, stream ends; completion ends the response",
+      "source": "[^nest-rrc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "throw new ReferenceError( 'You must return an Observable stream to use Server-Sent Events (SSE).'",
+      "note": "concatMap wraps writeMessage in a Promise; catchError writes { type: 'error', data } and returns EMPTY; complete calls response.end()."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "NestJS headers Content-Type text/event-stream, Connection keep-alive, Cache-Control private..., X-Accel-Buffering no; missing id gets incrementing numeric id; write() false waits for 'drain'",
+      "source": "[^nest-stream]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if (!this.write(message, 'utf-8')) { this.once('drain', cb);",
+      "note": "Headers and lastEventId++ found in the same file."
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "FastAPI >= 0.135.0 EventSourceResponse: ServerSentEvent fields; data always JSON; raw_data unencoded; mutually exclusive; 15 s ping; Cache-Control no-cache; X-Accel-Buffering no",
+      "source": "[^fastapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Send a \"keep alive\" ping comment every 15 seconds when there hasn't been any message",
+      "note": "Also: \"Added in FastAPI 0.135.0\", \"data and raw_data are mutually exclusive\"."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Starlette StreamingResponse streams from an async generator or a normal generator or iterator; EventSourceResponse listed only as a third-party response",
+      "source": "[^starlette]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Takes an async generator or a normal generator/iterator and streams the response body.",
+      "note": "EventSourceResponse appears under \"Third party responses\"."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "sse-starlette defaults: ping 15 (0 disables), send_timeout None, shutdown_grace_period 0, cleanup_timeout 30.0, close_handler_timeout 5.0",
+      "source": "[^sse-starlette]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Ping interval in seconds (0 disables keep-alive pings)",
+      "note": "Parameter table rows give defaults 15, None, 0, 30.0, 5.0."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Go 1.27.5: default writers support Flusher, wrappers may not, handlers should test; ResponseController (Go 1.20) not usable after ServeHTTP; WriteTimeout semantics",
+      "source": "[^go-http]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default HTTP/1.x and HTTP/2 ResponseWriter implementations support Flusher, but ResponseWriter wrappers may not. Handlers should always test for this ability at runtime.",
+      "note": "Page version go1.27.5; ResponseController \"added in go1.20\"; WriteTimeout \"reset whenever a new request's header is read\"."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ASP.NET Core 10 TypedResults.ServerSentEvents takes an IAsyncEnumerable<SseItem<T>>; SseItem<T> may carry event type, ID and data payload of type T",
+      "source": "[^aspnet]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the event messages are represented as SseItem<T> objects, which may contain an event type, an ID, and a data payload of type T.",
+      "note": "The cached page is the pre-.NET 11 version and describes ASP.NET Core 10 behaviour (\"Starting with ASP.NET Core 10\")."
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "docs example maps GET sse-item, loops until cancellation, yields heart rate with eventType heartRate every 2 seconds, ReconnectionInterval one minute",
+      "source": "[^aspnet]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "yield return new SseItem<int>(heartRate, eventType: \"heartRate\") { ReconnectionInterval = TimeSpan.FromMinutes(1) }; await Task.Delay(2000, cancellationToken);",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "System.Net.ServerSentEvents 11.0.0 provides formatting, parsing, representing, under a prerelease notice; SseFormatter.WriteAsync writes IAsyncEnumerable of SseItem to a Stream with a CancellationToken",
+      "source": "[^dotnet-sse][^sseformatter]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Provides classes and delegates for working with server-sent events, including formatting, parsing, and representing event data.",
+      "note": "SseFormatter page: Package System.Net.ServerSentEvents v11.0.0; WriteAsync(IAsyncEnumerable<SseItem<String>>, Stream, CancellationToken); prerelease notice on both pages."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "After Shutdown, a Go program must wait for Shutdown to return; Shutdown does not close or wait for hijacked connections; caller should notify them, e.g. via RegisterOnShutdown",
+      "source": "[^go-http]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Make sure the program doesn't exit and waits instead for Shutdown to return. Shutdown does not attempt to close nor wait for hijacked connections such as WebSockets.",
+      "note": "Modal column states \"Make sure\" and \"should\", matching the page."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "shutdown_grace_period should be less than the ASGI server's graceful shutdown timeout, otherwise the process is killed before the grace period expires",
+      "source": "[^sse-starlette]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "shutdown_grace_period should be less than your ASGI server's graceful shutdown timeout (e.g. uvicorn's --timeout-graceful-shutdown), otherwise the process is killed before the grace period expires.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "If a preStop hook needs longer than the default grace period, terminationGracePeriodSeconds must be modified to suit",
+      "source": "[^k8s-term]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the preStop hook needs longer to complete than the default grace period allows, you must modify terminationGracePeriodSeconds to suit this.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Bearer tokens SHOULD NOT be passed in page URLs; SHOULD be in headers or bodies; query method SHOULD NOT be used unless impossible; client no-store, server 2XX private",
+      "source": "[^rfc6750]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Bearer tokens SHOULD NOT be passed in page URLs (for example, as query string parameters). Instead, bearer tokens SHOULD be passed in HTTP message headers or message bodies",
+      "note": "Section 2.3: no-store SHOULD, private SHOULD, query method SHOULD NOT unless impossible."
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Bearer tokens MUST NOT be stored in cookies sent in the clear; cookie storage MUST guard against CSRF; token servers SHOULD issue tokens of one hour or less",
+      "source": "[^rfc6750]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Implementations MUST NOT store bearer tokens within cookies that can be sent in the clear ... MUST take precautions against cross-site request forgery.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "bufferedAmount reports the bytes queued by send() but not yet transmitted, which the standard's example uses to send only as fast as the network can handle",
+      "source": "[^websockets]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "updates are sent either at the rate of one update every 50ms, if the network can handle that rate, or at whatever rate the network can handle",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Long polling: each response ends the request; average latency close to one network transit, maximal latency over three",
+      "source": "[^rfc6202]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "while the average latency of long polling is close to one network transit, the maximal latency is over three network transits (long poll response, next long poll request, long poll response).",
+      "note": ""
+    },
+    {
+      "id": "R1",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "EventSource offers no way to add an Authorization header or any other header, as the 2016 WHATWG issue reports (Rank 6)",
+      "source": "[^html-2177]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Seems like there is no way to add Authorization header or any other headers for EventSource.",
+      "note": "Rank 6, labelled as such, in role 6."
+    },
+    {
+      "id": "R2",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "withCredentials: true sets the credentials mode to include; credentials are cookies, TLS client certificates and HTTP authentication entries",
+      "source": "[^html-sse][^fetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Setting withCredentials to true will set the credentials mode for connection requests to url to \"include\".",
+      "note": ""
+    },
+    {
+      "id": "R3",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "a WHATWG member answered that the server side can stay SSE while the client side uses fetch() to send more headers",
+      "source": "[^html-2177]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you can continue to use server-sent events and the server-side implementations thereof, you would just need to implement the client-side bits using fetch() if you want to transmit more headers.",
+      "note": "annevk, marked Member."
+    },
+    {
+      "id": "R4",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "FastAPI states that its SSE works with any HTTP method, not just GET",
+      "source": "[^fastapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SSE works with any HTTP method, not just GET.",
+      "note": ""
+    },
+    {
+      "id": "R5",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "a commenter works around the missing header by putting the authorization token in the query string",
+      "source": "[^html-2177]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Having to work around the lack of custom headers support by putting the authorization token in the query string",
+      "note": ""
+    },
+    {
+      "id": "R6",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A query-string value is exposed, over HTTP or HTTPS, in the Referer header, web logs, shared systems, browser history and browser cache (OWASP, Rank 6)",
+      "source": "[^owasp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The parameter values for user, authz_token, and expire will be exposed in the following locations when using HTTP or HTTPS: Referer Header Web Logs Shared Systems Browser History Browser Cache",
+      "note": ""
+    },
+    {
+      "id": "R7",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "In OWASP's real-world example a one-time code in a query string leaked into browser history, server logs and monitoring tools; even a short-lived OTP leaves an exposure window",
+      "source": "[^owasp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "exposes sensitive information (OTP token and personally identifiable information) in browser history, server logs, and third-party monitoring tools. Even if the OTP is short-lived, the exposure window creates a security risk",
+      "note": ""
+    },
+    {
+      "id": "R8",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A commenter describes SSE as having at-least-once consumption semantics out of the box (Rank 6)",
+      "source": "[^html-2177]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SSE is IMO a really nice standard for implementing simple web-based queue-consumers with out of the box at least once consumption semantic",
+      "note": "Refuted in the same section with Rank 1 sources."
+    },
+    {
+      "id": "R9",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Mercure states that if the history no longer covers the gap, the application must resynchronize",
+      "source": "[^mercure-roll]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the history no longer covers the gap, the application must resynchronize.",
+      "note": ""
+    },
+    {
+      "id": "R10",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "keep authoritative state in the application database; when replay cannot cover a gap fetch a fresh snapshot and resume from its cursor; set retention for disconnect duration and publish rate",
+      "source": "[^mercure-hist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Keep authoritative state in your application database. If replay cannot cover a gap, fetch a fresh snapshot and resume from its cursor. Set retention for the expected disconnect duration",
+      "note": ""
+    },
+    {
+      "id": "R11",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "a semaphore held in the endpoint is released before the first event; hold the permit in __call__ and reject over-limit clients with 503",
+      "source": "[^sse-starlette]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is therefore released before the first event is sent and limits nothing. Hold the permit in the response's __call__ instead, and reject over-limit clients with 503",
+      "note": ""
+    },
+    {
+      "id": "R12",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "returning IAsyncEnumerable<SseItem<T>> directly compiles and runs but is serialized as JSON; Microsoft says to always return through TypedResults.ServerSentEvents",
+      "source": "[^aspnet]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Always return the stream through TypedResults.ServerSentEvents. A handler that returns IAsyncEnumerable<SseItem<T>> directly compiles and runs, but the result is serialized as JSON",
+      "note": ""
+    },
+    {
+      "id": "R13",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Evil Martians describe a restart where all clients reconnect at once, a secondary avalanche, and in the worst case a crash or failed health checks",
+      "source": "[^avalanche]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a secondary avalanche kicks off! In the worst-case scenario, the server crashes or is terminated (being unable to respond to health checks), and the whole disaster repeats.",
+      "note": ""
+    },
+    {
+      "id": "R14",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Add a backoff (for example exponential) and make it non-deterministic with random jitter, which spreads reconnecting clients much better",
+      "source": "[^avalanche]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Making this backoff non-deterministic by introducing a random jitter results in a much better (from the server load perspective) distribution of connecting clients.",
+      "note": ""
+    },
+    {
+      "id": "R15",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Restart servers one at a time (maxSurge 1, maxUnavailable 0) and use least connections, because round-robin is far from the best choice for persistent connections",
+      "source": "[^avalanche]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is far from the best choice for real-time ones that usually rely on persistent connections. This is especially important during deployments, even with rolling updates.",
+      "note": ""
+    },
+    {
+      "id": "R16",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "the stopped instance sends 1/N of clients back at once, a micro-avalanche; slow drain proved one of the most efficient preventions for the refactoring it needs",
+      "source": "[^avalanche]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It has proven to be one of the most efficient ways to prevent recovery avalanches in terms of the amount of refactoring needed",
+      "note": ""
+    },
+    {
+      "id": "R17",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "DEV post (Rank 6): slow client bloats buffers, OOM risk; naive design collapses around 2,000 connections; 50,000 tokens of ~40 bytes is ~2 MB",
+      "source": "[^llm10k]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A single stalled client accumulating 50,000 tokens at ~40 bytes each eats 2MB. Multiply by a few hundred slow mobile clients and you've consumed your entire heap.",
+      "note": "Article body, above the comments line 175."
+    },
+    {
+      "id": "R18",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A bounded channel per client (32 to 128 slots), where a full buffer makes trySend fail at once instead of blocking the upstream",
+      "source": "[^llm10k]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Each client gets its own bounded channel (I recommend 32–128 slots). When a slow client fills its buffer, `trySend` fails immediately. No blocking the upstream",
+      "note": "Article body, above line 175."
+    },
+    {
+      "id": "R19",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "BoltDB keeps 10,000 by default and size 0 removes the limit, so disk use must be monitored; subscription events share history, churn can push updates out unless rate-limited",
+      "source": "[^mercure-hist]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "rate-limit subscribe requests at the reverse proxy, or subscribers can push published updates out of the history.",
+      "note": ""
+    },
+    {
+      "id": "R20",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The post drains in steps (leave LB, event: reconnect, force-close after 30 s) and reports that without draining Kubernetes sends SIGTERM, connections reset, no retry hint (Rank 6)",
+      "source": "[^llm10k]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Without this, Kubernetes will SIGTERM your pod, TCP connections reset, and users see a broken stream with no retry hint.",
+      "note": "Article body, above line 175."
+    },
+    {
+      "id": "R21",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Anthropic recovers by capturing the partial response; Claude 4.5 and earlier: new assistant message; Claude 4.6 and later: user message instructing to continue",
+      "source": "[^anthropic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For Claude 4.6 and later models, the same capture-and-resume strategy applies, but step 2 changes: instead of placing the partial response in an assistant message, add a user message",
+      "note": ""
+    },
+    {
+      "id": "R22",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "For background: true and stream: true, OpenAI resumes the same response's stream from the last saved cursor; the iterator can return without an exception when unfinished",
+      "source": "[^openai]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For a response created with background: true and stream: true, resume the same response's stream from the last saved event cursor instead of creating a second response.",
+      "note": "The page addresses the client (resume); the doc's subject 'OpenAI' reads as OpenAI's documented approach."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "SSE delivery guarantee: at-least-once out of the box",
+      "winner": "[^html-sse] rank 1 and [^mercure-roll] rank 1",
+      "loser": "[^html-2177] rank 6 (commenter)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "ok": true
+    },
+    {
+      "topic": "Putting the token in the query string as a workaround",
+      "winner": "[^rfc6750] rank 1",
+      "loser": "[^html-2177] rank 6 (commenter)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.1)",
+      "ok": true
+    },
+    {
+      "topic": "HTML Standard's unique identifier in the URL vs RFC 6750's no-tokens-in-URLs",
+      "winner": "arbitrated in role 6 as not a conflict (identifier is not a credential)",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.1)",
+      "ok": true
+    },
+    {
+      "topic": "Reconnect backoff with jitter vs HTML's optional backoff",
+      "winner": "[^html-sse] rank 1 (backoff optional, no jitter)",
+      "loser": "[^avalanche] rank 4 (advice, not a guarantee)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.6)",
+      "ok": true
+    },
+    {
+      "topic": "Resuming an interrupted LLM stream (Anthropic continuation vs OpenAI cursor resume)",
+      "winner": "both rank 1, different APIs; not a conflict",
+      "loser": "n/a",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.10)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C31: 'keeps subscriber handlers running until the client disconnects or the per-connection write deadline fires' drops the page's exception 'With write_timeout 0s, the hub closes subscribers immediately on shutdown, unless drain_timeout is set.'"
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C32: 'moves each subscriber's close to a random time within it' drops the page's next sentence 'A connection already set to close sooner keeps its deadline.'"
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "citation",
+      "evidence": "6.1 'RFC 6750 warns that attackers might steal bearer tokens ... from history data, logs or other unsecured places (§5.2)' and 6.2 'RFC 6750 says short-lived tokens reduce the impact of a leak (§5.2)' point to the doc's §5.2, whose rows state neither; the statements are true in the cached RFC 6750 §5.3 but carry no citation."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "4.2 is labelled 'Illustration of the handler's arithmetic (not a recorded run)' and 4.3 is a configuration derivation; only 4.1, 4.4 and 4.5 are real runs with inputs and outputs."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.5 'Spreading the reconnections', after '...write deadline fires', add: 'unless write_timeout is 0s, in which case the hub closes subscribers immediately on shutdown (unless drain_timeout is set)' ✅[^mercure-roll]."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.5, change 'on termination the hub moves each subscriber's close to a random time within it' to '...within it, and a connection already set to close sooner keeps its deadline' ✅[^mercure-roll]."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.1 and 6.2, replace the '(§5.2)' pointers for the RFC 6750 statements with direct citations: 'attackers might be able to steal them from the history data, logs, or other unsecured locations' and 'Using short-lived bearer tokens can reduce the impact of them being leaked' ✅[^rfc6750] (RFC 6750 §5.3), or add both statements to the §5.2 table."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional: turn 4.2 into a recorded run (for example a probe that replays from Last-Event-ID against a minimal handler) or move it to §3.1 as mechanism; keep 4.3 labelled as a configuration derivation."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

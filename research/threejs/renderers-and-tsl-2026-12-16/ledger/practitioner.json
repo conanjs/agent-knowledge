@@ -1,0 +1,854 @@
+{
+  "profile": "practitioner",
+  "question": "For Three.js r187 (npm three 0.187.0): how do the project's own examples and release notes use a minimal WebGPURenderer setup (await renderer.init() / setAnimationLoop), a node material with colorNode/positionNode, a TSL Fn, a compute example with a storage buffer (instancedArray / storage) feeding a render, and which r187 release-note items touch renderers, nodes or TSL; with concrete code and real inputs and outputs from the pages.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/tsl/",
+      "cache": "cache/60060985adf2.txt",
+      "fetched": "2026-12-16T08:41:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js TSL guide on threejs.org); page is a script-rendered playground, saved text holds no guide content",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/docs/llms.txt",
+      "cache": "cache/0bf2ed8e6158.txt",
+      "fetched": "2026-12-16T08:41:23Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js docs llms.txt on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r187",
+      "cache": "cache/de8c72df8d1a.txt",
+      "fetched": "2026-12-16T08:41:24Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js release notes r187)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_compute_particles.html",
+      "cache": "cache/182ae8b0e430.txt",
+      "fetched": "2026-12-16T08:42:26Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js example source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/examples/webgpu_tsl_raging_sea.html",
+      "cache": "cache/7b6080d25105.txt",
+      "fetched": "2026-12-16T08:42:59Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js example source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://threejs.org/manual/pages/webgpurenderer.html",
+      "cache": "cache/70fa5aa1cf20.txt",
+      "fetched": "2026-12-16T08:28:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://threejs.org/docs/pages/TSL.html",
+      "cache": "cache/ba00720d23a0.txt",
+      "fetched": "2026-12-16T08:28:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js TSL API docs on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S2",
+      "summary": "llms.txt gives the WebGPURenderer setup as an import from 'three/webgpu', a no-argument constructor, then await renderer.init(), with no condition attached.",
+      "quote": "import * as THREE from 'three/webgpu'; const renderer = new THREE.WebGPURenderer(); await renderer.init();",
+      "loc": {
+        "heading": "### 2. Choosing Between WebGLRenderer and WebGPURenderer",
+        "lines": [
+          56,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S2",
+      "summary": "llms.txt shows a MeshStandardNodeMaterial whose colorNode is a texture node multiplied by a red color node, with texture, uv and color imported from 'three/tsl'.",
+      "quote": "import { texture, uv, color } from 'three/tsl'; const material = new THREE.MeshStandardNodeMaterial(); material.colorNode = texture( myTexture ).mul( color( 0xff0000 ) );",
+      "loc": {
+        "heading": "### 3. TSL (Three.js Shading Language)",
+        "lines": [
+          66,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S2",
+      "summary": "The import map in llms.txt pins three@0.187.0 and maps the bare 'three' specifier to build/three.module.js (the WebGL build).",
+      "quote": "\"three\": \"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js\",",
+      "loc": {
+        "heading": "### 1. Use Import Maps (Not Old CDN Patterns)",
+        "lines": [
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S2",
+      "summary": "llms.txt says TSL works with both the WebGL and WebGPU backends and avoids onBeforeCompile hacks.",
+      "quote": "Works with both WebGL and WebGPU backends - No string manipulation or onBeforeCompile hacks",
+      "loc": {
+        "heading": "### 3. TSL (Three.js Shading Language)",
+        "lines": [
+          73,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S3",
+      "summary": "Release r187 was published on 30 Oct and links the 186 to 187 section of the Migration Guide wiki page.",
+      "quote": "released this … 30 Oct 08:03",
+      "loc": {
+        "heading": "r187",
+        "lines": [
+          215,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S3",
+      "summary": "The r187 release notes point to the migration guide section for 186 to 187.",
+      "quote": "https://github.com/mrdoob/three.js/wiki/Migration-Guide#186--187",
+      "loc": {
+        "heading": "r187",
+        "lines": [
+          230,
+          230
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S3",
+      "summary": "r187 removes code that was deprecated in r177.",
+      "quote": "Remove code deprecated in r177. #34517",
+      "loc": {
+        "heading": "Global",
+        "lines": [
+          236,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S3",
+      "summary": "Under WebGPURenderer, r187 introduces ProxyNodeMaterial (PR 34684).",
+      "quote": "Introduce ProxyNodeMaterial. #34684 (@sunag)",
+      "loc": {
+        "heading": "WebGPURenderer",
+        "lines": [
+          576,
+          576
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S3",
+      "summary": "Later in the same r187 cycle ProxyNodeMaterial is renamed to NodeMaterialInstance (PR 35269), so the released name is NodeMaterialInstance.",
+      "quote": "Rename ProxyNodeMaterial -> NodeMaterialInstance. #35269 (@sunag)",
+      "loc": {
+        "heading": "WebGPURenderer",
+        "lines": [
+          624,
+          624
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S3",
+      "summary": "r187 changes WebGPURenderer to start its internal animation loop on first use, and setAnimationLoop( null ) no longer starts the loop.",
+      "quote": "Start the internal animation loop on first use. #35278 (@mrdoob, @claude) … Don't start the animation loop in setAnimationLoop( null ). #35279",
+      "loc": {
+        "heading": "WebGPURenderer",
+        "lines": [
+          626,
+          628
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S3",
+      "summary": "r187 WebGPURenderer throws an error when a compute call uses both count and dispatchSize.",
+      "quote": "Throw an error if \"count\" and \"dispatchSize\" are used together. #34813",
+      "loc": {
+        "heading": "WebGPURenderer",
+        "lines": [
+          592,
+          592
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S3",
+      "summary": "r187 compileAsync() compiles pipelines in parallel; another item preserves material side in compileAsync().",
+      "quote": "Compile pipelines in parallel in compileAsync(). #34816 (@sunag)",
+      "loc": {
+        "heading": "WebGPURenderer",
+        "lines": [
+          598,
+          598
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "TSL items in r187 include a fix to attributeArray() buffer count usage and type promotion in operators and math functions.",
+      "quote": "Fix attributeArray() buffer count usage. #34591",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          856,
+          856
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "r187 TSL adds type promotion in operators and math functions (PR 33695).",
+      "quote": "Add type promotion in operators and math functions. #33695",
+      "loc": {
+        "heading": "TSL",
+        "lines": [
+          874,
+          874
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "r187 NodeMaterial adds emissiveNode to the lambert, phong and toon node materials.",
+      "quote": "Add emissiveNode to lambert, phong and toon materials. #35059",
+      "loc": {
+        "heading": "NodeMaterial",
+        "lines": [
+          732,
+          732
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "r187 renames the TSL function getProjectionDepth() to projectionDepth().",
+      "quote": "Rename getProjectionDepth() to projectionDepth(). #35230",
+      "loc": {
+        "heading": "ViewportDepthNode",
+        "lines": [
+          904,
+          904
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "In the addons, r187 introduces StandardDrawingPipeline, MeshletDrawingPipeline and VisibilityBufferDrawingPipeline for WebGPURenderer.",
+      "quote": "Introduce StandardDrawingPipeline, MeshletDrawingPipeline and VisibilityBufferDrawingPipeline. #35191",
+      "loc": {
+        "heading": "WebGPURenderer",
+        "lines": [
+          1264,
+          1264
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "The r187 build makes the three/tsl entry point tree-shakeable.",
+      "quote": "Make three/tsl tree-shakeable. #34533",
+      "loc": {
+        "heading": "Build",
+        "lines": [
+          1530,
+          1530
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "r187 docs clarify how NodeMaterial.positionNode behaves with instancing.",
+      "quote": "NodeMaterial: Clarify positionNode with instancing. #34981",
+      "loc": {
+        "heading": "Docs",
+        "lines": [
+          1412,
+          1412
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S4",
+      "summary": "The compute particles example maps both 'three' and 'three/webgpu' to build/three.webgpu.js and 'three/tsl' to build/three.tsl.js, then imports Fn, If, uniform, instancedArray and instanceIndex from 'three/tsl'.",
+      "quote": "\"three\": \"../build/three.webgpu.js\", \"three/webgpu\": \"../build/three.webgpu.js\", \"three/tsl\": \"../build/three.tsl.js\", … import * as THREE from 'three/webgpu'; import { Fn, If, uniform, float, uv, vec3, hash, shapeCircle, instancedArray, instanceIndex } from 'three/tsl';",
+      "loc": {
+        "heading": "\"imports\": {",
+        "lines": [
+          31,
+          43
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S4",
+      "summary": "The example sets particleCount to 200000 and declares physics parameters as TSL uniforms (gravity -0.00098, bounce 0.8, friction 0.99, size 0.12).",
+      "quote": "const particleCount = 200000; const gravity = uniform( - .00098 ); const bounce = uniform( .8 ); const friction = uniform( .99 ); const size = uniform( .12 );",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          49,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S4",
+      "summary": "The page's info text describes the example as 500k particles.",
+      "quote": "<small>500k Particles.</small>",
+      "loc": {
+        "heading": "<div id=\"info\">",
+        "lines": [
+          25,
+          25
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "Three per-particle storage buffers are created with instancedArray( particleCount, 'vec3' ) for positions, velocities and colors.",
+      "quote": "const positions = instancedArray( particleCount, 'vec3' ); const velocities = instancedArray( particleCount, 'vec3' ); const colors = instancedArray( particleCount, 'vec3' );",
+      "loc": {
+        "heading": "async function init() {",
+        "lines": [
+          78,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "An init compute kernel is a TSL Fn that reads positions.element( instanceIndex ), lays particles out on a grid, is called immediately and turned into a compute node over particleCount threads.",
+      "quote": "const computeInit = Fn( () => { const position = positions.element( instanceIndex ); … } )().compute( particleCount ).setName( 'Init Particles' );",
+      "loc": {
+        "heading": "// compute",
+        "lines": [
+          88,
+          102
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "The update kernel adds gravity to velocity and velocity to position with addAssign, and uses TSL If to bounce particles below y = 0.",
+      "quote": "velocity.addAssign( vec3( 0.00, gravity, 0.00 ) ); position.addAssign( velocity ); velocity.mulAssign( friction ); … If( position.y.lessThan( 0 ), () => { position.y = 0; velocity.y = velocity.y.negate().mul( bounce );",
+      "loc": {
+        "heading": "// compute",
+        "lines": [
+          111,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "The update Fn is called and converted to a compute node with .compute( particleCount ).",
+      "quote": "computeParticles = computeUpdate().compute( particleCount ).setName( 'Update Particles' );",
+      "loc": {
+        "heading": "// compute",
+        "lines": [
+          132,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "The render side reads the same storage buffers: a SpriteNodeMaterial sets colorNode from colors.element( instanceIndex ) and positionNode from positions.toAttribute().",
+      "quote": "const material = new THREE.SpriteNodeMaterial(); material.colorNode = uv().mul( colors.element( instanceIndex ) ); material.positionNode = positions.toAttribute(); material.scaleNode = size; material.opacityNode = shapeCircle();",
+      "loc": {
+        "heading": "// create particles",
+        "lines": [
+          136,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "A single Sprite is drawn particleCount times by setting its count, with frustum culling off.",
+      "quote": "const particles = new THREE.Sprite( material ); particles.count = particleCount; particles.frustumCulled = false;",
+      "loc": {
+        "heading": "// create particles",
+        "lines": [
+          144,
+          146
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The renderer is created with antialias, given setAnimationLoop( animate ), then awaited with renderer.init() before the init compute kernel is dispatched with renderer.compute().",
+      "quote": "renderer = new THREE.WebGPURenderer( { antialias: true } ); … renderer.setAnimationLoop( animate ); … await renderer.init(); … renderer.compute( computeInit );",
+      "loc": {
+        "heading": "async function init() {",
+        "lines": [
+          165,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Each frame the animate callback runs the update compute node and then renders the scene.",
+      "quote": "renderer.compute( computeParticles ); renderer.render( scene, camera );",
+      "loc": {
+        "heading": "function animate() {",
+        "lines": [
+          282,
+          283
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "A uniform is changed from JavaScript through its .value, and an extra compute kernel is dispatched on pointer move.",
+      "quote": "clickPosition.value.copy( point ); … renderer.compute( computeHit );",
+      "loc": {
+        "heading": "// move to uniform",
+        "lines": [
+          214,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "The raging sea example imports Loop, Fn, uniform, positionLocal, time, mx_noise_float and transformNormalToView from 'three/tsl'.",
+      "quote": "import { float, mx_noise_float, Loop, color, positionLocal, sin, vec2, vec3, mul, time, uniform, Fn, transformNormalToView } from 'three/tsl';",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          45,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "The material is a MeshStandardNodeMaterial built with ordinary material parameters (color '#271442', roughness 0.15).",
+      "quote": "const material = new THREE.MeshStandardNodeMaterial( { color: '#271442', roughness: 0.15 } );",
+      "loc": {
+        "heading": "// material",
+        "lines": [
+          70,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "Tunable inputs are TSL uniforms, including a vec2 frequency (3, 1) and an iteration count of 3.",
+      "quote": "const largeWavesFrequency = uniform( vec2( 3, 1 ) ); … const smallWavesIterations = uniform( 3 );",
+      "loc": {
+        "heading": "// material",
+        "lines": [
+          76,
+          79
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "A TSL Fn takes its parameters as an array ([ position ]) and runs a TSL Loop from 1 to smallWavesIterations + 1 with the loop index i.",
+      "quote": "const wavesElevation = Fn( ( [ position ] ) => { … Loop( { start: float( 1 ), end: smallWavesIterations.add( 1 ) }, ( { i } ) => {",
+      "loc": {
+        "heading": "// TSL functions",
+        "lines": [
+          87,
+          97
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "Inside the Fn a .toVar() variable is reduced with subAssign in the loop and returned as the function's value.",
+      "quote": "elevation.subAssign( wave ); … return elevation;",
+      "loc": {
+        "heading": "// TSL functions",
+        "lines": [
+          112,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "The Fn is called with positionLocal and the displaced position is assigned to material.positionNode.",
+      "quote": "const elevation = wavesElevation( positionLocal ); const position = positionLocal.add( vec3( 0, elevation, 0 ) ); material.positionNode = position;",
+      "loc": {
+        "heading": "// position",
+        "lines": [
+          122,
+          125
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "Normals are rebuilt from two neighbour samples with a cross product and assigned to normalNode in view space; emissiveNode is set from the elevation.",
+      "quote": "const normal = toA.cross( toB ); material.normalNode = transformNormalToView( normal );",
+      "loc": {
+        "heading": "// normals",
+        "lines": [
+          137,
+          139
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "The emissive term is a uniform color multiplied by a remapped elevation, assigned to emissiveNode.",
+      "quote": "const emissive = elevation.remap( emissiveHigh, emissiveLow ).pow( emissivePower ); material.emissiveNode = emissiveColor.mul( emissive );",
+      "loc": {
+        "heading": "// emissive",
+        "lines": [
+          143,
+          144
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "The displaced mesh is a 2 x 2 plane with 256 x 256 segments.",
+      "quote": "const geometry = new THREE.PlaneGeometry( 2, 2, 256, 256 );",
+      "loc": {
+        "heading": "// mesh",
+        "lines": [
+          148,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "In this example the renderer is set up in a non-async init() with setAnimationLoop( animate ) and no await renderer.init() call.",
+      "quote": "renderer = new THREE.WebGPURenderer( { antialias: true } ); renderer.setPixelRatio( window.devicePixelRatio ); renderer.setSize( window.innerWidth, window.innerHeight ); renderer.setAnimationLoop( animate );",
+      "loc": {
+        "heading": "// renderer",
+        "lines": [
+          155,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S6",
+      "summary": "The manual says WebGPURenderer needs the import changed from 'three' to 'three/webgpu'.",
+      "quote": "`WebGPURenderer` has different build files so the way you import three.js changes: … import * as THREE from 'three/webgpu';",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          36,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S6",
+      "summary": "For import maps the manual recommends mapping 'three' and 'three/webgpu' to three.webgpu.js and 'three/tsl' to three.tsl.js.",
+      "quote": "If you are using an import map, it's recommended to change it to the following (the paths differ depending on your setup): <script type=\"importmap\"> { \"imports\": { \"three\": \"../build/three.webgpu.js\", \"three/webgpu\": \"../build/three.webgpu.js\", \"three/tsl\": \"../build/three.tsl.js\",",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          41,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "The manual's minimal setup creates the renderer with antialias, sets pixel ratio and size, and calls setAnimationLoop( render ).",
+      "quote": "const renderer = new THREE.WebGPURenderer( { antialias: true } ); renderer.setPixelRatio( window.devicePixelRatio ); renderer.setSize( window.innerWidth, window.innerHeight ); renderer.setAnimationLoop( render ); document.body.appendChild( renderer.domElement );",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          56,
+          60
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "Because WebGPU initializes asynchronously, setAnimationLoop() is recommended as it ensures initialization before the first frame; await renderer.init() is needed only with requestAnimationFrame or when the renderer is used in the init routine.",
+      "quote": "WebGPU is initialized in an asynchronous fashion. Hence, it is recommended to use `setAnimationLoop()` to define the animation loop of your app since this approach will automatically ensure the renderer is initialized when rendering the first frame. If you prefer to manage your animation loop via `window.requestAnimationFrame()` or if you have to use the renderer in your init routine, you need an additional line",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          62,
+          65
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "The additional line the manual adds is await renderer.init().",
+      "quote": "+ await renderer.init();",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          73,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "The forceWebGL: true constructor parameter forces the WebGL 2 backend, for testing or to exclude WebGPU.",
+      "quote": "If you want to force the usage of WebGL 2 for testing purposes or if you want to exclude the usage of WebGPU for certain reasons, you can make use of the `forceWebGL` parameter. … const renderer = new THREE.WebGPURenderer( { antialias: true, forceWebGL: true } );",
+      "loc": {
+        "heading": "Usage",
+        "lines": [
+          79,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "ShaderMaterial, RawShaderMaterial and onBeforeCompile() are not supported in WebGPURenderer and must be ported to node materials and TSL.",
+      "quote": "Custom materials based on `ShaderMaterial`, `RawShaderMaterial` and modifications of built-in materials via `onBeforeCompile()` are not supported in `WebGPURenderer`. This part of your application must be ported to node materials and TSL.",
+      "loc": {
+        "heading": "Migration",
+        "lines": [
+          89,
+          90
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "The manual calls the renderer still experimental and says some apps may find missing features or better performance with WebGLRenderer.",
+      "quote": "The renderer itself is still in an experimental state although its maturity level has been greatly improved in the last years. Still, depending on your application and scene setup, you will encounter missing features or a better performance with `WebGLRenderer`.",
+      "loc": {
+        "heading": "Migration",
+        "lines": [
+          99,
+          100
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "In the vertex/fragment stages instanceIndex is the mesh instance index; the docs example positions 500 instances on a grid via positionNode.",
+      "quote": "// instanceIndex will equal the current mesh's instance index between 0-500 const material = new THREE.BasicNodeMaterial(); material.positionNode = vec3( instanceIndex.mod( 10 ), instanceIndex.div( 10 ), 0 ); const mesh = new THREE.InstancedMesh( geometry, material, 500 );",
+      "loc": {
+        "heading": ".instanceIndex : IndexNode (constant)",
+        "lines": [
+          296,
+          299
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S7",
+      "summary": "In the compute stage instanceIndex is the global invocation index; the docs snippet writes the index into a storage buffer over compute( 255 ) (the snippet as printed reads 'Fn() =>' with a missing parenthesis).",
+      "quote": "// instanceIndex will equal value between 0 - 255 const computeFn = Fn() => { storageBuffer.element( instanceIndex ).assign( instanceIndex ); } )().compute( 255 )",
+      "loc": {
+        "heading": ".instanceIndex : IndexNode (constant)",
+        "lines": [
+          304,
+          307
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S7",
+      "summary": "Docs give a worked input/output: 12 compute threads with workgroup size 4 produce invocationLocalIndex [0,1,2,3,...] and workgroupId.x [0,0,0,0,1,...,2].",
+      "quote": "Execute 12 compute threads with a workgroup size of 4. … } )().compute( 12, [ 4 ] ); … instanceIndex = [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ]; … Buffer One ( Invocation Local Index ) = [ 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3 ]; … Buffer Two ( Workgroup ID ) = [ 0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2 ];",
+      "loc": {
+        "heading": ".invocationLocalIndex : IndexNode (constant)",
+        "lines": [
+          313,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "compute( 512, [ 128 ] ) gives numWorkgroups.x = 4, and compute( 512 ) with the default workgroup size of 64 gives numWorkgroups.x = 8.",
+      "quote": "Run 512 invocations/threads with a workgroup size of 128. … numWorkgroups.x = 4 … })().compute(512, [128]); … Run 512 invocations/threads with the default workgroup size of 64. … numWorkgroups.x = 8",
+      "loc": {
+        "heading": ".numWorkgroups : ComputeBuiltinNode.<uvec3> (constant)",
+        "lines": [
+          667,
+          674
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "attributeArray( count, type ) returns a StorageBufferNode backed by a StorageBufferAttribute; count may be a typed array and type defaults to 'float'.",
+      "quote": ".attributeArray( count : number | TypedArray, type : string | Struct ) : StorageBufferNode TSL function for creating a storage buffer node with a configured StorageBufferAttribute.",
+      "loc": {
+        "heading": ".attributeArray( count : number | TypedArray, type : string | Struct ) : StorageBufferNode",
+        "lines": [
+          1582,
+          1584
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "compute( node, count, workgroupSize ) creates a ComputeNode; count is the compute count or dispatch size.",
+      "quote": ".compute( node : Node, count : number | Array.<number>, workgroupSize : Array.<number> ) : ComputeNode TSL function for creating a compute node.",
+      "loc": {
+        "heading": ".compute( node : Node, count : number | Array.<number>, workgroupSize : Array.<number> ) : ComputeNode",
+        "lines": [
+          2656,
+          2658
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "instancedArray( count, type ) returns a StorageBufferNode backed by a StorageInstancedBufferAttribute; type defaults to 'float'.",
+      "quote": ".instancedArray( count : number | TypedArray, type : string | Struct ) : StorageBufferNode TSL function for creating a storage buffer node with a configured StorageInstancedBufferAttribute.",
+      "loc": {
+        "heading": ".instancedArray( count : number | TypedArray, type : string | Struct ) : StorageBufferNode",
+        "lines": [
+          4301,
+          4303
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "is await renderer.init() always required for WebGPURenderer?",
+      "facts": [
+        "F1",
+        "F45",
+        "F46",
+        "F29",
+        "F41"
+      ],
+      "note": "llms.txt shows init() unconditionally; the manual says setAnimationLoop() makes it unnecessary unless rAF is used or the renderer is used in init; the compute example awaits it before renderer.compute(), the raging sea example omits it"
+    },
+    {
+      "id": "X2",
+      "topic": "which build the bare 'three' specifier maps to",
+      "facts": [
+        "F3",
+        "F43",
+        "F20"
+      ],
+      "note": "llms.txt import map maps 'three' to three.module.js; the manual and r187 examples map 'three' to three.webgpu.js when WebGPURenderer is used"
+    },
+    {
+      "id": "X3",
+      "topic": "particle count in webgpu_compute_particles",
+      "facts": [
+        "F21",
+        "F22"
+      ],
+      "note": "the page's info text says 500k particles while the code sets particleCount = 200000"
+    }
+  ]
+}

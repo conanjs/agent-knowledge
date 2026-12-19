@@ -1,0 +1,1217 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": 3,
+      "note": "envelope; its claims summarize the thread-pool mechanism (role 3) and are judged at role 3 (ranks 1-4)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": null,
+      "note": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": null,
+      "note": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^1]",
+      "url": "https://fastapi.tiangolo.com/async/",
+      "cache": "cache/d3a85dd7e6a4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "rule 2: FastAPI's own docs site, claims about FastAPI"
+    },
+    {
+      "ref": "[^2]",
+      "url": "https://fastapi.tiangolo.com/advanced/lifespan/",
+      "cache": "cache/5f101a5dfc31.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^3]",
+      "url": "https://fastapi.tiangolo.com/tutorial/background-tasks/",
+      "cache": "cache/3e17b7a106e7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^4]",
+      "url": "https://fastapi.tiangolo.com/tutorial/middleware/",
+      "cache": "cache/6bcf3c711186.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^5]",
+      "url": "https://fastapi.tiangolo.com/advanced/websockets/",
+      "cache": "cache/7b02397fbc42.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^6]",
+      "url": "https://fastapi.tiangolo.com/advanced/stream-data/",
+      "cache": "cache/aff3cd0c03a1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^7]",
+      "url": "https://fastapi.tiangolo.com/tutorial/server-sent-events/",
+      "cache": "cache/fa46f3b7824f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "rule 2: FastAPI's own docs site"
+    },
+    {
+      "ref": "[^8]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/routing.py",
+      "cache": "cache/8be8c148083d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI 0.168.1",
+      "rank_basis": "rule 2: FastAPI's own repository, source at tag 0.168.1"
+    },
+    {
+      "ref": "[^9]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/fastapi/dependencies/utils.py",
+      "cache": "cache/2f78d8b36391.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI 0.168.1",
+      "rank_basis": "rule 2: FastAPI's own repository, source at tag 0.168.1"
+    },
+    {
+      "ref": "[^10]",
+      "url": "https://starlette.dev/middleware/",
+      "cache": "cache/294d4022c4ef.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette",
+      "rank_basis": "rule 2: Starlette's own docs site"
+    },
+    {
+      "ref": "[^11]",
+      "url": "https://starlette.dev/threadpool/",
+      "cache": "cache/68caf78ee142.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette",
+      "rank_basis": "rule 2: Starlette's own docs site; its statement about FastAPI's sync dependencies falls outside the scope, and rule 4 (class: official docs of a project) still gives rank 1, within every role it is used in"
+    },
+    {
+      "ref": "[^12]",
+      "url": "https://github.com/Kludex/starlette/blob/1.10.0/starlette/responses.py",
+      "cache": "cache/b53446598cb2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette 1.10.0",
+      "rank_basis": "rule 2: Starlette's own repository, source at tag 1.10.0"
+    },
+    {
+      "ref": "[^13]",
+      "url": "https://github.com/Kludex/starlette/blob/1.10.0/starlette/background.py",
+      "cache": "cache/88cbebe25335.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Starlette 1.10.0",
+      "rank_basis": "rule 2: Starlette's own repository, source at tag 1.10.0"
+    },
+    {
+      "ref": "[^14]",
+      "url": "https://github.com/agronholm/anyio/blob/4.16.0/docs/threads.rst",
+      "cache": "cache/0ce1c7550bb6.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "AnyIO",
+      "rank_basis": "rule 2: AnyIO's own repository docs at tag 4.16.0"
+    },
+    {
+      "ref": "[^15]",
+      "url": "https://goshippo.com/blog/why-is-my-fastapi-throughput-so-low",
+      "cache": "cache/ee14cab52217.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 (class): a company's engineering blog; the page shows 'Latest In Engineering' and 'By Shippo Engineering', Sep 11, 2024"
+    },
+    {
+      "ref": "[^16]",
+      "url": "https://github.com/Kludex/starlette/discussions/1729",
+      "cache": "cache/77f83057265a.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^17]",
+      "url": "https://github.com/fastapi/fastapi/discussions/8312",
+      "cache": "cache/4f4abd76fa7a.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^18]",
+      "url": "https://dev.to/martin_palopoli/how-i-implemented-end-to-end-sse-streaming-from-llm-to-browser-through-nginx-4bjo",
+      "cache": "cache/d9940d76608a.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (reader comments from line 798 on; every cited passage lies above that line)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 54,
+    "checked_roles_1_5": 54,
+    "claims_role_6": 26,
+    "checked_role_6": 26,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "FastAPI awaits an async def path operation function directly, but runs one declared with plain def in an external thread pool and awaits that, because calling it directly would block the server",
+      "source": "[^1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it is run in an external threadpool that is then awaited, instead of being called directly (as it would block the server).",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "The thread pool is AnyIO's, 40 tokens by default, and it is shared: FastAPI's sync dependencies draw from the same capacity",
+      "source": "[^11]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This limit is shared with other libraries: for example FastAPI also uses anyio to run sync dependencies, which also uses up thread capacity.",
+      "note": "Same page: 'Starlette uses anyio.to_thread.run_sync' and 'The default thread pool size is only 40 tokens.'"
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "A team at Shippo assumed FastAPI spread requests over many OS threads and event loops; in fact async handlers run on a single event loop on the main thread, so one blocking call inside their async def handler blocked the whole web server",
+      "source": "[^15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Async handlers in FastAPI run on a single event loop on the main thread, sync handlers run on a thread pool.",
+      "note": "Same passage: 'we were blocking the whole web server and it couldn't handle other requests'."
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Blocking work belongs in worker threads: AnyIO describes running such code in worker threads so that the event loop keeps running other tasks while the thread runs the blocking call",
+      "source": "[^14]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The solution is to run such code in *worker threads*. Using worker threads lets the event loop continue running other tasks while the worker thread runs the blocking call.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "FastAPI applies this only to the functions it calls for you, path operation functions and dependencies; a utility function you call yourself runs exactly as you call it, so a plain def helper is called directly, not in a thread pool",
+      "source": "[^1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your utility function is a normal function with def, it will be called directly (as you write it in your code), not in a threadpool",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "BackgroundTasks comes directly from starlette.background; FastAPI re-exports it so you do not import the single-task BackgroundTask by mistake",
+      "source": "[^3]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "so that you can import it from fastapi and avoid accidentally importing the alternative BackgroundTask (without the s at the end) from starlette.background.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Lifespan dependency: Depends(dep, scope=\"lifespan\"): a resource created once at startup, shared across requests, available until shutdown",
+      "source": "[^2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "to create a resource once at startup and share it across requests. This is a lifespan dependency. Its value stays available throughout the application's lifespan, from startup to shutdown.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Lifespan handler: Starlette's lower-level lifespan interface, passed as FastAPI(lifespan=...)",
+      "source": "[^2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI also supports Starlette's lower-level lifespan interface. If you already have a lifespan handler, or a library provides one, you can pass that function directly to FastAPI(lifespan=...).",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "HTTP middleware function: a function under @app.middleware(\"http\"); it receives the request and a call_next function",
+      "source": "[^4]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To create a middleware you use the decorator @app.middleware(\"http\") on top of a function.",
+      "note": "Followed by 'The middleware function receives: The request. A function call_next'."
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Every Starlette app includes ServerErrorMiddleware (always the outermost layer) and ExceptionMiddleware (exception handlers)",
+      "source": "[^10]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Every Starlette application automatically includes two pieces of middleware by default: ServerErrorMiddleware ... This is always the outermost middleware layer.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Pure ASGI middleware: written against the ASGI interface directly, as a chain of ASGI apps; Starlette's own middleware classes are built this way",
+      "source": "[^10]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "as a chain of ASGI applications that call into the next one. In fact, this is how middleware classes shipped with Starlette are implemented.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "When the connection closes, await websocket.receive_text() raises WebSocketDisconnect, which the endpoint can catch",
+      "source": "[^5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When a WebSocket connection is closed, the await websocket.receive_text() will raise a WebSocketDisconnect exception, which you can then catch and handle",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "SSE: yield from a path operation with response_class=EventSourceResponse, both imported from fastapi.sse; added in FastAPI 0.135.0",
+      "source": "[^7]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Added in FastAPI 0.135.0. ... use yield in your path operation function and set response_class=EventSourceResponse.",
+      "note": "Page also shows 'from fastapi.sse import EventSourceResponse, ServerSentEvent'."
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When a route is built, FastAPI computes is_coroutine = _is_coroutine_callable(dependant.call) once for the endpoint",
+      "source": "[^8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is_coroutine = _is_coroutine_callable(dependant.call)",
+      "note": "In get_request_handler, which APIRoute.__init__ calls through request_response(self.get_route_handler())."
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On each request, a coroutine endpoint is awaited directly; any other endpoint is called through run_in_threadpool",
+      "source": "[^8]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "# Raw streaming with explicit response_class (e.g. StreamingResponse) gen = dependant.call(**solved_result.values)",
+      "note": "run_endpoint_function does await coroutines and send others to run_in_threadpool, but get_request_handler reaches it only in the final else branch. Generator endpoints (SSE, JSON Lines and raw streaming, sync or async) are called directly with dependant.call(...). The claim drops the condition 'non-generator endpoints'."
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A plain (non-generator) dependency that is a coroutine function is awaited; any other callable runs through run_in_threadpool",
+      "source": "[^9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "elif _is_coroutine_callable(use_sub_dependant.call): ... solved = await call(**solved_result.values) else: ... solved = await run_in_threadpool(call, **solved_result.values)",
+      "note": "The generator branch comes first, so the else covers non-generator, non-coroutine callables only."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A yield dependency written as an async generator becomes an async context manager; a sync generator becomes a context manager that is wrapped with contextmanager_in_threadpool before it is entered",
+      "source": "[^9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "manager = asynccontextmanager(lambda: result)() else: manager = contextmanager(lambda: result)() ... cm = contextmanager_in_threadpool(manager)",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Starlette uses the thread pool for def endpoints, FileResponse, UploadFile, synchronous BackgroundTask functions, and other cases that may not be documented",
+      "source": "[^11]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When serving files with FileResponse ... When handling file uploads with UploadFile ... When running synchronous background tasks with BackgroundTask ... And some other scenarios that may not be documented...",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The pool has 40 tokens by default, so at most 40 threads run at the same time; the limit is shared with other libraries, and FastAPI's sync dependencies use it too",
+      "source": "[^11]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default thread pool size is only 40 tokens. This means that only 40 threads can run at the same time.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A BackgroundTask awaits an async callable directly and runs a sync callable through run_in_threadpool",
+      "source": "[^13]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if self.is_async: await self.func(*self.args, **self.kwargs) else: await run_in_threadpool(self.func, *self.args, **self.kwargs)",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "BackgroundTasks runs its tasks one at a time, in the order they were added, awaiting each before the next",
+      "source": "[^13]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "self.tasks.append(task) ... async def __call__(self) -> None: for task in self.tasks: await task()",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A plain Response sends http.response.start and the body, and only then awaits its background task",
+      "source": "[^12]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "await send({\"type\": \"http.response.body\", \"body\": self.body}) if self.background is not None: await self.background()",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "If the path operation returns a Response whose background is None, FastAPI attaches the request's BackgroundTasks to it; a response that already has a background keeps its own",
+      "source": "[^8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if isinstance(raw_response, Response): if raw_response.background is None: raw_response.background = solved_result.background_tasks",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "When FastAPI() gets no lifespan, it uses _DefaultLifespan, which runs the on_startup / on_shutdown handlers; when a lifespan is given, that context is used instead",
+      "source": "[^8]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "class APIRouter(routing.Router): ... if lifespan is None: # Use the default lifespan that runs on_startup/on_shutdown handlers lifespan_context: Lifespan[Any] = _DefaultLifespan(self)",
+      "note": "Searched routing.py for 'FastAPI(' and 'lifespan': the branch is in APIRouter.__init__, not in the FastAPI() constructor; routing.py never shows how FastAPI() passes its lifespan to the router (FastAPI() appears only in docstring examples). The mechanism is supported for APIRouter, but the name the claim gives (FastAPI()) is not in the cited page. [^2], which the claim does not cite, says passing a lifespan handler to FastAPI() makes FastAPI skip the deprecated event handlers."
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "_DefaultLifespan runs startup handlers one after another in registration order: async handlers are awaited, sync handlers are called directly",
+      "source": "[^8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "for handler in self.on_startup: if is_async_callable(handler): await handler() else: handler()",
+      "note": "_DefaultLifespan.__aenter__ awaits self._router._startup(); add_event_handler appends to on_startup."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Lifespan dependencies are solved at startup with no request, and their cache is yielded as lifespan state under a FastAPI key, together with the owning app",
+      "source": "[^8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "await solve_dependencies( request=None, ... fastapi_state = {_LIFESPAN_DEPENDENCIES_KEY: (app, cache)} yield {_FASTAPI_SCOPE_KEY: fastapi_state} if cache else None",
+      "note": "In APIRouter._lifespan_dependencies, an async context manager yielding the state mapping."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each middleware added with @app.middleware() or app.add_middleware() wraps the application: the last one added is the outermost, so it runs first on the request and last on the response",
+      "source": "[^4]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The last middleware added is the outermost, and the first is the innermost. On the request path, the outermost middleware runs first. On the response path, it runs last.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "StreamingResponse uses an async iterable as it is and wraps a sync iterable with iterate_in_threadpool",
+      "source": "[^12]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if isinstance(content, AsyncIterable): self.body_iterator = content else: self.body_iterator = iterate_in_threadpool(content)",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On a server speaking ASGI spec version 2.4 or later, an OSError while streaming becomes ClientDisconnect; on older versions the response also listens for http.disconnect in a task group and cancels the streaming",
+      "source": "[^12]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if spec_version >= (2, 4): try: await self.stream_response(send) except OSError: raise ClientDisconnect()",
+      "note": "Else branch starts stream_response and listen_for_disconnect in a task group and cancels its scope."
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "For EventSourceResponse, an async generator is iterated directly and a sync generator is wrapped with iterate_in_threadpool",
+      "source": "[^8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if _is_async_gen_callable(dependant.call): sse_aiter: AsyncIterator[Any] = gen.__aiter__() else: sse_aiter = iterate_in_threadpool(gen)",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The SSE response is a StreamingResponse with media type text/event-stream, Cache-Control: no-cache and X-Accel-Buffering: no (for Nginx proxies)",
+      "source": "[^8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "media_type=\"text/event-stream\", ... response.headers[\"Cache-Control\"] = \"no-cache\" # For Nginx proxies to not buffer server sent events response.headers[\"X-Accel-Buffering\"] = \"no\"",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A WebSocket route's dependencies are solved with the WebSocket in place of the request, and the endpoint is then awaited directly; the WebSocket path has no thread-pool branch",
+      "source": "[^8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "solved_result = await solve_dependencies( request=websocket, ... await dependant.call(**solved_result.values)",
+      "note": "get_websocket_app has no run_in_threadpool branch for the endpoint."
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Depends, Security, Cookie, Header, Path and Query work in WebSocket endpoints the same way as in other path operations",
+      "source": "[^5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In WebSocket endpoints you can import from fastapi and use: Depends Security Cookie Header Path Query They work the same way as for other FastAPI endpoints/path operations",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Step 0: blocking call inside async def: 59% success, 42 RPS (Vegeta, 500 rps for 5 s)",
+      "source": "[^15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vegeta attack -rate 500 -duration 5s ... 59% | 932ms | 42 RPS",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Step 3: SQS client created once (singleton) instead of per request: 99%, 150 RPS",
+      "source": "[^15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since we don't need to instantiate the SQS client for every request, we moved it to a Singleton",
+      "note": "Result table that follows: '99% | 256ms | 150 RPS'."
+    },
+    {
+      "id": "C36",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Step 4: handler made plain def, an async dependency reads the body, thread limit 200: 100%, 195 RPS",
+      "source": "[^15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "DEFAULT_FASTAPI_THREAD_POOL_WORKERS = 200 async def get_body(request: Request) -> str:",
+      "note": "Followed by 'def invoice_handler(' and the table '100% | 437ms | 195 RPS'."
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Setting current_default_thread_limiter().total_tokens = 100 raises the default thread pool from 40 to 100 tokens",
+      "source": "[^11]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "limiter = anyio.to_thread.current_default_thread_limiter() limiter.total_tokens = 100 The above code will increase the number of tokens to 100.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "add_middleware(MiddlewareA) then add_middleware(MiddlewareB): request MiddlewareB, MiddlewareA, route; response route, MiddlewareA, MiddlewareB",
+      "source": "[^4]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Request: MiddlewareB → MiddlewareA → route Response: route → MiddlewareA → MiddlewareB",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "POST /send-notification/{email} takes background_tasks: BackgroundTasks, calls add_task(write_notification, email, message=\"some notification\"), returns {\"message\": \"Notification sent in the background\"}",
+      "source": "[^3]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "background_tasks.add_task(write_notification, email, message=\"some notification\") return {\"message\": \"Notification sent in the background\"}",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Depends(github_client, scope=\"lifespan\") makes FastAPI call github_client() once at startup; async with opens the client, yield hands it to requests, the block exits and closes it at shutdown; with several worker processes each worker has its own client",
+      "source": "[^2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "tells FastAPI to call github_client() once at startup. The async with block opens the client, and yield makes it available to requests. At shutdown the block exits and closes the client.",
+      "note": "Next sentence: 'If you run multiple worker processes, each worker has its own client.'"
+    },
+    {
+      "id": "C41",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "In the chat example, closing one browser tab raises WebSocketDisconnect, and every other client receives a message such as Client #1596980209979 left the chat",
+      "source": "[^5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "That will raise the WebSocketDisconnect exception, and all the other clients will receive a message like: Client #1596980209979 left the chat",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The streamed bytes carry no Content-Type by default; a subclass PNGStreamingResponse(StreamingResponse) with media_type = \"image/png\" sets it",
+      "source": "[^6]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the response didn't have a Content-Type header, so the client didn't know what type of data it was receiving.",
+      "note": "Followed by 'class PNGStreamingResponse(StreamingResponse): media_type = \"image/png\"'."
+    },
+    {
+      "id": "C43",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The minimal form stores the wrapped app and forwards scope, receive and send; middleware that handles only HTTP passes other scope types straight through",
+      "source": "[^10]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For example, to only process HTTP requests, write this... class ASGIMiddleware: ... if scope[\"type\"] != \"http\": await self.app(scope, receive, send) return",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Default AnyIO worker thread limiter: 40: any to_thread.run_sync call without an explicit limiter spawns at most 40 threads",
+      "source": "[^14]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default AnyIO worker thread limiter has a value of **40**, meaning that any calls to :func:`.to_thread.run_sync` without an explicit ``limiter`` argument will cause a maximum of 40 threads",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "FileResponse reads in 64 KiB chunks and accepts at most 100 ranges",
+      "source": "[^12]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "class FileResponse(Response): chunk_size = 64 * 1024 max_ranges = 100",
+      "note": "Above 100 ranges _parse_range_header returns [] and the file is sent whole (_handle_simple)."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "SSE keep-alive: a ping comment every 15 seconds without a message",
+      "source": "[^7]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Send a \"keep alive\" ping comment every 15 seconds when there hasn't been any message, to prevent some proxies from closing the connection",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "For a library you call with await, declare async def; for a library without await support (currently most database libraries), plain def; if you just don't know, plain def",
+      "source": "[^1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "doesn't have support for using await, (this is currently the case for most database libraries), then declare your path operation functions as normally, with just def",
+      "note": "Same TL;DR: 'If you just don't know, use normal def.'"
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "For trivial compute-only path operations, async def is better unless they perform blocking I/O: plain def there would cost, not save, time",
+      "source": "[^1]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "in FastAPI the effect would be quite opposite. In these cases, it's better to use async def unless your path operation functions use code that performs blocking I/O.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A lifespan dependency may only depend on other dependencies with scope=\"lifespan\"; FastAPI raises DependencyScopeError otherwise",
+      "source": "[^9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if scope == \"lifespan\" and ( param_details.depends is None or param_details.depends.scope != \"lifespan\" ): ... raise DependencyScopeError(",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "A lifespan dependency must be initialized by running the application's lifespan; otherwise a request using it raises DependencyScopeError, whose message says to use TestClient as a context manager in tests",
+      "source": "[^9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "was not initialized. \" \"Register it before startup and run the application's lifespan. \" \"In tests, use TestClient as a context manager.\"",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "To implement BaseHTTPMiddleware, you must override async def dispatch(request, call_next)",
+      "source": "[^10]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To implement a middleware class using BaseHTTPMiddleware, you must override the async def dispatch(request, call_next) method.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ASGI middleware must be callables that accept scope, receive and send",
+      "source": "[^10]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In any case, ASGI middleware must be callables that accept three arguments: scope, receive, and send.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ASGI middleware should be stateless: connection-specific state belongs inside __call__, or concurrent requests read and write each other's variables",
+      "source": "[^10]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "any connection-specific state should be scoped to the __call__ implementation. Not doing so would typically lead to conflicting variable reads/writes across requests, and most likely bugs.",
+      "note": "The claim drops the qualifier 'typically' and states the consequence as certain."
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "In a WebSocket dependency, raise WebSocketException rather than HTTPException",
+      "source": "[^5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As this is a WebSocket it doesn't really make sense to raise an HTTPException, instead we raise a WebSocketException.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "False for async def handlers: they run on a single event loop on the main thread, and only sync handlers run on the thread pool",
+      "source": "[^15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Async handlers in FastAPI run on a single event loop on the main thread, sync handlers run on a thread pool.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Shippo's blocking SQS call inside an async def handler blocked the whole web server, which could not handle other requests while it ran",
+      "source": "[^15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "while making a request to post a message to SQS we were blocking the whole web server and it couldn't handle other requests.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Shippo's summary of its fix: raise the worker thread pool size for sync requests, remove blocking calls from async requests and from dependency resolution, and avoid explicit calls to the worker thread pool",
+      "source": "[^15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "increasing the worker thread pool size for sync requests, removing blocking calls from async requests and dependency resolution and avoiding explicit calls to the worker thread pool.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Shippo's profile showed Producer = Depends(Producer) building an SQS client that validated the queue on every request; the post says dependency resolution follows the same async/thread rules, so the call still blocked the main server thread",
+      "source": "[^15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But resolving handler dependencies follows the same async/threading rules explained previously. It meant that we were still blocking the main web server thread with a synchronous call.",
+      "note": "Records a disagreement with the 0.168.1 source (§3.2); the doc keeps it in role 6 and says how it reached the event loop is unclear."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "For resources such as clients and pools, FastAPI recommends lifespan dependencies for startup and shutdown logic",
+      "source": "[^2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For startup and shutdown logic in FastAPI, it's recommended to use lifespan dependencies as explained above.",
+      "note": "Use cases listed: 'Database connection pools. HTTP clients.'"
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "FastAPI's Stream Data page says reading a real file usually blocks, and advises declaring the path operation with plain def so FastAPI runs it on a threadpool worker",
+      "source": "[^6]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "But in many cases reading a file or a file-like object would block.",
+      "note": "'in many cases' is written as 'usually'. The def advice itself is on the page: 'you can simply declare the path operation function with regular def'."
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Raising the limit is possible, but more threads may have a performance and memory impact",
+      "source": "[^11]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Increasing the number of threads may have a performance and memory impact, so be careful when doing so.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A practitioner post states FastAPI has no native SSE support and uses sse_starlette's EventSourceResponse instead",
+      "source": "[^18]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI doesn't have native SSE support, but sse-starlette solves it in one line: from sse_starlette.sse import EventSourceResponse",
+      "note": "Line 125, above the comments line 798. Refuted in the doc by [^7] (rank 1)."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "For heavy computation that does not need the same process, FastAPI points to bigger tools such as Celery, which need a message queue such as RabbitMQ or Redis but run tasks in several processes and servers",
+      "source": "[^3]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "They tend to require more complex configurations, a message/job queue manager, like RabbitMQ or Redis, but they allow you to run background tasks in multiple processes",
+      "note": "'tend to require' is written as 'need'."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "BackgroundTasks fits when tasks need objects of the same app, or are small, like an email notification",
+      "source": "[^3]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you need to access variables and objects from the same FastAPI app, or you need to perform small background tasks (like sending an email notification), you can simply just use BackgroundTasks.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "BaseHTTPMiddleware stops ContextVar changes propagating upwards; placed earlier in the stack, it also breaks context variables for later pure ASGI middleware",
+      "source": "[^10]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using BaseHTTPMiddleware will prevent changes to contextvars.ContextVars from propagating upwards.",
+      "note": "Same paragraph: it 'will disrupt contextvars propagation for any subsequent Pure ASGI Middleware that relies on them'."
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Do instead: write pure ASGI middleware, which overcomes these limitations",
+      "source": "[^10]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To overcome these limitations, use pure ASGI middleware, as shown below.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Upgrade history (2022): if dispatch read the request body, call_next could not get it: the request could deadlock or lose its first packet",
+      "source": "[^16]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If there is a request body and BaseHTTPMiddleware.dispatch reads from it, then the request body will not be available for call_next - there will be either a deadlock, the first packet will be missing",
+      "note": "Rank 6 in role 6; dated Jul 2, 2022 and labelled as history."
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "FastAPI's in-memory ConnectionManager example works only while the process runs and only within a single process; for a sturdier broadcast backed by Redis, PostgreSQL or others the docs point to encode/broadcaster",
+      "source": "[^5]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it will only work while the process is running, and will only work with a single process. If you need something ... more robust, supported by Redis, PostgreSQL or others, check encode/broadcaster.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Harm reported in 2019: under gunicorn with several workers, a push reached only the WebSocket clients of the worker that handled it; the user fixed it with Redis pub/sub telling every worker to broadcast",
+      "source": "[^17]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a redis pub/sub message to inform all workers to broadcast a message to all websocket clients connected. I did that because when I was hitting the /push/{message}, only the websocket clients connected with that worker receives",
+      "note": "Comment dated Jul 16, 2019."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict side 1: one answer doubts a multi-worker broadcast works without an external service, since workers are separate processes, and proposes each worker subscribing to one shared notification source",
+      "source": "[^17]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "each worker subscribing to some single master notification source ... But I doubt that it could be done without relying on an external service given that different workers will all be running in different processes.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict side 2: the user who hit the problem suggests that without Redis, a bit more code might achieve the same result",
+      "source": "[^17]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Maybe without redis and a bit more code you can achieve the same result.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Behind Nginx with default settings, SSE events pile up in Nginx's buffer and reach the browser all at once at the end, because Nginx buffers the full upstream response; proxy_buffering off fixes it",
+      "source": "[^18]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "proxy_buffering off — The most important one. By default, Nginx buffers the complete upstream response before sending it to the client.",
+      "note": "Also: 'Tokens accumulate in Nginx's buffer and arrive all at once at the end.' Above line 798."
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Nginx's proxy_read_timeout defaults to 60 seconds, so a longer stream is cut mid-response unless it is raised",
+      "source": "[^18]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "proxy_read_timeout 300s — The default is 60 seconds. ... Without this timeout, Nginx closes the connection mid-response.",
+      "note": "Above line 798."
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Per-stream cleanup placed in try/finally inside the generator runs even when the client disconnects mid-stream",
+      "source": "[^18]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Increment and decrement are in a try/finally to guarantee the counter decrements always, even if the client disconnects mid-stream",
+      "note": "Above line 798."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "If the server crashes mid-stream, the finally block never runs; the author adds a 5-minute TTL to the Redis counter as a safety net",
+      "source": "[^18]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "What happens if the server crashes mid-stream? The decrement never executes and the counter stays inflated. The 5-minute TTL solves this",
+      "note": "Above line 798."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The @app.on_event(\"startup\") and @app.on_event(\"shutdown\") decorators are deprecated, and passing a lifespan handler to FastAPI() makes FastAPI skip them",
+      "source": "[^2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The @app.on_event(\"startup\") and @app.on_event(\"shutdown\") decorators are deprecated. ... If you pass a lifespan handler to FastAPI(), FastAPI skips the deprecated event handlers.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A mounted sub-application has its own lifespan; starting the main application runs only the main application's lifespan",
+      "source": "[^2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A mounted sub-application has its own lifespan. Starting the main application runs only the main application's lifespan.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict side 1: FastAPI's middleware page says the exit code of dependencies with yield runs after the middleware, and background tasks run after all the middleware",
+      "source": "[^4]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you have dependencies with yield, the exit code will run after the middleware. If there were any background tasks ... they will run after all the middleware.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Open conflict side 2: the 0.168.1 source closes the function exit stack before the response is sent, and the request exit stack only after await response(...) returns, which includes the response's background task",
+      "source": "[^8]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "async with AsyncExitStack() as function_stack: scope[\"fastapi_function_astack\"] = function_stack response = await f(request) await response(scope, receive, send)",
+      "note": "Both stacks sit inside request_response, inside the request_stack block; Response.__call__ awaits the background ([^12])."
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "yield dependencies with scope=\"function\" use the function stack; other scopes use the request stack",
+      "source": "[^9]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "use_astack = request_astack if sub_dependant.scope == \"function\": use_astack = function_astack",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Does FastAPI have native SSE support?",
+      "winner": "[^7] rank 1 (EventSourceResponse added in 0.135.0)",
+      "loser": "[^18] rank 6 ('FastAPI doesn't have native SSE support')",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.4), refuted as out of date",
+      "ok": true
+    },
+    {
+      "topic": "Did Shippo's sync dependency block the event loop?",
+      "winner": "[^9] rank 1 (non-coroutine dependencies go through run_in_threadpool in 0.168.1)",
+      "loser": "[^15] rank 4 (dependency resolution blocked the main server thread)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.2), with the doubt stated",
+      "ok": true
+    },
+    {
+      "topic": "Can a multi-worker WebSocket broadcast work without an external service?",
+      "winner": "none: open conflict, both [^17] rank 6",
+      "loser": "[^17] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.7), marked ⚖️ open conflict",
+      "ok": true
+    },
+    {
+      "topic": "When does yield cleanup run relative to middleware and background tasks?",
+      "winner": "none: open conflict, [^4] rank 1 vs [^8]/[^9] rank 1",
+      "loser": "[^4] rank 1 / [^8] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.11), marked ⚖️ open conflict; no role 1-5 text takes a side",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C24 (§3.5 step 1): the claim says 'When FastAPI() gets no lifespan, it uses _DefaultLifespan'. The cited routing.py shows that branch in APIRouter.__init__ ('class APIRouter(routing.Router)' ... 'lifespan_context: Lifespan[Any] = _DefaultLifespan(self)') and never shows the FastAPI() constructor. The name FastAPI() is not in the cited page."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C15 (§3.1 step 2): 'any other endpoint is called through run_in_threadpool' drops the non-generator condition. In get_request_handler, generator endpoints (SSE, JSON Lines, raw streaming) are called directly: 'gen = dependant.call(**solved_result.values)'."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C53 (§5.2): the consequence of state outside __call__ is stated as certain; [^10] says 'would typically lead to conflicting variable reads/writes across requests'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C60 (§6.3): 'reading a real file usually blocks'; [^6] says 'in many cases reading a file or a file-like object would block'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C63 (§6.5): Celery-like tools 'need a message queue'; [^3] says they 'tend to require ... a message/job queue manager'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "§4.2, §4.7 and §4.8 restate a reference snippet and its effect, with no input and observed output. §6 lists failure modes as prose; it has no decision table (for example BackgroundTasks vs task queue, BaseHTTPMiddleware vs pure ASGI, async def vs def)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "§3.5 step 1: replace 'When `FastAPI()` gets no `lifespan`' with 'When an `APIRouter` gets no `lifespan`' (the branch is in APIRouter.__init__ in routing.py at 0.168.1, [^8]). To keep the FastAPI() wording, also cite [^2]: 'If you pass a lifespan handler to FastAPI(), FastAPI skips the deprecated event handlers.' Alternatively, add fastapi/applications.py at 0.168.1 as a source if it shows FastAPI passing its lifespan to the router."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.1 step 2: change to 'On each request, a non-generator endpoint is awaited directly if it is a coroutine function, and otherwise called through `run_in_threadpool`; a generator endpoint (SSE, JSON Lines or a raw `StreamingResponse`) is called directly to create the generator, and a sync generator is then iterated with `iterate_in_threadpool` (§3.7)' ✅[^8]"
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "§5.2 stateless rule: change 'or concurrent requests read and write each other's variables' to 'otherwise concurrent requests typically read and write each other's variables, most likely causing bugs' ✅[^10]"
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.3: change 'reading a real file usually blocks' to 'in many cases reading a file or a file-like object would block' ✅[^6]"
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.5: change 'which need a message queue such as RabbitMQ or Redis' to 'which tend to require more complex configuration and a message/job queue manager such as RabbitMQ or Redis' ✅[^3]"
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Optional (structure): give §4.2/§4.7/§4.8 a concrete input and observed output, or move them to §5; add a short decision table to §6 (BackgroundTasks vs Celery-style queue ([^3]); BaseHTTPMiddleware vs pure ASGI ([^10]); async def vs def ([^1])) built from the claims already in §6."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

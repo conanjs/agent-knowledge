@@ -1,0 +1,101 @@
+$ NODE_ENV=development node scripts/react-browser.mjs compiler
+[compiler logger] CompileSuccess fn=CleanParent line=7
+[compiler logger] CompileError line=18 reason="Cannot access refs during render" description="React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef)"
+[compiler logger] CompileError line=18 reason="Cannot access refs during render" description="React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef)"
+[compiler logger] CompileError line=31 reason="Cannot access refs during render" description="React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef)"
+[compiler logger] CompileError line=31 reason="Cannot access refs during render" description="React refs are values that are not needed for rendering. Refs should only be accessed outside of render, such as in event handlers or effects. Accessing a ref value (the `current` property) during render can cause your component not to update as expected (https://react.dev/reference/react/useRef)"
+
+=== compiled react-only/compiler-parents.jsx (babel output, before esbuild)
+import { c as _c } from "react/compiler-runtime";
+// Run 2: the parents. Only this file is passed through babel-plugin-react-compiler.
+// None of them uses useMemo, useCallback or memo; the child receives the same constant prop every render.
+import { useRef, useState } from 'react';
+import { Child, MemoChild } from './children.jsx';
+
+// Follows the Rules of React.
+export function CleanParent() {
+  const $ = _c(9);
+  if ($[0] !== "8eda14302dd003ba32c487daa318942eb4511f03fa634c1def5ced98e3bee0cf") {
+    for (let $i = 0; $i < 9; $i += 1) {
+      $[$i] = Symbol.for("react.memo_cache_sentinel");
+    }
+    $[0] = "8eda14302dd003ba32c487daa318942eb4511f03fa634c1def5ced98e3bee0cf";
+  }
+  const [n, setN] = useState(0);
+  let t0;
+  if ($[1] !== n) {
+    t0 = () => setN(n + 1);
+    $[1] = n;
+    $[2] = t0;
+  } else {
+    t0 = $[2];
+  }
+  let t1;
+  if ($[3] !== n || $[4] !== t0) {
+    t1 = <button id="clean" onClick={t0}>clean {n}</button>;
+    $[3] = n;
+    $[4] = t0;
+    $[5] = t1;
+  } else {
+    t1 = $[5];
+  }
+  let t2;
+  if ($[6] === Symbol.for("react.memo_cache_sentinel")) {
+    t2 = <Child label="child of CleanParent" />;
+    $[6] = t2;
+  } else {
+    t2 = $[6];
+  }
+  let t3;
+  if ($[7] !== t1) {
+    t3 = <div>{t1}{t2}</div>;
+    $[7] = t1;
+    $[8] = t3;
+  } else {
+    t3 = $[8];
+  }
+  return t3;
+}
+
+// Breaks a Rule of React: writes ref.current during render.
+export function RuleBreakingParent() {
+  const [n, setN] = useState(0);
+  const renders = useRef(0);
+  renders.current = renders.current + 1;
+  return <div>
+      <button id="breaking" onClick={() => setN(n + 1)}>breaking {n}</button>
+      <Child label="child of RuleBreakingParent" />
+    </div>;
+}
+
+// The same rule break, with the child wrapped in memo by hand (children.jsx).
+export function RuleBreakingParentWithMemo() {
+  const [n, setN] = useState(0);
+  const renders = useRef(0);
+  renders.current = renders.current + 1;
+  return <div>
+      <button id="breaking-memo" onClick={() => setN(n + 1)}>breaking-memo {n}</button>
+      <MemoChild label="memo child of RuleBreakingParentWithMemo" />
+    </div>;
+}
+=== end of compiled code
+
+node v24.22.1, NODE_ENV=development, mode compiler
+browser: chromium 159.0.4402.55 (channel msedge)
+[console.info] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[console.log] [lab] react 19.3.1 (development build)
+[console.log] [render] Child "child of CleanParent" render #1
+[console.log] [render] Child "child of RuleBreakingParent" render #1
+[console.log] [render] Child "memo child of RuleBreakingParentWithMemo" render #1
+
+--- clicking #clean 3 times (each click sets the parent's own state)
+--- button text now: clean 3
+
+--- clicking #breaking 3 times (each click sets the parent's own state)
+[console.log] [render] Child "child of RuleBreakingParent" render #2
+[console.log] [render] Child "child of RuleBreakingParent" render #3
+[console.log] [render] Child "child of RuleBreakingParent" render #4
+--- button text now: breaking 3
+
+--- clicking #breaking-memo 3 times (each click sets the parent's own state)
+--- button text now: breaking-memo 3

@@ -1,0 +1,1202 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (no checked claims: it carries no ✅ marks)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^ref-index]",
+      "url": "https://react.dev/reference/react",
+      "cache": "cache/2d498f66722d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: react.dev is React's own docs site (page labelled react@19.3, footer 'React a Series of LF Projects'); every claim citing it is about React"
+    },
+    {
+      "ref": "[^changelog]",
+      "url": "https://github.com/react/react/blob/v19.3.1/CHANGELOG.md",
+      "cache": "cache/0e6b9a5d32d6.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2 / class 1: the project's own changelog file at tag v19.3.1; the saved issue page for facebook/react #24502 is titled 'react/react', so this is the React repository"
+    },
+    {
+      "ref": "[^rel-1930]",
+      "url": "https://github.com/react/react/releases/tag/v19.3.0",
+      "cache": "cache/8a7cf4293a31.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2 / class 1: the project's official release notes for v19.3.0, released by eps1lon (shown as a Collaborator on the saved issue page)"
+    },
+    {
+      "ref": "[^render-commit]",
+      "url": "https://react.dev/learn/render-and-commit",
+      "cache": "cache/4da7647e12f3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: React's own docs (v19.3)"
+    },
+    {
+      "ref": "[^blog-19]",
+      "url": "https://react.dev/blog/2024/12/05/react-19",
+      "cache": "cache/97bbfe53cc07.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: React's own release post, 'by The React Team'"
+    },
+    {
+      "ref": "[^rules]",
+      "url": "https://react.dev/reference/rules",
+      "cache": "cache/917a52181ad3.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: React's own docs"
+    },
+    {
+      "ref": "[^upgrade]",
+      "url": "https://react.dev/blog/2024/04/25/react-19-upgrade-guide",
+      "cache": "cache/7b644db758cb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: React's own upgrade guide"
+    },
+    {
+      "ref": "[^queueing]",
+      "url": "https://react.dev/learn/queueing-a-series-of-state-updates",
+      "cache": "cache/0cb6df4c9036.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: React's own docs"
+    },
+    {
+      "ref": "[^useeffect]",
+      "url": "https://react.dev/reference/react/useEffect",
+      "cache": "cache/4d23b49b0284.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: React's own API reference (v19.3)"
+    },
+    {
+      "ref": "[^usetransition]",
+      "url": "https://react.dev/reference/react/useTransition",
+      "cache": "cache/a045255777f9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: React's own API reference (v19.3)"
+    },
+    {
+      "ref": "[^suspense]",
+      "url": "https://react.dev/reference/react/Suspense",
+      "cache": "cache/f8f3016ad77e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: React's own API reference (v19.3)"
+    },
+    {
+      "ref": "[^no-effect]",
+      "url": "https://react.dev/learn/you-might-not-need-an-effect",
+      "cache": "cache/8b892800e16f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2: React's own docs"
+    },
+    {
+      "ref": "[^compiler]",
+      "url": "https://react.dev/learn/react-compiler",
+      "cache": "cache/62371402a593.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React and the React Compiler",
+      "rank_basis": "step 2 rule 2: React's own docs"
+    },
+    {
+      "ref": "[^compiler-install]",
+      "url": "https://react.dev/learn/react-compiler/installation",
+      "cache": "cache/f88049ce4071.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React and the React Compiler",
+      "rank_basis": "step 2 rule 2: React's own docs"
+    },
+    {
+      "ref": "[^compiler-incr]",
+      "url": "https://react.dev/learn/react-compiler/incremental-adoption",
+      "cache": "cache/339ec64f5675.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React and the React Compiler",
+      "rank_basis": "step 2 rule 2: React's own docs"
+    },
+    {
+      "ref": "[^useoptimistic]",
+      "url": "https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react/useOptimistic.md",
+      "cache": "cache/449076476f49.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2 / class 1: source of React's own docs site at a fixed commit"
+    },
+    {
+      "ref": "[^suspense-md]",
+      "url": "https://github.com/reactjs/react.dev/blob/3d9862bce9612a3aefb110d6e1f623e907e8bce2/src/content/reference/react/Suspense.md",
+      "cache": "cache/611cb847f3de.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "step 2 rule 2 / class 1: source of React's own docs site at a fixed commit"
+    },
+    {
+      "ref": "[^hooks-paper]",
+      "url": "https://arxiv.org/html/2610.32925",
+      "cache": "cache/dde5adcbc8ad.txt",
+      "tier": "A",
+      "rank": 2,
+      "rank_basis": "tier A: arxiv.org/"
+    },
+    {
+      "ref": "[^devto-compiler]",
+      "url": "https://dev.to/adevnadia/how-react-compiler-performs-on-real-code-5gkf",
+      "cache": "cache/b575c907a48e.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: dev.to/ (reader comments from line 603 are also Rank 6; every cited passage lies above that line)"
+    },
+    {
+      "ref": "[^issue-24502]",
+      "url": "https://github.com/facebook/react/issues/24502",
+      "cache": "cache/9b1ad90399c8.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^overreacted]",
+      "url": "https://overreacted.io/a-complete-guide-to-useeffect/",
+      "cache": "cache/9fbd18e91240.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "step 2 rule 4, class 6: personal blog; the saved page does not show the author as the originator of useEffect or as a maintainer posting on an official channel, so rules 1-3 do not apply"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.js",
+      "cache": "probes/probe-01.js",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local probe; harness.json status pass on node:24.22.1-alpine"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 53,
+    "checked_roles_1_5": 53,
+    "claims_role_6": 27,
+    "checked_role_6": 27,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Rendering means React calling your components; three steps trigger, render, commit; after the DOM update the browser repaints, which the docs call painting",
+      "source": "[^render-commit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "“Rendering” is React calling your components. ... After rendering is done and React updated the DOM, the browser will repaint the screen. ... we’ll refer to it as “painting”",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Restaurant analogy: components are cooks, React is the waiter, the three steps are delivering, preparing and placing the order",
+      "source": "[^render-commit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Imagine that your components are cooks in the kitchen ... React is the waiter who puts in requests from customers and brings them their orders.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Components must be idempotent; props and state are immutable snapshots with respect to a single render",
+      "source": "[^rules]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Components must be idempotent – React components are assumed to always return the same output with respect to their inputs – props, state, and context.",
+      "note": "Snapshot wording also on the same page: 'immutable snapshots with respect to a single render'."
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Hooks are JavaScript functions that represent a special type of reusable UI logic, with restrictions on where they can be called",
+      "source": "[^ref-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Hooks are defined using JavaScript functions, but they represent a special type of reusable UI logic with restrictions on where they can be called.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Effects are for synchronizing with external systems, such as a jQuery widget or search results for the current query",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You do need Effects to synchronize with external systems. For example, you can write an Effect that keeps a jQuery widget synchronized with the React state.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "React 19 adds support for async functions in Transitions to handle pending states, errors, forms and optimistic updates automatically",
+      "source": "[^blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In React 19, we’re adding support for using async functions in transitions to handle pending states, errors, forms, and optimistic updates automatically.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The useTransition reference calls the function passed to startTransition the Action, synchronous or asynchronous",
+      "source": "[^usetransition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The function passed to startTransition is called an “Action”. ... The function you pass to startTransition can be synchronous or asynchronous.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The React Compiler is a build-time optimization tool that automatically memoizes components and values",
+      "source": "[^ref-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The React Compiler is a build-time optimization tool that automatically memoizes your React components and values",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Server Components render ahead of time, before bundling, in a separate environment; a \"use server\" function gets a reference passed to the Client Component, calling it sends a request; the post calls them Server Actions; no directive for Server Components",
+      "source": "[^blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "your framework will automatically create a reference to the server function, and pass that reference to the Client Component. When that function is called on the client, React will send a request",
+      "note": "Also: 'rendering components ahead of time, before bundling, in an environment separate from your client application or SSR server' and 'There is no directive for Server Components.'"
+    },
+    {
+      "id": "C10",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A component renders on initial render or when its or an ancestor's state updates; initial render via createRoot then render; set function automatically queues a render",
+      "source": "[^render-commit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It’s the component’s initial render. The component’s (or one of its ancestors’) state has been updated. ... Updating your component’s state automatically queues a render.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "React calls the root component, then the component whose update triggered the render, recursing; during a re-render it calculates changed properties but does nothing until commit",
+      "source": "[^render-commit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "During a re-render, React will calculate which of their properties, if any, have changed since the previous render. It won’t do anything with that information until the next step, the commit phase.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Initial render uses appendChild(); re-renders apply the minimal operations calculated while rendering; DOM nodes change only where renders differ",
+      "source": "[^render-commit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For re-renders, React will apply the minimal necessary operations (calculated while rendering!) to make the DOM match the latest rendering output.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "State is fixed per render; React waits for all handler code before processing updates (batching); no batching across separate intentional events",
+      "source": "[^queueing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React waits until all code in the event handlers has run before processing your state updates. ... React does not batch across multiple intentional events like clicks—each click is handled separately.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Updater functions are queued and processed during the next render; a plain value adds 'replace with 5' ignoring the queue; updaters must be pure; Strict Mode runs them twice and discards the second result",
+      "source": "[^queueing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Updater functions run during rendering, so updater functions must be pure and only return the result. ... In Strict Mode, React will run each updater function twice (but discard the second result)",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Setup on commit, cleanup-then-setup when dependencies change, cleanup on removal; Object.is comparison; no array re-runs after every commit; empty array does not re-run on prop or state change",
+      "source": "[^useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React will compare each dependency with its previous value using the Object.is comparison. If you omit this argument, your Effect will re-run after every commit of the component.",
+      "note": "Empty array: 'An Effect with empty dependencies doesn’t re-run when any of your component’s props or state change.'"
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A non-interaction Effect generally runs after paint; an interaction Effect may run before paint; Effects only run on the client",
+      "source": "[^useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If your Effect wasn’t caused by an interaction (like a click), React will generally let the browser paint the updated screen first before running your Effect.",
+      "note": "'may run your Effect before the browser paints' and 'Effects only run on the client.' also on the page."
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Suspense is activated by lazy and by reading a Promise with use; not by data fetched in an Effect or event handler; fallback switching; a suspending fallback activates the closest parent boundary",
+      "source": "[^suspense]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Suspense does not detect when data is fetched inside an Effect or event handler. ... If fallback suspends while rendering, it will activate the closest parent Suspense boundary.",
+      "note": "The page lists more activators (stylesheets, streaming HTML, fonts, images); the claim does not say 'only', so it is not narrowed."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In React 19, a suspending component makes React commit the nearest fallback at once, then schedule a render of suspended siblings to pre-warm lazy requests",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In React 19, when a component suspends, React will immediately commit the fallback of the nearest Suspense boundary without waiting for the entire sibling tree to render.",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Re-suspension shows the fallback unless from startTransition/useDeferredValue; Transitions wait but new boundaries show fallbacks; urgent updates never delayed; reveals at most every 300 ms, batched",
+      "source": "[^suspense]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React reveals suspended content at most once every 300ms, measured from the last reveal. Boundaries that become ready within that window are revealed together",
+      "note": "Also: 'It will not delay a render if it’s the result of an urgent update.' and 'any newly rendered Suspense boundaries will still immediately display fallbacks'."
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "startTransition calls the function at once and marks synchronous updates as Transitions; post-await updates currently need another wrapper; setTimeout updates are not marked; Transitions are interrupted by other updates",
+      "source": "[^usetransition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React calls action immediately with no parameters and marks all state updates scheduled synchronously during the action function call as Transitions.",
+      "note": "Interruption: 'React will restart the rendering work on the chart component after handling the input update.'"
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "An async Transition sets isPending true at once and false after; pending resets when the final update commits; useActionState returns a wrapped Action and its last result and pending state",
+      "source": "[^blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The async transition will immediately set the isPending state to true, make the async request(s), and switch isPending to false after any transitions.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Functions as action/formAction on form, input, button; successful form Action resets uncontrolled forms; requestFormReset; useFormStatus reads parent form as if a Context provider",
+      "source": "[^blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When a <form> Action succeeds, React will automatically reset the form for uncontrolled components. If you need to reset the <form> manually, you can call the new requestFormReset React DOM API.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Optimistic state equals value unless an Action is pending, then the reducer result or set value; if the Action throws, the Transition ends and React renders with current value",
+      "source": "[^useoptimistic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is equal to `value` unless an Action is pending, in which case it is equal to the state returned by `reducer` (or the value passed to the set function",
+      "note": "Throw case: 'If the Action throws an error, the Transition still ends, and React renders with whatever `value` currently is.'"
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "use suspends until the promise resolves; only in render, but callable conditionally",
+      "source": "[^blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The use API can only be called in render, similar to hooks. Unlike hooks, use can be called conditionally.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Strict Mode calls each component function twice during development",
+      "source": "[^render-commit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When developing in “Strict Mode”, React calls each component’s function twice, which can help surface mistakes caused by impure functions.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Strict Mode runs one extra development-only setup and cleanup cycle before the first real setup, a stress test",
+      "source": "[^useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When Strict Mode is on, React will run one extra development-only setup+cleanup cycle before the first real setup. This is a stress-test",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "In React 19 the second render reuses useMemo/useCallback results; ref callbacks are double-invoked on initial mount to simulate replacement by a Suspense fallback",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "useMemo and useCallback will reuse the memoized results from the first render during the second render. ... Strict Mode will double-invoke ref callback functions on initial mount",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Compiled output imports c from react/compiler-runtime and caches the returned JSX in a slot; on an ESLint error the compiler skips only that component or Hook",
+      "source": "[^compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the ESLint rule reports an error, it means the compiler will skip optimizing that specific component or hook. This is safe: the compiler will continue optimizing other parts",
+      "note": "The cache-slot description is read from the page's compiled-output listing (import { c as _c } from \"react/compiler-runtime\"; $[0] sentinel check)."
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "+3 counter: three setNumber(number + 1) are setNumber(0 + 1); with updaters React passes 0, 1, 2 and stores 3",
+      "source": "[^queueing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React stores 3 as the final result and returns it from useState.",
+      "note": "Snapshot part: 'the value of number inside the first render’s event handler is always 0'."
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "fullName in state set by an Effect does a render pass with a stale fullName then re-renders; fix is computing it during rendering",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it does an entire render pass with a stale value for fullName, then immediately re-renders with the updated value.",
+      "note": "Fix code 'const fullName = firstName + ' ' + lastName;' present with 'Taylor'/'Swift'."
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Typing 'hello' fast: the 'hell' response may arrive after 'hello' and show wrong results; fix is a cleanup that ignores stale responses",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For example, the \"hell\" response may arrive after the \"hello\" response. Since it will call setResults() last, you will be displaying the wrong search results.",
+      "note": "Code with ignore flag and [query, page] matches the page."
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "useOptimistic walkthrough 'a' to 'b' to 'c'; form example with 'Alice', 1000 ms mock, setter called directly, post-await update wrapped in startTransition",
+      "source": "[^useoptimistic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If `saveChanges` returned `'c'`, then both `value` and `optimistic` will be `'c'`, not `'b'`.",
+      "note": "Form example code, useState('Alice') and setTimeout(res, 1000) confirmed in the same file."
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Albums suspends, Loading shows, then albums render; typing 'a' then 'ab' replaces results with the fallback",
+      "source": "[^suspense-md]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Type `\"a\"`, wait for the results, and then edit it to `\"ab\"`. The results for `\"a\"` will get replaced by the loading fallback.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "ArtistPage navigation replaced the layout with BigSpinner; startTransition keeps the previous page; new nested Albums boundary still shows its fallback; a key resets the boundary for different content",
+      "source": "[^suspense-md]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "when you navigate to *different* content, such as another user's profile, you'll want the boundary to show the fallback instead of the previous content. You can express this with a `key`",
+      "note": "BigSpinner and 'only waits long enough to avoid hiding already revealed content' also confirmed."
+    },
+    {
+      "id": "C35",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "On Node.js 24.22.1 (node:24.22.1-alpine), run 2026-12-16, the probe printed sameFn=false sameObj=false nanEqual=true",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "harness.json stdout: sameFn=false sameObj=false nanEqual=true (status pass, runtime node24, image node:24.22.1-alpine)",
+      "note": "Probe prints the real Object.is results with no try/catch and no hard-coded output, so it can fail; runtime matches the version named; the claim is worded as an observation with its version."
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "react.dev reference v19.3 lists the Hooks, Components, APIs and Legacy APIs in the table; Legacy APIs still exported but not recommended for new code",
+      "source": "[^ref-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Legacy APIs - Exported from the react package, but not recommended for use in newly written code.",
+      "note": "Each table member checked against the page's react@19.3 sidebar list; all match."
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "19.0.0 (December 5, 2024): startTransition accepts async functions; useActionState, useOptimistic and use",
+      "source": "[^changelog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "## 19.0.0 (December 5, 2024) ... Actions: `startTransition` can now accept async functions.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "19.1.0 (March 28, 2025): Owner Stacks dev-only; Suspense anywhere; useId :r123: to «r123»; React.act not in production",
+      "source": "[^changelog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Updated `useId` to use valid CSS selectors, changing format from `:r123:` to `«r123»`.",
+      "note": "Also 'Owner Stacks are only available in development builds.' and 'React.act is no longer available in production builds.'"
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "19.2.0 (October 1, 2025): Activity, useEffectEvent, cacheSignal; React DOM batches Suspense reveals; useId underscores",
+      "source": "[^changelog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React DOM now batches suspense boundary reveals, matching the behavior of client side rendering.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "19.3.0 (September 9, 2026): ViewTransition, addTransitionType, Fragment Refs, browser(), Trusted Types, Owner Stacks 10 frames, onReset, resize batching, Strict Mode Effect changes, conditional use() warning",
+      "source": "[^rel-1930]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Added a DEV-only warning when a component appears to have been unblocked by calling use() conditionally",
+      "note": "Every listed item found: 'Limit owner stacks to 10 frames', 'Fire onReset when automatically resetting forms', 'Batch updates from resize events until the next frame', 'Don't invoke effects on moved children in StrictMode', etc."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Rules of React are rules not guidelines; Strict Mode plus ESLint strongly recommended; immutability rules; never call components directly or pass Hooks as values; Rules of Hooks",
+      "source": "[^rules]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They are rules – and not just guidelines – in the sense that if they are broken, your app likely has bugs.",
+      "note": "Hook immutability matches 'you should not modify them' (should-level, written as 'should not' in the doc)."
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "During render a component may update only its own state; updating another's is an error; items !== prevItems guard needed",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React only lets you update the same component’s state during a render. If you update another component’s state during a render, you’ll see an error.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Dependencies list every reactive value; constant length, written inline; Effect Events must always be omitted",
+      "source": "[^useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The list of dependencies must have a constant number of items and be written inline like [dep1, dep2, dep3].",
+      "note": "'Effect Events are not reactive and must always be omitted from dependencies of your Effect.'"
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "startTransition has a stable identity; including it does not fire the Effect; Transition updates cannot control text inputs",
+      "source": "[^usetransition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The startTransition function has a stable identity, so you will often see it omitted from Effect dependencies, but including it will not cause the Effect to fire.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "useOptimistic set function must be called inside an Action; outside one React warns and the optimistic state renders briefly",
+      "source": "[^useoptimistic]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The `set` function must be called inside an [Action]... If you call the setter outside an Action, [React will show a warning]... and the optimistic state will briefly render.",
+      "note": "Warning text 'An optimistic state update occurred outside a Transition or Action' present."
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Without a framework, a Promise read with use must be cached so the same instance is reused",
+      "source": "[^suspense-md]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Without a framework, you can read a Promise with `use` directly, as long as the Promise is [cached so the same instance is reused across renders.]",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Compiler install command; works best with 19, supports 17 and 18; no config by default; must run first in Babel; Vite plugin-react 6.0.0 reactCompilerPreset and removed inline Babel option",
+      "source": "[^compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React Compiler must run first in your Babel plugin pipeline. The compiler needs the original source information for proper analysis",
+      "note": "'In @vitejs/plugin-react@6.0.0, the inline Babel option was removed.' also confirmed."
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Compiler lint rules in eslint-plugin-react-hooks recommended-latest; Memo ✨ badge; \"use no memo\" opt-out",
+      "source": "[^compiler-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The compiler rules are available in the recommended-latest preset.",
+      "note": "Badge and 'use no memo' text found on the same page."
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Three incremental approaches; annotation mode requires \"use memo\" on every component, custom Hook and new component; overrides test path; gating runs optimized code when gate is true",
+      "source": "[^compiler-incr]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "With compilationMode: 'annotation', you must: Add \"use memo\" to every component you want optimized Add \"use memo\" to every custom hook Remember to add it to new components",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "18.3 = 18.2 plus warnings; upgrade to 18.3 first; new JSX transform required; install and codemod commands",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "we’ve published a react@18.3 release that is identical to 18.2 but adds warnings for deprecated APIs and other changes that are needed for React 19.",
+      "note": "All three commands found verbatim."
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Removed in 19 table (propTypes, defaultProps, Legacy Context, string refs, module factories, createFactory, render/hydrate, unmountComponentAtNode, findDOMNode, test-utils act, UMD)",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In React 19, we’re removing the propType checks from the React package, and using them will be silently ignored.",
+      "note": "Each row checked; replacements match the page (contextType, ref callbacks, root.unmount(), DOM refs, esm.sh)."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Uncaught errors go to window.reportError, caught to console.error; element.ref deprecated; react-test-renderer warns and uses concurrent rendering",
+      "source": "[^upgrade]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Uncaught Errors: Errors that are not caught by an Error Boundary are reported to window.reportError. Caught Errors: Errors that are caught by an Error Boundary are reported to console.error.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "ref as a prop; <Context> as provider; ref cleanup replaces null call; TypeScript rejects other returns, fix implicit returns; useFormState renamed to useActionState",
+      "source": "[^blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Due to the introduction of ref cleanup functions, returning anything else from a ref callback will now be rejected by TypeScript. The fix is usually to stop using implicit returns",
+      "note": "'If your ref returns a cleanup function, React will now skip this step.' confirms the null-call replacement."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Derived state belongs in render; Effect version costs a stale render and out-of-sync state; fetching in Effects allowed but frameworks are more efficient",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When something can be calculated from the existing props or state, don’t put it in state. Instead, calculate it during rendering.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "gaearon (Collaborator) advises framework fetching, else a client cache; without caching Back always shows a spinner",
+      "source": "[^issue-24502]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you don't have any caching solution, clicking Back button in your app would always show a spinner instead of cached data",
+      "note": "Rank 6 in role 6: allowed."
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Memoizing might make sense at about 1 ms or more; most accurate timings in a production build since Strict Mode renders twice",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the overall logged time adds up to a significant amount (say, 1ms or more), it might make sense to memoize that calculation.",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "memo stops re-renders only when no prop changed; inline objects and functions are re-created each render so memoization fails",
+      "source": "[^devto-compiler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if we declare those non-primitives inside the component, they will be re-created on every re-render, reference to them will change, and memoization won't work.",
+      "note": "Passages at lines 118 and 136, above the comments line 603."
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "State values are fixed per render; three setNumber(number + 1) calls are setNumber(0 + 1)",
+      "source": "[^queueing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "each render’s state values are fixed, so the value of number inside the first render’s event handler is always 0",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "overreacted: the count constant in a render does not change over time; each render sees its own count",
+      "source": "[^overreacted]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the count constant inside any particular render doesn’t change over time. It’s our component that’s called again — and each render “sees” its own count value",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Unconditional setX(x + 2) in the body does not render 2; React re-renders whenever a setter runs during render, so it never terminates",
+      "source": "[^hooks-paper]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If React detects that a setter is invoked during rendering, it will immediately attempt to rerender the component. ... React will attempt this rerender indefinitely.",
+      "note": "'CounterTwo will not terminate.'"
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A key on a single component resets its state and children; without it comment state persists across profiles",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Whenever the key (which you’ve set to userId) changes, React will recreate the DOM and reset the state of the Profile component and all of its children.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Interval Effect with [] and setCount(count + 1) increments once; the updater form removes the count dependency",
+      "source": "[^overreacted]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since we never re-run the effect because of [] deps, it will keep calling setCount(0 + 1) every second",
+      "note": "'Our effect doesn’t read the counter value from the render scope anymore'."
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "[] safe only without data-flow values; 'a function never changes' is a misconception; infinite loops; removing deps is usually the wrong fix; exhaustive-deps as you type",
+      "source": "[^overreacted]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A common misconception is that “a function would never change”. ... Indeed, a function defined inside a component changes on every render!",
+      "note": "Other parts at lines 55, 63, 1154."
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Effects firing twice under StrictMode was added in React 18 and is expected behaviour",
+      "source": "[^issue-24502]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Effects firing twice in <React.StrictMode /> was added in React 18.",
+      "note": "Issue labelled 'Resolution: Expected Behavior'."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "react.dev fix: implement the cleanup so it stops or undoes the setup",
+      "source": "[^useeffect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it stops or undoes whatever the setup is doing. If this causes a problem, implement the cleanup function.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "An ignore flag does not prevent the second dev fetch but discards the first result; production makes one fetch",
+      "source": "[^issue-24502]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This will not prevent the double-fetch, but it will ignore the result of the first one. ... Keep in mind that in production you'll only get one fetch.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Rendering must be pure and not change pre-existing objects, otherwise confusing bugs",
+      "source": "[^render-commit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It should not change any objects or variables that existed before rendering. ... Otherwise, you can encounter confusing bugs and unpredictable behavior",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "useState calls identified by evaluation order; OutOfOrder makes z become 0; the linter cannot guarantee soundness",
+      "source": "[^hooks-paper]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, if x is set to false and the component is rerendered, then z will be bound to 0.",
+      "note": "'as a linter, cannot guarantee soundness' at line 354."
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "⚖️ open conflict side 1: the useTransition reference says several ongoing Transitions are currently batched, a limitation that may be removed",
+      "source": "[^usetransition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If there are multiple ongoing Transitions, React currently batches them together. This is a limitation that may be removed in a future release.",
+      "note": "Page is labelled v19.3, as the doc says."
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "⚖️ open conflict side 2: 19.3.0 notes say Transitions now render independently instead of entangled",
+      "source": "[^rel-1930]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Transitions now render independently instead of being entangled into a single render, so a slow transition no longer holds up unrelated ones",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The React 19 post says by convention functions that use async transitions are called Actions",
+      "source": "[^blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By convention, functions that use async transitions are called “Actions”.",
+      "note": "The settling statement (19.0.0 changelog: 'Functions passed to `startTransition` are called “Actions”') is uncited in that bullet but true per [^changelog]; role 6, so no violation."
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "⚖️ open conflict: compiler overview says it eliminates manual useMemo, useCallback, React.memo",
+      "source": "[^compiler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "handling memoization for you, eliminating the need for manual useMemo, useCallback, and React.memo.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "You Might Not Need an Effect says it removes manual useMemo in many cases",
+      "source": "[^no-effect]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React Compiler can automatically memoize expensive calculations for you, eliminating the need for manual useMemo in many cases.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Practitioner test: of 9 cases, 2 fully fixed, 2 none, rest partly; bail-outs from a fuzzy-search library call; author expects turning it on is enough for most apps",
+      "source": "[^devto-compiler]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "I suspect that for most people, turning on the Compiler and forgetting about memoization will be enough.",
+      "note": "Page says 'most people', the doc 'most apps': same scope in substance. Passages at lines 555-587, above the comments line 603."
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The React 19 post calls \"use server\" functions Server Actions",
+      "source": "[^blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The \"use server\" directive is used for Server Actions.",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The 19.0.0 changelog calls the same feature server functions",
+      "source": "[^changelog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RSC features such as directives, server components, and server functions are now stable.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The React 19 post's summary says function action props reset the form automatically after submission",
+      "source": "[^blog-19]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Passing functions to the action props use Actions by default and reset the form automatically after submission.",
+      "note": "The doc correctly lets the narrower detailed passage govern role 3."
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "overreacted offers cancelling in the cleanup, or a boolean as the easiest stopgap",
+      "source": "[^overreacted]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Alternatively, the easiest stopgap approach is to track it with a boolean:",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The issue thread points to a framework or client cache first",
+      "source": "[^issue-24502]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you use a framework (e.g. Next.js / Remix / etc), use that framework's built-in data fetching mechanisms.",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Batching makes updates faster and avoids half-finished renders, but the UI waits for the handler to complete",
+      "source": "[^queueing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This behavior, also known as batching, makes your React app run much faster. It also avoids dealing with confusing “half-finished” renders",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Do several ongoing Transitions render together in 19.3?",
+      "winner": "none: [^usetransition] rank 1 vs [^rel-1930] rank 1, no settling source",
+      "loser": "kept as ⚖️ open conflict, each side with its source and rank",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4)",
+      "ok": true
+    },
+    {
+      "topic": "Is an Action only an async function?",
+      "winner": "[^usetransition] rank 1 (and the 19.0.0 [^changelog] rank 1): any function passed to startTransition",
+      "loser": "[^blog-19] rank 1 'by convention, functions that use async transitions'",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4); roles 2 and 3 use the winning definition",
+      "ok": true
+    },
+    {
+      "topic": "Does the React Compiler remove manual memoization?",
+      "winner": "none: [^compiler] rank 1 vs [^no-effect] rank 1, plus [^devto-compiler] rank 6",
+      "loser": "kept as ⚖️ open conflict; roles 1-5 state neither side",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4)",
+      "ok": true
+    },
+    {
+      "topic": "Server Actions vs Server Functions naming",
+      "winner": "[^changelog] rank 1 naming used by the doc",
+      "loser": "[^blog-19] rank 1 older name, recorded as a renaming",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4); role 2 attributes the name to the post",
+      "ok": true
+    },
+    {
+      "topic": "When a form resets",
+      "winner": "[^blog-19] detailed section: successful Action, uncontrolled components",
+      "loser": "[^blog-19] summary: resets after submission",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4); role 3 uses the narrow version",
+      "ok": true
+    },
+    {
+      "topic": "Fetch races: flag or framework",
+      "winner": "react.dev [^no-effect] rank 1 (both)",
+      "loser": "[^overreacted] rank 6 and [^issue-24502] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.4)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 80,
+    "claims": 80,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

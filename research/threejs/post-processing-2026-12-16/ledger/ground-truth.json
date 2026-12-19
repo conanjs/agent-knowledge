@@ -1,0 +1,1248 @@
+{
+ "profile": "ground-truth",
+ "question": "The exact Three.js r187 (npm three 0.187.0) behaviour and defaults of post-processing: render-target constructor options and defaults (type, format, depthBuffer, depthTexture, samples, count, colorSpace); setSize/setPixelRatio on EffectComposer and what size its internal targets get; what OutputPass does (tone mapping and the output color space conversion) and why it must be last; how RenderPipeline (and the deprecated PostProcessing wrapper) applies tone mapping and color space (outputColorTransform, renderOutput) and how pass() exposes color, depth and MRT outputs (getTextureNode, setMRT/mrt); the r187 parameters (names, defaults) of the bloom, FXAA, SMAA and TRAA nodes.",
+ "terms": [
+  "RenderTarget",
+  "WebGLRenderTarget",
+  "depthTexture",
+  "samples",
+  "count",
+  "textures",
+  "MRT",
+  "EffectComposer",
+  "OutputPass",
+  "renderToScreen",
+  "needsSwap",
+  "isLastEnabledPass",
+  "RenderPipeline",
+  "PostProcessing",
+  "outputColorTransform",
+  "renderOutput",
+  "pass",
+  "getTextureNode",
+  "setMRT",
+  "mrt",
+  "bloom",
+  "fxaa",
+  "smaa",
+  "traa"
+ ],
+ "sources": [
+  {
+   "id": "S1",
+   "url": "https://threejs.org/manual/pages/post-processing.html",
+   "cache": "cache/2cde85580221.txt",
+   "fetched": "2026-12-16T09:29:45Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S2",
+   "url": "https://threejs.org/manual/pages/rendertargets.html",
+   "cache": "cache/ca8f78277914.txt",
+   "fetched": "2026-12-16T09:29:45Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S3",
+   "url": "https://threejs.org/manual/pages/webgpu-postprocessing.html",
+   "cache": "cache/6bbbb870cf97.txt",
+   "fetched": "2026-12-16T09:29:46Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S4",
+   "url": "https://threejs.org/docs/pages/RenderTarget.html",
+   "cache": "cache/dc2fe7bcc421.txt",
+   "fetched": "2026-12-16T09:21:51Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official API docs on threejs.org)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S5",
+   "url": "https://threejs.org/docs/pages/WebGLRenderTarget.html",
+   "cache": "cache/65357d081831.txt",
+   "fetched": "2026-12-16T09:23:45Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official API docs on threejs.org)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S6",
+   "url": "https://threejs.org/docs/pages/PostProcessing.html",
+   "cache": "cache/1fd34c9b658a.txt",
+   "fetched": "2026-12-16T09:29:46Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js official API docs on threejs.org)",
+   "seed": true,
+   "provenance_ref": null
+  },
+  {
+   "id": "S7",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/postprocessing/EffectComposer.js",
+   "cache": "cache/30e8ee9bc564.txt",
+   "fetched": "2026-12-16T09:30:54Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S8",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/postprocessing/OutputPass.js",
+   "cache": "cache/09212741fac6.txt",
+   "fetched": "2026-12-16T09:30:42Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S9",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/renderers/common/RenderPipeline.js",
+   "cache": "cache/cb5b4f8f014f.txt",
+   "fetched": "2026-12-16T09:30:54Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S10",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/tsl/display/BloomNode.js",
+   "cache": "cache/978e9e4918f0.txt",
+   "fetched": "2026-12-16T09:30:55Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S11",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/tsl/display/SMAANode.js",
+   "cache": "cache/f8f83acbb00d.txt",
+   "fetched": "2026-12-16T09:30:55Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+   "seed": false,
+   "provenance_ref": null
+  },
+  {
+   "id": "S12",
+   "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/tsl/display/TRAANode.js",
+   "cache": "cache/b30f40b4ef38.txt",
+   "fetched": "2026-12-16T09:30:56Z",
+   "tier": "B",
+   "rank": 1,
+   "rule": null,
+   "rank_basis": "tier B: project's own home (three.js repository source at tag r187)",
+   "seed": false,
+   "provenance_ref": null
+  }
+ ],
+ "facts": [
+  {
+   "id": "F1",
+   "source": "S4",
+   "summary": "The RenderTarget constructor takes width, height and an options object; width and height each default to 1.",
+   "quote": "new RenderTarget( width : number, height : number, options : RenderTarget~Options ) … The width of the render target. Default is 1.",
+   "loc": {
+    "heading": "Constructor",
+    "lines": [
+     18,
+     27
+    ]
+   }
+  },
+  {
+   "id": "F2",
+   "source": "S4",
+   "summary": "The render target option `format` defaults to RGBAFormat.",
+   "quote": "The texture format. Default is RGBAFormat.",
+   "loc": {
+    "heading": ".Options",
+    "lines": [
+     327,
+     329
+    ]
+   }
+  },
+  {
+   "id": "F3",
+   "source": "S4",
+   "summary": "The render target option `type` defaults to UnsignedByteType.",
+   "quote": "The texture type. Default is UnsignedByteType.",
+   "loc": {
+    "heading": ".Options",
+    "lines": [
+     338,
+     340
+    ]
+   }
+  },
+  {
+   "id": "F4",
+   "source": "S4",
+   "summary": "The render target option `colorSpace` defaults to NoColorSpace.",
+   "quote": "The texture's color space. Default is NoColorSpace.",
+   "loc": {
+    "heading": ".Options",
+    "lines": [
+     393,
+     395
+    ]
+   }
+  },
+  {
+   "id": "F5",
+   "source": "S4",
+   "summary": "The render target option `depthBuffer` defaults to true and `stencilBuffer` defaults to false.",
+   "quote": "Whether to allocate a depth buffer or not. Default is true. … Whether to allocate a stencil buffer or not. Default is false.",
+   "loc": {
+    "heading": ".Options",
+    "lines": [
+     404,
+     417
+    ]
+   }
+  },
+  {
+   "id": "F6",
+   "source": "S4",
+   "summary": "The `depthTexture` property lets depth be stored in a texture instead of a renderbuffer, for later use such as post-processing; it defaults to null.",
+   "quote": "Instead of saving the depth in a renderbuffer, a texture can be used instead which is useful for further processing e.g. in context of post-processing. Default is null.",
+   "loc": {
+    "heading": ".depthTexture : DepthTexture",
+    "lines": [
+     63,
+     67
+    ]
+   }
+  },
+  {
+   "id": "F7",
+   "source": "S4",
+   "summary": "`samples` is the number of MSAA samples; 0 disables MSAA and is the default.",
+   "quote": "The number of MSAA samples. A value of 0 disables MSAA. Default is 0.",
+   "loc": {
+    "heading": ".samples : number",
+    "lines": [
+     121,
+     125
+    ]
+   }
+  },
+  {
+   "id": "F8",
+   "source": "S4",
+   "summary": "The `count` option sets the number of color attachments (MRT); it defaults to 1, and 0 makes a depth-only target with WebGPURenderer.",
+   "quote": "Defines the number of color attachments. Use 0 for a depth-only render target (WebGPURenderer). Default is 1.",
+   "loc": {
+    "heading": ".Options",
+    "lines": [
+     514,
+     516
+    ]
+   }
+  },
+  {
+   "id": "F9",
+   "source": "S4",
+   "summary": "`textures` holds one texture per color attachment and always has at least the default color attachment; `texture` is the default color attachment.",
+   "quote": "The texture representing the default color attachment. .textures : Array.<Texture> An array of textures. Each color attachment is represented as a separate texture. Has at least a single entry for the default color attachment.",
+   "loc": {
+    "heading": ".texture : Texture",
+    "lines": [
+     183,
+     188
+    ]
+   }
+  },
+  {
+   "id": "F10",
+   "source": "S4",
+   "summary": "resolveDepthBuffer only matters for multisampled targets in WebGL; WebGPU has no depth resolve and samples the multisampled depth directly.",
+   "quote": "Only relevant for multisampled render targets in WebGL. WebGPU does not support depth resolves; sampling the depth texture of a multisampled render target accesses the multisampled data directly",
+   "loc": {
+    "heading": ".resolveDepthBuffer : boolean",
+    "lines": [
+     105,
+     107
+    ]
+   }
+  },
+  {
+   "id": "F11",
+   "source": "S4",
+   "summary": "In WebGPU, storeMultisampledDepthBuffer must stay true when depth-based post-processing samples the depth texture of a multisampled target.",
+   "quote": "Must be kept true in WebGPU when the depth texture of a multisampled render target is sampled (e.g. by depth-based post-processing effects) since depth is read directly from the multisampled data.",
+   "loc": {
+    "heading": ".storeMultisampledDepthBuffer : boolean",
+    "lines": [
+     168,
+     170
+    ]
+   }
+  },
+  {
+   "id": "F12",
+   "source": "S4",
+   "summary": "storeMultisampledColorBuffer=false discards multisampled color after the resolve; the page recommends it for targets fully redrawn each frame and read only via resolved textures (post-processing scene passes), but it must stay true when the data are needed after the pass.",
+   "quote": "This saves memory bandwidth, especially on tile-based GPUs, and is the recommended setting for render targets that are fully redrawn each frame and whose output is only accessed via the resolved textures (e.g. scene passes in post-processing chains). Must be kept true when the multisampled data are needed after the render pass ends",
+   "loc": {
+    "heading": ".storeMultisampledColorBuffer : boolean",
+    "lines": [
+     151,
+     157
+    ]
+   }
+  },
+  {
+   "id": "F13",
+   "source": "S4",
+   "summary": "The `generateMipmaps` option defaults to false.",
+   "quote": "Whether to generate mipmaps or not. Default is false.",
+   "loc": {
+    "heading": ".Options",
+    "lines": [
+     283,
+     285
+    ]
+   }
+  },
+  {
+   "id": "F14",
+   "source": "S5",
+   "summary": "WebGLRenderTarget is the render target for WebGLRenderer; it extends RenderTarget and takes the same RenderTarget~Options.",
+   "quote": "A render target used in context of WebGLRenderer. … new WebGLRenderTarget( width : number, height : number, options : RenderTarget~Options )",
+   "loc": {
+    "heading": "WebGLRenderTarget",
+    "lines": [
+     11,
+     15
+    ]
+   }
+  },
+  {
+   "id": "F15",
+   "source": "S6",
+   "summary": "PostProcessing is deprecated since r183: it was renamed to RenderPipeline and is now a backward-compatibility wrapper to be removed later.",
+   "quote": "Deprecated: since r183. Use RenderPipeline instead. PostProcessing has been renamed to RenderPipeline. This class is a wrapper for backward compatibility and will be removed in a future version.",
+   "loc": {
+    "heading": "PostProcessing",
+    "lines": [
+     27,
+     28
+    ]
+   }
+  },
+  {
+   "id": "F16",
+   "source": "S6",
+   "summary": "The PostProcessing constructor takes a renderer and an optional output node.",
+   "quote": "new PostProcessing( renderer : Renderer, outputNode : Node.<vec4> )",
+   "loc": {
+    "heading": "PostProcessing",
+    "lines": [
+     9,
+     9
+    ]
+   }
+  },
+  {
+   "id": "F17",
+   "source": "S3",
+   "summary": "A RenderPipeline instance replaces EffectComposer for WebGPURenderer, and the animation loop calls renderPipeline.render() instead of renderer.render().",
+   "quote": "const renderPipeline = new THREE.RenderPipeline( renderer ); The instance of `RenderPipeline` replaces the previous instance of `EffectComposer`. … + renderPipeline.render();",
+   "loc": {
+    "heading": "Basics",
+    "lines": [
+     33,
+     39
+    ]
+   }
+  },
+  {
+   "id": "F18",
+   "source": "S3",
+   "summary": "The scene pass is created with the pass() TSL function imported from three/tsl.",
+   "quote": "import { pass } from 'three/tsl'; … const scenePass = pass( scene, camera );",
+   "loc": {
+    "heading": "Basics",
+    "lines": [
+     45,
+     49
+    ]
+   }
+  },
+  {
+   "id": "F19",
+   "source": "S3",
+   "summary": "With RenderPipeline, tone mapping and color space conversion are applied automatically at the end of the effect chain; they can be disabled and applied by hand with renderOutput().",
+   "quote": "When using post-processing, tone mapping and color space conversion are automatically applied at the end of your effect chain. … you can disable automatic tone mapping and color space conversion and apply it via `renderOutput()` by yourself.",
+   "loc": {
+    "heading": "Tone Mapping and Color Spaces",
+    "lines": [
+     71,
+     74
+    ]
+   }
+  },
+  {
+   "id": "F20",
+   "source": "S3",
+   "summary": "Setting outputColorTransform = false disables the default output transform; renderOutput(scenePass) then applies tone mapping and color space conversion at that point.",
+   "quote": "renderPipeline.outputColorTransform = false; // disable default output color transform const scenePass = pass( scene, camera ); const outputPass = renderOutput( scenePass ); // apply tone mapping and color space conversion here",
+   "loc": {
+    "heading": "Tone Mapping and Color Spaces",
+    "lines": [
+     82,
+     85
+    ]
+   }
+  },
+  {
+   "id": "F21",
+   "source": "S3",
+   "summary": "The manual imports fxaa from three/addons/tsl/display/FXAANode.js and states FXAA must run in sRGB, so it is applied to the renderOutput() result.",
+   "quote": "import { fxaa } from 'three/addons/tsl/display/FXAANode.js'; … // FXAA must be computed in sRGB color space const fxaaPass = fxaa( outputPass );",
+   "loc": {
+    "heading": "Tone Mapping and Color Spaces",
+    "lines": [
+     77,
+     89
+    ]
+   }
+  },
+  {
+   "id": "F22",
+   "source": "S3",
+   "summary": "MRT outputs are configured on the scene pass with setMRT(mrt({...})), for example output and velocity for TRAA.",
+   "quote": "scenePass.setMRT( mrt( { output: output, velocity: velocity } ) );",
+   "loc": {
+    "heading": "MRT",
+    "lines": [
+     106,
+     109
+    ]
+   }
+  },
+  {
+   "id": "F23",
+   "source": "S3",
+   "summary": "Scene depth does not need an MRT entry: the default output pass provides it when requested.",
+   "quote": "If you also require the scene's depth, there is no need to configure it as a MRT output. You get it for free in your default output pass if you request it in your app.",
+   "loc": {
+    "heading": "MRT",
+    "lines": [
+     112,
+     114
+    ]
+   }
+  },
+  {
+   "id": "F24",
+   "source": "S3",
+   "summary": "MRT outputs and depth are read as texture nodes with getTextureNode(name), using the names output, depth and the MRT keys.",
+   "quote": "const scenePassColor = scenePass.getTextureNode( 'output' ); const scenePassDepth = scenePass.getTextureNode( 'depth' ); const scenePassVelocity = scenePass.getTextureNode( 'velocity' );",
+   "loc": {
+    "heading": "MRT",
+    "lines": [
+     120,
+     122
+    ]
+   }
+  },
+  {
+   "id": "F25",
+   "source": "S3",
+   "summary": "The manual calls traa with color, depth and velocity texture nodes plus the camera.",
+   "quote": "const traaPass = traa( scenePassColor, scenePassDepth, scenePassVelocity, camera );",
+   "loc": {
+    "heading": "MRT",
+    "lines": [
+     124,
+     124
+    ]
+   }
+  },
+  {
+   "id": "F26",
+   "source": "S3",
+   "summary": "MRT attachments default to RGBA16 half-float; an attachment texture from getTexture(name) can be switched to UnsignedByteType (RGBA8) to halve memory and bandwidth.",
+   "quote": "By default all attachments are RGBA16 (Half-Float) in precision which is not necessary for all types of data. … const diffuseTexture = scenePass.getTexture( 'diffuseColor' ); diffuseTexture.type = THREE.UnsignedByteType;",
+   "loc": {
+    "heading": "MRT",
+    "lines": [
+     129,
+     134
+    ]
+   }
+  },
+  {
+   "id": "F27",
+   "source": "S1",
+   "summary": "The manual says EffectComposer creates two render targets that passes ping-pong between, each reading one and writing the other.",
+   "quote": "It creates two render targets. Let's call them rtA and rtB.",
+   "loc": {
+    "heading": "Post Processing",
+    "lines": [
+     30,
+     31
+    ]
+   }
+  },
+  {
+   "id": "F28",
+   "source": "S1",
+   "summary": "The manual says the last pass in the chain is rendered to screen automatically, so renderToScreen is usually not set by hand.",
+   "quote": "In most use cases you do not set this flag explicitly since the last pass in the pass chain is automatically rendered to screen.",
+   "loc": {
+    "heading": "Post Processing",
+    "lines": [
+     58,
+     59
+    ]
+   }
+  },
+  {
+   "id": "F29",
+   "source": "S1",
+   "summary": "The manual describes OutputPass as doing the sRGB color space conversion and optional tone mapping, usually as the last pass.",
+   "quote": "Finally we had a OutputPass which performs color space conversion to sRGB and optional tone mapping. This pass is usually the last pass of the pass chain.",
+   "loc": {
+    "heading": "Post Processing",
+    "lines": [
+     93,
+     94
+    ]
+   }
+  },
+  {
+   "id": "F30",
+   "source": "S1",
+   "summary": "The manual's resize code passes canvas.width and canvas.height to composer.setSize.",
+   "quote": "composer.setSize(canvas.width, canvas.height);",
+   "loc": {
+    "heading": "Post Processing",
+    "lines": [
+     126,
+     126
+    ]
+   }
+  },
+  {
+   "id": "F31",
+   "source": "S1",
+   "summary": "EffectComposer.render takes deltaTime in seconds since the last frame and passes it to the effects.",
+   "quote": "EffectComposer.render takes a deltaTime which is the time in seconds since the last frame was rendered.",
+   "loc": {
+    "heading": "Post Processing",
+    "lines": [
+     143,
+     144
+    ]
+   }
+  },
+  {
+   "id": "F32",
+   "source": "S2",
+   "summary": "The render targets manual says a WebGLRenderTarget creates a color texture and a depth/stencil texture by default, and that options can turn the depth and stencil off.",
+   "quote": "By default WebGLRenderTarget creates 2 textures. A color texture and a depth/stencil texture. If you don't need the depth or stencil textures you can request to not create them by passing in options.",
+   "loc": {
+    "heading": "Render Targets",
+    "lines": [
+     124,
+     124
+    ]
+   }
+  },
+  {
+   "id": "F33",
+   "source": "S2",
+   "summary": "The manual says post-processing render targets generally need the canvas size, and resizes one with renderTarget.setSize(canvas.width, canvas.height).",
+   "quote": "For things like post processing you generally need to make a render target the same size as your canvas. … + renderTarget.setSize(canvas.width, canvas.height);",
+   "loc": {
+    "heading": "Render Targets",
+    "lines": [
+     133,
+     143
+    ]
+   }
+  },
+  {
+   "id": "F34",
+   "source": "S7",
+   "summary": "EffectComposer runs passes in the order they were added, automatically renders the last pass to screen, and works only with WebGLRenderer.",
+   "quote": "Post-processing passes are executed in order of their addition/insertion. The last pass is automatically rendered to screen. This module can only be used with {@link WebGLRenderer}.",
+   "loc": {
+    "heading": "Used to implement post-processing effects in three.js.",
+    "lines": [
+     19,
+     22
+    ]
+   }
+  },
+  {
+   "id": "F35",
+   "source": "S7",
+   "summary": "Without a render target argument, the composer reads the renderer pixel ratio and size and creates its target at size times pixel ratio with type HalfFloatType.",
+   "quote": "this._pixelRatio = renderer.getPixelRatio(); … renderTarget = new WebGLRenderTarget( this._width * this._pixelRatio, this._height * this._pixelRatio, { type: HalfFloatType } );",
+   "loc": {
+    "heading": "constructor( renderer, renderTarget ) {",
+    "lines": [
+     65,
+     73
+    ]
+   }
+  },
+  {
+   "id": "F36",
+   "source": "S7",
+   "summary": "A render target passed to the constructor and a clone of it become the read and write buffers.",
+   "quote": "This render target and a clone will be used as the internal read and write buffers. If not given, the composer creates the buffers automatically.",
+   "loc": {
+    "heading": "Constructs a new effect composer.",
+    "lines": [
+     52,
+     54
+    ]
+   }
+  },
+  {
+   "id": "F37",
+   "source": "S7",
+   "summary": "When a render target is passed in, the composer stores that target's own width and height as its size.",
+   "quote": "this._width = renderTarget.width; this._height = renderTarget.height;",
+   "loc": {
+    "heading": "constructor( renderer, renderTarget ) {",
+    "lines": [
+     78,
+     79
+    ]
+   }
+  },
+  {
+   "id": "F38",
+   "source": "S7",
+   "summary": "addPass and insertPass call the pass's setSize with width and height multiplied by the pixel ratio.",
+   "quote": "this.passes.push( pass ); pass.setSize( this._width * this._pixelRatio, this._height * this._pixelRatio );",
+   "loc": {
+    "heading": "addPass( pass ) {",
+    "lines": [
+     155,
+     156
+    ]
+   }
+  },
+  {
+   "id": "F39",
+   "source": "S7",
+   "summary": "renderToScreen on the composer defaults to true.",
+   "quote": "Whether the final pass is rendered to the screen (default framebuffer) or not. … @default true",
+   "loc": {
+    "heading": "constructor( renderer, renderTarget ) {",
+    "lines": [
+     104,
+     107
+    ]
+   }
+  },
+  {
+   "id": "F40",
+   "source": "S7",
+   "summary": "In render(), disabled passes are skipped, a pass gets renderToScreen only if the composer renders to screen and it is the last enabled pass, and the buffers swap after a pass with needsSwap.",
+   "quote": "if ( pass.enabled === false ) continue; pass.renderToScreen = ( this.renderToScreen && this.isLastEnabledPass( i ) ); pass.render( this.renderer, this.writeBuffer, this.readBuffer, deltaTime, maskActive ); if ( pass.needsSwap ) {",
+   "loc": {
+    "heading": "render( deltaTime ) {",
+    "lines": [
+     238,
+     243
+    ]
+   }
+  },
+  {
+   "id": "F41",
+   "source": "S7",
+   "summary": "If render() gets no deltaTime, the composer computes its own.",
+   "quote": "If not given, the composer computes its own time delta value.",
+   "loc": {
+    "heading": "Executes all enabled post-processing passes",
+    "lines": [
+     215,
+     216
+    ]
+   }
+  },
+  {
+   "id": "F42",
+   "source": "S7",
+   "summary": "setSize takes logical pixels, multiplies them by the stored pixel ratio, and resizes both internal targets and every pass to that size.",
+   "quote": "this method honors the current pixel ration. @param {number} width - The width in logical pixels. … const effectiveWidth = this._width * this._pixelRatio; … this.renderTarget1.setSize( effectiveWidth, effectiveHeight ); this.renderTarget2.setSize( effectiveWidth, effectiveHeight );",
+   "loc": {
+    "heading": "Resizes the internal read and write buffers",
+    "lines": [
+     316,
+     330
+    ]
+   }
+  },
+  {
+   "id": "F43",
+   "source": "S7",
+   "summary": "setPixelRatio stores the new pixel ratio and calls setSize with the stored logical size, which resizes the composer.",
+   "quote": "Setting the pixel ratio will automatically resize the composer. … this._pixelRatio = pixelRatio; this.setSize( this._width, this._height );",
+   "loc": {
+    "heading": "Sets device pixel ratio.",
+    "lines": [
+     342,
+     350
+    ]
+   }
+  },
+  {
+   "id": "F44",
+   "source": "S7",
+   "summary": "reset() without a target re-reads the renderer size and pixel ratio and rebuilds the buffers from a clone of renderTarget1 at the new size.",
+   "quote": "this._pixelRatio = this.renderer.getPixelRatio(); … renderTarget = this.renderTarget1.clone(); renderTarget.setSize( this._width * this._pixelRatio, this._height * this._pixelRatio );",
+   "loc": {
+    "heading": "reset( renderTarget ) {",
+    "lines": [
+     295,
+     300
+    ]
+   }
+  },
+  {
+   "id": "F45",
+   "source": "S8",
+   "summary": "OutputPass adds tone mapping and color space conversion to the chain and should in most cases be at the end; a pass that needs sRGB input, such as FXAA, must come after it.",
+   "quote": "This pass is responsible for including tone mapping and color space conversion into your pass chain. In most cases, this pass should be included at the end of each pass chain. If a pass requires sRGB input (e.g. like FXAA), the pass must follow `OutputPass` in the pass chain.",
+   "loc": {
+    "heading": "This pass is responsible for including tone mapping",
+    "lines": [
+     22,
+     25
+    ]
+   }
+  },
+  {
+   "id": "F46",
+   "source": "S8",
+   "summary": "OutputPass takes its tone mapping and color space settings from the renderer.",
+   "quote": "The tone mapping and color space settings are extracted from the renderer.",
+   "loc": {
+    "heading": "This pass is responsible for including tone mapping",
+    "lines": [
+     27,
+     27
+    ]
+   }
+  },
+  {
+   "id": "F47",
+   "source": "S8",
+   "summary": "OutputPass reads the previous result from readBuffer.texture and the exposure from renderer.toneMappingExposure.",
+   "quote": "this.uniforms[ 'tDiffuse' ].value = readBuffer.texture; this.uniforms[ 'toneMappingExposure' ].value = renderer.toneMappingExposure;",
+   "loc": {
+    "heading": "render( renderer, writeBuffer, readBuffer",
+    "lines": [
+     96,
+     97
+    ]
+   }
+  },
+  {
+   "id": "F48",
+   "source": "S8",
+   "summary": "When renderer.outputColorSpace or toneMapping changes, OutputPass rebuilds its shader defines: SRGB_TRANSFER if the output space uses the sRGB transfer, plus one define for the tone mapping in use.",
+   "quote": "if ( ColorManagement.getTransfer( this._outputColorSpace ) === SRGBTransfer ) this.material.defines.SRGB_TRANSFER = ''; if ( this._toneMapping === LinearToneMapping ) this.material.defines.LINEAR_TONE_MAPPING = '';",
+   "loc": {
+    "heading": "render( renderer, writeBuffer, readBuffer",
+    "lines": [
+     108,
+     110
+    ]
+   }
+  },
+  {
+   "id": "F49",
+   "source": "S8",
+   "summary": "With renderToScreen true, OutputPass draws to the default framebuffer (null target); otherwise to writeBuffer.",
+   "quote": "if ( this.renderToScreen === true ) { renderer.setRenderTarget( null ); this._fsQuad.render( renderer ); } else { renderer.setRenderTarget( writeBuffer );",
+   "loc": {
+    "heading": "render( renderer, writeBuffer, readBuffer",
+    "lines": [
+     124,
+     131
+    ]
+   }
+  },
+  {
+   "id": "F50",
+   "source": "S9",
+   "summary": "RenderPipeline works only with WebGPURenderer.",
+   "quote": "Note: This module can only be used with `WebGPURenderer`.",
+   "loc": {
+    "heading": "This module is responsible to manage the rendering pipeline",
+    "lines": [
+     24,
+     24
+    ]
+   }
+  },
+  {
+   "id": "F51",
+   "source": "S9",
+   "summary": "The RenderPipeline constructor's outputNode defaults to vec4( 0, 0, 1, 1 ).",
+   "quote": "constructor( renderer, outputNode = vec4( 0, 0, 1, 1 ) ) {",
+   "loc": {
+    "heading": "class RenderPipeline {",
+    "lines": [
+     34,
+     34
+    ]
+   }
+  },
+  {
+   "id": "F52",
+   "source": "S9",
+   "summary": "outputColorTransform defaults to true; it must be disabled for effects that run after tone mapping and color space conversion, such as FXAA, and the app then controls the output with RenderOutputNode (renderOutput).",
+   "quote": "This is enabled by default but it must be disabled for effects that expect to be executed after tone mapping and color space conversion. A typical example is FXAA which requires sRGB input. When set to `false`, the app must control the output transformation with `RenderOutputNode`. … this.outputColorTransform = true;",
+   "loc": {
+    "heading": "constructor( renderer, outputNode",
+    "lines": [
+     65,
+     79
+    ]
+   }
+  },
+  {
+   "id": "F53",
+   "source": "S9",
+   "summary": "When outputColorTransform is true, the pipeline wraps outputNode in renderOutput( outputNode, toneMapping, outputColorSpace ) with the renderer's values; when false, it only passes them in the context data.",
+   "quote": "if ( this.outputColorTransform === true ) { outputNode = renderOutput( outputNode, toneMapping, outputColorSpace ); } else { contextData.toneMapping = toneMapping; contextData.outputColorSpace = outputColorSpace;",
+   "loc": {
+    "heading": "_updateContext() {",
+    "lines": [
+     196,
+     203
+    ]
+   }
+  },
+  {
+   "id": "F54",
+   "source": "S9",
+   "summary": "During render(), the renderer's toneMapping is set to NoToneMapping and its outputColorSpace to the working color space while the full-screen quad draws, then restored.",
+   "quote": "renderer.toneMapping = NoToneMapping; renderer.outputColorSpace = ColorManagement.workingColorSpace;",
+   "loc": {
+    "heading": "render() {",
+    "lines": [
+     145,
+     146
+    ]
+   }
+  },
+  {
+   "id": "F55",
+   "source": "S9",
+   "summary": "needsUpdate must be set to true when the output node changes; a change of the renderer's toneMapping or outputColorSpace sets it automatically.",
+   "quote": "if ( this._toneMapping !== this.renderer.toneMapping ) { this._toneMapping = this.renderer.toneMapping; this.needsUpdate = true;",
+   "loc": {
+    "heading": "_update() {",
+    "lines": [
+     222,
+     225
+    ]
+   }
+  },
+  {
+   "id": "F56",
+   "source": "S9",
+   "summary": "needsUpdate must be set to true by the app when the output node changes.",
+   "quote": "Must be set to `true` when the output node changes.",
+   "loc": {
+    "heading": "constructor( renderer, outputNode",
+    "lines": [
+     82,
+     82
+    ]
+   }
+  },
+  {
+   "id": "F57",
+   "source": "S9",
+   "summary": "RenderPipeline.renderAsync() is deprecated since r181 in favour of render() after await renderer.init().",
+   "quote": "RenderPipeline: \"renderAsync()\" has been deprecated. Use \"render()\" and \"await renderer.init();\" when creating the renderer.' ); // @deprecated r181",
+   "loc": {
+    "heading": "async renderAsync() {",
+    "lines": [
+     257,
+     257
+    ]
+   }
+  },
+  {
+   "id": "F58",
+   "source": "S10",
+   "summary": "BloomNode is built with an input node, strength (default 1), radius (default 0) and threshold (default 0).",
+   "quote": "@param {number} [strength=1] - The strength of the bloom. @param {number} [radius=0] - The radius of the bloom. @param {number} [threshold=0] - The luminance threshold limits which bright areas contribute to the bloom effect. … constructor( inputNode, strength = 1, radius = 0, threshold = 0 ) {",
+   "loc": {
+    "heading": "class BloomNode extends Node {",
+    "lines": [
+     70,
+     74
+    ]
+   }
+  },
+  {
+   "id": "F59",
+   "source": "S10",
+   "summary": "The exported TSL function is bloom( node, strength, radius, threshold ), imported from three/addons/tsl/display/BloomNode.js.",
+   "quote": "export const bloom = ( node, strength, radius, threshold ) => new BloomNode( nodeObject( node ), strength, radius, threshold );",
+   "loc": {
+    "heading": "class BloomNode extends Node {",
+    "lines": [
+     601,
+     601
+    ]
+   }
+  },
+  {
+   "id": "F60",
+   "source": "S10",
+   "summary": "The bloom radius must lie in [0,1]; strength, radius and threshold become uniform nodes unless a node is passed.",
+   "quote": "The radius of the bloom. Must be in the range `[0,1]`. … this.radius = radius.isNode ? radius : uniform( radius );",
+   "loc": {
+    "heading": "constructor( inputNode, strength",
+    "lines": [
+     93,
+     97
+    ]
+   }
+  },
+  {
+   "id": "F61",
+   "source": "S10",
+   "summary": "smoothWidth is a uniform defaulting to 0.01 that tweaks the extracted luminance.",
+   "quote": "Can be used to tweak the extracted luminance from the scene. … this.smoothWidth = uniform( 0.01 );",
+   "loc": {
+    "heading": "constructor( inputNode, strength",
+    "lines": [
+     107,
+     111
+    ]
+   }
+  },
+  {
+   "id": "F62",
+   "source": "S10",
+   "summary": "The internal render targets default to half resolution (scale 0.5); setResolutionScale() changes it, 1 meaning full resolution.",
+   "quote": "Scale factor for the internal render targets. … this._resolutionScale = 0.5;",
+   "loc": {
+    "heading": "constructor( inputNode, strength",
+    "lines": [
+     123,
+     129
+    ]
+   }
+  },
+  {
+   "id": "F63",
+   "source": "S10",
+   "summary": "setResolutionScale(1) means full resolution; the scale multiplies the renderer width and height.",
+   "quote": "The resolution scale is a factor that is multiplied with the renderer's width and height. @param {number} resolutionScale - The resolution scale to set. A value of `1` means full resolution.",
+   "loc": {
+    "heading": "Sets the resolution scale for the pass.",
+    "lines": [
+     296,
+     298
+    ]
+   }
+  },
+  {
+   "id": "F64",
+   "source": "S10",
+   "summary": "BloomNode uses 5 blur mips and HalfFloatType render targets without depth buffers.",
+   "quote": "this._nMips = 5; … this._renderTargetBright = new RenderTarget( 1, 1, { depthBuffer: false, type: HalfFloatType } );",
+   "loc": {
+    "heading": "constructor( inputNode, strength",
+    "lines": [
+     160,
+     168
+    ]
+   }
+  },
+  {
+   "id": "F65",
+   "source": "S10",
+   "summary": "Each frame the node sizes itself from the renderer's drawing buffer size.",
+   "quote": "const size = renderer.getDrawingBufferSize( _size ); this.setSize( size.width, size.height );",
+   "loc": {
+    "heading": "updateBefore( frame ) {",
+    "lines": [
+     360,
+     361
+    ]
+   }
+  },
+  {
+   "id": "F66",
+   "source": "S10",
+   "summary": "Bloom affects the whole image by default; selective bloom uses the emissive output through MRT.",
+   "quote": "By default, the node affects the entire image. For a selective bloom, use the `emissive` material property to control which objects should contribute to bloom or not. This can be achieved via MRT.",
+   "loc": {
+    "heading": "Post processing node for creating a bloom effect.",
+    "lines": [
+     37,
+     39
+    ]
+   }
+  },
+  {
+   "id": "F67",
+   "source": "S10",
+   "summary": "The documented basic setup takes getTextureNode('output') from the scene pass, blooms it, and sets outputNode to the color plus the bloom.",
+   "quote": "const scenePassColor = scenePass.getTextureNode( 'output' ); const bloomPass = bloom( scenePassColor ); renderPipeline.outputNode = scenePassColor.add( bloomPass );",
+   "loc": {
+    "heading": "Post processing node for creating a bloom effect.",
+    "lines": [
+     31,
+     35
+    ]
+   }
+  },
+  {
+   "id": "F68",
+   "source": "S11",
+   "summary": "Unlike FXAA, SMAANode should run before the conversion to sRGB; it gives better results than FXAA at a higher cost.",
+   "quote": "Unlike FXAA, this node should be applied before converting colors to sRGB. SMAA should produce better results than FXAA but is also more expensive to execute.",
+   "loc": {
+    "heading": "Post processing node for applying SMAA.",
+    "lines": [
+     14,
+     16
+    ]
+   }
+  },
+  {
+   "id": "F69",
+   "source": "S11",
+   "summary": "SMAANode uses the SMAA 1x Medium preset with color edge detection.",
+   "quote": "Used Preset: SMAA 1x Medium (with color edge detection)",
+   "loc": {
+    "heading": "Post processing node for applying SMAA.",
+    "lines": [
+     18,
+     18
+    ]
+   }
+  },
+  {
+   "id": "F70",
+   "source": "S11",
+   "summary": "The exported TSL function is smaa( node ), taking only the input node; it is imported from three/addons/tsl/display/SMAANode.js.",
+   "quote": "export const smaa = ( node ) => new SMAANode( convertToTexture( node ) );",
+   "loc": {
+    "heading": "TSL function for creating a SMAA node",
+    "lines": [
+     733,
+     733
+    ]
+   }
+  },
+  {
+   "id": "F71",
+   "source": "S11",
+   "summary": "SMAANode keeps its passes in HalfFloatType render targets without depth buffers.",
+   "quote": "this._renderTargetEdges = new RenderTarget( 1, 1, { depthBuffer: false, type: HalfFloatType } );",
+   "loc": {
+    "heading": "constructor( textureNode ) {",
+    "lines": [
+     63,
+     63
+    ]
+   }
+  },
+  {
+   "id": "F72",
+   "source": "S12",
+   "summary": "MSAA must be disabled when TRAA is in use.",
+   "quote": "Note: MSAA must be disabled when TRAA is in use.",
+   "loc": {
+    "heading": "A special node that applies TRAA",
+    "lines": [
+     22,
+     22
+    ]
+   }
+  },
+  {
+   "id": "F73",
+   "source": "S12",
+   "summary": "The exported TSL function is traa( beautyNode, depthNode, velocityNode, camera ), imported from three/addons/tsl/display/TRAANode.js.",
+   "quote": "export const traa = ( beautyNode, depthNode, velocityNode, camera ) => new TRAANode( convertToTexture( beautyNode ), depthNode, velocityNode, camera );",
+   "loc": {
+    "heading": "TSL function for creating a TRAA node",
+    "lines": [
+     613,
+     613
+    ]
+   }
+  },
+  {
+   "id": "F74",
+   "source": "S12",
+   "summary": "depthThreshold defaults to 0.0005: above this current-vs-previous depth difference the history is invalid.",
+   "quote": "When the difference between the current and previous depth goes above this threshold, the history is considered invalid. … this.depthThreshold = 0.0005;",
+   "loc": {
+    "heading": "constructor( beautyNode, depthNode",
+    "lines": [
+     94,
+     100
+    ]
+   }
+  },
+  {
+   "id": "F75",
+   "source": "S12",
+   "summary": "edgeDepthDiff defaults to 0.001, the 3x3 neighbourhood depth difference that marks an edge.",
+   "quote": "The depth difference within the 3×3 neighborhood to consider a pixel as an edge. … this.edgeDepthDiff = 0.001;",
+   "loc": {
+    "heading": "constructor( beautyNode, depthNode",
+    "lines": [
+     103,
+     108
+    ]
+   }
+  },
+  {
+   "id": "F76",
+   "source": "S12",
+   "summary": "maxVelocityLength defaults to 128; history becomes invalid as the velocity pixel length approaches it.",
+   "quote": "The history becomes invalid as the pixel length of the velocity approaches this value. … this.maxVelocityLength = 128;",
+   "loc": {
+    "heading": "constructor( beautyNode, depthNode",
+    "lines": [
+     111,
+     116
+    ]
+   }
+  },
+  {
+   "id": "F77",
+   "source": "S12",
+   "summary": "useSubpixelCorrection defaults to true; it reduces blur under motion but can cause a square pattern artifact.",
+   "quote": "This reduces blurriness under motion, but can introduce a square pattern artifact. … this.useSubpixelCorrection = true;",
+   "loc": {
+    "heading": "constructor( beautyNode, depthNode",
+    "lines": [
+     120,
+     125
+    ]
+   }
+  },
+  {
+   "id": "F78",
+   "source": "S12",
+   "summary": "TRAA applies its jitter as a view offset on the scene camera.",
+   "quote": "Defines the TRAA's current jitter as a view offset to the scene's camera.",
+   "loc": {
+    "heading": "class TRAANode extends Node {",
+    "lines": [
+     280,
+     281
+    ]
+   }
+  },
+  {
+   "id": "F79",
+   "source": "S12",
+   "summary": "The jitter sequence is 32 Halton offsets.",
+   "quote": "const _haltonOffsets = /*@__PURE__*/ computeHaltonOffsets( 32 );",
+   "loc": {
+    "heading": "export default TRAANode;",
+    "lines": [
+     600,
+     600
+    ]
+   }
+  },
+  {
+   "id": "F80",
+   "source": "S12",
+   "summary": "TRAA keeps its history in a HalfFloatType render target with a DepthTexture.",
+   "quote": "this._historyRenderTarget = new RenderTarget( 1, 1, { depthBuffer: false, type: HalfFloatType, depthTexture: new DepthTexture() } );",
+   "loc": {
+    "heading": "constructor( beautyNode, depthNode",
+    "lines": [
+     150,
+     150
+    ]
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "id": "X1",
+   "topic": "does a default WebGLRenderTarget create a depth/stencil texture?",
+   "facts": [
+    "F32",
+    "F6",
+    "F5"
+   ],
+   "note": "manual says a color and a depth/stencil texture by default; the API docs give depthTexture null (depth in a renderbuffer) and stencilBuffer false"
+  },
+  {
+   "id": "X2",
+   "topic": "what units does EffectComposer.setSize take?",
+   "facts": [
+    "F30",
+    "F42"
+   ],
+   "note": "manual passes canvas.width/height (drawing-buffer pixels); r187 source takes logical pixels and multiplies by the stored pixel ratio"
+  },
+  {
+   "id": "X3",
+   "topic": "is OutputPass always the last pass?",
+   "facts": [
+    "F29",
+    "F45"
+   ],
+   "note": "manual says usually last; r187 source adds the condition that sRGB-input passes such as FXAA must follow OutputPass"
+  }
+ ]
+}

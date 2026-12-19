@@ -1,0 +1,530 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong with the WebGPU adapter/device/queue model, validation, error scopes and device loss, and the false beliefs (calls throw on validation error, popErrorScope is synchronous, a lost device can be reused or an adapter re-used for a second device, requesting the adapter's maximum limits is harmless, requestAdapter() never returns null, errors are reported at the call that caused them), plus the harm of each?",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://toji.dev/webgpu-best-practices/error-handling.html",
+      "cache": "cache/51c21a29bf5a.txt",
+      "fetched": "2026-12-16T08:34:25Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (personal blog; no saved page shows an originator or official-mailing-list maintainer role)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://toji.dev/webgpu-best-practices/device-loss.html",
+      "cache": "cache/756a72035046.txt",
+      "fetched": "2026-12-16T08:34:27Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (personal blog; no saved page shows an originator or official-mailing-list maintainer role)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/gpuweb/gpuweb/issues/10469",
+      "cache": "cache/a32597bcd8d8.txt",
+      "fetched": "2026-12-16T08:37:58Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/issues/",
+      "rank_basis": "tier A: github.com/*/*/issues/",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/gpuweb/gpuweb/discussions/4533",
+      "cache": "cache/8c8e383104bf.txt",
+      "fetched": "2026-12-16T08:34:32Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Because GPU work runs on another thread or process, browsers can hardly tie an error to the JavaScript call that caused it; there is no exception with a call stack, usually only a console message without a line number.",
+      "quote": "it’s extremely difficult for browsers to clearly link any errors that may occur while performing GPU work to the JavaScript calls that ultimately caused those errors. Unlike typical exceptions, you won’t be able to pause execution on the offending function and get a nice callstack and inspect variable state at your leisure. Instead you’ll usually get an error message that shows up in the console that has no associated line number.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          83,
+          83
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The page contrasts WebGL's synchronous gl.getError(), which forces one browser process to wait for another and hurts performance when called often.",
+      "quote": "since the gl.getError() call is synchronous, and thus forces one process to stop and wait for another to catch up",
+      "loc": {
+        "heading": "The bad old days",
+        "lines": [
+          91,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "With no explicit error handling, WebGPU errors are shown as detailed messages in the developer console.",
+      "quote": "if your application does no explicit error handling at all then any errors that do occur will display a detailed error message in your browser’s developer console",
+      "loc": {
+        "heading": "Let the console do its thing!",
+        "lines": [
+          99,
+          99
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Error scopes are pushed on a per-device stack with an error class filter; popping returns a promise resolving to the first error of that class raised while the scope was on top.",
+      "quote": "Error Scopes are pushed onto a stack on the GPUDevice with a class of error that they capture (validation, out-of-memory, or internal). When popped they return a promise which resolves with the first error of that class (if any) that occurred while that scope was on the top of the stack.",
+      "loc": {
+        "heading": "Error Scopes",
+        "lines": [
+          103,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Error scopes resolve asynchronously, which the page says lets errors be reported without stalling the GPU pipeline.",
+      "quote": "The fact that the error scopes resolve asynchronously is important, as it allows the errors to be detected and reported without causing pipeline stalls on the GPU.",
+      "loc": {
+        "heading": "Error Scopes",
+        "lines": [
+          120,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "A captured error's message no longer appears in the console; message formats differ per implementation and should not be parsed programmatically.",
+      "quote": "If you capture an error in an error scope then the associated human-readable message that normally would show up in the console in suppressed and instead given as the message attribute of the resolved error. There’s no specific formatting rules around how these messages are formatted, and each implementation will do it a little differently. As a result, you should not attempt to parse them and react to the message contents programmatically!",
+      "loc": {
+        "heading": "Error Scopes",
+        "lines": [
+          122,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Validation errors are deterministic across devices, while out-of-memory errors depend on the device and on other GPU users at the time.",
+      "quote": "They will fail in the same way on every device your code runs on … These should be relatively rare in a well behaved app but are much more unpredictable than validation errors because they are dependent on the device your app is running on in addition to what other things on the device are using GPU resources at the time.",
+      "loc": {
+        "heading": "Reacting to errors",
+        "lines": [
+          161,
+          163
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Internal errors come from system limits not expressible as WebGPU limits; the same operation might succeed on another device, and currently only pipeline creation raises them.",
+      "quote": "The same operation might succeed on a different device. At the moment these can only be raised by pipeline creation, usually if the shader ends up being too complex for the device",
+      "loc": {
+        "heading": "Reacting to errors",
+        "lines": [
+          165,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Error scopes do not follow async code: an await inside the scoped region lets the scope pop before the WebGPU calls run, so it covers none of them.",
+      "quote": "The awaits at the beginning of that function would cause our error scope to no longer work … Which means that the error scope didn’t actually cover any WebGPU calls (which are presumed to be in the createMesh method.)",
+      "loc": {
+        "heading": "Potential pitfall: Async functions",
+        "lines": [
+          213,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Putting push/pop around awaits stacks one scope per pending task, so later errors (for example from pipeline creation) are attributed to the wrong scope and scopes pop in an unpredictable order.",
+      "quote": "any validation errors that occurred while creating the pipelines would then be attributed to one of these error scopes intended for observing mesh loading. Additionally, the error scopes will be popped effectively at random depending on when the fetches resolve.",
+      "loc": {
+        "heading": "Potential pitfall: Async functions",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The page recommends enclosing only synchronous code in an error scope.",
+      "quote": "the best pattern is to only use error scopes to enclose synchronous sections of code",
+      "loc": {
+        "heading": "Potential pitfall: Async functions",
+        "lines": [
+          243,
+          243
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Listening to the device's uncapturederror event also stops those errors from appearing in the console unless the handler logs them again.",
+      "quote": "Like Error Scopes, listening to the uncapturederror event will prevent errors from showing up in the console, which may or may not be part of the desired effect for your app.",
+      "loc": {
+        "heading": "Uncaptured Errors",
+        "lines": [
+          270,
+          270
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Device loss can come from driver crashes, extreme resource pressure (some GPUs lose the device on out-of-memory), very long shaders, driver updates or configuration changes.",
+      "quote": "if there’s a crash in the driver this will probably be surfaced to your application as a device loss. It could also be the result of some extreme resource pressure. Many modern GPUs and APIs can handle out-of-memory errors without losing the device, but not all. Extremely long running shaders might also cause a loss.",
+      "loc": {
+        "heading": "What is device loss?",
+        "lines": [
+          87,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Chrome's GPU-process watchdog kills the process (losing the device) when the driver takes about 10 seconds on an operation; destroy() also makes the device report loss.",
+      "quote": "Chrome has a “watchdog” for the GPU process that will kill it (losing the device in the process) if the driver takes too long to complete an operation. (10 seconds or so). It may also be an intentional part of the API: The GPUDevice will report that it’s been lost after the destroy() function is called.",
+      "loc": {
+        "heading": "What is device loss?",
+        "lines": [
+          89,
+          89
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "After loss, the device and every object created from it are unusable and their GPU memory is gone; further work needs a new device and re-uploaded resources.",
+      "quote": "When a device is lost the GPUDevice object and any objects created with it all become unusable. The GPU memory associated with them is discarded and doing any further GPU work will require you to get a new GPUDevice and upload all the resources again.",
+      "loc": {
+        "heading": "What are the consequences of losing the device?",
+        "lines": [
+          93,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Unhandled device loss shows the user a black canvas, a frozen last frame, or, for compute-only pages, no feedback at all.",
+      "quote": "The canvas goes black. … The canvas on their page freezes on the last frame that was rendered. … If the page wasn’t rendering to a canvas at all, such as if you’re only doing compute work with the GPU, then the user may not get any feedback about the problem at all. It’ll just… stop.",
+      "loc": {
+        "heading": "What are the consequences of losing the device?",
+        "lines": [
+          97,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Awaiting device.lost directly blocks forever when the device is never lost, hanging the program.",
+      "quote": "even though lost is a promise, you probably don’t want to await on it. In an ideal situation it’ll never be called, so you’ll just block forever and your program will hang.",
+      "loc": {
+        "heading": "Listening for Device Loss",
+        "lines": [
+          118,
+          118
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "GPUDeviceLostInfo.reason is 'destroyed' only when destroy() was called and 'unknown' otherwise; the message is implementation-specific and should not be parsed.",
+      "quote": "The reason will only ever be 'destroyed', if the reason for the loss was the destroy() method being called, or 'unknown' for any other reason why the device may have been lost.",
+      "loc": {
+        "heading": "Device Loss Information",
+        "lines": [
+          132,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "The page states requestAdapter() may return null, while requestDevice() always returns a GPUDevice that may already be lost.",
+      "quote": "On initialization WebGPU may return a null adapter from navigator.gpu.requestAdapter() but adapter.requestDevice() will always return a GPUDevice. That device is not guaranteed to be valid, though! And if a valid device can’t be returned for any reason you’ll instead get back a GPUDevice where the lost promise is already resolved.",
+      "loc": {
+        "heading": "Devices that start out lost",
+        "lines": [
+          148,
+          148
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "The page (updated Oct 23, 2024) says adapters become 'consumed' after creating a device or 'expired' after an implementation-specific time, and requestDevice() on either returns a lost device.",
+      "quote": "They are “consumed” after being used to create a GPUDevice, and they may be expired after some implementation-specific duration. In either case, calling adapter.requestDevice() on an adapter that was consumed or expired will return a lost device.",
+      "loc": {
+        "heading": "Devices that start out lost",
+        "lines": [
+          150,
+          150
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Recommended practice: request a fresh adapter right before each device request and do not keep adapters around.",
+      "quote": "the simple best practice is to always get a new adapter right before you request a device! Don’t hold onto adapter objects any longer than necessary.",
+      "loc": {
+        "heading": "Devices that start out lost",
+        "lines": [
+          152,
+          152
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Requesting an invalid feature or limit makes requestDevice() reject instead of returning a lost device.",
+      "quote": "if you request a device with an invalid feature or limit you won’t get back a lost device, instead adapter.requestDevice() will reject with an error.",
+      "loc": {
+        "heading": "Devices that start out lost",
+        "lines": [
+          154,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "A device loss may mean the adapter itself changed (for example the GPU was unplugged), so cached adapters may be invalid even if unconsumed.",
+      "quote": "the reason for the device loss may have been that something fundamental about the adapter has changed, like the GPU you were using was unplugged. In which case any cached adapters, even if they haven’t been consumed by retrieving a device yet, may be invalid.",
+      "loc": {
+        "heading": "Restart just the GPU content",
+        "lines": [
+          199,
+          199
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "After repeated GPU crashes the browser or OS may refuse new adapters; requestAdapter() then returns null with no reason given.",
+      "quote": "For WebGPU this will surface as request adapter failing. It will return null, and you won’t get any additional information about why.",
+      "loc": {
+        "heading": "What if restoring the Device fails?",
+        "lines": [
+          215,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "A null adapter at page start is not unusual (hardware, browser configuration, incomplete support); the page advises a non-WebGPU fallback or a not-supported notice rather than asking for a restart.",
+      "quote": "A page failing to get a GPUAdapter is not necessarily unusual, and could be the result of incompatible hardware, browser configuration, or simply because WebGPU support is still being developed for several major browsers and OSes.",
+      "loc": {
+        "heading": "What if restoring the Device fails?",
+        "lines": [
+          217,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Testing with destroy() differs from a real loss: destroy() unmaps mapped buffers and always allows a new device, while a real loss may not.",
+      "quote": "destroy() unmaps mapped buffers, while a real device loss will not. … You can always create a new device after calling destroy(), while a real device loss may prevent it.",
+      "loc": {
+        "heading": "Testing Device Loss handling",
+        "lines": [
+          244,
+          246
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S2",
+      "summary": "Chrome limits adapters after GPU-process crashes: a second crash within two minutes blocks the page, three within two minutes block all pages.",
+      "quote": "If the GPU process crashes a second time within two minutes of the first crash, your page won’t be able to get a new adapter. This limit is reset if the page is refreshed. … If the GPU process crashes three times within two minutes then all pages will be blocked from getting new adapters/devices.",
+      "loc": {
+        "heading": "Chrome specific testing",
+        "lines": [
+          258,
+          260
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "The issue (Sep 2026) states the intended split: requestDevice() on a consumed adapter rejects with OperationError, on an expired adapter returns a lost device; the spec steps had never set the 'consumed' state.",
+      "quote": "But this never actually happens in the steps. … For consumed adapters we reject with OperationError, for expired adapters we return lost device.",
+      "loc": {
+        "heading": "Description",
+        "lines": [
+          225,
+          243
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "A spec contributor explains that reusing a consumed adapter is a deterministic program error, whereas expiry can happen any time and is funnelled into device-lost handling.",
+      "quote": "\"consumed\" is a deterministic result of creating a device, and thus attempting to reuse it is an error in the program - a program that doesn't hit this error should never hit it and doesn't have to catch it. … In order to make that handling easier we return a lost device in order to funnel into the application's device-lost handling",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          282,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "As of Sep 2026 Firefox and Safari did not pass the conformance test and hand out multiple devices from one adapter.",
+      "quote": "Firefox and Safari are not passing the test (they will give you multiple devices from one adapter)",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          341,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "Working-group minutes record that Chromium throws OperationError on a second requestDevice() from the same adapter, the intended behaviour, and that the CTS test checks it.",
+      "quote": "KN: in Chromium I get an OperationError doing this, which is the intended behavior.",
+      "loc": {
+        "heading": "Activity",
+        "lines": [
+          378,
+          378
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "A gpuweb maintainer states browsers may expose limits below the hardware's, are required to bucket limits and features to limit fingerprinting, and have implementation limits (maxBindGroups 4 in Chromium then).",
+      "quote": "Browser can expose any limits lower than what the hardware supports, and for a variety of reasons. They are required to bucket limits and features to limit the amount of fingerprinting exposed, they could have implementation limits (for example maxBindGroups:4 in Chromium at the moment), and any other reason.",
+      "loc": {
+        "heading": "GPUAdapter.limits seems unable to detect the true capabilities of the GPU",
+        "lines": [
+          271,
+          271
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "The reporter observed different adapter limits across browsers (Mar 2024): Firefox 64 uniform buffers per stage and 16 vertex buffers, Chromium 12 and 8.",
+      "quote": "Firefox provides 64 UniformBuffersPerShaderStages and 16 VertexBuffers. Chromium only provides 12 and 8.",
+      "loc": {
+        "heading": "GPUAdapter.limits seems unable to detect the true capabilities of the GPU",
+        "lines": [
+          350,
+          350
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "The reporter says defaults should stay conservative for older hardware, and that higher values are available in Firefox through requiredLimits in requestDevice().",
+      "quote": "The default value should be set conservatively to be compatible with older hardware. … Firefox can pass requiredLimits in requestDevice() to support larger values.",
+      "loc": {
+        "heading": "GPUAdapter.limits seems unable to detect the true capabilities of the GPU",
+        "lines": [
+          409,
+          409
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "What does requestDevice() on an already-consumed adapter do?",
+      "facts": [
+        "F20",
+        "F28",
+        "F31"
+      ],
+      "note": "toji.dev (Oct 2024) says it returns a lost device; the gpuweb issue and WG minutes (Sep 2026) say it rejects with OperationError, a lost device being only for expired adapters"
+    },
+    {
+      "id": "X2",
+      "topic": "Does requestDevice() always resolve to a GPUDevice?",
+      "facts": [
+        "F19",
+        "F22",
+        "F28"
+      ],
+      "note": "toji.dev says it always returns a GPUDevice (then itself notes rejection for invalid features/limits); the issue says a consumed adapter rejects"
+    },
+    {
+      "id": "X3",
+      "topic": "Implementations differ on adapter reuse",
+      "facts": [
+        "F30",
+        "F31"
+      ],
+      "note": "Chromium rejects a second device; Firefox and Safari return multiple devices from one adapter (Sep 2026)"
+    }
+  ]
+}

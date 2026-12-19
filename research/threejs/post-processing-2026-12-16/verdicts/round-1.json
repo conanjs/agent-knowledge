@@ -1,0 +1,1329 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 3.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "### 2.1 Render targets",
+      "role": 2
+    },
+    {
+      "heading": "### 2.2 The WebGL side: `EffectComposer` and passes",
+      "role": 2
+    },
+    {
+      "heading": "### 2.3 The WebGPU side: `RenderPipeline` and effect nodes",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "### 3.1 `EffectComposer` at r187, step by step",
+      "role": 3
+    },
+    {
+      "heading": "### 3.2 `RenderPipeline` at r187, step by step",
+      "role": 3
+    },
+    {
+      "heading": "### 3.3 r187 `WebGLRenderer.setEffects()`",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^m-howto]",
+      "url": "https://threejs.org/manual/pages/how-to-use-post-processing.html",
+      "cache": "cache/7ff7f5653811.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: the project's own manual on threejs.org, claims are about three.js"
+    },
+    {
+      "ref": "[^m-pp]",
+      "url": "https://threejs.org/manual/pages/post-processing.html",
+      "cache": "cache/2cde85580221.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own manual"
+    },
+    {
+      "ref": "[^m-rt]",
+      "url": "https://threejs.org/manual/pages/rendertargets.html",
+      "cache": "cache/ca8f78277914.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own manual"
+    },
+    {
+      "ref": "[^m-webgpu-pp]",
+      "url": "https://threejs.org/manual/pages/webgpu-postprocessing.html",
+      "cache": "cache/6bbbb870cf97.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own manual"
+    },
+    {
+      "ref": "[^m-color]",
+      "url": "https://threejs.org/manual/pages/color-management.html",
+      "cache": "cache/3b86ed0227b2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own manual"
+    },
+    {
+      "ref": "[^rt-docs]",
+      "url": "https://threejs.org/docs/pages/RenderTarget.html",
+      "cache": "cache/dc2fe7bcc421.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own API docs (living, no release number on the page)"
+    },
+    {
+      "ref": "[^wgl-rt-docs]",
+      "url": "https://threejs.org/docs/pages/WebGLRenderTarget.html",
+      "cache": "cache/65357d081831.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own API docs"
+    },
+    {
+      "ref": "[^ec-docs]",
+      "url": "https://threejs.org/docs/pages/EffectComposer.html",
+      "cache": "cache/6587c65dccff.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own API docs"
+    },
+    {
+      "ref": "[^docs-index]",
+      "url": "https://threejs.org/docs/",
+      "cache": "cache/243360cc2990.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own API docs index (living, no release number on the page)"
+    },
+    {
+      "ref": "[^ec-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/postprocessing/EffectComposer.js",
+      "cache": "cache/30e8ee9bc564.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: project's own repository, source at tag r187"
+    },
+    {
+      "ref": "[^pass-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/postprocessing/Pass.js",
+      "cache": "cache/e52c80f2c6be.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^outpass-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/postprocessing/OutputPass.js",
+      "cache": "cache/09212741fac6.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^renderer-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/renderers/WebGLRenderer.js",
+      "cache": "cache/59bb81c04114.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^rp-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/renderers/common/RenderPipeline.js",
+      "cache": "cache/cb5b4f8f014f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^pp-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/renderers/common/PostProcessing.js",
+      "cache": "cache/072cc325aca4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^passnode-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/nodes/display/PassNode.js",
+      "cache": "cache/426d55adce26.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^bloom-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/tsl/display/BloomNode.js",
+      "cache": "cache/978e9e4918f0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^fxaa-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/tsl/display/FXAANode.js",
+      "cache": "cache/80d08c35b2f8.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^smaa-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/tsl/display/SMAANode.js",
+      "cache": "cache/f8f83acbb00d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^traa-src]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/jsm/tsl/display/TRAANode.js",
+      "cache": "cache/b30f40b4ef38.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: source at tag r187"
+    },
+    {
+      "ref": "[^ex-fxaa]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/webgl_postprocessing_fxaa.html",
+      "cache": "cache/29b7512833d7.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: official example at tag r187"
+    },
+    {
+      "ref": "[^ex-bloom]",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/webgpu_postprocessing_bloom.html",
+      "cache": "cache/5d0b42b86c0b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: official example at tag r187"
+    },
+    {
+      "ref": "[^migration]",
+      "url": "https://github.com/mrdoob/three.js/wiki/Migration-Guide",
+      "cache": "cache/af1467f1ef69.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "three.js",
+      "rank_basis": "tier B, rule 2: the project's own repository wiki (page edited Dec 15, 2026; already holds a 187 -> 188 section)"
+    },
+    {
+      "ref": "[^pm-readme]",
+      "url": "https://github.com/pmndrs/postprocessing",
+      "cache": "cache/c65e12038907.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "pmndrs postprocessing",
+      "rank_basis": "tier B, rule 2: the pmndrs postprocessing project's own repository README; used only for claims about that library"
+    },
+    {
+      "ref": "[^pm-composer]",
+      "url": "https://pmndrs.github.io/postprocessing/public/docs/class/src/core/EffectComposer.js~EffectComposer.html",
+      "cache": "cache/ab35de9a5be1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "pmndrs postprocessing",
+      "rank_basis": "tier B, rule 2: the project's own API docs"
+    },
+    {
+      "ref": "[^pm-aa-wiki]",
+      "url": "https://github.com/pmndrs/postprocessing/wiki/Antialiasing",
+      "cache": "cache/fb56fd542995.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "pmndrs postprocessing",
+      "rank_basis": "tier B, rule 2: the project's own repository wiki (edited Mar 23, 2022); cited only in role 6 and only for pmndrs claims"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 3,
+    "factual_grounding": 2,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 53,
+    "checked_roles_1_5": 53,
+    "claims_role_6": 25,
+    "checked_role_6": 25,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The three.js manual describes the usual approach: the scene is first rendered to a render target, \"a buffer in the video card's memory\", then passes apply filters before rendering to the screen",
+      "source": "[^m-howto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "First, the scene is rendered to a render target which represents a buffer in the video card's memory.",
+      "note": ""
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "EffectComposer manages a chain of passes, runs them in order of addition/insertion, and can only be used with WebGLRenderer",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Post-processing passes are executed in order of their addition/insertion. ... This module can only be used with {@link WebGLRenderer}.",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "RenderPipeline replaces EffectComposer for WebGPURenderer; the loop calls renderPipeline.render() instead of renderer.render()",
+      "source": "[^m-webgpu-pp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The instance of `RenderPipeline` replaces the previous instance of `EffectComposer`.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "The composer leaves that [tone mapping, then sRGB conversion] to a pass you add (OutputPass); RenderPipeline does it automatically at the end of the effect chain",
+      "source": "[^m-webgpu-pp]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "Searched m-webgpu-pp for OutputPass, composer, tone mapping: only \"tone mapping and color space conversion are automatically applied at the end of your effect chain\"; OutputPass not found.",
+      "note": "The RenderPipeline half is supported; the EffectComposer/OutputPass half is not on the cited page. It is true per m-howto and outpass-src, which this sentence does not cite."
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "A RenderTarget is a buffer where the video card draws pixels for a scene rendered in the background, used e.g. for post-processing",
+      "source": "[^rt-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A render target is a buffer where the video card draws pixels for a scene that is being rendered in the background.",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "WebGLRenderTarget is a render target used with WebGLRenderer; chain EventDispatcher -> RenderTarget; constructor takes RenderTarget~Options",
+      "source": "[^wgl-rt-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "EventDispatcher → RenderTarget → WebGLRenderTarget A render target used in context of WebGLRenderer.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "texture is the default color attachment, textures one per attachment; count sets attachments, 0 is depth-only with WebGPURenderer",
+      "source": "[^rt-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Defines the number of color attachments. Use 0 for a depth-only render target (WebGPURenderer).",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The composer owns two render targets used as read buffer and write buffer",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A reference to the internal read buffer. Passes usually read the previous render result from this buffer.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Every pass extends Pass, which defines enabled, needsSwap, clear, renderToScreen; Pass.js also exports FullScreenQuad",
+      "source": "[^pass-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Abstract base class for all post processing passes. ... export { Pass, FullScreenQuad };",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "RenderPass normally first, OutputPass usually last, ShaderPass for custom shaders, CopyShader copies read buffer to write buffer and is starting code",
+      "source": "[^m-howto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`OutputPass` is usually the last pass in the chain which performs sRGB color space conversion and tone mapping.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The r187 docs list, among the post-processing addons, FXAAPass, SMAAPass, SSAARenderPass, TAARenderPass, UnrealBloomPass, OutputPass, RenderPass and ShaderPass",
+      "source": "[^docs-index]",
+      "verdict": "overstates",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "Postprocessing ... FXAAPass ... OutputPass ... RenderPass ... SMAAPass SSAARenderPass ... ShaderPass TAARenderPass ... UnrealBloomPass (searched the page for r187/r18x: not found)",
+      "note": "The list is correct, but the living docs index carries no release number, and the cached Migration Guide already has a 187 -> 188 section, so the page read on 2026-12-16 cannot be called the r187 docs. Version gap in role 2."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "RenderPipeline lives in core; outputNode is the final output, usually the last node of the chain; outputColorTransform switches the default output transform",
+      "source": "[^rp-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A node which defines the final output of the rendering pipeline. This is usually the last node in a chain of effect nodes.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "PostProcessing is deprecated since r183, extends RenderPipeline, warns once that it was renamed, will be removed",
+      "source": "[^pp-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@deprecated since r183. Use {@link RenderPipeline} instead. PostProcessing has been renamed to RenderPipeline.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "PassNode is the render (beauty) pass, can provide MRT outputs; scope decides color or depth; pass() color, depthPass() depth",
+      "source": "[^passnode-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Represents a render pass (sometimes called beauty pass) in context of post processing.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Effects are composed by passing one node to the next and assigning the final node to outputNode; fxaa and traa come from addon files",
+      "source": "[^m-webgpu-pp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const rgbShiftPass = rgbShift( dotScreenPass ); ... renderPipeline.outputNode = rgbShiftPass;",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Construction copies the pixel ratio; without a target creates WebGLRenderTarget(w*pr, h*pr, { type: HalfFloatType }); with one stores its width/height; target and clone become the buffers",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "renderTarget = new WebGLRenderTarget( this._width * this._pixelRatio, this._height * this._pixelRatio, { type: HalfFloatType } );",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "addPass() and insertPass() call pass.setSize( width * pixelRatio, height * pixelRatio )",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pass.setSize( this._width * this._pixelRatio, this._height * this._pixelRatio );",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "render(): own delta if none, skips disabled passes, sets renderToScreen for last enabled pass, swaps on needsSwap, restores previous target",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pass.renderToScreen = ( this.renderToScreen && this.isLastEnabledPass( i ) );",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "With a normal render target bound, WebGLRenderer uses NoToneMapping and the working color space instead of outputColorSpace",
+      "source": "[^renderer-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if ( _currentRenderTarget === null || _currentRenderTarget.isXRRenderTarget === true ) { toneMapping = _this.toneMapping;",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "OutputPass reads readBuffer.texture and toneMappingExposure, rebuilds defines on change (SRGB_TRANSFER, tone-mapping define), binds null when renderToScreen else writeBuffer",
+      "source": "[^outpass-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if ( ColorManagement.getTransfer( this._outputColorSpace ) === SRGBTransfer ) this.material.defines.SRGB_TRANSFER = '';",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On each render(), a changed toneMapping or outputColorSpace sets needsUpdate; when true the full-screen material is rebuilt",
+      "source": "[^rp-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if ( this._toneMapping !== this.renderer.toneMapping ) { this._toneMapping = this.renderer.toneMapping; this.needsUpdate = true;",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "outputColorTransform true wraps renderOutput(outputNode, toneMapping, outputColorSpace); false passes values in context; during the quad draw sets NoToneMapping and working color space, disables XR, restores",
+      "source": "[^rp-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "outputNode = renderOutput( outputNode, toneMapping, outputColorSpace );",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Each frame PassNode reads getDrawingBufferSize (or XR size) and setSize multiplies by resolution scale; samples = options.samples or renderer.samples",
+      "source": "[^passnode-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this.renderTarget.samples = this.options.samples === undefined ? renderer.samples : this.options.samples;",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "The pass creates a DepthTexture named depth when its scope is depth or options.depthBuffer !== false; getTextureNode('depth') without one throws",
+      "source": "[^passnode-src]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "if ( options.depthTexture !== undefined ) { depthTexture = options.depthTexture; } else { depthTexture = new DepthTexture();",
+      "note": "Dropped condition: when options.depthTexture is given the pass uses that texture (renamed 'depth') instead of creating one. The throw part entails (getTexture throws 'Depth texture is not available for this pass.')."
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "setMRT( mrt( { output, velocity } ) ) adds outputs; depth needs no MRT entry; outputs read with getTextureNode('<name>')",
+      "source": "[^m-webgpu-pp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there is no need to configure it as a MRT output. You get it for free in your default output pass if you request it in your app.",
+      "note": "Heading labels this step 'at r187' while the manual is a living page; see the structure WARN."
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "BloomNode reads getDrawingBufferSize each render; internal targets half resolution, 5 mips, HalfFloatType without depth",
+      "source": "[^bloom-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this._resolutionScale = 0.5; ... this._nMips = 5; ... new RenderTarget( 1, 1, { depthBuffer: false, type: HalfFloatType } );",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "setEffects() documented, errors and returns on UnsignedByteType, warns on OutputPass; non-UnsignedByteType creates WebGLOutput with canvas size, antialias, depth, stencil",
+      "source": "[^renderer-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "output = new WebGLOutput( _outputBufferType, canvas.width, canvas.height, antialias, depth, stencil );",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The FXAA example renders 100 instanced flat-shaded red tetrahedrons, left without FXAA, right with; WebGLRenderer() without antialias, setPixelRatio(devicePixelRatio), autoClear false",
+      "source": "[^ex-fxaa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const mesh = new THREE.InstancedMesh( geometry, material, 100 ); ... renderer = new THREE.WebGLRenderer(); ... renderer.autoClear = false;",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Composers share RenderPass and OutputPass; only composer2 adds FXAAPass after OutputPass; same setSize values on resize; scissor halves each frame",
+      "source": "[^ex-fxaa]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "composer1.setSize( container.offsetWidth, container.offsetHeight ); composer2.setSize( container.offsetWidth, container.offsetHeight );",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Bloom example imports, WebGPURenderer({ antialias: true }), ReinhardToneMapping; pass() config only relevant with MSAA and optional",
+      "source": "[^ex-bloom]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "// below optimized config is only relevant when using MSAA and also optional. // store no multisampled data and only resolve color",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Output is scenePassColor.add(bloomPass); starting values 0/1/0/1; GUI changes uniforms; resize only updates camera and renderer.setSize; renderPipeline.render() each frame",
+      "source": "[^ex-bloom]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "renderPipeline.outputNode = scenePassColor.add( bloomPass ); ... threshold: 0, strength: 1, radius: 0, exposure: 1",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "This is the manual's setup for effects such as FXAA (FXAANode) or color grading (Lut3DNode) that must run after tone mapping and color conversion",
+      "source": "[^m-webgpu-pp]",
+      "verdict": "overstates",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "Sometimes you want full control ... For example if you want to apply FXAA with `FXAANode` or color grading with `Lut3DNode`, you can disable automatic tone mapping",
+      "note": "The page has a MUST only for FXAA ('FXAA must be computed in sRGB color space'); for Lut3DNode it says 'if you want ... you can'. The claim puts both under 'must run after'."
+    },
+    {
+      "id": "C33",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "TRAA setup saves beauty and velocity as MRT, depth from default pass; all MRT attachments RGBA16 by default; UnsignedByteType cuts memory and bandwidth by half",
+      "source": "[^m-webgpu-pp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default all attachments are RGBA16 (Half-Float) in precision ... sets its format to RGBA8 which cuts down the memory and bandwidth by half.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "README installs with npm install three postprocessing (three a peer dependency), recommends renderer attributes, RenderPass then EffectPass(BloomEffect), composer.render(); frameBufferType: HalfFloatType",
+      "source": "[^pm-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This library requires the peer dependency three. npm install three postprocessing",
+      "note": "The code block merges the README's two snippets; each part appears on the page."
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "width, height 1,1; format RGBAFormat; type UnsignedByteType; colorSpace NoColorSpace",
+      "source": "[^rt-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "format number | Default is RGBAFormat. | type number | Default is UnsignedByteType. ... colorSpace string | Default is NoColorSpace.",
+      "note": "Values match the living page; the table heading's '(r187)' label is recorded as a separate structure WARN."
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "depthBuffer true; stencilBuffer false; depthTexture null; samples 0 (disables MSAA); count 1; depthTexture instead of renderbuffer; count 0 depth-only with WebGPURenderer",
+      "source": "[^rt-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Instead of saving the depth in a renderbuffer, a texture can be used instead which is useful for further processing e.g. in context of post-processing.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "resolveDepthBuffer, storeMultisampledDepthBuffer default true; resolve only relevant in WebGL; store must be kept true in WebGPU when depth sampled",
+      "source": "[^rt-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Must be kept true in WebGPU when the depth texture of a multisampled render target is sampled (e.g. by depth-based post-processing effects)",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "storeMultisampledColorBuffer default true; false is the recommended setting for fully redrawn scene passes; must be kept true when data needed after the pass",
+      "source": "[^rt-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "is the recommended setting for render targets that are fully redrawn each frame and whose output is only accessed via the resolved textures",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Pass defaults enabled true, needsSwap true, clear false, renderToScreen false; \"The last pass ... gets automatically rendered to screen, no matter how this property is configured\"",
+      "source": "[^pass-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The last pass in the composers pass chain gets automatically rendered to screen, no matter how this property is configured.",
+      "note": "Quote is accurate, but the r187 render() code contradicts it (see the KB-17 conflict): the doc repeats in role 5 a statement it calls simplified in §6.10."
+    },
+    {
+      "id": "C40",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "EffectComposer.renderToScreen defaults to true",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Whether the final pass is rendered to the screen (default framebuffer) or not. ... @default true",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "setSize takes logical pixels times stored ratio; setPixelRatio stores and calls setSize; reset() without target re-reads size and ratio and rebuilds buffers",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@param {number} width - The width in logical pixels.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "OutputPass: in most cases included at the end; a pass requiring sRGB input such as FXAA must follow it; settings extracted from the renderer",
+      "source": "[^outpass-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a pass requires sRGB input (e.g. like FXAA), the pass must follow `OutputPass` in the pass chain.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Since r155 the OutputPass constructor has no parameters anymore",
+      "source": "[^migration]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The constructor of OutputPass has no parameters anymore. Color space and tone mapping settings are now extracted from the renderer.",
+      "note": "Under the 154 -> 155 heading."
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "new RenderPipeline(renderer, outputNode = vec4(0,0,1,1)); WebGPURenderer only; outputColorTransform true by default, must be disabled for post-tone-mapping effects like FXAA; false requires RenderOutputNode",
+      "source": "[^rp-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is enabled by default but it must be disabled for effects that expect to be executed after tone mapping and color space conversion.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "needsUpdate must be true when output node changes; app must use the pipeline's render(); renderAsync() deprecated (r181) for render() with await renderer.init()",
+      "source": "[^rp-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "RenderPipeline: \"renderAsync()\" has been deprecated. Use \"render()\" and \"await renderer.init();\" when creating the renderer.' ); // @deprecated r181",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "bloom(node, strength=1, radius=0, threshold=0); smoothWidth 0.01; setResolutionScale(1) full resolution; radius must be in [0,1]; selective bloom via emissive MRT",
+      "source": "[^bloom-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The radius of the bloom. Must be in the range `[0,1]`.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "fxaa(node) requires sRGB input so tone mapping and color space conversion must happen before",
+      "source": "[^fxaa-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This node requires sRGB input so tone mapping and color space conversion must happen before the anti-aliasing.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "smaa(node), preset SMAA 1x Medium; should be applied before sRGB; better than FXAA but more expensive",
+      "source": "[^smaa-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Unlike FXAA, this node should be applied before converting colors to sRGB. SMAA should produce better results than FXAA but is also more expensive to execute.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "traa defaults depthThreshold 0.0005, edgeDepthDiff 0.001, maxVelocityLength 128, useSubpixelCorrection true; MSAA must be disabled; jitter as view offset from 32 Halton offsets",
+      "source": "[^traa-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Note: MSAA must be disabled when TRAA is in use.",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WebGLRenderer antialias ('Whether to use the default MSAA or not') defaults to false and is passed as a context attribute",
+      "source": "[^renderer-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@property {boolean} [antialias=false] Whether to use the default MSAA or not.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Since r138 multisampling means a WebGLRenderTarget with samples greater than 0",
+      "source": "[^migration]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "WebGLMultisampleRenderTarget has been removed. To use multisampling as before, use WebGLRenderTarget and set the new samples property to a value greater 0.",
+      "note": "Under the 137 -> 138 heading."
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WebGL breaking changes r105, r138, r153, r155, r162, r175, r187",
+      "source": "[^migration]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "EffectComposer.setSize() now respects the pixel ratio. An instance of EffectComposer can now be resized with the same width and height values like WebGLRenderer.",
+      "note": "Each item checked under its version heading (r104 -> r105, 137 -> 138, 152 -> 153, 154 -> 155, r161 -> r162, 174 -> 175, 186 -> 187)."
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "WebGPU/TSL breaking changes r168, r179, r181, r182, r183",
+      "source": "[^migration]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For example instead of doing outputPass.fxaa() it is now fxaa( outputPass ).",
+      "note": "Each item checked under its version heading."
+    },
+    {
+      "id": "C54",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Since r155 inline tone mapping only works when rendering to screen; with post-processing OutputPass must apply it",
+      "source": "[^migration]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "only works when rendering to screen now (similar to WebGLRenderer.outputColorSpace). In context of post processing, use OutputPass to apply tone mapping and color space conversion.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "A misconfigured output color space makes the entire scene appear darker, and increasing/decreasing lighting does not solve it",
+      "source": "[^m-color]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "When the renderer's output color space is misconfigured, the entire scene may appear darker (e.g. missing conversion to sRGB)",
+      "note": "The page says 'may appear'; the doc writes 'makes ... appear'."
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The manual names a double conversion to sRGB with post-processing as a cause of the entire scene appearing lighter",
+      "source": "[^m-color]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "or lighter (e.g. a double conversion to sRGB with post-processing).",
+      "note": ""
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The renderer's antialias flag is a WebGL context attribute",
+      "source": "[^renderer-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const contextAttributes = { alpha: true, depth, stencil, antialias,",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The composer's automatic buffers are created with only { type: HalfFloatType }",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "{ type: HalfFloatType } );",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "so their samples keep the RenderTarget default of 0, which disables MSAA",
+      "source": "[^rt-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The number of MSAA samples. A value of 0 disables MSAA. Default is 0.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "pmndrs wiki: default WebGL antialiasing has no effect in post-processing pipelines, recommends antialias: false",
+      "source": "[^pm-aa-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default WebGL antialiasing solution has no effect in post processing pipelines because it only applies to the canvas.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The post-processing manual resizes with composer.setSize(canvas.width, canvas.height)",
+      "source": "[^m-pp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "+ composer.setSize(canvas.width, canvas.height);",
+      "note": "Disagreement claim: arbitrated by ec-src and migration (both Rank 1)."
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The r187 source documents setSize width and height as logical pixels and multiplies them by the stored pixel ratio",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "const effectiveWidth = this._width * this._pixelRatio;",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Pass the same values as renderer.setSize(), as the r105 migration note says",
+      "source": "[^migration]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An instance of EffectComposer can now be resized with the same width and height values like WebGLRenderer.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The composer copies getPixelRatio() once in its constructor and setSize() uses the stored copy",
+      "source": "[^ec-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this._pixelRatio = renderer.getPixelRatio();",
+      "note": "reset() also re-reads it; the doc names reset() in its fix."
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The manual says OutputPass is usually the last pass",
+      "source": "[^m-howto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`OutputPass` is usually the last pass in the chain",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The r187 source adds that a pass needing sRGB input, such as FXAA, must follow OutputPass",
+      "source": "[^outpass-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a pass requires sRGB input (e.g. like FXAA), the pass must follow `OutputPass` in the pass chain.",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "PostProcessing was renamed to RenderPipeline in r183; at r187 a deprecated subclass that warns once and will be removed",
+      "source": "[^pp-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This class is a wrapper for backward compatibility and will be removed in a future version.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "pmndrs README: toneMapping should be NoToneMapping and high-precision buffers enabled, otherwise colors mapped to [0,1]; ToneMappingEffect at the end",
+      "source": "[^pm-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the toneMapping setting on the renderer should be set to NoToneMapping (default) and high precision frame buffers should be enabled.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "pmndrs stores intermediate results in UnsignedByteType sRGB buffers by default; clamped, banding; HalfFloatType preferred for HDR-like workflows on desktop",
+      "source": "[^pm-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Linear, high precision HalfFloatType buffers don't have these issues and are the preferred option for HDR-like workflows on desktop devices.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "pmndrs composer multisampling defaults to 0 and requires WebGL 2; frameBufferType defaults to UnsignedByteType, HalfFloatType recommended if possible",
+      "source": "[^pm-composer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "options.frameBufferType | TextureDataType | optional default: UnsignedByteType | The type of the internal frame buffers. It's recommended to use HalfFloatType if possible.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "pmndrs EffectPass automatically organizes and merges effects, minimizing render operations",
+      "source": "[^pm-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This library provides an EffectPass which automatically organizes and merges any given combination of effects. This minimizes the amount of render operations",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Three's WebGPU stack combines effects if possible, reducing render passes",
+      "source": "[^m-webgpu-pp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The system combines effects if possible which reduces the overall number of render passes.",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "pmndrs MSAA may produce visual artifacts with depth-based effects such as SSAO",
+      "source": "[^pm-aa-wiki]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it may produce visual artifacts when used with depth-based effects such as SSAO.",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "sRGB makes better use of limited precision: 8 bits often suffice for sRGB, >=12 bits may be required for Linear-sRGB",
+      "source": "[^m-color]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In the closed domain, 8 bits often suffice for sRGB whereas ≥12 bits (half float) may be required for Linear-sRGB.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The EffectComposer docs page says the last pass is automatically rendered to screen",
+      "source": "[^ec-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The last pass is automatically rendered to screen.",
+      "note": "Disagreement claim; arbitrated by ec-src code."
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The manual says 'The last enabled pass'",
+      "source": "[^m-howto]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The last enabled pass in the chain is automatically rendered to the screen.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The render-targets manual says WebGLRenderTarget creates 2 textures, a color and a depth/stencil texture",
+      "source": "[^m-rt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "By default WebGLRenderTarget creates 2 textures. A color texture and a depth/stencil texture.",
+      "note": "Disagreement claim; arbitrated by rt-docs (Rank 1). The next, unmarked sentence calls rt-docs 'the r187 docs', a version the living page does not show."
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "The color-management manual says 'When using post-processing, this requires OutputPass' without naming a renderer",
+      "source": "[^m-color]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The conversion is defined by (`WebGLRenderer.outputColorSpace`). When using post-processing, this requires OutputPass.",
+      "note": "The preceding sentence names WebGLRenderer.outputColorSpace, so 'without naming a renderer' is loose, but the caveat about RenderPipeline holds."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Which pass renders to screen: 'the last pass ... no matter how this property is configured' (Pass.js and EffectComposer docs/header comments) vs. render() giving renderToScreen only to the last enabled pass and only when composer.renderToScreen is true",
+      "winner": "[^ec-src] rank 1 (r187 render() code)",
+      "loser": "[^pass-src] rank 1 (JSDoc comment), [^ec-docs] rank 1",
+      "where_loser_is": "## 5. Reference & invariants (§5.2, stated as fact) and ## 6 (§6.10, arbitrated)",
+      "ok": false
+    },
+    {
+      "topic": "composer.setSize() arguments: canvas.width/height (manual) vs. logical pixels",
+      "winner": "[^ec-src] rank 1, [^migration] rank 1",
+      "loser": "[^m-pp] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.4)",
+      "ok": true
+    },
+    {
+      "topic": "WebGLRenderTarget default attachments: 2 textures incl. depth/stencil (manual) vs. depthTexture null, stencilBuffer false",
+      "winner": "[^rt-docs] rank 1",
+      "loser": "[^m-rt] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.10)",
+      "ok": true
+    },
+    {
+      "topic": "'When using post-processing, this requires OutputPass' vs. RenderPipeline and setEffects() converting by themselves",
+      "winner": "[^rp-src] rank 1, [^renderer-src] rank 1",
+      "loser": "[^m-color] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.10)",
+      "ok": true
+    },
+    {
+      "topic": "Renderer antialias has no effect in post-processing pipelines (pmndrs wiki, 2022) vs. r187 WebGLOutput receiving antialias",
+      "winner": "[^renderer-src] rank 1 for three.js r187",
+      "loser": "[^pm-aa-wiki] rank 1 (scope: pmndrs postprocessing)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (§6.3)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 1. Mental model",
+      "rule": "grounding",
+      "evidence": "C4: 'The composer leaves that to a pass you add (OutputPass)' cites only [^m-webgpu-pp], which never mentions OutputPass or the composer's output step. Unsupported in role 1."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 2. Concept architecture",
+      "rule": "grounding",
+      "evidence": "C11: 'The r187 docs list ...' cites the living docs index, which shows no release number; the cached Migration Guide (edited Dec 15, 2026) already has a '187 → 188' section. Version gap."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 4. Worked examples",
+      "rule": "grounding",
+      "evidence": "C32: the claim says FXAA and Lut3DNode color grading 'must run after tone mapping and color conversion'; [^m-webgpu-pp] gives a must only for FXAA and says for Lut3DNode 'if you want ... you can disable'."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "## 5. Reference & invariants",
+      "rule": "KB-17",
+      "evidence": "§5.2 states as reference fact the Pass.js comment 'The last pass ... gets automatically rendered to screen, no matter how this property is configured'. The r187 render() code ([^ec-src]) contradicts it: `pass.renderToScreen = ( this.renderToScreen && this.isLastEnabledPass( i ) )`. §6.10 already calls the same statement simplified, but the losing claim still sits in role 5."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C24: 'The pass creates a DepthTexture named depth when ...' drops the options.depthTexture case, in which PassNode uses the given texture instead of creating one."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "structure",
+      "evidence": "Headings '### 5.1 RenderTarget options (r187)' and '### 3.2 RenderPipeline at r187' (step 5), and the unmarked sentence 'The r187 docs give ...' in §6.10, tie facts from living threejs.org docs and manual pages to r187. Those pages show no release number, and the Migration Guide shows r188 exists."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C55: §6.1 writes that a misconfigured output color space 'makes' the scene appear darker; [^m-color] says it 'may appear darker'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "Role 4 restates official example code and manual snippets. None of them shows a run with an observed output (rendered result, console output, measured size), so the section explains the mechanism rather than demonstrating it."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## Summary",
+      "rule": "citation",
+      "evidence": "The Version note says pmndrs claims are 'not tied to 6.39.6'; the number 6.39.6 appears in no saved page, and the line carries no source."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 1. Mental model",
+      "action": "Cite the OutputPass half separately: 'The composer leaves that to a pass you add (`OutputPass`) ✅[^m-howto][^outpass-src]; `RenderPipeline` does it automatically at the end of the effect chain ✅[^m-webgpu-pp].' m-howto: '`OutputPass` is usually the last pass in the chain which performs sRGB color space conversion and tone mapping.'"
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "In §2.2, replace 'The r187 docs list' with 'The three.js docs (read 2026-12-16) list'. Or cite the r187 source tree for the pass files instead of the living docs index."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "In §4.3, reword to: 'This is the manual's setup when you want full control over when the output transform runs, for example FXAA (`FXAANode`), which must be computed in sRGB, or color grading (`Lut3DNode`) ✅[^m-webgpu-pp].' Do not put a must on Lut3DNode."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In §5.2, qualify the Pass.js quote: add 'In the r187 code, `render()` sets `renderToScreen` only on the last enabled pass, and only when `composer.renderToScreen` is true (§3.1 step 4) ✅[^ec-src]', or move the quote to §6.10 next to the EffectComposer docs line."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In §3.2 step 4, write: 'The pass attaches a depth texture named `depth` (the `options.depthTexture` you pass, otherwise a new `DepthTexture`) when its scope is depth or when `options.depthBuffer !== false` ✅[^passnode-src].'"
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "Rename '### 5.1 `RenderTarget` options (r187)' to '### 5.1 `RenderTarget` options (docs read 2026-12-16)'. In §6.10, change 'The r187 docs give' to 'The RenderTarget docs give'. For §3.2 step 5, say it comes from the living WebGPU manual, or cite PassNode.js r187 for the MRT/depth behaviour."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In §6.1, write 'can make \"the entire scene\" appear darker' (the page says 'may appear') ✅[^m-color]."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Add at least one real run: for example, run the FXAA or bloom example at r187 and record the output (render-target sizes after composer.setSize() at pixel ratio 2, or the console warning from new PostProcessing()), with runtime and date. Alternatively, label the section as source example walkthroughs."
+    },
+    {
+      "section": "## Summary",
+      "action": "Remove '6.39.6' from the Version note, or cite the saved page that names that release (none of the cached pages does)."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 78,
+    "claims": 78,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

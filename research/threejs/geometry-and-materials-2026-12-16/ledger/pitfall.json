@@ -1,0 +1,981 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong with three.js r187 geometry, materials, transparency, lights and shadows, why, and what are the common misconceptions, each with its harm and its fix?",
+  "terms": [
+    "transparent",
+    "opacity",
+    "depthWrite",
+    "depthTest",
+    "alphaTest",
+    "alphaHash",
+    "forceSinglePass",
+    "DoubleSide",
+    "needsUpdate",
+    "setDrawRange",
+    "computeBoundingSphere",
+    "updateRanges",
+    "onBeforeCompile",
+    "customProgramCacheKey",
+    "useLegacyLights",
+    "decay",
+    "bias",
+    "normalBias",
+    "mapSize",
+    "radius",
+    "PCFShadowMap",
+    "PCFSoftShadowMap",
+    "DirectionalLight.target"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/transparency.html",
+      "cache": "cache/cf8f58673dce.txt",
+      "fetched": "2026-12-16T08:41:38Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org); page carries no version mark",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/mrdoob/three.js/wiki/Migration-Guide",
+      "cache": "cache/af1467f1ef69.txt",
+      "fetched": "2026-12-16T08:41:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository wiki, Migration Guide)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/docs/pages/DirectionalLight.html",
+      "cache": "cache/cdcef52fd3dc.txt",
+      "fetched": "2026-12-16T08:41:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/Material.html",
+      "cache": "cache/c9fe99ccd1f9.txt",
+      "fetched": "2026-12-16T08:29:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js API docs on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/manual/pages/how-to-update-things.html",
+      "cache": "cache/c65ece42f757.txt",
+      "fetched": "2026-12-16T08:41:57Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org); page carries no version mark",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/lights/LightShadow.js",
+      "cache": "cache/21f89c926a98.txt",
+      "fetched": "2026-12-16T08:45:37Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source at release tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://discourse.threejs.org/t/updates-to-lighting-in-three-js-r155/53733",
+      "cache": "cache/ad42324c7cef.txt",
+      "fetched": "2026-12-16T08:44:47Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum post; no saved page shows the author's maintainer role, so rule 3 not applied)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The manual explains that depth testing drops a pixel when an earlier-drawn triangle is nearer, which works for opaque surfaces and fails for transparent ones.",
+      "quote": "When the next triangle is drawn, for each pixel if the depth is deeper than the previously recorded depth no pixel is drawn. This works great for opaque things but it fails for transparent things.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          141,
+          144
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "three.js sorts transparent objects such as Mesh back to front, but does not sort individual triangles because that would be too slow.",
+      "quote": "The solution is to sort transparent things and draw the stuff in back before drawing the stuff in front. THREE.js does this for objects like Mesh otherwise the very first example would have failed between cubes with some cubes blocking out others. Unfortunately for individual triangles shorting would be extremely slow.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          146,
+          149
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Within one geometry, triangles are drawn in the order they were built, so nearer triangles drawn first hide the back faces of a transparent mesh depending on view direction.",
+      "quote": "the order they are drawn is the same order they are built in the geometry so depending on which direction we are looking the triangles closer to the camera might get drawn first. In that case the triangles in the back aren't drawn.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          151,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "For a convex transparent object, the manual's workaround is to add it twice: one mesh with a back-side material and one with a front-side material.",
+      "quote": "For a convex object like a sphere or a cube one kind of solution is to add every cube to the scene twice. Once with a material that draws only the back facing triangles and another with a material that only draws the front facing triangles.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          157,
+          160
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "That two-mesh workaround relies on three.js sorting being stable, so the BackSide mesh added first is drawn before the FrontSide mesh at the same position.",
+      "quote": "It assumes that the three.js's sorting is stable. Meaning that because we added the side: THREE.BackSide mesh first and because it's at the exact same position that it will be drawn before the side: THREE.FrontSide mesh.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          182,
+          184
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Two intersecting transparent planes show half a face missing; the manual's fix is to split each plane so nothing intersects, which only suits simple, static intersections.",
+      "quote": "The solution here is to manually split the each pane into 2 panes so that there really is no intersection.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          226,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The split-plane fix only works for simple cases whose intersection does not move.",
+      "quote": "This solution really only works for simple things like 2 planes that are not changing their intersection position.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          269,
+          270
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "An alpha test skips pixels below an alpha threshold, so they write no depth; it suits sharp-edged textures such as leaves or grass.",
+      "quote": "An alpha test is a level of alpha below which three.js will not draw the pixel. If we don't draw a pixel at all then the depth issues mentioned above disappear. For relatively sharp edged textures this works pretty well.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          274,
+          277
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Even with alphaTest, one plane can show white edge lines from the same depth issue; the manual says there is no perfect solution and to tune alphaTest and/or turn transparent off.",
+      "quote": "This is the same depth issue from before. That plane was drawn first so the plane behind is not drawn. There is no perfect solution. Adjust the alphaTest and/or turn off transparent to find a solution that fits your use case.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          363,
+          366
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "To let three.js sort several transparent parts (such as car windows), each part must be its own object.",
+      "quote": "If you want to avoid the sorting issues above you'd have to make each window its own object so that three.js can sort the windows and draw them in the correct order.",
+      "loc": {
+        "heading": "Transparency",
+        "lines": [
+          372,
+          374
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "In r155, WebGLRenderer.useLegacyLights became false by default and was deprecated.",
+      "quote": "WebGLRenderer.useLegacyLights is now set to false by default and deprecated.",
+      "loc": {
+        "heading": "154 → 155",
+        "lines": [
+          631,
+          631
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "In r150, physicallyCorrectLights = true was replaced by useLegacyLights = false.",
+      "quote": "WebGLRenderer.physicallyCorrectLights = true is now WebGLRenderer.useLegacyLights = false.",
+      "loc": {
+        "heading": "149 → 150",
+        "lines": [
+          713,
+          713
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Since r147, PointLight and SpotLight decay defaults to 2, which changes every scene whose point or spot lights set no decay; setting it to 1 restores the old behaviour.",
+      "quote": "The decay property of PointLight and SpotLight has now a physically correct default value (2). This change will affect all scenes using point and spot lights with no defined decay. Set the property back to 1 if you want to restore the previous behavior.",
+      "loc": {
+        "heading": "146 → 147",
+        "lines": [
+          743,
+          743
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Since r149, TwoPassDoubleSide is gone and double-sided transparent materials are drawn in two draw calls by default; forceSinglePass = true turns that off.",
+      "quote": "THREE.TwoPassDoubleSide has been removed. Double-sided, transparent materials are now rendered with two draw calls by default. This behavior can be disabled by setting Material.forceSinglePass to true.",
+      "loc": {
+        "heading": "148 → 149",
+        "lines": [
+          729,
+          729
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Since r151, ShaderMaterial has forceSinglePass true by default, so it does not get the two-pass treatment.",
+      "quote": "ShaderMaterial.forceSinglePass is now true by default.",
+      "loc": {
+        "heading": "150 → 151",
+        "lines": [
+          701,
+          701
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Since r137, changing Material.transparent after the material was first used requires setting needsUpdate to true.",
+      "quote": "Changing Material.transparent after its initial use requires setting needsUpdate to true.",
+      "loc": {
+        "heading": "136 → 137",
+        "lines": [
+          875,
+          875
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "In r159, BufferAttribute.updateRange was replaced by updateRanges with addUpdateRange() and clearUpdateRanges().",
+      "quote": "BufferAttribute.updateRange and InterleavedBuffer.updateRange have been replaced with updateRanges. You can manage multiple update ranges with the new methods addUpdateRange() and clearUpdateRanges().",
+      "loc": {
+        "heading": "r158 → r159",
+        "lines": [
+          603,
+          603
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Since r151, InstancedMesh is frustum culled by default; after moving instances you must call computeBoundingSphere() or culling and ray casting go wrong.",
+      "quote": "InstancedMesh.frustumCulled is now true by default since InstancedMesh now supports bounding volume computations. If you update the transformation of your instances, make sure to call computeBoundingSphere() to recompute the bounding sphere which is required for correct view frustum culling and ray casting.",
+      "loc": {
+        "heading": "150 → 151",
+        "lines": [
+          683,
+          683
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "In r182, PCFSoftShadowMap with WebGLRenderer was deprecated; PCFShadowMap is now soft too.",
+      "quote": "PCFSoftShadowMap with WebGLRenderer is now deprecated. Use PCFShadowMap which is now soft as well.",
+      "loc": {
+        "heading": "181 → 182",
+        "lines": [
+          333,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "In r186, PCFSoftShadowMap with WebGPURenderer was removed; use PCFShadowMap.",
+      "quote": "PCFSoftShadowMap with WebGPURenderer has been removed, see #33987. Use PCFShadowMap which is now soft as well.",
+      "loc": {
+        "heading": "185 → 186",
+        "lines": [
+          249,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "In r183, WebGPURenderer shadows were improved, so shadow bias values once needed against acne may need to be removed or reduced.",
+      "quote": "The shadows in WebGPURenderer have been improved. It might be necessary to remove or decrease shadow bias values that were previously necessary to mitigate shadow acne.",
+      "loc": {
+        "heading": "182 → 183",
+        "lines": [
+          321,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "Only from r188 (after r187) do AmbientLight and HemisphereLight add specular reflections to standard/physical materials; in r187 they do not.",
+      "quote": "AmbientLight and HemisphereLight now also add specular reflections to MeshStandardMaterial and MeshPhysicalMaterial, see #35580. Without an environment map, metals no longer render black",
+      "loc": {
+        "heading": "187 → 188",
+        "lines": [
+          201,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Since r170, Material.type is static and cannot be changed by app code, which affects custom materials or onBeforeCompile code that changed type to force uniform updates.",
+      "quote": "Material.type is now a static property that can't be modified anymore by app-level code. This might effect projects which use custom materials or onBeforeCompile() and modify the type property to trigger/force uniforms updates.",
+      "loc": {
+        "heading": "169 → 170",
+        "lines": [
+          477,
+          477
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "In r157 the GLSL struct GeometricContext was removed, so shaders patched via onBeforeCompile() may need to drop references to it.",
+      "quote": "When you patch shaders via onBeforeCompile() or reuse shader chunks with custom materials, you potentially have to remove references to GeometricContext",
+      "loc": {
+        "heading": "156 → 157",
+        "lines": [
+          617,
+          617
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Since r163, Scene.environment is attenuated with Scene.environmentIntensity; a material's envMapIntensity only scales its own envMap.",
+      "quote": "To attenuate Scene.environment, use the new property Scene.environmentIntensity. The envMapIntensity property of MeshStandardMaterial and MeshPhysicalMaterial now attenuate only the material's envMap.",
+      "loc": {
+        "heading": "162 → r163",
+        "lines": [
+          571,
+          571
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "Since r114, GLTFLoader sets depthWrite to false on transparent materials.",
+      "quote": "GLTFLoader now sets depthWrite to false for transparent materials.",
+      "loc": {
+        "heading": "r113 → r114",
+        "lines": [
+          1174,
+          1174
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Rotating a DirectionalLight has no effect: its direction runs from its position to its target position.",
+      "quote": "A common point of confusion for directional lights is that setting the rotation has no effect. This is because three.js's DirectionalLight is the equivalent to what is often called a 'Target Direct Light' in other applications.",
+      "loc": {
+        "heading": "DirectionalLight",
+        "lines": [
+          17,
+          20
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "The light's target must be added to the scene before a changed target position takes effect.",
+      "quote": "For the target's position to be changed to anything other than the default, it must be added to the scene.",
+      "loc": {
+        "heading": ".target : Object3D",
+        "lines": [
+          76,
+          77
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "alphaHash is an alternative to transparent or alphaTest that approximates blending without sorting problems, at the cost of grain or noise that TAA can reduce.",
+      "quote": "Enables alpha hashed transparency, an alternative to Material#transparent or Material#alphaTest. The material will not be rendered if opacity is lower than a random threshold. Randomization introduces some grain or noise, but approximates alpha blending without the associated problems of sorting.",
+      "loc": {
+        "heading": ".alphaHash : boolean",
+        "lines": [
+          31,
+          34
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "With alphaTest, the material is not rendered where opacity is below the threshold; the default is 0.",
+      "quote": "Sets the alpha value to be used when running an alpha test. The material will not be rendered if the opacity is lower than this value.",
+      "loc": {
+        "heading": ".alphaTest : number (readonly)",
+        "lines": [
+          40,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "alphaToCoverage only works with an MSAA context (renderer created with antialias: true) and smooths alphaTest-clipped edges.",
+      "quote": "Can only be used with MSAA-enabled contexts (meaning when the renderer was created with antialias parameter set to true). Enabling this will smooth aliasing on clip plane edges and alphaTest-clipped edges.",
+      "loc": {
+        "heading": ".alphaToCoverage : boolean",
+        "lines": [
+          47,
+          49
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "blendSrc, blendDst and blendEquation have no effect unless blending is set to CustomBlending.",
+      "quote": "It must be set to CustomBlending if custom blending properties like Material#blendSrc, Material#blendDst or Material#blendEquation should have any effect.",
+      "loc": {
+        "heading": ".blending : NoBlending | NormalBlending | AdditiveBlending | SubtractiveBlending | MultiplyBlending | CustomBlending",
+        "lines": [
+          109,
+          111
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Turning off depthTest also turns off depth writing implicitly.",
+      "quote": "When the depth test is disabled, the depth write will also be implicitly disabled.",
+      "loc": {
+        "heading": ".depthTest : boolean",
+        "lines": [
+          157,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "depthWrite (default true) controls whether the material affects the depth buffer; disabling it helps layer 2D overlays without z artifacts.",
+      "quote": "Whether rendering this material has any effect on the depth buffer. When drawing 2D overlays it can be useful to disable the depth writing in order to layer several things together without creating z-index artifacts.",
+      "loc": {
+        "heading": ".depthWrite : boolean",
+        "lines": [
+          163,
+          166
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Double-sided transparent objects are drawn with two draw calls (back faces then front faces); for flat vegetation this doubles draw calls for no gain, so set forceSinglePass to true.",
+      "quote": "The engine renders double-sided, transparent objects with two draw calls (back faces first, then front faces) to mitigate transparency artifacts. There are scenarios however where this approach produces no quality gains but still doubles draw calls e.g. when rendering flat vegetation like grass sprites. In these cases, set the forceSinglePass flag to true to disable the two pass rendering to avoid performance issues.",
+      "loc": {
+        "heading": ".forceSinglePass : boolean",
+        "lines": [
+          180,
+          184
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "Setting opacity alone does nothing visible: without transparent = true the material stays fully opaque.",
+      "quote": "If the Material#transparent is not set to true, the material will remain fully opaque and this value will only affect its color.",
+      "loc": {
+        "heading": ".opacity : number",
+        "lines": [
+          214,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "With shadowSide null, a FrontSide material casts shadows from its back side, BackSide from its front side, and DoubleSide from both.",
+      "quote": "When Material#side is set to FrontSide, the back side cast shadows. When Material#side is set to BackSide, the front side cast shadows.",
+      "loc": {
+        "heading": ".shadowSide : FrontSide | BackSide | DoubleSide",
+        "lines": [
+          260,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "Transparent materials need special treatment and are rendered after opaque objects.",
+      "quote": "This has an effect on rendering as transparent objects need special treatment and are rendered after non-transparent objects.",
+      "loc": {
+        "heading": ".transparent : boolean",
+        "lines": [
+          337,
+          339
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "Material.needsUpdate = true tells the engine to recompile the material.",
+      "quote": "Setting this property to true indicates the engine the material needs to be recompiled.",
+      "loc": {
+        "heading": ".needsUpdate : boolean",
+        "lines": [
+          204,
+          205
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "When onBeforeCompile is used, customProgramCacheKey identifies its settings so three.js knows whether to reuse a cached shader or recompile; WebGLRenderer only.",
+      "quote": "In case Material#onBeforeCompile is used, this callback can be used to identify values of settings used in onBeforeCompile(), so three.js can reuse a cached shader or recompile the shader for this material as needed. This method can only be used when rendering with WebGLRenderer.",
+      "loc": {
+        "heading": ".customProgramCacheKey() : string",
+        "lines": [
+          404,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "onBeforeCompile works only with WebGLRenderer; the docs recommend WebGPURenderer with node materials and TSL for customizing materials.",
+      "quote": "This method can only be used when rendering with WebGLRenderer. The recommended approach when customizing materials is to use WebGPURenderer with the new Node Material system and TSL.",
+      "loc": {
+        "heading": ".onBeforeCompile( shaderobject : Object, renderer : WebGLRenderer )",
+        "lines": [
+          447,
+          449
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Buffers cannot be resized, only their content updated; resizing is as costly as creating a new geometry.",
+      "quote": "the most important thing to understand is that you cannot resize buffers (this is very costly, basically the equivalent to creating a new geometry). You can however update the content of buffers.",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          35,
+          37
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "If an attribute will grow, pre-allocate a buffer big enough; this caps the geometry's maximum size.",
+      "quote": "you must pre-allocate a buffer large enough to hold any new vertices that may be created. Of course, this also means that there will be a maximum size for your BufferGeometry",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          40,
+          41
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "When an update exceeds the pre-allocated capacity, create a new geometry rather than swapping larger buffers into a rendered one, and dispose the old geometry.",
+      "quote": "If an update exceeds the pre-allocated buffer capacity, create a new geometry instead of replacing attributes with larger buffers on a geometry that has already been rendered. Dispose of the old geometry when it is no longer used to release its GPU resources.",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          44,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "The manual's pattern allocates 500 vertices and draws only some with setDrawRange.",
+      "quote": "We'll allocate space in the buffer for 500 vertices but draw only two at first, using `BufferGeometry.drawRange`.",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          52,
+          53
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "After the first render, changed attribute values need needsUpdate = true on the attribute.",
+      "quote": "If you want to change the position data values after the first render, you need to set the needsUpdate flag like so: positionAttribute.needsUpdate = true; // required after the first render",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          85,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "After changing positions, bounding volumes may need recomputing so frustum culling and helpers work.",
+      "quote": "If you change the position data values after the initial render, you may need to recompute bounding volumes so other features of the engine like view frustum culling or helpers properly work.",
+      "loc": {
+        "heading": "BufferGeometry",
+        "lines": [
+          90,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "Uniform values and GL state parameters such as depthTest and blending can change any time.",
+      "quote": "All uniforms values can be changed freely (e.g. colors, textures, opacity, etc), values are sent to the shader every frame. Also GLstate related parameters can change any time (depthTest, blending, polygonOffset, etc).",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          106,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "Some material properties, including alpha test and transparent, cannot easily be changed once the material has been rendered.",
+      "quote": "The following properties can't be easily changed at runtime (once the material is rendered at least once): … alpha test … transparent",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          110,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F49b",
+      "source": "S5",
+      "summary": "Changing those properties needs a new shader program via material.needsUpdate = true, which can be slow and cause frame-rate hitches.",
+      "quote": "Changes in these require building of new shader program. You'll need to set material.needsUpdate = true Bear in mind this might be quite slow and induce jerkiness in framerate",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          132,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "You can change the material per geometry chunk, but not how the object is divided into chunks.",
+      "quote": "You can freely change the material used for geometry chunks, however you cannot change how an object is divided into chunks (according to face materials).",
+      "loc": {
+        "heading": "Materials",
+        "lines": [
+          140,
+          140
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "InstancedMesh has its own bounding volumes that supersede the geometry's, and they must be recomputed after setMatrixAt().",
+      "quote": "Similar to geometries you have to recompute the bounding box and sphere whenever you change the underlying data. In context of `InstancedMesh`, that happens when you transform instances via `setMatrixAt()`.",
+      "loc": {
+        "heading": "InstancedMesh",
+        "lines": [
+          191,
+          192
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "In r187, shadow bias defaults to 0; very small changes, around 0.0001, may reduce shadow artifacts.",
+      "quote": "Shadow map bias, how much to add or subtract from the normalized depth … when deciding whether a surface is in shadow. … The default is `0`. Very tiny adjustments here (in the order of `0.0001`) … may help reduce artifacts in shadows.",
+      "loc": {
+        "heading": "class LightShadow {",
+        "lines": [
+          48,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "In r187, normalBias (default 0) offsets the shadow lookup along the normal to reduce acne at shallow light angles, at the cost of possibly distorted shadows.",
+      "quote": "the object normal. The default is `0`. Increasing this value can be used to … reduce shadow acne especially in large scenes where light shines onto … geometry at a shallow angle. The cost is that shadows may appear distorted.",
+      "loc": {
+        "heading": "class LightShadow {",
+        "lines": [
+          71,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "In r187, radius above 1 blurs shadow edges; high values cause banding unless mapSize is larger, and radius does nothing with BasicShadowMap.",
+      "quote": "Setting this to values greater than 1 will blur the edges of the shadow. … High values will cause unwanted banding effects in the shadows - a greater … map size will allow for a higher value to be used here before these effects … The property has no effect when the shadow map type is `BasicShadowMap`.",
+      "loc": {
+        "heading": "class LightShadow {",
+        "lines": [
+          81,
+          86
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "In r187, mapSize defaults to 512x512; higher values improve quality at the cost of computation time and must be powers of two.",
+      "quote": "Defines the width and height of the shadow map. Higher values give better quality … shadows at the cost of computation time. Values must be powers of two.",
+      "loc": {
+        "heading": "class LightShadow {",
+        "lines": [
+          102,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "The r155 announcement says useLegacyLights changed default to false, was deprecated, and was planned for removal in r165.",
+      "quote": "The release changes the default of WebGLRenderer.useLegacyLights from true to false and also deprecates the property. Meaning it will be eventually removed from the engine with r165.",
+      "loc": {
+        "heading": "What does that mean for me?",
+        "lines": [
+          30,
+          30
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "Disabling legacy lighting stops the internal PI scaling of light intensities and makes point and spot lights decay physically.",
+      "quote": "Light intensities are not internally scaled by factor PI anymore.",
+      "loc": {
+        "heading": "What does that mean for me?",
+        "lines": [
+          36,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "Apps not already using the new mode have to update light intensities when upgrading to r155.",
+      "quote": "If you are not already disabling the legacy lighting mode in your app, you will have to update light intensities when upgrading to r155.",
+      "loc": {
+        "heading": "What does that mean for me?",
+        "lines": [
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "Ambient, hemisphere, directional and light-map intensities can be restored by multiplying the old value by PI.",
+      "quote": "The intensities for ambient, hemisphere, directional lights and light maps can be restored by multiplying PI with the existing light intensity values.",
+      "loc": {
+        "heading": "Migrating",
+        "lines": [
+          46,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "Point and spot light intensity is now in candela, usually far higher than before, and their old decay cannot be restored, so such scenes look slightly different.",
+      "quote": "The intensity of point and spot lights is measured in candela (cd) now which usually requires much higher intensity values than before. Restoring their decay to the previous behavior isn’t possible because of different computations in the shader.",
+      "loc": {
+        "heading": "Migrating",
+        "lines": [
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "Physically correct lighting also needs a real-world scale (1 unit = 1 metre) and the default decay of 2 left unchanged.",
+      "quote": "apply a real-world scale to your scene (meaning 1 world unit = 1 meter). … not change the default decay values of 2 for all spot and point lights in your scene.",
+      "loc": {
+        "heading": "Migrating",
+        "lines": [
+          52,
+          54
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "Ambient, hemisphere and directional lights do not use SI units; only point, spot and area lights can.",
+      "quote": "Ambient and hemisphere lights (which are special kind of lights and essentially simplified models of light probes) as well as directional lights do not use SI units.",
+      "loc": {
+        "heading": "Migrating",
+        "lines": [
+          56,
+          56
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "The announcement offered setting useLegacyLights back to true as a temporary fix, noting the property would be removed.",
+      "quote": "If you can’t effort a migration now, you can simply set the value of WebGLRenderer.useLegacyLights back to true. Since the property is going to be removed in the future",
+      "loc": {
+        "heading": "Migrating",
+        "lines": [
+          44,
+          44
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "does a double-sided transparent material lose its back faces, needing two meshes?",
+      "facts": [
+        "F4",
+        "F5",
+        "F14",
+        "F35"
+      ],
+      "note": "The unversioned manual says to add BackSide and FrontSide meshes by hand; the Migration Guide (r149) and r187 Material docs say the engine already draws double-sided transparent objects in two passes. The manual looks outdated."
+    },
+    {
+      "id": "X2",
+      "topic": "can useLegacyLights = true still restore old lighting?",
+      "facts": [
+        "F63",
+        "F56",
+        "F11"
+      ],
+      "note": "The 2023 forum post offers useLegacyLights = true as a fallback but plans its removal in r165; the Migration Guide only records the r155 deprecation. No saved source confirms the property's state in r187."
+    },
+    {
+      "id": "X3",
+      "topic": "how much shadow bias is needed",
+      "facts": [
+        "F52",
+        "F21"
+      ],
+      "note": "r187 LightShadow suggests tiny bias adjustments around 0.0001; the Migration Guide says WebGPURenderer since r183 may need less or no bias. The condition is the renderer."
+    }
+  ]
+}

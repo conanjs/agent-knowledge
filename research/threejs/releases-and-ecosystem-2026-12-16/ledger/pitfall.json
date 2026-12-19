@@ -1,0 +1,641 @@
+{
+  "profile": "pitfall",
+  "question": "What goes wrong when depending on Three.js (r187, npm three 0.187.0) and React Three Fiber, and why: caret ranges on 0.x, mixed addons paths or two copies of three, import maps with mismatched CDN versions, @types/three out of step, R3F render-loop pitfalls, and the R3F v8 to v9 migration's breaking changes.",
+  "terms": [
+    "caret range",
+    "0.x",
+    "Multiple instances of Three.js being imported",
+    "window.__THREE__",
+    "import map",
+    "CDN",
+    "@types/three",
+    "DefinitelyTyped",
+    "useFrame",
+    "setState",
+    "useLoader",
+    "visible",
+    "CanvasProps",
+    "ThreeElements",
+    "StrictMode",
+    "React 19"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://r3f.docs.pmnd.rs/advanced/pitfalls",
+      "cache": "cache/93a70b3afc4f.txt",
+      "fetched": "2026-12-16T10:08:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (React Three Fiber official docs, Performance pitfalls page)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://r3f.docs.pmnd.rs/tutorials/v9-migration-guide",
+      "cache": "cache/7206869ac8d6.txt",
+      "fetched": "2026-12-16T10:08:36Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (React Three Fiber official docs, v9 Migration Guide)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/three-types/three-ts-types",
+      "cache": "cache/4ad7cf90fc87.txt",
+      "fetched": "2026-12-16T10:04:01Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three-ts-types repository README, for facts about the three.js types)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/src/Three.Core.js",
+      "cache": "cache/b0afb559229c.txt",
+      "fetched": "2026-12-16T10:08:36Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js source code at release tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://raw.githubusercontent.com/npm/node-semver/v7.7.3/README.md",
+      "cache": "cache/9ddcca556cec.txt",
+      "fetched": "2026-12-16T10:08:36Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (npm's semver package README at tag v7.7.3, for npm range semantics)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://threejs.org/manual/pages/installation.html",
+      "cache": "cache/d6e2853fc880.txt",
+      "fetched": "2026-12-16T10:03:00Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual, Installation; page carries no release number, read 2026-12-16)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/DefinitelyTyped/DefinitelyTyped",
+      "cache": "cache/8ee4b19668b4.txt",
+      "fetched": "2026-12-16T10:07:56Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (DefinitelyTyped repository README, which publishes @types/three, for @types versioning)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Creating three.js objects is expensive: every material or light compiles and every geometry is processed, so mounting/unmounting needs thought; share materials and geometries.",
+      "quote": "The most important gotcha in three.js is that creating objects can be expensive, think twice before you mount/unmount things! Every material or light that you put into the scene has to compile, every geometry you create will be processed. Share materials and geometries if you can, either in global scope or locally:",
+      "loc": {
+        "heading": "Tips and Tricks",
+        "lines": [
+          36,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The page advises against setState in loops: three.js has a render loop unlike the DOM, and fast updates belong in useFrame by mutation.",
+      "quote": "TLDR, don't, mutate inside useFrame! … Threejs has a render-loop, it does not work like the DOM does. Fast updates are carried out in useFrame by mutation.",
+      "loc": {
+        "heading": "Avoid setState in loops",
+        "lines": [
+          46,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Fixed per-frame increments make the app run at different speeds on different systems; frame deltas are needed, and many updates also need update flags or imperative calls.",
+      "quote": "Instead of position.x += 0.1 consider position.x += delta or your project will run at different speeds depending on the end-users system. Many updates in threejs need to be paired with update flags (.needsUpdate = true), or imperative functions (.updateProjectionMatrix()).",
+      "loc": {
+        "heading": "Avoid setState in loops",
+        "lines": [
+          50,
+          50
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "setState inside useFrame routes a simple update through React's scheduler and triggers component renders, with no benefit.",
+      "quote": "You might be tempted to setState inside useFrame but there is no reason to. You would only complicate something as simple as an update by routing it through React's scheduler, triggering component render etc.",
+      "loc": {
+        "heading": "Avoid setState in loops",
+        "lines": [
+          52,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Mutating props in useFrame is considered safe only while the component is the sole entity mutating them; deltas make the app refresh-rate independent.",
+      "quote": "In general you should prefer useFrame. Consider mutating props safe as long as the component is the only entity that mutates. Use deltas instead of fixed values so that your app is refresh-rate independent and runs at the same speed everywhere!",
+      "loc": {
+        "heading": "✅ Instead, just mutate, use deltas",
+        "lines": [
+          73,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Binding reactively to state-manager values is fine except for values that update rapidly (e.g. animated at 60fps in a store).",
+      "quote": "Using state-managers and selective state is fine, but not for updates that happen rapidly for the same reason as above.",
+      "loc": {
+        "heading": "Do not bind to fast state reactively",
+        "lines": [
+          115,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Instead of a reactive selector, fast state is read directly inside useFrame (getState) and written to a ref.",
+      "quote": "useFrame(() => (ref.current.position.x = api.getState().x))",
+      "loc": {
+        "heading": "✅ Fetch state directly",
+        "lines": [
+          129,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Re-mounting is avoided in three.js because buffers and materials get re-initialized or recompiled, which can be expensive.",
+      "quote": "In threejs it is very common to not re-mount at all, see the \"disposing of things\" section in discover-three. This is because buffers and materials get re-initialized/compiled, which can be expensive.",
+      "loc": {
+        "heading": "Don't mount indiscriminately",
+        "lines": [
+          134,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Instead of conditionally mounting stages, the page shows toggling the visible prop.",
+      "quote": "<Stage1 visible={stage === 1} />",
+      "loc": {
+        "heading": "✅ Consider using visibility instead",
+        "lines": [
+          150,
+          150
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Creating a new Vector3 inside useFrame allocates memory 60 times a second and eventually forces garbage collection; re-used objects keep the GC silent.",
+      "quote": "This creates a new vector 60 times a second, which allocates memory and forces the GC to eventually kick in.",
+      "loc": {
+        "heading": "❌ Bad news for the GC",
+        "lines": [
+          193,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Plain three.js loaders inside a component re-fetch and re-parse per component instance; useLoader caches assets for the whole scene.",
+      "quote": "This re-fetches, re-parses for every component instance. … Instead use useLoader, which caches assets and makes them available throughout the scene.",
+      "loc": {
+        "heading": "❌ No re-use is bad for perf",
+        "lines": [
+          215,
+          228
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "R3F v9 is described as a compatibility release for React 19.",
+      "quote": "This is a compatibility release for React 19, which brings further performance, stability, and type improvements.",
+      "loc": {
+        "heading": "Changes and new features with v9 and React 19",
+        "lines": [
+          40,
+          40
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "v9 contains breaking changes when Strict Mode is used, which can surface bugs during development.",
+      "quote": "This release contains breaking changes when using Strict Mode, which can highlight bugs during development.",
+      "loc": {
+        "heading": "Warning",
+        "lines": [
+          46,
+          46
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "StrictMode is now inherited from a parent renderer such as react-dom; before v9 it did not reach the canvas and had to be redeclared inside it.",
+      "quote": "StrictMode is now correctly inherited from a parent renderer like react-dom. Previously, <StrictMode /> mounted in another root such as react-dom would not affect the R3F canvas, so it had to be redeclared within the canvas as well.",
+      "loc": {
+        "heading": "StrictMode",
+        "lines": [
+          246,
+          246
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The StrictMode change may alter app behaviour; if something works in production but fails in dev, strict mode has exposed a side-effect in the code.",
+      "quote": "Keep in mind, this change may affect the behavior of your application. If you encounter anything that worked before and fails now, profile it first in dev and then production. If it works in prod then strict mode has flushed out a side-effect in your code.",
+      "loc": {
+        "heading": "StrictMode",
+        "lines": [
+          257,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The gl prop callback now receives constructor parameters rather than just the canvas.",
+      "quote": "The callback now passes constructor parameters instead of just a canvas reference.",
+      "loc": {
+        "heading": "Async GL prop",
+        "lines": [
+          94,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "v9 removed automatic sRGB conversion of texture props; built-in materials handle color textures, while custom materials or shaders must set texture.colorSpace to SRGBColorSpace.",
+      "quote": "Automatic sRGB conversion of texture props has been removed. Color textures are now handled automatically for built-in materials, aligning with vanilla Three.js behavior. This prevents issues where data textures (e.g., normals or displacement) become corrupted or non-linear. For custom materials or shaders, annotate color textures with texture.colorSpace = THREE.SRGBColorSpace",
+      "loc": {
+        "heading": "Color Management of Textures",
+        "lines": [
+          143,
+          143
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "The Canvas Props type is renamed CanvasProps; the old Props alias existed in v8 but is removed in v9.",
+      "quote": "Canvas Props is now called CanvasProps for clarity. These were aliased in v8 for forward compatibility, but Props is removed with v9.",
+      "loc": {
+        "heading": "Props renamed to CanvasProps",
+        "lines": [
+          185,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Hardcoded JSX prop types like MeshProps are removed in v9; they are reached as ThreeElements['mesh'].",
+      "quote": "As types are now dynamically mapped, hardcoded exports like MeshProps have been removed, and can be accessed as ThreeElements['mesh'].",
+      "loc": {
+        "heading": "Dynamic JSX Types",
+        "lines": [
+          194,
+          194
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "The Node helper types (Node, Object3DNode, BufferGeometryNode, MaterialNode, LightNode) are removed and replaced by ThreeElement.",
+      "quote": "Specialized Node type helpers for extending JSX (Node, Object3DNode, BufferGeometryNode, MaterialNode, LightNode) are removed and combined into 'ThreeElement'",
+      "loc": {
+        "heading": "Node Helpers",
+        "lines": [
+          204,
+          204
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "Custom JSX elements are declared on the ThreeElements interface instead of the global JSX namespace, which React deprecated.",
+      "quote": "ThreeElements was added as an interface since v8.1.0 and is the current way of declaring or accessing JSX within R3F since React's depreciation of global JSX",
+      "loc": {
+        "heading": "ThreeElements",
+        "lines": [
+          218,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "For testing, act is now exported from React itself and works for all renderers.",
+      "quote": "act is now exported from React itself and can be used for all renderers.",
+      "loc": {
+        "heading": "Act",
+        "lines": [
+          261,
+          261
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The three.js TypeScript types live in three-ts-types and are only periodically pushed to DefinitelyTyped and released as @types/three.",
+      "quote": "This repository is the home for the TypeScript types for three.js. Periodically the updates from this repository are pushed to DefinitelyTyped and released in the @types/three npm package.",
+      "loc": {
+        "heading": "three-ts-types",
+        "lines": [
+          557,
+          557
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The project's top priority is avoiding inaccurate types, including types for removed things.",
+      "quote": "The highest priority is making sure that there are no inaccurate types (or types for things that have been removed).",
+      "loc": {
+        "heading": "Priorities and goals",
+        "lines": [
+          569,
+          569
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Complete types for every examples/jsm (addons) module are not a goal, so some addon modules may lack types.",
+      "quote": "It is not a goal for the examples/jsm directory to have complete declaration files for every examples module due to the number of example modules and how quickly they are modified.",
+      "loc": {
+        "heading": "Priorities and goals",
+        "lines": [
+          573,
+          573
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "At tag r187, the core entry checks window.__THREE__ on load: if already set it warns about multiple instances, otherwise it stores the REVISION there.",
+      "quote": "if ( window.__THREE__ ) { … warn( 'WARNING: Multiple instances of Three.js being imported.' ); … window.__THREE__ = REVISION;",
+      "loc": {
+        "heading": "if ( typeof window !== 'undefined' ) {",
+        "lines": [
+          182,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S5",
+      "summary": "A caret range allows changes that do not modify the left-most non-zero element; for 0.X versions at or above 0.1.0 that means patch updates only.",
+      "quote": "Allows changes that do not modify the left-most non-zero element in the `[major, minor, patch]` tuple.  In other words, this allows patch and minor updates for versions `1.0.0` and above, patch updates for versions `0.X >=0.1.0`, and *no* updates for versions `0.0.X`.",
+      "loc": {
+        "heading": "#### Caret Ranges `^1.2.3` `^0.2.5` `^0.0.4`",
+        "lines": [
+          346,
+          349
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S5",
+      "summary": "Many authors treat the x in 0.x as the breaking-change indicator.",
+      "quote": "Many authors treat a `0.x` version as if the `x` were the major \"breaking-change\" indicator.",
+      "loc": {
+        "heading": "#### Caret Ranges `^1.2.3` `^0.2.5` `^0.0.4`",
+        "lines": [
+          351,
+          352
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S5",
+      "summary": "Caret ranges presume no breaking changes between patch versions such as 0.2.4 and 0.2.5.",
+      "quote": "However, it presumes that there will *not* be breaking changes between `0.2.4` and `0.2.5`.",
+      "loc": {
+        "heading": "#### Caret Ranges `^1.2.3` `^0.2.5` `^0.0.4`",
+        "lines": [
+          354,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "Exact expansion: ^0.2.3 means >=0.2.3 <0.3.0-0 (so ^0.187.0 stays below 0.188.0).",
+      "quote": "`^0.2.3` := `>=0.2.3 <0.3.0-0`",
+      "loc": {
+        "heading": "#### Caret Ranges `^1.2.3` `^0.2.5` `^0.0.4`",
+        "lines": [
+          361,
+          361
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "Exact expansion: ^0.x (missing minor and patch) means >=0.0.0 <1.0.0-0, i.e. any 0.x release.",
+      "quote": "`^0.x` := `>=0.0.0 <1.0.0-0`",
+      "loc": {
+        "heading": "#### Caret Ranges `^1.2.3` `^0.2.5` `^0.0.4`",
+        "lines": [
+          385,
+          385
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S6",
+      "summary": "The CDN import map example uses the same <version> for both three and three/addons/ entries.",
+      "quote": "\"three\": \"https://cdn.jsdelivr.net/npm/three@<version>/build/three.module.js\", \"three/addons/\": \"https://cdn.jsdelivr.net/npm/three@<version>/examples/jsm/\"",
+      "loc": {
+        "heading": "Option 2: Import from a CDN",
+        "lines": [
+          102,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S6",
+      "summary": "Without a build tool, the import map must be kept updated with every dependency, including transitive ones, and a CDN outage takes the site down.",
+      "quote": "The downside of that tradeoff is that you'll need to be careful to keep the import map updated with any dependencies (and dependencies of dependencies!) that your application requires. If the CDN hosting your dependencies goes down temporarily, your website will stop working too.",
+      "loc": {
+        "heading": "Production",
+        "lines": [
+          156,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S6",
+      "summary": "All dependencies must come from the same three.js version and the same CDN; mixing sources may duplicate code or break the app unexpectedly.",
+      "quote": "IMPORTANT: Import all dependencies from the same version of three.js, and from the same CDN. Mixing files from different sources may cause duplicate code to be included, or even break the application in unexpected ways.",
+      "loc": {
+        "heading": "Production",
+        "lines": [
+          158,
+          158
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S6",
+      "summary": "npm plus a build tool is recommended for most users because more dependencies bring problems static hosting cannot easily resolve.",
+      "quote": "is the recommended approach for most users — the more dependencies your project needs, the more likely you are to run into problems that the static hosting cannot easily resolve.",
+      "loc": {
+        "heading": "Development",
+        "lines": [
+          45,
+          45
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S7",
+      "summary": "Only major and minor version numbers are aligned between a library and its @types package.",
+      "quote": "This is because only the major and minor release numbers are aligned between library packages and type declaration packages.",
+      "loc": {
+        "heading": "How do Definitely Typed package versions relate to versions of the corresponding library?",
+        "lines": [
+          1355,
+          1355
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S7",
+      "summary": "The @types patch number is unrelated to the library patch number; it starts at zero and increments with each types publish.",
+      "quote": "As noted above, the patch version of the type declaration package is unrelated to the library patch version.",
+      "loc": {
+        "heading": "How do Definitely Typed package versions relate to versions of the corresponding library?",
+        "lines": [
+          1362,
+          1362
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S7",
+      "summary": "If users keep library and @types versions corresponding, npm update should typically work.",
+      "quote": "If users make sure versions correspond between JavaScript packages and their respective @types packages, then npm update should typically just work.",
+      "loc": {
+        "heading": "How do Definitely Typed package versions relate to versions of the corresponding library?",
+        "lines": [
+          1366,
+          1366
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S7",
+      "summary": "@types packages commonly lag library releases by days, weeks or months because users, not maintainers, update them.",
+      "quote": "It's common for type declaration package updates to lag behind library updates because it's often library users, not maintainers, who update Definitely Typed when new library features are released. So, there may be a lag of days, weeks or even months",
+      "loc": {
+        "heading": "How do Definitely Typed package versions relate to versions of the corresponding library?",
+        "lines": [
+          1368,
+          1369
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S7",
+      "summary": "@types/foo@5.4.x targets foo@5.4.x, and all type changes, breaking or not, ship as patch revisions unless the targeted version changes.",
+      "quote": "@types packages always type packages of the same version, so @types/foo@5.4.x are for foo@5.4.x. As a consequence, all changes, breaking or not, are published as patch revisions, unless paired with a major/minor bump to change the package version being targeted",
+      "loc": {
+        "heading": "How do breaking type changes work if type declaration packages closely track the library package's version?",
+        "lines": [
+          1410,
+          1411
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Is a caret range safe from breaking changes within patch releases of @types/three?",
+      "facts": [
+        "F29",
+        "F40"
+      ],
+      "note": "node-semver says caret presumes no breaking changes between patch versions; DefinitelyTyped publishes all type changes, breaking or not, as patch revisions."
+    }
+  ]
+}

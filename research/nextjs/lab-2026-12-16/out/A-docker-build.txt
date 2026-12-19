@@ -1,0 +1,90 @@
+$ docker build --progress=plain --build-arg NEXT_PUBLIC_LAB=build-time-value -t kb-nextjs-lab-standalone:2026-12-16 .
+(trimmed: layer download progress, npm notices, export progress and blank lines removed)
+#0 building with "desktop-linux" instance using docker driver
+#1 [internal] load build definition from Dockerfile
+#1 DONE 0.4s
+#2 [internal] load metadata for docker.io/library/node:24.13.0-slim
+#2 DONE 0.4s
+#3 [internal] load .dockerignore
+#3 DONE 0.3s
+#4 [internal] load build context
+#4 DONE 0.0s
+#5 [dependencies 1/4] FROM docker.io/library/node:24.13.0-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f
+#5 ...
+#4 [internal] load build context
+#4 DONE 1.2s
+#5 [dependencies 1/4] FROM docker.io/library/node:24.13.0-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f
+#5 DONE 2.9s
+#5 [dependencies 1/4] FROM docker.io/library/node:24.13.0-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f
+#5 DONE 10.9s
+#5 [dependencies 1/4] FROM docker.io/library/node:24.13.0-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f
+#5 DONE 11.2s
+#5 [dependencies 1/4] FROM docker.io/library/node:24.13.0-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f
+#5 DONE 21.4s
+#5 [dependencies 1/4] FROM docker.io/library/node:24.13.0-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f
+#5 DONE 22.2s
+#5 [dependencies 1/4] FROM docker.io/library/node:24.13.0-slim@sha256:4660b1ca8b28d6d1906fd644abe34b2ed81d15434d26d845ef0aced307cf4b6f
+#5 DONE 22.4s
+#6 [dependencies 2/4] WORKDIR /app
+#6 DONE 1.3s
+#7 [dependencies 3/4] COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* pnpm-workspace.yaml* .npmrc* ./
+#7 DONE 1.2s
+#8 [dependencies 4/4] RUN --mount=type=cache,target=/root/.npm     --mount=type=cache,target=/usr/local/share/.cache/yarn     --mount=type=cache,target=/root/.local/share/pnpm/store   if [ -f package-lock.json ]; then     npm ci --no-audit --no-fund;   elif [ -f yarn.lock ]; then     corepack enable yarn && yarn install --frozen-lockfile --production=false;   elif [ -f pnpm-lock.yaml ]; then     corepack enable pnpm && pnpm install --frozen-lockfile;   else     echo "No lockfile found." && exit 1;   fi
+#8 79.04 
+#8 79.04 added 68 packages in 1m
+#8 DONE 80.9s
+#9 [builder 3/5] COPY --from=dependencies /app/node_modules ./node_modules
+#9 DONE 15.2s
+#10 [builder 4/5] COPY . .
+#10 DONE 0.7s
+#11 [builder 5/5] RUN if [ -f package-lock.json ]; then     npm run build;   elif [ -f yarn.lock ]; then     corepack enable yarn && yarn build;   elif [ -f pnpm-lock.yaml ]; then     corepack enable pnpm && pnpm build;   else     echo "No lockfile found." && exit 1;   fi
+#11 2.096 
+#11 2.096 > kb-nextjs-lab-2026-12-16@0.0.0 build
+#11 2.096 > next build
+#11 2.096 
+#11 3.740 ▲ Next.js 16.5.2 (Turbopack)
+#11 3.886 ✓ Running next.config.ts took 142ms
+#11 3.912 Attention: Next.js now collects completely anonymous telemetry regarding usage.
+#11 3.912 This information is used to shape Next.js' roadmap and prioritize features.
+#11 3.912 You can learn more, including how to opt-out if you'd not like to participate in this anonymous program, by visiting the following URL:
+#11 3.912 https://nextjs.org/telemetry
+#11 3.912 
+#11 4.096 
+#11 4.314   Creating an optimized production build ...
+#11 14.88 ✓ Compiled successfully in 10.5s
+#11 14.89   Running TypeScript ...
+#11 16.89   Finished TypeScript in 1996ms ...
+#11 16.91   Collecting page data using 11 workers ...
+#11 18.84   Generating static pages using 11 workers (0/10) ...
+#11 20.22 ✓ Generating static pages using 11 workers (10/10) in 1381ms
+#11 20.25   Finalizing page optimization ...
+#11 21.18 
+#11 21.19 Route (app)
+#11 21.19 ┌ ○ /
+#11 21.19 ├ ○ /_not-found
+#11 21.19 ├ ƒ /api/counter
+#11 21.19 ├ ƒ /api/env
+#11 21.19 ├ ƒ /env
+#11 21.19 ├ ƒ /fetch-default
+#11 21.19 ├ ○ /mantine-flat
+#11 21.19 ├ ○ /posts
+#11 21.19 ├ ƒ /posts-dynamic
+#11 21.19 └ ƒ /posts-stale0
+#11 21.19 
+#11 21.19 
+#11 21.19 ○  (Static)   prerendered as static content
+#11 21.19 ƒ  (Dynamic)  server-rendered on demand
+#11 21.19 
+#11 DONE 21.5s
+#12 [runner 3/7] COPY --from=builder --chown=node:node /app/public ./public
+#12 DONE 0.2s
+#13 [runner 4/7] RUN mkdir .next
+#13 DONE 0.7s
+#14 [runner 5/7] RUN chown node:node .next
+#14 DONE 0.4s
+#15 [runner 6/7] COPY --from=builder --chown=node:node /app/.next/standalone ./
+#15 DONE 0.7s
+#16 [runner 7/7] COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+#16 DONE 0.1s
+#17 DONE 9.1s
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/xa9u78qhqvimmvdtonz9bumtl

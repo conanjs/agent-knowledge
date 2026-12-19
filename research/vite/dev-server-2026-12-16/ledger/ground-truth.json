@@ -1,0 +1,1353 @@
+{
+  "profile": "ground-truth",
+  "question": "For the Vite 8 dev server (vite 8.4.4), how does each mechanism work, and what are the exact options, defaults and rules? Pre-bundling (why, discovery, cache invalidation, cache location, HTTP cache headers), every optimizeDeps option, HMR propagation and full-reload fallback with the import.meta.hot API, and every server.* option in scope with type and default.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://vite.dev/guide/dep-pre-bundling",
+      "cache": "cache/291d42e854d0.txt",
+      "fetched": "2026-12-16T08:26:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://vite.dev/guide/api-hmr",
+      "cache": "cache/8b9ed702bce5.txt",
+      "fetched": "2026-12-16T08:26:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://vite.dev/config/server-options",
+      "cache": "cache/ae9dd90908fc.txt",
+      "fetched": "2026-12-16T08:38:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://vite.dev/config/dep-optimization-options",
+      "cache": "cache/efdb20822ccc.txt",
+      "fetched": "2026-12-16T08:38:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/server/hmr.ts",
+      "cache": "cache/596dbbef1f04.txt",
+      "fetched": "2026-12-16T08:38:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite source code at release tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/server/middlewares/transform.ts",
+      "cache": "cache/1a637796fa49.txt",
+      "fetched": "2026-12-16T08:38:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite source code at release tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/optimizer/index.ts",
+      "cache": "cache/623d830babc8.txt",
+      "fetched": "2026-12-16T08:38:54Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite source code at release tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vitejs/vite/blob/v8.4.4/packages/vite/src/node/optimizer/optimizer.ts",
+      "cache": "cache/84e6c0a2f046.txt",
+      "fetched": "2026-12-16T08:42:07Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Vite source code at release tag v8.4.4)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "First purpose of pre-bundling: the dev server serves all code as native ESM, so dependencies shipped as CommonJS or UMD must be converted to ESM first.",
+      "quote": "CommonJS and UMD compatibility: During development, Vite serves all code as native ESM. Therefore, Vite must convert dependencies that are shipped as CommonJS or UMD into ESM first.",
+      "loc": {
+        "heading": "The Why",
+        "lines": [
+          169,
+          169
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Second purpose: ESM dependencies with many internal modules are merged into a single module to speed up later page loads; lodash-es (600+ internal modules) is the example.",
+      "quote": "Performance: Vite converts ESM dependencies with many internal modules into a single module to improve subsequent page load performance. … For example, lodash-es has over 600 internal modules! When we do import { debounce } from 'lodash-es', the browser fires off 600+ HTTP requests at the same time!",
+      "loc": {
+        "heading": "The Why",
+        "lines": [
+          177,
+          179
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Pre-bundling applies only in development mode.",
+      "quote": "Dependency pre-bundling only applies in development mode.",
+      "loc": {
+        "heading": "The Why",
+        "lines": [
+          185,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "When no cache exists, Vite crawls the source code for bare imports and uses them as pre-bundle entry points; the bundling is done with Rolldown.",
+      "quote": "If an existing cache is not found, Vite will crawl your source code and automatically discover dependency imports (i.e. \"bare imports\" that expect to be resolved from node_modules) and use these found imports as entry points for the pre-bundle. The pre-bundling is performed with Rolldown, so it's typically very fast.",
+      "loc": {
+        "heading": "Automatic Dependency Discovery",
+        "lines": [
+          189,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "A new dependency import found after the server started, and not in the cache, makes Vite re-run the bundling and reload the page if needed.",
+      "quote": "After the server has already started, if a new dependency import is encountered that isn't already in the cache, Vite will re-run the dep bundling process and reload the page if needed.",
+      "loc": {
+        "heading": "Automatic Dependency Discovery",
+        "lines": [
+          191,
+          191
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Linked packages (not resolved from node_modules) are treated as source code, not bundled; their dependency list is analyzed instead. This requires the linked package to be ESM, otherwise add it to optimizeDeps.include.",
+      "quote": "Vite automatically detects dependencies that are not resolved from node_modules and treats the linked dep as source code. It will not attempt to bundle the linked dep, and will analyze the linked dep's dependency list instead. However, this requires the linked dep to be exported as ESM. If not, you can add the dependency to optimizeDeps.include in your config.",
+      "loc": {
+        "heading": "Monorepos and Linked Dependencies",
+        "lines": [
+          195,
+          197
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "After editing a linked dependency, the dev server must be restarted with --force for the change to take effect.",
+      "quote": "When making changes to the linked dep, restart the dev server with the --force command line option for the changes to take effect.",
+      "loc": {
+        "heading": "Monorepos and Linked Dependencies",
+        "lines": [
+          217,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "An import created by a plugin transform cannot be found by the initial scan; it is found only when the browser requests the file, which causes an immediate re-bundle after start.",
+      "quote": "This means Vite won't be able to discover the import on the initial scan - it can only discover it after the file is requested by the browser and transformed. This will cause the server to immediately re-bundle after server start.",
+      "loc": {
+        "heading": "Customizing the Behavior",
+        "lines": [
+          223,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Rule for choosing: include a large or CommonJS dependency; a small dependency that is already valid ESM may be excluded and loaded by the browser directly.",
+      "quote": "If the dependency is large (with many internal modules) or is CommonJS, then you should include it; If the dependency is small and is already valid ESM, you can exclude it and let the browser load it directly.",
+      "loc": {
+        "heading": "Customizing the Behavior",
+        "lines": [
+          225,
+          225
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Pre-bundled dependencies are cached in node_modules/.vite; the docs list four inputs that decide a re-run: lockfile content, patches folder mtime, relevant vite.config fields, and NODE_ENV.",
+      "quote": "Vite caches the pre-bundled dependencies in node_modules/.vite. It determines whether it needs to re-run the pre-bundling step based on a few sources: Package manager lockfile content, e.g. package-lock.json, yarn.lock, pnpm-lock.yaml, bun.lock, aube-lock.yaml or nub.lock. Patches folder modification time. Relevant fields in your vite.config.js, if present. NODE_ENV value.",
+      "loc": {
+        "heading": "File System Cache",
+        "lines": [
+          233,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "To force a re-bundle: start with --force, or delete the node_modules/.vite directory.",
+      "quote": "If for some reason you want to force Vite to re-bundle deps, you can either start the dev server with the --force command line option, or manually delete the node_modules/.vite cache directory.",
+      "loc": {
+        "heading": "File System Cache",
+        "lines": [
+          245,
+          245
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "Resolved dependency requests get Cache-Control max-age=31536000,immutable and never hit the dev server again once cached; a version query appended to the URL invalidates them when another version is installed.",
+      "quote": "Resolved dependency requests are strongly cached with HTTP headers max-age=31536000,immutable to improve page reload performance during dev. Once cached, these requests will never hit the dev server again. They are auto invalidated by the appended version query if a different version is installed (as reflected in your package manager lockfile).",
+      "loc": {
+        "heading": "Browser Cache",
+        "lines": [
+          249,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "All HMR API usage must be guarded by if (import.meta.hot) so it can be tree-shaken in production.",
+      "quote": "First of all, make sure to guard all HMR API usage with a conditional block so that the code can be tree-shaken in production:",
+      "loc": {
+        "heading": "Required Conditional Guard",
+        "lines": [
+          360,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "The ViteHotContext interface declares accept with four forms: no argument, a callback, a single dep string with callback, and an array of deps with a callback receiving an array of modules; plus dispose, prune, invalidate, on, off, send and a readonly data.",
+      "quote": "accept ( deps : readonly string[], cb : ( mods : Array < ModuleNamespace | undefined>) => void,",
+      "loc": {
+        "heading": "HMR API",
+        "lines": [
+          218,
+          237
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "A self-accepting module calls import.meta.hot.accept with a callback that receives the updated module (undefined after a SyntaxError).",
+      "quote": "For a module to self-accept, use import.meta.hot.accept with a callback which receives the updated module:",
+      "loc": {
+        "heading": "hot.accept(cb)",
+        "lines": [
+          382,
+          382
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "A module that accepts hot updates is an HMR boundary; Vite does not swap the original module, the boundary must update its own re-exports (declared with let), and importers above the boundary are not notified.",
+      "quote": "A module that \"accepts\" hot updates is considered an HMR boundary. Vite's HMR does not actually swap the originally imported module: if an HMR boundary module re-exports imports from a dep, then it is responsible for updating those re-exports (and these exports must be using let). In addition, importers up the chain from the boundary module will not be notified of the change.",
+      "loc": {
+        "heading": "hot.accept(cb)",
+        "lines": [
+          423,
+          425
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The call must appear literally as import.meta.hot.accept( (whitespace-sensitive) because Vite finds it by static analysis.",
+      "quote": "Vite requires that the call to this function appears as import.meta.hot.accept( (whitespace-sensitive) in the source code in order for the module to accept update. This is a requirement of the static analysis that Vite does to enable HMR support for a module.",
+      "loc": {
+        "heading": "hot.accept(cb)",
+        "lines": [
+          427,
+          427
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "hot.accept(dep, cb) or hot.accept([deps], cb) lets a module accept updates of its direct dependencies without reloading itself.",
+      "quote": "A module can also accept updates from direct dependencies without reloading itself:",
+      "loc": {
+        "heading": "hot.accept(deps, cb)",
+        "lines": [
+          431,
+          431
+        ]
+      }
+    },
+    {
+      "id": "F18b",
+      "source": "S2",
+      "summary": "In the array form, the callback array holds only the updated module as non-null, and is empty if the update failed (for example a syntax error).",
+      "quote": "The callback receives an array where only the updated module is non null. If the update was not successful (syntax error for ex.), the array is empty",
+      "loc": {
+        "heading": "hot.accept(deps, cb)",
+        "lines": [
+          480,
+          482
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "hot.dispose(cb) cleans up persistent side effects created by the updated copy, for self-accepting modules or modules accepted by others.",
+      "quote": "A self-accepting module or a module that expects to be accepted by others can use hot.dispose to clean-up any persistent side effects created by its updated copy:",
+      "loc": {
+        "heading": "hot.dispose(cb)",
+        "lines": [
+          489,
+          489
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "hot.prune(cb) runs when the module is no longer imported on the page; Vite uses it for .css imports.",
+      "quote": "Register a callback that will be called when the module is no longer imported on the page. Compared to hot.dispose, this can be used if the source code cleans up side-effects by itself on updates and you only need to clean-up when it's removed from the page. Vite currently uses this for .css imports.",
+      "loc": {
+        "heading": "hot.prune(cb)",
+        "lines": [
+          521,
+          521
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "hot.data is one object per module path, persisted across instances during HMR; it is cleared after prune, and reassigning hot.data itself is not supported (mutate its properties).",
+      "quote": "Vite creates one import.meta.hot.data object for each module path. The object is persisted across successive instances of the same module during HMR. … Vite clears the data after those callbacks complete. … Note that re-assignment of data itself is not supported.",
+      "loc": {
+        "heading": "hot.data",
+        "lines": [
+          553,
+          557
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "hot.decline() is a no-op kept for backward compatibility; use hot.invalidate() to mark a module not hot-updatable.",
+      "quote": "This is currently a noop and is there for backward compatibility. This could change in the future if there is a new usage for it. To indicate that the module is not hot-updatable, use hot.invalidate().",
+      "loc": {
+        "heading": "hot.decline()",
+        "lines": [
+          583,
+          583
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "hot.invalidate() makes the HMR server invalidate the caller's importers as if it were not self-accepting, and logs in browser and terminal; accept must still be called or the client stops listening to the module.",
+      "quote": "By calling import.meta.hot.invalidate(), the HMR server will invalidate the importers of the caller, as if the caller wasn't self-accepting. This will log a message both in the browser console and in the terminal. … Note that you should always call import.meta.hot.accept even if you plan to call invalidate immediately afterwards, or else the HMR client won't listen for future changes to the self-accepting module.",
+      "loc": {
+        "heading": "hot.invalidate(message?: string)",
+        "lines": [
+          587,
+          589
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "Built-in events dispatched automatically: vite:beforeUpdate, vite:afterUpdate, vite:beforeFullReload, vite:beforePrune, vite:invalidate, vite:error, vite:ws:disconnect, vite:ws:connect.",
+      "quote": "The following HMR events are dispatched by Vite automatically: 'vite:beforeUpdate' when an update is about to be applied (e.g. a module will be replaced) 'vite:afterUpdate' when an update has just been applied (e.g. a module has been replaced) 'vite:beforeFullReload' when a full reload is about to occur 'vite:beforePrune' when modules that are no longer needed are about to be pruned 'vite:invalidate' when a module is invalidated with import.meta.hot.invalidate() 'vite:error' when an error occurs (e.g. syntax error) 'vite:ws:disconnect' when the WebSocket connection is lost 'vite:ws:connect' when the WebSocket connection is (re-)established",
+      "loc": {
+        "heading": "hot.on(event, cb)",
+        "lines": [
+          621,
+          637
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "hot.off removes a listener; hot.send sends custom events to the dev server and buffers them if called before the connection exists.",
+      "quote": "Remove callback from the event listeners. … Send custom events back to Vite's dev server. If called before connected, the data will be buffered and sent once the connection is established.",
+      "loc": {
+        "heading": "hot.off(event, cb)",
+        "lines": [
+          643,
+          649
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "server.host: type string | boolean, default 'localhost'; 0.0.0.0 or true listens on all addresses including LAN and public; CLI --host.",
+      "quote": "Type: string | boolean Default: 'localhost' Specify which IP addresses the server should listen on. Set this to 0.0.0.0 or true to listen on all addresses, including LAN and public addresses. This can be set via the CLI using --host 0.0.0.0 or --host.",
+      "loc": {
+        "heading": "server.host",
+        "lines": [
+          125,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "server.allowedHosts: type string[] | true, default []; localhost, .localhost domains and all IP addresses are allowed by default; the check is skipped with HTTPS; a leading dot allows subdomains.",
+      "quote": "Type: string[] | true Default: [] The hostnames that Vite is allowed to respond to. localhost and domains under .localhost and all IP addresses are allowed by default. When using HTTPS, this check is skipped.",
+      "loc": {
+        "heading": "server.allowedHosts",
+        "lines": [
+          147,
+          151
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Setting allowedHosts to true exposes the server to DNS rebinding attacks (GHSA-vg6x-rcgg-rjx6); the docs recommend an explicit list.",
+      "quote": "Setting server.allowedHosts to true allows any website to send requests to your dev server through DNS rebinding attacks, allowing them to download your source code and content. We recommend always using an explicit list of allowed hosts. See GHSA-vg6x-rcgg-rjx6 for more details.",
+      "loc": {
+        "heading": "server.allowedHosts",
+        "lines": [
+          165,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "server.port: number, default 5173; if taken, Vite tries the next free port. server.strictPort: boolean; true exits instead.",
+      "quote": "Type: number Default: 5173 Specify server port. Note if the port is already being used, Vite will automatically try the next available port so this may not be the actual port the server ends up listening on. server.strictPort ​ Type: boolean Set to true to exit if port is already in use, instead of automatically trying the next available port.",
+      "loc": {
+        "heading": "server.port",
+        "lines": [
+          173,
+          183
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "server.proxy: Record<string, string | ProxyOptions>; keys are path prefixes (a leading ^ makes a RegExp); matched requests are not transformed by Vite; it extends http-proxy-3.",
+      "quote": "Type: Record<string, string | ProxyOptions> Configure custom proxy rules for the dev server. Expects an object of { key: options } pairs. Any requests whose request path starts with that key will be proxied to the specified target. If the key starts with ^, it will be interpreted as a RegExp. The configure option can be used to access the proxy instance. If a request matches any of the configured proxy rules, the request won't be transformed by Vite.",
+      "loc": {
+        "heading": "server.proxy",
+        "lines": [
+          212,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "With a non-relative base, each proxy key must be prefixed with the base; the proxy extends http-proxy-3.",
+      "quote": "Note that if you are using non-relative base, you must prefix each key with that base. Extends http-proxy-3.",
+      "loc": {
+        "heading": "server.proxy",
+        "lines": [
+          216,
+          218
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Vite does not check the Origin of proxied WebSocket requests; rewriteWsOrigin bypasses the target's origin check.",
+      "quote": "Vite does not check the origin of WebSocket requests before proxying. The proxy target is expected to check the Origin header or other checks. Note that the rewriteWsOrigin option will rewrite the origin to the target origin and will cause the origin check to be bypassed.",
+      "loc": {
+        "heading": "server.proxy",
+        "lines": [
+          272,
+          272
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "server.cors: boolean | CorsOptions; default allows only localhost, 127.0.0.1 and ::1 origins; true allows any origin, which the docs flag as dangerous.",
+      "quote": "Type: boolean | CorsOptions Default: { origin: /^https?:\\/\\/(?:(?:[^:]+\\.)?localhost|127\\.0\\.0\\.1|\\[::1\\])(?::\\d+)?$/ } (allows localhost, 127.0.0.1 and ::1) Configure CORS for the dev server. Pass an options object to fine tune the behavior or true to allow any origin.",
+      "loc": {
+        "heading": "server.cors",
+        "lines": [
+          276,
+          280
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "server.cors true lets any website request the dev server and download source code; an explicit origin list is recommended.",
+      "quote": "Setting server.cors to true allows any website to send requests to your dev server and download your source code and content. We recommend always using an explicit list of allowed origins.",
+      "loc": {
+        "heading": "server.cors",
+        "lines": [
+          284,
+          284
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "server.headers: OutgoingHttpHeaders, response headers. server.hmr: boolean | { overlay?: boolean }; overlay false disables the error overlay; its WebSocket sub-options are deprecated in favour of server.ws.",
+      "quote": "Type: OutgoingHttpHeaders Specify server response headers. … Type: boolean | { overlay?: boolean } Disable or configure HMR behavior. Set server.hmr.overlay to false to disable the server error overlay. … The WebSocket-related options (protocol, host, port, path, clientPort, timeout, server) are deprecated. Use server.ws instead.",
+      "loc": {
+        "heading": "server.headers",
+        "lines": [
+          288,
+          302
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "server.ws: false or an object (protocol, host, port, path, timeout, clientPort, server); false disables the WebSocket; timeout defaults to 30000 ms.",
+      "quote": "Type: false | { protocol?: string, host?: string, port?: number, path?: string, timeout?: number, clientPort?: number, server?: Server } Configure WebSocket connection options. Set to false to disable the WebSocket connection entirely. … timeout - Connection timeout in milliseconds (default: 30000)",
+      "loc": {
+        "heading": "server.ws",
+        "lines": [
+          306,
+          320
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S3",
+      "summary": "If the HMR client cannot connect through a reverse proxy, it falls back to connecting directly to the HMR server.",
+      "quote": "With the default configuration, reverse proxies in front of Vite are expected to support proxying WebSocket. If the Vite HMR client fails to connect WebSocket, the client will fall back to connecting the WebSocket directly to the Vite HMR server bypassing the reverse proxies:",
+      "loc": {
+        "heading": "server.ws",
+        "lines": [
+          341,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S3",
+      "summary": "server.warmup: { clientFiles?, ssrFiles? } with file paths or tinyglobby patterns; files are transformed and cached in advance; only frequently used files should be listed.",
+      "quote": "Type: { clientFiles?: string[], ssrFiles?: string[] } … Warm up files to transform and cache the results in advance. This improves the initial page load during server starts and prevents transform waterfalls. … Make sure to only add files that are frequently used to not overload the Vite dev server on startup.",
+      "loc": {
+        "heading": "server.warmup",
+        "lines": [
+          394,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S3",
+      "summary": "server.watch: object | null, passed to chokidar; root is watched skipping .git/, node_modules/, test-results/, cacheDir and build.outDir; null disables watching.",
+      "quote": "Type: object | null File system watcher options to pass on to chokidar. … The Vite server watcher watches the root and skips the .git/, node_modules/, test-results/, and Vite's cacheDir and build.outDir directories by default. When updating a watched file, Vite will apply HMR and update the page only if needed. If set to null, no files will be watched.",
+      "loc": {
+        "heading": "server.watch",
+        "lines": [
+          416,
+          424
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S3",
+      "summary": "Files in node_modules cannot currently be watched (issue #8619).",
+      "quote": "It's currently not possible to watch files and packages in node_modules. For further progress and workarounds, you can follow issue #8619.",
+      "loc": {
+        "heading": "server.watch",
+        "lines": [
+          428,
+          428
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S3",
+      "summary": "server.fs.strict: boolean | 'extended', default true since Vite 2.7; restricts serving to server.fs.allow; 'extended' also checks plugin-loaded modules except \\0 IDs.",
+      "quote": "Type: boolean | 'extended' Default: true (enabled by default since Vite 2.7) Restrict serving files outside of server.fs.allow, which defaults to the workspace root. Set to 'extended' to also apply the access checks to modules loaded by plugins except with the IDs starting with \\0.",
+      "loc": {
+        "heading": "server.fs.strict",
+        "lines": [
+          544,
+          550
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S3",
+      "summary": "server.fs.allow: string[]; under strict, files outside the list not imported from an allowed file get a 403; default is the detected workspace root (workspaces field, lerna.json, pnpm-workspace.yaml) else the project root; setting it disables auto-detection (use searchForWorkspaceRoot).",
+      "quote": "Type: string[] Restrict which files the dev server can serve, both under the project root and through /@fs/. When server.fs.strict is set to true or 'extended', accessing files outside this directory list that aren't imported from an allowed file will result in a 403. … Vite will search for the root of the potential workspace and use it as default.",
+      "loc": {
+        "heading": "server.fs.allow",
+        "lines": [
+          554,
+          560
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S3",
+      "summary": "Specifying server.fs.allow turns off workspace root auto-detection; searchForWorkspaceRoot restores it.",
+      "quote": "When server.fs.allow is specified, the auto workspace root detection will be disabled. To extend the original behavior, a utility searchForWorkspaceRoot is exposed:",
+      "loc": {
+        "heading": "server.fs.allow",
+        "lines": [
+          582,
+          582
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S3",
+      "summary": "server.fs.deny: string[] with a default blocklist (.env, .env.*, certificate/key files, .npmrc, .yarnrc.yml, **/.git/**); it beats fs.allow, setting it replaces the default list, and it does not apply to the public directory.",
+      "quote": "Type: string[] Default: ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**'] Blocklist for sensitive files being restricted to be served by Vite dev server. This will have higher priority than server.fs.allow. picomatch patterns are supported. Setting this option replaces the default list entirely.",
+      "loc": {
+        "heading": "server.fs.deny",
+        "lines": [
+          603,
+          609
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S3",
+      "summary": "The deny list does not apply to the public directory.",
+      "quote": "This blocklist does not apply to the public directory. All files in the public directory are served without any filtering, since they are copied directly to the output directory during build.",
+      "loc": {
+        "heading": "server.fs.deny",
+        "lines": [
+          613,
+          613
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S4",
+      "summary": "optimizeDeps options apply only to the dependency optimizer, which is used only in dev, unless noted.",
+      "quote": "Unless noted, the options in this section are only applied to the dependency optimizer, which is only used in dev.",
+      "loc": {
+        "heading": "Dep Optimization Options",
+        "lines": [
+          123,
+          123
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S4",
+      "summary": "optimizeDeps.entries: string | string[]; by default all .html files are crawled (ignoring node_modules, build.outDir, __tests__, coverage), or the top-level input / build.rolldownOptions.input if set; custom tinyglobby entries replace the inference.",
+      "quote": "Type: string | string[] By default, Vite will crawl all your .html files to detect dependencies that need to be pre-bundled (ignoring node_modules, build.outDir, __tests__ and coverage). If the top-level input or build.rolldownOptions.input is specified, Vite will crawl those entry points instead.",
+      "loc": {
+        "heading": "optimizeDeps.entries",
+        "lines": [
+          127,
+          129
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S4",
+      "summary": "With explicit entries, only node_modules and build.outDir are ignored by default; '!' patterns add ignores.",
+      "quote": "Only node_modules and build.outDir folders will be ignored by default when optimizeDeps.entries is explicitly defined. If other folders need to be ignored, you can use an ignore pattern as part of the entries list, marked with an initial !.",
+      "loc": {
+        "heading": "optimizeDeps.entries",
+        "lines": [
+          131,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S4",
+      "summary": "optimizeDeps.exclude: string[]; CommonJS dependencies should not be excluded, and a nested CJS dependency of an excluded ESM dependency should be included with the 'esm-dep > cjs-dep' syntax.",
+      "quote": "Type: string[] Dependencies to exclude from pre-bundling. CommonJS CommonJS dependencies should not be excluded from optimization. If an ESM dependency is excluded from optimization, but has a nested CommonJS dependency, the CommonJS dependency should be added to optimizeDeps.include.",
+      "loc": {
+        "heading": "optimizeDeps.exclude",
+        "lines": [
+          135,
+          141
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S4",
+      "summary": "optimizeDeps.include: string[]; forces linked packages outside node_modules to be pre-bundled; an experimental trailing glob pre-bundles all deep imports at once.",
+      "quote": "Type: string[] By default, linked packages not inside node_modules are not pre-bundled. Use this option to force a linked package to be pre-bundled. Experimental: If you're using a library with many deep imports, you can also specify a trailing glob pattern to pre-bundle all deep imports at once.",
+      "loc": {
+        "heading": "optimizeDeps.include",
+        "lines": [
+          161,
+          165
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S4",
+      "summary": "optimizeDeps.rolldownOptions: RolldownOptions minus input/logLevel/output (output minus format/sourcemap/dir/banner); used for dep scanning and optimization; plugins merge with Vite's dep plugin.",
+      "quote": "Type: Omit<RolldownOptions, 'input' | 'logLevel' | 'output'> & { output?: Omit<RolldownOutputOptions, 'format' | 'sourcemap' | 'dir' | 'banner'> } Options to pass to Rolldown during the dep scanning and optimization. Certain options are omitted since changing them would not be compatible with Vite's dep optimization. plugins are merged with Vite's dep plugin",
+      "loc": {
+        "heading": "optimizeDeps.rolldownOptions",
+        "lines": [
+          185,
+          191
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S4",
+      "summary": "optimizeDeps.esbuildOptions is deprecated in Vite 8 and converted internally to rolldownOptions.",
+      "quote": "This option is converted to optimizeDeps.rolldownOptions internally. Use optimizeDeps.rolldownOptions instead.",
+      "loc": {
+        "heading": "optimizeDeps.esbuildOptions",
+        "lines": [
+          199,
+          199
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S4",
+      "summary": "optimizeDeps.force: boolean; true forces pre-bundling, ignoring cached optimized dependencies.",
+      "quote": "Type: boolean Set to true to force dependency pre-bundling, ignoring previously cached optimized dependencies.",
+      "loc": {
+        "heading": "optimizeDeps.force",
+        "lines": [
+          203,
+          205
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S4",
+      "summary": "optimizeDeps.noDiscovery: boolean, default false; true disables automatic discovery so only include is optimized; CJS-only dependencies must then be in include.",
+      "quote": "Type: boolean Default: false When set to true, automatic dependency discovery will be disabled and only dependencies listed in optimizeDeps.include will be optimized. CJS-only dependencies must be present in optimizeDeps.include during dev.",
+      "loc": {
+        "heading": "optimizeDeps.noDiscovery",
+        "lines": [
+          209,
+          213
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S4",
+      "summary": "optimizeDeps.holdUntilCrawlEnd: experimental boolean, default true; holds the first optimized result until static imports are crawled on cold start, avoiding full reloads; disabling it is better when the scanner plus include find everything.",
+      "quote": "Type: boolean Default: true When enabled, it will hold the first optimized deps results until all static imports are crawled on cold start. This avoids the need for full-page reloads when new dependencies are discovered and they trigger the generation of new common chunks. If all dependencies are found by the scanner plus the explicitly defined ones in include, it is better to disable this option to let the browser process more requests in parallel.",
+      "loc": {
+        "heading": "optimizeDeps.holdUntilCrawlEnd",
+        "lines": [
+          219,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S4",
+      "summary": "optimizeDeps.disabled is deprecated (type boolean | 'build' | 'dev', default 'build'); to disable the optimizer fully use noDiscovery: true with an empty include.",
+      "quote": "Type: boolean | 'build' | 'dev' Default: 'build' This option is deprecated. As of Vite 5.1, pre-bundling of dependencies during build have been removed. … To disable the optimizer completely, use optimizeDeps.noDiscovery: true to disallow automatic discovery of dependencies and leave optimizeDeps.include undefined or empty.",
+      "loc": {
+        "heading": "optimizeDeps.disabled",
+        "lines": [
+          231,
+          237
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S4",
+      "summary": "optimizeDeps.needsInterop: experimental string[]; forces ESM interop for listed dependencies to avoid full-page reloads on cold start; Vite warns suggesting it when needed.",
+      "quote": "Type: string[] Forces ESM interop when importing these dependencies. Vite is able to properly detect when a dependency needs interop, so this option isn't generally needed. However, different combinations of dependencies could cause some of them to be prebundled differently. Adding these packages to needsInterop can speed up cold start by avoiding full-page reloads.",
+      "loc": {
+        "heading": "optimizeDeps.needsInterop",
+        "lines": [
+          247,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S5",
+      "summary": "A change to the config file, a config file dependency, or an env file for the mode makes the server restart instead of doing HMR.",
+      "quote": "const isConfig = file === config.configFile const isConfigDependency = config.configFileDependencies.some( (name) => file === name, ) const isEnv = config.envDir !== false && getEnvFilesForMode(config.mode, config.envDir).includes(file) if (isConfig || isConfigDependency || isEnv) { auto restart server",
+      "loc": {
+        "heading": "export async function handleHMRUpdate(",
+        "lines": [
+          430,
+          439
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S5",
+      "summary": "A change inside Vite's own client directory sends a full-reload with path '*' because the client cannot be hot updated.",
+      "quote": "// (dev only) the client itself cannot be hot updated. if (file.startsWith(withTrailingSlash(normalizedClientDir))) { environments.forEach(({ hot }) => hot.send({ type: 'full-reload', path: '*',",
+      "loc": {
+        "heading": "export async function handleHMRUpdate(",
+        "lines": [
+          459,
+          464
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S5",
+      "summary": "If no module in the graph matches the changed file and it is an .html file in the client environment, the server sends a full-reload ('page reload'); otherwise it does nothing.",
+      "quote": "if (!options.modules.length) { html file cannot be hot updated if (file.endsWith('.html') && environment.name === 'client') {",
+      "loc": {
+        "heading": "async function hmr(environment: DevEnvironment) {",
+        "lines": [
+          636,
+          638
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S5",
+      "summary": "updateModules walks each changed module with propagateUpdate; a dead end (or an empty module list after invalidate of a root) sets needFullReload.",
+      "quote": "// Modules could be empty if a root module is invalidated via import.meta.hot.invalidate() let needFullReload: HasDeadEnd = modules.length === 0 for (const mod of modules) { const boundaries: PropagationBoundary[] = [] const hasDeadEnd = propagateUpdate(mod, traversedModules, boundaries)",
+      "loc": {
+        "heading": "export function updateModules(",
+        "lines": [
+          699,
+          704
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S5",
+      "summary": "If a module already called hot.invalidate for the same update and a boundary is accepted via it, the update falls back to full reload with reason 'circular import invalidate'.",
+      "quote": "If import.meta.hot.invalidate was called already on that module for the same update, it means any importer of that module can't hot update. We should fallback to full reload.",
+      "loc": {
+        "heading": "export function updateModules(",
+        "lines": [
+          722,
+          723
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S5",
+      "summary": "When needFullReload is set, or an .html file used as a client page template changed, the server logs 'page reload' and sends a full-reload payload; otherwise it sends an 'update' payload listing the boundaries.",
+      "quote": "if (needFullReload || isClientHtmlChange) {",
+      "loc": {
+        "heading": "export function updateModules(",
+        "lines": [
+          761,
+          761
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S5",
+      "summary": "The update payload sent to the client has type 'update' and the list of boundary updates.",
+      "quote": "hot.send({ type: 'update', updates, })",
+      "loc": {
+        "heading": "export function updateModules(",
+        "lines": [
+          795,
+          798
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S5",
+      "summary": "Propagation stops at a module whose imports were never analyzed (it was not loaded in the browser).",
+      "quote": "if the imports of `node` have not been analyzed, then `node` has not been loaded in the browser and we should stop propagation. if (node.id && node.isSelfAccepting === undefined) {",
+      "loc": {
+        "heading": "function propagateUpdate(",
+        "lines": [
+          825,
+          827
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S5",
+      "summary": "A self-accepting module becomes a boundary and propagation stops there (only JS and CSS can self-accept).",
+      "quote": "if (node.isSelfAccepting) { isSelfAccepting is only true for js and css",
+      "loc": {
+        "heading": "function propagateUpdate(",
+        "lines": [
+          836,
+          837
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S5",
+      "summary": "A module that is not accepting and has no importers is a dead end, which returns true and leads to a full reload.",
+      "quote": "} else { if (!node.importers.size) { return true }",
+      "loc": {
+        "heading": "function propagateUpdate(",
+        "lines": [
+          860,
+          863
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S5",
+      "summary": "An importer that lists the changed module in its accepted HMR deps becomes the boundary; otherwise propagation recurses up to each importer, and a dead end anywhere returns true.",
+      "quote": "for (const importer of node.importers) { const subChain = [...currentChain, importer] if (importer.acceptedHmrDeps.has(node)) {",
+      "loc": {
+        "heading": "function propagateUpdate(",
+        "lines": [
+          866,
+          869
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S5",
+      "summary": "An accepted module inside an import loop cannot recover its execution order and should be reloaded; Vite checks importers for cycles.",
+      "quote": "Check importers recursively if it's an import loop. An accepted module within an import loop cannot recover its execution order and should be reloaded.",
+      "loc": {
+        "heading": "function propagateUpdate(",
+        "lines": [
+          903,
+          904
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S5",
+      "summary": "hot.accept() is lexed, not parsed: its dependency argument may only be string literals or an array of string literals; anything else (or a template with ${}) throws an error.",
+      "quote": "import.meta.hot.accept() can only accept string literals or an ` + `Array of string literals.",
+      "loc": {
+        "heading": "function error(pos: number) {",
+        "lines": [
+          1133,
+          1134
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S6",
+      "summary": "Before transforming, a cached-transform middleware answers 304 when If-None-Match equals the module's stored transform etag and the URL matches (direct CSS requests excepted).",
+      "quote": "// check if we can return 304 early const ifNoneMatch = req.headers['if-none-match'] if (ifNoneMatch) { const moduleByEtag = environment.moduleGraph.getModuleByEtag(ifNoneMatch) … res.statusCode = 304 return res.end()",
+      "loc": {
+        "heading": "return function viteCachedTransformMiddleware(req, res, next) {",
+        "lines": [
+          110,
+          125
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S6",
+      "summary": "Each transform request goes through the plugin container (resolve, load, transform) via environment.transformRequest.",
+      "quote": "// resolve, load and transform using the plugin container const result = await environment.transformRequest(url)",
+      "loc": {
+        "heading": "return async function viteTransformMiddleware(req, res, next) {",
+        "lines": [
+          273,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S6",
+      "summary": "Responses carry the etag; a URL with a dep version query or inside the optimized deps directory gets max-age=31536000,immutable, every other transformed module gets no-cache.",
+      "quote": "const isDep = DEP_VERSION_RE.test(url) || depsOptimizer?.isOptimizedDepUrl(url) return send(req, res, result.code, type, { etag: result.etag, allow browser to cache npm deps! cacheControl: isDep ? 'max-age=31536000,immutable' : 'no-cache',",
+      "loc": {
+        "heading": "return async function viteTransformMiddleware(req, res, next) {",
+        "lines": [
+          278,
+          283
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S6",
+      "summary": "If the optimizer times out while processing, the request is answered with 504 'Optimize Deps Processing Error'.",
+      "quote": "if (e?.code === ERR_OPTIMIZE_DEPS_PROCESSING_ERROR) { Skip if response has already been sent if (!res.writableEnded) { res.statusCode = 504 // status code request timeout res.statusMessage = 'Optimize Deps Processing Error'",
+      "loc": {
+        "heading": "return async function viteTransformMiddleware(req, res, next) {",
+        "lines": [
+          290,
+          294
+        ]
+      }
+    },
+    {
+      "id": "F75",
+      "source": "S7",
+      "summary": "On start, unless forced, cached metadata is reused only if both the lockfile hash and the config hash match; otherwise Vite logs why it re-optimizes.",
+      "quote": "if ( cachedMetadata.lockfileHash !== getLockfileHash(environment.config.root) ) { environment.logger.info( 'Re-optimizing dependencies because lockfile has changed', … } else if (cachedMetadata.configHash !== getConfigHash(environment)) { environment.logger.info( 'Re-optimizing dependencies because vite config has changed',",
+      "loc": {
+        "heading": "export async function loadCachedDepOptimizationMetadata(",
+        "lines": [
+          417,
+          428
+        ]
+      }
+    },
+    {
+      "id": "F76",
+      "source": "S7",
+      "summary": "When hashes match the cache is reused; with force the log says 'Forced re-optimization of dependencies' and the old deps cache dir is deleted.",
+      "quote": "Hash is consistent. Skipping. Use --force to override. … environment.logger.info('Forced re-optimization of dependencies', {",
+      "loc": {
+        "heading": "export async function loadCachedDepOptimizationMetadata(",
+        "lines": [
+          435,
+          443
+        ]
+      }
+    },
+    {
+      "id": "F77",
+      "source": "S7",
+      "summary": "The deps cache directory is the 'deps' subfolder of config.cacheDir.",
+      "quote": "return normalizePath(path.resolve(environment.config.cacheDir, 'deps'))",
+      "loc": {
+        "heading": "function getDepsCacheDirPrefix(environment: Environment): string {",
+        "lines": [
+          985,
+          985
+        ]
+      }
+    },
+    {
+      "id": "F78",
+      "source": "S7",
+      "summary": "The lockfile hash reads the first of several files: node_modules/.pnpm/lock.yaml, node_modules/.package-lock.json, node_modules/.yarn-state.yml, bun.lock, Rush shrinkwrap, aube-lock.yaml, nub.lock, then older formats.",
+      "quote": "path: 'node_modules/.pnpm/lock.yaml', … path: 'node_modules/.package-lock.json', … path: 'node_modules/.yarn-state.yml', … path: 'bun.lock',",
+      "loc": {
+        "heading": "const lockfileFormats = [",
+        "lines": [
+          1234,
+          1251
+        ]
+      }
+    },
+    {
+      "id": "F79",
+      "source": "S7",
+      "summary": "yarn.lock is only a fallback, used when none of the primary lockfile formats is found.",
+      "quote": "Only used when none of the formats above is found, so it never changes which lockfile is hashed for projects that already have one of them.",
+      "loc": {
+        "heading": "const lockfileFormats = [",
+        "lines": [
+          1303,
+          1304
+        ]
+      }
+    },
+    {
+      "id": "F80",
+      "source": "S7",
+      "summary": "The config hash covers NODE_ENV (or mode), root, tsconfig, resolve, assetsInclude, plugin names, optimizeDeps include/exclude/rolldownOptions and optimizer plugin names.",
+      "quote": "define: !config.keepProcessEnv ? process.env.NODE_ENV || config.mode : null, root: config.root, tsconfig: config.tsconfig, resolve: config.resolve, assetsInclude: config.assetsInclude, plugins: config.plugins.map((p) => p.name), optimizeDeps: {",
+      "loc": {
+        "heading": "function getConfigHash(environment: Environment): string {",
+        "lines": [
+          1323,
+          1331
+        ]
+      }
+    },
+    {
+      "id": "F81",
+      "source": "S7",
+      "summary": "For lockfile formats with a patches directory, each .patch file's name and mtime is added to the hash, so in-place edits of patches are detected.",
+      "quote": "the patches directory's mtime only changes when entries are added or removed, so use each patch file's mtime to also detect in-place edits and overwrites of existing patch files",
+      "loc": {
+        "heading": "export function getLockfileHash(root: string): string {",
+        "lines": [
+          1381,
+          1383
+        ]
+      }
+    },
+    {
+      "id": "F82",
+      "source": "S7",
+      "summary": "The source comment for entries says index.html is crawled by default, or build.rolldownOptions.input when set.",
+      "quote": "By default, Vite will crawl your `index.html` to detect dependencies that need to be pre-bundled. If `build.rolldownOptions.input` is specified, Vite will crawl those entry points instead.",
+      "loc": {
+        "heading": "export type DepOptimizationOptions = DepOptimizationConfig & {",
+        "lines": [
+          176,
+          178
+        ]
+      }
+    },
+    {
+      "id": "F83",
+      "source": "S7",
+      "summary": "With noDiscovery true only include is optimized and the scanner is not run on cold start.",
+      "quote": "When `noDiscovery` is true, only dependencies listed in `include` will be optimized. The scanner isn't run for cold start in this case.",
+      "loc": {
+        "heading": "export interface DepOptimizationConfig {",
+        "lines": [
+          147,
+          149
+        ]
+      }
+    },
+    {
+      "id": "F84",
+      "source": "S7",
+      "summary": "The source declares an experimental optimizeDeps.extensions option: by default .mjs, .js, .ts and .mts can be optimized; it adds more extensions (each needs a Rolldown plugin).",
+      "quote": "By default, Vite can optimize `.mjs`, `.js`, `.ts`, and `.mts` files. This option allows specifying additional extensions.",
+      "loc": {
+        "heading": "export interface DepOptimizationConfig {",
+        "lines": [
+          130,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F84b",
+      "source": "S7",
+      "summary": "The source declares an experimental optimizeDeps.ignoreOutdatedRequests option, default false: when true, Vite does not throw on a request for an outdated optimized dependency, at the risk of a module being referenced twice.",
+      "quote": "When enabled, Vite will not throw an error when an outdated optimized dependency is requested. Enabling this option may cause a single module to have a multiple reference. @default false",
+      "loc": {
+        "heading": "export interface DepOptimizationConfig {",
+        "lines": [
+          165,
+          168
+        ]
+      }
+    },
+    {
+      "id": "F85",
+      "source": "S8",
+      "summary": "Vite waits 100 ms (debounceMs) for more newly found dependencies before a re-bundle and page reload.",
+      "quote": "The amount to wait for requests to register newly found dependencies before triggering a re-bundle + page reload … const debounceMs = 100",
+      "loc": {
+        "heading": "const debug = createDebugger('vite:deps')",
+        "lines": [
+          39,
+          42
+        ]
+      }
+    },
+    {
+      "id": "F86",
+      "source": "S8",
+      "summary": "On a cold run Vite waits for the static imports of the first request before releasing results; on a warm start or after the first run it uses a debounce for each new dependency.",
+      "quote": "If this is a cold run, we wait for static imports discovered from the first request before resolving to minimize full page reloads. On warm start or after the first optimization is run, we use a simpler debounce strategy each time a new dep is discovered.",
+      "loc": {
+        "heading": "export function createDepsOptimizer(",
+        "lines": [
+          133,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F87",
+      "source": "S8",
+      "summary": "With holdUntilCrawlEnd false, the result is released as soon as the scanner is done; a dependency missed by the scanner then causes a full-page reload if new common chunks are generated.",
+      "quote": "If not, we release the result to the browser as soon as the scanner is done. If the scanner missed any dependency, and a new dependency is discovered while crawling static imports, then there will be a full-page reload if new common chunks are generated between the old and new optimized deps.",
+      "loc": {
+        "heading": "export function createDepsOptimizer(",
+        "lines": [
+          273,
+          277
+        ]
+      }
+    },
+    {
+      "id": "F88",
+      "source": "S8",
+      "summary": "After a re-optimization a full reload is needed only if there is an interop mismatch, the metadata hash changed, or a previously optimized dep's fileHash changed.",
+      "quote": "const needsReload = needsInteropMismatch.length > 0 || metadata.hash !== newData.hash || Object.keys(metadata.optimized).some((dep) => { return ( metadata.optimized[dep].fileHash !== newData.optimized[dep].fileHash",
+      "loc": {
+        "heading": "async function runOptimizer(preRunResult?: DepOptimizationResult) {",
+        "lines": [
+          386,
+          391
+        ]
+      }
+    },
+    {
+      "id": "F89",
+      "source": "S8",
+      "summary": "If new dependencies were found during the run, the reload is delayed and the result discarded for the next rerun.",
+      "quote": "There are newly discovered deps, and another rerun is about to be executed. Avoid the current full reload discarding this rerun result",
+      "loc": {
+        "heading": "async function runOptimizer(preRunResult?: DepOptimizationResult) {",
+        "lines": [
+          469,
+          470
+        ]
+      }
+    },
+    {
+      "id": "F90",
+      "source": "S8",
+      "summary": "A dependency reload invalidates the whole module graph, then sends full-reload with path '*'.",
+      "quote": "Cached transform results have stale imports (resolved to old locations) so they need to be invalidated before the page is reloaded. environment.moduleGraph.invalidateAll() environment.hot.send({ type: 'full-reload', path: '*',",
+      "loc": {
+        "heading": "function fullReload() {",
+        "lines": [
+          534,
+          541
+        ]
+      }
+    },
+    {
+      "id": "F91",
+      "source": "S8",
+      "summary": "A missing import registered at runtime triggers a debounced rerun only after the optimizer is initialized and not waiting for the crawl to end.",
+      "quote": "if (depsOptimizer.initState === 'initialized' && !waitingForCrawlEnd) { Debounced rerun, let other missing dependencies be discovered before the running next optimizeDeps debouncedProcessing()",
+      "loc": {
+        "heading": "function registerMissingImport(",
+        "lines": [
+          594,
+          597
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "which lockfiles feed the deps cache hash",
+      "facts": [
+        "F10",
+        "F78",
+        "F79"
+      ],
+      "note": "the guide names package-lock.json, yarn.lock, pnpm-lock.yaml; the v8.4.4 source hashes node_modules/.package-lock.json and node_modules/.pnpm/lock.yaml, and yarn.lock only as a fallback"
+    },
+    {
+      "id": "X2",
+      "topic": "how patches invalidate the deps cache",
+      "facts": [
+        "F10",
+        "F81"
+      ],
+      "note": "the guide says patches folder modification time; the source hashes each .patch file's name and mtime, and only for lockfile formats with a patches dir"
+    },
+    {
+      "id": "X3",
+      "topic": "default entries the scanner crawls",
+      "facts": [
+        "F47",
+        "F82"
+      ],
+      "note": "the config page says all .html files (or top-level input / build.rolldownOptions.input); the type comment in the source says index.html (or build.rolldownOptions.input)"
+    },
+    {
+      "id": "X4",
+      "topic": "config fields that invalidate the deps cache",
+      "facts": [
+        "F10",
+        "F80"
+      ],
+      "note": "the guide says 'relevant fields' of vite.config and NODE_ENV; the source lists the exact fields hashed, with NODE_ENV skipped when keepProcessEnv is set"
+    }
+  ]
+}

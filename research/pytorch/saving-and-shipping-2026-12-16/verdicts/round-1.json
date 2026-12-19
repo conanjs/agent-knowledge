@@ -1,0 +1,1246 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.25,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (claims judged at role 1)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works (### 3.1-3.4)",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples (### 4.1-4.7)",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants (### 5.1-5.4)",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions (### 6.1-6.14)",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^stable]",
+      "url": "https://docs.pytorch.org/docs/stable/export.html",
+      "cache": "cache/13f2113f3008.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "rule 2: the project's own docs site (docs.pytorch.org), claim about PyTorch docs; page is only a redirect stub"
+    },
+    {
+      "ref": "[^ser]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/serialization.html",
+      "cache": "cache/c1715f6ab51c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "rule 2: PyTorch's own 2.15 documentation"
+    },
+    {
+      "ref": "[^load]",
+      "url": "https://docs.pytorch.org/docs/2.15/generated/torch.load.html",
+      "cache": "cache/e262151eb843.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "rule 2: PyTorch's own 2.15 API docs"
+    },
+    {
+      "ref": "[^exp]",
+      "url": "https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/export.html",
+      "cache": "cache/9181ac98eb1a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "rule 2: PyTorch's own 2.15 user guide"
+    },
+    {
+      "ref": "[^expapi]",
+      "url": "https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/export/api_reference.html",
+      "cache": "cache/6f13d239971f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "rule 2: PyTorch's own 2.15 API reference"
+    },
+    {
+      "ref": "[^onnx]",
+      "url": "https://docs.pytorch.org/docs/2.15/onnx.html",
+      "cache": "cache/39686957facf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch (torch.onnx)",
+      "rank_basis": "rule 2: PyTorch's own 2.15 docs"
+    },
+    {
+      "ref": "[^ts]",
+      "url": "https://docs.pytorch.org/docs/2.15/notes/cpu_threading_torchscript_inference.html",
+      "cache": "cache/4b5d0caa21c1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "rule 2: PyTorch's own 2.15 docs"
+    },
+    {
+      "ref": "[^tut-save]",
+      "url": "https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html",
+      "cache": "cache/edaec0e9b060.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "rule 2: PyTorch's official tutorials on its docs site"
+    },
+    {
+      "ref": "[^tut-export]",
+      "url": "https://docs.pytorch.org/tutorials/intermediate/torch_export_tutorial.html",
+      "cache": "cache/3cad2330ddfa.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "rule 2: PyTorch's official tutorial (2.15.0 build); its own warning says the prose is a snapshot of torch.export usage as of PyTorch 2.5"
+    },
+    {
+      "ref": "[^tut-onnx]",
+      "url": "https://docs.pytorch.org/tutorials/beginner/onnx/export_simple_model_to_onnx_tutorial.html",
+      "cache": "cache/5dd7480e934d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "PyTorch",
+      "rank_basis": "rule 2: PyTorch's official tutorial; its exporter note is dated 'Starting with PyTorch 2.5'"
+    },
+    {
+      "ref": "[^et-home]",
+      "url": "https://docs.pytorch.org/executorch/stable/index.html",
+      "cache": "cache/cf4b1b48b82e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ExecuTorch",
+      "rank_basis": "rule 2: ExecuTorch's own docs"
+    },
+    {
+      "ref": "[^et-export]",
+      "url": "https://docs.pytorch.org/executorch/stable/using-executorch-export.html",
+      "cache": "cache/528297f0128c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ExecuTorch",
+      "rank_basis": "rule 2: ExecuTorch's own docs"
+    },
+    {
+      "ref": "[^et-start]",
+      "url": "https://docs.pytorch.org/executorch/stable/getting-started.html",
+      "cache": "cache/5b6f0e957ea2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "ExecuTorch",
+      "rank_basis": "rule 2: ExecuTorch's own docs"
+    },
+    {
+      "ref": "[^serve]",
+      "url": "https://docs.pytorch.org/serve/",
+      "cache": "cache/6b8b37498811.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TorchServe",
+      "rank_basis": "rule 2: TorchServe's own docs; used only for TorchServe's status"
+    },
+    {
+      "ref": "[^blog]",
+      "url": "https://pytorch.org/blog/pytorch-the-open-language-of-ai/",
+      "cache": "cache/e1120ba0a0e3.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 class: the project's own blog post (engineering/roadmap blog), not docs or release notes; byline Joe Spisak (Meta), Luca Antiga (Lightning.AI)"
+    },
+    {
+      "ref": "[^tob]",
+      "url": "https://blog.trailofbits.com/2024/06/11/exploiting-ml-models-with-pickle-file-attacks-part-1/",
+      "cache": "cache/767fb807ca51.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "rule 4 class: a company's engineering/security blog"
+    },
+    {
+      "ref": "[^f-dp]",
+      "url": "https://discuss.pytorch.org/t/when-loading-a-model-unexpected-key-s-in-state-dict-module-features-conv1-0-weight/20505",
+      "cache": "cache/ff5c372e5fac.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "rule 4 class: community forum thread"
+    },
+    {
+      "ref": "[^f-eval]",
+      "url": "https://discuss.pytorch.org/t/model-shows-different-predictions-after-training-without-weight-update/75877",
+      "cache": "cache/9a17f5425941.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "rule 4 class: community forum thread"
+    },
+    {
+      "ref": "[^gh-01]",
+      "url": "https://github.com/pytorch/pytorch/issues/176349",
+      "cache": "cache/cc88028795da.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^gh-onnx]",
+      "url": "https://github.com/pytorch/pytorch/issues/208445",
+      "cache": "cache/d447d8e1b6a0.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.py",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe"
+    },
+    {
+      "ref": "[^probe-02]",
+      "url": "probes/probe-02.py",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 56,
+    "checked_roles_1_5": 56,
+    "claims_role_6": 23,
+    "checked_role_6": 23,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "Save a model's state_dict ... torch.load, which starting in version 2.6 uses weights_only=True if pickle_module is not passed; narrows RCE surface, does not guard against DoS",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting in version 2.6, torch.load will use weights_only=True if the pickle_module argument is not passed.",
+      "note": "DoS and RCE wording also present (c1715f6ab51c.txt:1151-1153)."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "capture with torch.export.export() into an ExportedProgram (.pt2) and take it on to ONNX, ExecuTorch .pte, or an AOTInductor PT2 archive",
+      "source": "[^exp][^onnx][^et-export][^tut-export]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Compile the exported program to a PT2 archive using ``AOTInductor``",
+      "note": "ONNX dynamo path and ExecuTorch .pte both start from torch.export per their pages."
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "TorchScript is deprecated in favour of torch.export, and TorchServe is in Limited Maintenance with no planned security patches",
+      "source": "[^ts][^serve]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "TorchScript is deprecated, please use torch.export instead. / there are no planned updates, bug fixes, new features, or security patches.",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "the docs/stable URLs redirect to the 2.15 pages",
+      "source": "[^stable]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Redirecting… Continue to ../2.15/export.html",
+      "note": "The saved page shows one stable URL (export.html) redirecting to 2.15; the claim generalizes to all docs/stable URLs. Wider scope."
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "torch.save/torch.load use pickle by default; because re-running with weights_only=False can result in arbitrary code execution, the default loader is restricted",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.save() and torch.load() use Python’s pickle by default",
+      "note": "ACE wording in the error text; weights_only security section ties the restriction to RCE."
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "torch.export.export() produces a traced graph of only the Tensor computation, AOT; graph disjoint from Python can be saved, loaded and run in other environments and languages",
+      "source": "[^exp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this graph can then be saved, loaded, and run in different environments and languages.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "ONNX export (with dynamo=True) and ExecuTorch both start from that graph",
+      "source": "[^onnx][^et-export]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Setting dynamo=True enables the new ONNX export logic which is based on torch.export.ExportedProgram",
+      "note": "ExecuTorch steps include 'Export the model using torch.export.export.'"
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "state_dict contains all parameters and persistent buffers; files by convention .pt or .pth",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A module’s state dict contains all of its parameters and persistent buffers",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "General checkpoint: dict with model and optimizer state_dicts, epoch, loss; often 2~3 times larger; by convention .tar",
+      "source": "[^tut-save]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "such a checkpoint is often 2~3 times larger than the model alone.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ExportedProgram contains a torch.fx.Graph, a state_dict of lifted parameters and buffers, and various metadata",
+      "source": "[^expapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "an torch.fx.Graph that represents Tensor computation, a state_dict containing tensor values of all lifted parameters and buffers, and various metadata.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "IR levels: Training IR ~3000, Inference IR via decomp_table={} ~2000, Core ATen IR via decomp_table=None ~180",
+      "source": "[^exp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Training IR | torch.export.export() (default) | May contain mutations | ~3000",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": ".pt2 file: what torch.export.save() writes, a zipfile defined in the PT2 Archive Spec",
+      "source": "[^exp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The resulting file is a zipfile with a specific structure. The details of the structure are defined in the PT2 Archive Spec.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ONNXProgram: returned when dynamo is True, callable with torch tensors, holds ONNX IR model and exported_program",
+      "source": "[^onnx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A class to represent an ONNX program that is callable with torch tensors.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ExecuTorch: edge inference solution; export yields .pte optimized for a particular backend, plus .ptd with program-data separation",
+      "source": "[^et-home][^et-export]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This process yields a .pte file which is optimized for on-device execution using a particular backend.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Restore in Python: save state_dict, load_state_dict(torch.load(PATH, weights_only=True)), the recommended method",
+      "source": "[^tut-save]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "which is why it is the recommended method for saving models.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ONNX model can be consumed by any runtime supporting ONNX, including ONNX Runtime",
+      "source": "[^onnx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The exported model can be consumed by any of the many runtimes that support ONNX, including Microsoft’s ONNX Runtime.",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "ExecuTorch deploys on Android, iOS, laptops/desktops, embedded; runtime APIs in Java, Objective-C, C++",
+      "source": "[^et-home][^et-start]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "ExecuTorch provides runtime APIs in Java, Objective-C, and C++.",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "AOTInductor: tutorial compiles to PT2 archive with aoti_compile_and_package, loads with aoti_load_package, points to a C++ page, APIs subject to change",
+      "source": "[^tut-export]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Note: these APIs are subject to change",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "May 2025 blog names vLLM and SGLang, ExecuTorch umbrella for non-server, will deprecate TorchServe",
+      "source": "[^blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Non-LLM serving – we will deprecate TorchServe and promote the ecosystem solutions around us",
+      "note": "Rank 4 in role 2 is allowed."
+    },
+    {
+      "id": "C20",
+      "section": "### 3.1 What torch.save writes",
+      "role": 3,
+      "claim": "Since 1.6.0 torch.save writes an uncompressed ZIP64 archive holding data.pkl, byteorder, data/ (each storage a separate file) and version; 64-byte aligned; view relationships survive",
+      "source": "[^ser]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Tensors on certain devices such as XLA are serialized as pickled numpy arrays. As such, their storages are not serialized. In these cases data/ might not exist",
+      "note": "The note right after the layout narrows it: data/ may be absent for XLA-like devices. The claim drops that exception."
+    },
+    {
+      "id": "C21",
+      "section": "### 3.2 What torch.load does",
+      "role": 3,
+      "claim": "Storages deserialized on CPU then moved to saved device, exception on failure, unless map_location remaps (callable, device/string, dict)",
+      "source": "[^load]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They are first deserialized on the CPU and are then moved to the device they were saved from.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "### 3.2 What torch.load does",
+      "role": 3,
+      "claim": "With mmap set, the file is mapped and storages are loaded lazily",
+      "source": "[^load]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "f is mapped, which means tensor storages will be lazily loaded when their data is accessed.",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "### 3.2 What torch.load does",
+      "role": 3,
+      "claim": "weights_only=True restricts to functions/classes for state_dicts of plain tensors and primitives; no dynamic import",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the weights_only Unpickler is not allowed to dynamically import anything during unpickling.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "### 3.2 What torch.load does",
+      "role": 3,
+      "claim": "Not-allowlisted global raises Weights only load failed; add_safe_globals marks safe so functions callable, classes instantiated",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "functions added to this list can be called during unpickling, classes could be instantiated and have state set.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "### 3.2 What torch.load does",
+      "role": 3,
+      "claim": "a pickle can name a callable and pickle.loads calls it; an Unpickler whose find_class refuses every global stops it; the two probes showed both on Python 3.12.13 (image linlab:1, kernel 6.18.58.1-microsoft-standard-WSL2)",
+      "source": "[^probe-01][^probe-02]",
+      "probe": "probe-01, probe-02",
+      "verdict": "overstates",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "probe-01 stdout: payload ran inside pickle.loads; probe-02 stdout: refused global builtins.print (both status pass, image linlab:1)",
+      "note": "Both probes are valid (each fails if the behaviour is absent) and back the behaviour as an observation. But harness.json names only image linlab:1 and the kernel; no saved input shows the Python version 3.12.13. A version the evidence lacks, in role 3."
+    },
+    {
+      "id": "C26",
+      "section": "### 3.3 What torch.export.export does",
+      "role": 3,
+      "claim": "Shape assumptions, static validated automatically, dynamic need Dim() via dynamic_shapes, fatal error with suggested fixes; strict=False default traces via Python runtime still validating critical assumptions; strict=True via TorchDynamo; IR/serialization unchanged",
+      "source": "[^expapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When disabled (default), the export function will trace the program through Python runtime",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "### 3.3 What torch.export.export does",
+      "role": 3,
+      "claim": "Default export assumes static shapes, won't work on other shapes; run_decompositions() functionalizes and optionally decomposes",
+      "source": "[^exp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the program won’t work on inputs with different shapes, even if they’re valid in eager mode.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "### 3.4 ONNX and ExecuTorch, built on export",
+      "role": 3,
+      "claim": "With dynamo=True, uses ExportedProgram as-is, else strict=False, then strict=True",
+      "source": "[^onnx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the model is already an ExportedProgram, it will be used as-is. Use torch.export.export() and set strict=False.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "### 3.4 ONNX and ExecuTorch, built on export",
+      "role": 3,
+      "claim": "Tutorial log stages: obtain graph strict=False, decompositions, translate, optimize",
+      "source": "[^tut-onnx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[torch.onnx] Run decompositions... ✅",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "### 3.4 ONNX and ExecuTorch, built on export",
+      "role": 3,
+      "claim": "ExecuTorch's steps are: select a backend; prepare; export; to_edge_transform_and_lower; to_executorch; unsupported portions fall back to CPU",
+      "source": "[^et-export]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The process to export and lower a model to the .pte format typically involves the following steps:",
+      "note": "The page qualifies the list with 'typically'; the doc states it as the fixed steps. Dropped qualifier. Fallback sentence entails."
+    },
+    {
+      "id": "C31",
+      "section": "### 4.1 A small view saves its whole storage",
+      "role": 4,
+      "claim": "saving small wrote 999 values; a clone wrote 5 but loses view relationships",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the 999 values in the storage it shares with large were saved and loaded.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "### 4.2 The allowlist error, word for word",
+      "role": 4,
+      "claim": "This is the error template the serialization note prints",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If the weights_only Unpickler encounters a function or class that is not allowlisted by default within the pickle file, you should see an actionable error like such",
+      "note": "Text matches c1715f6ab51c.txt:1170-1179."
+    },
+    {
+      "id": "C33",
+      "section": "### 4.3 A general checkpoint, saved and resumed",
+      "role": 4,
+      "claim": "Tutorial builds model and optimizer first, then loads and restores each part",
+      "source": "[^tut-save]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To load the items, first initialize the model and optimizer, then load the dictionary locally using torch.load().",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "### 4.4 Exporting a module and reading the printout",
+      "role": 4,
+      "claim": "MyModule export printout, graph signature, Range constraints: {}; static-shape model fails with Guard failed: y.size()[0] == 8",
+      "source": "[^tut-export]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "AssertionError: Guard failed: y.size()[0] == 8",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "### 4.5 ONNX: export, check, run in ONNX Runtime",
+      "role": 4,
+      "claim": "Tutorial installs onnx/onnxscript, exports dynamo=True, saves, checks, runs ORT CPU, prints matched with ten logits",
+      "source": "[^tut-onnx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "PyTorch and ONNX Runtime output matched!",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "### 4.6 ExecuTorch: MobileNet V2 to model.pte",
+      "role": 4,
+      "claim": "Getting-started loads model.pte via Runtime.get().load_program, runs forward, allclose rtol=1e-3 atol=1e-5; C++ Module module(...).forward",
+      "source": "[^et-start]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "print(torch.allclose(output[0], eager_reference_output, rtol=1e-3, atol=1e-5))",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "Signature torch.load(f, map_location=None, pickle_module=pickle, *, weights_only=True, mmap=None, **pickle_load_args)",
+      "source": "[^load]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.load(f, map_location=None, pickle_module=pickle, *, weights_only=True, mmap=None, **pickle_load_args)",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "Default weights_only True from 2.6 if pickle_module not passed",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Starting in version 2.6, torch.load will use weights_only=True if the pickle_module argument is not passed.",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "weights_only restricts to tensors, primitives, dicts, add_safe_globals types; sparse invariants always validated, O(nnz)",
+      "source": "[^load]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this is an O(nnz) scan per sparse tensor and may be slow for large checkpoints.",
+      "note": ""
+    },
+    {
+      "id": "C40",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "pickle_module has to match; pickle_load_args only work if weights_only=False",
+      "source": "[^load]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "only works if weights_only=False, e.g., errors=....",
+      "note": ""
+    },
+    {
+      "id": "C41",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "mmap: None in the signature; config torch.utils.serialization.config.load.mmap sets it when not explicitly passed, default False",
+      "source": "[^ser]",
+      "verdict": "unsupported",
+      "severity": "CRITICAL_FAIL",
+      "page_says": "This config will set the behavior of mmap for torch.load if it is not already explicitly passed to the torch.load call (Default : False).",
+      "note": "Searched c1715f6ab51c.txt for 'mmap=None' and the signature: not found. The 'None in the signature' value is on [^load] (e262151eb843.txt:2119), which this cell does not cite. Config part entails."
+    },
+    {
+      "id": "C42",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 overrides all; TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 only if not passed",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1 will make torch.load callsites use weights_only=False only if weights_only was not passed as an argument.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "get_unsafe_globals_in_checkpoint, get_safe_globals, clear_safe_globals",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.serialization.get_unsafe_globals_in_checkpoint() which will return a list of strings of the form {__module__}.{__name__}.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "Never load data from an untrusted source: torch.load uses an unpickler, torch.export.load uses pickle",
+      "source": "[^load][^expapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.export.load() uses pickle under the hood to load models. Never load data from an untrusted source.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "Allowlist functions or classes only if you trust them",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "allowlist the functions or classes only if you trust them.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "role": 5,
+      "claim": "load_state_dict takes a dict not a path; must call model.eval() before inference or results are inconsistent",
+      "source": "[^tut-save]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Remember that you must call model.eval() to set dropout and batch normalization layers to evaluation mode before running inference.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### 5.2 torch.export",
+      "role": 5,
+      "claim": "torch.export.export signature with strict=False",
+      "source": "[^expapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.export.export(mod, args, kwargs=None, *, dynamic_shapes=None, strict=False, preserve_module_call_signature=(), prefer_deferred_runtime_asserts_over_guards=False)",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "### 5.2 torch.export",
+      "role": 5,
+      "claim": "Dim hints lowest barrier, named Dims stricter and raise; Dim.DYNAMIC like AUTO but raises when specializing to a constant",
+      "source": "[^expapi][^tut-export]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dim.DYNAMIC is similar to Dim.AUTO in all ways except one: it raises an error when specializing to a constant",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "### 5.2 torch.export",
+      "role": 5,
+      "claim": "ShapesSpec recommended going forward; never specialized incl. 0/1; Dim.DYNAMIC/AUTO may silently specialize",
+      "source": "[^expapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dim.DYNAMIC / Dim.AUTO may silently specialize a dynamic dim",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "### 5.2 torch.export",
+      "role": 5,
+      "claim": "torch.export.save signature; under active development, files may not be usable in newer versions",
+      "source": "[^expapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Under active development, saved files may not be usable in newer versions of PyTorch.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "### 5.3 torch.onnx.export",
+      "role": 5,
+      "claim": "dynamo=True recommended and default; default in 2.9; fallback removed in 2.11",
+      "source": "[^onnx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Changed in version 2.9: dynamo is now True by default.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "### 5.3 torch.onnx.export",
+      "role": 5,
+      "claim": "you should set opset_version per target runtime or leave None; external_data default True required above 2GB",
+      "source": "[^onnx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is required for models with large weights that exceed the ONNX file size limit (2GB).",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "### 5.3 torch.onnx.export",
+      "role": 5,
+      "claim": "dynamic_shapes for dynamo=True, dynamic_axes for dynamo=False",
+      "source": "[^onnx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "dynamic_shapes is designed to be used when the model is exported with dynamo=True, while dynamic_axes is used when dynamo=False.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "### 5.4 ExecuTorch",
+      "role": 5,
+      "claim": "Exporting needs ExecuTorch Python libs, typically pip install executorch; host libraries require Python 3.10 - 3.14",
+      "source": "[^et-export][^et-start]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Python 3.10 - 3.14",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "### 5.4 ExecuTorch",
+      "role": 5,
+      "claim": "Models should always be exported in evaluation mode unless performing on-device training",
+      "source": "[^et-export]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Models should always be exported in evaluation mode unless performing on-device training.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "### 5.4 ExecuTorch",
+      "role": 5,
+      "claim": "A .pte file is specialized for one backend, so deploying to several commonly means one .pte per backend, chosen by the partitioner",
+      "source": "[^et-export]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "the resulting .pte file is specialized for the specific hardware. ... multiple partitioners can be specified in order of priority.",
+      "note": "The page says specialized for the specific hardware, and further down that one .pte can carry several partitioners in priority order (e.g. GPU then XNNPACK CPU). 'One backend' is narrower than and partly at odds with the page."
+    },
+    {
+      "id": "C57",
+      "section": "### 6.1",
+      "role": 6,
+      "claim": "torch.load page warns never to load untrusted data; weights_only=False can result in ACE",
+      "source": "[^load][^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.load() uses an unpickler under the hood. Never load data from an untrusted source.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "### 6.1",
+      "role": 6,
+      "claim": "Trail of Bits: payload modifies model in place to insert backdoors, no trace on disk",
+      "source": "[^tob]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "no trace of the exploit is left on the disk.",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "### 6.1",
+      "role": 6,
+      "claim": "keep weights_only=True and load only trusted files",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Do it only if you got the file from a trusted source.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "### 6.2",
+      "role": 6,
+      "claim": "weights_only narrows RCE but not DoS; memory corruption still possible",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We try to prevent memory corruptions during torch.load(weights_only=True) but they might still be possible.",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "### 6.2",
+      "role": 6,
+      "claim": "Trail of Bits calls pickle scanning and restricted unpicklers ineffective; recommends trusted orgs and SafeTensors",
+      "source": "[^tob]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Pickle scanning and restricted unpicklers are ineffective defenses that dedicated attackers can circumvent in practice.",
+      "note": "Recorded disagreement; Rank 1 governs core."
+    },
+    {
+      "id": "C62",
+      "section": "### 6.3",
+      "role": 6,
+      "claim": "get_unsafe_globals_in_checkpoint is static; NumPy dtypes not reported, fail with Can only build ...",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "analyzes the checkpoint statically, some types might be built dynamically during the unpickling process",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "### 6.4",
+      "role": 6,
+      "claim": "Old checkpoint with nn.Module: note recommends weights_only=False; error text attaches trusted-source condition",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If loading an old checkpoint that contains an nn.Module, we recommend weights_only=False.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "### 6.5",
+      "role": 6,
+      "claim": "torch.save(model) pickles a path to the class file; bound to classes and directory structure; breaks after refactors; needs weights_only=False",
+      "source": "[^tut-save]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it saves a path to the file containing the class, which is used during load time.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "### 6.5",
+      "role": 6,
+      "claim": "for compatibility save only the state_dict",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "for compatibility reasons it is recommended to instead save only its state dict.",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "### 6.6",
+      "role": 6,
+      "claim": "Forum: batchnorm updates running estimates; eval uses running stats, disables dropout, gradients unchanged",
+      "source": "[^f-eval]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The gradient computation will not be changed or disabled.",
+      "note": "Rank 6 in role 6 is allowed."
+    },
+    {
+      "id": "C67",
+      "section": "### 6.7",
+      "role": 6,
+      "claim": "DataParallel module. prefix; fix: wrap temporarily or filter prefix",
+      "source": "[^f-dp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You could add your model temporarily into DataParallel to load the weights or create a new state_dict by filtering out the module prefix.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "### 6.8",
+      "role": 6,
+      "claim": "model.state_dict() returns a reference; use deepcopy or serialize",
+      "source": "[^tut-save]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "returns a reference to the state and not its copy!",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "### 6.9",
+      "role": 6,
+      "claim": "2.12 nightly issue: batch 1 with Dim(min=1,max=32) raised Constraints violated; 0/1 specialization; closed with backed_size_oblivious advice; ShapesSpec never 0/1 specialized",
+      "source": "[^gh-01][^expapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Turn on backed_size_oblivious, this will make this pass. with out we do 0/1 specializations",
+      "note": "PyTorch version 2.12.0.dev20260222+cu130 in issue."
+    },
+    {
+      "id": "C70",
+      "section": "### 6.10",
+      "role": 6,
+      "claim": "torch.export requires more info or rewrites; data/shape-dependent control flow needs control flow operators",
+      "source": "[^exp]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "users will need to rewrite their code using special control flow operators.",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "### 6.10",
+      "role": 6,
+      "claim": "Open 2.16 nightly report: onnx dynamo bakes shape if-branch or static dim for batch loop; torch.export refuses; torch.cond exports as If node",
+      "source": "[^gh-onnx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.cond(pred, f, g, (x,)) with a tensor pred exports as an ONNX If node, and both branches are reproduced correctly",
+      "note": "Issue refusal statement is about the loop model; doc's sentence attaches it to the loop case. Rank 6 in role 6."
+    },
+    {
+      "id": "C72",
+      "section": "### 6.11",
+      "role": 6,
+      "claim": "the ONNX tutorial calls the exporter without dynamo=True the legacy approach relying on deprecated TorchScript; torch.onnx.export still accepts ScriptModule",
+      "source": "[^ts][^tut-onnx][^onnx]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "Starting with PyTorch 2.5, there are two ONNX Exporter options available. ... torch.onnx.export is the legacy approach that relies on the deprecated TorchScript",
+      "note": "The tutorial note dates from the 2.5 era when dynamo defaulted to False. In 2.15 [^onnx] says dynamo is True by default since 2.9, so calling the exporter 'without dynamo=True' is the recommended path, not the legacy one. The legacy path is dynamo=False."
+    },
+    {
+      "id": "C73",
+      "section": "### 6.11",
+      "role": 6,
+      "claim": "no removal date; serialization note promises C++ loading but its TOC lists no such section",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "how to serialize Python modules so they can be loaded in C++.",
+      "note": "TOC (c1715f6ab51c.txt:895-920, 1540-1590) has no C++ section."
+    },
+    {
+      "id": "C74",
+      "section": "### 6.12",
+      "role": 6,
+      "claim": "Serialization note: 2.6+ default applies if pickle_module not passed",
+      "source": "[^ser]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "torch.load will use weights_only=True if the pickle_module argument is not passed.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "### 6.12",
+      "role": 6,
+      "claim": "torch.load signature shows weights_only=True with no condition",
+      "source": "[^load]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "pickle_module=pickle, *, weights_only=True, mmap=None",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "### 6.13",
+      "role": 6,
+      "claim": "TorchServe Limited Maintenance, no security patches, vulnerabilities may not be addressed",
+      "source": "[^serve]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Users should be aware that vulnerabilities may not be addressed.",
+      "note": ""
+    },
+    {
+      "id": "C77",
+      "section": "### 6.13",
+      "role": 6,
+      "claim": "May 2025 plan names vLLM/SGLang, ExecuTorch, ecosystem solutions without naming one",
+      "source": "[^blog]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "vLLM, as well as SGLang (part of the PyTorch Ecosystem), for server LLMs",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "### 6.14",
+      "role": 6,
+      "claim": "API reference: strict=False, 'When disabled (default)'",
+      "source": "[^expapi]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "strict (bool) – When disabled (default), the export function will trace the program through Python runtime",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "### 6.14",
+      "role": 6,
+      "claim": "Tutorial: 'torch.export uses TorchDynamo by default', non-strict added in 2.3 via strict=False",
+      "source": "[^tut-export]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To trace the program, torch.export uses TorchDynamo by default",
+      "note": "The tutorial's own warning says it is a snapshot as of PyTorch 2.5, and its traceback shows _non_strict_export for a default call; both support the doc's ruling better than the reason it gives."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Is torch.export strict by default?",
+      "winner": "[^expapi] rank 1 (2.15 API reference: strict=False default)",
+      "loser": "[^tut-export] rank 1 (tutorial prose: TorchDynamo by default)",
+      "where_loser_is": "### 6.14 Resolved conflict",
+      "ok": true
+    },
+    {
+      "topic": "Does weights_only=True make untrusted files safe?",
+      "winner": "[^ser] rank 1 (narrows RCE surface, stated limits)",
+      "loser": "[^tob] rank 4 (restricted unpicklers ineffective)",
+      "where_loser_is": "### 6.2",
+      "ok": true
+    },
+    {
+      "topic": "weights_only default when pickle_module is passed",
+      "winner": "none (open conflict between [^ser] rank 1 and [^load] rank 1)",
+      "loser": "n/a",
+      "where_loser_is": "### 6.12 open conflict",
+      "ok": true
+    },
+    {
+      "topic": "Is torch.onnx.export without dynamo=True the legacy path?",
+      "winner": "[^onnx] rank 1, 2.15 (dynamo True by default since 2.9)",
+      "loser": "[^tut-onnx] rank 1, 2.5-era note",
+      "where_loser_is": "### 6.11 (paraphrased as if current)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "### 3.2 What torch.load does",
+      "rule": "grounding",
+      "evidence": "C25: the claim says the probes ran on Python 3.12.13; harness.json gives only image linlab:1 and the kernel, and no probe prints the Python version."
+    },
+    {
+      "severity": "CRITICAL_FAIL",
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "rule": "grounding",
+      "evidence": "C41: the mmap row says 'None in the signature' but cites only [^ser], which has no torch.load signature; the value is on [^load], not cited in that cell."
+    },
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "C4: one saved redirect (stable/export.html -> 2.15/export.html) generalized to all docs/stable URLs."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 3.1 What torch.save writes",
+      "rule": "grounding",
+      "evidence": "C20: archive always 'holding' data/ drops the note that data/ might not exist for XLA-like devices."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 3.4 ONNX and ExecuTorch, built on export",
+      "rule": "grounding",
+      "evidence": "C30: 'ExecuTorch's steps are' drops the page's 'typically involves'."
+    },
+    {
+      "severity": "WARN",
+      "section": "### 5.4 ExecuTorch",
+      "rule": "grounding",
+      "evidence": "C56: '.pte specialized for one backend' vs page 'specialized for the specific hardware' and multiple partitioners per .pte."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.11",
+      "rule": "grounding",
+      "evidence": "C72: tutorial's 2.5-era 'legacy approach' note paraphrased as 'the exporter without dynamo=True', which in 2.15 defaults to dynamo=True."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "### 3.2 What torch.load does",
+      "action": "Remove 'Python 3.12.13' from the probe sentence (and from the probe References entries), keeping 'image linlab:1, kernel 6.18.58.1-microsoft-standard-WSL2' as harness.json records; or add `import sys; print(sys.version)` to the probes and re-run so the version is in the probe output."
+    },
+    {
+      "section": "### 5.1 torch.load and the weights-only loader",
+      "action": "In the `mmap` row add [^load] to the citation: write '`None` in the signature ✅[^load]; the load config ... default `False` ✅[^ser]'."
+    },
+    {
+      "section": "## Summary",
+      "action": "Narrow the Depth note to 'the saved `docs/stable/export.html` redirects to the 2.15 page ✅[^stable]', or save more stable redirects before generalizing."
+    },
+    {
+      "section": "### 3.1 What torch.save writes",
+      "action": "Add the note's exception: 'for tensors on devices such as XLA, serialized as pickled numpy arrays, `data/` might not exist' ✅[^ser]."
+    },
+    {
+      "section": "### 3.4 ONNX and ExecuTorch, built on export",
+      "action": "Write 'ExecuTorch's export and lowering typically involves: ...' to keep the page's 'typically' ✅[^et-export]."
+    },
+    {
+      "section": "### 5.4 ExecuTorch",
+      "action": "Replace 'specialized for one backend' with 'specialized for the specific hardware' and add that several partitioners can be given in priority order (e.g. GPU then XNNPACK on CPU) ✅[^et-export]."
+    },
+    {
+      "section": "### 6.11",
+      "action": "Say the tutorial's note (written 'Starting with PyTorch 2.5') calls the TorchScript-based exporter, i.e. `dynamo=False`, the legacy approach; and that since 2.9 `dynamo=True` is the default ✅[^tut-onnx][^onnx]."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

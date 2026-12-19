@@ -1,0 +1,1062 @@
+{
+  "profile": "practitioner",
+  "question": "What do working Vue Router 5 (vue-router 5.7.1) and Pinia 4 (pinia 4.1.0) setups and upgrades look like, on Vue 3.5.47, with real code and results? Find examples from the official guides and release notes: a router with a dynamic and a nested route, an auth guard, a lazy-loaded route, a file-based src/pages/ tree and the routes it yields; an option store and the same store as a setup store, $patch with an object and with a function, $reset, $subscribe, a plugin that adds a property; the Router 4 to 5 migration steps (what moved from unplugin-vue-router into vue-router, the new import paths, \"no breaking changes\" claim) and the Pinia 4.0.0 changes (ESM only, @vue/devtools-api 8 as a peer, peers vue ^3.5.11 and typescript >=5.6.0 in 4.1.0).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://router.vuejs.org/guide/migration/v4-to-v5.html",
+      "cache": "cache/648ff2714349.txt",
+      "fetched": "2026-12-16T08:48:46Z",
+      "tier": "B",
+      "rule": null,
+      "rank": 1,
+      "rank_basis": "tier B: project's own home (Vue Router official migration guide)",
+      "provenance_ref": null,
+      "seed": true
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/vuejs/router/releases/tag/v5.0.0",
+      "cache": "cache/1a7b5379b6c7.txt",
+      "fetched": "2026-12-16T08:48:51Z",
+      "tier": "B",
+      "rule": null,
+      "rank": 1,
+      "rank_basis": "tier B: project's own home (vuejs/router release notes for v5.0.0)",
+      "provenance_ref": null,
+      "seed": true
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/vuejs/pinia/releases/tag/v4.0.0",
+      "cache": "cache/b7d8d2ed3469.txt",
+      "fetched": "2026-12-16T08:48:56Z",
+      "tier": "B",
+      "rule": null,
+      "rank": 1,
+      "rank_basis": "tier B: project's own home (vuejs/pinia release notes for v4.0.0)",
+      "provenance_ref": null,
+      "seed": true
+    },
+    {
+      "id": "S4",
+      "url": "https://pinia.vuejs.org/core-concepts/state.html",
+      "cache": "cache/8fd348306147.txt",
+      "fetched": "2026-12-16T08:39:05Z",
+      "tier": "B",
+      "rule": null,
+      "rank": 1,
+      "rank_basis": "tier B: project's own home (Pinia official docs, State page)",
+      "provenance_ref": null,
+      "seed": true
+    },
+    {
+      "id": "S5",
+      "url": "https://router.vuejs.org/guide/advanced/navigation-guards.html",
+      "cache": "cache/0babb10dbf4a.txt",
+      "fetched": "2026-12-16T08:39:04Z",
+      "tier": "B",
+      "rule": null,
+      "rank": 1,
+      "rank_basis": "tier B: project's own home (Vue Router official guide, Navigation Guards)",
+      "provenance_ref": null,
+      "seed": false
+    },
+    {
+      "id": "S6",
+      "url": "https://router.vuejs.org/file-based-routing/file-based-routing",
+      "cache": "cache/7273b7839ce1.txt",
+      "fetched": "2026-12-16T08:45:39Z",
+      "tier": "B",
+      "rule": null,
+      "rank": 1,
+      "rank_basis": "tier B: project's own home (Vue Router official guide, File Conventions)",
+      "provenance_ref": null,
+      "seed": false
+    },
+    {
+      "id": "S7",
+      "url": "https://pinia.vuejs.org/core-concepts/plugins.html",
+      "cache": "cache/6671badbedfd.txt",
+      "fetched": "2026-12-16T08:44:08Z",
+      "tier": "B",
+      "rule": null,
+      "rank": 1,
+      "rank_basis": "tier B: project's own home (Pinia official docs, Plugins page)",
+      "provenance_ref": null,
+      "seed": false
+    },
+    {
+      "id": "S8",
+      "url": "https://github.com/vuejs/pinia/blob/v4.1.0/packages/pinia/package.json",
+      "cache": "cache/93c97bb06d1a.txt",
+      "fetched": "2026-12-16T08:45:40Z",
+      "tier": "B",
+      "rule": null,
+      "rank": 1,
+      "rank_basis": "tier B: project's own home (pinia package.json at release tag v4.1.0)",
+      "provenance_ref": null,
+      "seed": false
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Vue Router 5 folds unplugin-vue-router into the core package; apps on Router 4 that do not use unplugin-vue-router have no breaking changes, except that the IIFE build no longer bundles @vue/devtools-api (now v8).",
+      "quote": "Vue Router 5 is a transition release that merges unplugin-vue-router (file-based routing) into the core package. If you're using Vue Router 4 without unplugin-vue-router, there are no breaking changes - you can upgrade without any code modifications. The only exception is that the iife build no longer includes @vue/devtools-api because it has been upgraded to v8 and does not expose an IIFE build itself.",
+      "loc": {
+        "heading": "Migrating to Vue Router 5 ​",
+        "lines": [
+          186,
+          186
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The guide announces that Vue Router 6 will be ESM-only and drop deprecated APIs, with v5 as the preparation step.",
+      "quote": "Vue Router 6 will be ESM-only and remove deprecated APIs. v5 gives you time to prepare for that transition.",
+      "loc": {
+        "heading": "Migrating to Vue Router 5 ​",
+        "lines": [
+          188,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "For Router 4 users without file-based routing, the whole upgrade is one dependency update command.",
+      "quote": "No breaking changes. Update your dependency and you're done: bash pnpm update vue-router@5",
+      "loc": {
+        "heading": "For Vue Router 4 Users (without file-based routing) ​",
+        "lines": [
+          192,
+          195
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "For unplugin-vue-router users the migration is mostly import path changes.",
+      "quote": "If you were using unplugin-vue-router for file-based routing, migration is mostly import path changes.",
+      "loc": {
+        "heading": "From unplugin-vue-router ​",
+        "lines": [
+          199,
+          199
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The migration checklist: remove unplugin-vue-router, update vue-router to v5, and move the Vite plugin, data loader, utility and Volar plugin imports to the new vue-router subpaths, and drop unplugin-vue-router/client from tsconfig or env.d.ts.",
+      "quote": "Remove unplugin-vue-routerdependency … Update vue-routerto v5 … Change plugin import: unplugin-vue-router/vite → vue-router/vite … Change data loader imports: unplugin-vue-router/data-loaders/* → vue-router/experimental … Change utility imports: unplugin-vue-router → vue-router/unplugin … Change Volar plugins: unplugin-vue-router/volar/* → vue-router/volar/* … Remove unplugin-vue-router/clientfrom tsconfig / env.d.ts",
+      "loc": {
+        "heading": "Migration Checklist (TLDR) ​",
+        "lines": [
+          203,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Step 1 commands: remove unplugin-vue-router and update vue-router to 5 with pnpm.",
+      "quote": "pnpm remove unplugin-vue-router pnpm update vue-router@5",
+      "loc": {
+        "heading": "1. Update Dependencies ​",
+        "lines": [
+          220,
+          221
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Non-Vite build tools (Webpack, Rollup, esbuild) import the plugin from vue-router/unplugin and call VueRouter.webpack(), VueRouter.rollup() and so on.",
+      "quote": "Other build tools (Webpack, Rollup, esbuild) import from vue-router/unplugin: ts import VueRouter from 'vue-router/unplugin' VueRouter.webpack({/* ... */}) VueRouter.rollup({/* ... */})",
+      "loc": {
+        "heading": "2. Update Imports ​",
+        "lines": [
+          231,
+          237
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Data loaders now come from vue-router/experimental, and the Pinia Colada loader from vue-router/experimental/pinia-colada.",
+      "quote": "import { defineBasicLoader, DataLoaderPlugin } from 'vue-router/experimental' import { defineColadaLoader } from 'vue-router/experimental/pinia-colada'",
+      "loc": {
+        "heading": "2. Update Imports ​",
+        "lines": [
+          246,
+          247
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The guide recommends generating the types file at src/route-map.d.ts through the plugin dts option in vite.config.ts.",
+      "quote": "It's recommended to move the generated types file inside src/ and rename it to route-map.d.ts, as it's automatically included by most setups: … VueRouter({ dts: 'src/route-map.d.ts', }),",
+      "loc": {
+        "heading": "3. Update vite.config.ts and tsconfig.json ​",
+        "lines": [
+          288,
+          296
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Troubleshooting tips: restart the TypeScript server when types are missing, check routesFolder when routes are not generated, and use generated names or definePage({ name }) for route name errors.",
+      "quote": "Types not recognized: Restart your TypeScript server and check that your generated types file (e.g., src/route-map.d.ts) is included in your tsconfig. … Routes not generating: Verify your routesFolder path and check file extensions. … Route name errors: Use the generated names or add definePage({ name: 'custom-name' }) to your components.",
+      "loc": {
+        "heading": "Troubleshooting ​",
+        "lines": [
+          319,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "The new export map: vue-router (main API, unchanged), vue-router/vite, vue-router/auto-routes (generated routes), vue-router/unplugin, vue-router/experimental and vue-router/experimental/pinia-colada.",
+      "quote": "vue-router | Main API (unchanged) | … vue-router/vite | Vite plugin | … vue-router/auto-routes | Generated routes | … vue-router/unplugin | Webpack/Rollup/esbuild + utilities | … vue-router/experimental | Data loaders | … vue-router/experimental/pinia-colada | Pinia Colada loader |",
+      "loc": {
+        "heading": "New Exports Reference ​",
+        "lines": [
+          329,
+          339
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The v5.0.0 release notes call it a release that merges unplugin-vue-router into core with no breaking changes, apart from the IIFE build dropping @vue/devtools-api, and point unplugin-vue-router users to the migration guide.",
+      "quote": "Vue Router 5 is a boring release, it merges unplugin-vue-router into the core package with no breaking changes. The only exception is that the iife build no longer includes @vue/devtools-api because it has been upgraded to v8 and does not expose an IIFE build itself. You can track that change in this issue. See the migration guide for instructions on how to upgrade from unplugin-vue-router to Vue Router 5.",
+      "loc": {
+        "heading": "v5.0.0",
+        "lines": [
+          239,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "The v5.0.0 tag points at commit a9b6ea8 and the release page shows it was published on 29 Jan (year not printed on the page).",
+      "quote": "released this 29 Jan 17:19 … v5.0.0 a9b6ea8",
+      "loc": {
+        "heading": "v5.0.0",
+        "lines": [
+          213,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Listed features include Volar plugins, experimental data loaders, a route JSON schema and the devtools upgrade to v8.",
+      "quote": "Add volar plugins - by @posva (530ac) … Add data loaders as experimental - by @posva (ab895) … Add route json schema - by @posva (20675) … Upgrade devtools to v8 - by @posva (b8aa2)",
+      "loc": {
+        "heading": "🚀 Features",
+        "lines": [
+          245,
+          253
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "In the experimental router, query params became optional by default.",
+      "quote": "experimental: Query params are optional by default - by @posva (78913)",
+      "loc": {
+        "heading": "🚀 Features",
+        "lines": [
+          243,
+          243
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "A v5.0.0 bug fix makes navigation guards run when a keep-alive component is reactivated for a different route.",
+      "quote": "Trigger navigation guards when keep-alive component is reactivated for different route - by @babu-ch and @posva in #2604 (c7735)",
+      "loc": {
+        "heading": "🐞 Bug Fixes",
+        "lines": [
+          263,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "Pinia 4 says its only breaking changes are technical: the package is ESM only, and @vue/devtools-api is upgraded and must now be installed next to pinia.",
+      "quote": "Pinia 4 contains only technically breaking changes: ESM only and upgrading @vue/devtools-api which now must be installed alongside pinia.",
+      "loc": {
+        "heading": "Pinia 4",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "Pinia 4 reworks errors and dev warnings using the Nostics library.",
+      "quote": "It contains a major refactor of errors and dev warnings with Nostics. They will ensure detected problems are easier to fix, both by humans and by agents.",
+      "loc": {
+        "heading": "Pinia 4",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "The v4.0.0 release is at commit d797385 and the page shows it was published on 14 Jul.",
+      "quote": "released this 14 Jul 16:03 … v4.0.0 d797385",
+      "loc": {
+        "heading": "v4.0.0",
+        "lines": [
+          213,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Features in 4.0.0: devtools-api upgraded to v8, storeToRefs skips nullish values, and piniaSymbol is exported.",
+      "quote": "Upgrade devtools-api to v8 - by @posva (25572) … Gracefully skip nullish values in storeToRefs - by @JSap0914 and @posva in #3134 (cac82) … Export piniaSymbol - by @cexoso in #2973 (d715b)",
+      "loc": {
+        "heading": "🚀 Features",
+        "lines": [
+          245,
+          255
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "A 4.0.0 fix stops a duplicate watcher when the same callback is subscribed twice.",
+      "quote": "Prevent duplicate watcher when same callback subscribed twice - by @JSap0914 in #3144 (99dca)",
+      "loc": {
+        "heading": "🐞 Bug Fixes",
+        "lines": [
+          263,
+          263
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "A 4.0.0 HMR fix keeps properties added at runtime on setup store refs.",
+      "quote": "hmr: Preserve runtime-added properties of setup store refs - by @chatman-media in #3132 (aec2a)",
+      "loc": {
+        "heading": "🐞 Bug Fixes",
+        "lines": [
+          269,
+          269
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S4",
+      "summary": "In Pinia, state is a function returning the initial state; the example option store has count, name, isAdmin, items and hasChanged.",
+      "quote": "In Pinia the state is defined as a function that returns the initial state. … export const useStore = defineStore('storeId', { arrow function recommended for full type inference state: () => {",
+      "loc": {
+        "heading": "State ​",
+        "lines": [
+          129,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S4",
+      "summary": "Every state property must be declared in state(), even when its initial value is undefined.",
+      "quote": "In order for Vue to properly detect state, you must declare every state piece in state, even if its initial value is undefined.",
+      "loc": {
+        "heading": "State ​",
+        "lines": [
+          150,
+          150
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "A state property not declared in state() cannot be added later on the store.",
+      "quote": "You cannot add a new state property if you don't define it in state(). It must contain the initial state. e.g.: we can't do store.secondCount = 2 if secondCount is not defined in state().",
+      "loc": {
+        "heading": "Accessing the state ​",
+        "lines": [
+          211,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "In option stores, store.$reset() rebuilds state by calling state() and replacing the current state.",
+      "quote": "In Option Stores, you can reset the state to its initial value by calling the $reset() method on the store: … store.$reset() … Internally, this calls the state() function to create a new state object and replaces the current state with it.",
+      "loc": {
+        "heading": "Resetting the state ​",
+        "lines": [
+          215,
+          222
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "In setup stores you write and return your own $reset; the example counter store sets count.value back to 0.",
+      "quote": "In Setup Stores, you need to create your own $reset() method: … export const useCounterStore = defineStore('counter', () => { const count = ref(0) … function $reset() { count.value = 0 } … return { count, $reset }",
+      "loc": {
+        "heading": "Resetting the state ​",
+        "lines": [
+          224,
+          234
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "The same counter written as an option store: defineStore with id counter and state returning count 0.",
+      "quote": "export const useCounterStore = defineStore('counter', { state: () => ({ count: 0, }), })",
+      "loc": {
+        "heading": "Usage with the Options API ​",
+        "lines": [
+          249,
+          253
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "$patch with an object applies several changes at once from a partial state object.",
+      "quote": "It allows you to apply multiple changes at the same time with a partial state object: js store.$patch({ count: store.count + 1, age: 120, name: 'DIO', })",
+      "loc": {
+        "heading": "Mutating the state ​",
+        "lines": [
+          306,
+          313
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "$patch also takes a function, for collection changes such as pushing to an array that are awkward as a patch object.",
+      "quote": "the $patch method also accepts a function to group these kinds of mutations that are difficult to apply with a patch object: js store.$patch((state) => { state.items.push({ name: 'shoes', quantity: 1 }) state.hasChanged = true })",
+      "loc": {
+        "heading": "Mutating the state ​",
+        "lines": [
+          315,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "$patch groups changes into a single devtools entry; direct changes and $patch are both tracked and can be time-travelled.",
+      "quote": "The main difference here is that $patch() allows you to group multiple changes into one single entry in the devtools. Note that both direct changes to state and $patch() are tracked in devtools and can be time traveled.",
+      "loc": {
+        "heading": "Mutating the state ​",
+        "lines": [
+          323,
+          323
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Assigning store.$state does not replace the state object; it calls $patch internally.",
+      "quote": "this doesn't actually replace `$state` store.$state = { count: 24 } it internally calls `$patch()`: store.$patch({ count: 24 })",
+      "loc": {
+        "heading": "Replacing the state ​",
+        "lines": [
+          330,
+          333
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "$subscribe fires only once after a patch, unlike a plain watch().",
+      "quote": "The advantage of using $subscribe() over a regular watch() is that subscriptions will trigger only once after patches (e.g. when using the function version from above).",
+      "loc": {
+        "heading": "Subscribing to the state ​",
+        "lines": [
+          342,
+          342
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "The $subscribe callback gets a mutation whose type is direct, patch object or patch function, plus storeId and (for patch object) payload; the example persists the cart to localStorage.",
+      "quote": "mutation.type // 'direct' | 'patch object' | 'patch function' … mutation.storeId // 'cart' … // only available with mutation.type === 'patch object' mutation.payload // patch object passed to cartStore.$patch() … localStorage.setItem('cart', JSON.stringify(state))",
+      "loc": {
+        "heading": "Subscribing to the state ​",
+        "lines": [
+          347,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "$subscribe is built on watch(); passing { flush: 'sync' } runs it right after each change.",
+      "quote": "Under the hood, $subscribe() uses Vue's watch() function. This is useful when you want to immediately trigger subscriptions after each state change: … }, { flush: 'sync' })",
+      "loc": {
+        "heading": "Flush timing ​",
+        "lines": [
+          359,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "A direct mutation synchronously after a $patch in the same tick does not trigger a non-sync subscription by itself; flush sync is needed to see every such mutation.",
+      "quote": "a direct mutation (e.g. store.count++) happening synchronously right after a $patch() in the same tick won't trigger a non-sync subscription on its own. If you must be notified of every such mutation, use flush: 'sync'.",
+      "loc": {
+        "heading": "Flush timing ​",
+        "lines": [
+          383,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "Subscriptions made in a component setup are removed on unmount unless { detached: true } is passed.",
+      "quote": "By default, state subscriptions are bound to the component where they are added (if the store is inside a component's setup()). Meaning, they will be automatically removed when the component is unmounted. If you also want to keep them after the component is unmounted, pass { detached: true } as the second argument",
+      "loc": {
+        "heading": "Detaching subscriptions ​",
+        "lines": [
+          387,
+          387
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "Global before guards run in creation order on every navigation, may be async, and the navigation stays pending until all resolve.",
+      "quote": "Global before guards are called in creation order, whenever a navigation is triggered. Guards may be resolved asynchronously, and the navigation is considered pending before all hooks have been resolved.",
+      "loc": {
+        "heading": "Global Before Guards ​",
+        "lines": [
+          201,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Returning false cancels the navigation and resets a changed browser URL to the from route.",
+      "quote": "false: cancel the current navigation. If the browser URL was changed (either manually by the user or via back button), it will be reset to that of the from route.",
+      "loc": {
+        "heading": "Global Before Guards ​",
+        "lines": [
+          211,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "Returning a route location redirects: the current navigation is dropped and a new one starts with the same from.",
+      "quote": "A Route Location: Redirect to a different location by passing a route location as if you were calling router.push(), which allows you to pass options like replace: true or name: 'home'. The current navigation is dropped and a new one is created with the same from.",
+      "loc": {
+        "heading": "Global Before Guards ​",
+        "lines": [
+          213,
+          213
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "The auth guard example: when the user is not authenticated and the target is not Login, return { name: 'Login' }; the name check avoids an infinite redirect.",
+      "quote": "router.beforeEach(async (to, from) => { if ( make sure the user is authenticated !isAuthenticated && … to.name !== 'Login' ) { redirect the user to the login page return { name: 'Login' } } })",
+      "loc": {
+        "heading": "Global Before Guards ​",
+        "lines": [
+          216,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Returning nothing, undefined or true validates the navigation and moves to the next guard; async guards can return '/login' to redirect.",
+      "quote": "If nothing, undefined or true is returned, the navigation is validated, and the next navigation guard is called. … const canAccess = await canUserAccess(to) if (!canAccess) return '/login'",
+      "loc": {
+        "heading": "Global Before Guards ​",
+        "lines": [
+          234,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Since Vue Router 5.0.3, using next logs a deprecation warning in development and next will be removed; guards should return a value.",
+      "quote": "Since Vue Router 5.0.3, calling next logs a deprecation warning in development, and it will be removed in a future version. Return a value from the guard instead, as shown below.",
+      "loc": {
+        "heading": "Optional third argument next ​",
+        "lines": [
+          249,
+          249
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Migration from next: next() becomes return, next(false) becomes return false, next('/login') becomes return '/login'; a guard that still declares next must call it or the navigation fails or hangs.",
+      "quote": "next() becomes return (or no return at all) … next(false) becomes return false … next('/login') or next({ name: 'Login' }) becomes return '/login' or return { name: 'Login' } … As long as a guard declares next, Vue Router expects it to be called: if it isn't, the navigation fails or never completes, even if the guard returns a value.",
+      "loc": {
+        "heading": "Migrating from next ​",
+        "lines": [
+          274,
+          280
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "afterEach hooks cannot change the navigation and receive a navigation failure as third argument; the example sets document.title from route meta after a successful navigation.",
+      "quote": "router.afterEach((to, from, failure) => { if (!failure && typeof to.meta.title === 'string') { document.title = to.meta.title } })",
+      "loc": {
+        "heading": "Global After Hooks ​",
+        "lines": [
+          350,
+          354
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "Since Vue 3.3, inject() and Pinia stores can be used inside beforeEach, beforeResolve and afterEach.",
+      "quote": "Since Vue 3.3, it is possible to use inject() within navigation guards. This is useful for injecting global properties like the pinia stores.",
+      "loc": {
+        "heading": "Global injections within guards ​",
+        "lines": [
+          358,
+          358
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "A per-route beforeEnter on the dynamic route /users/:id runs only when entering the route from a different route, not on param, query or hash changes.",
+      "quote": "path: '/users/:id', component: UserDetails, beforeEnter: (to, from) => { reject the navigation return false }, … beforeEnter guards only trigger when entering the route, they don't trigger when the params, query or hash change e.g. going from /users/2 to /users/3",
+      "loc": {
+        "heading": "Per-Route Guard ​",
+        "lines": [
+          381,
+          390
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "For nested routes, a beforeEnter on the parent /user (children list and details) is not called when moving between those children.",
+      "quote": "path: '/user', beforeEnter() { ... }, children: [ { path: 'list', component: UserList }, { path: 'details', component: UserDetails }, ], … The beforeEnter in the example above won't be called when moving between /user/list and /user/details, as they share the same parent.",
+      "loc": {
+        "heading": "Per-Route Guard ​",
+        "lines": [
+          422,
+          433
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "By default the plugin scans src/pages for .vue files and generates routes from the file names, replacing a hand-written routes array.",
+      "quote": "By default, this plugin checks the folder at src/pages for any .vue files and generates the corresponding routing structure based on the file name.",
+      "loc": {
+        "heading": "Routes folder structure ​",
+        "lines": [
+          188,
+          188
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "A tree of index.vue, about.vue, users/index.vue and users/[id].vue yields /, /about, /users and /users/:id, with id as a route param.",
+      "quote": "This will generate the following routes: … /: -> renders the index.vue component … /about: -> renders the about.vue component … /users: -> renders the users/index.vue component … /users/:id: -> renders the users/[id].vue component. id becomes a route param.",
+      "loc": {
+        "heading": "Routes folder structure ​",
+        "lines": [
+          200,
+          208
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "index.vue must be lowercase and maps to an empty path.",
+      "quote": "Any index.vue (must be all lowercase) file will generate an empty path (similar to index.html files):",
+      "loc": {
+        "heading": "Index Routes ​",
+        "lines": [
+          212,
+          212
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "Nested routes come from a folder plus a _parent.vue that holds a RouterView; the generated record lazy-loads the parent and children with () => import().",
+      "quote": "Name the parent component _parent.vue and put it in the folder of the route: … path: '/users', component: () => import('src/pages/users/_parent.vue'), children: [ { path: '', name: '/users/', component: () => import('src/pages/users/index.vue'),",
+      "loc": {
+        "heading": "Nested Routes ​",
+        "lines": [
+          220,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "A route made by _parent.vue is anonymous by default; without _parent.vue the parent record has no component and only groups children.",
+      "quote": "A route created by _parent.vue is anonymous by default, so only its children appear as navigable typed routes. … If you omit _parent.vue, the route has no component and only groups its children:",
+      "loc": {
+        "heading": "Nested Routes ​",
+        "lines": [
+          245,
+          247
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "Defining both users.vue and users/_parent.vue is an error (VUE_ROUTER_B0032), as they are the same parent.",
+      "quote": "Do not define both users.vue and users/_parent.vue because they represent the same parent component. See VUE_ROUTER_B0032.",
+      "loc": {
+        "heading": "Parent components next to route folders ​",
+        "lines": [
+          285,
+          285
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "A file named users.create.vue makes /users/create without nesting it inside the users.vue layout; the example also shows the generated :id child.",
+      "quote": "To avoid this you can instead create a file src/pages/users.create.vue. The . will become a / when generating the routes: … { path: ':id', component: () => import('src/pages/users/[id].vue') }, … path: '/users/create', component: () => import('src/pages/users.create.vue'),",
+      "loc": {
+        "heading": "Nested routes without nesting layouts ​",
+        "lines": [
+          304,
+          318
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "Every generated route with a component gets a name derived from its file path, overridable with getRouteName().",
+      "quote": "All generated routes that have a component property will have a name property. This avoids accidentally directing your users to a parent route. By default, names are generated using the file path, but you can override this behavior by passing a custom getRouteName() function.",
+      "loc": {
+        "heading": "Named routes ​",
+        "lines": [
+          324,
+          324
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "beforeWriteFiles() can add meta such as requiresAuth to a route group, so route.meta carries it on all the group pages.",
+      "quote": "beforeWriteFiles(root) { for (const route of root) { if (route.isPassThrough && route.name === '/(admin)') { route.addToMeta({ requiresAuth: true, }) … this adds the metadata to the group record, making requiresAuth available through route.meta on both /dashboard and /settings.",
+      "loc": {
+        "heading": "Adding options to a route group ​",
+        "lines": [
+          357,
+          368
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "Bracket syntax for params: [id] gives :id, [[id]] an optional param, [slugs]+ a repeatable one, [[slugs]]+ optional repeatable.",
+      "quote": "src/pages/users/[id].vue will create a route with the following path: /users/:id. … src/pages/users/[[id]].vue will create a route with the following path: /users/:id?. … src/pages/articles/[slugs]+.vue will create a route with the following path: /articles/:slugs+.",
+      "loc": {
+        "heading": "Dynamic Routes ​",
+        "lines": [
+          394,
+          398
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S6",
+      "summary": "src/pages/[...path].vue makes a catch-all route /:path(.*).",
+      "quote": "To create a catch all route prepend 3 dots (...) to the param name, e.g. src/pages/[...path].vue will create a route with the following path: /:path(.*).",
+      "loc": {
+        "heading": "Catch all / 404 Not found route ​",
+        "lines": [
+          404,
+          404
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "The simplest plugin returns an object; installed with pinia.use(), it adds a secret property to every store created afterwards.",
+      "quote": "function SecretPiniaPlugin() { return { secret: 'the cake is a lie' } } … pinia.use(SecretPiniaPlugin) … store.secret // 'the cake is a lie'",
+      "loc": {
+        "heading": "Plugins ​",
+        "lines": [
+          152,
+          162
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "A plugin is a function that optionally returns properties and receives a context with pinia, app, store and options.",
+      "quote": "A Pinia plugin is a function that optionally returns properties to be added to a store. It takes one optional argument, a context:",
+      "loc": {
+        "heading": "Introduction ​",
+        "lines": [
+          168,
+          168
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "Plugins only apply to stores created after the plugin is installed and after pinia is passed to the app.",
+      "quote": "Plugins are only applied to stores created after the plugins themselves, and after pinia is passed to the app, otherwise they won't be applied.",
+      "loc": {
+        "heading": "Introduction ​",
+        "lines": [
+          184,
+          184
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "Returning properties is preferred over setting them on the store, because returned properties are tracked by devtools; set ones need store._customProperties in dev.",
+      "quote": "You can also set the property directly on the store but if possible use the return version so they can be automatically tracked by devtools:",
+      "loc": {
+        "heading": "Augmenting a Store ​",
+        "lines": [
+          193,
+          193
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "State added by a plugin must go both on the store and on store.$state, usually through a ref, for devtools and SSR.",
+      "quote": "If you want to add new state properties to a store or properties that are meant to be used during hydration, you will have to add it in two places: … On the store so you can access it with store.myState … On store.$state so it can be used in devtools and be serialized during SSR.",
+      "loc": {
+        "heading": "Adding new state ​",
+        "lines": [
+          232,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "Changes made inside a plugin, $patch included, happen before the store is active and do not trigger subscriptions.",
+      "quote": "Note that state changes or additions that occur within a plugin (that includes calling store.$patch()) happen before the store is active and therefore do not trigger any subscriptions.",
+      "loc": {
+        "heading": "Adding new state ​",
+        "lines": [
+          264,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "$reset() does not reset plugin-added state unless the plugin overrides $reset.",
+      "quote": "By default, $reset() will not reset state added by plugins but you can override it to also reset the state you add:",
+      "loc": {
+        "heading": "Resetting state added in plugins ​",
+        "lines": [
+          268,
+          268
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "Non-reactive external objects such as the router should be wrapped in markRaw() before adding them to stores.",
+      "quote": "When adding external properties, class instances that come from other libraries, or simply things that are not reactive, you should wrap the object with markRaw() before passing it to pinia. … store.router = markRaw(router)",
+      "loc": {
+        "heading": "Adding new external properties ​",
+        "lines": [
+          295,
+          303
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S8",
+      "summary": "The file at tag v4.1.0 is the pinia package at version 4.1.0.",
+      "quote": "\"version\": \"4.1.0\",",
+      "loc": {
+        "heading": "{",
+        "lines": [
+          7,
+          7
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S8",
+      "summary": "pinia 4.1.0 peer dependencies: @vue/devtools-api ^8.2.1, typescript >=5.6.0 and vue ^3.5.11.",
+      "quote": "\"peerDependencies\": { \"@vue/devtools-api\": \"^8.2.1\", \"typescript\": \">=5.6.0\", \"vue\": \"^3.5.11\" },",
+      "loc": {
+        "heading": "{",
+        "lines": [
+          70,
+          74
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S8",
+      "summary": "The @vue/devtools-api peer is marked not optional, while the typescript peer is optional.",
+      "quote": "\"peerDependenciesMeta\": { \"@vue/devtools-api\": { \"optional\": false }, \"typescript\": { \"optional\": true } },",
+      "loc": {
+        "heading": "{",
+        "lines": [
+          75,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S8",
+      "summary": "The package is type module and exports a single ./dist/pinia.js entry.",
+      "quote": "\"type\": \"module\", \"sideEffects\": false, \"types\": \"dist/pinia.d.ts\", \"unpkg\": \"dist/pinia.iife.js\", \"jsdelivr\": \"dist/pinia.iife.js\", \"exports\": { \".\": \"./dist/pinia.js\",",
+      "loc": {
+        "heading": "{",
+        "lines": [
+          46,
+          52
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S8",
+      "summary": "pinia 4.1.0 has one runtime dependency, nostics ^1.2.0,.",
+      "quote": "\"dependencies\": { \"nostics\": \"^1.2.0\" },",
+      "loc": {
+        "heading": "{",
+        "lines": [
+          62,
+          64
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Is Vue Router 5 free of breaking changes for everyone?",
+      "facts": [
+        "F1",
+        "F4",
+        "F12"
+      ],
+      "note": "the release notes say no breaking changes without a condition; the migration guide limits that to apps not using unplugin-vue-router, which must change imports"
+    },
+    {
+      "id": "X2",
+      "topic": "Is pinia 4 ESM only?",
+      "facts": [
+        "F17",
+        "F71"
+      ],
+      "note": "the 4.0.0 notes say ESM only, yet the 4.1.0 package.json still points unpkg and jsdelivr at dist/pinia.iife.js (no CommonJS entry is exported)"
+    }
+  ]
+}

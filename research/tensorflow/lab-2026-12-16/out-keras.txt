@@ -1,0 +1,34 @@
+[p10] keras 3.16.0 backend tensorflow
+[p11] Sequential without Input: built = False | weights = 0
+[p11] after first call: built = True | weights = 4 | params = 49
+[p11] functional: built = True | params = 49
+[p11] subclassed before call: weights = 0
+[p11] subclassed after call: params = 49
+[p12] History keys: ['accuracy', 'loss', 'val_accuracy', 'val_loss'] | epochs: [0, 1]
+[p13-save-dir] ValueError: Invalid filepath extension for saving. Please add either a `.keras` extension for the native Keras format (recommended) or a `.h5` extension. Use `model.export(filepath)` if you want to export a SavedModel for use with TFLite/TFServing/etc. Received: filepath=C:\Users\<user>\AppData\Local\Temp\tflab-xtn__le6\model_dir.
+[p13] .keras is a zip: True | members: ['config.json', 'metadata.json', 'model.weights.h5']
+[p13] reloaded .keras: same predictions: True | optimizer kept: Adam
+[p13] save to .h5 warning: You are saving your model as an HDF5 file via `model.save()` or `keras.saving.save_model(model)`. This file format is considered legacy. We recommend using instead the native Keras format, e.g. `model.save('my_model.keras')` or `keras.saving.save_model(model, 'my_model.keras')`.
+[p13-weights-name] ValueError: The filename must end in `.weights.h5`. Received: filepath=C:\Users\<user>\AppData\Local\Temp\tflab-xtn__le6\w.h5
+[p13] save_weights('w.weights.h5') ok
+[p13] model.export() wrote: ['assets', 'fingerprint.pb', 'saved_model.pb', 'variables']
+[p13-load-export] ValueError: File format not supported: filepath=C:\Users\<user>\AppData\Local\Temp\tflab-xtn__le6\exported. Keras 3 only supports V3 `.keras` files, legacy H5 format files (`.h5` extension). Note that the legacy SavedModel format is not supported by `load_model()` in Keras 3. In order to reload a TensorFlow SavedModel as an inference-only layer in Keras 3, use `keras.layers.TFSMLayer(C:\Users\<user>\AppData\Loc
+[p13] tf.saved_model.load signatures: ['serve', 'serving_default'] | has .fit: False
+[p13] TFSMLayer output matches: True
+[p14-load-unregistered] TypeError: Could not locate class 'Sub'. Make sure custom classes and functions are decorated with `@keras.saving.register_keras_serializable()`. If they are already decorated, make sure they are all imported so that the decorator is run before trying to load them. Full object config: {'module': None, 'class_name': 'Sub', 'config': {'name': 'sub', 'units': 8, 'trainable': True, 'dtype': {'module': 'keras', '
+[p14] with custom_objects: loaded Sub | units restored from config: 8 (constructor default 8; no get_config override)
+[p14] registered layer with get_config: reloaded factor = 3.0
+[p14-lambda-safe-mode] ValueError: Requested the deserialization of a `Lambda` layer whose `function` is a Python lambda. This carries a potential risk of arbitrary code execution and thus it is disallowed by default. If you trust the source of the artifact, you can override this error by passing `safe_mode=False` to the loading function, or calling `keras.config.enable_unsafe_deserialization().
+[p14] lambda with safe_mode=False loads: Sequential
+[p15] Dropout(0.5) training=False: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+[p15] Dropout(0.5) training=True:  [2.0, 2.0, 0.0, 2.0, 0.0, 2.0, 0.0, 0.0]
+[p15] Dropout(0.5) no argument:    [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+[p15] BatchNorm training=True: [-1.0, 1.0] | moving_mean after: [0.019999999552965164]
+[p15] BatchNorm training=False: [0.9800000190734863, 2.9790000915527344]
+[p16] custom train_step under fit: history keys ['accuracy', 'loss', 'val_accuracy', 'val_loss']
+[p16] callback order: ['train_begin', 'epoch_begin0', 'batch_end0', 'batch_end1', "epoch_end0:['accuracy', 'loss', 'val_accuracy', 'val_loss']", 'train_end']
+[p16] custom loop, 30 full-batch steps: loss 0.8131 -> 0.6197 | traces: 1
+[p17-checkpoint-name] ValueError: The filepath provided must end in `.keras` (Keras model format). Received: filepath=C:\Users\<user>\AppData\Local\Temp\tflab-xtn__le6\ckpt
+[p17-checkpoint-weights-name] ValueError: When using `save_weights_only=True` in `ModelCheckpoint`, the filepath provided must end in `.weights.h5` (Keras weights format). Received: filepath=C:\Users\<user>\AppData\Local\Temp\tflab-xtn__le6\ckpt.h5
+[p17] ModelCheckpoint('best.keras') ok
+[p18] KERAS_BACKEND changed after import; backend is still: tensorflow | keras.ops.add: 3

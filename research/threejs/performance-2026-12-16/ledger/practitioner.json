@@ -1,0 +1,975 @@
+{
+  "profile": "practitioner",
+  "question": "How the Three.js manual (and Rank 1-5 practitioner sources) applies the performance tools of Three.js r187 (npm three 0.187.0) in real code: merging many boxes into one geometry, animated merged / morph-target data, rendering on demand (render only on change, controls change events, avoiding duplicate requestAnimationFrame), cleanup / resource-tracking helpers, choosing instancing vs batching vs merging, texture memory budgets (width x height x 4 bytes, mipmaps add about a third) and capping the pixel ratio. Must find: concrete code with real inputs and outputs (counts before and after, renderer.info readings) usable for a Worked examples section.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/optimize-lots-of-objects-animated.html",
+      "cache": "cache/b8c26ea0e78c.txt",
+      "fetched": "2026-12-16T09:29:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/rendering-on-demand.html",
+      "cache": "cache/5e5380f2a732.txt",
+      "fetched": "2026-12-16T09:29:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/manual/pages/cleanup.html",
+      "cache": "cache/7af375226a74.txt",
+      "fetched": "2026-12-16T09:29:15Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/manual/pages/optimize-lots-of-objects.html",
+      "cache": "cache/b88e1577a9b1.txt",
+      "fetched": "2026-12-16T09:29:27Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/manual/pages/textures.html",
+      "cache": "cache/964d80939361.txt",
+      "fetched": "2026-12-16T09:29:52Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/webgl_instancing_performance.html",
+      "cache": "cache/904bd27e82e7.txt",
+      "fetched": "2026-12-16T09:29:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (mrdoob/three.js repository, example at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://raw.githubusercontent.com/mrdoob/three.js/r187/examples/webgl_mesh_batch.html",
+      "cache": "cache/58d41b65283f.txt",
+      "fetched": "2026-12-16T09:29:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (mrdoob/three.js repository, example at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The previous article merged about 19000 cubes into one geometry; that optimized drawing but made moving an individual cube harder.",
+      "quote": "In the previous article we merged around 19000 cubes into a single geometry. This had the advantage that it optimized our drawing of 19000 cubes but it had the disadvantage of make it harder to move any individual cube.",
+      "loc": {
+        "heading": "Optimize Lots of Objects Animated",
+        "lines": [
+          13,
+          16
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "First animated approach: build one merged-box mesh per data set and switch sets by toggling each mesh's visible flag, then request a render.",
+      "quote": "Then we can go over each file and generate a set of merged boxes per set of data and an element which when hovered over will show that set and hide all others.",
+      "loc": {
+        "heading": "Optimize Lots of Objects Animated",
+        "lines": [
+          160,
+          162
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The page rejects fading between sets with Material.opacity because the perfectly overlapping cubes cause z-fighting.",
+      "quote": "Just fade between them using Material.opacity The problem with this solution is the cubes perfectly overlap which means there will be z-fighting issues.",
+      "loc": {
+        "heading": "Optimize Lots of Objects Animated",
+        "lines": [
+          213,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Morph targets supply several values per vertex and interpolate between them; facial animation is the common use but not the only one.",
+      "quote": "Morphtargets are a way were we supply multiple values for each vertex in the geometry and morph or lerp (linear interpolate) between them. Morphtargets are most commonly used for facial animation of 3D characters but that's not their only use.",
+      "loc": {
+        "heading": "Use Morphtargets",
+        "lines": [
+          231,
+          234
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "All morph targets must have exactly the same vertex count, so the example skips a data point when any data set lacks it.",
+      "quote": "Morphtargets are required to all have exactly the same number of vertices. Vertex #123 in one target needs have a corresponding Vertex #123 in all other targets.",
+      "loc": {
+        "heading": "Use Morphtargets",
+        "lines": [
+          262,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Code: the first merged geometry is the base and each data set's merged position attribute becomes an entry of baseGeometry.morphAttributes.position (and likewise color).",
+      "quote": "+const baseGeometry = geometries[0]; +baseGeometry.morphAttributes.position = geometries.map((geometry, ndx) => { const attribute = geometry.getAttribute('position');",
+      "loc": {
+        "heading": "Use Morphtargets",
+        "lines": [
+          307,
+          309
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Switching sets tweens mesh.morphTargetInfluences to 1 for the shown set and 0 for the rest over 1000 ms.",
+      "quote": "const durationInMs = 1000; new TWEEN.Tween(mesh.morphTargetInfluences) .to(targets, durationInMs) .start(); requestRenderIfNotRequested();",
+      "loc": {
+        "heading": "Use Morphtargets",
+        "lines": [
+          377,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "tween.js expects a continuous render loop; the page keeps render-on-demand to save the user's power and adds a TweenManager whose update() returns whether animations are still running.",
+      "quote": "\"tween.js\" is designed for continuous rendering but we are rendering on demand. We could switch to continuous rendering but it's sometimes nice to only render on demand as it well stop using the user's power when nothing is happening",
+      "loc": {
+        "heading": "Use Morphtargets",
+        "lines": [
+          385,
+          388
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "In render(), the example requests another frame only while tweenManager.update() reports running tweens.",
+      "quote": "if (tweenManager.update()) { requestRenderIfNotRequested(); }",
+      "loc": {
+        "heading": "Use Morphtargets",
+        "lines": [
+          465,
+          467
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "Continuous requestAnimationFrame rendering of a scene that does not animate wastes device power and battery.",
+      "quote": "For something that animates this makes sense but what about for something that does not animate? In that case rendering continuously is a waste of the devices power and if the user is on portable device it wastes the user's battery.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          19,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "The fix is to render once at start and then only when something changes: assets loading, external data, settings, camera or other input.",
+      "quote": "The most obvious way to solve this is to render once at the start and then render only when something changes. Changes include textures or models finally loading, data arriving from some external source, the user adjusting a setting or the camera or giving other relevant input.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          23,
+          26
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "OrbitControls dispatch a change event whenever something changes, so the example renders from controls.addEventListener('change', render).",
+      "quote": "Fortunately the OrbitControls dispatch a change event anytime something changes. controls.addEventListener('change', render);",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          92,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Without a continuous loop the page must also render on window resize.",
+      "quote": "now what we are not we need to render when the window changes size. window.addEventListener('resize', render);",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          98,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "With enableDamping, render must call controls.update, so calling render directly from the change event causes an infinite loop.",
+      "quote": "With enableDamping on we need to call controls.update in our render function so that the OrbitControls can continue to give us new camera settings as they smooth out the movement. But, that means we can't call render directly from the change event because we'll end up in an infinite loop.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          112,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "The fix requests a frame via requestAnimationFrame only if one has not already been requested, tracked by a renderRequested flag.",
+      "quote": "We can fix that by using requestAnimationFrame to call render but we need to make sure we only ask for a new frame if one has not already been requested which we can do by keeping a variable that tracks if we've already requested a frame.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          119,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Code: requestRenderIfNotRequested sets renderRequested and calls requestAnimationFrame(render); render() resets the flag; the change listener uses the helper.",
+      "quote": "+function requestRenderIfNotRequested() { if (!renderRequested) { renderRequested = true; requestAnimationFrame(render); } +} -controls.addEventListener('change', render); +controls.addEventListener('change', requestRenderIfNotRequested);",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          138,
+          146
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "lil-gui controls call requestRenderIfNotRequested from their onChange callback so GUI edits also render on demand.",
+      "quote": "lil-gui controls have an onChange method that you can pass a callback to be called when the GUI changes a value. In our case we just need it to call requestRenderIfNotRequested.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          198,
+          200
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Candidates for on-demand rendering named by the page: map viewer, 3D editor, 3D graph generator, product catalog.",
+      "quote": "examples of pages that might be better rendering on demand would be say a map viewer, a 3d editor, a 3d graph generator, a product catalog, etc...",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          207,
+          209
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "A model's vertices may take 1 to 20 MB, and each 1024x1024 texture 4 to 6 MB once expanded from JPG.",
+      "quote": "A 3D model might be 1 to 20 meg memory for all of its vertices. A model might use many textures that even if they are compressed into jpg files they have to be expanded to their uncompressed form to use. Each 1024x1024 texture takes 4 to 6meg of memory.",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          9,
+          14
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "three.js cannot free GPU resources automatically; the app frees them by calling dispose on textures, geometries and materials.",
+      "quote": "Unlike most JavaScript, three.js can not automatically clean these resources up. The browser will clean them up if you switch pages but otherwise it's up to you to manage them. … You free three.js resource this by calling the dispose function on textures, geometries, and materials.",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          21,
+          31
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "First ResourceTracker: a Set of resources; track() adds anything with a dispose method and returns it; dispose() disposes all and clears the set.",
+      "quote": "class ResourceTracker { constructor() { this.resources = new Set(); } track(resource) { if (resource.dispose) { this.resources.add(resource); } return resource; }",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          55,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "Usage: a bound track function wraps each created geometry, material and loaded texture.",
+      "quote": "+const material = track(new THREE.MeshBasicMaterial({ map: track(loader.load('resources/images/wall.jpg')), +}));",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          101,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Second version also tracks Object3D and, in dispose(), removes each tracked Object3D from its parent before calling dispose where present.",
+      "quote": "if (resource instanceof THREE.Object3D) { if (resource.parent) { resource.parent.remove(resource); } } if (resource.dispose) { resource.dispose(); }",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          137,
+          144
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Demo loop: create cube, texture and material, wait 2 s, dispose them, wait 1 s, repeat.",
+      "quote": "This code will create the cube, texture and material, wait for 2 seconds, then dispose of them and wait for 1 second and repeat.",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          210,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Loaders mostly return only a root Object3D, so the tracker recurses into geometry, material (arrays included) and children, and walks material properties and uniforms for textures.",
+      "quote": "Most loaders only return an Object3D as a root of the hierarchy of objects they load so we need to discover what all the resources are.",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          217,
+          219
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Final tracker checks material property values and uniform values for Texture instances (or arrays) and tracks them.",
+      "quote": "} else if (resource instanceof THREE.Material) { // We have to check if there are any textures on the material for (const value of Object.values(resource)) { if (value instanceof THREE.Texture) { this.track(value);",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          326,
+          330
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "To load several files and free them independently, use one ResourceTracker per file.",
+      "quote": "If we wanted to load 2 or more files at once and free them at anytime we would use one ResourceTracker per file.",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          409,
+          410
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Objects added to a tracked hierarchy after tracking (a tool parented to a character's hand) are not freed by that tracker.",
+      "quote": "For example let's say after we loaded a character we put a tool in their hand by making the tool a child of their hand. As it is that tool will not be freed.",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          417,
+          419
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "The author notes the tracker guesses at loaded resources because three.js loaders do not return a list of what they loaded.",
+      "quote": "We shouldn't have to guess what resources were loaded, we should know. It would be nice if three.js changed so that all file loaders returned some standard object with references to all the resources loaded.",
+      "loc": {
+        "heading": "Cleanup",
+        "lines": [
+          430,
+          433
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "Every Mesh is one or more draw requests; drawing 2 things costs more than 1 even with the same result, hence merging meshes.",
+      "quote": "Every Mesh you create and three.js represents 1 or more requests by the system to draw something. Drawing 2 things has more overhead than drawing 1 even if the results are the same so one way to optimize is to merge meshes.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          14,
+          17
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Input size: a 360x145 grid gives up to 52000 boxes, about 19000 after NO_DATA points; per-box helpers would mean nearly 80000 scene graph nodes.",
+      "quote": "There are up to 360x145 boxes we're going to create. That's up to 52000 boxes. Because some data points are marked as \"NO_DATA\" the actual number of boxes we're going to create is around 19000. If we added 3 extra helper objects per box that would be nearly 80000 scene graph nodes",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          264,
+          267
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "Before: one Mesh per box rendered under 20 fps on the author's machine, measured with the browser frame rate meter.",
+      "quote": "We can check the framerate by opening the devtools and turning on the browser's frame rate meter. On my machine I see a framerate under 20fps.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          293,
+          297
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "Merging the about 19000 boxes into one geometry removes 18999 draw operations.",
+      "quote": "We're currently drawing around 19000 boxes. By merging them into a single geometry we'd remove 18999 operations.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          303,
+          304
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "Each box gets its own BoxGeometry, transformed with applyMatrix4(originHelper.matrixWorld) and pushed to an array.",
+      "quote": "originHelper.updateWorldMatrix(true, false); geometry.applyMatrix4(originHelper.matrixWorld); geometries.push(geometry);",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          373,
+          376
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "The array is merged with BufferGeometryUtils.mergeGeometries(geometries, false) into one Mesh with one material.",
+      "quote": "const mergedGeometry = BufferGeometryUtils.mergeGeometries( geometries, false); const material = new THREE.MeshBasicMaterial({color:'red'}); const mesh = new THREE.Mesh(mergedGeometry, material);",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          380,
+          383
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "BufferGeometryUtils is imported from three/addons/utils/BufferGeometryUtils.js.",
+      "quote": "import * as BufferGeometryUtils from 'three/addons/utils/BufferGeometryUtils.js';",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          400,
+          400
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "After merging: 60 fps on the same machine.",
+      "quote": "And now, at least on my machine, I get 60 frames per second",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          402,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "One mesh means one material and one color; per-box colors return through vertex colors.",
+      "quote": "So that worked but because it's one mesh we only get one material which means we only get one color where as before we had a different color on each box. We can fix that by using vertex colors.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          406,
+          408
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "Vertex colors: a normalized Uint8Array color attribute of position.count x 3 is set on each box geometry, and the material uses vertexColors: true.",
+      "quote": "const colors = new Uint8Array(itemSize * numVerts); … const normalized = true; const colorAttrib = new THREE.BufferAttribute(colors, itemSize, normalized); geometry.setAttribute('color', colorAttrib);",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          451,
+          460
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "Merging examples: trees, rocks, fence pickets; Minecraft-style merged cube groups with never-visible faces removed.",
+      "quote": "rather than 100 trees you might merge the trees into 1 geometry, a pile of individual rocks into a single geometry of rocks, a picket fence from individual pickets into one fence mesh.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          485,
+          488
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "Trade-off: once merged, previously separate parts are no longer easy to move.",
+      "quote": "The problem with making everything one mesh though is it's no longer easy to move any part that was previously separate.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          492,
+          494
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "The globe example renders on demand, so it renders once after the data loads and parses.",
+      "quote": "Once the data has finished loading and parsing then we need to render at least once since we're rendering on demand.",
+      "loc": {
+        "heading": "Optimize Lots of Objects",
+        "lines": [
+          285,
+          286
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Rule of thumb: a texture takes width * height * 4 * 1.33 bytes of memory, regardless of file compression.",
+      "quote": "Textures are often the part of a three.js app that use the most memory. It's important to understand that in general, textures take width * height * 4 * 1.33 bytes of memory.",
+      "loc": {
+        "heading": "Memory Usage",
+        "lines": [
+          256,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "Worked example: a 157k JPG of 3024 x 3761 pixels computes to 60505764.5 bytes, about 60 MB in three.js.",
+      "quote": "That image is only 157k so it will download relatively quickly but it is actually 3024 x 3761 pixels in size. Following the equation above that's 3024 * 3761 * 4 * 1.33 = 60505764.5 That image will take 60 MEG OF MEMORY! in three.js.",
+      "loc": {
+        "heading": "Memory Usage",
+        "lines": [
+          263,
+          269
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "The GPU generally needs texture data uncompressed, which is the hidden cost behind the formula.",
+      "quote": "In order for three.js to use the texture it has to hand it off to the GPU and the GPU in general requires the texture data to be uncompressed.",
+      "loc": {
+        "heading": "Memory Usage",
+        "lines": [
+          273,
+          274
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "Small file size speeds download; small dimensions reduce memory; make textures as small as still looks acceptable.",
+      "quote": "Small in file size = fast to download. Small in dimensions = takes less memory. How small should you make them? As small as you can and still look as good as you need them to look.",
+      "loc": {
+        "heading": "Memory Usage",
+        "lines": [
+          277,
+          279
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "A JPG does not use less GPU memory than a PNG in WebGL.",
+      "quote": "It's important to remember that a JPG doesn't use less memory than a PNG in WebGL.",
+      "loc": {
+        "heading": "JPG vs PNG",
+        "lines": [
+          288,
+          289
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "Mips are successive half-width, half-height blended copies of the texture down to 1x1.",
+      "quote": "Mips are copies of the texture, each one half as wide and half as tall as the previous mip where the pixels have been blended to make the next smaller mip. Mips are created until we get all the way to a 1x1 pixel mip.",
+      "loc": {
+        "heading": "Filtering and Mips",
+        "lines": [
+          310,
+          312
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "The r187 example compares three methods (INSTANCED, MERGED, NAIVE) with INSTANCED and count 1000 as defaults.",
+      "quote": "const Method = { INSTANCED: 'INSTANCED', MERGED: 'MERGED', NAIVE: 'NAIVE' }; const api = { method: Method.INSTANCED, count: 1000 };",
+      "loc": {
+        "heading": "// gui",
+        "lines": [
+          60,
+          69
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "The count slider ranges from 1 to 10000 and rebuilds the meshes on change.",
+      "quote": "gui.add( api, 'count', 1, 10000 ).step( 1 ).onChange( initMesh );",
+      "loc": {
+        "heading": "// gui",
+        "lines": [
+          283,
+          283
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "Instanced: one InstancedMesh(geometry, material, api.count) with a random matrix per instance set via setMatrixAt.",
+      "quote": "const mesh = new THREE.InstancedMesh( geometry, material, api.count ); for ( let i = 0; i < api.count; i ++ ) { randomizeMatrix( matrix ); mesh.setMatrixAt( i, matrix );",
+      "loc": {
+        "heading": "function makeInstanced( geometry ) {",
+        "lines": [
+          162,
+          167
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "Instanced stats panel: 1 draw call; memory computed as api.count * 16 plus the geometry's byte length (an estimate in code, not a renderer.info reading).",
+      "quote": "'<i>GPU draw calls</i>: 1', '<i>GPU memory</i>: ' + formatBytes( api.count * 16 + geometryByteLength, 2 )",
+      "loc": {
+        "heading": "function makeInstanced( geometry ) {",
+        "lines": [
+          179,
+          180
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "Merged: each instance clones the geometry, bakes its matrix with applyMatrix4, and all clones go through BufferGeometryUtils.mergeGeometries into one Mesh.",
+      "quote": "const instanceGeometry = geometry.clone(); instanceGeometry.applyMatrix4( matrix ); geometries.push( instanceGeometry ); } const mergedGeometry = BufferGeometryUtils.mergeGeometries( geometries );",
+      "loc": {
+        "heading": "function makeMerged( geometry ) {",
+        "lines": [
+          195,
+          202
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "Merged stats panel: 1 draw call; memory is the byte length of the merged geometry (index plus all attributes).",
+      "quote": "'<i>GPU draw calls</i>: 1', '<i>GPU memory</i>: ' + formatBytes( getGeometryByteLength( mergedGeometry ), 2 )",
+      "loc": {
+        "heading": "function makeMerged( geometry ) {",
+        "lines": [
+          210,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "Naive: one Mesh per instance sharing geometry and material; the panel reports api.count draw calls.",
+      "quote": "'<i>GPU draw calls</i>: ' + api.count, '<i>GPU memory</i>: ' + formatBytes( api.count * 16 + geometryByteLength, 2 )",
+      "loc": {
+        "heading": "function makeNaive( geometry ) {",
+        "lines": [
+          238,
+          239
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "Build time per method is measured with console.time / console.timeEnd around the build.",
+      "quote": "console.time( api.method + ' (build)' );",
+      "loc": {
+        "heading": "function initMesh() {",
+        "lines": [
+          135,
+          135
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "Before rebuilding, clean() disposes each mesh's material and geometry and removes the mesh from the scene.",
+      "quote": "mesh.material.dispose(); mesh.geometry.dispose(); scene.remove( mesh );",
+      "loc": {
+        "heading": "function clean() {",
+        "lines": [
+          91,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "The example passes window.devicePixelRatio to setPixelRatio without any cap.",
+      "quote": "renderer.setPixelRatio( window.devicePixelRatio );",
+      "loc": {
+        "heading": "// renderer",
+        "lines": [
+          258,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "Batch example defaults: BATCHED method, 256 objects, 16 animated per frame, transparent, sortObjects, perObjectFrustumCulled and custom sort on; GUI allows up to 20000.",
+      "quote": "const MAX_GEOMETRY_COUNT = 20000; … method: Method.BATCHED, count: 256, dynamic: 16,",
+      "loc": {
+        "heading": "const MAX_GEOMETRY_COUNT = 20000;",
+        "lines": [
+          63,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "BatchedMesh is sized with maxInstanceCount = api.count, maxVertexCount = 3 geometries x 512, maxIndexCount = 3 x 1024, and one shared material.",
+      "quote": "const geometryCount = api.count; const vertexCount = geometries.length * 512; const indexCount = geometries.length * 1024; … mesh = new THREE.BatchedMesh( geometryCount, vertexCount, indexCount, createMaterial() );",
+      "loc": {
+        "heading": "function initBatchedMesh() {",
+        "lines": [
+          228,
+          236
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "Whole-object frustum culling is turned off on the BatchedMesh because all objects can move.",
+      "quote": "// disable full-object frustum culling since all of the objects can be dynamic. mesh.frustumCulled = false;",
+      "loc": {
+        "heading": "function initBatchedMesh() {",
+        "lines": [
+          239,
+          240
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S7",
+      "summary": "Three geometries (cone, box, sphere) are registered once with addGeometry; each object is an addInstance of one of them with its own matrix and RGBA color.",
+      "quote": "const id = mesh.addInstance( geometryIds[ i % geometryIds.length ] ); mesh.setMatrixAt( id, randomizeMatrix( matrix ) ); mesh.setColorAt( id, colorWithAlpha );",
+      "loc": {
+        "heading": "function initBatchedMesh() {",
+        "lines": [
+          255,
+          257
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S7",
+      "summary": "The naive comparison builds a Group with one Mesh and one new material per object.",
+      "quote": "const material = createMaterial(); randomizeColor( material.color ); material.opacity = randomizeAlpha(); const child = new THREE.Mesh( geometries[ i % geometries.length ], material );",
+      "loc": {
+        "heading": "function initRegularMesh() {",
+        "lines": [
+          210,
+          214
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S7",
+      "summary": "Animation updates a BatchedMesh instance by reading its matrix with getMatrixAt, multiplying, and writing it back with setMatrixAt.",
+      "quote": "mesh.getMatrixAt( id, matrix ); matrix.multiply( rotationMatrix ); mesh.setMatrixAt( id, matrix );",
+      "loc": {
+        "heading": "function animateMeshes() {",
+        "lines": [
+          417,
+          419
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S7",
+      "summary": "Before each render the example applies sortObjects, perObjectFrustumCulled and an optional custom sort (radix sort on depth) to the BatchedMesh.",
+      "quote": "mesh.sortObjects = api.sortObjects; mesh.perObjectFrustumCulled = api.perObjectFrustumCulled; mesh.setCustomSort( api.useCustomSort ? sortFunction : null );",
+      "loc": {
+        "heading": "function render() {",
+        "lines": [
+          446,
+          448
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S7",
+      "summary": "About 20% of objects get alpha 0.5; transparent materials disable depthWrite.",
+      "quote": "// make ~20% of all objects transparent return Math.random() > 0.8 ? 0.5 : 1.0;",
+      "loc": {
+        "heading": "function randomizeAlpha() {",
+        "lines": [
+          122,
+          123
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S7",
+      "summary": "Cleanup disposes materials, removes the mesh from its parent and calls mesh.dispose() when it exists (BatchedMesh).",
+      "quote": "mesh.parent.remove( mesh ); if ( mesh.dispose ) { mesh.dispose(); }",
+      "loc": {
+        "heading": "function cleanup() {",
+        "lines": [
+          176,
+          180
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "memory of a 1024x1024 texture",
+      "facts": [
+        "F19",
+        "F43"
+      ],
+      "note": "cleanup page gives a 4 to 6 MB range with no formula; textures page gives width*height*4*1.33 bytes and does not say what the 1.33 covers"
+    }
+  ]
+}

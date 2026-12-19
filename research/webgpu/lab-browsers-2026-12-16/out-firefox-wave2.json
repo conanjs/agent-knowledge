@@ -1,0 +1,154 @@
+{
+  "browser": "firefox",
+  "exe": "C:\\Program Files\\Mozilla Firefox\\firefox.exe",
+  "fileVersion": "162.0.1",
+  "startedAt": "2026-12-16T16:49:24.803Z",
+  "finishedAt": "2026-12-16T16:49:34.020Z",
+  "timedOut": false,
+  "crashes": [],
+  "phases": {
+    "env": {
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:162.0) Gecko/20100101 Firefox/162.0"
+    },
+    "final": [
+      {
+        "id": "W1",
+        "claim": "drawIndirect with firstInstance 1 and no indirect-first-instance feature is a no-op without error (control draws red)",
+        "observed": {
+          "feature": false,
+          "control": {
+            "thrown": null,
+            "validationError": null,
+            "texel": [
+              255,
+              0,
+              0,
+              255
+            ]
+          },
+          "firstInstance1": {
+            "thrown": null,
+            "validationError": null,
+            "texel": [
+              0,
+              0,
+              0,
+              255
+            ]
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "W2",
+        "claim": "drawIndirect with an offset that is not a multiple of 4 is a validation error",
+        "observed": {
+          "thrown": null,
+          "validationError": "Validation Error\n\nCaused by:\n  In CommandEncoder::finish\n    In a draw command, kind: DrawIndirect\n      Indirect buffer offset 2 is not a multiple of 4\n",
+          "texel": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "W3",
+        "claim": "blend operation \"min\" with a factor other than \"one\" fails pipeline creation",
+        "observed": {
+          "thrown": null,
+          "validationError": "Validation Error\n\nCaused by:\n  In Device::create_render_pipeline\n    Color state [0] is invalid\n      Blend factor SrcAlpha for render target 0 is not valid. Bl"
+        },
+        "pass": true
+      },
+      {
+        "id": "W4",
+        "claim": "a src1 blend factor without the dual-source-blending feature throws TypeError",
+        "observed": {
+          "feature": false,
+          "thrown": null,
+          "validationError": "Validation Error\n\nCaused by:\n  In Device::create_render_pipeline\n    Features Features { features_wgpu: FeaturesWGPU(0x0), features_webgpu: FeaturesWebGPU(DUAL_"
+        },
+        "pass": false
+      },
+      {
+        "id": "W5",
+        "claim": "after executeBundles() the pipeline is cleared: draw() without setPipeline() fails; with it again it works",
+        "observed": {
+          "withoutRebind": {
+            "thrown": null,
+            "validationError": "Validation Error\n\nCaused by:\n  In CommandEncoder::finish\n    In a draw command, kind: Draw\n      Render pipeline must be set\n        Pipeline must be set\n"
+          },
+          "withRebind": {
+            "thrown": null,
+            "validationError": null
+          }
+        },
+        "pass": true
+      },
+      {
+        "id": "W6",
+        "claim": "occlusion query: a draw covering the target gives a non-zero result, an empty query gives 0",
+        "observed": {
+          "thrown": null,
+          "validationError": null,
+          "counts": [
+            "1",
+            "0"
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "W7",
+        "claim": "a depth format without depthWriteEnabled fails pipeline creation",
+        "observed": {
+          "thrown": null,
+          "validationError": "Validation Error\n\nCaused by:\n  In Device::create_render_pipeline\n    Depth/stencil state is invalid\n      Depth write enabled must be specified for depth format"
+        },
+        "pass": true
+      },
+      {
+        "id": "W8",
+        "claim": "a switch without a default clause does not compile (control with default compiles)",
+        "observed": {
+          "okSwitch": [],
+          "noDefault": [
+            "\nShader validation error: Entry point main at Compute is invalid\n  ┌─ :1:52\n  │\n1 │ @compute @workgroup_size(1) fn main("
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "W9",
+        "claim": "a && b || c without parentheses does not compile (with parentheses it does)",
+        "observed": {
+          "mixed": [],
+          "paren": []
+        },
+        "pass": false
+      },
+      {
+        "id": "W10",
+        "claim": "continue inside a continuing statement does not compile",
+        "observed": {
+          "contInContinuing": [
+            "\nShader validation error: Entry point main at Compute is invalid\n  ┌─ :1:88\n  │\n1 │ @compute @workgroup_size(1) fn main("
+          ]
+        },
+        "pass": true
+      },
+      {
+        "id": "W11",
+        "claim": "WGSL language features reported, and whether buffer_view is among them",
+        "observed": {
+          "count": 3,
+          "bufferView": false
+        },
+        "pass": null
+      }
+    ]
+  }
+}

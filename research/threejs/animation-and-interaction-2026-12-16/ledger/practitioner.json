@@ -1,0 +1,855 @@
+{
+  "profile": "practitioner",
+  "question": "How the Three.js project's own manual and examples (r187, npm three 0.187.0) use animation and interaction in practice: render loop with Clock or Timer and mixer.update(delta); playing and crossfading glTF animations; mapping pointer events to NDC (canvas offset, device pixel ratio); raycasting versus GPU picking and when the manual recommends each; OrbitControls with enableDamping and controls.update(); cloning a loaded skinned model with SkeletonUtils.clone. Worked examples with real code and observed behaviour.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/picking.html",
+      "cache": "cache/1af7a6c98a50.txt",
+      "fetched": "2026-12-16T09:18:39Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/load-gltf.html",
+      "cache": "cache/a0da912234a0.txt",
+      "fetched": "2026-12-16T09:24:31Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/examples/webgl_animation_skinning_blending.html",
+      "cache": "cache/db693f9f6bc2.txt",
+      "fetched": "2026-12-16T09:25:13Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, example at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/examples/misc_controls_orbit.html",
+      "cache": "cache/7493f449c806.txt",
+      "fetched": "2026-12-16T09:25:13Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, example at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://threejs.org/manual/pages/game.html",
+      "cache": "cache/4ef31d408fe1.txt",
+      "fetched": "2026-12-16T09:25:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://threejs.org/manual/pages/rendering-on-demand.html",
+      "cache": "cache/5e5380f2a732.txt",
+      "fetched": "2026-12-16T09:25:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The manual calls raycasting probably the most common picking method: cast a ray from the mouse through the scene frustum and compute which objects it intersects.",
+      "quote": "Probably the most common way of picking is by doing raycasting which means to cast a ray from the mouse through the frustum of the scene and computing which objects that ray intersects.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          11,
+          11
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The manual's cost example: 1000 objects of 1000 triangles each means 1 million triangle checks; a bounding sphere or box test first lets whole objects be skipped.",
+      "quote": "If your scene has 1000 objects and each object has 1000 triangles then 1 million triangles will need to be checked.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          13,
+          13
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The manual's PickHelper calls raycaster.setFromCamera with the normalized position and the camera, then intersectObjects(scene.children), and takes element 0 as the closest hit.",
+      "quote": "this.raycaster.setFromCamera(normalizedPosition, camera);…const intersectedObjects = this.raycaster.intersectObjects(scene.children); if (intersectedObjects.length) {…this.pickedObject = intersectedObjects[0].object;",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          103,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "The manual picks every frame for the demo but says picking only on mouse down is probably what an app usually wants.",
+      "quote": "Of course we could call this function only when the user pressed the mouse down which is probably usually what you want but for this example we'll pick every frame whatever is under the mouse.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          119,
+          119
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "getCanvasRelativePosition subtracts the canvas getBoundingClientRect() left/top from clientX/clientY and scales by canvas.width / rect.width (drawing-buffer pixels per CSS pixel).",
+      "quote": "const rect = canvas.getBoundingClientRect(); return { x: (event.clientX - rect.left) * canvas.width / rect.width, y: (event.clientY - rect.top ) * canvas.height / rect.height,",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          128,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The canvas-relative position is converted to NDC by dividing by canvas width/height, scaling to -1..+1, and flipping Y.",
+      "quote": "pickPosition.x = (pos.x / canvas.width ) * 2 - 1; pickPosition.y = (pos.y / canvas.height) * -2 + 1; // note we flip Y",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          137,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The manual states the normalized position must run from -1 (left) to +1 (right) and from -1 (bottom) to +1 (top), whatever the canvas size.",
+      "quote": "Regardless of the size of the canvas we need a value that goes from -1 on the left to +1 on the right. Similarly we need a value that goes from -1 on the bottom to +1 on the top.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          154,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "For touch, the manual listens to touchstart with passive: false and calls preventDefault to stop the window scrolling, using event.touches[0] as the position.",
+      "quote": "// prevent the window from scrolling event.preventDefault(); setPickPosition(event.touches[0]); }, {passive: false});",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          159,
+          162
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Raycasting is CPU based: it can give the exact intersection point, but objects with many triangles may make it slow.",
+      "quote": "The bad part is that's a lot of work for the CPU to do. If you have objects with lots of triangles it might be slow.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          203,
+          204
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The manual says raycasting gives wrong answers for geometry deformed in a shader, and states (hedged with AFAIK) that it cannot be used with skinned objects.",
+      "quote": "If you have a shader that deforms or morphs the geometry JavaScript has no knowledge of that deformation and so will give the wrong answer. For example AFAIK you can't use this method with skinned objects.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          208,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Raycasting does not handle transparent holes from textures: the demo cannot pick through the transparent part of a box.",
+      "quote": "This is because JavaScript can't easily look into the textures and materials and figure out if part of your object is really transparent or not.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          240,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "GPU picking renders each object offscreen in a unique colour and reads the pixel under the mouse; the manual offers it as the solution to the shader and transparency issues but says it is more complicated.",
+      "quote": "To do GPU picking we render each object in a unique color offscreen. We then look up the color of the pixel corresponding to the mouse position. The color tells us which object was picked.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          244,
+          246
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "On speed the manual says it depends: with GPU picking every object is drawn twice, once for viewing and once for picking.",
+      "quote": "As for issue 1, speed, it really depends. Every object has to be drawn twice. Once to draw it for viewing and again to draw it for picking.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          248,
+          248
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "Because only one pixel is read, the manual uses PerspectiveCamera.setViewOffset so only that pixel is rendered, to save time.",
+      "quote": "since we're only going to be reading one pixel we can just setup the camera so only that one pixel is drawn. We can do this using PerspectiveCamera.setViewOffset",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          250,
+          250
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "The manual's GPU picking uses a second scene that clears to black, filled with copies of the meshes whose material draws the object's id as colour, plus an id-to-object map.",
+      "quote": "To do this type of picking in THREE.js at the moment requires we create 2 scenes. One we will fill with our normal meshes. The other we'll fill with meshes that use our picking material.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          252,
+          252
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "The picking material sets emissive to the id (NoColorSpace), colour and specular to 0, and blending to NoBlending so the id is not multiplied by alpha.",
+      "quote": "We also need to set blending to NoBlending so that the id is not multiplied by alpha.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          300,
+          300
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "For GPU picking the pick position is kept in pixels rather than NDC.",
+      "quote": "Because we're picking from pixels instead of ray casting we can change the code that sets the pick position to just use pixels.",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          304,
+          304
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "GPUPickHelper renders into a 1x1 WebGLRenderTarget and reads into a 4-byte Uint8Array.",
+      "quote": "this.pickingTexture = new THREE.WebGLRenderTarget(1, 1);",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          320,
+          322
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "setViewOffset takes the full drawingBufferWidth/Height and the pixel at cssPosition multiplied by renderer.getPixelRatio(), with a 1x1 rect.",
+      "quote": "const pixelRatio = renderer.getPixelRatio();…cssPosition.x * pixelRatio | 0, // rect x",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          336,
+          340
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "After rendering to the target, the code clears the view offset and reads the one pixel with readRenderTargetPixels, then rebuilds the id from the RGB bytes.",
+      "quote": "// clear the view offset so rendering returns to normal…renderer.readRenderTargetPixels(…const id =…(pixelBuffer[0] << 16) |",
+      "loc": {
+        "heading": "Picking",
+        "lines": [
+          350,
+          362
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "The load-gltf page loads with GLTFLoader and adds gltf.scene as the root to the scene.",
+      "quote": "gltfLoader.load(url, (gltf) => { const root = gltf.scene; scene.add(root);",
+      "loc": {
+        "heading": "Loading a .GLTF File",
+        "lines": [
+          93,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "The page finds nodes to animate by name after load (getObjectByName('Cars')) and rotates each child in the render loop using rAF time converted to seconds.",
+      "quote": "cars = root.getObjectByName('Cars');",
+      "loc": {
+        "heading": "Loading a .GLTF File",
+        "lines": [
+          207,
+          207
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Observed behaviour: rotating the cars showed the model's origins were not set up for animation, so trucks rotated the wrong way.",
+      "quote": "Hmmm, it looks like unfortunately this scene wasn't designed to animate the cars as their origins are not setup for that purpose. The trucks are rotating in the wrong direction.",
+      "loc": {
+        "heading": "Loading a .GLTF File",
+        "lines": [
+          236,
+          238
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "The author advises asking artists never to scale anything for real-time apps, applying the scale to vertices instead.",
+      "quote": "if you decide to make a real time 3D app I suggest you request your artists to never scale anything.",
+      "loc": {
+        "heading": "Loading a .GLTF File",
+        "lines": [
+          419,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Cars are moved along a curve per frame: two points from getPointAt transformed by the curve's matrixWorld, lookAt the second, then position at the midpoint.",
+      "quote": "We set the car's orientation using lookAt and put the car at the mid point between the 2 points.",
+      "loc": {
+        "heading": "Loading a .GLTF File",
+        "lines": [
+          555,
+          556
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "The r187 blending example uses THREE.Timer (not Clock) and connects it to the document.",
+      "quote": "timer = new THREE.Timer(); timer.connect( document );",
+      "loc": {
+        "heading": "function init() {",
+        "lines": [
+          70,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "It builds one AnimationMixer on gltf.scene and creates idle, walk and run actions with clipAction from gltf.animations by index.",
+      "quote": "const animations = gltf.animations; mixer = new THREE.AnimationMixer( model ); idleAction = mixer.clipAction( animations[ 0 ] ); walkAction = mixer.clipAction( animations[ 3 ] ); runAction = mixer.clipAction( animations[ 1 ] );",
+      "loc": {
+        "heading": "function init() {",
+        "lines": [
+          126,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "The animation loop is started with renderer.setAnimationLoop only inside the load callback, after the actions exist; the renderer uses window.devicePixelRatio.",
+      "quote": "renderer.setAnimationLoop( animate );",
+      "loc": {
+        "heading": "function init() {",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "All three actions are given their weights and then all are played at once; blending is controlled by weight, not by which action plays.",
+      "quote": "setWeight( idleAction, settings[ 'modify idle weight' ] );…actions.forEach( function ( action ) { action.play(); } );",
+      "loc": {
+        "heading": "function activateAllActions() {",
+        "lines": [
+          275,
+          283
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "The example's note: crossfades are possible only when the blend weights are (1,0,0), (0,1,0) or (0,0,1).",
+      "quote": "Note: crossfades are possible with blend weights being set to (1,0,0), (0,1,0) or (0,0,1)",
+      "loc": {
+        "heading": "<div id=\"info\">",
+        "lines": [
+          27,
+          27
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "From idle the crossfade runs at once; from other actions the example waits for the current loop to finish, using the mixer's 'loop' event filtered by event.action.",
+      "quote": "If the current action is 'idle' (duration 4 sec), execute the crossfade immediately;…else wait until the current action has finished its current loop",
+      "loc": {
+        "heading": "function prepareCrossFade( startAction, endAction, defaultDuration ) {",
+        "lines": [
+          350,
+          351
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "Synchronized crossfade: listen for 'loop', and when event.action is the start action remove the listener and execute the crossfade.",
+      "quote": "mixer.addEventListener( 'loop', onLoopFinished ); function onLoopFinished( event ) { if ( event.action === startAction ) { mixer.removeEventListener( 'loop', onLoopFinished );",
+      "loc": {
+        "heading": "function synchronizeCrossFade( startAction, endAction, duration ) {",
+        "lines": [
+          383,
+          389
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "Before crossFadeTo, the end action gets weight 1 and time 0; the call passes true as the third argument (warping).",
+      "quote": "Not only the start action, but also the end action must get a weight of 1 before fading…setWeight( endAction, 1 ); endAction.time = 0;…startAction.crossFadeTo( endAction, duration, true );",
+      "loc": {
+        "heading": "function executeCrossFade( startAction, endAction, duration ) {",
+        "lines": [
+          401,
+          409
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "The example comments that crossFadeTo disables its start action and sets its timeScale to the ratio of the two clip durations, so setWeight re-enables the action and resets the effective time scale to 1.",
+      "quote": "This function is needed, since animationAction.crossFadeTo() disables its start action and sets…the start action's timeScale to ((start animation's duration) / (end animation's duration))…action.enabled = true; action.setEffectiveTimeScale( 1 ); action.setEffectiveWeight( weight );",
+      "loc": {
+        "heading": "function executeCrossFade( startAction, endAction, duration ) {",
+        "lines": [
+          413,
+          420
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S3",
+      "summary": "Pausing sets action.paused = true on each action; global speed is changed with mixer.timeScale.",
+      "quote": "mixer.timeScale = speed;",
+      "loc": {
+        "heading": "function modifyTimeScale( speed ) {",
+        "lines": [
+          258,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S3",
+      "summary": "Each frame the loop calls timer.update() (line 478), takes timer.getDelta() as the delta (or a fixed step in single-step mode), then calls mixer.update(delta) before rendering.",
+      "quote": "let mixerUpdateDelta = timer.getDelta();…mixer.update( mixerUpdateDelta ); renderer.render( scene, camera );",
+      "loc": {
+        "heading": "function animate() {",
+        "lines": [
+          494,
+          509
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "The r187 OrbitControls example constructs the controls with the camera and renderer.domElement; listenToKeyEvents(window) is marked optional.",
+      "quote": "controls = new OrbitControls( camera, renderer.domElement ); controls.listenToKeyEvents( window ); // optional",
+      "loc": {
+        "heading": "// controls",
+        "lines": [
+          70,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "Rendering on the controls' 'change' event is for static scenes only, when there is no animation loop.",
+      "quote": "//controls.addEventListener( 'change', render ); // call this only in static scenes (i.e., if there is no animation loop)",
+      "loc": {
+        "heading": "// controls",
+        "lines": [
+          73,
+          73
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "The example enables damping with dampingFactor 0.05 and states an animation loop is required when damping or auto-rotation is on.",
+      "quote": "controls.enableDamping = true; // an animation loop is required when either damping or auto-rotation are enabled controls.dampingFactor = 0.05;",
+      "loc": {
+        "heading": "// controls",
+        "lines": [
+          75,
+          76
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "The example limits the controls: screenSpacePanning false, minDistance 100, maxDistance 500, maxPolarAngle Math.PI / 2.",
+      "quote": "controls.screenSpacePanning = false; controls.minDistance = 100; controls.maxDistance = 500;",
+      "loc": {
+        "heading": "// controls",
+        "lines": [
+          78,
+          81
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "controls.update() is called every frame in animate(); its comment says it is only required with enableDamping or autoRotate.",
+      "quote": "controls.update(); // only required if controls.enableDamping = true, or if controls.autoRotate = true",
+      "loc": {
+        "heading": "function animate() {",
+        "lines": [
+          138,
+          138
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "The game page maps gltf.animations into an object keyed by clip.name, noting that this requires unique animation names.",
+      "quote": "Note of course this means animations must have unique names.",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          201,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "To show several instances of a skinned animated character, the manual clones gltf.scene with SkeletonUtils.clone instead of adding the loaded scene directly.",
+      "quote": "we instead want to clone the scene and in particular we want to clone it for skinned animated characters. Fortunately there's a utility function, SkeletonUtils.clone we can use to do this.",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          227,
+          229
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "SkeletonUtils is imported from the addons path three/addons/utils/SkeletonUtils.js.",
+      "quote": "import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          235,
+          235
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "Each clone is parented to a new Object3D because playing animations writes positions into the loaded scene's nodes, so the app would lose control of them.",
+      "quote": "We need to parent it to another object because when we play animations the animation will apply animated positions to the nodes in the loaded scene which means we won't have control over those positions.",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          256,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "Each cloned model needs its own AnimationMixer; an action plays its clip in a loop forever by default.",
+      "quote": "To play the animations each model we clone needs an AnimationMixer.…The default is for an action to play its clip in a loop forever.",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          260,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S5",
+      "summary": "The mixer's root is the cloned scene; the first clip becomes an action via clipAction and is played.",
+      "quote": "const mixer = new THREE.AnimationMixer(clonedScene);…const firstClip = Object.values(model.animations)[0];…const action = mixer.clipAction(firstClip);…action.play();",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          284,
+          287
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S5",
+      "summary": "The render loop computes delta from the rAF timestamp (milliseconds to seconds, minus the previous) and calls update(deltaTime) on every mixer.",
+      "quote": "now *= 0.001; // convert to seconds…const deltaTime = now - then;…then = now;",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          299,
+          301
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S5",
+      "summary": "To switch animations the manual creates an action per clip and sets enabled true on only one, calling play on it.",
+      "quote": "It then calls playNextAction which sets enabled on all but one action for that mixer.",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          377,
+          378
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S5",
+      "summary": "The SkinInstance component disables all actions, then enables, resets and plays the action for the requested clip (clipAction returns an existing action if there is one).",
+      "quote": "const action = this.mixer.clipAction(clip); action.enabled = true; action.reset(); action.play();",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          612,
+          615
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S5",
+      "summary": "The game clamps deltaTime to at most 1/20 s, because hiding the tab would otherwise give a huge delta and could teleport characters.",
+      "quote": "globals.deltaTime = Math.min(globals.time - then, 1 / 20);",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          642,
+          642
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S5",
+      "summary": "Reason for the clamp: after a hidden tab returns to the front, deltaTime would be huge and code like position += velocity * deltaTime would teleport characters.",
+      "quote": "when our tab was brought to the front deltaTime would be huge and might teleport characters across our game world",
+      "loc": {
+        "heading": "Making a Game",
+        "lines": [
+          648,
+          649
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S6",
+      "summary": "The manual says most examples render continuously in a requestAnimationFrame loop, which wastes power and battery when nothing animates.",
+      "quote": "For something that animates this makes sense but what about for something that does not animate? In that case rendering continuously is a waste of the devices power",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          19,
+          20
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S6",
+      "summary": "Setup: OrbitControls(camera, canvas), set target, call controls.update() once; then render on the controls' 'change' event and on window resize.",
+      "quote": "Fortunately the OrbitControls dispatch a change event anytime something changes. controls.addEventListener('change', render);",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          92,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S6",
+      "summary": "enableDamping adds inertia so the controls feel less stiff.",
+      "quote": "The OrbitControls have options to add a kind of inertia to make them feel less stiff. We can enable this by setting the enableDamping property to true.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          107,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S6",
+      "summary": "With damping, controls.update must run in the render function; calling render directly from 'change' then loops forever because update emits another change event.",
+      "quote": "With enableDamping on we need to call controls.update in our render function so that the OrbitControls can continue to give us new camera settings as they smooth out the movement. But, that means we can't call render directly from the change event because we'll end up in an infinite loop.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          112,
+          115
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S6",
+      "summary": "The fix is a renderRequested flag: request one animation frame only if none is pending, and use that from the change and resize events.",
+      "quote": "We can fix that by using requestAnimationFrame to call render but we need to make sure we only ask for a new frame if one has not already been requested",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          119,
+          120
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S6",
+      "summary": "Observed behaviour: without damping the view snaps on arrow keys or drag; with damping it slides.",
+      "quote": "The one above snaps when you press an arrow key or drag, the one below slides.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          156,
+          157
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "device pixel ratio in the GPU picking position",
+      "facts": [
+        "F5",
+        "F19"
+      ],
+      "note": "picking page: getCanvasRelativePosition already scales by canvas.width / rect.width (drawing-buffer pixels), yet the GPU helper multiplies the position by renderer.getPixelRatio() again; the GPU diff also references canvas.clientWidth"
+    },
+    {
+      "id": "X2",
+      "topic": "clamping the animation delta",
+      "facts": [
+        "F51",
+        "F36"
+      ],
+      "note": "the manual's game clamps deltaTime to 1/20 s against hidden-tab jumps; the r187 example passes timer.getDelta() to mixer.update unclamped (Timer connected to document); whether Timer itself handles hidden tabs is not in these sources"
+    }
+  ]
+}

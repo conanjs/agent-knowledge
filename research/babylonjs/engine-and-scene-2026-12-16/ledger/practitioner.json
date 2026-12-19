@@ -1,0 +1,781 @@
+{
+  "profile": "practitioner",
+  "question": "How do practitioners set up, debug and keep a Babylon.js 9 app current? Inspector v2 (install, open, what it shows, difference from the old Inspector); the Playground (saving, sharing, engine version); the Sandbox (files, purpose); the release model (major cadence, weekly minors, preview tag, what changed in 9.0); a minimal ES module app with engine, scene, runRenderLoop, resize handler and disposal.",
+  "terms": [
+    "Inspector",
+    "Playground",
+    "Sandbox",
+    "@babylonjs/core (ES6 package)",
+    "@babylonjs/inspector",
+    "babylonjs (legacy UMD package)",
+    "ES6 packages",
+    "UMD packages",
+    "preview version",
+    "stable version",
+    "minor version",
+    "patch version",
+    "major version",
+    "cdn.babylonjs.com",
+    "preview.babylonjs.com",
+    "runRenderLoop"
+  ],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/toolsAndResources/inspectorv2/",
+      "cache": "cache/7a3d8a947cca.txt",
+      "fetched": "2026-12-16T08:34:35Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official docs); replaces the seed URL toolsAndResources/inspector.v2, which returned 404",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://doc.babylonjs.com/toolsAndResources/thePlayground",
+      "cache": "cache/58226fa6dc16.txt",
+      "fetched": "2026-12-16T08:33:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://doc.babylonjs.com/toolsAndResources/sandbox",
+      "cache": "cache/24ef9a7cab60.txt",
+      "fetched": "2026-12-16T08:33:44Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official docs)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/frameworkVers",
+      "cache": "cache/8e9f22c2d6f4.txt",
+      "fetched": "2026-12-16T08:23:46Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official docs, versioning page)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://doc.babylonjs.com/setup/frameworkPackages/es6Support",
+      "cache": "cache/5841ebc883da.txt",
+      "fetched": "2026-12-16T08:43:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official docs, ES6 setup guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://blogs.windows.com/windowsdeveloper/2026/03/30/part-2-babylon-js-9-0-tooling-updates-and-new-geospatial-features/",
+      "cache": "cache/45e849a8f99c.txt",
+      "fetched": "2026-12-16T08:36:11Z",
+      "tier": "B",
+      "rank": 4,
+      "rule": null,
+      "rank_basis": "tier B: class (vendor engineering blog, Microsoft Windows Developer Blog); no saved page shows the authors' maintainer role",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://github.com/BabylonJS/Babylon.js/releases/tag/9.0.0",
+      "cache": "cache/a034be29c4dd.txt",
+      "fetched": "2026-12-16T08:42:10Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (release notes in the BabylonJS/Babylon.js repository)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The Inspector is a diagnostic tool to inspect and change a scene in real time: a hierarchical scene view plus the properties of nodes, meshes, materials and more.",
+      "quote": "The Babylon.js Inspector is a diagnostic tool that makes it possible to inspect and manipulate a scene in real time. This fundamentally includes a hierarchical view of the scene and the properties of individual entities within it (such as nodes, meshes, and materials)",
+      "loc": {
+        "heading": "Inspector V2",
+        "lines": [
+          58,
+          58
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "The Inspector is built into the Playground and Sandbox, toggled from their toolbars, and is also an API for your own projects.",
+      "quote": "The Inspector is included in Babylon.js tools such as Playground and Sandbox, and can be toggled on or off with buttons in their toolbars. The Inspector is also available as an API for use in your own projects.",
+      "loc": {
+        "heading": "Inspector V2",
+        "lines": [
+          60,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "ESM users install @babylonjs/inspector; version 8.49.0 and later is Inspector V2.",
+      "quote": "If you are using the Babylon ESM packages (e.g. @babylonjs/core), then use the @babylonjs/inspector ESM package (version 8.49.0+ is Inspector V2).",
+      "loc": {
+        "heading": "Inspector V2",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "UMD users install babylonjs-inspector; version 8.49.0 and later is Inspector V2.",
+      "quote": "If you are using the Babylon UMD packages (e.g. babylonjs), then use the babylonjs-inspector UMD package (version 8.49.0+ is Inspector V2).",
+      "loc": {
+        "heading": "Inspector V2",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "Extending the Inspector is limited with the UMD package because the bundle includes React and Fluent and does not re-export them.",
+      "quote": "Inspector extensibility is limited when using the UMD package. This is because the UMD bundle is intended to work directly in the browser, which means it bundles all its dependencies (React, Fluent, etc.) and does not currently re-export them.",
+      "loc": {
+        "heading": "Inspector V2",
+        "lines": [
+          68,
+          68
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "Inspector V2 aims at backward compatibility and feature parity with V1, except for a few mostly unused APIs or features.",
+      "quote": "Inspector V2 aims to be backward compatible with Inspector V1 and to have feature parity with Inspector V1, except in a few cases where APIs or features are mostly unused in Inspector V1.",
+      "loc": {
+        "heading": "Backward Compatibility",
+        "lines": [
+          78,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "V1 calls such as Inspector.Show and scene.debugLayer.show keep working in V2 through a compatibility layer that converts V1 options (ConvertOptions).",
+      "quote": "The V1 APIs (Inspector.Show, scene.debugLayer.show, etc.) continue to work in V2 through a built-in compatibility layer that automatically converts V1 options to their V2 equivalents. This means existing code should work without changes.",
+      "loc": {
+        "heading": "Migrating from V1 to V2",
+        "lines": [
+          82,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The V1 overlay option maps to layoutMode overlay or inline, and handleResize maps to autoResizeEngine.",
+      "quote": "layoutMode: \"overlay\" (when true) or \"inline\" (when false)",
+      "loc": {
+        "heading": "Migrating from V1 to V2",
+        "lines": [
+          88,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "New code should call ShowInspector, which returns an InspectorToken that controls the Inspector's visibility.",
+      "quote": "For new code, use the V2 API (ShowInspector) directly, which returns an InspectorToken for controlling Inspector visibility.",
+      "loc": {
+        "heading": "Migrating from V1 to V2",
+        "lines": [
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "The Inspector V2 API can also be called from Playground code for programmatic control or to extend it for one Playground.",
+      "quote": "you can also use the Inspector V2 API directly in the Playground if you want programmatic control of the Inspector, want to experiment with the Inspector API, or want to extend the Inspector's functionality for one specific Playground.",
+      "loc": {
+        "heading": "Inspector in Playground",
+        "lines": [
+          132,
+          132
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "Editing and running code in a Playground does not change the original saved code; a browser refresh restores it.",
+      "quote": "Experimenting and changing any code in the playground and clicking on the Run button will not affect any original code in the playground you are currently using. Original code can be restored by refreshing the browser.",
+      "loc": {
+        "heading": "The Playground",
+        "lines": [
+          62,
+          63
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Playground code may be JavaScript or TypeScript; TypeScript is compiled to JavaScript before rendering.",
+      "quote": "You can write the code in JavaScript or TypeScript. The Playground compiles the code to JavaScript in the background before rendering.",
+      "loc": {
+        "heading": "The Playground",
+        "lines": [
+          65,
+          65
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "Scene code goes in createScene; delayCreateScene allows returning a scene without a camera; a createEngine function overrides engine creation.",
+      "quote": "Usually you'll want to place your scene creation code in the already defined createScene function. … You can also override the engine creation by defining the createEngine function.",
+      "loc": {
+        "heading": "Scene creation functions",
+        "lines": [
+          69,
+          71
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "Save stores the scene in the Playground database and gives each save a unique URL, which can be shared, for example on the forum.",
+      "quote": "Save: Causes your scene to be permanently stored in the playground's database and it will issue a unique URL for each save. On save you will be asked to complete the metadata so that it can be searched for.",
+      "loc": {
+        "heading": "Large Screen",
+        "lines": [
+          105,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "Download produces sample.zip with an index.html that runs the code in a browser, linking external Babylon.js files.",
+      "quote": "Download: Allows you to download a zip file named sample.zip. Once downloaded and unzipped, you will see a file named index.html which contains everything necessary to run the code in your browser",
+      "loc": {
+        "heading": "Large Screen",
+        "lines": [
+          107,
+          108
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "The Version setting picks the framework: the current stable release or the latest preview.",
+      "quote": "Version: Allows and shows your choice of the Babylon.js framework, either the current stable one or the latest preview version.",
+      "loc": {
+        "heading": "Large Screen",
+        "lines": [
+          134,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "Saves of one Playground are numbered from 1 in the URL hash, for example #6F0LKI#1 then #6F0LKI#2.",
+      "quote": "After editing, any saves of the playground are numbered incrementally from one. For example: https://playground.babylonjs.com/#6F0LKI#1",
+      "loc": {
+        "heading": "Playground URL formats and templates",
+        "lines": [
+          148,
+          150
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "HTML templates full.html, frame.html and debug.html show the render area full screen, with a toolbar, or with a debug build.",
+      "quote": "debug.html | Uses a debug version of Babylon.js",
+      "loc": {
+        "heading": "Playground URL formats and templates",
+        "lines": [
+          158,
+          170
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "A Playground can be embedded in a forum post with an iframe, but sparingly because it slows loading.",
+      "quote": "You can also embed your playground directly in your message using an iframe. But use this sparingly, because it will slow down the loading of your topic.",
+      "loc": {
+        "heading": "Forum sharing",
+        "lines": [
+          176,
+          176
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "The Sandbox is a web-based 3D asset viewer and debugging tool for testing assets before using them in a project.",
+      "quote": "The Babylon.js Sandbox is a powerful, web-based 3D asset viewer and debugging tool for developers and designers working with Babylon.js. … The Sandbox is an essential utility for testing and fine-tuning assets before integrating them into a Babylon.js project.",
+      "loc": {
+        "heading": "Overview",
+        "lines": [
+          60,
+          60
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "Sandbox file formats: .gltf, .glb, .obj, .stl, .babylon, .bvh, .ply, .sog, .splat, .spz.",
+      "quote": "Supported File Formats: .gltf, .glb, .obj, .stl, .babylon, .bvh, .ply, .sog, .splat, .spz",
+      "loc": {
+        "heading": "Features",
+        "lines": [
+          66,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The Sandbox integrates the Inspector, opened from the toolbar's Display inspector button.",
+      "quote": "Display inspector: Opens the Inspector for detailed analysis.",
+      "loc": {
+        "heading": "Toolbar",
+        "lines": [
+          122,
+          122
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The Sandbox installs as a PWA that registers as a file handler for supported formats and works offline.",
+      "quote": "The Sandbox can be installed as a Progressive Web App (PWA) for a native desktop experience. Once installed, the Sandbox also registers itself as a file handler for supported file formats",
+      "loc": {
+        "heading": "Installing as a Desktop App",
+        "lines": [
+          82,
+          82
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "Every file an asset references must be dropped or selected too, e.g. a glTF's .bin and images.",
+      "quote": "Note that all required assets, including files referenced from the main asset file, must be dropped or selected so that the browser knows about them. For example, if the asset is a glTF, the .bin file and all image files must be dropped or selected for the asset to load properly.",
+      "loc": {
+        "heading": "Loading Assets",
+        "lines": [
+          110,
+          112
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Sandbox URL query parameters load an asset and set options (asset, autoRotate, camera, environment, kiosk, toneMapping...).",
+      "quote": "The sandbox URL accepts a query string to load a specific asset or configure settings. … asset - The asset URL to load automatically.",
+      "loc": {
+        "heading": "URL Parameters",
+        "lines": [
+          142,
+          146
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Example share link: sandbox.babylonjs.com/?asset=<url>&kiosk=true&autorotate=true hides the toolbar and auto-rotates.",
+      "quote": "https://sandbox.babylonjs.com/?asset=https://assets.babylonjs.com/meshes/boombox.glb&kiosk=true&autorotate=true",
+      "loc": {
+        "heading": "URL Parameters",
+        "lines": [
+          172,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Babylon.js ships a preview version and a stable version; preview is work in progress and may include breaking changes.",
+      "quote": "Babylon.js comes in two versions: the preview version and the stable version. … The preview version is a work-in-progress version of the engine. Even though we do our best never to introduce backward-compatibility issues, it sometimes includes breaking changes.",
+      "loc": {
+        "heading": "General",
+        "lines": [
+          64,
+          66
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Both versions are considered production-usable; preview is served from preview.babylonjs.com and stable from cdn.babylonjs.com.",
+      "quote": "Both versions are considered stable and can be used in production. … The preview version is available on preview.babylonjs.com and the stable version is available on cdn.babylonjs.com.",
+      "loc": {
+        "heading": "General",
+        "lines": [
+          70,
+          72
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The Babylon CDN is for learning and experiments, not production; production apps should serve packages from their own CDN.",
+      "quote": "The CDN should not be used in production environments. … Once you've built an application and are ready to share it with the world at large, you should serve all packages from your own CDN.",
+      "loc": {
+        "heading": "General",
+        "lines": [
+          75,
+          75
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "All public packages share one version and are bumped together; keep all Babylon dependencies on the same version, especially the same major.",
+      "quote": "As a rule of thumb, stick with the same version for all of your dependencies. This is especially important for the major version: when using Babylon core 5.x, make sure all other dependencies are also version 5.x.",
+      "loc": {
+        "heading": "General",
+        "lines": [
+          77,
+          77
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "Since 5.0 a new minor ships every Thursday from master, with patch releases between; older minors get no fixes; use a caret range.",
+      "quote": "We release a new minor version each Thursday from our master branch, containing the latest features and bug fixes. During the week, if a bug fix is required, we release a patch version of the framework. … We do not update older minor versions, so 5.1.1 will not include bug fixes introduced in 5.2.0. We recommend using the caret (^) when setting the framework version in your package.json.",
+      "loc": {
+        "heading": "Stable",
+        "lines": [
+          85,
+          85
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "No public-API breaking changes between minors; breaking changes come with majors, except when a browser API change forces one.",
+      "quote": "We guarantee no breaking changes in our public API between minor versions. Breaking changes are introduced between major versions. The only time we might introduce breaking changes between minor versions is when browsers introduce a change in their API that forces us to change ours.",
+      "loc": {
+        "heading": "Stable",
+        "lines": [
+          87,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "CHANGELOG.md in the main repository lists each version's changes and is updated on every npm publish.",
+      "quote": "To see what changed in each version, take a look at our changelog in the main repository. It is located at https://github.com/BabylonJS/Babylon.js/blob/master/CHANGELOG.md and is updated on every publish to npm.",
+      "loc": {
+        "heading": "Changelog",
+        "lines": [
+          91,
+          91
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "The preview CDN updates nightly; the Playground uses it, so its stated npm version may include unreleased master code.",
+      "quote": "Our preview CDN is updated every night with the latest features and bug fixes, even when there was no package version update. Our playground is using the preview CDN so you can always use the playground to test out the upcoming features. In this case, the version of the engine will still state the npm version, but will include everything on the master branch.",
+      "loc": {
+        "heading": "Nightlies",
+        "lines": [
+          95,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "Releases come as UMD and ES6 packages; the ES6 packages are recommended for tree shaking.",
+      "quote": "We recommend using the ES6 packages, which allow you to reduce the final release size through tree shaking.",
+      "loc": {
+        "heading": "NPM releases",
+        "lines": [
+          105,
+          105
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "ES6 packages live under the @babylonjs npm scope and need bundler tooling, in exchange for tree shaking.",
+      "quote": "Please note that by using ES6 packages, you will need to rely on extra tooling to bundle and test your library but on the bright side you will be able to tree shake your application and reduce its final size. All the Babylon.js ES6 packages are available within the npm scope @babylonjs.",
+      "loc": {
+        "heading": "Introduction",
+        "lines": [
+          68,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "Install with npm install @babylonjs/core; classes can be imported by name from the package root.",
+      "quote": "To install the latest Babylon.js ES6 version, use: npm install @babylonjs/core … import { Engine, Scene } from \"@babylonjs/core\";",
+      "loc": {
+        "heading": "Installing Babylon.js",
+        "lines": [
+          140,
+          154
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "Some modules work through side effects, so a side-effect-only import may be needed, e.g. for MeshBuilder static methods.",
+      "quote": "NOTE: Some of the modules work through side effects, so you might need to `import \"@babylonjs/core/Meshes/meshBuilder.js\"` for side effects only in order to rely on any of the Mesh creation static methods",
+      "loc": {
+        "heading": "Installing Babylon.js",
+        "lines": [
+          156,
+          156
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "The first-app example gets the canvas, creates an Engine on it, then a Scene on the engine.",
+      "quote": "const canvas = document.getElementById(\"renderCanvas\"); … const engine = new Engine(canvas); … const scene = new Scene(engine);",
+      "loc": {
+        "heading": "Creating our first JS App",
+        "lines": [
+          256,
+          264
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "The example renders every frame by calling scene.render() inside engine.runRenderLoop; it shows no resize handler or disposal.",
+      "quote": "// Render every frame engine.runRenderLoop(() => { scene.render(); });",
+      "loc": {
+        "heading": "Creating our first JS App",
+        "lines": [
+          310,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "The example imports from individual files rather than the package root to get the full benefit of tree shaking.",
+      "quote": "You may have noticed that we did our imports from files instead of the base modules. This is to ensure we get the full benefit of Tree Shaking.",
+      "loc": {
+        "heading": "Creating our first JS App",
+        "lines": [
+          324,
+          324
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "The UMD/CDN Inspector is not ES6-compatible; install @babylonjs/inspector, import it and debugLayer for side effects, then call scene.debugLayer.show().",
+      "quote": "the UMD and CDN inspector version is not compatible with ES6. Nevertheless, you can install the ES6 version of the inspector and import it for side effect only in your code. Then the debug layer would work as usual.",
+      "loc": {
+        "heading": "Almighty Inspector",
+        "lines": [
+          571,
+          571
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "The ES6 Inspector snippet: import debugLayer.js and @babylonjs/inspector for side effects, then scene.debugLayer.show().",
+      "quote": "import \"@babylonjs/core/Debug/debugLayer.js\"; // Augments the scene with the debug methods … scene.debugLayer.show();",
+      "loc": {
+        "heading": "Almighty Inspector",
+        "lines": [
+          578,
+          585
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "Babylon.js 9.0 introduced Inspector v2, a ground-up rebuild with a service-oriented, React-based UI, overlay/inline layouts, light/dark themes and extensions.",
+      "quote": "We are excited to introduce Inspector v2, a ground-up rebuild of Babylon",
+      "loc": {
+        "heading": "Inspector v2",
+        "lines": [
+          114,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "Inspector v2 supports overlay and inline layouts, light and dark themes, and static and dynamic extensions such as custom panes and toolbar items.",
+      "quote": "It supports overlay and inline layout modes, light and dark themes, and is fully extensible through static and dynamic extensions. Developers can now add custom panes, toolbar items, property editors and debug views",
+      "loc": {
+        "heading": "Inspector v2",
+        "lines": [
+          114,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "In 9.0 the Playground gained multi-file editing with local module imports, ESM imports and local session history.",
+      "quote": "receives a major upgrade in 9.0 with multi-file editing, ESM module imports and local session history.",
+      "loc": {
+        "heading": "Playground Updates",
+        "lines": [
+          130,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "The 9.0 Playground can import npm packages through esm.sh with version pinning and auto-saves work to local storage so sessions can be restored.",
+      "quote": "the Playground now supports importing NPM packages directly via esm.sh with version pinning, opening the door to a much richer development experience right in the browser. The Playground also now automatically saves your work to local storage",
+      "loc": {
+        "heading": "Playground Updates",
+        "lines": [
+          130,
+          130
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S7",
+      "summary": "The GitHub release page shows 9.0.0 released on 26 Mar (year not shown on the page line).",
+      "quote": "released this … 26 Mar 09:49",
+      "loc": {
+        "heading": "9.0.0",
+        "lines": [
+          209,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S7",
+      "summary": "The 9.0.0 release notes list one doc link per headline feature, among them Frame Graph and Inspector v2.",
+      "quote": "Frame Graph Doc … Inspector v2 Doc",
+      "loc": {
+        "heading": "9.0.0",
+        "lines": [
+          234,
+          242
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S7",
+      "summary": "The 9.0.0 release notes also list Playground Updates as a headline feature.",
+      "quote": "Playground Updates Doc",
+      "loc": {
+        "heading": "9.0.0",
+        "lines": [
+          246,
+          246
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "how to open the Inspector from an ES6 app",
+      "facts": [
+        "F43",
+        "F9",
+        "F7"
+      ],
+      "note": "The ES6 guide shows scene.debugLayer.show() with side-effect imports; the Inspector V2 page says V1 calls still work but new code should use ShowInspector."
+    },
+    {
+      "id": "X2",
+      "topic": "which engine build the Playground runs",
+      "facts": [
+        "F16",
+        "F34"
+      ],
+      "note": "The Playground page says Version picks stable or latest preview; the versions page says the Playground uses the nightly preview CDN while stating the npm version."
+    }
+  ]
+}

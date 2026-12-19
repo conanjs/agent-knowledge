@@ -1,0 +1,1290 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (Summary claims judged at role 3, the strictest role they summarize)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^rd-managing]",
+      "url": "https://react.dev/learn/managing-state",
+      "cache": "cache/ac4ba8c14027.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "tier B rule 2: React's own docs site (react.dev), claims about React"
+    },
+    {
+      "ref": "[^rd-sharing]",
+      "url": "https://react.dev/learn/sharing-state-between-components",
+      "cache": "cache/b2474c67ae60.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "tier B rule 2: React's own docs site"
+    },
+    {
+      "ref": "[^rd-uses]",
+      "url": "https://react.dev/reference/react/useSyncExternalStore",
+      "cache": "cache/7d08dbaf713d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "tier B rule 2: React's own API reference (page shows react@19.3)"
+    },
+    {
+      "ref": "[^rd-usecontext]",
+      "url": "https://react.dev/reference/react/useContext",
+      "cache": "cache/a87b55b89b2a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "tier B rule 2: React's own API reference"
+    },
+    {
+      "ref": "[^rd-context]",
+      "url": "https://react.dev/learn/passing-data-deeply-with-context",
+      "cache": "cache/6321204222af.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "tier B rule 2: React's own docs site"
+    },
+    {
+      "ref": "[^rd-scaling]",
+      "url": "https://react.dev/learn/scaling-up-with-reducer-and-context",
+      "cache": "cache/0e8f1bba62b9.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "React",
+      "rank_basis": "tier B rule 2: React's own docs site"
+    },
+    {
+      "ref": "[^redux-style]",
+      "url": "https://redux.js.org/style-guide/",
+      "cache": "cache/8d0996ba4aad.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Redux / Redux Toolkit / React-Redux",
+      "rank_basis": "tier B rule 2: Redux's own docs site"
+    },
+    {
+      "ref": "[^redux-faq]",
+      "url": "https://redux.js.org/faq/general#when-should-i-use-redux",
+      "cache": "cache/16365e0c1520.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Redux",
+      "rank_basis": "tier B rule 2: Redux's own docs site"
+    },
+    {
+      "ref": "[^redux-next]",
+      "url": "https://redux.js.org/usage/nextjs",
+      "cache": "cache/d66cc5715c71.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Redux (including its use in Next.js)",
+      "rank_basis": "tier B rule 2: Redux's own docs; for general Next.js/React statements (context only in Client Components) rule 4 class gives Rank 4 (a project's engineering literature about another project)"
+    },
+    {
+      "ref": "[^z-create]",
+      "url": "https://zustand.docs.pmnd.rs/reference/apis/create",
+      "cache": "cache/818d2a68c96c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Zustand",
+      "rank_basis": "tier B rule 2: Zustand's own docs site"
+    },
+    {
+      "ref": "[^z-shallow]",
+      "url": "https://zustand.docs.pmnd.rs/reference/hooks/use-shallow",
+      "cache": "cache/1b354f307afe.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Zustand",
+      "rank_basis": "tier B rule 2: Zustand's own docs site"
+    },
+    {
+      "ref": "[^z-compare]",
+      "url": "https://zustand.docs.pmnd.rs/learn/getting-started/comparison",
+      "cache": "cache/a3e84fcfc70d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Zustand",
+      "rank_basis": "tier B rule 2 for Zustand claims; its claims about Redux and Jotai fall outside the scope and get Rank 4 by class (a project's own literature about other projects; higher number taken)"
+    },
+    {
+      "ref": "[^z-next]",
+      "url": "https://zustand.docs.pmnd.rs/learn/guides/nextjs",
+      "cache": "cache/e51805b32bd6.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Zustand (including its use in Next.js)",
+      "rank_basis": "tier B rule 2; general Next.js/React rules it restates (Server Components cannot use hooks, serializable props, 'use client') get Rank 4 by class"
+    },
+    {
+      "ref": "[^jotai-docs]",
+      "url": "https://jotai.org/docs",
+      "cache": "cache/c02e17f40f7c.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Jotai",
+      "rank_basis": "tier B rule 2: Jotai's own docs site"
+    },
+    {
+      "ref": "[^jotai-atom]",
+      "url": "https://jotai.org/docs/core/atom",
+      "cache": "cache/4bf8f4994fc2.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Jotai",
+      "rank_basis": "tier B rule 2: Jotai's own docs site"
+    },
+    {
+      "ref": "[^jotai-provider]",
+      "url": "https://jotai.org/docs/core/provider",
+      "cache": "cache/ad59e309bad4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Jotai",
+      "rank_basis": "tier B rule 2: Jotai's own docs site"
+    },
+    {
+      "ref": "[^jotai-compare]",
+      "url": "https://jotai.org/docs/basics/comparison",
+      "cache": "cache/db013b08860d.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Jotai",
+      "rank_basis": "tier B rule 2 for Jotai; its statements about Zustand get Rank 4 by class (used only in role 6)"
+    },
+    {
+      "ref": "[^mobx-readme]",
+      "url": "https://mobx.js.org/README.html",
+      "cache": "cache/b6f618cce42b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "MobX",
+      "rank_basis": "tier B rule 2: MobX's own docs site"
+    },
+    {
+      "ref": "[^mobx-react]",
+      "url": "https://mobx.js.org/react-integration.html",
+      "cache": "cache/37d1a333af57.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "MobX / mobx-react-lite",
+      "rank_basis": "tier B rule 2; its remark on react-redux practice gets Rank 4 by class (used only in role 6)"
+    },
+    {
+      "ref": "[^stately-home]",
+      "url": "https://stately.ai/docs",
+      "cache": "cache/f3e0120be373.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "XState / Stately",
+      "rank_basis": "tier B rule 2: XState's own docs site (page states Stately was founded by the creator of XState)"
+    },
+    {
+      "ref": "[^xstate-react]",
+      "url": "https://stately.ai/docs/xstate-react",
+      "cache": "cache/8e25083f1ecf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "XState v5 / @xstate/react",
+      "rank_basis": "tier B rule 2: XState's own docs, marked XState v5 stable"
+    },
+    {
+      "ref": "[^xstate-actors]",
+      "url": "https://stately.ai/docs/actors",
+      "cache": "cache/c6fcccaeddb4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "XState v5",
+      "rank_basis": "tier B rule 2: XState's own docs, marked XState v5 stable"
+    },
+    {
+      "ref": "[^xstate-choose]",
+      "url": "https://stately.ai/docs/xstate/v6/choose-xstate",
+      "cache": "cache/8d41421dc864.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "XState v6 beta",
+      "rank_basis": "tier B rule 2: XState's own docs, v6 beta pages"
+    },
+    {
+      "ref": "[^tanstack]",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/does-this-replace-client-state",
+      "cache": "cache/c0c8b5643751.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TanStack Query",
+      "rank_basis": "tier B rule 2 for TanStack Query; its characterisation of Redux/MobX/Zustand gets Rank 4 by class (used only in role 6)"
+    },
+    {
+      "ref": "[^erikson]",
+      "url": "https://blog.isquaredsoftware.com/2021/01/context-redux-differences/",
+      "cache": "cache/0779424be97e.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4: personal blog. The page names the author a Redux maintainer, but rule 3 covers only official mailing-list posts and rule 1 does not apply (he did not coin context)"
+    },
+    {
+      "ref": "[^tkdodo-ctx]",
+      "url": "https://tkdodo.eu/blog/react-query-and-react-context",
+      "cache": "cache/38661d46de31.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4: personal blog"
+    },
+    {
+      "ref": "[^tkdodo-rq]",
+      "url": "https://tkdodo.eu/blog/react-query-as-a-state-manager",
+      "cache": "cache/54f86c54497e.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4: personal blog"
+    },
+    {
+      "ref": "[^tkdodo-state]",
+      "url": "https://tkdodo.eu/blog/dont-over-use-state",
+      "cache": "cache/cb542db8f7c2.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4: personal blog"
+    },
+    {
+      "ref": "[^z-2790]",
+      "url": "https://github.com/pmndrs/zustand/discussions/2790",
+      "cache": "cache/fba3b09b21c7.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.js",
+      "cache": "",
+      "tier": "local",
+      "rank": "local",
+      "rank_basis": "probe; harness.json status pass on node:24.22.1-alpine"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 56,
+    "checked_roles_1_5": 56,
+    "claims_role_6": 23,
+    "checked_role_6": 23,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "S1",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "React's docs ask for one owner per piece of state (a \"single source of truth\") and no redundant or duplicated state",
+      "source": "[^rd-sharing][^rd-managing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "For each unique piece of state, you will choose the component that “owns” it. (rd-sharing) / state shouldn’t contain redundant or duplicated information (rd-managing)",
+      "note": ""
+    },
+    {
+      "id": "S2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "React recommends useState and useReducer over useSyncExternalStore when possible",
+      "source": "[^rd-uses]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When possible, we recommend using built-in React state with useState and useReducer instead.",
+      "note": ""
+    },
+    {
+      "id": "S3",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "one immutable store read through selectors (Redux Toolkit, Zustand), composable atoms (Jotai), observables tracked by observer (MobX), and actors that run state machines (XState)",
+      "source": "[^z-compare][^mobx-react][^xstate-actors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Redux (Toolkit) | One immutable store | Selectors | Yes ... Jotai | Composable atoms | Atom dependencies | No (z-compare); When you run a state machine, it becomes an actor (xstate-actors)",
+      "note": "MobX part: observer subscribes components to observables used during rendering (mobx-react line 130). Zustand page's statements about Redux/Jotai are Rank 4 out of scope; allowed in role 3."
+    },
+    {
+      "id": "S4",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "In the Next.js App Router the Redux guide says a store should be created per request and Server Components should not read or write it",
+      "source": "[^redux-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Instead, the store should be created per request. RSCs should not read or write the Redux store",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "redundant or duplicate state as a common source of bugs ... easy to forget to update it ... removes a redundant fullName state variable by calculating it while the component renders",
+      "source": "[^rd-managing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If there’s unnecessary state, it’s easy to forget to update it, and introduce bugs! ... You can remove it and simplify the code by calculating fullName while the component is rendering",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "For each unique piece of state, you choose the component that owns it; single source of truth; does not mean all state lives in one place",
+      "source": "[^rd-sharing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This principle is also known as having a “single source of truth”. It doesn’t mean that all state lives in one place",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "the single tree principle does not mean every value must be kept in the Redux store; local values should generally stay in the nearest UI component",
+      "source": "[^redux-style]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It does not mean that literally every value in the entire app must be kept in the Redux store. ... Values that are \"local\" should generally be kept in the nearest UI component instead.",
+      "note": ""
+    },
+    {
+      "id": "C8",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "TanStack Query's docs call it a server-state library, responsible for managing asynchronous operations between your server and client",
+      "source": "[^tanstack]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "TanStack Query is a server-state library, responsible for managing asynchronous operations between your server and client",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Lifting state up: remove state from two components, move it to their closest common parent, and pass it down through props",
+      "source": "[^rd-sharing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "remove state from both of them, move it to their closest common parent, and then pass it down to them via props. This is known as lifting state up",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "External store: data from a store outside React that changes over time, including third-party state management libraries, read with useSyncExternalStore",
+      "source": "[^rd-uses]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "read some data from some store outside of React that changes over time. This includes: Third-party state management libraries that hold state outside of React.",
+      "note": ""
+    },
+    {
+      "id": "C11",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "reducer consolidates update logic, handlers only specify actions; context lets a parent make information available below without props; reducer plus context for complex state",
+      "source": "[^rd-managing]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "a parent component with complex state manages it with a reducer. Other components anywhere deep in the tree can read its state via context. They can also dispatch actions",
+      "note": "Reducer and context definitions at lines 497 and 595 also match."
+    },
+    {
+      "id": "C12",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Zustand is one immutable store with selectors and no provider; Redux (Toolkit) one immutable store with selectors and needs a provider; Jotai composable atoms, atom dependencies, no provider",
+      "source": "[^z-compare]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Zustand | One immutable store | Selectors | No ... Redux (Toolkit) | One immutable store | Selectors | Yes ... Jotai | Composable atoms | Atom dependencies | No",
+      "note": "Redux/Jotai rows are Rank 4 out of scope; role 2 allows it."
+    },
+    {
+      "id": "C13",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "The Jotai pages read here are the Jotai v3 documentation",
+      "source": "[^jotai-docs]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Welcome to the Jotai v3 documentation!",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "useContext returns the value of the closest provider; with no provider the defaultValue; React re-renders readers when it changes",
+      "source": "[^rd-usecontext]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If there is no such provider, then the returned value will be the defaultValue you have passed to createContext ... React automatically re-renders components that read some context if it changes.",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "React re-renders all children that use the context starting from the provider that receives a different value, Object.is, memo does not stop fresh values",
+      "source": "[^rd-usecontext]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "React automatically re-renders all the children that use a particular context starting from the provider that receives a different value. ... compared with the Object.is comparison.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "in React's reducer-plus-context example the state still lives in TaskApp, managed with useReducer, and context makes tasks and dispatch available below",
+      "source": "[^rd-scaling]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The state still “lives” in the top-level TaskApp component, managed with useReducer. But its tasks and dispatch are now available to every component below",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "subscribe takes a callback and subscribes it; when the store changes it should call the callback ...; it returns a cleanup function",
+      "source": "[^rd-uses]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "The subscribe function should return a function that cleans up the subscription.",
+      "note": "The page puts the cleanup return under SHOULD; the doc states it as a plain fact (\"it returns\"). The modal \"should\" in the claim is mid-sentence and does not cover the last clause. Rest of the claim matches."
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "getSnapshot returns the data; repeated calls must return the same value while unchanged; Object.is difference re-renders",
+      "source": "[^rd-uses]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While the store has not changed, repeated calls to getSnapshot must return the same value. If the store changes and the returned value is different (as compared by Object.is), React re-renders",
+      "note": ""
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "getServerSnapshot used only during server rendering and hydration; must be same on client and server; omitting it throws on the server",
+      "source": "[^rd-uses]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It will be used only during server rendering and during hydration ... If you omit this argument, rendering the component on the server will throw an error.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "A standard Redux app has a single store instance for the whole application, passed to the React tree with <Provider> ...; components use useSelector and useDispatch, which the style guide prefers as the default",
+      "source": "[^redux-style]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "A standard Redux application should only have a single Redux store instance ... It should be passed to a React component tree via <Provider>, or referenced indirectly via middleware",
+      "note": "The page's SHOULD rule is written as a plain statement (\"has\", \"passed\"), and the middleware alternative is dropped. Hooks-as-default part matches line 542."
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Zustand's comparison says Redux and Zustand optimize renders the same way: components select values and re-render only when those values change",
+      "source": "[^z-compare]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there are no major differences in approach between Zustand and Redux. In both libraries, components select the values they need, and re-render only when those values change.",
+      "note": "Attributed to Zustand's page; Rank 4 for the Redux half, allowed in role 3."
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "create returns a hook with setState, getState, getInitialState, subscribe; should take a selector as its only argument; set shallow-merges by default, replace true replaces; only top level merged, nested objects copied with spread",
+      "source": "[^z-create]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The set function only merges the top level of the state, so nested objects like person must be copied with the spread syntax.",
+      "note": "Lines 113-115 and 186-187 cover the rest."
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "default equality on a selector result is Object.is; useShallow returns a memoized selector using shallow comparison",
+      "source": "[^z-shallow]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "useShallow returns a memoized version of a selector function using a shallow comparison for memoization.",
+      "note": "Object.is default at line 242."
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "atom config is immutable and holds no value; primitive atom from initial value; derived atom from read and optional write",
+      "source": "[^jotai-atom]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "An atom config is an immutable object. The atom config object doesn't hold a value. The atom value exists in a store.",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "get in the read function tracks dependencies; read re-evaluated whenever that atom's value changes",
+      "source": "[^jotai-atom]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dependency is tracked, so if get is used for an atom at least once, the read will be reevaluated whenever the atom value is changed.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Zustand's comparison: Jotai re-renders a component when an atom it uses changes",
+      "source": "[^z-compare]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Jotai achieves render optimizations through atom dependency: a component re-renders when an atom it uses changes.",
+      "note": "Out of the Zustand page's scope, Rank 4; role 3 allows it."
+    },
+    {
+      "id": "C27",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Provider provides state for a subtree; without a Provider an atom uses a default store, provider-less mode",
+      "source": "[^jotai-provider]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you don't use a Provider, it works as provider-less mode with a default store.",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "change state with a normal assignment, reactivity detects it; event invokes action, action updates observable state, change propagates",
+      "source": "[^mobx-readme]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Every event (onClick / setInterval) invokes an action (myTimer.increase / myTimer.reset) that updates observable state",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "observer subscribes a component to observables used during rendering; observables reachable but not read never cause a re-render",
+      "source": "[^mobx-react]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "observables that are accessible by the component, but not actually read, won't ever cause a re-render.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "running a machine makes it an actor; internal state only the actor updates; one message at a time from a mailbox",
+      "source": "[^xstate-actors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Actors process one message at a time. They have an internal “mailbox” that acts like an event queue",
+      "note": "v5 stable page."
+    },
+    {
+      "id": "C31",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "useActor creates and starts an actor for the component's lifetime, returns [snapshot, send, actorRef]; useActorRef static reference that does not re-render; useSelector re-renders only when the selected value changes",
+      "source": "[^xstate-react]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "useActorRef(...) instead returns a static reference (to just the machine actor) which will not rerender when its state changes.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "server handles several requests at once, so store created per request, not shared; any component creating/providing/reading/writing the store must be a Client Component because context is only in Client Components",
+      "source": "[^redux-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Any component that interacts with the Redux store (creating it, providing it, reading from it, or writing to it) needs to be a client component.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Server Components cannot call hooks or read context; read data in a Server Component and pass it as props",
+      "source": "[^z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They can't call hooks or read context, and they aren't meant to hold state. Read data in Server Components and pass it to Client Components as props instead.",
+      "note": "The React/Next.js rule is out of Zustand's scope (Rank 4), allowed in role 3."
+    },
+    {
+      "id": "C34",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "store created inside a component with a useState initializer, once per mount (once per request on server, once in browser); context passes the store, not its state",
+      "source": "[^z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the store is created once per mount: once per request on the server, and once in the browser.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "first browser render must match server HTML, so the browser store is created from the same initial state; neither setup reads localStorage or window during render",
+      "source": "[^z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The first render in the browser must match the HTML from the server. With a store per request, create the browser store from the same initState the server used",
+      "note": "Item sits in the per-request context of §3.8, so the condition is kept."
+    },
+    {
+      "id": "C36",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "a store provided in a layout is preserved across route changes, so per-route data must be reset when the route changes",
+      "source": "[^redux-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it will be preserved across route changes ... if you are using the store for per-route data then you will need to reset the route-specific data",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "two contexts TasksContext and TasksDispatchContext, and a TasksProvider that manages state with a reducer, provides both contexts and takes children",
+      "source": "[^rd-scaling]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It will manage the state with a reducer. It will provide both contexts to components below. It will take children as a prop",
+      "note": "Code block matches lines 592-604."
+    },
+    {
+      "id": "C38",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "wrapper object new every call, uSES never gets the same snapshot; dev log; Maximum update depth exceeded; fixes useShallow from zustand/react/shallow or one selector per value",
+      "source": "[^z-shallow]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In development React logs The result of getSnapshot should be cached to avoid an infinite loop, then it keeps re-rendering until it throws Maximum update depth exceeded.",
+      "note": "Store and component code match the page."
+    },
+    {
+      "id": "C39",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "quick start on the Stately docs home installs the v6 beta (npm install xstate@beta), creates a toggle machine, starts an actor and sends events",
+      "source": "[^stately-home]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "npm install xstate@beta ... const toggleActor = createActor(toggleMachine); toggleActor.start();",
+      "note": "Output comments 'active'/'inactive' copied from the page."
+    },
+    {
+      "id": "C40",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "On Node.js 24.22.1 the second request, from user B, read the item that user A's request had written: the probe printed user B sees cart=book",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "harness.json probe-01 status pass, stdout \"user B sees cart=book\", image node:24.22.1-alpine",
+      "note": "Probe code does not swallow errors and prints the actual body of B's response; a per-request store would print an empty cart, so it can fail. Worded as one observation on the harness's Node version."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "getSnapshot snapshot must be immutable; with mutable data return a new immutable snapshot when changed, else a cached last snapshot",
+      "source": "[^rd-uses]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The store snapshot returned by getSnapshot must be immutable. If the underlying store has mutable data, return a new immutable snapshot if the data has changed. Otherwise, return a cached last snapshot.",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "different subscribe during a re-render makes React re-subscribe; declaring subscribe outside the component prevents it",
+      "source": "[^rd-uses]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If a different subscribe function is passed during a re-render, React will re-subscribe ... You can prevent this by declaring subscribe outside the component.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Do Not Mutate State: mutation should always be avoided in reducers and all other code; configureStore checks in development; createSlice uses Immer",
+      "source": "[^redux-style]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Actual mutation of state values should always be avoided, both inside reducers and in all other application code.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Reducers Must Not Have Side Effects: depend only on state and action; must not run async logic, generate random values or modify outside variables",
+      "source": "[^redux-style]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "They must not execute any kind of asynchronous logic (AJAX calls, timeouts, promises), generate random values (Date.now(), Math.random()), modify variables outside the reducer",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Do Not Put Non-Serializable Values in State or Actions; exception: an action a middleware stops before reducers",
+      "source": "[^redux-style]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Exception: you may put non-serializable values in actions if the action will be intercepted and stopped by a middleware before it reaches the reducers.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Use Redux Toolkit: recommended toolset; not required",
+      "source": "[^redux-style]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You are not required to use RTK with Redux, and you are free to use other approaches if desired",
+      "note": "Priority B tier confirmed at line 95."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "set, get and store must not be called synchronously during initialization; safe only after the store is created",
+      "source": "[^z-create]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "set, get and store must not be called synchronously during initialization — they are only safe to call after the store has been created",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "atom created in render needs useMemo or useRef; otherwise it can cause an infinite loop with useAtom",
+      "source": "[^jotai-atom]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "To create an atom in render function, useMemo or useRef is required to get a stable reference. ... Otherwise, it can cause infinite loop with useAtom.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "apply observer to all components that read observable data, because observer enhances only the component it wraps",
+      "source": "[^mobx-react]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "observer only enhances the component you are decorating, not the components called by it.",
+      "note": "Line 286 calls it a rule of thumb, but line 307 makes it binding for children that read observables (\"have to be wrapped with observer as well\")."
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "with SSR, call enableStaticRendering(true) so observer does not subscribe",
+      "source": "[^mobx-react]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "make sure to call enableStaticRendering(true), so that observer won't subscribe to any observables used",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "useSelector compares with === by default; objects/arrays should keep the same reference or use a shallow or deep comparator",
+      "source": "[^xstate-react]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The default comparison is a strict reference comparison (===). ... either return the same reference, or provide a shallow or deep comparator.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "store per request, not a global variable; RSCs should not read or write it; specific to App Router; SPAs can define global stores",
+      "source": "[^redux-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Single Page Applications (SPAs) don't execute on the server and therefore can define stores as global variables.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Redux only for globally shared, mutable data; Next.js state, React context and hooks for the rest",
+      "source": "[^redux-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "only use Redux for globally shared, mutable data ... use a combination of Next.js state (search params, route parameters, form state, etc.), React context and React hooks",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "initializing the store in a useEffect would not work: client-only, hydration errors or flicker",
+      "source": "[^redux-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "initializing the store with a useEffect would not work because useEffect only runs on the client. This would result in hydration errors or flicker",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "do not create a Zustand store with useMemo; props from Server to Client Component must be serializable, pass only data",
+      "source": "[^z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Don't create the store with useMemo: React may discard memoized values and create a new store.",
+      "note": "Serializable-props part at the App Router section; Rank 4 out of scope, allowed in role 5."
+    },
+    {
+      "id": "C56",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "a module-level create store is safe as long as nothing writes on the server; initial state not request-dependent; never setState while rendering, in a Server Component or route handler",
+      "source": "[^z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A store created with create at module level is safe in Next.js as long as nothing writes to it on the server.",
+      "note": ""
+    },
+    {
+      "id": "R1",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "in React's own reducer-plus-context example the state still lives in the top-level component's useReducer",
+      "source": "[^rd-scaling]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The state still “lives” in the top-level TaskApp component, managed with useReducer.",
+      "note": ""
+    },
+    {
+      "id": "R2",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Erikson calls context dependency injection, a transport that does not manage anything; TkDodo: context is not a state manager, use it for dependency injection only",
+      "source": "[^erikson][^tkdodo-ctx]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Context is a form of Dependency Injection. It is a transport mechanism - it doesn't \"manage\" anything. (erikson) / Use it for dependency injection only. (tkdodo-ctx)",
+      "note": "Rank 6, role 6 only."
+    },
+    {
+      "id": "R3",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "new useReducer state re-renders every subscribed component even if it cares about part; may cause performance issues",
+      "source": "[^erikson]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "all components that are subscribed to that context will be forced to re-render, even if they only care about part of the data. This may lead to performances issues",
+      "note": "Rank 6, role 6 only."
+    },
+    {
+      "id": "R4",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "React's docs advise props or extracting components with children before context; list reducer plus context as a common way to manage complex state for distant components",
+      "source": "[^rd-context]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is common to use a reducer together with context to manage complex state and pass it down to distant components",
+      "note": "Records the Rank 1 vs Rank 6 arbitration."
+    },
+    {
+      "id": "R5",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "not all apps need Redux; Abramov: don't use Redux until you have problems with vanilla React",
+      "source": "[^redux-faq]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Not all apps need Redux. ... don't use Redux until you have problems with vanilla React.",
+      "note": ""
+    },
+    {
+      "id": "R6",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Redux is not designed to be shortest or fastest; more concepts, more code, indirection and restrictions",
+      "source": "[^redux-faq]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It's not designed to be the shortest or fastest way to write code.",
+      "note": ""
+    },
+    {
+      "id": "R7",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "learn built-in state first, might be all you need; Redux most useful with large shared state, frequent updates, complex logic, medium/large codebase, seeing changes over time",
+      "source": "[^redux-faq]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Redux is most useful in cases when: You have large amounts of application state that are needed in many places in the app",
+      "note": ""
+    },
+    {
+      "id": "R8",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Redux, MobX and Zustand are client-state libraries that can store async data, albeit inefficiently; remaining global client state usually very tiny",
+      "source": "[^tanstack]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Redux, MobX, Zustand, etc. are client-state libraries that can be used to store asynchronous data, albeit inefficiently when compared to a tool like TanStack Query",
+      "note": ""
+    },
+    {
+      "id": "R9",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TkDodo: the frontend does not own fetched data, it displays a snapshot",
+      "source": "[^tkdodo-rq]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it assumes that the frontend application doesn’t “own” the data. ... we only display a “snapshot” of that data",
+      "note": "Rank 6, role 6 only."
+    },
+    {
+      "id": "R10",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "fetch once does not update often enough, while fetch on every mount refetches too often and shows no data on the second fetch; resist syncing server data into another state manager",
+      "source": "[^tkdodo-rq]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "the second one potentially re-fetches too often, and also has a questionable ux because data is not there when we fetch for the second time.",
+      "note": "Drops the qualifier \"potentially\"."
+    },
+    {
+      "id": "R11",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "an app with massive synchronous client-only state will probably still want a client state manager; TanStack Query runs alongside most",
+      "source": "[^tanstack]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "you will probably still want a client state manager. ... you can use TanStack Query alongside most client state managers with zero issues.",
+      "note": ""
+    },
+    {
+      "id": "R12",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "in the App Router global variables such as the Redux store are shared across requests; a module-level Zustand store lives as long as the server process",
+      "source": "[^redux-next][^z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you define global variables (like the Redux store) they will be shared across requests (redux-next) / A store created with create at the top of a module lives as long as the server process. (z-next)",
+      "note": ""
+    },
+    {
+      "id": "R13",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "marking the module 'use client' does not make it browser-only, Client Components are also rendered on the server",
+      "source": "[^z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Marking this module with 'use client' doesn't make it browser-only: Client Components are also rendered on the server",
+      "note": ""
+    },
+    {
+      "id": "R14",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Redux store could be contaminated by other requests; if anything writes to a module-level Zustand store on the server, the next request, possibly another user, sees it",
+      "source": "[^redux-next][^z-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the Redux store could be contaminated with data from other requests (redux-next) / If anything writes to it on the server, the next request, possibly from another user, sees that state. (z-next)",
+      "note": ""
+    },
+    {
+      "id": "R15",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "object-with-function context value is new every render, so every useContext reader re-renders; fine in smaller apps; useCallback/useMemo optimization",
+      "source": "[^rd-usecontext]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In smaller apps, this is not a problem. ... you may wrap the login function with useCallback and wrap the object creation into useMemo. This is a performance optimization",
+      "note": ""
+    },
+    {
+      "id": "R16",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Since Zustand v5, a selector returning a new reference every call triggers an infinite update loop",
+      "source": "[^z-shallow]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Since v5, selectors that return a new reference on every call trigger an infinite update loop",
+      "note": ""
+    },
+    {
+      "id": "R17",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "a v4-to-v5 user reported a loop in code that worked on v4; a maintainer said v5 exposes errors hidden on v4 and stable selector results matter because v5 uses useSyncExternalStore",
+      "source": "[^z-2790]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "expose some errors that were hidden on v4. On v5 stable selector results are important since we use useSyncExternalStore that could trigger an infinite loop",
+      "note": "Rank 6, role 6 only; reply is tagged Maintainer on the page."
+    },
+    {
+      "id": "R18",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "TkDodo's test and categories example; refetch resets categories, a hard to track bug",
+      "source": "[^tkdodo-state]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Inadvertently, we have now introduced a hard to track bug that will only occur every now and then.",
+      "note": "Rank 6, role 6 only."
+    },
+    {
+      "id": "R19",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "whenever a state setter is only used synchronously in an effect, get rid of the state",
+      "source": "[^tkdodo-state]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Whenever a state setter function is only used synchronously in an effect, get rid of the state!",
+      "note": "Rank 6, role 6 only."
+    },
+    {
+      "id": "R20",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "MobX observer works best passing object references and reading late; contrasted with react-redux where dereferencing early is good practice",
+      "source": "[^mobx-react]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "this is a different mindset from other libraries like react-redux, where it is a good practice to dereference early and pass primitives down",
+      "note": "The doc's pointer to §5.2 for the many-small-useSelector rule is wrong: §5.2 does not list it (the style guide does, line 571)."
+    },
+    {
+      "id": "R21",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "Jotai fits as a useState plus useContext replacement and for Suspense; Zustand for simple module state and Redux DevTools",
+      "source": "[^jotai-compare]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you need a replacement for useState+useContext, Jotai fits well. If you want a simple module state, Zustand fits well.",
+      "note": ""
+    },
+    {
+      "id": "R22",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "use XState when behaviour depends on current state and event ...; for small behaviour local variables, functions or framework state are enough",
+      "source": "[^xstate-choose]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use local variables, functions or framework state when the behavior is small and has few meaningful transitions.",
+      "note": "Labelled as v6 beta docs, matching the page."
+    },
+    {
+      "id": "R23",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "docs home leads with the v6 beta whose APIs may change; @xstate/react and actors pages are marked XState v5 stable",
+      "source": "[^stately-home][^xstate-react][^xstate-actors]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "XState v6 is in beta. Its APIs and behavior may change before the stable release. (stately-home); XState v5 stable (xstate-react, xstate-actors)",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Is context a state-management tool / what context should be used for",
+      "winner": "[^rd-context] rank 1 (reducer plus context is a common use case)",
+      "loser": "[^tkdodo-ctx] rank 6 (dependency injection only)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.1)",
+      "ok": true
+    },
+    {
+      "topic": "Read values late (MobX) vs dereference early (react-redux)",
+      "winner": "[^mobx-react] rank 1 for MobX; Redux style guide rank 1 for Redux",
+      "loser": "none: each rule scoped to its own library",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.8)",
+      "ok": true
+    },
+    {
+      "topic": "Provider needed or not (Zustand/Jotai provider-less vs Next.js guides using a context-provided store)",
+      "winner": "[^z-compare] and [^z-next] both rank 1, reconciled by setting (browser-only vs server)",
+      "loser": "none",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.8)",
+      "ok": true
+    },
+    {
+      "topic": "XState v6 beta vs v5 stable pages",
+      "winner": "[^xstate-react][^xstate-actors] rank 1 v5 stable govern §3.7 and §5.3",
+      "loser": "[^stately-home][^xstate-choose] v6 beta, kept to §4.3 and §6.8 with the version named",
+      "where_loser_is": "## 4. Worked examples, ## 6. Trade-offs, pitfalls & misconceptions",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C17 (§3.2 item 1): \"it returns a cleanup function\" is a plain statement; [^rd-uses] says \"The subscribe function should return a function that cleans up the subscription.\""
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C20 (§3.3 item 1): \"A standard Redux app has a single store instance ... passed to the React tree with <Provider>\"; [^redux-style] says \"should only have a single Redux store instance\" and \"should be passed ... via <Provider>, or referenced indirectly via middleware\"."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "R10 (§6.3): \"refetches too often\" drops [^tkdodo-rq]'s qualifier \"potentially re-fetches too often\"."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "structure",
+      "evidence": "§6.8 points to \"the Redux style guide's many small useSelector calls (§5.2)\", but §5.2 does not list that rule; §6 has no decision table for choosing a store."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## 3. How it works",
+      "action": "§3.2 item 1: change \"; it returns a cleanup function\" to \"; it should return a function that cleans up the subscription\" ([^rd-uses])."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "§3.3 item 1: change \"A standard Redux app has a single store instance for the whole application, passed to the React tree with `<Provider>`\" to \"A standard Redux app should have a single store instance for the whole application, passed to the React tree with `<Provider>` or reached indirectly through middleware such as thunks\" ([^redux-style])."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.3: change \"refetches too often\" to \"can refetch too often\" ([^tkdodo-rq]: \"potentially re-fetches too often\")."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "§6.8: either add a Priority B row to §5.2 for \"Call useSelector many times and retrieve smaller amounts of data\" ([^redux-style], under Use the React-Redux Hooks API), or change the pointer from §5.2 to cite [^redux-style] directly. Optionally add a small decision table (store, fits when, source) built from the existing §6.8 bullets."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

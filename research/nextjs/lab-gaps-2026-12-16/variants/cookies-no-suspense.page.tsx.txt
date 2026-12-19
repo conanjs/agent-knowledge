@@ -1,0 +1,16 @@
+// Run A1/A2: a component that awaits cookies() with no <Suspense> anywhere above it.
+import { cookies } from 'next/headers'
+
+async function CookieReader() {
+  const store = await cookies()
+  return <p id="cookie-count">cookies: {store.getAll().length}</p>
+}
+
+export default function Page() {
+  return (
+    <main>
+      <h1>No Suspense</h1>
+      <CookieReader />
+    </main>
+  )
+}

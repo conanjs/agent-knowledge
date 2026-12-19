@@ -1,0 +1,1070 @@
+{
+  "profile": "ground-truth",
+  "question": "What exactly does each tf.data transformation do, per the TensorFlow 2.22 API reference and the official performance guide? Must find, with exact defaults, arguments and modal verbs: the shuffle buffer algorithm (how the buffer fills and is sampled, reshuffle_each_iteration default, what a buffer smaller than the dataset means); batch (drop_remainder, partial last batch); repeat (count=None) and how its position relative to shuffle affects epoch boundaries; cache (memory versus file, what happens when an iteration stops early, placement relative to random map); prefetch (buffer_size, AUTOTUNE, where the guide says to place it); map and interleave (num_parallel_calls, deterministic, cycle_length, block_length); tf.data.Options.deterministic and what non-deterministic order trades; from_generator limits; the guide's ordering advice (vectorized map after batch, cache before augmentation, prefetch last).",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/data/Dataset?hl=en",
+      "cache": "cache/41cd626868a8.txt",
+      "fetched": "2026-12-16T08:25:49Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow API reference, page title tf.data.Dataset | TensorFlow v2.22.0); English rendering of the seed URL without hl=en",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://www.tensorflow.org/guide/data_performance?hl=en",
+      "cache": "cache/162e7bf3a470.txt",
+      "fetched": "2026-12-16T08:27:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide, page shows TensorFlow (v2.22.0)); English rendering of the seed URL without hl=en",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://www.tensorflow.org/api_docs/python/tf/data/Options?hl=en",
+      "cache": "cache/1fc4474172cb.txt",
+      "fetched": "2026-12-16T08:25:50Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow API reference, page title tf.data.Options | TensorFlow v2.22.0); English rendering of the seed URL without hl=en",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://www.tensorflow.org/guide/data?hl=en",
+      "cache": "cache/3026dd752888.txt",
+      "fetched": "2026-12-16T08:25:47Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow official guide 'tf.data: Build TensorFlow input pipelines', page shows TensorFlow (v2.22.0))",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://www.tensorflow.org/datasets/performances?hl=en",
+      "cache": "cache/4099a83b3c69.txt",
+      "fetched": "2026-12-16T08:37:25Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TensorFlow Datasets official 'Performance tips' guide on tensorflow.org, page shows TensorFlow (v2.22.0))",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Dataset.shuffle takes buffer_size, seed (default None) and reshuffle_each_iteration, which defaults to True.",
+      "quote": "buffer_size, seed=None, reshuffle_each_iteration=True, name=None",
+      "loc": {
+        "heading": "shuffle",
+        "lines": [
+          13965,
+          13967
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "shuffle fills a buffer of buffer_size elements, samples randomly from it and refills each taken slot with the next input element; perfect shuffling requires a buffer at least as large as the dataset.",
+      "quote": "This dataset fills a buffer with buffer_size elements, then randomly samples elements from this buffer, replacing the selected elements with new elements. For perfect shuffling, a buffer size greater than or equal to the full size of the dataset is required.",
+      "loc": {
+        "heading": "shuffle",
+        "lines": [
+          13971,
+          13974
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Worked case: with 10,000 elements and buffer_size 1,000, the first pick comes only from the first 1,000 elements, and a picked slot is refilled by element 1,001.",
+      "quote": "if your dataset contains 10,000 elements but buffer_size is set to 1,000, then shuffle will initially select a random element from only the first 1,000 elements in the buffer. Once an element is selected, its space in the buffer is replaced by the next (i.e. 1,001-st) element, maintaining the 1,000 element buffer.",
+      "loc": {
+        "heading": "shuffle",
+        "lines": [
+          13976,
+          13980
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "reshuffle_each_iteration decides whether each epoch gets a different order; the page warns against shuffle(reshuffle_each_iteration=True) followed by take/skip to split train and test, because it leaks data, and points to tf.keras.utils.split_dataset.",
+      "quote": "reshuffle_each_iteration controls whether the shuffle order should be different for each epoch. However you should avoid using shuffle(reshuffle_each_iteration=True), then take and skip to split a dataset into training and test sets, which would lead to data leakage (as the entire dataset would be re-shuffled then re-split after each epoch). Please use the tf.keras.utils.split_dataset method instead.",
+      "loc": {
+        "heading": "shuffle",
+        "lines": [
+          13982,
+          13987
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The reshuffle_each_iteration argument, when true, reshuffles the dataset pseudorandomly on every iteration; default True.",
+      "quote": "(Optional.) A boolean, which if true indicates that the dataset should be pseudorandomly reshuffled each time it is iterated over. (Defaults to True.)",
+      "loc": {
+        "heading": "shuffle",
+        "lines": [
+          14068,
+          14070
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "A full shuffle (buffer_size=dataset.cardinality()) loads the whole dataset into memory and causes an out-of-memory error if it is too large; it should only be used for datasets known to fit in memory.",
+      "quote": "Note: shuffle(dataset.cardinality()) loads the full dataset into memory so that it can be shuffled. This will cause a memory overflow (OOM) error if the dataset is too large, so full-shuffle should only be used for datasets that are known to fit in the memory",
+      "loc": {
+        "heading": "Fully shuffling all the data",
+        "lines": [
+          14023,
+          14026
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Shuffling one dataset and then zipping it with an unshuffled one breaks the pairing; to keep pairs aligned, shuffle after zip.",
+      "quote": "When you shuffle a dataset and then zip it with an unshuffled dataset, the element pairing will not match the original order because each input dataset is iterated independently. If you need to shuffle multiple datasets while preserving the correspondence between their elements, you should shuffle after zipping",
+      "loc": {
+        "heading": "Using shuffle with zip",
+        "lines": [
+          14035,
+          14039
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Dataset.batch signature: drop_remainder defaults to False, num_parallel_calls and deterministic default to None.",
+      "quote": "batch_size, drop_remainder=False, num_parallel_calls=None, deterministic=None, name=None",
+      "loc": {
+        "heading": "batch",
+        "lines": [
+          11228,
+          11234
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Batched components gain an outer dimension of batch_size, or N % batch_size for the last batch when it does not divide evenly and drop_remainder is False; set drop_remainder=True if the program depends on equal outer dimensions.",
+      "quote": "The components of the resulting element will have an additional outer dimension, which will be batch_size (or N % batch_size for the last element if batch_size does not divide the number of input elements N evenly and drop_remainder is False). If your program depends on the batches having the same outer dimension, you should set the drop_remainder argument to True to prevent the smaller batch from being produced.",
+      "loc": {
+        "heading": "batch",
+        "lines": [
+          11248,
+          11253
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Without drop_remainder=True the output's leading dimension is unknown; programs needing a statically known shape (e.g. XLA) should use drop_remainder=True.",
+      "quote": "Note: If your program requires data to have a statically known shape (e.g., when using XLA), you should use drop_remainder=True. Without drop_remainder=True the shape of the output dataset will have an unknown leading dimension due to the possibility of a smaller final batch.",
+      "loc": {
+        "heading": "batch",
+        "lines": [
+          11255,
+          11258
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "Example: range(8).batch(3) gives a final batch [6, 7]; with drop_remainder=True that partial batch is dropped.",
+      "quote": "[array([0, 1, 2]), array([3, 4, 5]), array([6, 7])]",
+      "loc": {
+        "heading": "batch",
+        "lines": [
+          11238,
+          11246
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "batch's num_parallel_calls: unspecified means batches are computed sequentially; tf.data.AUTOTUNE sets the parallelism dynamically.",
+      "quote": "If not specified, batches will be computed sequentially. If the value tf.data.AUTOTUNE is used, then the number of parallel calls is set dynamically based on available resources.",
+      "loc": {
+        "heading": "batch",
+        "lines": [
+          11284,
+          11286
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "The deterministic argument (same text on batch, map and interleave) only applies when num_parallel_calls is specified; False lets the transformation yield elements out of order, trading determinism for performance; unspecified falls back to tf.data.Options.deterministic, True by default.",
+      "quote": "When num_parallel_calls is specified, if this boolean is specified (True or False), it controls the order in which the transformation produces elements. If set to False, the transformation is allowed to yield elements out of order to trade determinism for performance. If not specified, the tf.data.Options.deterministic option (True by default) controls the behavior.",
+      "loc": {
+        "heading": "map",
+        "lines": [
+          12891,
+          12897
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "repeat(count=None): count None or -1 repeats the dataset indefinitely.",
+      "quote": "The default behavior (if count is None or -1) is for the dataset be repeated indefinitely.",
+      "loc": {
+        "heading": "repeat",
+        "lines": [
+          13600,
+          13602
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "repeat may produce different elements per repetition if the input depends on global state or is non-deterministic, e.g. an upstream shuffle.",
+      "quote": "Note: If the input dataset depends on global state (e.g. a random number generator) or its output is non-deterministic (e.g. because of upstream shuffle), then different repetitions may produce different elements.",
+      "loc": {
+        "heading": "repeat",
+        "lines": [
+          13591,
+          13593
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "The page's TF 1.X idiom: shuffle(3, reshuffle_each_iteration=True).repeat(2) gives a new order in the second epoch, while reshuffle_each_iteration=False repeats the same order.",
+      "quote": "dataset = dataset.shuffle(3, reshuffle_each_iteration=False) dataset = dataset.repeat(2) … [1, 0, 2, 1, 0, 2]",
+      "loc": {
+        "heading": "shuffle",
+        "lines": [
+          13990,
+          13998
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S1",
+      "summary": "cache stores elements on the first iteration, either in the given file or in memory, and later iterations read the cache.",
+      "quote": "The first time the dataset is iterated over, its elements will be cached either in the specified file or in memory. Subsequent iterations will use the cached data.",
+      "loc": {
+        "heading": "cache",
+        "lines": [
+          11453,
+          11455
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S1",
+      "summary": "The cache is only finalized if the input is iterated to the end (StopIteration); otherwise later iterations may not use cached data.",
+      "quote": "Note: To guarantee that the cache gets finalized, the input dataset must be iterated through in its entirety, until it raises StopIteration. Otherwise, subsequent iterations may not use cached data.",
+      "loc": {
+        "heading": "cache",
+        "lines": [
+          11457,
+          11459
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S1",
+      "summary": "A file cache persists across runs; changing the pipeline before .cache() has no effect until the cache file is removed or the filename changes.",
+      "quote": "When caching to a file, the cached data will persist across runs. Even the first iteration through the data will read from the cache file. Changing the input pipeline before the call to .cache() will have no effect until the cache file is removed or the filename is changed.",
+      "loc": {
+        "heading": "cache",
+        "lines": [
+          11472,
+          11475
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S1",
+      "summary": "cache yields exactly the same elements every iteration; to randomize order, call shuffle after cache.",
+      "quote": "Note: cache will produce exactly the same elements during each iteration through the dataset. If you wish to randomize the iteration order, make sure to call shuffle after calling cache.",
+      "loc": {
+        "heading": "cache",
+        "lines": [
+          11486,
+          11488
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S1",
+      "summary": "cache(filename='') : filename names a directory on the filesystem; with no filename the dataset is cached in memory.",
+      "quote": "representing the name of a directory on the filesystem to use for caching elements in this Dataset. If a filename is not provided, the dataset will be cached in memory.",
+      "loc": {
+        "heading": "cache",
+        "lines": [
+          11495,
+          11497
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S1",
+      "summary": "Most input pipelines should end with prefetch, which prepares later elements while the current one is processed, at the cost of extra memory.",
+      "quote": "Most dataset input pipelines should end with a call to prefetch. This allows later elements to be prepared while the current element is being processed. This often improves latency and throughput, at the cost of using additional memory to store prefetched elements.",
+      "loc": {
+        "heading": "prefetch",
+        "lines": [
+          13122,
+          13125
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S1",
+      "summary": "prefetch counts elements, not examples: after batch(20), prefetch(2) buffers 2 batches.",
+      "quote": "It has no concept of examples vs. batches. examples.prefetch(2) will prefetch two elements (2 examples), while examples.batch(20).prefetch(2) will prefetch 2 elements (2 batches, of 20 examples each).",
+      "loc": {
+        "heading": "prefetch",
+        "lines": [
+          13128,
+          13131
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S1",
+      "summary": "prefetch's buffer_size is the maximum number of buffered elements; tf.data.AUTOTUNE tunes it dynamically.",
+      "quote": "A tf.int64 scalar tf.Tensor, representing the maximum number of elements that will be buffered when prefetching. If the value tf.data.AUTOTUNE is used, then the buffer size is dynamically tuned.",
+      "loc": {
+        "heading": "prefetch",
+        "lines": [
+          13143,
+          13145
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S1",
+      "summary": "map applies map_func to every element and keeps the input order.",
+      "quote": "This transformation applies map_func to each element of this dataset, and returns a new dataset containing the transformed elements, in the same order as they appeared in the input.",
+      "loc": {
+        "heading": "map",
+        "lines": [
+          12744,
+          12746
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S1",
+      "summary": "map's num_parallel_calls: AUTOTUNE sets parallelism from available CPU; when unspecified, the experimental_optimization.map_parallelization option (True by default) decides whether map runs as AUTOTUNE or sequentially.",
+      "quote": "If the value tf.data.AUTOTUNE is used, then the number of parallel calls is set dynamically based on available CPU. If not specified, the tf.data.Options.experimental_optimization.map_parallelization option (True by default) controls whether the map will run as with tf.data.AUTOTUNE or run sequentially.",
+      "loc": {
+        "heading": "map",
+        "lines": [
+          12881,
+          12885
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S1",
+      "summary": "map's output order is deterministic if deterministic=True, but with stateful map_func and num_parallel_calls > 1 the values may differ regardless of the flag.",
+      "quote": "The order of elements yielded by this transformation is deterministic if deterministic=True. If map_func contains stateful operations and num_parallel_calls > 1, the order in which that state is accessed is undefined, so the values of output elements may not be deterministic regardless of the deterministic flag value.",
+      "loc": {
+        "heading": "map",
+        "lines": [
+          12862,
+          12866
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S1",
+      "summary": "tf.data traces map_func and runs it as a graph; tf.numpy_function and tf.py_function generally prevent parallel execution because of the Python GIL.",
+      "quote": "Note that the use of tf.numpy_function and tf.py_function in general precludes the possibility of executing user-defined transformations in parallel (because of Python GIL).",
+      "loc": {
+        "heading": "map",
+        "lines": [
+          12848,
+          12850
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S1",
+      "summary": "map's synchronous=True disables parallelization even when map_parallelization is on, saving memory since num_parallel_calls=1 still buffers one batch.",
+      "quote": "if synchronous=True is specified, the map will not be parallelized at all. This is useful for saving memory, since even setting num_parallel_calls=1 will cause one batch to be buffered, while with synchronous=True the map transformation doesn't buffer anything.",
+      "loc": {
+        "heading": "map",
+        "lines": [
+          12907,
+          12911
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S1",
+      "summary": "interleave applies map_func to cycle_length input elements, opens their datasets, and cycles through them taking block_length consecutive elements from each; cycle_length=1 equals flat_map.",
+      "quote": "cycle_length controls the number of input elements that are processed concurrently. If you set cycle_length to 1, this transformation will handle one input element at a time, and will produce identical results to tf.data.Dataset.flat_map. In general, this transformation will apply map_func to cycle_length input elements, open iterators on the returned Dataset objects, and cycle through them producing block_length consecutive elements from each iterator, and consuming the next input element each time it reaches the end of an iterator.",
+      "loc": {
+        "heading": "interleave",
+        "lines": [
+          12439,
+          12448
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S1",
+      "summary": "interleave's cycle_length: if unset, the runtime picks it from available CPU; with num_parallel_calls=AUTOTUNE, cycle_length is the maximum parallelism.",
+      "quote": "If not set, the tf.data runtime decides what it should be based on available CPU. If num_parallel_calls is set to tf.data.AUTOTUNE, the cycle_length argument identifies the maximum degree of parallelism.",
+      "loc": {
+        "heading": "interleave",
+        "lines": [
+          12499,
+          12502
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S1",
+      "summary": "interleave's block_length defaults to 1.",
+      "quote": "The number of consecutive elements to produce from each input element before cycling to another input element. If not set, defaults to 1.",
+      "loc": {
+        "heading": "interleave",
+        "lines": [
+          12508,
+          12510
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S1",
+      "summary": "interleave's num_parallel_calls creates a threadpool to fetch from cycle elements in parallel; the default fetches synchronously with no parallelism.",
+      "quote": "If specified, the implementation creates a threadpool, which is used to fetch inputs from cycle elements asynchronously and in parallel. The default behavior is to fetch inputs from cycle elements synchronously with no parallelism.",
+      "loc": {
+        "heading": "interleave",
+        "lines": [
+          12516,
+          12519
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S1",
+      "summary": "interleave order is deterministic only while map_func is pure and deterministic=True.",
+      "quote": "Note: The order of elements yielded by this transformation is deterministic, as long as map_func is a pure function and deterministic=True. If map_func contains any stateful operations, the order in which that state is accessed is undefined.",
+      "loc": {
+        "heading": "interleave",
+        "lines": [
+          12469,
+          12472
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S1",
+      "summary": "from_generator uses tf.numpy_function: the ops must be on a device in the same process as the Python program, it rules out tf.data service, and the generator body is not serialized in a GraphDef.",
+      "quote": "Note: The current implementation of Dataset.from_generator() uses tf.numpy_function and inherits the same constraints. In particular, it requires the dataset and iterator related operations to be placed on a device in the same process as the Python program that called Dataset.from_generator(). In particular, using from_generator will preclude the use of tf.data service for scaling out dataset processing. The body of generator will not be serialized in a GraphDef, and you should not use this method if you need to serialize your model and restore it in a different environment.",
+      "loc": {
+        "heading": "from_generator",
+        "lines": [
+          11912,
+          11920
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S1",
+      "summary": "output_types and output_shapes are deprecated arguments of from_generator; output_signature is the recommended way.",
+      "quote": "Deprecated: SOME ARGUMENTS ARE DEPRECATED: (output_shapes, output_types). They will be removed in a future version. Instructions for updating: Use output_signature instead",
+      "loc": {
+        "heading": "from_generator",
+        "lines": [
+          11908,
+          11910
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S1",
+      "summary": "The runtime may call the generator several times (to support repeat) and at any time before the first element; mutating external state can cause undefined behavior.",
+      "quote": "be aware that the runtime may invoke generator multiple times (in order to support repeating the Dataset) and at any time between the call to Dataset.from_generator() and the production of the first element from the generator. Mutating global variables or external state can cause undefined behavior",
+      "loc": {
+        "heading": "from_generator",
+        "lines": [
+          11954,
+          11960
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S1",
+      "summary": "from_generator should be limited to logic not expressible with tf.data ops; using tf.data ops inside the generator is an anti-pattern and may grow memory.",
+      "quote": "the scope of Dataset.from_generator() should be limited to logic that cannot be expressed through tf.data operations. Using tf.data operations within the generator function is an anti-pattern and may result in incremental memory growth.",
+      "loc": {
+        "heading": "from_generator",
+        "lines": [
+          11964,
+          11967
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S1",
+      "summary": "padded_batch, unlike batch, accepts elements of different shapes and pads each component: to a constant dimension, or to the batch maximum when the dimension is unknown.",
+      "quote": "Unlike tf.data.Dataset.batch, the input elements to be batched may have different shapes, and this transformation will pad each component to the respective shape in padded_shapes.",
+      "loc": {
+        "heading": "padded_batch",
+        "lines": [
+          12973,
+          12975
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S2",
+      "summary": "prefetch uses a background thread and internal buffer; the number to prefetch should be at least the batches consumed per training step, tuned by hand or by tf.data.AUTOTUNE.",
+      "quote": "In particular, the transformation uses a background thread and an internal buffer to prefetch elements from the input dataset ahead of the time they are requested. The number of elements to prefetch should be equal to (or possibly greater than) the number of batches consumed by a single training step. You could either manually tune this value, or set it to tf.data.AUTOTUNE, which will prompt the tf.data runtime to tune the value dynamically at runtime.",
+      "loc": {
+        "heading": "Prefetching",
+        "lines": [
+          533,
+          536
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S2",
+      "summary": "Prefetching overlaps preprocessing with model execution, so step time becomes the maximum rather than the sum of training and data extraction time.",
+      "quote": "While the model is executing training step s, the input pipeline is reading the data for step s+1. Doing so reduces the step time to the maximum (as opposed to the sum) of the training and the time it takes to extract the data.",
+      "loc": {
+        "heading": "Prefetching",
+        "lines": [
+          528,
+          529
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S2",
+      "summary": "interleave parallelizes data loading: cycle_length sets how many datasets overlap, num_parallel_calls the parallelism, and AUTOTUNE leaves the level to the runtime.",
+      "quote": "The number of datasets to overlap can be specified by the cycle_length argument, while the level of parallelism can be specified by the num_parallel_calls argument. Similar to the prefetch transformation, the interleave transformation supports tf.data.AUTOTUNE, which will delegate the decision about what level of parallelism to use to the tf.data runtime.",
+      "loc": {
+        "heading": "Parallelizing data extraction",
+        "lines": [
+          563,
+          563
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S2",
+      "summary": "With default arguments, interleave reads single samples from the datasets sequentially, giving no speed-up.",
+      "quote": "The default arguments of the tf.data.Dataset.interleave transformation make it interleave single samples from two datasets sequentially.",
+      "loc": {
+        "heading": "Sequential interleave",
+        "lines": [
+          567,
+          567
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S2",
+      "summary": "The guide's heuristic for map's num_parallel_calls is the number of CPU cores, or AUTOTUNE to let the runtime decide.",
+      "quote": "A simple heuristic is to use the number of available CPU cores. However, as for the prefetch and interleave transformation, the map transformation supports tf.data.AUTOTUNE which will delegate the decision about what level of parallelism to use to the tf.data runtime.",
+      "loc": {
+        "heading": "Parallelizing data transformation",
+        "lines": [
+          604,
+          605
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S2",
+      "summary": "The guide's sequential baseline calls map without num_parallel_calls and describes it as without parallelism.",
+      "quote": "Start by using the map transformation without parallelism as a baseline example.",
+      "loc": {
+        "heading": "Sequential mapping",
+        "lines": [
+          614,
+          619
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S2",
+      "summary": "cache can cache in memory or on local storage; transformations before cache run only during the first epoch.",
+      "quote": "when you cache a dataset, the transformations before the cache one (like the file opening and data reading) are executed only during the first epoch. The next epochs will reuse the data cached by thecache transformation.",
+      "loc": {
+        "heading": "Caching",
+        "lines": [
+          657,
+          658
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S2",
+      "summary": "Put cache after an expensive map if the result still fits in memory or local storage; if the map enlarges data beyond cache capacity, apply it after cache or preprocess offline.",
+      "quote": "If the user-defined function passed into the map transformation is expensive, apply the cache transformation after the map transformation as long as the resulting dataset can still fit into memory or local storage. If the user-defined function increases the space required to store the dataset beyond the cache capacity, either apply it after the cache transformation or consider pre-processing your data before your training job to reduce resource usage.",
+      "loc": {
+        "heading": "Caching",
+        "lines": [
+          660,
+          661
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S2",
+      "summary": "To cut per-call overhead, vectorize the map function and apply batch before map.",
+      "quote": "Vectorize the user-defined function (that is, have it operate over a batch of inputs at once) and apply the batch transformation before the map transformation.",
+      "loc": {
+        "heading": "Vectorizing mapping",
+        "lines": [
+          666,
+          666
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S2",
+      "summary": "interleave, prefetch and shuffle keep internal buffers, so the position of a size-changing map relative to them affects memory; choose the lower-memory order unless performance needs otherwise.",
+      "quote": "A number of transformations, including interleave, prefetch, and shuffle, maintain an internal buffer of elements. If the user-defined function passed into the map transformation changes the size of the elements, then the ordering of the map transformation and the transformations that buffer elements affects the memory usage. In general, choose the order that results in lower memory footprint, unless different ordering is desirable for performance.",
+      "loc": {
+        "heading": "Reducing memory footprint",
+        "lines": [
+          718,
+          718
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S2",
+      "summary": "Cache after map unless that makes data too big; a split map can run its time-consuming part before cache and its memory-consuming part after.",
+      "quote": "It is recommended to cache the dataset after the map transformation except if this transformation makes the data too big to fit in memory.",
+      "loc": {
+        "heading": "Caching partial computations",
+        "lines": [
+          722,
+          726
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S2",
+      "summary": "Best-practice list: prefetch to overlap producer and consumer, parallel interleave for reading, num_parallel_calls on map, cache during the first epoch, vectorized map, and reducing buffer memory.",
+      "quote": "Use the prefetch transformation to overlap the work of a producer and consumer",
+      "loc": {
+        "heading": "Best practice summary",
+        "lines": [
+          730,
+          745
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S2",
+      "summary": "The guide's optimized pipeline orders interleave, batch, parallel map, cache, memory-consuming map, then prefetch(AUTOTUNE) at the end.",
+      "quote": ".cache() # Cache data .map( # Reduce memory usage memory_consuming_map, num_parallel_calls=tf.data.AUTOTUNE ) .prefetch( # Overlap producer and consumer works tf.data.AUTOTUNE )",
+      "loc": {
+        "heading": "Reproducing the figures",
+        "lines": [
+          1003,
+          1022
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S3",
+      "summary": "tf.data.Options.deterministic: whether outputs must be produced in deterministic order; None defaults to True.",
+      "quote": "Whether the outputs need to be produced in deterministic order. If None, defaults to True.",
+      "loc": {
+        "heading": "Attributes",
+        "lines": [
+          11046,
+          11049
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S3",
+      "summary": "Options apply to the whole dataset, carry over through transformations, and are set via Dataset.with_options(options).",
+      "quote": "The options are set for the entire dataset and are carried over to datasets created through tf.data transformations. The options can be set by constructing an Options object and using the tf.data.Dataset.with_options(options) transformation, which returns a dataset with the options set.",
+      "loc": {
+        "heading": "tf.data.Options",
+        "lines": [
+          11012,
+          11017
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S3",
+      "summary": "Options are not preserved across tf.function boundaries; for a dataset iterated inside a tf.function, set them inside that tf.function.",
+      "quote": "Note: A known limitation of the tf.data.Options implementation is that the options are not preserved across tf.function boundaries. In particular, to set options for a dataset that is iterated within a tf.function, the options need to be set within the same tf.function.",
+      "loc": {
+        "heading": "tf.data.Options",
+        "lines": [
+          11026,
+          11029
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S3",
+      "summary": "Options control which static optimizations apply and whether performance modeling tunes the parallelism of map or interleave.",
+      "quote": "A tf.data.Options object can be, for instance, used to control which static optimizations to apply to the input pipeline graph or whether to use performance modeling to dynamically tune the parallelism of operations such as tf.data.Dataset.map or tf.data.Dataset.interleave.",
+      "loc": {
+        "heading": "tf.data.Options",
+        "lines": [
+          11007,
+          11010
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S3",
+      "summary": "Options.autotune holds autotuning options (tf.data.experimental.AutotuneOptions); experimental_optimization holds optimization options (tf.data.experimental.OptimizationOptions).",
+      "quote": "The autotuning options associated with the dataset. See tf.data.experimental.AutotuneOptions for more details.",
+      "loc": {
+        "heading": "Attributes",
+        "lines": [
+          11034,
+          11037
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S3",
+      "summary": "experimental_optimization points to tf.data.experimental.OptimizationOptions.",
+      "quote": "The optimization options associated with the dataset. See tf.data.experimental.OptimizationOptions for more details.",
+      "loc": {
+        "heading": "Attributes",
+        "lines": [
+          11070,
+          11073
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S3",
+      "summary": "experimental_warm_start (default False) starts background threads at iterator creation, lowering first-next() latency at the cost of more memory.",
+      "quote": "Whether to start background threads of asynchronous transformations upon iterator creation, as opposed to during the first call to next(). Defaults to False.",
+      "loc": {
+        "heading": "Attributes",
+        "lines": [
+          11100,
+          11103
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S4",
+      "summary": "repeat() with no argument repeats indefinitely.",
+      "quote": "Applying the Dataset.repeat() transformation with no arguments will repeat the input indefinitely.",
+      "loc": {
+        "heading": "Processing multiple epochs",
+        "lines": [
+          1228,
+          1229
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S4",
+      "summary": "repeat does not signal epoch ends, so batch after repeat yields batches that straddle epochs; put batch before repeat for clear separation.",
+      "quote": "The Dataset.repeat transformation concatenates its arguments without signaling the end of one epoch and the beginning of the next epoch. Because of this a Dataset.batch applied after Dataset.repeat will yield batches that straddle epoch boundaries",
+      "loc": {
+        "heading": "Processing multiple epochs",
+        "lines": [
+          1231,
+          1233
+        ]
+      }
+    },
+    {
+      "id": "F62",
+      "source": "S4",
+      "summary": "For clear epoch separation, batch goes before repeat.",
+      "quote": "If you need clear epoch separation, put Dataset.batch before the repeat",
+      "loc": {
+        "heading": "Processing multiple epochs",
+        "lines": [
+          1238,
+          1240
+        ]
+      }
+    },
+    {
+      "id": "F63",
+      "source": "S4",
+      "summary": "shuffle keeps a fixed-size buffer and picks the next element uniformly at random from it.",
+      "quote": "The Dataset.shuffle() transformation maintains a fixed-size buffer and chooses the next element uniformly at random from that buffer.",
+      "loc": {
+        "heading": "Randomly shuffling input data",
+        "lines": [
+          1275,
+          1276
+        ]
+      }
+    },
+    {
+      "id": "F64",
+      "source": "S4",
+      "summary": "Large buffer sizes shuffle more thoroughly but cost memory and fill time; interleave across files is suggested instead.",
+      "quote": "Note: While large buffer_sizes shuffle more thoroughly, they can take a lot of memory, and significant time to fill. Consider using Dataset.interleave across files if this becomes a problem.",
+      "loc": {
+        "heading": "Randomly shuffling input data",
+        "lines": [
+          1278,
+          1278
+        ]
+      }
+    },
+    {
+      "id": "F65",
+      "source": "S4",
+      "summary": "Worked case: with buffer_size 100 and batch 20, the first batch holds no element with an index above 120.",
+      "quote": "Since the buffer_size is 100, and the batch size is 20, the first batch contains no elements with an index over 120.",
+      "loc": {
+        "heading": "Randomly shuffling input data",
+        "lines": [
+          1295,
+          1295
+        ]
+      }
+    },
+    {
+      "id": "F66",
+      "source": "S4",
+      "summary": "shuffle before repeat shows every element of one epoch before the next, because shuffle does not end an epoch until its buffer is empty.",
+      "quote": "Dataset.shuffle doesn't signal the end of an epoch until the shuffle buffer is empty. So a shuffle placed before a repeat will show every element of one epoch before moving to the next",
+      "loc": {
+        "heading": "Randomly shuffling input data",
+        "lines": [
+          1305,
+          1305
+        ]
+      }
+    },
+    {
+      "id": "F67",
+      "source": "S4",
+      "summary": "repeat before shuffle mixes epoch boundaries together.",
+      "quote": "But a repeat before a shuffle mixes the epoch boundaries together",
+      "loc": {
+        "heading": "Randomly shuffling input data",
+        "lines": [
+          1329,
+          1332
+        ]
+      }
+    },
+    {
+      "id": "F68",
+      "source": "S4",
+      "summary": "from_generator has limited portability and scalability: it must run in the Python process that created the generator and is subject to the GIL.",
+      "quote": "Caution: While this is a convenient approach it has limited portability and scalability. It must run in the same python process that created the generator, and is still subject to the Python GIL.",
+      "loc": {
+        "heading": "Consuming Python generators",
+        "lines": [
+          648,
+          648
+        ]
+      }
+    },
+    {
+      "id": "F69",
+      "source": "S4",
+      "summary": "from_generator takes a callable, not an iterator, so it can restart the generator at the end.",
+      "quote": "The constructor takes a callable as input, not an iterator. This allows it to restart the generator when it reaches the end.",
+      "loc": {
+        "heading": "Consuming Python generators",
+        "lines": [
+          667,
+          667
+        ]
+      }
+    },
+    {
+      "id": "F70",
+      "source": "S4",
+      "summary": "The guide states output_types is required because tf.data builds a graph whose edges need a dtype.",
+      "quote": "The output_types argument is required because tf.data builds a tf.Graph internally, and graph edges require a tf.dtype.",
+      "loc": {
+        "heading": "Consuming Python generators",
+        "lines": [
+          669,
+          669
+        ]
+      }
+    },
+    {
+      "id": "F71",
+      "source": "S5",
+      "summary": "TFDS guide: random transformations such as augmentations should be applied after cache (so randomness is not cached) and after batch (for vectorization).",
+      "quote": "Note: Random transformations (e.g. images augmentations) should be applied … after both `ds.cache()` (to avoid caching randomness) and `ds.batch()` (for … vectorization [1]).",
+      "loc": {
+        "heading": "Caching the dataset",
+        "lines": [
+          356,
+          358
+        ]
+      }
+    },
+    {
+      "id": "F72",
+      "source": "S5",
+      "summary": "TFDS example order: map(normalize, AUTOTUNE), cache, shuffle with full dataset size, batch after shuffling for unique batches per epoch, prefetch(AUTOTUNE).",
+      "quote": "ds = ds.cache() … For true randomness, we set the shuffle buffer to the full dataset size. … ds = ds.shuffle(ds_info.splits['train'].num_examples) … Batch after shuffling to get unique batches at each epoch. … ds = ds.batch(128) ds = ds.prefetch(tf.data.experimental.AUTOTUNE)",
+      "loc": {
+        "heading": "Caching the dataset",
+        "lines": [
+          359,
+          365
+        ]
+      }
+    },
+    {
+      "id": "F73",
+      "source": "S5",
+      "summary": "Large sharded datasets typically do not fit in memory and should not be cached.",
+      "quote": "Large datasets are sharded (split in multiple files) and typically do not fit in memory, so they should not be cached.",
+      "loc": {
+        "heading": "Large datasets",
+        "lines": [
+          401,
+          402
+        ]
+      }
+    },
+    {
+      "id": "F74",
+      "source": "S5",
+      "summary": "With shuffle_files=True, TFDS disables options.deterministic for a slight speed-up; deterministic shuffling needs shuffle_seed or overriding read_config.options.deterministic.",
+      "quote": "Additionally, when shuffle_files=True, TFDS disables options.deterministic, which may give a slight performance boost. To get deterministic shuffling, it is possible to opt-out of this feature with tfds.ReadConfig: either by setting read_config.shuffle_seed or overwriting read_config.options.deterministic.",
+      "loc": {
+        "heading": "Shuffle and training",
+        "lines": [
+          416,
+          420
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "Is map without num_parallel_calls sequential?",
+      "facts": [
+        "F26",
+        "F45"
+      ],
+      "note": "The API reference says unspecified num_parallel_calls defers to map_parallelization (True by default, runs as AUTOTUNE); the performance guide's baseline calls the same form 'without parallelism'."
+    },
+    {
+      "id": "X2",
+      "topic": "Default of tf.data.Options.deterministic",
+      "facts": [
+        "F53",
+        "F13",
+        "F74"
+      ],
+      "note": "The API pages give True as the default; the TFDS guide says tfds.load with shuffle_files=True turns it off, a condition the API pages do not mention."
+    },
+    {
+      "id": "X3",
+      "topic": "Is from_generator's output_types required?",
+      "facts": [
+        "F70",
+        "F36"
+      ],
+      "note": "The data guide calls output_types required; the 2.22 API reference marks output_types/output_shapes deprecated and recommends output_signature."
+    },
+    {
+      "id": "X4",
+      "topic": "Where cache goes relative to map",
+      "facts": [
+        "F50",
+        "F71"
+      ],
+      "note": "The performance guide recommends cache after map (unless too big) without separating random from deterministic maps; the TFDS guide adds that random transformations go after cache."
+    }
+  ]
+}

@@ -1,0 +1,454 @@
+{
+  "profile": "pitfall",
+  "question": "In Babylon.js 9 (9.0.0 published 2026-03-26; latest 9.40.0 published 2026-12-14), what goes wrong with materials, textures, lights and shadows, and which beliefs about them are false? Find, each with its source and the harm the source states: shadow acne and peter-panning (bias/normalBias trade-offs); shadows missing because a mesh is not in the caster list or receiveShadows is false; lights silently ignored beyond maxSimultaneousLights; washed-out or too-dark colours from a wrong gamma/linear (gammaSpace) setting; a black or dark PBR material with no environment texture; cascaded shadow map depth-bound (shadowMinZ/shadowMaxZ, autoCalcDepthBounds) mistakes; filter modes not supported on some platforms or light types; PBR properties renamed or misunderstood (masterPBR); and false beliefs such as \"PBR always looks better\" or \"more lights cost nothing\". For each false belief: state it, the source that refutes it, what holds instead, and what to do instead.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://doc.babylonjs.com/features/featuresDeepDive/materials/using/masterPBR",
+      "cache": "cache/b3a148c14939.txt",
+      "fetched": "2026-12-16T08:42:31Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Babylon.js official documentation, facts about Babylon.js PBRMaterial)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://forum.babylonjs.com/t/pbr-vs-standard-material/20474",
+      "cache": "cache/5ba2454b6f61.txt",
+      "fetched": "2026-12-16T08:33:41Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://forum.babylonjs.com/t/max-point-lights/7302",
+      "cache": "cache/dd506880995e.txt",
+      "fetched": "2026-12-16T08:33:41Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (community forum thread)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/BabylonJS/Babylon.js/pull/19128",
+      "cache": "cache/6a5e674f6936.txt",
+      "fetched": "2026-12-16T08:33:45Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/pull/",
+      "rank_basis": "tier A: github.com/*/*/pull/",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "PBRMaterial falls back to Specular/Glossiness mode unless at least one of metallic, roughness or metallicTexture is set.",
+      "quote": "To set up PBRMaterial in Metallic/Roughness mode, at least one of the following properties has to be set (otherwise it works in Specular/Glossiness mode by default):",
+      "loc": {
+        "heading": "From MetallicRoughness To PBRMaterial",
+        "lines": [
+          88,
+          94
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "Moving from PBRMetallicRoughnessMaterial to PBRMaterial requires renamed properties; the richer material kept the old names for backward compatibility.",
+      "quote": "To switch from PBRMetallicRoughnessMaterial to the more fully featured PBRMaterial, a few properties need to be renamed (this rename was not done in the richer material in order to keep backward compatibility with prior versions)",
+      "loc": {
+        "heading": "From MetallicRoughness To PBRMaterial",
+        "lines": [
+          96,
+          96
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The rename table maps baseColor to albedoColor, metallicRoughnessTexture to metallicTexture and environmentTexture to reflectionTexture on PBRMaterial.",
+      "quote": "baseColor | … albedoColor | … metallicRoughnessTexture | … metallicTexture | … environmentTexture | … reflectionTexture |",
+      "loc": {
+        "heading": "From MetallicRoughness To PBRMaterial",
+        "lines": [
+          98,
+          114
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "To read a metallicRoughness texture the way the simple material does, PBRMaterial needs channel flags set (roughness from green, metalness from blue, not roughness from alpha).",
+      "quote": "As the channels used for metallic or roughness can be customized, you will need to add the following flags to set it up like the simpler material: pbr.useRoughnessFromMetallicTextureAlpha = false; pbr.useRoughnessFromMetallicTextureGreen = true; pbr.useMetallnessFromMetallicTextureBlue = true;",
+      "loc": {
+        "heading": "From MetallicRoughness To PBRMaterial",
+        "lines": [
+          128,
+          134
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "For Specular/Glossiness mode on PBRMaterial, metallic, roughness and metallicTexture must be null or undefined.",
+      "quote": "Setting up the PBRMaterial in Specular/Glossiness mode is different. … The following properties need to be null or undefined:",
+      "loc": {
+        "heading": "From SpecularGlossiness To PBRMaterial",
+        "lines": [
+          152,
+          160
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Moving from PBRSpecularGlossinessMaterial to PBRMaterial renames specularGlossinessTexture to reflectivityTexture and glossiness to microSurface.",
+      "quote": "specularGlossinessTexture | … reflectivityTexture | … glossiness | … microSurface |",
+      "loc": {
+        "heading": "From SpecularGlossiness To PBRMaterial",
+        "lines": [
+          174,
+          184
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "PBRMaterial uses inverse-square light falloff instead of a light's range, so lights farther away need a higher intensity to reach a surface.",
+      "quote": "instead of playing with an arbitrary range for the lights, the light impact will decrease proportionally to the inverse of the light distance squared. … So, the farther you are, the higher your intensity will need to be to reach a surface.",
+      "loc": {
+        "heading": "Inverse Square Falloff",
+        "lines": [
+          1076,
+          1082
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Setting usePhysicalLightFalloff to false makes PBRMaterial light falloff compatible with StandardMaterial.",
+      "quote": "To make it compatible with the standard material, you can easily disable this behavior and use the Physical Falloff like this: pbr.usePhysicalLightFalloff = false;",
+      "loc": {
+        "heading": "Inverse Square Falloff",
+        "lines": [
+          1090,
+          1092
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "A large part of PBR lighting comes from the environment texture, which supplies both radiance (reflection) and irradiance (diffuse image-based lighting).",
+      "quote": "A big part of the lighting in PBR is provided by the environment texture. This provides two kinds of light contributions: radiance, which could be considered similar to reflection, and irradiance, which could be thought of as the diffuse component of Image Based Lighting.",
+      "loc": {
+        "heading": "Environment Irradiance",
+        "lines": [
+          1164,
+          1164
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Strong environment irradiance can wash out shadows; the page suggests scaling the environment texture's spherical polynomial down.",
+      "quote": "the irradiance, or diffuse part of the IBL, could wash out your shadows if the environment lighting is strong. If you wish, you can reduce its intensity separately from the reflection by scaling the polynomials used to create it:",
+      "loc": {
+        "heading": "Environment Irradiance",
+        "lines": [
+          1178,
+          1182
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A separate irradiance texture should match the main environment texture in cube vs 2D, gamma vs linear, RGBD and coordinates mode.",
+      "quote": "Please, note that both textures should have the same properties: Cube vs 2D, Gamma vs Linear, RGBD or the chosen coordinates mode.",
+      "loc": {
+        "heading": "Irradiance Map",
+        "lines": [
+          1212,
+          1212
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "A bent-normal texture holds direction data and must be loaded as linear data, not sRGB; it is a separate bake from an ordinary normal map.",
+      "quote": "Load as linear data, not sRGB. This is a separate bake, not an ordinary normal map.",
+      "loc": {
+        "heading": "Inputs and baking",
+        "lines": [
+          316,
+          316
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "PBR subsurface scattering works only on WebGL 2, triggers a post-process and adds much GPU work that smaller GPUs may not handle.",
+      "quote": "This effect uses a lot of WebGL 2 structures under the hood, so it is only compatible with WebGL 2. Furthermore, please note that the use of subsurface scattering triggers a post-process, and it adds a lot of additional work for the GPU.",
+      "loc": {
+        "heading": "Warning ! Performance and compatibility notice",
+        "lines": [
+          657,
+          660
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "A Babylon.js forum answer says StandardMaterial and PBR render differently because they use different shading models, and PBR diffuse colours should be converted to linear space, which still does not make them match.",
+      "quote": "Nothing is wrong, standard and PBR materials will render differently as they are not based on the same model (note however that you should convert the diffuse color to linear space in the PBR case - that still won’t give you the same display than in standard mode, though).",
+      "loc": {
+        "heading": "PBR vs Standard Material",
+        "lines": [
+          36,
+          36
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "For flat colours the same answer suggests disabling lighting and using an emissive colour or texture.",
+      "quote": "If you want flat colors you can disable lighting (mat2.disableLighting = true) and use an emissive color / texture.",
+      "loc": {
+        "heading": "PBR vs Standard Material",
+        "lines": [
+          38,
+          38
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "A user states the two materials cannot match under any lighting because the shaders differ, and shows converting a PBR albedo colour with toLinearSpace().",
+      "quote": "There’s no way they will match under all lighting conditions (or under any conditions really) as the entire shaders are different. … mat1.albedoColor = new BABYLON.Color3(0.3916, 0.3916, 0.3916).toLinearSpace();",
+      "loc": {
+        "heading": "PBR vs Standard Material",
+        "lines": [
+          76,
+          80
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "A user believes PBR shading costs more, mainly noticeable when fill-rate limited (mobile, low-end GPUs), and suggests avoiding PBR, HDR and post-processing on mobile targets.",
+      "quote": "In general I think that PBR shading is per-se more expensive. … You may notice on mobile, where fill rates are usually more of a problem, or in lower end graphic cards with less powerful shading capabilities. … If your target is mobile, you may wish to avoid PBR, HDR and postprocessing entirely.",
+      "loc": {
+        "heading": "PBR vs Standard Material",
+        "lines": [
+          102,
+          106
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "A user states PBR only looks good when the scene's lighting, including image-based lighting (IBL), is set correctly, since PBR uses a different light attenuation.",
+      "quote": "You have to set correct lighting on your final scene incl. ibl to make PBR looks good. The difference come from that fact that the PBR uses different light attenuation approach",
+      "loc": {
+        "heading": "PBR vs Standard Material",
+        "lines": [
+          167,
+          167
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "A user says switching between PBR and Standard materials needs re-tuning, also of post-processing, and advises sticking with one choice.",
+      "quote": "changing your PBR materials to standard (or the other way round) will require some work (adjustment/fine-tuning). Not to mention the adjustments needed if you eventually applied post-processing to your scene. I’d say if you choose one, you’re safer sticking with it.",
+      "loc": {
+        "heading": "PBR vs Standard Material",
+        "lines": [
+          48,
+          48
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "A user reports that with more than 4 point lights in a scene only 4 work at all, each placed in a different spot.",
+      "quote": "I know there is a limit a mesh can be affected by 4 lights, but the lights dont work on anything. Only 4 do work.",
+      "loc": {
+        "heading": "Max point lights",
+        "lines": [
+          24,
+          24
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "The same user found the cause: lights affect meshes even out of their range, so the first 4 fill the per-material slots.",
+      "quote": "I didn’t realize the lights affect meshes even they are not in range… thats why only 4 works.",
+      "loc": {
+        "heading": "Max point lights",
+        "lines": [
+          160,
+          160
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "A forum reply shows raising maxSimultaneousLights on a material (to 10) lets more than 4 lights act on it.",
+      "quote": "Notice line 27 setting maxSimultaneousLights = 10. I’m not sure what the limit is, but it appears you can exceed 4… with the right adjustments.",
+      "loc": {
+        "heading": "Max point lights",
+        "lines": [
+          34,
+          34
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "The user reports an error when maxSimultaneousLights goes above 12.",
+      "quote": "I tried the maxSimultaneousLights tho, but more than 12 throws me an error.",
+      "loc": {
+        "heading": "Max point lights",
+        "lines": [
+          44,
+          44
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "A reply believes about 11 lights on one material is the hard limit at that time (2019).",
+      "quote": "I think max 11 lights on a single material… is not a surmountable limitation, currently.",
+      "loc": {
+        "heading": "Max point lights",
+        "lines": [
+          64,
+          64
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "A reply suggests restricting each light to chosen meshes with includedOnlyMeshes.",
+      "quote": "light.01.includedOnlyMeshes.push(meshes01[i]); … where meshes01 is the mesh array of the meshes you want to include with that light.",
+      "loc": {
+        "heading": "Max point lights",
+        "lines": [
+          80,
+          84
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Shadow generators move casters inward along their stored normals (normal bias); with culling off, a reversed sheet reverses that inset and can shadow itself.",
+      "quote": "Shadow generators inset casters along their stored normals. With culling disabled, reversing an otherwise identical sheet reverses the inset and can make the surface shadow itself.",
+      "loc": {
+        "heading": "Orient double-sided shadow normal bias toward the light#19128",
+        "lines": [
+          216,
+          216
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "A maintainer review notes that flipping the inset on closed double-sided casters would grow their shadow by about 2 x normalBias, and that such meshes (glTF doubleSided: true) are common.",
+      "quote": "So for the same normalBias, the shadow such a mesh casts on receivers grows by about 2 * normalBias in world units … Double-sided closed meshes are common, for example glTF assets exported with doubleSided: true.",
+      "loc": {
+        "heading": "Orient double-sided shadow normal bias toward the light#19128",
+        "lines": [
+          412,
+          414
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "The final commit adds ShadowGenerator.useLightFacingNormalBias, default false (also for serialized scenes), to stop positive normal bias causing self-shadowing on double-sided casters with inconsistent normals; it can widen closed double-sided casters' shadows.",
+      "quote": "Inconsistently oriented normals can make positive normal bias move parts of a double-sided caster toward the light and cause self-shadowing. Set ShadowGenerator.useLightFacingNormalBias to true to orient the inset away from the light when the shadow pass draws both faces. … The setting defaults to false, including for existing serialized scenes. Flipping the inset behind the light terminator can widen the shadow of a closed double-sided caster.",
+      "loc": {
+        "heading": "Make light-facing shadow normal bias opt-in",
+        "lines": [
+          1105,
+          1114
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The pull request was merged into master on Dec 2, 2026; the page does not say which release ships it.",
+      "quote": "deltakosh merged 1 commit into BabylonJS:masterBabylonJS/Babylon.js:masterfrom waywardmonkeys:fix/two-sided-shadow-normal-biaswaywardmonkeys/Babylon.js:fix/two-sided-shadow-normal-biasCopy head branch name Dec 2, 2026",
+      "loc": {
+        "heading": "Orient double-sided shadow normal bias toward the light - #19128",
+        "lines": [
+          186,
+          190
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "highest usable maxSimultaneousLights on one material",
+      "facts": [
+        "F24",
+        "F25"
+      ],
+      "note": "one forum post reports an error above 12, a reply in the same thread says 11; both 2019, neither gives an official limit"
+    },
+    {
+      "id": "X2",
+      "topic": "can PBR and Standard colours be made to match",
+      "facts": [
+        "F7",
+        "F17"
+      ],
+      "note": "the official page gives usePhysicalLightFalloff = false for Standard compatibility of falloff; forum users say colours never match because the shaders differ"
+    }
+  ]
+}

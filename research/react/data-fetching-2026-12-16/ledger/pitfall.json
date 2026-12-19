@@ -1,0 +1,568 @@
+{
+  "profile": "pitfall",
+  "question": "Misconceptions and failure modes when using TanStack Query 5, SWR 2.5, RTK Query (@reduxjs/toolkit 2.16) and Apollo Client 4.3 with the Next.js 16 App Router, each with what breaks: (1) Next.js caching makes a client cache library unnecessary, and the reverse; (2) the staleTime: 0 default means data is refetched constantly / always right; (3) a QueryClient can be a module-level singleton on the server; (4) invalidating the client cache also refreshes server-rendered data.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://tkdodo.eu/blog/react-query-as-a-state-manager",
+      "cache": "cache/54f86c54497e.txt",
+      "fetched": "2026-12-16T08:30:12Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (personal blog of a TanStack Query maintainer, dated Aug 20, 2021, React Query v3 era; not the project's home or an official mailing list)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr",
+      "cache": "cache/e595a17845dd.txt",
+      "fetched": "2026-12-16T08:30:13Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TanStack Query official docs, v5 latest, Advanced Server Rendering guide); kept on the orchestrator's note although rank 1 is outside the pitfall profile's ranks",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://tkdodo.eu/blog/you-might-not-need-react-query",
+      "cache": "cache/620061dcad74.txt",
+      "fetched": "2026-12-16T08:32:33Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (personal blog of a TanStack Query maintainer, dated May 20, 2023, Next.js app directory era)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/TanStack/query/discussions/9314",
+      "cache": "cache/3193dea868e0.txt",
+      "fetched": "2026-12-16T08:32:35Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/ (Q&A on Next.js 15 App Router, Jun-Sep 2025, answers by the user marked Maintainer)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/vercel/next.js/discussions/54075",
+      "cache": "cache/b3a2d1c7e3a5.txt",
+      "fetched": "2026-12-16T08:34:18Z",
+      "tier": "A",
+      "rank": 6,
+      "rule": "github.com/*/*/discussions/",
+      "rank_basis": "tier A: github.com/*/*/discussions/ (post by the user marked Maintainer, Aug 15, 2023, Next.js 13.4-era App Router caching)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "Because staleTime defaults to zero, every newly mounted component instance triggers a background refetch, and mounts in short succession outside one render cycle are not deduplicated, so many requests can appear.",
+      "quote": "This is mainly because staleTime defaults to zero, which means that every time you e.g. mount a new component instance, you will get a background refetch. If you do this a lot, especially with mounts in short succession that are not in the same render cycle, you might see a lot of fetches in the network tab. That’s because React Query can’t deduplicate in such situations",
+      "loc": {
+        "heading": "Letting React Query do its magic",
+        "lines": [
+          266,
+          266
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "React Query does not refetch on every re-render; it refetches only at chosen trigger points (mount, window focus, reconnect).",
+      "quote": "Surely we can’t just do this every time a component that calls useQuery re-renders. That would be insanely expensive, even by modern standards. So React Query is being smart and chooses strategic points for triggering a refetch.",
+      "loc": {
+        "heading": "Smart refetches",
+        "lines": [
+          245,
+          247
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "Refetch on window focus is often misunderstood because tab switching during development makes it look excessive.",
+      "quote": "Whenever you focus the browser tab, there will be a refetch. This is my favourite point in time to do a revalidation, but it’s often misunderstood. During development, we switch browser tabs very often, so we might perceive this as “too much”.",
+      "loc": {
+        "heading": "refetchOnWindowFocus",
+        "lines": [
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "Under stale-while-revalidate, React Query hands out cached data that may be stale and revalidates it with a background refetch, so data shown is not guaranteed up to date.",
+      "quote": "it means React Query will cache data for you and give it to you when you need it, even if that data might not be up-to-date (stale) anymore. The principle is that stale data is better than no data",
+      "loc": {
+        "heading": "Stale While Revalidate",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "While data is fresh it is served only from the cache, with no network request.",
+      "quote": "As long as data is fresh, it will always come from the cache only. You will not see a network request for fresh data, no matter how often you want to retrieve it.",
+      "loc": {
+        "heading": "Customize staleTime",
+        "lines": [
+          464,
+          466
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The page states there is no single correct staleTime, that the defaults often work well, and that the author uses at least 20 seconds.",
+      "quote": "There is also no “correct” value for staleTime. In many situations, the defaults work really well. Personally, I like to set it to a minimum of 20 seconds to deduplicate requests in that time frame",
+      "loc": {
+        "heading": "Customize staleTime",
+        "lines": [
+          468,
+          468
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "Reacting to the refetches by passing data via props/Context or turning off refetchOnMount/refetchOnWindowFocus bypasses the background refetch a later-mounted component would get.",
+      "quote": "or to just turn off the refetchOnMount / refetchOnWindowFocus flags because all of this fetching is just too much!",
+      "loc": {
+        "heading": "Letting React Query do its magic",
+        "lines": [
+          364,
+          364
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The page says the bypassing approaches lose the background refetch, and advises turning off refetch flags only when it makes sense and not syncing server data into another state manager; tuning staleTime is usually enough.",
+      "quote": "Only turn off the refetch flags if you know that make sense for your use-case, and resist the urge to sync server data to a different state manager. Usually, customizing staleTime is all you need",
+      "loc": {
+        "heading": "Takeaways",
+        "lines": [
+          534,
+          534
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S2",
+      "summary": "The v5 Advanced SSR guide's client setup sets a default staleTime above 0 with SSR, so the client does not refetch immediately after hydration.",
+      "quote": "With SSR, we usually want to set some default staleTime … above 0 to avoid refetching immediately on the client",
+      "loc": {
+        "heading": "Initial setup#",
+        "lines": [
+          369,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S2",
+      "summary": "The guide's getQueryClient always makes a new QueryClient on the server and keeps a single one only in the browser.",
+      "quote": "// Server: always make a new query client",
+      "loc": {
+        "heading": "Initial setup#",
+        "lines": [
+          381,
+          381
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "A single server QueryClient shared across Server Components is acceptable only when scoped per request with React cache(), so data does not leak between requests; the downside is serializing the whole client on each dehydrate.",
+      "quote": "// cache() is scoped per request, so we don't leak data between requests const getQueryClient = cache(() => new QueryClient())",
+      "loc": {
+        "heading": "Alternative: Use a single queryClient for prefetching#",
+        "lines": [
+          635,
+          636
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "Next.js already dedupes fetch() requests; a per-request shared queryClient makes sense when the queryFn uses something else.",
+      "quote": "Next.js already dedupes requests that utilize fetch(), but if you are using something else in your queryFn, or if you use a framework that does not dedupe these requests automatically, using a single queryClient as described above might make sense",
+      "loc": {
+        "heading": "Alternative: Use a single queryClient for prefetching#",
+        "lines": [
+          641,
+          641
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S2",
+      "summary": "React Query cannot revalidate a Server Component: when a query refetches on the client after staleTime, server-rendered output that used the same data goes out of sync.",
+      "quote": "React Query has no idea of how to revalidate the Server Component, so if it refetches the data on the client, causing React to rerender the list of posts, the Nr of posts: {posts.length} will end up out of sync.",
+      "loc": {
+        "heading": "Data ownership and revalidation#",
+        "lines": [
+          677,
+          679
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S2",
+      "summary": "staleTime: Infinity avoids that drift because React Query never revalidates, which the guide says is probably not what a React Query user wants.",
+      "quote": "This is fine if you set staleTime: Infinity, so that React Query never revalidates, but this is probably not what you want if you are using React Query in the first place.",
+      "loc": {
+        "heading": "Data ownership and revalidation#",
+        "lines": [
+          681,
+          681
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S2",
+      "summary": "For a new Server Components app the guide suggests starting with the framework's own data fetching tools and adding React Query only when needed, possibly never.",
+      "quote": "If you are just starting out with a new Server Components app, we suggest you start out with any tools for data fetching your framework provides you with and avoid bringing in React Query until you actually need it. This might be never, and that's fine",
+      "loc": {
+        "heading": "Data ownership and revalidation#",
+        "lines": [
+          691,
+          691
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S2",
+      "summary": "Rule of thumb: do not render a queryClient.query result on the server or pass it on; treat Server Components only as a prefetch place, and keep server-owned and client-owned data from getting out of sync.",
+      "quote": "a good rule of thumb is to avoid rendering the result of queryClient.query on the server or passing it to another component, even a Client Component one. From the React Query perspective, treat Server Components as a place to prefetch data, nothing more.",
+      "loc": {
+        "heading": "Data ownership and revalidation#",
+        "lines": [
+          693,
+          695
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "The guide warns against Next.js Server Actions as a queryFn: they run serially, which can leave queries stuck pending or never run (issue #7934), and passing a reference can fail (issue #6264).",
+      "quote": "WARNING: We do not recommend using Next.js Server Actions to fetch data in a queryFn. When called from the client, Server Actions run serially, not in parallel, which conflicts with how React Query fetches and refetches queries. This can leave queries stuck in a pending state or cause the action to never run at all (see #7934).",
+      "loc": {
+        "heading": "Prefetching and de/hydrating data#",
+        "lines": [
+          550,
+          550
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Server/client in the guides does not map 1-1 to Server/Client Components: Client Components also run on the server during the initial SSR pass.",
+      "quote": "Server Components are guaranteed to only run on the server, but Client Components can actually run in both places. The reason for this is that they can also render during the initial server rendering pass.",
+      "loc": {
+        "heading": "A quick note on terminology#",
+        "lines": [
+          345,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "Creating the browser QueryClient with useState without a Suspense boundary below it lets React throw the client away if the initial render suspends.",
+      "quote": "NOTE: Avoid useState when initializing the query client if you don't … suspend because React will throw away the client on the initial",
+      "loc": {
+        "heading": "Initial setup#",
+        "lines": [
+          394,
+          397
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "When streaming a pending prefetch, using useQuery instead of useSuspenseQuery means Next.js does not suspend and the component renders pending, opting out of server rendering of that content.",
+      "quote": "However, NextJs won't suspend in that case and the component will render in the pending status, which also opts out of server rendering the content.",
+      "loc": {
+        "heading": "Streaming with Server Components#",
+        "lines": [
+          803,
+          803
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "The maintainer's view (May 2023): a new app on a mature framework like Next.js with a good data fetching and mutation story probably does not need React Query.",
+      "quote": "If you’re starting a new application, and you’re using a mature framework like Next.js (opens in a new window) or Remix (opens in a new window) that has a good story around data fetching and mutations, you probably don’t need React Query.",
+      "loc": {
+        "heading": "You Might Not Need It",
+        "lines": [
+          201,
+          201
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "React Query is described as a client-side async state manager, so it adds little if all data fetching happens on the server.",
+      "quote": "React Query is, first and foremost, a library to manage asynchronous state on the client. If your data fetching happens on the server exclusively - why would you need it?",
+      "loc": {
+        "heading": "So what changed?",
+        "lines": [
+          197,
+          197
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "Cases where combining it with Server Components still makes sense: infinite lists with later pages fetched on the client, offline support, interval or automatic refetches.",
+      "quote": "you might want to render an Infinite Scrolling List, where you pre-fetch the first page on the server, but you want to fetch more pages on the client as the user scrolls towards the end. Or you might have the requirement to have your app work without network connection as well.",
+      "loc": {
+        "heading": "Hybrid approach",
+        "lines": [
+          215,
+          215
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "If React Query was used mainly to fetch and display data, Server Components cover that, and Server Actions may cover updates.",
+      "quote": "if you’ve used React Query primarily to fetch some data and display it to the user, I think Server Components will have you nicely covered there as well.",
+      "loc": {
+        "heading": "Hybrid approach",
+        "lines": [
+          217,
+          217
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S4",
+      "summary": "Reported symptom on Next.js 15 App Router with a module-scoped server QueryClient: server prefetch results cached across app instances and stale data after mutations.",
+      "quote": "Server-side prefetch queries are being cached across multiple instances of the app",
+      "loc": {
+        "heading": "🤔 The Problem",
+        "lines": [
+          258,
+          258
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S4",
+      "summary": "Reported symptom: stale data even after a hard reload, fixed only by invalidating before prefetch on the server; the client-side invalidation after a mutation did not affect the server-rendered hydration.",
+      "quote": "It’s strange, because the mutation does trigger a client-side invalidation, but it doesn't seem to affect the server-rendered hydration when navigating back.",
+      "loc": {
+        "heading": "What I’m suspecting",
+        "lines": [
+          490,
+          490
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S4",
+      "summary": "Maintainer answer: always create a new QueryClient on the server inside the Server Component, to avoid leaking between requests.",
+      "quote": "usually, you’d want to always create a new QueryClient on the server within the sever component to avoid leaking things between requests.",
+      "loc": {
+        "heading": "📌 Questions",
+        "lines": [
+          345,
+          345
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S4",
+      "summary": "Maintainer answer: a client created outside the component on the server is one client shared between requests, not a new one per request.",
+      "quote": "but if you create a client outside the component on the server, you create one client that is shared between requests. This will not be a new client on every request!",
+      "loc": {
+        "heading": "📌 Questions",
+        "lines": [
+          429,
+          429
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "Maintainer answer: in the docs example getQueryClient is called inside the component, unlike the reporter's module-level call.",
+      "quote": "in our example, the function call to getQueryClient is inside the component:",
+      "loc": {
+        "heading": "📌 Questions",
+        "lines": [
+          556,
+          556
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S5",
+      "summary": "A browser fetch() to a route handler does not touch the Next.js Router Cache, because Next.js cannot know what changed; router.refresh() must be called.",
+      "quote": "If you were to fetch() a route handler from the user’s browser that won’t affect their Router Cache because there is no way to know in Next.js what was changed. In that case you have to call router.refresh().",
+      "loc": {
+        "heading": "How it works",
+        "lines": [
+          350,
+          350
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S5",
+      "summary": "router.refresh() is the counterpart of mutate() in useSWR/react-query when a click handler mutates an external API without Server Actions.",
+      "quote": "Example: You have a form / click handler that fetches some external API directly to e.g. add an item and you didn’t use Server Actions for it. This is similar to the case for mutate() when you use useSWR or react-query",
+      "loc": {
+        "heading": "router.refresh()",
+        "lines": [
+          367,
+          367
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S5",
+      "summary": "A router.refresh() based stale-while-revalidate loop only affects the Router Cache, not server-side caches.",
+      "quote": "Keep in mind this only affects the router cache, not server-side caches:",
+      "loc": {
+        "heading": "router.refresh()",
+        "lines": [
+          373,
+          373
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S5",
+      "summary": "revalidatePath / revalidateTag purge the entry from the Full Route Cache / Data Cache.",
+      "quote": "Calling revalidatePath / revalidateTag will purge the specified entry from the Full Route Cache / Data Cache",
+      "loc": {
+        "heading": "How it works",
+        "lines": [
+          346,
+          346
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S5",
+      "summary": "The client-side cache used for back/forward navigation is purged only by router.refresh(), revalidatePath or revalidateTag, much as SWR/react-query caches must be purged.",
+      "quote": "the client-side Component Cache that is used when navigating back/forward is only purged when you call one of the purging functions (router.refresh(), revalidatePath, revalidateTag).",
+      "loc": {
+        "heading": "Back/forward navigation",
+        "lines": [
+          609,
+          611
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S5",
+      "summary": "With Server Components the router is tied to rendering, so tracking navigations and caches in an external client library becomes unwieldy.",
+      "quote": "with Server Components the router is deeply integrated into the way Server Components are rendered, as such it becomes unwieldy to manually keep track these navigations / caches in an external library.",
+      "loc": {
+        "heading": "Conclusion",
+        "lines": [
+          657,
+          657
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "Exact value for that era (Aug 2023): dynamic-rendering RSC payloads were cached in the Router Cache for 30 seconds.",
+      "quote": "Now as for configuring the 30 seconds caching of dynamic rendering RSC Payloads.",
+      "loc": {
+        "heading": "Conclusion",
+        "lines": [
+          635,
+          635
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "is the staleTime: 0 default fine?",
+      "facts": [
+        "F6",
+        "F9"
+      ],
+      "note": "the 2021 blog says the defaults often work well; the v5 SSR guide adds the condition that with SSR a staleTime above 0 is usually wanted to avoid an immediate client refetch"
+    },
+    {
+      "id": "X2",
+      "topic": "may one server QueryClient be shared across Server Components?",
+      "facts": [
+        "F11",
+        "F27",
+        "F28"
+      ],
+      "note": "the guide allows one client per request via React cache(); the maintainer's answer says always create a new one within the Server Component; both forbid a module-level client"
+    },
+    {
+      "id": "X3",
+      "topic": "is a client cache library still needed with Next.js?",
+      "facts": [
+        "F21",
+        "F23",
+        "F35"
+      ],
+      "note": "the maintainer says probably not for new Next.js apps but names hybrid cases; the Next.js post says external caches become unwieldy"
+    }
+  ]
+}

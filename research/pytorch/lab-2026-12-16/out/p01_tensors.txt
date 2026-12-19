@@ -1,0 +1,28 @@
+torch 2.15.0+cpu
+== view shares storage ==
+a[0] after writing through view: 100.0
+same data pointer: True
+== strides and contiguity ==
+m.stride (3, 1) t.stride (1, 3)
+t.is_contiguous False
+t.view(6) RuntimeError: view size is not compatible with input tensor's size and stride (at least one dimension spans across two conti
+reshape of non-contiguous copies: True
+reshape of contiguous is a view: True
+== advanced indexing copies, basic indexing views ==
+b after slice write and fancy-index write: [0.0, -1.0, 2.0, 3.0, 4.0]
+== type promotion ==
+int64 + float32 -> torch.float32
+int32 tensor * python float -> torch.float32
+float32 tensor + python float (double) -> torch.float32
+uint8 + int8 -> torch.int16
+default dtype of torch.tensor(1.5): torch.float32 | of torch.tensor(1): torch.int64
+int tensor += 0.5 RuntimeError: result type Float can't be cast to the desired output type Long
+uint8 overflow 250+10: 4
+== silent broadcasting in a loss ==
+(4,1) - (4,) has shape (4, 4)
+correct MSE 3.7137 vs broadcast MSE 2.8257
+F.mse_loss(pred, target) = 2.8257, warnings: ['Using a target size (torch.Size([4])) that is different to the input size (torch']
+== in-place broadcasting cannot grow the left side ==
+RuntimeError: output with shape [3, 1] doesn't match the broadcast shape [3, 4]
+== numpy shares memory on CPU ==
+numpy after from_numpy write and torch.tensor write: [7.0, 0.0, 0.0]

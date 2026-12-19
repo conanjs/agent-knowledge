@@ -1,0 +1,787 @@
+{
+  "profile": "practitioner",
+  "question": "How maintainers and experienced users apply TanStack Query 5, SWR 2.5, RTK Query (@reduxjs/toolkit 2.16) and Apollo Client 4.3 in production with the Next.js 16 App Router: query-key factories and structure, choosing staleTime, invalidating after mutations, combining a client cache with Server Components (when to prefetch on the server, when not to use a client library at all), and how a Server Action / Route Handler mutation is paired with client-cache invalidation and Next.js revalidation. Must find: concrete practices with the reasons the authors give.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://tkdodo.eu/blog/practical-react-query",
+      "cache": "cache/82307b318792.txt",
+      "fetched": "2026-12-16T08:30:29Z",
+      "tier": "B",
+      "rank": 6,
+      "rule": null,
+      "rank_basis": "tier B: class (personal blog of the TanStack Query maintainer; no official-channel or originator page saved, so not rules 1-3); kept as seed",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://github.com/apollographql/apollo-client-integrations",
+      "cache": "cache/1b1c2a93dcaa.txt",
+      "fetched": "2026-12-16T08:30:36Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Apollo's Next.js integration repository, facts about that project)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr",
+      "cache": "cache/e595a17845dd.txt",
+      "fetched": "2026-12-16T08:30:13Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (TanStack Query v5 docs, Advanced Server Rendering guide)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://swr.vercel.app/docs/with-nextjs",
+      "cache": "cache/d1612e928091.txt",
+      "fetched": "2026-12-16T08:30:22Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (SWR docs, Usage with Next.js; describes SWR 2.5.0-beta.1 cacheData)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/automated-refetching",
+      "cache": "cache/2e52b3c140eb.txt",
+      "fetched": "2026-12-16T08:32:49Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Redux Toolkit docs, RTK Query Automated Re-fetching; current docs, no version stated on page)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://www.apollographql.com/docs/react/integrations/nextjs",
+      "cache": "cache/2f1a7f72db37.txt",
+      "fetched": "2026-12-16T08:35:09Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (Apollo Client docs, Next.js App Router integration page; Apollo Client 4 docs set)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "The post was first published on Nov 16, 2020 and last updated on 2023-10-21; its v5 notes come from those updates.",
+      "quote": "Nov 16, 2020 — ReactJs, React Query … Last Update: 2023-10-21",
+      "loc": {
+        "heading": "Practical React Query",
+        "lines": [
+          19,
+          23
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "React Query does not run the queryFn on each re-render, even with the default staleTime of zero.",
+      "quote": "React Query does not invoke the queryFn on every re-render, even with the default staleTime of zero.",
+      "loc": {
+        "heading": "The Defaults explained",
+        "lines": [
+          189,
+          189
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The author attributes unexpected refetches mostly to refetchOnWindowFocus and calls it a good production feature; since v5 it listens to visibilitychange only, not focus.",
+      "quote": "If you see a refetch that you are not expecting, it is likely because you just focused the window and React Query is doing a refetchOnWindowFocus, which is a great feature for production … Since React Query v5, refetchOnWindowFocus no longer listens to the focus event - the visibilitychange event is used exclusively.",
+      "loc": {
+        "heading": "The Defaults explained",
+        "lines": [
+          196,
+          211
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "staleTime is how long a query stays fresh; while fresh, reads come from the cache with no network request; by default data is stale at once.",
+      "quote": "staleTime: The duration until a query transitions from fresh to stale. As long as the query is fresh, data will always be read from the cache only - no network request will happen! If the query is stale (which per default is: instantly), you will still get data from the cache, but a background refetch can happen under certain conditions",
+      "loc": {
+        "heading": "The Defaults explained",
+        "lines": [
+          217,
+          220
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "gcTime is how long an inactive query (no observers) stays in the cache; default 5 minutes; it was called cacheTime before v5.",
+      "quote": "gcTime: The duration until inactive queries will be removed from the cache. This defaults to 5 minutes. … gcTime was previously known as cacheTime, but it got renamed in v5 to better reflect what it’s doing.",
+      "loc": {
+        "heading": "The Defaults explained",
+        "lines": [
+          222,
+          233
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "The maintainer's practice: staleTime is the setting to tune; he has rarely changed gcTime.",
+      "quote": "Most of the time, if you want to change one of these settings, it’s the staleTime that needs adjusting. I have rarely ever needed to tamper with the gcTime.",
+      "loc": {
+        "heading": "The Defaults explained",
+        "lines": [
+          226,
+          227
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "A query-key change triggers a refetch, so the key works like a useEffect dependency array for the queryFn variables.",
+      "quote": "Because React Query will trigger a refetch whenever the query key changes. So when we pass a variable parameter to our queryFn, we almost always want to fetch data when that value changes.",
+      "loc": {
+        "heading": "Treat the query key like a dependency array",
+        "lines": [
+          250,
+          251
+        ]
+      }
+    },
+    {
+      "id": "F7b",
+      "source": "S1",
+      "summary": "The author puts every variable the queryFn uses into the queryKey.",
+      "quote": "I don’t think I have ever passed a variable to the queryFn that was not part of the queryKey, too.",
+      "loc": {
+        "heading": "Treat the query key like a dependency array",
+        "lines": [
+          328,
+          328
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "Do not copy useQuery data into local state, since the copy misses background updates; if done on purpose (form defaults), set staleTime (Infinity in the example) to avoid needless refetches.",
+      "quote": "If you get data from useQuery, try not to put that data into local state. The main reason is that you implicitly opt out of all background updates that React Query does for you, because the state “copy” will not update with it. … So if you do that on purpose, make sure to not fire off unnecessary background refetches by setting staleTime:",
+      "loc": {
+        "heading": "Keep server and client state separate",
+        "lines": [
+          456,
+          463
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "Writing to the query cache with setQueryData is reserved for optimistic updates or storing a mutation's response, since a background refetch may overwrite it.",
+      "quote": "If you tamper with the queryCache (queryClient.setQueryData), it should only be for optimistic updates or for writing data that you receive from the backend after a mutation. Remember that every background refetch might override that data",
+      "loc": {
+        "heading": "Don’t use the queryCache as a local state manager",
+        "lines": [
+          553,
+          555
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "Wrap each useQuery in a custom hook so all usages of one query key (and its types) live in one file.",
+      "quote": "Even if it’s only for wrapping one useQuery call, creating a custom hook usually pays off because: … You can keep all usages of one query key (and potentially type definitions) in one file.",
+      "loc": {
+        "heading": "Create custom hooks",
+        "lines": [
+          562,
+          566
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S2",
+      "summary": "The repository holds several packages; the Next.js integration has its own README, separate from React Router and TanStack Start integrations.",
+      "quote": "This repository contains multiple packages. Please choose one of the following links to get to the right README: … Apollo Client - Next.js integration",
+      "loc": {
+        "heading": "README",
+        "lines": [
+          557,
+          559
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S2",
+      "summary": "The repository's stated purpose is Apollo Client support for the Next.js App Router, published as @apollo/client-integration-nextjs.",
+      "quote": "Apollo Client support for the Next.js App Router … www.npmjs.com/package/@apollo/client-integration-nextjs",
+      "loc": {
+        "heading": "About",
+        "lines": [
+          575,
+          577
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S3",
+      "summary": "The guide frames Server Components as just another framework loader for React Query purposes.",
+      "quote": "The best way to start thinking about this is to consider Server Components as \"just\" another framework loader.",
+      "loc": {
+        "heading": "Server Components & Next.js app router#",
+        "lines": [
+          341,
+          341
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S3",
+      "summary": "With SSR the guide sets a default staleTime above 0 (60 seconds in its example) so the client does not refetch right after hydration.",
+      "quote": "With SSR, we usually want to set some default staleTime … above 0 to avoid refetching immediately on the client … staleTime: 60 * 1000,",
+      "loc": {
+        "heading": "Initial setup#",
+        "lines": [
+          369,
+          371
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S3",
+      "summary": "On the server a new QueryClient is made each time; in the browser one client is kept, so React suspending during the first render does not recreate it.",
+      "quote": "Server: always make a new query client … Browser: make a new query client if we don't already have one … This is very important, so we don't re-make a new client if React … suspends during the initial render.",
+      "loc": {
+        "heading": "Initial setup#",
+        "lines": [
+          381,
+          386
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S3",
+      "summary": "The guide warns against creating the QueryClient with useState when no Suspense boundary sits between it and suspending code, because React discards it.",
+      "quote": "NOTE: Avoid useState when initializing the query client if you don't … have a suspense boundary between this and the code that may … suspend because React will throw away the client on the initial … render if it suspends and there is no boundary",
+      "loc": {
+        "heading": "Initial setup#",
+        "lines": [
+          394,
+          397
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S3",
+      "summary": "Components reading prefetched data use useQuery, not useSuspenseQuery: if the prefetch is removed, useQuery falls back to fetching on the client.",
+      "quote": "Because this data has already been prefetched, there is no need to … ever suspend in the component itself. If we forget or remove the … prefetch, this will instead fetch the data on the client, while … using useSuspenseQuery would have had worse side effects.",
+      "loc": {
+        "heading": "Prefetching and de/hydrating data#",
+        "lines": [
+          464,
+          467
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S3",
+      "summary": "With Server Components, a HydrationBoundary is needed in every route; the SSR-guide trick that removes it does not apply.",
+      "quote": "In the SSR guide, we noted that you could get rid of the boilerplate of having <HydrationBoundary> in every route. This is not possible with Server Components.",
+      "loc": {
+        "heading": "Prefetching and de/hydrating data#",
+        "lines": [
+          546,
+          546
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S3",
+      "summary": "Server Actions should not be used as a queryFn (they run serially from the client, which can leave queries pending); fetch via an API route or tRPC instead; Server Actions suit useMutation.",
+      "quote": "WARNING: We do not recommend using Next.js Server Actions to fetch data in a queryFn. When called from the client, Server Actions run serially, not in parallel, which conflicts with how React Query fetches and refetches queries. … For fetching data on the client, fetch from an API route or use an RPC layer such as tRPC instead. Server Actions remain a good fit for mutations (useMutation).",
+      "loc": {
+        "heading": "Prefetching and de/hydrating data#",
+        "lines": [
+          550,
+          550
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S3",
+      "summary": "Prefetching in layout.tsx and parallel routes lets Next.js fetch them in parallel, flattening the server waterfall that nested awaits create.",
+      "quote": "In Next.js, besides prefetching data in page.tsx, you can also do it in layout.tsx, and in parallel routes. Because these are all part of the routing, Next.js knows how to fetch them all in parallel.",
+      "loc": {
+        "heading": "Nesting Server Components#",
+        "lines": [
+          621,
+          621
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S3",
+      "summary": "A new QueryClient per prefetching Server Component is the recommended approach; a single per-request client via React cache() works but re-serializes the whole cache on each dehydrate.",
+      "quote": "In the example above, we create a new queryClient for each Server Component that fetches data. This is the recommended approach … The downside is that every time you call dehydrate(getQueryClient()), you serialize the entire queryClient",
+      "loc": {
+        "heading": "Alternative: Use a single queryClient for prefetching#",
+        "lines": [
+          627,
+          639
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S3",
+      "summary": "If a Server Component renders query data that React Query later refetches on the client, the server-rendered part goes out of sync, because React Query cannot revalidate a Server Component; staleTime Infinity avoids it but defeats the purpose.",
+      "quote": "React Query has no idea of how to revalidate the Server Component, so if it refetches the data on the client, causing React to rerender the list of posts, the Nr of posts: {posts.length} will end up out of sync. This is fine if you set staleTime: Infinity, so that React Query never revalidates, but this is probably not what you want if you are using React Query in the first place.",
+      "loc": {
+        "heading": "Data ownership and revalidation#",
+        "lines": [
+          679,
+          681
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S3",
+      "summary": "The guide lists when React Query with Server Components makes most sense, starting with migrating an existing React Query app.",
+      "quote": "Using React Query with Server Components makes most sense if: … You have an app using React Query and want to migrate to Server Components without rewriting all the data fetching",
+      "loc": {
+        "heading": "Data ownership and revalidation#",
+        "lines": [
+          683,
+          685
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S3",
+      "summary": "For a new Server Components app the maintainers suggest starting with the framework's own data fetching and adding React Query only when needed, possibly never.",
+      "quote": "If you are just starting out with a new Server Components app, we suggest you start out with any tools for data fetching your framework provides you with and avoid bringing in React Query until you actually need it. This might be never, and that's fine, use the right tool for the job!",
+      "loc": {
+        "heading": "Data ownership and revalidation#",
+        "lines": [
+          691,
+          691
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S3",
+      "summary": "Rule of thumb: do not render or pass on the server-side query result; treat Server Components only as a prefetch point; split data ownership without letting the two drift apart.",
+      "quote": "If you do use it, a good rule of thumb is to avoid rendering the result of queryClient.query on the server or passing it to another component, even a Client Component one. From the React Query perspective, treat Server Components as a place to prefetch data, nothing more. Of course, it's fine to have Server Components own some data, and Client Components own other, just make sure those two realities don't get out of sync.",
+      "loc": {
+        "heading": "Data ownership and revalidation#",
+        "lines": [
+          693,
+          697
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S3",
+      "summary": "Since v5.40.0, pending queries can be dehydrated and streamed, so prefetches need not be awaited.",
+      "quote": "As of React Query v5.40.0, you don't have to await all prefetches for this to work, as pending Queries can also be dehydrated and sent to the client.",
+      "loc": {
+        "heading": "Streaming with Server Components#",
+        "lines": [
+          705,
+          705
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "In the streaming setup errors are not redacted on dehydrate, because Next.js uses its server errors to detect dynamic pages and redacts them itself.",
+      "quote": "We should not catch Next.js server errors … as that's how Next.js detects dynamic pages … so we cannot redact them.",
+      "loc": {
+        "heading": "Streaming with Server Components#",
+        "lines": [
+          732,
+          734
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "Prefetching is recommended over the experimental no-prefetch package because it flattens waterfalls on first load and on later navigations.",
+      "quote": "While we recommend the prefetching solution detailed above because it flattens request waterfalls both on the initial page load and any subsequent page navigation, there is an experimental way to skip prefetching altogether and still have streaming SSR work: @tanstack/react-query-next-experimental",
+      "loc": {
+        "heading": "Experimental streaming without prefetching in Next.js#",
+        "lines": [
+          895,
+          895
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S4",
+      "summary": "In the App Router, SWRConfig, preload and the key serialization APIs can be imported in Server Components; the hooks cannot.",
+      "quote": "In Next.js App Router, all components are React Server Components (RSC) by default. You can import SWRConfig and the key serialization APIs from SWR in RSC. … You could not import hook APIs from SWR since they are not available in RSC.",
+      "loc": {
+        "heading": "Server Components",
+        "lines": [
+          105,
+          113
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S4",
+      "summary": "The recommended RSC pattern is to start fetches with preload and pass them to the client tree through SWRConfig's cacheData; the preloads run in parallel without being awaited.",
+      "quote": "The recommended approach in React Server Components (RSC) is to start fetching with preload and pass the returned data to the client component tree through the cacheData option of <SWRConfig>: … Both preload calls start fetching immediately, so the requests run in parallel without being awaited in the layout.",
+      "loc": {
+        "heading": "Prefetch Data in Server Components",
+        "lines": [
+          134,
+          151
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S4",
+      "summary": "After the server-loaded first render, SWR's normal client revalidation takes over; only the boundaries that consume the data block during streaming.",
+      "quote": "SWR uses the server-loaded result for the initial render. On the client, it takes over and continues with its usual revalidation behavior.",
+      "loc": {
+        "heading": "Prefetch Data in Server Components",
+        "lines": [
+          177,
+          177
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S4",
+      "summary": "The strictServerPrefetchWarning option logs keys with no pre-filled data, to adopt server prefetching step by step.",
+      "quote": "To incrementally adopt this prefetch pattern in your application, you can enable the strictServerPrefetchWarning option. This will show a warning message in the console when a key has no pre-filled data provided",
+      "loc": {
+        "heading": "Prefetch Data in Server Components",
+        "lines": [
+          181,
+          181
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S4",
+      "summary": "cacheData needs SWR 2.5.0-beta.1 or later and is experimental.",
+      "quote": "This feature requires SWR 2.5.0-beta.1 or later and is currently experimental.",
+      "loc": {
+        "heading": "How cacheData Works",
+        "lines": [
+          185,
+          185
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S4",
+      "summary": "With cacheData, hydration writes the server result into the client cache and the duplicate initial client request is skipped; cacheData is accepted only by SWRConfig, not useSWR.",
+      "quote": "SWR uses the server-loaded result for the initial render, writes it to the client cache during hydration, and skips the duplicate initial client request. Later revalidations still use the client-side fetcher. … The cacheData option is only supported by SWRConfig; it cannot be passed directly to useSWR.",
+      "loc": {
+        "heading": "How cacheData Works",
+        "lines": [
+          217,
+          226
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "For frequently updating pages that need no pre-rendering, such as a private user dashboard, plain client-side useSWR is enough.",
+      "quote": "If your page contains frequently updating data, and you don’t need to pre-render the data, SWR is a perfect fit and no special setup is needed … This approach works well for user dashboard pages, for example.",
+      "loc": {
+        "heading": "Client Side Data Fetching",
+        "lines": [
+          230,
+          238
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S5",
+      "summary": "RTK Query uses cache tags so a mutation can mark a query's cached data invalid; the query refetches only if it has an active subscription.",
+      "quote": "RTK Query uses a \"cache tag\" system to automate re-fetching for query endpoints that have data affected by mutation endpoints. This enables designing your API such that firing a specific mutation will cause a certain query endpoint to consider its cached data invalid, and re-fetch the data if there is an active subscription.",
+      "loc": {
+        "heading": "Automated Re-fetching",
+        "lines": [
+          95,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S5",
+      "summary": "tagTypes on createApi lists the tag names queries in the API slice may provide.",
+      "quote": "When defining an API slice, createApi accepts an array of tag type names for the tagTypes property, which is a list of possible tag name options that the queries for the API slice could provide.",
+      "loc": {
+        "heading": "Cache tags",
+        "lines": [
+          135,
+          135
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S5",
+      "summary": "After a mutation that invalidates 'Post' completes, components still subscribed to 'Post' data refetch automatically.",
+      "quote": "For the example above, this tells RTK Query that after the addPost and/or editPost mutations are called and completed, any cache data supplied with the 'Post' tag is no longer valid. If a component is currently subscribed to the cached data for a 'Post' tag after the above mutations are called and complete, it will automatically re-fetch",
+      "loc": {
+        "heading": "Invalidating cache data",
+        "lines": [
+          727,
+          727
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S5",
+      "summary": "Matching rules: a type-only tag invalidates every provided tag of that type; a type+id tag invalidates only the exact match.",
+      "quote": "A tag with only a type, like 'Post' or { type: 'Post' }, invalidates every provided tag of that type, with or without an ID. A tag with a type and an ID, like { type: 'Post', id: 1 }, invalidates only provided tags with that exact type and ID.",
+      "loc": {
+        "heading": "Tag Invalidation Behavior",
+        "lines": [
+          938,
+          940
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S5",
+      "summary": "If mutations invalidate items by ID, a list query must provide a tag per item or a 'LIST'-style tag that mutations also invalidate.",
+      "quote": "If your mutations invalidate single items by ID, a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as 'LIST' that mutations also invalidate.",
+      "loc": {
+        "heading": "Tag Invalidation Behavior",
+        "lines": [
+          955,
+          955
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S5",
+      "summary": "Recommended structure: label bulk-query data with an id like 'LIST' plus entity IDs per item, choosing a LIST id that cannot collide with real IDs; the docs prefer this over an extra tag type.",
+      "quote": "A powerful use-case is to use an ID like 'LIST' as a label for data provided by a bulk query, as well as using entity IDs for the individual items. … The important thing when choosing a custom id is to make sure there is no possibility of it colliding with an id that is returned by a query result. … we recommend using the id approach as shown.",
+      "loc": {
+        "heading": "Advanced Invalidation with abstract tag IDs",
+        "lines": [
+          965,
+          975
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S5",
+      "summary": "Invalidating the root tag on add refetches every subscribed detail query (100 posts means 100 requests), which the docs say to avoid.",
+      "quote": "When addPost is triggered, it would cause each PostDetail component to go back into a isFetching state because addPost invalidates the root tag, which causes every query that provides 'Posts' to be re-run. In most cases, this may not be what you want to do.",
+      "loc": {
+        "heading": "What to expect",
+        "lines": [
+          1142,
+          1142
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S5",
+      "summary": "Invalidating only the 'LIST' id on add causes one GET /posts and leaves the single-post queries alone.",
+      "quote": "When addPost is fired, it will only cause the PostsList to go into an isFetching state because addPost only invalidates the 'LIST' id, which causes getPosts to rerun (because it provides that specific id). So in your network tab, you would only see 1 new request fire for GET /posts.",
+      "loc": {
+        "heading": "What to expect",
+        "lines": [
+          1357,
+          1357
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S6",
+      "summary": "Install line for the integration includes rxjs, which Apollo Client 4 requires as a peer.",
+      "quote": "npm install @apollo/client@latest @apollo/client-integration-nextjs graphql rxjs",
+      "loc": {
+        "heading": "Installation",
+        "lines": [
+          255,
+          255
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S6",
+      "summary": "In Server Components Apollo shares one client across all server components of a single request, avoiding duplicate GraphQL requests.",
+      "quote": "Apollo Client provides a shared client instance across all server components for a single request, preventing duplicate GraphQL requests and optimizing server-side rendering.",
+      "loc": {
+        "heading": "React Server Components",
+        "lines": [
+          241,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S6",
+      "summary": "registerApolloClient returns getClient, query and PreloadQuery; the HttpLink must use an absolute URL because relative URLs fail during SSR.",
+      "quote": "export const { getClient, query, PreloadQuery } = registerApolloClient(() => { … // Use an absolute URL for SSR (relative URLs cannot be used in SSR)",
+      "loc": {
+        "heading": "Step 1: Create Apollo Client configuration",
+        "lines": [
+          276,
+          280
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "Next.js fetch caching/revalidation can be set per Apollo query through context.fetchOptions, e.g. next.revalidate 60.",
+      "quote": "You can override Next.js-specific fetch options per query using context.fetchOptions: … next: { revalidate: 60 }, // Revalidate every 60 seconds",
+      "loc": {
+        "heading": "Override Next.js fetch options",
+        "lines": [
+          311,
+          321
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "For Client Components the wrapper with ApolloNextAppProvider goes in the root layout so all Client Components share one client; suspense hooks are advised for streaming SSR.",
+      "quote": "It ensures all Client Components share the same Apollo Client instance through ApolloNextAppProvider. … For optimal streaming SSR, use suspense-enabled hooks like useSuspenseQuery and useFragment:",
+      "loc": {
+        "heading": "Step 2: Wrap root layout",
+        "lines": [
+          393,
+          397
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "Data preloaded with PreloadQuery fills the Client Components' cache and must be treated as client data, never read in Server Components; PreloadQuery uses a separate ApolloClient for this.",
+      "quote": "Important: Data fetched this way should be considered client data and never referenced in Server Components. PreloadQuery prevents mixing server data and client data by creating a separate ApolloClient instance.",
+      "loc": {
+        "heading": "Step 2: Consume with useSuspenseQuery in client components",
+        "lines": [
+          456,
+          456
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "PreloadQuery with useReadQuery is the advanced option to avoid request waterfalls.",
+      "quote": "For advanced use cases, you can use PreloadQuery with useReadQuery to avoid request waterfalls",
+      "loc": {
+        "heading": "Using with useReadQuery",
+        "lines": [
+          460,
+          460
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "Keep RSC and SSR queries separate because RSC results never update in the browser while SSR (client) queries follow cache changes.",
+      "quote": "Separate RSC and SSR queries: Avoid overlapping queries between RSC and SSR. RSC queries don't update in the browser, while SSR queries can update dynamically as the cache changes.",
+      "loc": {
+        "heading": "Important considerations",
+        "lines": [
+          585,
+          585
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "is staleTime: Infinity a reasonable choice?",
+      "facts": [
+        "F8",
+        "F22"
+      ],
+      "note": "the seed post sets staleTime Infinity for data copied into form state; the v5 SSR guide says Infinity avoids Server/Client drift but is probably not what a React Query user wants; different conditions"
+    },
+    {
+      "id": "X2",
+      "topic": "may Server Components and Client Components both use the same fetched data?",
+      "facts": [
+        "F25",
+        "F51",
+        "F49"
+      ],
+      "note": "TanStack allows split ownership if the two stay in sync but advises not rendering the server query result; Apollo forbids reading PreloadQuery data in RSC and says avoid overlapping RSC and SSR queries"
+    },
+    {
+      "id": "X3",
+      "topic": "which SWR version the App Router prefetch pattern needs",
+      "facts": [
+        "F30",
+        "F33"
+      ],
+      "note": "the page calls preload + cacheData the recommended RSC approach, yet the same page marks cacheData experimental and 2.5.0-beta.1 or later"
+    }
+  ]
+}

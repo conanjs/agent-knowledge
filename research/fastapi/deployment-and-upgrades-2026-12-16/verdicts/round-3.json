@@ -1,0 +1,1241 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (its one ✅ claim is judged as role 5, the strictest section it summarizes)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^fa-cli-doc]",
+      "url": "https://github.com/fastapi/fastapi/blob/0.168.1/docs/en/docs/fastapi-cli.md",
+      "cache": "cache/1cbdf4712a72.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI and its CLI",
+      "rank_basis": "tier B rule 2: FastAPI's own repository docs at tag 0.168.1"
+    },
+    {
+      "ref": "[^cli-src]",
+      "url": "https://github.com/fastapi/fastapi-cli/blob/0.0.34/src/fastapi_cli/cli.py",
+      "cache": "cache/d68c1364a2db.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "fastapi-cli",
+      "rank_basis": "tier B rule 2: fastapi-cli's own source at tag 0.0.34"
+    },
+    {
+      "ref": "[^fa-concepts]",
+      "url": "https://fastapi.tiangolo.com/deployment/concepts/",
+      "cache": "cache/95c8ae002056.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own docs site (fastapi.tiangolo.com); rank 1 for claims about FastAPI. Its description of Uvicorn --workers (C7) falls outside that scope and is rated rank 3 by class, which role 2 still allows"
+    },
+    {
+      "ref": "[^fa-versions]",
+      "url": "https://fastapi.tiangolo.com/deployment/versions/",
+      "cache": "cache/fccd27c646f0.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own docs site (fastapi.tiangolo.com); rank 1 for claims about FastAPI"
+    },
+    {
+      "ref": "[^fa-proxy]",
+      "url": "https://fastapi.tiangolo.com/advanced/behind-a-proxy/",
+      "cache": "cache/345e418cc696.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own docs site (fastapi.tiangolo.com); rank 1 for claims about FastAPI"
+    },
+    {
+      "ref": "[^fa-workers]",
+      "url": "https://fastapi.tiangolo.com/deployment/server-workers/",
+      "cache": "cache/e81ae07d5cdf.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own docs site (fastapi.tiangolo.com); rank 1 for claims about FastAPI"
+    },
+    {
+      "ref": "[^fa-docker]",
+      "url": "https://fastapi.tiangolo.com/deployment/docker/",
+      "cache": "cache/a17953ce5339.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own docs site (fastapi.tiangolo.com); rank 1 for claims about FastAPI. Its statement about what --proxy-headers makes Uvicorn do is about Uvicorn, outside that scope, and appears in role 6 only"
+    },
+    {
+      "ref": "[^fa-response]",
+      "url": "https://fastapi.tiangolo.com/advanced/custom-response/",
+      "cache": "cache/891f7e3e2ffb.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own docs site (fastapi.tiangolo.com); rank 1 for claims about FastAPI"
+    },
+    {
+      "ref": "[^fa-bench]",
+      "url": "https://fastapi.tiangolo.com/benchmarks/",
+      "cache": "cache/fe6a8d2fc861.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: the project's own docs site (fastapi.tiangolo.com); rank 1 for claims about FastAPI"
+    },
+    {
+      "ref": "[^fa-release]",
+      "url": "https://fastapi.tiangolo.com/release-notes/",
+      "cache": "cache/ec26c750570f.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "FastAPI",
+      "rank_basis": "tier B rule 2: FastAPI's official release notes"
+    },
+    {
+      "ref": "[^uv-deploy]",
+      "url": "https://uvicorn.dev/deployment/",
+      "cache": "cache/28a7a343bb97.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Uvicorn",
+      "rank_basis": "tier B rule 2: Uvicorn's own docs site (page title '- Uvicorn', repository link Kludex/uvicorn on the page); rank 1 for claims about Uvicorn"
+    },
+    {
+      "ref": "[^uv-settings]",
+      "url": "https://uvicorn.dev/settings/",
+      "cache": "cache/1e7d4ca810e1.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Uvicorn",
+      "rank_basis": "tier B rule 2: Uvicorn's own docs site (page title '- Uvicorn', repository link Kludex/uvicorn on the page); rank 1 for claims about Uvicorn"
+    },
+    {
+      "ref": "[^uv-behavior]",
+      "url": "https://uvicorn.dev/server-behavior/",
+      "cache": "cache/1b433e7d9b27.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Uvicorn",
+      "rank_basis": "tier B rule 2: Uvicorn's own docs site (page title '- Uvicorn', repository link Kludex/uvicorn on the page); rank 1 for claims about Uvicorn"
+    },
+    {
+      "ref": "[^uv-install]",
+      "url": "https://uvicorn.dev/installation/",
+      "cache": "cache/17f7b68d5633.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Uvicorn",
+      "rank_basis": "tier B rule 2: Uvicorn's own docs site (page title '- Uvicorn', repository link Kludex/uvicorn on the page); rank 1 for claims about Uvicorn"
+    },
+    {
+      "ref": "[^uv-server-src]",
+      "url": "https://github.com/Kludex/uvicorn/blob/0.57.0/uvicorn/server.py",
+      "cache": "cache/f4955371279a.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Uvicorn",
+      "rank_basis": "tier B rule 2: Uvicorn's own source at tag 0.57.0 (the uvicorn.dev pages link the Kludex/uvicorn repository)"
+    },
+    {
+      "ref": "[^uv-proxy-src]",
+      "url": "https://github.com/Kludex/uvicorn/blob/0.57.0/uvicorn/middleware/proxy_headers.py",
+      "cache": "cache/80d7725235d4.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Uvicorn",
+      "rank_basis": "tier B rule 2: Uvicorn's own source at tag 0.57.0 (the uvicorn.dev pages link the Kludex/uvicorn repository)"
+    },
+    {
+      "ref": "[^pydantic-why]",
+      "url": "https://docs.pydantic.dev/latest/why/",
+      "cache": "cache/f1a1b313a0ff.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "Pydantic",
+      "rank_basis": "tier B rule 2: Pydantic's own docs site"
+    },
+    {
+      "ref": "[^render]",
+      "url": "https://render.com/articles/fastapi-production-best-practices",
+      "cache": "cache/ec77c58ba095.txt",
+      "tier": "B",
+      "rank": 4,
+      "rank_basis": "tier B rule 4 (class): an engineering article by a hosting company about a framework it does not own; rank 4. Cited only in role 6"
+    },
+    {
+      "ref": "[^deerflow]",
+      "url": "https://github.com/bytedance/deer-flow/issues/6835",
+      "cache": "cache/c89351419c1b.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^disc-9018]",
+      "url": "https://github.com/fastapi/fastapi/discussions/9018",
+      "cache": "cache/b7fb39dcadb9.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^abit]",
+      "url": "https://abit.ee/en/soft/starlette-python-framework-100-fastapi-asgi-async-web-development-release-mcp-sdk-en",
+      "cache": "cache/5f5ff9f8a38b.txt",
+      "tier": "B",
+      "rank": 6,
+      "rank_basis": "tier B rule 4 (class): a general tech-news site, not Starlette's own release notes; unvetted, so rank 6. Cited only in role 6"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 56,
+    "checked_roles_1_5": 56,
+    "claims_role_6": 23,
+    "checked_role_6": 23,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "In production you start FastAPI with `fastapi run`, which turns auto-reload off and listens on `0.0.0.0` (line 15)",
+      "source": "[^fa-cli-doc]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Executing `fastapi run` starts FastAPI in production mode. By default, **auto-reload** is disabled. It also listens on the IP address `0.0.0.0`",
+      "note": "The page gives these as defaults ('By default'). The claim says `fastapi run` always does this, but `--reload` and `--host` exist (cli-src). The qualifier is dropped. The Summary takes the strictest role of the sections it summarizes (5.1/6.1)."
+    },
+    {
+      "id": "C2",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "FastAPI's deployment docs list the deployment concepts: security (HTTPS), running on startup, restarts, replication, memory, previous steps (line 21)",
+      "source": "[^fa-concepts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Some of the important concepts are: Security - HTTPS Running on startup Restarts Replication (the number of processes running) Memory Previous steps before starting",
+      "note": ""
+    },
+    {
+      "id": "C3",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "`fastapi run` passes host, port, reload, workers, root_path, proxy_headers and forwarded_allow_ips straight to `uvicorn.run()` (line 25)",
+      "source": "[^cli-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "uvicorn.run( app=import_string, host=host, port=port, reload=reload, ... workers=workers, root_path=root_path, proxy_headers=proxy_headers, forwarded_allow_ips=forwarded_allow_ips,",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "TLS termination proxy: the component that normally provides HTTPS, outside the application server (line 41)",
+      "source": "[^fa-concepts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "We also saw that HTTPS is normally provided by a component external to your application server, a TLS Termination Proxy.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Process manager: sets up the socket, starts several server processes, monitors aliveness, listens for signals to restart, shut down or change the count (line 43)",
+      "source": "[^uv-deploy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A process manager will handle the socket setup, start-up multiple server processes, monitor process aliveness, and listen for signals to provide for processes restarts, shutdowns, or dialing up and down",
+      "note": ""
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "pydantic-core is the separate package holding Pydantic's core validation logic, with validation for most types in Rust (line 46)",
+      "source": "[^pydantic-why]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Pydantic’s core validation logic is implemented in a separate package (pydantic-core), where validation for most types is implemented in Rust.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Only one process can listen on a port and IP; a single process listens and transmits to workers; with `uvicorn --workers` one process manager listens and starts workers (line 49)",
+      "source": "[^fa-concepts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there has to be a single process listening on a port that then transmits the communication to each worker process in some way. ... One Uvicorn process manager would listen on the IP and port",
+      "note": "The Uvicorn part is FastAPI's docs describing another project, so it falls outside the FastAPI rank_scope. Rated rank 3 by class for that part, which role 2 still allows."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "Processes normally do not share memory, so each process holds its own copy of what the code loads (line 50)",
+      "source": "[^fa-concepts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "And multiple processes normally don't share any memory. This means that each running process has its own things, variables, and memory.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "On a cluster, FastAPI's docs say you will probably want to handle replication at the cluster level instead of a process manager in each container (line 51)",
+      "source": "[^fa-docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "then you will probably want to handle replication at the cluster level instead of using a process manager (like Uvicorn with workers) in each container.",
+      "note": ""
+    },
+    {
+      "id": "C10",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Without a path argument, `fastapi run` tries main.py, app.py, api.py, app/main.py, app/app.py and app/api.py, in that order (line 57)",
+      "source": "[^cli-src]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "# Resolve import data with priority: CLI path/app > config entrypoint > auto-discovery",
+      "note": "The docstring lists the six files ('If no path is passed, it tries with'). Further down, the code tries them only when no entrypoint is configured (`[tool.fastapi] entrypoint` in pyproject.toml, or `--entrypoint`). The claim drops that condition."
+    },
+    {
+      "id": "C11",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "`fastapi dev` sets FASTAPI_ENV=development unless already set; `fastapi run` leaves FASTAPI_ENV unchanged (line 58)",
+      "source": "[^fa-cli-doc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "`fastapi run` currently leaves `FASTAPI_ENV` unchanged, so set it explicitly if your app needs to detect production mode.",
+      "note": ""
+    },
+    {
+      "id": "C12",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Uvicorn uses spawn not pre-fork, works on Windows; default manager restarts children that die, monitors via pipe, kills stuck ones (line 64)",
+      "source": "[^uv-deploy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "uvicorn does not use pre-fork, but uses spawn, which allows uvicorn's multiprocess manager to still work well on Windows.",
+      "note": ""
+    },
+    {
+      "id": "C13",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "On Unix, SIGHUP restarts workers one at a time with no dropped requests; SIGTTIN adds one, SIGTTOU removes one (line 65)",
+      "source": "[^uv-deploy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SIGHUP: Gracefully restart the workers one at a time with no dropped requests. ... SIGTTIN: Increase the number of worker processes by one.",
+      "note": ""
+    },
+    {
+      "id": "C14",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Workers mainly help with replication and a little with restarts (line 66)",
+      "source": "[^fa-workers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "using workers would mainly help with the replication part, and a little bit with the restarts, but you still need to take care of the others",
+      "note": ""
+    },
+    {
+      "id": "C15",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "SIGINT and SIGTERM are exit signals, plus SIGBREAK on Windows; a second SIGINT while exiting sets force_exit (line 70)",
+      "source": "[^uv-server-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if self.should_exit and sig == signal.SIGINT: self.force_exit = True ... else: self.should_exit = True",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Lame duck if timeout_lame_duck > 0, then stop accepting, shut down connections, wait bounded by timeout_graceful_shutdown, cancel on timeout (line 71)",
+      "source": "[^uv-server-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Stop accepting new connections. ... async with asyncio.timeout(self.config.timeout_graceful_shutdown): ... t.cancel(msg=\"Task cancelled, timeout graceful shutdown exceeded\")",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Last, it sends the lifespan shutdown event unless a forced exit was requested (line 72)",
+      "source": "[^uv-server-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "# Send the lifespan shutdown event, and wait for application shutdown. if not self.force_exit: await self.lifespan.shutdown()",
+      "note": ""
+    },
+    {
+      "id": "C18",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Uvicorn 0.57.0's ProxyHeadersMiddleware puts the original details back (line 76, with steps 1-4 as context)",
+      "source": "[^uv-proxy-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Modifies the `client` and `scheme` information so that they reference the connecting client, rather that the connecting proxy.",
+      "note": "Steps 1-4 all match the source: the trusted-host check, the two headers, setting the scheme, the right-to-left walk, the first entry when trust is `*`, and a `host:port` entry keeping its port (0 otherwise)."
+    },
+    {
+      "id": "C19",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Stripped-prefix proxy serves app under /api/v1; docs UI must fetch /api/v1/openapi.json and schema must declare server /api/v1 (line 86)",
+      "source": "[^fa-proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Because we have a proxy with a path prefix of /api/v1 for our app, the frontend needs to fetch the OpenAPI schema at /api/v1/openapi.json.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "`--root-path` supplies root_path, part of the ASGI scope; FastAPI builds default server from it; inserts it first in custom servers; root_path_in_servers=False turns that off (line 87)",
+      "source": "[^fa-proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you pass a custom list of servers and there's a root_path (because your API lives behind a proxy), FastAPI will insert a \"server\" with this root_path at the beginning of the list.",
+      "note": ""
+    },
+    {
+      "id": "C21",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Stripping is one way; 'probably in many cases' the default is no stripping; then the proxy calls the server at the same path (line 88)",
+      "source": "[^fa-proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Probably in many cases the default will be that the proxy doesn't have a stripped path prefix.",
+      "note": ""
+    },
+    {
+      "id": "C22",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "FastAPI's three serialization paths: response model -> Pydantic; none -> jsonable_encoder + JSONResponse; JSON response_class -> filtered, jsonable_encoder, standard json (line 92)",
+      "source": "[^fa-response]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you declare a Response Model FastAPI will use it to serialize the data to JSON, using Pydantic. If you don't declare a response model, FastAPI will use the jsonable_encoder",
+      "note": ""
+    },
+    {
+      "id": "C23",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Since 0.130.0 (2026-02-22), JSON serialized with Pydantic in Rust with a Pydantic return type or response model; '2x (or more)' (line 97)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Serialize JSON response with Pydantic (in Rust), when there's a Pydantic return type or response model. ... This results in 2x (or more) performance increase for JSON responses.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "## 3. How it works",
+      "role": 3,
+      "claim": "Returning a Response directly skips conversion even with a response_model, and is not documented in OpenAPI (line 99)",
+      "source": "[^fa-response]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you return a Response directly (or any subclass, like JSONResponse), the data won't be automatically converted (even if you declare a response_model)",
+      "note": ""
+    },
+    {
+      "id": "C25",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "The Dockerfile from FastAPI's Docker guide; requirements.txt copied first for the cache, code copied near the end (line 113)",
+      "source": "[^fa-docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The file with the package requirements won't change frequently. So, by copying only that file, Docker will be able to use the cache for that step.",
+      "note": ""
+    },
+    {
+      "id": "C26",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "`uvicorn main:app --host 0.0.0.0 --port 8080 --workers 4` logs PID 27365 for the parent and 27368, 27369, 27370, 27367 for workers (line 122)",
+      "source": "[^fa-workers]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "27365 for the parent process (this is the process manager) and one for each worker process: 27368, 27369, 27370, and 27367.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Traefik on 9999 strips /api/v1; both URLs answer the root_path JSON; docs fail at 8000/docs and work at 9999/api/v1/docs (line 130)",
+      "source": "[^fa-proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "And now open the URL with the port for Traefik, including the path prefix: http://127.0.0.1:9999/api/v1/app. We get the same response:",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Before --forwarded-allow-ips the redirect can point to http://localhost:8000/items/; the right target is https://mysuperapp.com/items/ (line 138)",
+      "source": "[^fa-proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But before setting the CLI Option --forwarded-allow-ips it could redirect to http://localhost:8000/items/.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "## 4. Worked examples",
+      "role": 4,
+      "claim": "Pin `fastapi[standard]>=0.112.0,<0.113.0` accepts 0.112.2; upgrade procedure: tests, upgrade and run tests, pin once passing (line 142)",
+      "source": "[^fa-versions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "that would mean that you would use the versions 0.112.0 or above, but less than 0.113.0, for example, a version 0.112.2 would still be accepted.",
+      "note": ""
+    },
+    {
+      "id": "C30",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "fastapi run defaults: host 0.0.0.0; port 8000 (PORT env); reload False; workers None, mutually exclusive with --reload; root-path ''; proxy-headers True; forwarded-allow-ips None (line 148)",
+      "source": "[^cli-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "help=\"Use multiple worker processes. Mutually exclusive with the --reload flag.\" ), ] = None,",
+      "note": ""
+    },
+    {
+      "id": "C31",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Settings via CLI, uvicorn.run() kwargs, or UVICORN_ env vars; CLI/run() take precedence; host 127.0.0.1, port 8000, workers $WEB_CONCURRENCY or 1, not with --reload (line 157)",
+      "source": "[^uv-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "CLI options and the arguments for uvicorn.run() take precedence over environment variables.",
+      "note": ""
+    },
+    {
+      "id": "C32",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "--proxy-headers enabled by default, X-Forwarded-Proto/For, trusts only forwarded-allow-ips; that option's values and default $FORWARDED_ALLOW_IPS else 127.0.0.1 and ::1; '*' trusts everything (line 158)",
+      "source": "[^uv-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Defaults to $FORWARDED_ALLOW_IPS if set. Otherwise, 127.0.0.1 and ::1 are trusted. The literal '*' means trust everything.",
+      "note": ""
+    },
+    {
+      "id": "C33",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Timeouts and queue: keep-alive 5 s; graceful-shutdown no default listed; lame-duck 0; backlog 2048; max-requests-jitter 0; worker-healthcheck 5 (lines 159-165)",
+      "source": "[^uv-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "--timeout-graceful-shutdown <int> - Maximum number of seconds to wait for graceful shutdown. After this timeout, the server will start terminating requests.",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "--limit-concurrency None, immediate 503, not queued or held in backlog; --limit-max-requests None, then process terminates, for use with a process manager against memory leaks (line 166)",
+      "source": "[^uv-behavior]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is a common misconception that requests refused by --limit-concurrency are held in the --backlog; they are not.",
+      "note": ""
+    },
+    {
+      "id": "C35",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "`pip install uvicorn` brings only h11 and click; `standard` adds six packages: uvloop, httptools, websockets, watchfiles, python-dotenv, PyYAML (line 170)",
+      "source": "[^uv-install]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The above will install Uvicorn with the minimal set of dependencies: h11 — Pure Python sans-io HTTP/1.1 implementation. click — Command line interface library.",
+      "note": ""
+    },
+    {
+      "id": "C36",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "uvloop is not compatible with Windows or PyPy, httptools not with PyPy (line 178)",
+      "source": "[^uv-settings]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The uvloop implementation provides greater performance, but is not compatible with Windows or PyPy.",
+      "note": ""
+    },
+    {
+      "id": "C37",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Always use the exec form of CMD; it lets FastAPI shut down gracefully and run lifespan cleanup (line 182)",
+      "source": "[^fa-docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Use the exec form so FastAPI can shut down gracefully and run the cleanup code in your lifespan dependencies.",
+      "note": ""
+    },
+    {
+      "id": "C38",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "One Uvicorn process per container on a cluster; a process manager adds unnecessary complexity; exceptions: simple app, Docker Compose; 'none of these are rules written in stone' (line 183)",
+      "source": "[^fa-docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You would want to have just a single Uvicorn process per container (but probably multiple containers).",
+      "note": ""
+    },
+    {
+      "id": "C39",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With several processes per container, keep total memory under what is available; for memory-heavy apps check usage and adjust containers per machine (line 184)",
+      "source": "[^fa-docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you run multiple processes per container you will have to make sure that the number of processes started doesn't consume more memory than what is available.",
+      "note": ""
+    },
+    {
+      "id": "C40a",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'In most cases' run previous steps once in a single process; in parallel a migration 'could cause conflicts'; repeatable steps are easier (line 185, first citation)",
+      "source": "[^fa-concepts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But in most cases, you will want to perform these steps only once.",
+      "note": ""
+    },
+    {
+      "id": "C40b",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "With replicated containers run previous steps first in a separate single-process container; on Kubernetes 'this would probably be an Init Container' (line 185, second citation)",
+      "source": "[^fa-docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you are using Kubernetes, this would probably be an Init Container.",
+      "note": "The page says 'you would probably want'. The claim's imperative sits under the sentence's 'In most cases' framing, so no modal was raised."
+    },
+    {
+      "id": "C41",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'As anyone can set these headers you must configure which clients you will trust'; use '*' only when every forwarded value can be trusted (line 186)",
+      "source": "[^uv-deploy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You should only set this when you know you can trust all values within the forwarded headers (e.g. because your proxies remove the existing headers before setting their own).",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Pin FastAPI to the latest version you know works; don't pin starlette, each FastAPI version uses the specific newer Starlette it needs (line 187)",
+      "source": "[^fa-versions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You shouldn't pin the version of starlette. Different versions of FastAPI will use a specific newer version of Starlette.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "FastAPI(root_path=...) deprecated since 0.146.0 (2026-10-18): 'Configure the server with fastapi run --root-path /api/v1 instead' (line 188)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The root_path parameter in FastAPI() is deprecated. Configure the server with fastapi run --root-path /api/v1 instead.",
+      "note": ""
+    },
+    {
+      "id": "C44",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "'If you want the maximum performance, use a Response Model and don't declare a response_class' (line 189)",
+      "source": "[^fa-response]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In short, if you want the maximum performance, use a Response Model and don't declare a response_class in the path operation decorator.",
+      "note": ""
+    },
+    {
+      "id": "C45",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "0.x because 'each version could potentially have breaking changes'; PATCH for bug fixes and non-breaking; breaking changes and features in MINOR (line 193)",
+      "source": "[^fa-versions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI also follows the convention that any \"PATCH\" version change is for bug fixes and non-breaking changes.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Python row: drops 3.8 in 0.125.0, 3.9 in 0.129.0, 3.10 in 0.162.6; 3.15 added in 0.162.3; the 0.125.0 note says dropping a Python version is marked breaking only for visibility (line 201)",
+      "source": "[^fa-release]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "Any Python 3.8 installer would just refuse to install the latest version of FastAPI and would only install 0.124.4. Only marking it as a \"breaking change\" to make it visible.",
+      "note": "The versions and dates all match. But the 0.125.0 note covers only the Python 3.8 drop. The claim turns it into a rule for any Python drop and uses it to explain the PATCH release 0.162.6, which the note does not cover. Wider scope."
+    },
+    {
+      "id": "C47",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Pydantic row: 0.100.0 v2 + v1; 0.119.0 deprecates v1; 0.126.0 drops v1, keeps pydantic.v1, min >=2.7.0; 0.127.0 warns; 0.128.0 drops pydantic.v1; 0.135.2 >=2.9.0 (line 202)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Drop support for Pydantic v1, keeping short temporary support for Pydantic v2's pydantic.v1. ... The minimum version of Pydantic installed is now pydantic >=2.7.0.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Starlette row: 0.128.3 re-implements on_event, starlette>=0.40.0,<1.0.0; 0.133.0 Starlette 1.0.0+; 0.134.0 floor >=0.46.0 (line 203)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This also upgrades Starlette from >=0.40.0 to >=0.46.0, as it's needed to properly unwrap and re-raise exceptions from exception groups.",
+      "note": ""
+    },
+    {
+      "id": "C49",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Packaging row: from 0.112.0 plain fastapi lacks standard deps; 0.129.2 ends fastapi-slim releases (line 204)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Now fastapi doesn't include those standard dependencies unless you install with pip install \"fastapi[standard]\".",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "0.131.0 (2026-02-22) deprecates ORJSONResponse and UJSONResponse under Breaking Changes (line 205)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "0.131.0 (2026-02-22) Breaking Changes Deprecate ORJSONResponse and UJSONResponse.",
+      "note": ""
+    },
+    {
+      "id": "C51",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "0.106.0 yield resources in background tasks unsupported; 0.110.0 requires re-raise after except, fixing growing memory (line 206)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Using resources from dependencies with yield in background tasks is no longer supported.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Request validation row: 0.132.0 strict content type; 0.148.0 validate_default; 0.151.0 null vs omitted; 0.155.0 removes **extra -> TypeError; 0.162.0 omitted bool form fields (line 207)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The deprecated **extra keyword arguments have been removed from Path, Query, Header, Cookie, Body, Form, and File. Unknown keyword arguments now raise TypeError.",
+      "note": ""
+    },
+    {
+      "id": "C53",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "App object row: 0.137.0 router.routes is a tree; 0.145.0 removes openapi_prefix and **extra; 0.146.0 deprecates root_path in FastAPI() (line 208)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Now router.routes is no longer a plain list of APIRoute objects, it can contain these intermediate objects that can contain additional routers, forming a tree.",
+      "note": ""
+    },
+    {
+      "id": "C54",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Runtime row: 0.142.0 OpenTelemetry; 0.143.0 opt-in exporter setup via FASTAPI_OTEL_AUTO_CONFIGURE=true or telemetry auto_configure; 0.162.4 AnyIO 4.1.0+ (line 209)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "set FASTAPI_OTEL_AUTO_CONFIGURE=true or use FastAPI(telemetry={\"auto_configure\": True}) to retain the previous behavior.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "## 5. Reference & invariants",
+      "role": 5,
+      "claim": "Latest row: 0.164.0/0.165.0 body size and form parsing limits; 0.166.0 lifespan dependencies; 0.168.0 context-manager dependencies; 0.168.1 docs only (line 210)",
+      "source": "[^fa-release]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "0.168.1 (2026-12-14) Docs Add an upgrade guide to the FastAPI skill.",
+      "note": ""
+    },
+    {
+      "id": "C56",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.1: fastapi dev auto-reload 'is resource-intensive ... only use it for development'; it also listens only on 127.0.0.1 (line 226)",
+      "source": "[^fa-cli-doc]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "By default, **auto-reload** is enabled, ... It also listens on the IP address `127.0.0.1`",
+      "note": "The page gives these as defaults of `fastapi dev`. The claim drops 'By default' and adds 'only'. Role 6, so SOFT_WARN."
+    },
+    {
+      "id": "C57",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.1: Render says pushing fastapi dev to a server 'often leads to dropped client requests, connection pool exhaustion, memory pressure, and broken OpenAPI schemas' (line 227)",
+      "source": "[^render]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Pushing that same setup to a remote server often leads to dropped client requests, connection pool exhaustion, memory pressure, and broken OpenAPI schemas.",
+      "note": ""
+    },
+    {
+      "id": "C58",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.2: `sh -c` left sh as PID 1 without SIGTERM handler; no 'Shutting down'; SIGKILL, exit 137, no lifespan teardown (line 234)",
+      "source": "[^deerflow]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "That leaves sh as the container's PID 1 with no SIGTERM handler, so the stop signal is dropped.",
+      "note": "A Rank 6 source, cited in role 6 only and presented as a reported incident."
+    },
+    {
+      "id": "C59",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.2: with exec, SIGTERM reaches Uvicorn, teardown runs, exit 143; init: true without exec did not fix it (line 235)",
+      "source": "[^deerflow]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "SIGTERM reaches uvicorn. It logs Shutting down, runs the lifespan teardown inside the grace period and exits by itself ... The exit code is 143",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.3 losing side: Docker guide says --proxy-headers 'will tell Uvicorn (through the FastAPI CLI) to trust the headers sent by that proxy' (line 238)",
+      "source": "[^fa-docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "add the option --proxy-headers, this will tell Uvicorn (through the FastAPI CLI) to trust the headers sent by that proxy",
+      "note": ""
+    },
+    {
+      "id": "C61",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.3: the proxy guide says by default the server 'won't interpret those headers' (line 242)",
+      "source": "[^fa-proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But for security, as the server doesn't know it is behind a trusted proxy, it won't interpret those headers.",
+      "note": ""
+    },
+    {
+      "id": "C62",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.4: Render calls '*' 'a critical vulnerability, allowing bad actors to spoof their IP address'; limit to private IPs/CIDRs of load balancers (line 248)",
+      "source": "[^render]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This is a critical vulnerability, allowing bad actors to spoof their IP address. Limit this configuration to the private IPs or CIDR blocks of your managed load balancers.",
+      "note": ""
+    },
+    {
+      "id": "C63",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.5 belief (Rank 6): FastAPI and Uvicorn 'both need to be set for nginx proxy to work properly' (line 251)",
+      "source": "[^disc-9018]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI and Uvicorn both have the root_path property and they both need to be set for nginx proxy to work properly.",
+      "note": ""
+    },
+    {
+      "id": "C64",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.5: FastAPI(root_path='/api/v1') gave /api/v1/api/v1/openapi.json 404; Lambda user with 'development' saw development/development/openapi.json until '/development' (line 252)",
+      "source": "[^disc-9018]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If I used root_path = \"development\" the docs endpoint would look up for the json file at development/development/openapi.json instead. Changing it to root_path = \"/development\" solved the problem.",
+      "note": ""
+    },
+    {
+      "id": "C65",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.6: Render calls root_path in FastAPI() 'a more robust, environment-agnostic approach' (line 257)",
+      "source": "[^render]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While the CLI flag works, a more robust, environment-agnostic approach is configuring root_path directly in code via the FastAPI() instantiation",
+      "note": ""
+    },
+    {
+      "id": "C66",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.7: one process per container gives 'more or less well-defined, stable, and limited amount of memory', usable as limits/requests (line 260)",
+      "source": "[^fa-docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you run a single process per container you will have a more or less well-defined, stable, and limited amount of memory consumed by each of those containers",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.7: Render: workers = cores 'fails as a default for async FastAPI'; memory roughly linear; 'Blindly matching workers to cores is what triggers OOM kills' (line 261)",
+      "source": "[^render]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It fails as a default for async FastAPI. One Uvicorn worker already handles many concurrent connections on a single event loop",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.8: parallel workers run the same migration; 'This causes locked tables and duplicated data' (line 265)",
+      "source": "[^render]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When multiple workers start in parallel, as explained in parallel startup concepts, they execute the same migration commands simultaneously. This causes locked tables and duplicated data.",
+      "note": ""
+    },
+    {
+      "id": "C69",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.9 side A: Uvicorn lists 'Run gunicorn -k uvicorn.workers.UvicornWorker for production'; Gunicorn 'probably the simplest way' (line 269)",
+      "source": "[^uv-deploy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Gunicorn is probably the simplest way to run and manage Uvicorn in a production setting.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.9 side B: tiangolo/uvicorn-gunicorn-fastapi deprecated; 'there's no reason to use a base Docker image' (line 270)",
+      "source": "[^fa-docker]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "But now that Uvicorn (and the fastapi command) support using --workers, there's no reason to use a base Docker image instead of building your own",
+      "note": ""
+    },
+    {
+      "id": "C71",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.9: uvicorn.workers 'is deprecated and will be removed'; use uvicorn-worker; --limit-concurrency 'not yet supported' under Gunicorn (line 271)",
+      "source": "[^uv-deploy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The uvicorn.workers module is deprecated and will be removed in a future release. You should use the uvicorn-worker package instead.",
+      "note": ""
+    },
+    {
+      "id": "C72",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.10: proxy guide lists X-Forwarded-For, -Proto and -Host (line 275)",
+      "source": "[^fa-proxy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The proxy headers are: X-Forwarded-For X-Forwarded-Proto X-Forwarded-Host",
+      "note": ""
+    },
+    {
+      "id": "C73",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.10: fastapi-cli help names X-Forwarded-Proto, -For and -Port (line 276)",
+      "source": "[^cli-src]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "help=\"Enable/Disable X-Forwarded-Proto, X-Forwarded-For, X-Forwarded-Port to populate remote address info.\"",
+      "note": ""
+    },
+    {
+      "id": "C74",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.11: Uvicorn's deployment page says 'the client's port will be set to 0' (line 281)",
+      "source": "[^uv-deploy]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Currently if the ProxyHeadersMiddleware is able to retrieve a trusted client value then the client's port will be set to 0.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.12: versions page still says pin Pydantic 'to any version above 1.0.0 that works for you' (line 284)",
+      "source": "[^fa-versions]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "You can pin Pydantic to any version above 1.0.0 that works for you.",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.13 (Rank 6): Starlette 1.0.0 on 2026-03-22 removed on_startup/on_shutdown, @app.route()/@app.websocket_route(), add_event_handler(); lifespan 'the only way' (line 292)",
+      "source": "[^abit]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "On March 22, 2026, version 1.0.0 finally landed. ... The lifespan parameter is now the only way.",
+      "note": "A Rank 6 source, labelled as such, in role 6 only."
+    },
+    {
+      "id": "C77",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.14: TechEmpower places FastAPI 'only below Starlette and Uvicorn themselves'; the page limits the claim (four limits) (line 295)",
+      "source": "[^fa-bench]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "FastAPI uses Starlette, so it cannot be faster than it.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6,
+      "claim": "6.15: 'probably better off using a Response Model than an orjson response'; no jsonable_encoder; same Rust mechanisms as orjson; custom Response subclass with render() for OPT_INDENT_2 (line 302)",
+      "source": "[^fa-response]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "And under the hood, Pydantic uses the same underlying Rust mechanisms as orjson to serialize to JSON, so you will already get the best performance with a response model.",
+      "note": ""
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Does --proxy-headers make Uvicorn trust a proxy?",
+      "winner": "[^cli-src] rank 1 + [^uv-settings] rank 1 + [^fa-proxy] rank 1",
+      "loser": "[^fa-docker] rank 1 (FastAPI docs describing Uvicorn behaviour, outside their scope)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.3)",
+      "ok": true
+    },
+    {
+      "topic": "Gunicorn with Uvicorn workers vs Uvicorn --workers for production",
+      "winner": "none: left open",
+      "loser": "[^uv-deploy] rank 1 vs [^fa-docker] rank 1",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.9: marked open conflict, each side with its source and rank)",
+      "ok": true
+    },
+    {
+      "topic": "Where to set root_path",
+      "winner": "[^fa-release] rank 1 (and [^fa-proxy] rank 1)",
+      "loser": "[^render] rank 4; [^disc-9018] rank 6",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.5, 6.6)",
+      "ok": true
+    },
+    {
+      "topic": "Which X-Forwarded-* headers are read",
+      "winner": "[^uv-proxy-src] rank 1",
+      "loser": "[^fa-proxy] rank 1 (X-Forwarded-Host); [^cli-src] help text rank 1 (X-Forwarded-Port)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.10)",
+      "ok": true
+    },
+    {
+      "topic": "Client port after X-Forwarded-For",
+      "winner": "[^uv-proxy-src] rank 1 (0.57.0 source)",
+      "loser": "[^uv-deploy] rank 1 (unversioned docs: port set to 0)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.11)",
+      "ok": true
+    },
+    {
+      "topic": "Pydantic compatibility ('any version above 1.0.0')",
+      "winner": "[^fa-release] rank 1",
+      "loser": "[^fa-versions] rank 1 (outdated)",
+      "where_loser_is": "## 6. Trade-offs, pitfalls & misconceptions (6.12)",
+      "ok": true
+    },
+    {
+      "topic": "PATCH releases are non-breaking vs 0.162.6 (a PATCH) listed under Breaking Changes",
+      "winner": "[^fa-release] rank 1 (the 0.125.0 note that a Python drop is marked breaking only for visibility)",
+      "loser": "[^fa-versions] rank 1 (PATCH = non-breaking)",
+      "where_loser_is": "reconciled inside ## 5. Reference & invariants (5.6, Python row) rather than in role 6; the reconciliation itself overstates its source (C46)",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## Summary",
+      "rule": "grounding",
+      "evidence": "C1: 'fastapi run, which turns auto-reload off and listens on 0.0.0.0'. The page gives these as defaults ('By default, auto-reload is disabled')."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 3. How it works",
+      "rule": "grounding",
+      "evidence": "C10: 3.1 step 1 says fastapi run tries the six files whenever no path argument is given. cli.py resolves 'CLI path/app > config entrypoint > auto-discovery', so it tries the files only when no entrypoint is configured."
+    },
+    {
+      "severity": "WARN",
+      "section": "## 5. Reference & invariants",
+      "rule": "grounding",
+      "evidence": "C46: the Python row of table 5.6 widens the 0.125.0 note, which covers only the Python 3.8 drop, into a rule for any Python drop, and uses it to explain the PATCH release 0.162.6."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "rule": "grounding",
+      "evidence": "C56: 6.1 drops 'By default' from the fastapi dev description and adds 'only' to 'listens on 127.0.0.1'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 2. Concept architecture",
+      "rule": "structure",
+      "evidence": "'How the parts fit' carries some mechanism (one process listens on the port and forwards to the workers; the Uvicorn manager starts the workers), which belongs in role 3. Example 4.5 is a pinning procedure, not a run with output."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## Summary",
+      "action": "Replace 'which turns auto-reload off and listens on `0.0.0.0`' with 'which by default turns auto-reload off and listens on `0.0.0.0`' ([^fa-cli-doc]: 'By default, **auto-reload** is disabled. It also listens on the IP address `0.0.0.0`')."
+    },
+    {
+      "section": "## 3. How it works",
+      "action": "In 3.1 step 1, write: 'With no path argument, no `--app` and no configured entrypoint (`[tool.fastapi] entrypoint` in pyproject.toml, or `--entrypoint`), `fastapi run` tries main.py, app.py, api.py, app/main.py, app/app.py and app/api.py' ([^cli-src]: 'priority: CLI path/app > config entrypoint > auto-discovery')."
+    },
+    {
+      "section": "## 5. Reference & invariants",
+      "action": "In table 5.6, Python row, limit the note to its own case: 'the 0.125.0 note says the Python 3.8 drop was marked as a breaking change only to make it visible, because a Python 3.8 installer simply gets 0.124.4'. Then state on its own, without attributing it to that note, that 0.162.6 is a PATCH release listed under Breaking Changes ([^fa-release])."
+    },
+    {
+      "section": "## 6. Trade-offs, pitfalls & misconceptions",
+      "action": "In 6.1 'Wrong', write 'By default its auto-reload is on ... and it listens on 127.0.0.1' instead of 'It also listens only on 127.0.0.1' ([^fa-cli-doc])."
+    },
+    {
+      "section": "## 2. Concept architecture",
+      "action": "Optional: move the port-sharing mechanism ('there has to be a single process listening on a port that then transmits ...') to 3.2, and keep in role 2 only that workers share one port through a manager."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 79,
+    "claims": 79,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -1,0 +1,929 @@
+{
+  "profile": "practitioner",
+  "question": "For Three.js r187 (npm three 0.187.0): how the project's manual and maintainers say to do it in practice: the responsive pattern (resize the drawing buffer to the canvas's display size, clientWidth * pixelRatio, update camera.aspect then updateProjectionMatrix), when to use setPixelRatio(window.devicePixelRatio) vs computing the size yourself, capping pixel ratio for HiDPI cost; rendering on demand (render only on change, with controls' change event and a request-render flag); a minimal loop with Timer; choosing near/far for depth precision; using attach to re-parent without moving. Concrete code from the r187 manual/examples with inputs and outputs.",
+  "terms": [],
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://threejs.org/manual/pages/responsive.html",
+      "cache": "cache/94d2a99915b7.txt",
+      "fetched": "2026-12-16T08:39:16Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S2",
+      "url": "https://threejs.org/manual/pages/rendering-on-demand.html",
+      "cache": "cache/5e5380f2a732.txt",
+      "fetched": "2026-12-16T08:39:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S3",
+      "url": "https://threejs.org/manual/pages/fundamentals.html",
+      "cache": "cache/6fe1f495f8e3.txt",
+      "fetched": "2026-12-16T08:39:17Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+      "seed": true,
+      "provenance_ref": null
+    },
+    {
+      "id": "S4",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "fetched": "2026-12-16T08:30:14Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official API docs on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/core/Object3D.js",
+      "cache": "cache/5ff5b4a68462.txt",
+      "fetched": "2026-12-16T08:39:43Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, source at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/examples/webgl_animation_keyframes.html",
+      "cache": "cache/1dec980cea6f.txt",
+      "fetched": "2026-12-16T08:40:53Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js repository, official example at tag r187)",
+      "seed": false,
+      "provenance_ref": null
+    },
+    {
+      "id": "S7",
+      "url": "https://threejs.org/manual/pages/cameras.html",
+      "cache": "cache/e43b526cac57.txt",
+      "fetched": "2026-12-16T08:39:18Z",
+      "tier": "B",
+      "rank": 1,
+      "rule": null,
+      "rank_basis": "tier B: project's own home (three.js official manual on threejs.org)",
+      "seed": false,
+      "provenance_ref": null
+    }
+  ],
+  "facts": [
+    {
+      "id": "F1",
+      "source": "S1",
+      "summary": "A canvas with no CSS defaults to 300x150 CSS pixels; the manual says the recommended way to size it is with CSS.",
+      "quote": "That canvas defaults to 300x150 CSS pixels in size. In the web platform the recommended way to set the size of something is to use CSS.",
+      "loc": {
+        "heading": "Responsive Design",
+        "lines": [
+          28,
+          31
+        ]
+      }
+    },
+    {
+      "id": "F2",
+      "source": "S1",
+      "summary": "To stop stretching, the camera's aspect is set from the canvas's display size, read from clientWidth and clientHeight.",
+      "quote": "To do that we need to set the aspect of the camera to the aspect of the canvas's display size. We can do that by looking at the canvas's clientWidth and clientHeight properties.",
+      "loc": {
+        "heading": "Responsive Design",
+        "lines": [
+          75,
+          78
+        ]
+      }
+    },
+    {
+      "id": "F3",
+      "source": "S1",
+      "summary": "The render loop code sets camera.aspect to clientWidth / clientHeight and then calls camera.updateProjectionMatrix().",
+      "quote": "camera.aspect = canvas.clientWidth / canvas.clientHeight; camera.updateProjectionMatrix();",
+      "loc": {
+        "heading": "Responsive Design",
+        "lines": [
+          85,
+          87
+        ]
+      }
+    },
+    {
+      "id": "F4",
+      "source": "S1",
+      "summary": "A canvas has a display size (set by CSS) and a pixel count (drawingbuffer size); in three.js the drawingbuffer size is set with renderer.setSize.",
+      "quote": "Canvas elements have 2 sizes. One size is the size the canvas is displayed on the page. That's what we set with CSS. The other size is the number of pixels in the canvas itself.",
+      "loc": {
+        "heading": "Responsive Design",
+        "lines": [
+          101,
+          103
+        ]
+      }
+    },
+    {
+      "id": "F5",
+      "source": "S1",
+      "summary": "The drawingbuffer size is called the drawingbuffer size and is set through renderer.setSize.",
+      "quote": "A canvas's internal size, its resolution, is often called its drawingbuffer size. In three.js we can set the canvas's drawingbuffer size by calling renderer.setSize.",
+      "loc": {
+        "heading": "Responsive Design",
+        "lines": [
+          109,
+          110
+        ]
+      }
+    },
+    {
+      "id": "F6",
+      "source": "S1",
+      "summary": "resizeRendererToDisplaySize compares canvas.width/height with clientWidth/clientHeight and calls renderer.setSize(width, height, false) only when they differ, returning whether it resized.",
+      "quote": "const needResize = canvas.width !== width || canvas.height !== height; if (needResize) { renderer.setSize(width, height, false); } return needResize;",
+      "loc": {
+        "heading": "Responsive Design",
+        "lines": [
+          122,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F7",
+      "source": "S1",
+      "summary": "The manual says to check before resizing because setting the canvas to the size it already has is best avoided.",
+      "quote": "Notice we check if the canvas actually needs to be resized. Resizing the canvas is an interesting part of the canvas spec and it's best not to set the same size if it's already the size we want.",
+      "loc": {
+        "heading": "Responsive Design",
+        "lines": [
+          129,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F8",
+      "source": "S1",
+      "summary": "The third argument false matters: by default setSize sets the canvas's CSS size, which the manual does not want because CSS should decide the display size.",
+      "quote": "It's important to pass false at the end. renderer.setSize by default sets the canvas's CSS size but doing so is not what we want.",
+      "loc": {
+        "heading": "Responsive Design",
+        "lines": [
+          133,
+          136
+        ]
+      }
+    },
+    {
+      "id": "F9",
+      "source": "S1",
+      "summary": "The aspect is updated only when resizeRendererToDisplaySize returns true, since aspect changes only when the display size changed.",
+      "quote": "Since the aspect is only going to change if the canvas's display size changed we only set the camera's aspect if resizeRendererToDisplaySize returns true.",
+      "loc": {
+        "heading": "Responsive Design",
+        "lines": [
+          155,
+          157
+        ]
+      }
+    },
+    {
+      "id": "F10",
+      "source": "S1",
+      "summary": "First HD-DPI option: do nothing special, the most common choice; a 3x device would need 9x the pixels, so heavy apps probably want 1x to avoid a slow frame rate.",
+      "quote": "The first one is just not to do anything special. This is arguably the most common. … For any heavy three.js app that's probably what you want otherwise you're likely to get a slow framerate.",
+      "loc": {
+        "heading": "Handling HD-DPI displays",
+        "lines": [
+          195,
+          210
+        ]
+      }
+    },
+    {
+      "id": "F11",
+      "source": "S1",
+      "summary": "A device ratio of 3x means 9 device pixels per non-HD-DPI pixel, so 9x the rendering work.",
+      "quote": "The current top of the line phones have an HD-DPI ratio of 3x meaning for every one pixel from a non-HD-DPI display those phones have 9 pixels. That means they have to do 9x the rendering.",
+      "loc": {
+        "heading": "Handling HD-DPI displays",
+        "lines": [
+          200,
+          203
+        ]
+      }
+    },
+    {
+      "id": "F12",
+      "source": "S1",
+      "summary": "renderer.setPixelRatio(window.devicePixelRatio) makes later setSize calls multiply the requested size by the ratio; the manual marks this way strongly not recommended.",
+      "quote": "renderer.setPixelRatio(window.devicePixelRatio); After that any calls to renderer.setSize will magically use the size you request multiplied by whatever pixel ratio you passed in. This is strongly NOT RECOMMENDED.",
+      "loc": {
+        "heading": "Handling HD-DPI displays",
+        "lines": [
+          219,
+          223
+        ]
+      }
+    },
+    {
+      "id": "F13",
+      "source": "S1",
+      "summary": "The alternative computes the drawing buffer size itself: Math.floor(clientWidth * devicePixelRatio) and the same for height, then setSize(width, height, false).",
+      "quote": "const pixelRatio = window.devicePixelRatio; const width = Math.floor( canvas.clientWidth * pixelRatio ); const height = Math.floor( canvas.clientHeight * pixelRatio );",
+      "loc": {
+        "heading": "Handling HD-DPI displays",
+        "lines": [
+          229,
+          231
+        ]
+      }
+    },
+    {
+      "id": "F14",
+      "source": "S1",
+      "summary": "The manual calls computing the size yourself objectively better, because post-processing, gl_FragCoord shaders, screenshots and GPU picking need the actual drawing buffer size, which setPixelRatio makes differ from the requested size.",
+      "quote": "This second way is objectively better. Why? Because it means I get what I ask for. There are many cases when using three.js where we need to know the actual size of the canvas's drawingBuffer.",
+      "loc": {
+        "heading": "Handling HD-DPI displays",
+        "lines": [
+          239,
+          241
+        ]
+      }
+    },
+    {
+      "id": "F15",
+      "source": "S1",
+      "summary": "With fractional OS UI scaling (e.g. 150%), width * devicePixelRatio no longer equals the physical resolution, which may cause excess GPU load, lower frame rates and high power use.",
+      "quote": "When using a fractional UI scaling factor on some operating system (eg: 150% on OSX or Linux) the assumption that the real physical resolution equals width * window.devicePixelRatio and height * window.devicePixelRatio no longer holds. This may lead to excessive GPU load, lower frame rates and high power consumption.",
+      "loc": {
+        "heading": "HD-DPI: Limiting maximum drawing buffer size",
+        "lines": [
+          260,
+          265
+        ]
+      }
+    },
+    {
+      "id": "F16",
+      "source": "S1",
+      "summary": "Suggested mitigation: cap the pixel count (default parameter 3840*2160) and scale both dimensions by sqrt(maxPixelCount / pixelCount) when over the cap.",
+      "quote": "function resizeRendererToDisplaySize(renderer, maxPixelCount=3840*2160) { … const renderScale = pixelCount > maxPixelCount ? Math.sqrt(maxPixelCount / pixelCount) : 1;",
+      "loc": {
+        "heading": "HD-DPI: Limiting maximum drawing buffer size",
+        "lines": [
+          270,
+          276
+        ]
+      }
+    },
+    {
+      "id": "F17",
+      "source": "S2",
+      "summary": "For a scene that does not animate, continuous rendering wastes device power and battery.",
+      "quote": "In that case rendering continuously is a waste of the devices power and if the user is on portable device it wastes the user's battery.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          19,
+          21
+        ]
+      }
+    },
+    {
+      "id": "F18",
+      "source": "S2",
+      "summary": "Render once at start, then only when something changes (assets loaded, data arriving, user settings or camera input).",
+      "quote": "The most obvious way to solve this is to render once at the start and then render only when something changes. Changes include textures or models finally loading, data arriving from some external source, the user adjusting a setting or the camera or giving other relevant input.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          23,
+          26
+        ]
+      }
+    },
+    {
+      "id": "F19",
+      "source": "S2",
+      "summary": "OrbitControls dispatch a change event whenever something changes; the manual listens with controls.addEventListener('change', render).",
+      "quote": "Fortunately the OrbitControls dispatch a change event anytime something changes. controls.addEventListener('change', render);",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          92,
+          95
+        ]
+      }
+    },
+    {
+      "id": "F20",
+      "source": "S2",
+      "summary": "Without a continuous loop, window resizes must also trigger a render.",
+      "quote": "now what we are not we need to render when the window changes size. window.addEventListener('resize', render);",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          99,
+          101
+        ]
+      }
+    },
+    {
+      "id": "F21",
+      "source": "S2",
+      "summary": "With enableDamping, render must call controls.update, so calling render directly from the change event would loop forever (update fires change, which calls render).",
+      "quote": "With enableDamping on we need to call controls.update in our render function so that the OrbitControls can continue to give us new camera settings as they smooth out the movement. But, that means we can't call render directly from the change event because we'll end up in an infinite loop.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          112,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F22",
+      "source": "S2",
+      "summary": "The fix: call render through requestAnimationFrame, but only if a frame is not already requested, tracked with a variable.",
+      "quote": "We can fix that by using requestAnimationFrame to call render but we need to make sure we only ask for a new frame if one has not already been requested which we can do by keeping a variable that tracks if we've already requested a frame.",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          119,
+          121
+        ]
+      }
+    },
+    {
+      "id": "F23",
+      "source": "S2",
+      "summary": "Code: render() resets renderRequested = false; requestRenderIfNotRequested sets it true and calls requestAnimationFrame(render) only when it was false; the controls' change event uses it.",
+      "quote": "+function requestRenderIfNotRequested() { if (!renderRequested) { renderRequested = true; requestAnimationFrame(render); } +} -controls.addEventListener('change', render); +controls.addEventListener('change', requestRenderIfNotRequested);",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          138,
+          146
+        ]
+      }
+    },
+    {
+      "id": "F24",
+      "source": "S2",
+      "summary": "The render function sets renderRequested = false at its start before resizing and rendering.",
+      "quote": "+let renderRequested = false; function render() { renderRequested = false;",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          123,
+          126
+        ]
+      }
+    },
+    {
+      "id": "F25",
+      "source": "S2",
+      "summary": "Resize and lil-gui onChange callbacks also use requestRenderIfNotRequested.",
+      "quote": "We should probably also use requestRenderIfNotRequested for resizing as well -window.addEventListener('resize', render); +window.addEventListener('resize', requestRenderIfNotRequested);",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          148,
+          151
+        ]
+      }
+    },
+    {
+      "id": "F26",
+      "source": "S2",
+      "summary": "The manual names map viewers, 3D editors, 3D graph generators and product catalogs as pages that might be better rendered on demand.",
+      "quote": "examples of pages that might be better rendering on demand would be say a map viewer, a 3d editor, a 3d graph generator, a product catalog, etc...",
+      "loc": {
+        "heading": "Rendering on Demand",
+        "lines": [
+          207,
+          209
+        ]
+      }
+    },
+    {
+      "id": "F27",
+      "source": "S3",
+      "summary": "Hello Cube camera: PerspectiveCamera(fov 75, aspect 2, near 0.1, far 5).",
+      "quote": "const fov = 75; const aspect = 2; // the canvas default const near = 0.1; const far = 5; const camera = new THREE.PerspectiveCamera(fov, aspect, near, far);",
+      "loc": {
+        "heading": "Next up we need a camera. We'll create a PerspectiveCamera.",
+        "lines": [
+          139,
+          143
+        ]
+      }
+    },
+    {
+      "id": "F28",
+      "source": "S3",
+      "summary": "fov is the vertical field of view in degrees, though most three.js angles are radians.",
+      "quote": "fov is short for field of view. In this case 75 degrees in the vertical dimension. Note that most angles in three.js are in radians but for some reason the perspective camera takes degrees.",
+      "loc": {
+        "heading": "Next up we need a camera. We'll create a PerspectiveCamera.",
+        "lines": [
+          145,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F29",
+      "source": "S3",
+      "summary": "The default canvas is 300x150 pixels, so the default aspect is 2.",
+      "quote": "by default a canvas is 300x150 pixels which makes the aspect 300/150 or 2.",
+      "loc": {
+        "heading": "Next up we need a camera. We'll create a PerspectiveCamera.",
+        "lines": [
+          150,
+          151
+        ]
+      }
+    },
+    {
+      "id": "F30",
+      "source": "S3",
+      "summary": "Anything nearer than near or farther than far is clipped (not drawn).",
+      "quote": "near and far represent the space in front of the camera that will be rendered. Anything before that range or after that range will be clipped (not drawn).",
+      "loc": {
+        "heading": "Next up we need a camera. We'll create a PerspectiveCamera.",
+        "lines": [
+          153,
+          155
+        ]
+      }
+    },
+    {
+      "id": "F31",
+      "source": "S3",
+      "summary": "The camera looks down -Z with +Y up, so the example moves it back to z = 2 to see a cube at the origin.",
+      "quote": "The camera defaults to looking down the -Z axis with +Y up. We'll put our cube at the origin so we need to move the camera back a little from the origin in order to see anything. camera.position.z = 2;",
+      "loc": {
+        "heading": "Next up we need a camera. We'll create a PerspectiveCamera.",
+        "lines": [
+          168,
+          172
+        ]
+      }
+    },
+    {
+      "id": "F32",
+      "source": "S3",
+      "summary": "The manual's minimal loop uses requestAnimationFrame, converts time to seconds, sets rotation from time, renders and requests the next frame.",
+      "quote": "function render(time) { time *= 0.001; // convert time to seconds cube.rotation.x = time; cube.rotation.y = time; renderer.render(scene, camera); requestAnimationFrame(render); } requestAnimationFrame(render);",
+      "loc": {
+        "heading": "Next up we need a camera. We'll create a PerspectiveCamera.",
+        "lines": [
+          237,
+          247
+        ]
+      }
+    },
+    {
+      "id": "F33",
+      "source": "S3",
+      "summary": "requestAnimationFrame passes the time since page load in milliseconds; the manual converts it to seconds.",
+      "quote": "requestAnimationFrame passes the time since the page loaded to our function. That time is passed in milliseconds.",
+      "loc": {
+        "heading": "Next up we need a camera. We'll create a PerspectiveCamera.",
+        "lines": [
+          255,
+          256
+        ]
+      }
+    },
+    {
+      "id": "F34",
+      "source": "S3",
+      "summary": "Output of the loop: rotations are radians, so the cube turns once per axis in about 6.28 seconds.",
+      "quote": "These rotations are in radians. There are 2 pi radians in a circle so our cube should turn around once on each axis in about 6.28 seconds.",
+      "loc": {
+        "heading": "Next up we need a camera. We'll create a PerspectiveCamera.",
+        "lines": [
+          259,
+          262
+        ]
+      }
+    },
+    {
+      "id": "F35",
+      "source": "S4",
+      "summary": "The r187 docs advise always defining the animation loop with setAnimationLoop rather than requestAnimationFrame, for best compatibility.",
+      "quote": "Applications are advised to always define the animation loop with this method and not manually with requestAnimationFrame() for best compatibility.",
+      "loc": {
+        "heading": ".setAnimationLoop( callback : onAnimationCallback )",
+        "lines": [
+          711,
+          715
+        ]
+      }
+    },
+    {
+      "id": "F36",
+      "source": "S4",
+      "summary": "setSize resizes the canvas taking the device pixel ratio into account and sets the viewport; updateStyle false prevents style changes; updateStyle defaults to true.",
+      "quote": "Resizes the output canvas to (width, height) with device pixel ratio taken into account, and also sets the viewport to fit that size, starting in (0, 0). Setting updateStyle to false prevents any style changes to the output canvas.",
+      "loc": {
+        "heading": ".setSize( width : number, height : number, updateStyle : boolean )",
+        "lines": [
+          911,
+          913
+        ]
+      }
+    },
+    {
+      "id": "F37",
+      "source": "S4",
+      "summary": "setSize's width and height are in logical pixels; updateStyle default is true.",
+      "quote": "The width in logical pixels. … Whether to update the style attribute of the canvas or not. Default is true.",
+      "loc": {
+        "heading": ".setSize( width : number, height : number, updateStyle : boolean )",
+        "lines": [
+          918,
+          934
+        ]
+      }
+    },
+    {
+      "id": "F38",
+      "source": "S4",
+      "summary": "setDrawingBufferSize gives the drawing buffer size formula: width * pixelRatio by height * pixelRatio.",
+      "quote": "The size of the drawing buffer is computed with this formula: size.x = width * pixelRatio; size.y = height * pixelRatio;",
+      "loc": {
+        "heading": ".setDrawingBufferSize( width : number, height : number, pixelRatio : number )",
+        "lines": [
+          758,
+          762
+        ]
+      }
+    },
+    {
+      "id": "F39",
+      "source": "S4",
+      "summary": "setPixelRatio sets the pixel ratio and resizes the canvas if necessary.",
+      "quote": "Sets the given pixel ratio and resizes the canvas if necessary.",
+      "loc": {
+        "heading": ".setPixelRatio( value : number )",
+        "lines": [
+          821,
+          823
+        ]
+      }
+    },
+    {
+      "id": "F40",
+      "source": "S4",
+      "summary": "getDrawingBufferSize returns the drawing buffer size in physical pixels, honoring the pixel ratio.",
+      "quote": "Returns the drawing buffer size in physical pixels. This method honors the pixel ratio.",
+      "loc": {
+        "heading": ".getDrawingBufferSize( target : Vector2 ) : Vector2",
+        "lines": [
+          455,
+          457
+        ]
+      }
+    },
+    {
+      "id": "F41",
+      "source": "S4",
+      "summary": "The logarithmicDepthBuffer option may be needed for huge scale differences; it uses gl_FragDepth if available, which disables Early Fragment Test and can cost performance; it is ignored with a reversed depth buffer; default false.",
+      "quote": "Whether to use a logarithmic depth buffer. It may be necessary to use this if dealing with huge differences in scale in a single scene. Note that this setting uses gl_FragDepth if available which disables the Early Fragment Test optimization and can cause a decrease in performance. It is ignored when a reversed depth buffer is in use.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          1379,
+          1383
+        ]
+      }
+    },
+    {
+      "id": "F42",
+      "source": "S4",
+      "summary": "The reversedDepthBuffer option requires EXT_clip_control and is described as faster and more accurate than the logarithmic depth buffer; default false.",
+      "quote": "Whether to use a reverse depth buffer. Requires the EXT_clip_control extension. This is a more faster and accurate version than logarithmic depth buffer. Default is false.",
+      "loc": {
+        "heading": ".Options",
+        "lines": [
+          1392,
+          1395
+        ]
+      }
+    },
+    {
+      "id": "F43",
+      "source": "S4",
+      "summary": "The renderer's reversedDepthBuffer property is true only if requested and the context supports EXT_clip_control.",
+      "quote": "true if reversedDepthBuffer was set to true in the constructor and the rendering context supports EXT_clip_control.",
+      "loc": {
+        "heading": "Properties",
+        "lines": [
+          1112,
+          1113
+        ]
+      }
+    },
+    {
+      "id": "F44",
+      "source": "S5",
+      "summary": "attach() adds an object as a child while keeping its world transform; it does not support scene graphs with non-uniformly-scaled nodes.",
+      "quote": "Adds the given 3D object as a child of this 3D object, while maintaining the object's world transform. This method does not support scene graphs having non-uniformly-scaled nodes(s).",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher {",
+        "lines": [
+          877,
+          878
+        ]
+      }
+    },
+    {
+      "id": "F45",
+      "source": "S5",
+      "summary": "attach() updates world matrices, multiplies the inverse of the new parent's matrixWorld by the old parent's matrixWorld, applies that to the object, then removes it from the old parent and pushes it into this.children.",
+      "quote": "this.updateWorldMatrix( true, false ); _m1.copy( this.matrixWorld ).invert(); if ( object.parent !== null ) { object.parent.updateWorldMatrix( true, false ); _m1.multiply( object.parent.matrixWorld ); } object.applyMatrix4( _m1 ); object.removeFromParent(); object.parent = this; this.children.push( object );",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher {",
+        "lines": [
+          891,
+          907
+        ]
+      }
+    },
+    {
+      "id": "F46",
+      "source": "S5",
+      "summary": "add() removes any current parent of the added object, since an object can have at most one parent.",
+      "quote": "Adds the given 3D object as a child to this 3D object. An arbitrary number of objects may be added. Any current parent on an object passed in here will be removed, since an object can have at most one parent.",
+      "loc": {
+        "heading": "class Object3D extends EventDispatcher {",
+        "lines": [
+          748,
+          750
+        ]
+      }
+    },
+    {
+      "id": "F47",
+      "source": "S6",
+      "summary": "The r187 example creates a THREE.Timer and connects it to document (Page Visibility API).",
+      "quote": "const timer = new THREE.Timer(); timer.connect( document );",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          61,
+          62
+        ]
+      }
+    },
+    {
+      "id": "F48",
+      "source": "S6",
+      "summary": "The r187 example calls renderer.setPixelRatio(window.devicePixelRatio) and then setSize(window.innerWidth, window.innerHeight) with the default updateStyle.",
+      "quote": "renderer.setPixelRatio( window.devicePixelRatio ); renderer.setSize( window.innerWidth, window.innerHeight );",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          69,
+          70
+        ]
+      }
+    },
+    {
+      "id": "F49",
+      "source": "S6",
+      "summary": "The example camera is PerspectiveCamera(40, window aspect, near 1, far 100).",
+      "quote": "const camera = new THREE.PerspectiveCamera( 40, window.innerWidth / window.innerHeight, 1, 100 );",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          93,
+          93
+        ]
+      }
+    },
+    {
+      "id": "F50",
+      "source": "S6",
+      "summary": "The example starts its loop with renderer.setAnimationLoop(animate) once the model has loaded.",
+      "quote": "renderer.setAnimationLoop( animate );",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          116,
+          116
+        ]
+      }
+    },
+    {
+      "id": "F51",
+      "source": "S6",
+      "summary": "On window resize the example sets camera.aspect from innerWidth/innerHeight, calls updateProjectionMatrix, then renderer.setSize(innerWidth, innerHeight).",
+      "quote": "window.onresize = function () { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize( window.innerWidth, window.innerHeight ); };",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          124,
+          131
+        ]
+      }
+    },
+    {
+      "id": "F52",
+      "source": "S6",
+      "summary": "Each frame the example calls timer.update(), reads timer.getDelta(), advances the mixer by delta, updates the damped controls, and renders.",
+      "quote": "function animate() { timer.update(); const delta = timer.getDelta(); mixer.update( delta ); controls.update(); stats.update(); renderer.render( scene, camera ); }",
+      "loc": {
+        "heading": "<script type=\"module\">",
+        "lines": [
+          133,
+          147
+        ]
+      }
+    },
+    {
+      "id": "F53",
+      "source": "S7",
+      "summary": "A PerspectiveCamera frustum is defined by near (front), far (end), fov (height at near) and aspect (width = height times aspect).",
+      "quote": "A PerspectiveCamera defines its frustum based on 4 properties. near defines where the front of the frustum starts. far defines where it ends.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          38,
+          39
+        ]
+      }
+    },
+    {
+      "id": "F54",
+      "source": "S7",
+      "summary": "Whenever the camera's settings change, updateProjectionMatrix must be called; the example wires it to the GUI's onChange.",
+      "quote": "Anytime the camera's settings change we need to call the camera's updateProjectionMatrix function",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          87,
+          88
+        ]
+      }
+    },
+    {
+      "id": "F55",
+      "source": "S7",
+      "summary": "Depth precision is limited and spread between near and far, fine near the camera and coarse far away, which is why near should not be tiny and far huge.",
+      "quote": "The reason is your GPU only has so much precision to decide if something is in front or behind something else. That precision is spread out between near and far. Worse, by default the precision close the camera is detailed and the precision far from the camera is coarse.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          289,
+          292
+        ]
+      }
+    },
+    {
+      "id": "F56",
+      "source": "S7",
+      "summary": "Worked example: fov 45, near 0.00001, far 100 with 20 spheres in a row produces z fighting.",
+      "quote": "const fov = 45; const aspect = 2; // the canvas default -const near = 0.1; +const near = 0.00001; const far = 100;",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          315,
+          319
+        ]
+      }
+    },
+    {
+      "id": "F57",
+      "source": "S7",
+      "summary": "The manual names the result z fighting: the GPU lacks precision to decide which pixels are in front.",
+      "quote": "This is an example of z fighting where the GPU on your computer does not have enough precision to decide which pixels are in front and which pixels are behind.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          331,
+          332
+        ]
+      }
+    },
+    {
+      "id": "F58",
+      "source": "S7",
+      "summary": "One fix shown is logarithmicDepthBuffer: true in the WebGLRenderer constructor.",
+      "quote": "We can do that by enabling logarithmicDepthBuffer when we create the WebGLRenderer",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          337,
+          338
+        ]
+      }
+    },
+    {
+      "id": "F59",
+      "source": "S7",
+      "summary": "The manual says the logarithmic depth buffer works only on certain GPUs (almost no mobile as of September 2018) and can be significantly slower.",
+      "quote": "That reason is because only certain GPUs support it. As of September 2018 almost no mobile devices support this solution whereas most desktops do. Another reason not to choose this solution is it can be significantly slower than the standard solution.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          352,
+          357
+        ]
+      }
+    },
+    {
+      "id": "F60",
+      "source": "S7",
+      "summary": "Even with the logarithmic depth buffer, resolution stays limited if near shrinks or far grows further.",
+      "quote": "Even with this solution there is still limited resolution. Make near even smaller or far even bigger and you'll eventually run into the same issues.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          359,
+          360
+        ]
+      }
+    },
+    {
+      "id": "F61",
+      "source": "S7",
+      "summary": "Rule from the manual: set near as far from the camera and far as close to it as possible without things disappearing.",
+      "quote": "Set near as far away from the camera as you can and not have things disappear. Set far as close to the camera as you can and not have things disappear.",
+      "loc": {
+        "heading": "Cameras",
+        "lines": [
+          363,
+          365
+        ]
+      }
+    }
+  ],
+  "conflicts": [
+    {
+      "id": "X1",
+      "topic": "setPixelRatio(window.devicePixelRatio) or compute the drawing buffer size yourself?",
+      "facts": [
+        "F12",
+        "F14",
+        "F48"
+      ],
+      "note": "The responsive manual calls setPixelRatio strongly not recommended; the r187 keyframes example uses setPixelRatio(window.devicePixelRatio) with setSize(innerWidth, innerHeight)."
+    },
+    {
+      "id": "X2",
+      "topic": "setSize updateStyle: pass false or keep the default?",
+      "facts": [
+        "F8",
+        "F51",
+        "F37"
+      ],
+      "note": "The manual insists on setSize(w, h, false) so CSS sizes the canvas; the r187 example resizes from window.innerWidth/innerHeight with the default updateStyle true."
+    },
+    {
+      "id": "X3",
+      "topic": "requestAnimationFrame loop or setAnimationLoop?",
+      "facts": [
+        "F32",
+        "F23",
+        "F35",
+        "F50"
+      ],
+      "note": "The manual pages loop and render on demand with requestAnimationFrame; the r187 WebGLRenderer docs advise always using setAnimationLoop, as the r187 example does."
+    },
+    {
+      "id": "X4",
+      "topic": "logarithmic depth buffer support, cost and alternatives",
+      "facts": [
+        "F59",
+        "F41",
+        "F42"
+      ],
+      "note": "The manual (dated September 2018) says few mobile GPUs support it; the r187 docs give the cost as gl_FragDepth disabling Early Fragment Test and offer reversedDepthBuffer (EXT_clip_control), which the manual does not mention."
+    }
+  ]
+}

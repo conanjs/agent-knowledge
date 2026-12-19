@@ -36,7 +36,7 @@ Every rule below is checked by `evaluate-research.mjs ledger`; an **error** fail
 |---|---|
 | any | Only the keys shown above. Any other key is an error: a drafted section has no place in a ledger |
 | `profile` | One of `taxonomy`, `ground-truth`, `practitioner`, `pitfall`, and the same as the file name |
-| `sources[]` | At most the cap (`--cap`, 4 by default; the orchestrator passes another when `plan.md` sets one), not counting `seed: true` sources (V's `seed_sources`, design §1.5) |
+| `sources[]` | At most the cap (`--cap`, 4 by default; the orchestrator passes another when `plan.md` sets one, for every profile or as `--cap <profile>=<n>` for one), not counting `seed: true` sources (V's `seed_sources`, design §1.5) |
 | `url`, `cache`, `fetched` | Copied from the page's entry in `sources.json`, which `fetch-source.mjs` wrote (status 200). The cache file still has the SHA-256 it was saved with, so a page edited after fetching is an error |
 | `tier`, `rank`, `rule` | From `classify-source.mjs`: a tier A source carries the rule's rank and rule. A tier B source has the worker's rank, 1 to 6 (the tier B guide of design §2.1), and `rule: null` |
 | `part` | `"comments"` only: this source is the reader comments of a page (below `comments_from_line`, which `fetch-source.mjs` records in `sources.json` and marks in the page with `=== READER COMMENTS BELOW (Rank 6: unvetted) ===`). It has the page's `url`, `cache` and `fetched`, rank 6 whatever the page's rule gives the article, and does not count against the cap. A quote at or below that line must cite such a source, and only such a quote may |
