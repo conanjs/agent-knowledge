@@ -26,6 +26,7 @@ Feature: Code-probe harness
     And the file "run/verdicts/round-1.harness.json" has a line containing '"block_sha":'
     And the file "run/verdicts/round-1.harness.json" has a line containing '"kernel": "'
     And the file "run/verdicts/round-1.harness.json" has a line containing '"timeout": 10,'
+    And the file "run/verdicts/round-1.harness.json" has a line containing '"sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=64m --cpus 1 --memory 512m --pids-limit 128 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"'
 
   Scenario Outline: An app runtime has its own image with the packages built in, and raises the sandbox's time limit
     Given the base fixture tree of "run-code-harness"
@@ -54,6 +55,27 @@ Feature: Code-probe harness
       | typeorm1  | kb-probe-typeorm1:1.1.4-pg18.7 | 30      |
       | pnpm12    | kb-probe-pnpm12:12.21.0        | 60      |
       | nestauth1 | kb-probe-nestauth1:1.0.0       | 120     |
+      | browser1  | kb-probe-browser1:1.66.1       | 180     |
+
+  Scenario: The browser runtime gets the same sandbox as every runtime, with only its limits raised
+    Given the base fixture tree of "run-code-harness"
+    And in "run/doc.md", `c verify id=probe-05 runtime=c` becomes `js verify id=probe-05 runtime=browser1`
+    When the tool runs with arguments:
+      """
+      run
+      {root}/run
+      1
+      """
+    Then it exits with 1 and prints:
+      """
+      probe-01 | node24 | verify stdout:{} | pass (exit 0)
+      probe-02 | node24 | verify throws:TypeError | fail (exit 0)
+      probe-03 | node24 | syntax-only | pass (exit 0)
+      probe-04 | node24 | verify stdout:hi there | pass (exit 0)
+      probe-05 | browser1 | verify exit:0 | not_run
+      probes: 5 | pass 3 | fail 1 | mixed 0 | not_run 1
+      """
+    And the file "run/verdicts/round-1.harness.json" has a line containing '"sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"'
 
   Scenario: Without Docker every probe is not_run and the harness exits with 3
     Given the base fixture tree of "run-code-harness-no-docker"
