@@ -3,8 +3,8 @@ schema: deep-dive/v1
 topic: threejs/textures-color-and-assets
 status: draft
 applies-to: ["three r187 (npm three 0.187.0)", "glTF 2.0", "glTF Transform (docs fetched 2026-12-16)"]
-last-updated: 2026-12-16
-synthesized-into: []
+last-updated: 2026-12-19
+synthesized-into: [threejs/textures-color-and-assets/color-management.md, threejs/textures-color-and-assets/load-a-gltf-model.md, threejs/textures-color-and-assets/textures-and-loaders-reference.md]
 tags: [threejs, texture, color-management, srgb, tone-mapping, loaders, gltf, glb, ktx2, basis-universal, draco, meshopt]
 ranked-sources: true
 ---
@@ -13,7 +13,6 @@ ranked-sources: true
 
 ## Summary
 **TL;DR:** A three.js `Texture` is an image plus the settings that tell the GPU how to sample it. In the r187 source its `colorSpace` defaults to `NoColorSpace`, and a texture that holds color data should be labelled with `SRGBColorSpace` (or `LinearSRGBColorSpace`) ✅[^texsrc]. Lighting runs in a linear working color space, Linear-sRGB. The conversion to the output color space is defined by `renderer.outputColorSpace`, and with post-processing it requires `OutputPass` ✅[^cmman]. glTF is the asset format the project recommends ✅[^faq]. `GLTFLoader` loads it, with a `DRACOLoader`, a Meshopt decoder or a `KTX2Loader` attached for compressed content (§3.5).
-**Known issues:** the independent judge failed round 3 of 3. Three claims are marked ⚠️ unverified: the §1 remark that images are the heaviest thing to load (the source speaks of memory), the §5.4 remark about the r187 source comment (cited to the wrong page), and the §6.2 Meshopt workflow advice (drops the source's "generally"). Status stays draft until they are fixed and re-judged.
 **Use this when:** you load images or glTF/GLB models into three.js r187 and need to know any of these:
 - why colors come out washed out, too dark or upside down;
 - why a compressed model or texture fails to decode;
@@ -32,7 +31,7 @@ Not covered: materials, lights and environment maps beyond what loading needs, a
 
 ## 1. Mental model
 
-**The problem.** Images are often the heaviest thing a three.js app loads: textures are "often the part of a three.js app that use the most memory" ⚠️ unverified (the judge found that the cited manual speaks of memory, not of what is heaviest to load; see [^texman]). They also carry color in different encodings. Lighting must generally be computed in a linear color space, but input textures and the final rendered image generally use the nonlinear sRGB color space ✅[^cmman].
+**The problem.** Images often take more memory than anything else in a three.js app: textures are "often the part of a three.js app that use the most memory" ✅[^texman]. They also carry color in different encodings. Lighting must generally be computed in a linear color space, but input textures and the final rendered image generally use the nonlinear sRGB color space ✅[^cmman].
 
 **The thesis.** Treat every image you load as data with a declared meaning, and declare it when you load it:
 - A *color* image, such as a base color map or a JPEG photo, is labelled `SRGBColorSpace`.
@@ -269,7 +268,7 @@ On a `CompressedTexture`, `flipY` and `generateMipmaps` are read-only and defaul
 
 ### 5.4 Rules for textures and color
 
-- From the `Texture` API docs (live site; the r187 source comment for `colorSpace` has the same wording) ⚠️ unverified (the judge found that the cited API page cannot back the remark about the source comment, which only the r187 `Texture.js` shows; see [^tex]).
+- From the `Texture` API docs (live site) ✅[^tex]; the r187 `Texture.js` doc comment for `colorSpace` has the same wording as the first rule ✅[^texsrc].
   - textures containing color data **should** be annotated with `SRGBColorSpace` or `LinearSRGBColorSpace`;
   - if `repeat` is greater than 1 in a direction, the matching wrap parameter **should** be `RepeatWrapping` or `MirroredRepeatWrapping` to get tiling.
 - Non-color textures (`.normalMap`, `.roughnessMap`) generally use the default `NoColorSpace`; in rare cases non-color data may use another nonlinear encoding for technical reasons. Colors written to a WebGL canvas for display **should** be in the sRGB color space ✅[^cmman].
@@ -379,7 +378,7 @@ Source: the Migration Guide sections "r49 → r50" through "184 → 185"; the sa
 
 ### 6.2 Trade-offs
 
-- **Draco or Meshopt.** Meshopt has a lightweight decoder with very fast runtime decompression, suits models of any size, and is lossy. So compress as the last stage of the art workflow and keep the uncompressed originals. Its full size benefit needs gzip, brotli or another lossless compression on top ⚠️ unverified (the judge found that the source says compression should *generally* be the last stage, a qualifier this sentence drops; see [^gtmo]). Draco needs its decoder files served (§5.5, §6.1).
+- **Draco or Meshopt.** Meshopt has a lightweight decoder with very fast runtime decompression, suits models of any size, and is lossy. So compression should generally be the last stage of the art workflow, and the uncompressed originals should be kept. Its full size benefit needs gzip, brotli or another lossless compression on top ✅[^gtmo]. Draco needs its decoder files served (§5.5, §6.1).
 - **KTX2: UASTC or ETC1S, and no fallback.** ETC1S may give poor results on 3-component (RGB) normal maps and on occlusion, roughness and metalness maps. The larger UASTC option often avoids this, which is why §4.5 compresses those slots with UASTC. glTF Transform's docs say that when the tool adds `KHR_texture_basisu`, the extension should always be required, and that the tool does not support writing PNG or JPEG fallbacks. The same page describes a required extension as telling the client whether it is OK to load the asset when the extension is not recognized ✅[^gtbu]. None of the saved sources give measured sizes or decode times.
 
 ### 6.3 Conflicts and outdated advice
@@ -407,7 +406,7 @@ All three sources are Rank 1, so this doc states only the U and V mapping (§5.1
 
 ## References
 - [Texture](https://threejs.org/docs/pages/Texture.html) — three.js authors, living. Rank 1. Backs: §2, §3.1, §3.2, §5.1, §5.4, §6. [^tex]
-- [src/textures/Texture.js at r187](https://github.com/mrdoob/three.js/blob/r187/src/textures/Texture.js) — three.js authors, 2026. Rank 1. Backs: Summary, §5.1, §6.1, §6.3. [^texsrc]
+- [src/textures/Texture.js at r187](https://github.com/mrdoob/three.js/blob/r187/src/textures/Texture.js) — three.js authors, 2026. Rank 1. Backs: Summary, §5.1, §5.4, §6.1, §6.3. [^texsrc]
 - [src/constants.js at r187](https://github.com/mrdoob/three.js/blob/r187/src/constants.js) — three.js authors, 2026. Rank 1. Backs: §5.2. [^const]
 - [src/math/ColorManagement.js at r187](https://github.com/mrdoob/three.js/blob/r187/src/math/ColorManagement.js) — three.js authors, 2026. Rank 1. Backs: §2, §3.3, §4.4. [^cmsrc]
 - [Color management (manual)](https://threejs.org/manual/pages/color-management.html) — three.js authors, living. Rank 1. Backs: Summary, §1, §3.3, §4.4, §5.4, §6. [^cmman]

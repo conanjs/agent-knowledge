@@ -15,7 +15,7 @@ Textures, color management and tone mapping, loaders, glTF 2.0 and compressed as
 | [color-management.md](color-management.md) | concept | sRGB in, linear working space, sRGB out; which textures to label, why hex colors need no conversion, `OutputPass` | verified |
 | [load-a-gltf-model.md](load-a-gltf-model.md) | how-to | `GLTFLoader` with Draco, Meshopt and KTX2, the result object, progress, and the labels the loader sets | verified |
 | [textures-and-loaders-reference.md](textures-and-loaders-reference.md) | reference | `Texture` defaults, r187 constants, update rules, loader and cache rules, glTF spec rules, renames r50–r185 | verified |
-| [textures-color-and-assets-deep-dive.md](textures-color-and-assets-deep-dive.md) | deep-dive | The research deep dive; the judge failed its last round on three claims, marked ⚠️ | draft |
+| [textures-color-and-assets-deep-dive.md](textures-color-and-assets-deep-dive.md) | deep-dive | The research deep dive (judge round 4 PASS, 2026-12-19) | verified |
 
 ## References
 - [three.js manual](https://threejs.org/manual/) — three.js authors, living. Backs: subtopic scope.

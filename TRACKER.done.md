@@ -9,6 +9,23 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
 - from: 2026-12-16
 - closed: 2026-12-19 · d40100f7: 328 sampled claims judged, 2 patch rounds; research/react/typed-docs-judge-2026-12-19/README.md
+### T-0az0t0 Settle the two definitional Next.js conflicts: what makes a Server Action, and which APIs are request-time APIs
+- status: done
+- next: No run can settle them: read the next.js source at v16.5.2 (packages/next/src) for how it classifies a Server Action and which APIs it treats as request data, or ask on the Next.js repo; update the ⚖️ entries in nextjs/data-and-caching/server-functions.md, caching-layers.md and data-and-caching-deep-dive.md
+- from: 2026-12-17
+- closed: 2026-12-19
+
+### T-swtdwt Three.js: re-judge the textures-color-and-assets deep dive (draft)
+- status: done
+- next: knowledge/threejs/textures-color-and-assets/textures-color-and-assets-deep-dive.md is status draft after 3 FAIL rounds (4.0, 3.75, 4.25): fix its 3 warning claims from the saved cache in research/threejs/textures-color-and-assets-2026-12-16/, re-run the knowledge-judge once, set verified on PASS (the typed docs are already verified)
+- from: 2026-12-16
+- closed: 2026-12-19
+
+### T-59nm5d Vue: re-judge the TypeScript deep dive (draft, 3 unverified claims)
+- status: done
+- next: Run a knowledge-judge round on knowledge/vue/typescript/typescript-deep-dive.md with the lab results in out/vue-tsc-*.txt and out/sfc-types.txt; mark it verified if it passes
+- from: 2026-12-16
+- closed: 2026-12-19
 
 ### T-sphxee Decide source-ranks rules proposed by the SSE research runs
 - status: done
