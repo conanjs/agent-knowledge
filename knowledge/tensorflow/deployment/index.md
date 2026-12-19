@@ -2,12 +2,12 @@
 schema: topic-index/v1
 kind: subtopic
 topic: tensorflow/deployment
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 ---
 
 # TensorFlow deployment: saving, serving, converting and logging
 
-How a trained TensorFlow 2.22 or Keras 3 model leaves the training program: checkpoints versus SavedModel versus `.keras` files and `model.export()`, signatures and what loading gives back; serving a SavedModel with TensorFlow Serving in Docker over REST and gRPC; converting it to a LiteRT `.tflite` file or a TensorFlow.js model; and logging a run for TensorBoard. Claims come from the official TensorFlow, Keras, LiteRT and TensorFlow.js pages, with a CPU lab run of 2026-12-16 (TensorFlow 2.22.0, Keras 3.16.0, ai-edge-litert 2.4.1) where noted; TensorFlow Serving and the TensorFlow.js converter were not run. Not covered: TFX (TensorFlow Extended) pipelines, hosted serving products, on-device delegates and quantization theory (see `machine-learning/ml-systems/`).
+How a trained TensorFlow 2.22 or Keras 3 model leaves the training program: checkpoints versus SavedModel versus `.keras` files and `model.export()`, signatures and what loading gives back; serving a SavedModel with TensorFlow Serving in Docker over REST and gRPC; converting it to a LiteRT `.tflite` file or a TensorFlow.js model; and logging a run for TensorBoard. Claims come from the official TensorFlow, Keras, LiteRT and TensorFlow.js pages, with a CPU lab run of 2026-12-16 (TensorFlow 2.22.0, Keras 3.16.0, ai-edge-litert 2.4.1) where noted, and a lab run of 2026-12-19 that served an exported model with the `tensorflow/serving:2.22.0` image over REST and converted it with `tensorflowjs` 4.22.0; gRPC calls and TensorFlow.js in a browser were not run. Not covered: TFX (TensorFlow Extended) pipelines, hosted serving products, on-device delegates and quantization theory (see `machine-learning/ml-systems/`).
 
 ## Docs
 | Doc | Type | Summary | Status |

@@ -1,0 +1,10 @@
+[g63] mode: limit | GPUs: ['/physical_device:GPU:0'] | nvidia-smi before init: 33 MiB, 4096 MiB
+[g63-growth-on-virtual] ValueError: Cannot set memory growth on device when virtual devices configured
+[g63] logical GPUs: ['/device:GPU:0']
+[g63] first op ran on: /job:localhost/replica:0/task:0/device:GPU:0
+[g63] after first op | TF allocator current MiB: 8 | peak MiB: 8 | nvidia-smi: 1124 MiB, 4096 MiB
+[g63-alloc-512] no error -> 512 MiB tensor ok on /job:localhost/replica:0/task:0/device:GPU:0; nvidia-smi: 1124 MiB, 4096 MiB
+[g63-alloc-1536-over-limit] ResourceExhaustedError: {{function_node __wrapped__Fill_device_/job:localhost/replica:0/task:0/device:GPU:0}} OOM when allocating tensor with shape[402653184] and type float on /job:localhost/replica:0/task:0/device:GPU:0 by allocator GPU_0_bfc [Op:Fill] name:
+[g63-growth-after-init] ValueError: Cannot set memory growth on device when virtual devices configured
+[g63] end | nvidia-smi: 1124 MiB, 4096 MiB
+exit=0

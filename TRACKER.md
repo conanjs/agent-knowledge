@@ -60,8 +60,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-ms27wy PyTorch KB: run the GPU and multi-process claims
 - status: open
-- next: knowledge/pytorch/devices-and-speed/ and distributed/ rest on documentation only (lab 2026-12-16 was CPU-only Windows): on a CUDA machine run once each of async timing, allocated vs reserved memory, autocast+GradScaler, a 2-process DDP job with set_epoch; also torch.compile's default backend (lab had no C++ compiler). Record in research/pytorch/ and the matching docs
+- next: GPU lab of 2026-12-19 (research/pytorch/gpu-lab-2026-12-19/) ran async timing, memory, autocast+GradScaler, 2-process DDP with set_epoch and the omitted backend on one GTX 1650 Ti in WSL2; left: torch.compile's default backend succeeding on the GPU, which needs a compiler: V runs 'sudo apt-get install -y build-essential python3.12-dev' in WSL Ubuntu-24.04, then rerun g07_compile.py per that README and update devices-and-speed/torch-compile.md
 - from: 2026-12-16
+- updated: 2026-12-19
 
 ### T-8pp3rf PyTorch KB: docs the runs left out
 - status: open
@@ -131,8 +132,9 @@ Work this repo still owes, carried from one session to the next. Format and tool
 
 ### T-cgjqsq TensorFlow KB: run the GPU, TensorFlow Serving and tensorflowjs_converter behaviours in a lab
 - status: open
-- next: On a Linux or WSL2 machine with an NVIDIA GPU and Docker, run one probe per documentation-only statement (memory growth, memory_limit, mixed precision speed, XLA, Serving REST call, tfjs conversion) and record it in knowledge/tensorflow/lab-setup.md
+- next: GPU lab of 2026-12-19 (research/tensorflow/gpu-lab-2026-12-19/) ran memory growth, memory_limit, XLA jit_compile, the mixed precision policy, a Serving REST call and tensorflowjs_converter; left: mixed precision speed, which needs a GPU with Tensor Cores (the lab's GTX 1650 Ti has none): time it once on such a card and record it in devices-and-performance/mixed-precision-and-xla.md
 - from: 2026-12-16
+- updated: 2026-12-19
 
 ### T-39pssv TensorFlow KB: patch the judge's remaining warnings in the six promoted deep dives
 - status: open

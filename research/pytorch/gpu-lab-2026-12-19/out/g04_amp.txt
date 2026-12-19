@@ -1,0 +1,12 @@
+scaler enabled: True | initial scale: 65536.0
+torch.mm on float32 inputs inside autocast -> torch.float16
+sum (a float32-list op) inside autocast -> torch.float32
+parameter dtype: torch.float32
+step 0: output dtype torch.float16 | loss dtype torch.float32 | loss 1.2291 | grad norm after unscale 1.8840 | scale 65536.0
+step 1: output dtype torch.float16 | loss dtype torch.float32 | loss 1.2105 | grad norm after unscale 1.8459 | scale 65536.0
+step 2: output dtype torch.float16 | loss dtype torch.float32 | loss 1.1923 | grad norm after unscale 1.8107 | scale 65536.0
+finite grads before step: False
+weights unchanged after the overflow step: True | scale after update: 32768.0
+binary_cross_entropy in autocast: RuntimeError: torch.nn.functional.binary_cross_entropy and torch.nn.BCELoss are unsafe to autocast.
+binary_cross_entropy_with_logits in autocast: ok, dtype torch.float32
+exit=0

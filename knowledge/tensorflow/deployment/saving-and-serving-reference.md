@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: tensorflow/deployment
 status: verified
-applies-to: ["TensorFlow 2.22.0 (API pages marked v2.22.0; lab run)", "Keras 3 (keras.io pages read 2026-12-16; Keras 3.16.0 in the lab run)", "LiteRT pages on ai.google.dev last updated 2026-05-28 to 2026-12-10; ai-edge-litert 2.4.1 in the lab run", "TensorFlow Serving guides last updated 2021-01-28 to 2023-06-09 (no release number given)", "tfjs-converter README at tag tfjs-v4.22.0", "TensorBoard get-started guide last updated 2024-11-12; tensorboard 2.22.0 in the lab run"]
-last-verified: 2026-12-16
-last-updated: 2026-12-16
+applies-to: ["TensorFlow 2.22.0 (API pages marked v2.22.0; lab run)", "Keras 3 (keras.io pages read 2026-12-16; Keras 3.16.0 in the lab run)", "LiteRT pages on ai.google.dev last updated 2026-05-28 to 2026-12-10; ai-edge-litert 2.4.1 in the lab run", "TensorFlow Serving guides last updated 2021-01-28 to 2023-06-09 (no release number given)", "tfjs-converter README at tag tfjs-v4.22.0", "TensorBoard get-started guide last updated 2024-11-12; tensorboard 2.22.0 in the lab run", "GPU lab of 2026-12-19: the tensorflow/serving:2.22.0 CPU image over REST, and tensorflowjs 4.22.0 converting a SavedModel exported by TensorFlow 2.22.0"]
+last-verified: 2026-12-19
+last-updated: 2026-12-19
 derived-from: [tensorflow/deployment/deployment-deep-dive.md]
 tags: [tensorflow, keras, checkpoint, savedmodel, signatures, model-export, tensorflow-serving, rest, litert, tflite, tensorflow-js, tensorflowjs-converter, tensorboard]
 ranked-sources: true
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** why checkpoints and SavedModels behave this way → `tensorflow/deployment/checkpoints-and-savedmodel.md`; step-by-step serving → `tensorflow/deployment/serve-a-model-with-tensorflow-serving.md`; step-by-step conversion → `tensorflow/deployment/convert-to-litert-and-tensorflow-js.md`; logging → `tensorflow/deployment/tensorboard-logging.md`.
 
 ## Scope
-Covers checkpoints, SavedModel, the Keras `.keras` and `.h5` files and `Model.export()`, TensorFlow Serving (its concepts, Docker image and REST API), the LiteRT converter, interpreter and packages, the TensorFlow.js converter, and TensorBoard's writing APIs. Versions are those in the front matter: TensorFlow 2.22.0 API pages, Keras 3 pages read on 2026-12-16, LiteRT pages of 2026, the TensorFlow Serving guides of 2021 to 2023 (which name no Serving release), the tfjs-converter README at tag tfjs-v4.22.0, and the lab run of 2026-12-16 (TensorFlow 2.22.0, Keras 3.16.0, ai-edge-litert 2.4.1, tensorboard 2.22.0, CPU only). TensorFlow Serving and `tensorflowjs_converter` were not run in the lab: their rows come from the documentation. Not covered: TFX (TensorFlow Extended) pipelines, hosted serving products, on-device delegates and quantization theory.
+Covers checkpoints, SavedModel, the Keras `.keras` and `.h5` files and `Model.export()`, TensorFlow Serving (its concepts, Docker image and REST API), the LiteRT converter, interpreter and packages, the TensorFlow.js converter, and TensorBoard's writing APIs. Versions are those in the front matter: TensorFlow 2.22.0 API pages, Keras 3 pages read on 2026-12-16, LiteRT pages of 2026, the TensorFlow Serving guides of 2021 to 2023 (which name no Serving release), the tfjs-converter README at tag tfjs-v4.22.0, and the lab run of 2026-12-16 (TensorFlow 2.22.0, Keras 3.16.0, ai-edge-litert 2.4.1, tensorboard 2.22.0, CPU only). Their rows on TensorFlow Serving and `tensorflowjs_converter` come from the documentation; both were run once in the GPU lab of 2026-12-19, `tensorflow/serving:2.22.0` over REST and `tensorflowjs` 4.22.0 on an exported SavedModel ✅[^gpulab], and those results are in `tensorflow/deployment/serve-a-model-with-tensorflow-serving.md` and `tensorflow/deployment/convert-to-litert-and-tensorflow-js.md`. Not covered: TFX (TensorFlow Extended) pipelines, hosted serving products, on-device delegates and quantization theory.
 
 ## Catalog
 
@@ -229,11 +229,12 @@ Covers checkpoints, SavedModel, the Keras `.keras` and `.h5` files and `Model.ex
 - Map old TensorFlow Lite package names with the package table before upgrading a project.
 
 ## Verification status
-- Verified: 102 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 103 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
 - `research/tensorflow/lab-2026-12-16/out-deploy.txt` — lab run of 2026-12-16: TensorFlow 2.22.0, Keras 3.16.0, ai-edge-litert 2.4.1, tensorboard 2.22.0, CPython 3.12.7, Windows 11 x86_64, CPU only, one run of `probe_deploy.py`; p40 checkpoint keys, p41 SavedModel files and the `_UserObject`, p42 the `.keras` load error and the export's entries and names, p43 the `.tflite` identifier and the `tf.lite.Interpreter` warning, p44 event file names. [^lab]
 - `research/tensorflow/lab-2026-12-16/out-keras.txt` — same lab run, `probe_keras.py`: p13 `.keras` members, the `.h5` legacy warning, the `.weights.h5` name rule, the export's signatures `serve` and `serving_default`, `has .fit: False`. [^labkeras]
+- `research/tensorflow/gpu-lab-2026-12-19/README.md` — GPU lab of 2026-12-19: a `Dense(1)` model exported by TensorFlow 2.22.0 and Keras 3.16.0, served by the `tensorflow/serving:2.22.0` CPU image over REST (status, predict, an unknown model, a body with both keys, metadata) and converted by `tensorflowjs` 4.22.0, then loaded with `@tensorflow/tfjs` 4.22.0 in Node.js; one run, gRPC not called. [^gpulab]
 - `tensorflow/deployment/deployment-deep-dive.md` — the deep dive this doc was synthesized from (not cited for facts).
 - [Training checkpoints](https://www.tensorflow.org/guide/checkpoint?hl=en) — TensorFlow, 2026. Rank 1. Backs: checkpoint contents and files, `CheckpointManager`, `load_checkpoint`, `save_weights`, misconception 1. [^ckpt]
 - [Using the SavedModel format](https://www.tensorflow.org/guide/saved_model?hl=en) — TensorFlow, 2026. Rank 1. Backs: SavedModel entries, `tf.saved_model` APIs, signature names, `saved_model_cli`, misconception 2. [^sm]

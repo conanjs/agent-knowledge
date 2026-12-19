@@ -1,0 +1,10 @@
+start (context created)            allocated     0.0 MiB | reserved     0.0 MiB | driver used   804.9 MiB | nvidia-smi used 88 MiB
+a = 256 MiB tensor                 allocated   256.0 MiB | reserved   256.0 MiB | driver used  1060.9 MiB | nvidia-smi used 344 MiB
+b = 64 MiB tensor                  allocated   320.0 MiB | reserved   320.0 MiB | driver used  1124.9 MiB | nvidia-smi used 408 MiB
+del a                              allocated    64.0 MiB | reserved   320.0 MiB | driver used  1124.9 MiB | nvidia-smi used 408 MiB
+empty_cache() (b still alive)      allocated    64.0 MiB | reserved    64.0 MiB | driver used   868.9 MiB | nvidia-smi used 152 MiB
+max_memory_allocated: 320.0 MiB | max_memory_reserved: 320.0 MiB
+8 GiB allocation on the 4 GiB card: no error; filled, sum of first 1 MiB = 1048576
+while the 8 GiB tensor is alive    allocated  8256.0 MiB | reserved  8278.0 MiB | driver used  4095.7 MiB | nvidia-smi used 3894 MiB
+after the 8 GiB attempt            allocated    64.0 MiB | reserved  8278.0 MiB | driver used  4095.7 MiB | nvidia-smi used 3894 MiB
+exit=0
