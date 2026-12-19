@@ -55,7 +55,7 @@ Four actors take part:
 6. **How to hold it back.** A component that causes issues after compilation can be opted out temporarily with the `"use no memo"` directive, which tells the compiler to skip that component; the underlying issue should be fixed and the directive removed ✅[^compiler-install]. For a gradual rollout there are three main approaches: Babel overrides (apply the compiler to specific directories), opt-in with `"use memo"` (only compile components that explicitly opt in), and runtime gating (control compilation with feature flags) ✅[^compiler-incr].
 
 ## Worked example
-One recorded run of the installation page's Babel setup, in the harness probe `probe-01` on 2026-12-19: babel-plugin-react-compiler 1.0.0 run by @babel/core 8.1.8, eslint 10.17.0 with eslint-plugin-react-hooks 7.1.1, react 19.3.1, Node.js 24.22.1 on Linux, no network ✅[^probe-01]. The page installs both plugins with `npm install -D babel-plugin-react-compiler@latest` and `npm install -D eslint-plugin-react-hooks@latest` ✅[^compiler-install]; the probe's image has the pinned versions above installed at image build time, because probes run without network.
+Run date 2026-12-19; `run-code-harness.mjs` ran `probe-01` in a container with `--network none` (recorded in the harness JSON `runtimes.reactlibs1.sandbox`, kernel `6.18.58.1-microsoft-standard-WSL2`; see References `[^probe-01]`). This is one recorded run of the installation page's Babel setup ✅[^compiler-install], using `babel-plugin-react-compiler` 1.0.0 run by `@babel/core` 8.1.8 (with `@babel/plugin-syntax-jsx` 8.1.5), `eslint` 10.17.0 with `eslint-plugin-react-hooks` 7.1.1, `react` 19.3.1, and Node.js v24.22.1 ✅[^probe-01]. The page installs both plugins with `npm install -D babel-plugin-react-compiler@latest` and `npm install -D eslint-plugin-react-hooks@latest` ✅[^compiler-install]; the probe's image has the pinned versions above installed at image build time, because probes run without network.
 
 Input, three files in one project:
 - `babel.config.js`, as the page writes it, with one other plugin after the compiler:
@@ -67,10 +67,10 @@ Input, three files in one project:
     ],
   };
   ```
-- `eslint.config.mjs`: the plugin README's flat-config form of the `recommended-latest` preset, `reactHooks.configs.flat['recommended-latest']`, plus JSX parsing for `src/**/*.jsx`.
-- `src/App.jsx`: a `MyApp` that returns `<div>Hello World</div>`, the component of the page's build-output example, and a `Counter` that writes `renders.current = renders.current + 1` during render, as the rule-breaking parents of the lab run in Edge cases do.
+- `eslint.config.mjs`: configures the `recommended-latest` preset named by the installation page ✅[^compiler-install] as `reactHooks.configs.flat['recommended-latest']`, plus JSX parsing for `src/**/*.jsx` (as written in `probe-01`).
+- `src/App.jsx` (written in `probe-01`): a `MyApp` that returns `<div>Hello World</div>` (the installation page shows only the compiled output of `MyApp`, not its uncompiled source ✅[^compiler-install]), and a `Counter` that writes `renders.current = renders.current + 1` during render, as the rule-breaking parents of the lab run in Edge cases do.
 
-Commands, run by the probe: `transformFileAsync('src/App.jsx')` from @babel/core, which loads `babel.config.js` from the project root, then `node node_modules/eslint/bin/eslint.js src/App.jsx`. Output, trimmed:
+Commands, run by the probe: `babel.transformFileAsync(path.join(proj, 'src/App.jsx'), { cwd: proj, root: proj })` (with `proj = '/tmp/proj'`, loading `babel.config.js` from `proj`), then `spawnSync(process.execPath, ['/opt/kb/node_modules/eslint/bin/eslint.js', 'src/App.jsx'], { cwd: proj, encoding: 'utf8' })` (with `proj/node_modules` symlinked to `/opt/kb/node_modules`). Output, trimmed:
 ```text
 --- babel output of src/App.jsx
 import { c as _c } from "react/compiler-runtime";
@@ -108,14 +108,14 @@ export function Counter() {
 
 ✖ 2 problems (2 errors, 0 warnings)
 ```
-(`…` marks lines cut: ESLint's explanation paragraph and the rest of each code frame.)
+(`…` marks lines cut: ESLint's explanation paragraph and the rest of each code frame; the leading `versions:` line, `--- end`, and trailing `result:` line are also omitted.)
 
 What the run shows, on these versions:
 - The compiled file started with `import { c as _c } from "react/compiler-runtime";`, and `MyApp` came out line for line as the page's "Check Build Output" example ✅[^compiler-install][^probe-01].
 - `Counter` was left as written, with no `_c` cache, and the transform did not fail ✅[^probe-01].
 - The `recommended-latest` preset reported that same component: ESLint exited with code 1 and two `react-hooks/refs` errors, "Cannot access refs during render", both on line 10 ✅[^probe-01].
 
-Not run: the page's other check, the "Memo ✨" badge that optimized components show in React DevTools ✅[^compiler-install], which needs a browser with the extension.
+Not run: the page's other check, the "Memo ✨" badge that optimized components show in React DevTools, which needs a browser with the React Developer Tools extension ✅[^compiler-install].
 
 ## Edge cases
 | Case | What happens | Why |
@@ -144,12 +144,12 @@ Not run: the page's other check, the "Memo ✨" badge that optimized components 
 - Do not treat "the compiler is on" as proof that manual memoization is never needed: the official pages differ, one field test found components the compiler skipped, and in a lab run a hand-written `memo` was what kept a child of a skipped component from re-rendering.
 
 ## Verification status
-- Verified: 41 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 44 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/core/react-core-deep-dive.md` — the deep dive this doc was distilled from (§2, §3.9, §5.5, §6.1, §6.4, §6.5).
 - `research/nextjs/lab-conflicts-2026-12-16/` — lab run on 2026-12-16 (commands and results in its `README.md`, run 2; raw output, with the compiler's logger events and the compiled code, in `out/2-compiler.txt`): babel-plugin-react-compiler 1.0.0 (the `latest` tag on npm that day) run by @babel/core 8.1.8 with default options plus a `logger`, react and react-dom 19.3.1 development build bundled with esbuild 0.28.2, headless Microsoft Edge 159 (Chromium 159) driven by playwright-core 1.66.0, Node.js 24.22.1 on Windows 11, no StrictMode. It counted a child's renders under a compiled parent, a skipped parent, and a skipped parent with `memo` written by hand. `panicThreshold`, the lint rule, React DevTools and a production build were not run. Backs: Edge cases (manual memoization). [^lab]
-- [`research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-01.js`](../../../research/judge-leftovers-2026-12-19/worked-react-claude/probes/probe-01.js) — the `probe-01` block of `research/judge-leftovers-2026-12-19/worked-react-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactlibs1:1.0.0` (babel-plugin-react-compiler 1.0.0, @babel/core 8.1.8, @babel/plugin-syntax-jsx 8.1.5, eslint 10.17.0, eslint-plugin-react-hooks 7.1.1, react 19.3.1, Node.js 24.22.1, no network). It writes `babel.config.js`, `eslint.config.mjs` and `src/App.jsx`, prints the Babel output and the ESLint report, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/worked-react-claude/verdicts/round-1.harness.json`. Backs: Worked example. [^probe-01]
+- [`research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/probes/probe-01.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/probes/probe-01.js) — the `probe-01` block of `research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/doc.md` (updated from `worked-react-claude` so `expect=` checks every reported value), as `run-code-harness.mjs` extracted and ran it (run date 2026-12-19, external to `harness.json`): verify, one run in the image `kb-probe-reactlibs1:1.0.0` (babel-plugin-react-compiler 1.0.0, @babel/core 8.1.8, @babel/plugin-syntax-jsx 8.1.5, eslint 10.17.0, eslint-plugin-react-hooks 7.1.1, react 19.3.1, Node.js v24.22.1; `--network none` recorded in `runtimes.reactlibs1.sandbox`). It writes `babel.config.js`, `eslint.config.mjs` and `src/App.jsx`, prints a leading `versions:` line, the Babel output and the ESLint report, then a `result:` line checking the versions, first import line, compiled `MyApp`, unchanged `Counter` without `_c`, ESLint exit code, problem count, and both `react-hooks/refs` errors on line 10 (`10:3`, `10:21`); the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-react-antigravity/verdicts/round-1.harness.json`. Backs: Worked example. [^probe-01]
 - [React Reference Overview](https://react.dev/reference/react) — React team (react.dev), react@19.3, living. Rank 1. Backs: How it works 1. [^ref-index]
 - [Render and Commit](https://react.dev/learn/render-and-commit) — React team (react.dev), living. Rank 1. Backs: Problem (nested components render by default). [^render-commit]
 - [Rules of React](https://react.dev/reference/rules) — React team (react.dev), living. Rank 1. Backs: How it works 3 (purity allows automatic optimization). [^rules]
