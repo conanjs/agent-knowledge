@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** whether the value needs a store at all → `react/state-management/where-state-belongs.md`; a store in the Next.js App Router → `react/state-management/stores-with-server-components.md`.
 
 ## Scope
-Five stores as their own docs described them on 2026-12-16, used from React 19 function components. Versions the pages name: the React reference shows react@19.3 ✅[^rd-uses]; the Jotai pages are the Jotai v3 documentation ✅[^jotai-docs]; the MobX site links "Migrating to MobX 7", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^mobx-readme][^mobx-react]; the `@xstate/react` and actors pages are marked "XState v5 stable" ✅[^xstate-react][^xstate-actors]; the Zustand pages describe behaviour "since v5" ✅[^z-shallow]. The Redux pages name no version. Not covered: Valtio, Recoil, signals, data-fetching libraries (RTK Query, TanStack Query, SWR), and exact package versions.
+Five stores as their own docs described them on 2026-12-16, used from React 19 function components. Versions the pages name: the React reference shows react@19.3 ✅[^rd-uses]; the Jotai pages are the Jotai v3 documentation ✅[^jotai-docs]; the MobX site links "Migrating to MobX 7", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^mobx-readme][^mobx-react]; the `@xstate/react` and actors pages are marked "XState v5 stable" ✅[^xstate-react][^xstate-actors]; Zustand's `useShallow` page describes behaviour "since v5" ✅[^z-shallow]. The Redux pages name no version. Not covered: Valtio, Recoil, signals, data-fetching libraries (RTK Query, TanStack Query, SWR), and exact package versions.
 
 Four terms, each with a plain-English picture and one line of code:
 
@@ -37,7 +37,7 @@ Four terms, each with a plain-English picture and one line of code:
 |---|---|---|---|---|
 | Redux Toolkit with React-Redux | One immutable store ✅[^z-compare]; a standard Redux app should only have a single store instance, used by the whole application ✅[^redux-style] | The hooks `useSelector` and `useDispatch`, which the style guide prefers as the default way to interact with the store ✅[^redux-style] | A value it selects changes ✅[^z-compare] | Needed ✅[^z-compare]: the store should be passed to the tree through `<Provider>` or referenced indirectly through middleware such as thunks; ideally no app logic imports it directly ✅[^redux-style] |
 | Zustand | One immutable store ✅[^z-compare] | The hook that `create` returns, which should take a selector function as its only argument ✅[^z-create] | A value it selects changes ✅[^z-compare]; the default equality check on a selector's result is `Object.is` ✅[^z-shallow] | Not needed ✅[^z-compare] |
-| Jotai | Composable atoms ✅[^z-compare]; an atom config is an immutable object that holds no value, and the atom value exists in a store ✅[^jotai-atom] | Using the atom in the component; `useAtom` is one of the four core categories the docs list (`atom`, `useAtom`, Store, `Provider`) ✅[^jotai-docs] | An atom it uses changes ✅[^z-compare] | Not needed ✅[^z-compare]: without a `Provider` an atom uses the default state ("provider-less mode"); a `Provider` provides state for a component subtree ✅[^jotai-provider] |
+| Jotai | Composable atoms ✅[^z-compare]; an atom config is an immutable object that holds no value, and the atom value exists in a store ✅[^jotai-atom] | `useAtom(anAtom)` or `useAtomValue(anAtom)` (`useSetAtom` does not subscribe) ✅[^jotai-atom]; `useAtom` is one of the four core categories the docs list (`atom`, `useAtom`, Store, `Provider`) ✅[^jotai-docs] | An atom it uses changes ✅[^z-compare] | Not needed ✅[^z-compare]: without a `Provider` an atom uses the default state ("provider-less mode"); a `Provider` provides state for a component subtree ✅[^jotai-provider] |
 | MobX | Observable state, updated by actions that events invoke ✅[^mobx-readme] | The `observer` wrapper, which subscribes the component to the observables used during its rendering ✅[^mobx-react] | An observable it read while rendering changes; observables it can reach but does not read never cause a re-render ✅[^mobx-react] | Optional: using observables directly works, but it typically introduces module state, which might complicate unit testing, so MobX recommends React Context ✅[^mobx-react] |
 | XState | An actor: a running state machine with internal state that only the actor itself can update ✅[^xstate-actors] | `useActor`, `useActorRef` or `useSelector` from `@xstate/react` ✅[^xstate-react] | `useActor` flushes each update from the machine to the component; with `useSelector`, it re-renders only when the selected value changes; `useActorRef` returns a static reference that does not re-render when the actor's state changes ✅[^xstate-react] | Optional: `createActorContext(logic)` returns a React Context object that creates an actor and makes it available through context ✅[^xstate-react] |
 
@@ -56,7 +56,7 @@ Four terms, each with a plain-English picture and one line of code:
 | MobX | `observer` automatically applies `memo`, so `observer` components never need to be wrapped in `memo` ✅[^mobx-react] |
 | XState | Running a state machine makes it an actor, a process that receives and sends events; it processes one message at a time from an internal "mailbox" ✅[^xstate-actors] |
 | XState | `useActor(actorLogic)` creates and starts an actor that runs for the lifetime of the component and returns `[snapshot, send, actorRef]`; `useMachine` is an alias for `useActor` ✅[^xstate-react] |
-| XState | An actor's snapshot can be read synchronously with `actor.getSnapshot()` or subscribed to with `actor.subscribe(observer)` ✅[^xstate-actors] |
+| XState | An actor's snapshot can be read synchronously with `actor.getSnapshot()` or subscribed to with `actor.subscribe(observer)`; exception: callback actors do not produce a snapshot with `.getSnapshot()` and do not emit values with `.subscribe()` ✅[^xstate-actors] |
 
 ### Rules each project states
 
@@ -107,7 +107,7 @@ Four terms, each with a plain-English picture and one line of code:
 - Keep form state and local values out of a global store.
 
 ## Verification status
-- Verified: 78 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/state-management/state-management-deep-dive.md` — the deep dive this doc was distilled from (§2.2, §3.3 to §3.7, §5.2, §5.3, §6.2, §6.6, §6.8).

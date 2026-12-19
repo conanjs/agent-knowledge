@@ -1,0 +1,125 @@
+{
+ "doc_claims": 47,
+ "pool": 14,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 14,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Steps": [
+   6,
+   6
+  ],
+  "## Verify": [
+   1,
+   1
+  ],
+  "## Troubleshooting": [
+   6,
+   6
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "**TL;DR:** Put a `QueryClientProvider` in a `'use client'` providers file, prefetch in the Server Component of the route with its own `QueryClient`, and pass `dehydrate(queryClient)` to a `HydrationBoundary` around the Client Component that calls `useQuery` with the same key ✅[^tq-ssr]",
+   "context": "**TL;DR:** Put a `QueryClientProvider` in a `'use client'` providers file, prefetch in the Server Component of the route with its own `QueryClient`, and pass `dehydrate(queryClient)` to a `HydrationBoundary` around the Client Component that calls `useQuery` with the same key ✅[^tq-ssr]. Since React Query v5.40.0 the prefetch need not be awaited: pending queries can be dehydrated and streamed, and the Client Component reads them with `useSuspenseQuery` ✅[^tq-ssr]."
+  },
+  {
+   "id": "S2",
+   "line": 60,
+   "heading": "## Steps",
+   "claim": "**Prefetch in the route's Server Component.** Create a `QueryClient` inside the component, await the query, and pass the dehydrated state to `HydrationBoundary`, which is a Client Component, so hydration happens there ✅[^tq-ssr]",
+   "context": "3. **Prefetch in the route's Server Component.** Create a `QueryClient` inside the component, await the query, and pass the dehydrated state to `HydrationBoundary`, which is a Client Component, so hydration happens there ✅[^tq-ssr]:"
+  },
+  {
+   "id": "S3",
+   "line": 86,
+   "heading": "## Steps",
+   "claim": "**Read the query in a Client Component with the same key.** The `useQuery` can sit in `Posts` or in any deeper child; the data is available immediately either way ✅[^tq-ssr]",
+   "context": "4. **Read the query in a Client Component with the same key.** The `useQuery` can sit in `Posts` or in any deeper child; the data is available immediately either way ✅[^tq-ssr]:"
+  },
+  {
+   "id": "S4",
+   "line": 97,
+   "heading": "## Steps",
+   "claim": "To avoid a server-side waterfall between a page and a nested Server Component, prefetch in `layout.tsx` or in a parallel route, which Next.js fetches in parallel ✅[^tq-ssr]",
+   "context": "5. **Repeat step 3 for every route that prefetches.** With Server Components a `HydrationBoundary` is needed in each route, and it is fine to use it in several places and to create and dehydrate several `QueryClient`s ✅[^tq-ssr]. To avoid a server-side waterfall between a page and a nested Server Component, prefetch in `layout.tsx` or in a parallel route, which Next.js fetches in parallel ✅[^tq-ssr]."
+  },
+  {
+   "id": "S5",
+   "line": 97,
+   "heading": "## Steps",
+   "claim": "**Repeat step 3 for every route that prefetches.** With Server Components a `HydrationBoundary` is needed in each route, and it is fine to use it in several places and to create and dehydrate several `QueryClient`s ✅[^tq-ssr]",
+   "context": "5. **Repeat step 3 for every route that prefetches.** With Server Components a `HydrationBoundary` is needed in each route, and it is fine to use it in several places and to create and dehydrate several `QueryClient`s ✅[^tq-ssr]. To avoid a server-side waterfall between a page and a nested Server Component, prefetch in `layout.tsx` or in a parallel route, which Next.js fetches in parallel ✅[^tq-ssr]."
+  },
+  {
+   "id": "S6",
+   "line": 98,
+   "heading": "## Steps",
+   "claim": "**Optional: stream without awaiting (v5.40.0 or later).** Move `getQueryClient()` out of `app/providers.tsx` into its own file, because the Server Component and the client provider both use it, and tell the client to dehydrate pending queries too ✅[^tq-ssr]",
+   "context": "6. **Optional: stream without awaiting (v5.40.0 or later).** Move `getQueryClient()` out of `app/providers.tsx` into its own file, because the Server Component and the client provider both use it, and tell the client to dehydrate pending queries too ✅[^tq-ssr]:"
+  },
+  {
+   "id": "S7",
+   "line": 107,
+   "heading": "## Steps",
+   "claim": "In the page, call `getQueryClient()`, start the query with `void queryClient.query({ … }).catch(noop)` without `await` (the function no longer needs to be `async`), and keep the `HydrationBoundary` ✅[^tq-ssr]",
+   "context": "In the page, call `getQueryClient()`, start the query with `void queryClient.query({ … }).catch(noop)` without `await` (the function no longer needs to be `async`), and keep the `HydrationBoundary` ✅[^tq-ssr]. In `Posts`, call `useSuspenseQuery({ queryKey: ['posts'], queryFn: getPosts })` to use the Promise that was created on the server ✅[^tq-ssr]."
+  },
+  {
+   "id": "S8",
+   "line": 115,
+   "heading": "## Verify",
+   "claim": "That query does not start fetching until it is on the client; mixing both patterns is fine ✅[^tq-ssr]",
+   "context": "| Add a second `useQuery` in `Posts` with a key the server did not prefetch (the guide uses `['posts-comments']`) | That query does not start fetching until it is on the client; mixing both patterns is fine ✅[^tq-ssr] | Not run |"
+  },
+  {
+   "id": "S9",
+   "line": 123,
+   "heading": "## Troubleshooting",
+   "claim": "Set a default `staleTime` above 0 in `makeQueryClient()` (step 1) ✅[^tq-ssr]",
+   "context": "| The query refetches right after the page loads; in the lab run with `staleTime: 0` one page load called the data source 2 times (the server prefetch and 1 browser request), against 1 call and 0 browser requests with the 60 s default ✅[^lab] | `staleTime` is 0, so the hydrated data is stale at once | Set a default `staleTime` above 0 in `makeQueryClient()` (step 1) ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S10",
+   "line": 126,
+   "heading": "## Troubleshooting",
+   "claim": "Update both, or as a temporary workaround add `{/* @ts-expect-error Server Component */}` where the component is used ✅[^tq-ssr]",
+   "context": "| A type error on an async Server Component | With TypeScript lower than 5.1.3 and `@types/react` lower than 18.2.8 ✅[^tq-ssr] | Update both, or as a temporary workaround add `{/* @ts-expect-error Server Component */}` where the component is used ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S11",
+   "line": 128,
+   "heading": "## Troubleshooting",
+   "claim": "A Server Action reference was passed to `queryFn` instead of being called ✅[^tq-ssr]",
+   "context": "| `Only plain objects, and a few built-ins, can be passed to Server Actions...` | A Server Action reference was passed to `queryFn` instead of being called ✅[^tq-ssr] | Same fix as the row above |"
+  },
+  {
+   "id": "S12",
+   "line": 130,
+   "heading": "## Troubleshooting",
+   "claim": "The page awaits its query before rendering the nested component: a server-side waterfall ✅[^tq-ssr]",
+   "context": "| Nested Server Components fetch one after another | The page awaits its query before rendering the nested component: a server-side waterfall ✅[^tq-ssr] | Prefetch in `layout.tsx` or a parallel route (step 5) ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S13",
+   "line": 131,
+   "heading": "## Troubleshooting",
+   "claim": "Give the persister `dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery }` so only successful queries persist ✅[^tq-ssr]",
+   "context": "| With step 6 and the persist adapter, promises are saved to storage | Pending queries are dehydrated ✅[^tq-ssr] | Give the persister `dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery }` so only successful queries persist ✅[^tq-ssr] |"
+  },
+  {
+   "id": "S14",
+   "line": 132,
+   "heading": "## Troubleshooting",
+   "claim": "Set `dehydrate.serializeData` and `hydrate.deserializeData` in `makeQueryClient()` ✅[^tq-ssr]",
+   "context": "| Non-JSON values such as Temporal objects arrive in a different format | The data crosses the server-to-client boundary | Set `dehydrate.serializeData` and `hydrate.deserializeData` in `makeQueryClient()` ✅[^tq-ssr] |"
+  }
+ ]
+}

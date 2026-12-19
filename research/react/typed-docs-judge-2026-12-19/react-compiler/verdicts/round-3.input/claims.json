@@ -1,0 +1,139 @@
+{
+ "doc_claims": 36,
+ "pool": 16,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 16,
+ "seed": 20261219,
+ "strata": {
+  "## How it works": [
+   5,
+   5
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   4,
+   4
+  ],
+  "## Trade-offs": [
+   6,
+   6
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 51,
+   "heading": "## How it works",
+   "claim": "**Where it runs.** It includes a Babel plugin that integrates with the build pipeline, and it must run first in the Babel plugin pipeline, because it needs the original source information and has to process the code before other transformations ✅[^compiler-install]",
+   "context": "2. **Where it runs.** It includes a Babel plugin that integrates with the build pipeline, and it must run first in the Babel plugin pipeline, because it needs the original source information and has to process the code before other transformations ✅[^compiler-install]."
+  },
+  {
+   "id": "S2",
+   "line": 52,
+   "heading": "## How it works",
+   "claim": "The rules page ties automatic optimization to the Rules of React: in its words, purity in components and Hooks is what allows React to automatically optimize your code ✅[^rules]",
+   "context": "3. **What it requires.** The compiler is designed to work best with React 19 and also supports React 17 and 18; it is designed to work by default without any configuration, and options are for special circumstances such as targeting React versions below 19 ✅[^compiler-install]. The rules page ties automatic optimization to the Rules of React: in its words, purity in components and Hooks is what allows React to automatically optimize your code ✅[^rules]."
+  },
+  {
+   "id": "S3",
+   "line": 53,
+   "heading": "## How it works",
+   "claim": "When the rule reports an error, the compiler skips optimizing that specific component or Hook; this is safe, and the compiler continues optimizing other parts of the codebase, so violations do not all have to be fixed immediately ✅[^compiler-install]",
+   "context": "4. **What happens to code that breaks the rules.** The compiler includes an ESLint rule that helps identify code that cannot be optimized. When the rule reports an error, the compiler skips optimizing that specific component or Hook; this is safe, and the compiler continues optimizing other parts of the codebase, so violations do not all have to be fixed immediately ✅[^compiler-install]. The compiler rules are available in the `recommended-latest` preset of `eslint-plugin-react-hooks` ✅[^compiler-install]."
+  },
+  {
+   "id": "S4",
+   "line": 54,
+   "heading": "## How it works",
+   "claim": "**What it emits.** The compiled code includes memoization logic that the compiler adds, as in the Artifact above, and components optimized by the compiler show a \"Memo ✨\" badge in React DevTools ✅[^compiler-install]",
+   "context": "5. **What it emits.** The compiled code includes memoization logic that the compiler adds, as in the Artifact above, and components optimized by the compiler show a \"Memo ✨\" badge in React DevTools ✅[^compiler-install]."
+  },
+  {
+   "id": "S5",
+   "line": 55,
+   "heading": "## How it works",
+   "claim": "**How to hold it back.** A component that causes issues after compilation can be opted out temporarily with the `\"use no memo\"` directive, which tells the compiler to skip that component; the underlying issue should be fixed and the directive removed ✅[^compiler-install]",
+   "context": "6. **How to hold it back.** A component that causes issues after compilation can be opted out temporarily with the `\"use no memo\"` directive, which tells the compiler to skip that component; the underlying issue should be fixed and the directive removed ✅[^compiler-install]. For a gradual rollout there are three main approaches: Babel overrides (apply the compiler to specific directories), opt-in with `\"use memo\"` (only compile components that explicitly opt in), and runtime gating (control compilation with feature flags) ✅[^compiler-incr]."
+  },
+  {
+   "id": "S6",
+   "line": 74,
+   "heading": "## Worked example",
+   "claim": "For Next.js, the installation page refers to the Next.js docs ✅[^compiler-install]",
+   "context": "With Vite and version 6.0.0 or later of `@vitejs/plugin-react`, step 2 uses `reactCompilerPreset` instead; `@vitejs/plugin-react` 6.0.0 removed the inline Babel option, which older versions can still use. For Next.js, the installation page refers to the Next.js docs ✅[^compiler-install]."
+  },
+  {
+   "id": "S7",
+   "line": 81,
+   "heading": "## Edge cases",
+   "claim": "That component or Hook is not optimized; everything else still is ✅[^compiler-install]",
+   "context": "| The lint rule reports an error in a component | That component or Hook is not optimized; everything else still is ✅[^compiler-install] | Skipping is the compiler's safe default (How it works 4) |"
+  },
+  {
+   "id": "S8",
+   "line": 83,
+   "heading": "## Edge cases",
+   "claim": "`overrides` lets Babel apply different plugins to different parts of a codebase ✅[^compiler-incr]",
+   "context": "| A Babel `overrides` entry with `test: './src/modern/**/*.{js,jsx,ts,tsx}'` | The compiler applies only to that directory; compiler options can also be set per override ✅[^compiler-incr] | `overrides` lets Babel apply different plugins to different parts of a codebase ✅[^compiler-incr] |"
+  },
+  {
+   "id": "S9",
+   "line": 83,
+   "heading": "## Edge cases",
+   "claim": "The compiler applies only to that directory; compiler options can also be set per override ✅[^compiler-incr]",
+   "context": "| A Babel `overrides` entry with `test: './src/modern/**/*.{js,jsx,ts,tsx}'` | The compiler applies only to that directory; compiler options can also be set per override ✅[^compiler-incr] | `overrides` lets Babel apply different plugins to different parts of a codebase ✅[^compiler-incr] |"
+  },
+  {
+   "id": "S10",
+   "line": 85,
+   "heading": "## Edge cases",
+   "claim": "Supported; the installation page sends you to the compiler options reference ✅[^compiler-install]",
+   "context": "| A build that targets React 17 or 18 | Supported; the installation page sends you to the compiler options reference ✅[^compiler-install] | Options exist for special circumstances such as targeting React versions below 19 ✅[^compiler-install] |"
+  },
+  {
+   "id": "S11",
+   "line": 90,
+   "heading": "## Trade-offs",
+   "claim": "Nothing to annotate; the compiler is designed to optimize an entire codebase automatically ✅[^compiler-incr]",
+   "context": "| Enable for the whole codebase | Nothing to annotate; the compiler is designed to optimize an entire codebase automatically ✅[^compiler-incr] | Every Rules of React violation surfaces at once ✅[^compiler-incr] |"
+  },
+  {
+   "id": "S12",
+   "line": 90,
+   "heading": "## Trade-offs",
+   "claim": "Every Rules of React violation surfaces at once ✅[^compiler-incr]",
+   "context": "| Enable for the whole codebase | Nothing to annotate; the compiler is designed to optimize an entire codebase automatically ✅[^compiler-incr] | Every Rules of React violation surfaces at once ✅[^compiler-incr] |"
+  },
+  {
+   "id": "S13",
+   "line": 91,
+   "heading": "## Trade-offs",
+   "claim": "Violations are fixed directory by directory, which keeps the migration manageable ✅[^compiler-incr]",
+   "context": "| Babel overrides per directory | Violations are fixed directory by directory, which keeps the migration manageable ✅[^compiler-incr] | Coverage depends on folder layout |"
+  },
+  {
+   "id": "S14",
+   "line": 92,
+   "heading": "## Trade-offs",
+   "claim": "A directive in every function, and new components are not compiled until someone adds it ✅[^compiler-incr]",
+   "context": "| `\"use memo\"` annotation mode | Maximum control over single components and Hooks ✅[^compiler-incr] | A directive in every function, and new components are not compiled until someone adds it ✅[^compiler-incr] |"
+  },
+  {
+   "id": "S15",
+   "line": 92,
+   "heading": "## Trade-offs",
+   "claim": "Maximum control over single components and Hooks ✅[^compiler-incr]",
+   "context": "| `\"use memo\"` annotation mode | Maximum control over single components and Hooks ✅[^compiler-incr] | A directive in every function, and new components are not compiled until someone adds it ✅[^compiler-incr] |"
+  },
+  {
+   "id": "S16",
+   "line": 93,
+   "heading": "## Trade-offs",
+   "claim": "Measures real-world impact with feature flags ✅[^compiler-incr]",
+   "context": "| Runtime gating | Measures real-world impact with feature flags ✅[^compiler-incr] | The optimized code sits behind a runtime check, and you write and maintain the gating function ✅[^compiler-incr] |"
+  }
+ ]
+}

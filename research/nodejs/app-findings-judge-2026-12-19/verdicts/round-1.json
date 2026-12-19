@@ -1,0 +1,615 @@
+{
+  "verdict": "FAIL",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] The NestJS TypeORM module",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Approving dependency build scripts in pnpm with `allowBuilds`",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Goal & prerequisites",
+      "role": 1
+    },
+    {
+      "heading": "## [D2] Steps",
+      "role": 3
+    },
+    {
+      "heading": "## [D2] Verify",
+      "role": 3
+    },
+    {
+      "heading": "## [D2] Troubleshooting",
+      "role": 6
+    },
+    {
+      "heading": "## [D2] Rollback",
+      "role": 3
+    },
+    {
+      "heading": "## [D2] Takeaways",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## [D3] Authentication and authorization with @nestjs/authentication and @nestjs/authorization",
+      "role": "—"
+    },
+    {
+      "heading": "## [D3] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-typeorm-pg-qr]",
+      "url": "https://github.com/typeorm/typeorm/blob/1.1.4/packages/typeorm/src/driver/postgres/PostgresQueryRunner.ts",
+      "cache": "cache/83c6f3df8882.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TypeORM",
+      "rank_basis": "tier B rule 2 & 4: project's own source code repository at tag 1.1.4"
+    },
+    {
+      "ref": "[^D1-typeorm-ds]",
+      "url": "https://github.com/typeorm/typeorm/blob/1.1.4/packages/typeorm/src/data-source/DataSource.ts",
+      "cache": "cache/1b416fbc470b.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "TypeORM",
+      "rank_basis": "tier B rule 2 & 4: project's own source code repository at tag 1.1.4"
+    },
+    {
+      "ref": "[^D1-app]",
+      "url": "../../../research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local artifact (not in cache/)"
+    },
+    {
+      "ref": "[^D2-pnpm-build]",
+      "url": "https://pnpm.io/settings/build",
+      "cache": "cache/39e04c365a7e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "pnpm",
+      "rank_basis": "tier B rule 2 & 4: official pnpm documentation (project's own home)"
+    },
+    {
+      "ref": "[^D2-app]",
+      "url": "../../research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local artifact (not in cache/)"
+    },
+    {
+      "ref": "[^D3-docs-authn]",
+      "url": "https://docs.nestjs.com/security/authentication",
+      "cache": "cache/3cf4e083ca14.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "NestJS",
+      "rank_basis": "tier B rule 2 & 4: official NestJS documentation (project's own home)"
+    },
+    {
+      "ref": "[^D3-next-proxy]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/router-utils/proxy-request.ts",
+      "cache": "cache/8030cfe62959.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D3-httpxy]",
+      "url": "https://github.com/unjs/httpxy",
+      "cache": "cache/b6470134b964.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "httpxy",
+      "rank_basis": "tier B rule 2 & 4: project's own repository README (unjs/httpxy)"
+    },
+    {
+      "ref": "[^D3-app]",
+      "url": "../../../research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local artifact (not in cache/)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 3,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 13,
+    "checked_roles_1_5": 13,
+    "claims_role_6": 18,
+    "checked_role_6": 18,
+    "no_cache": 0,
+    "not_checkable": 5
+  },
+  "claim_checks": [
+    {
+      "id": "D1-C1",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Resolves to `[rows, affectedCount]`, not to the rows; other statements, such as `SELECT` and `INSERT … RETURNING`, resolve to the rows ✅[^D1-typeorm-pg-qr]",
+      "source": "[^D1-typeorm-pg-qr]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"switch (raw.command)\" ... \"DELETE\" ... \"UPDATE\" ... \"result.raw = [raw.rows, raw.rowCount]\" ... \"default: result.raw = raw.rows\" ... \"if (!useStructuredResult) { return result.raw }\"",
+      "note": "PostgresQueryRunner.ts sets result.raw to [raw.rows, raw.rowCount] for UPDATE/DELETE and raw.rows for default, returning result.raw only when raw is truthy and useStructuredResult is false (default false). It does not itself show dataSource.query() or manager.query() (named in column 1) delegating to it, nor does it mention RETURNING, SELECT, or INSERT (searched 'RETURNING', 'EntityManager', 'manager.query')."
+    },
+    {
+      "id": "D1-C2",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "An app on TypeORM 1.1.4 found it when a `rows.length === 0` check on an `UPDATE … RETURNING` never held, and reads such results through a small helper ✅[^D1-app]",
+      "source": "[^D1-app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "Not in cache (local artifact [^D1-app] only)",
+      "note": "Local artifact reference only; not saved in cache/."
+    },
+    {
+      "id": "D1-C3",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` when the command is `UPDATE` or `DELETE`, and returns that raw result unless a structured result is asked for; `DataSource.query()` and `EntityManager.query()` pass it through ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds]",
+      "source": "[^D1-typeorm-pg-qr][^D1-typeorm-ds]",
+      "verdict": "unsupported",
+      "severity": "SOFT_WARN",
+      "page_says": "\"result.raw = [raw.rows, raw.rowCount]\" ... \"if (!useStructuredResult) { return result.raw }\" ... \"return await usedQueryRunner.query(query, parameters)\" (Not found: EntityManager.query implementation; searched 'EntityManager', 'manager.query')",
+      "note": "PostgresQueryRunner.ts supports the query runner behavior (inside if (raw)), and DataSource.ts supports DataSource.query() passing through usedQueryRunner.query(query, parameters). Neither cited file defines or shows EntityManager.query() passing it through."
+    },
+    {
+      "id": "D2-C1",
+      "section": "## [D2] Summary",
+      "role": 1,
+      "claim": "**TL;DR:** pnpm 12 runs a dependency's build script (`preinstall`, `install`, `postinstall`) only when the package is approved: normally by `true` in `allowBuilds` in `pnpm-workspace.yaml`; also by `build: true` in a `permissions` entry (since v12.11.0) or by `dangerouslyAllowAllBuilds` ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"A map of package matchers to explicitly allow (true) or disallow (false) script execution.\" ... \"Added in: v12.11.0\" ... \"build: the package may run its build scripts.\" ... \"If set to true, all build scripts (e.g. preinstall, install, postinstall) from dependencies will run automatically, without requiring approval.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C2",
+      "section": "## [D2] Summary",
+      "role": 1,
+      "claim": "A package with a build script that the list does not name is unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` then exits with a non-zero code and `ERR_PNPM_IGNORED_BUILDS`, even though every package was linked ✅[^D2-pnpm-build][^D2-app]",
+      "source": "[^D2-pnpm-build][^D2-app]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"Packages not listed in allowBuilds are disallowed by default and are treated as unreviewed. By default, an error is printed (strictDepBuilds defaults to true).\" ... \"Without that approval, the install fails with ERR_PNPM_CRATE_BUILD_NOT_APPROVED, whatever strictDepBuilds says.\"",
+      "note": "Against the saved pnpm page, this drops exceptions where a package not in allowBuilds is handled by permissions (outranks allowBuilds) or dangerouslyAllowAllBuilds: true, and drops the crate: dev dependency exception since v12.29.0 (fails with ERR_PNPM_CRATE_BUILD_NOT_APPROVED regardless of strictDepBuilds). The final clause ('even though every package was linked') comes from local artifact [^D2-app] and is not on the pnpm page (searched 'linked')."
+    },
+    {
+      "id": "D2-C3",
+      "section": "## [D2] Goal & prerequisites",
+      "role": 1,
+      "claim": "The settings `onlyBuiltDependencies`, `onlyBuiltDependenciesFile`, `neverBuiltDependencies`, `ignoredBuiltDependencies` and `ignoreDepScripts` were removed in v11 and replaced by `allowBuilds` ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The following settings have been removed in v11 and replaced by allowBuilds: onlyBuiltDependencies, onlyBuiltDependenciesFile, neverBuiltDependencies, ignoredBuiltDependencies, and ignoreDepScripts.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C4",
+      "section": "## [D2] Goal & prerequisites",
+      "role": 1,
+      "claim": "- Write access to the workspace root's `pnpm-workspace.yaml`, where `allowBuilds` lives ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"automatically added to pnpm-workspace.yaml with a placeholder value\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C5",
+      "section": "## [D2] Steps",
+      "role": 3,
+      "claim": "Example from an app on pnpm 12.21.0: the install exited with code 1 and `ERR_PNPM_IGNORED_BUILDS` for `esbuild`, which came in through vite's optional `tsx` peer, while every package was linked and worked ✅[^D2-app]",
+      "source": "[^D2-app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "Not in cache (local artifact [^D2-app] only)",
+      "note": "Local artifact reference only; not saved in cache/."
+    },
+    {
+      "id": "D2-C6",
+      "section": "## [D2] Steps",
+      "role": 3,
+      "claim": "During install, pnpm has already added each unlisted package with an ignored build to `allowBuilds`, with a placeholder value for you to set to `true` or `false` ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"During install, dependencies with ignored builds that are not yet listed in allowBuilds are automatically added to pnpm-workspace.yaml with a placeholder value\" ... \"The key is not added to allowBuilds for you.\"",
+      "note": "Says 'each unlisted package', dropping the crate: development dependency exception (since v12.29.0) where pnpm explicitly does not add the key to allowBuilds. (The permissions exception is stated in the next sentence, D2-C7.)"
+    },
+    {
+      "id": "D2-C7",
+      "section": "## [D2] Steps",
+      "role": 3,
+      "claim": "Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"A build decision is written to permissions only when the file already has a permissions setting. Otherwise it is written to allowBuilds\" ... \"build: the package may run its build scripts. Outranks the package's allowBuilds entry.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C8",
+      "section": "## [D2] Steps",
+      "role": 3,
+      "claim": "`true` allows the build script to run; `false` disallows it ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"A map of package matchers to explicitly allow (true) or disallow (false) script execution.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C9",
+      "section": "## [D2] Steps",
+      "role": 3,
+      "claim": "Either value makes the package reviewed: only unlisted packages count as unreviewed ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"Packages not listed in allowBuilds are disallowed by default and are treated as unreviewed.\" ... \"automatically added to pnpm-workspace.yaml with a placeholder value, so you can manually set them to true or false.\"",
+      "note": "The page states that unlisted packages are treated as unreviewed, not that only unlisted packages are unreviewed. It does not state whether a key inserted with a placeholder value counts as reviewed or unreviewed."
+    },
+    {
+      "id": "D2-C10",
+      "section": "## [D2] Steps",
+      "role": 3,
+      "claim": "A key can also name exact versions, such as `nx@21.6.0: false`; a git or tarball dependency is approved only by its exact resolved path or its repository URL, never by its name alone ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"nx@21.6.0: false\" ... \"a package name on its own never approves builds for a git or tarball dependency\" ... \"Approve one either by its exact resolved path (including the commit) or by its repository URL\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C11",
+      "section": "## [D2] Steps",
+      "role": 3,
+      "claim": "Instead of editing by hand, `pnpm approve-builds`, or the `--allow-build` flag of `pnpm add` for a new dependency, writes its entries to the same place ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The --allow-build flag on pnpm add and pnpm approve-builds writes its entries here as well.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C12",
+      "section": "## [D2] Verify",
+      "role": 3,
+      "claim": "The error and the non-zero exit come only from dependencies whose build scripts are unreviewed ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"When strictDepBuilds is enabled, the installation will exit with a non-zero exit code if any dependencies have unreviewed build scripts (aka postinstall scripts).\" ... \"Without that approval, the install fails with ERR_PNPM_CRATE_BUILD_NOT_APPROVED, whatever strictDepBuilds says.\"",
+      "note": "Turns a sufficient condition ('if any dependencies have unreviewed build scripts') into an exclusive cause ('come only from'). The same page documents other non-zero failures, including ERR_PNPM_CRATE_BUILD_NOT_APPROVED and workspace trust/key config errors."
+    },
+    {
+      "id": "D2-C13",
+      "section": "## [D2] Troubleshooting",
+      "role": 6,
+      "claim": "A dependency's build script is unreviewed, and `strictDepBuilds` (default `true`) turns that into an error ✅[^D2-pnpm-build][^D2-app]",
+      "source": "[^D2-pnpm-build][^D2-app]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Default: true\" ... \"Packages not listed in allowBuilds are disallowed by default and are treated as unreviewed. By default, an error is printed (strictDepBuilds defaults to true).\"",
+      "note": "Scoped to the ERR_PNPM_IGNORED_BUILDS symptom row; local artifact [^D2-app] backs the symptom's 'although the app runs' note, which is not on the pnpm page."
+    },
+    {
+      "id": "D2-C14",
+      "section": "## [D2] Troubleshooting",
+      "role": 6,
+      "claim": "Setting `strictDepBuilds: false` turns the error into a warning ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If strictDepBuilds is set to false, a warning is printed instead.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C15",
+      "section": "## [D2] Troubleshooting",
+      "role": 6,
+      "claim": "pnpm adds unlisted packages with ignored builds there during install ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"During install, dependencies with ignored builds that are not yet listed in allowBuilds are automatically added to pnpm-workspace.yaml with a placeholder value\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C16",
+      "section": "## [D2] Troubleshooting",
+      "role": 6,
+      "claim": "; the app's log records this as written by pnpm, not by hand ✅[^D2-app]",
+      "source": "[^D2-app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "Not in cache (local artifact [^D2-app] only)",
+      "note": "Local artifact reference only; not saved in cache/."
+    },
+    {
+      "id": "D2-C17",
+      "section": "## [D2] Troubleshooting",
+      "role": 6,
+      "claim": "Removed in v11 and replaced by `allowBuilds` ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"The following settings have been removed in v11 and replaced by allowBuilds: onlyBuiltDependencies, onlyBuiltDependenciesFile, neverBuiltDependencies, ignoredBuiltDependencies, and ignoreDepScripts.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C18",
+      "section": "## [D2] Troubleshooting",
+      "role": 6,
+      "claim": "Move the names into `allowBuilds` (`onlyBuiltDependencies` names → `true`, the other two → `false`), or run the migration codemod `pnpx codemod run pnpm-v10-to-v11` ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"To migrate these settings automatically, run pnpx codemod run pnpm-v10-to-v11\" ... \"electron: true\" \"core-js: false\" \"esbuild: false\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C19",
+      "section": "## [D2] Troubleshooting",
+      "role": 6,
+      "claim": "A bare name never approves a git or tarball dependency ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"a package name on its own never approves builds for a git or tarball dependency\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C20",
+      "section": "## [D2] Troubleshooting",
+      "role": 6,
+      "claim": "Use the key the error prints, or `<name>@<git URL>` without `#<ref>` to approve any commit of that repository ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If the build approval error shows a quoted key, copy it into allowBuilds.\" ... \"The key is the package name, followed by @ and the git URL, with no #<ref> suffix.\" ... \"# Approves any commit from this repository\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C21",
+      "section": "## [D2] Troubleshooting",
+      "role": 6,
+      "claim": "`dangerouslyAllowAllBuilds: true` runs every dependency's build scripts, now and in future, except those denied with `false` ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If set to true, all build scripts (e.g. preinstall, install, postinstall) from dependencies will run automatically, without requiring approval.\" ... \"this setting allows every build except the denied ones.\" ... \"both now and in the future.\"",
+      "note": ""
+    },
+    {
+      "id": "D2-C22",
+      "section": "## [D2] Rollback",
+      "role": 3,
+      "claim": "With the key removed, the package is unreviewed again and the install fails as before ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"If strictDepBuilds is set to false, a warning is printed instead.\" ... \"Outranks the package's allowBuilds entry.\" ... \"this setting allows every build except the denied ones.\"",
+      "note": "Drops conditions: removing the allowBuilds key causes a failure only when strictDepBuilds is true (default), no permissions entry covers the package, and dangerouslyAllowAllBuilds is not true."
+    },
+    {
+      "id": "D3-C1",
+      "section": "## [D3] Edge cases",
+      "role": 6,
+      "claim": "Next.js 16.5.2 proxies a rewrite to an external URL with `changeOrigin: true`, which changes `Host` to the target's, and adds `x-forwarded-host` with the original host ✅[^D3-next-proxy][^D3-httpxy]",
+      "source": "[^D3-next-proxy][^D3-httpxy]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"changeOrigin: true,\" ... \"'x-forwarded-host': req.headers.host || '',\" ... \"Change the Host header to match the target URL\"",
+      "note": "proxy-request.ts (v16.5.2) sets changeOrigin: true and x-forwarded-host to req.headers.host || '', and httpxy documents changeOrigin as changing Host to match the target URL. However, proxy-request.ts alone does not mention rewrites or external URLs (the caller routing external rewrites to proxyRequest is not saved in cache/)."
+    },
+    {
+      "id": "D3-C2",
+      "section": "## [D3] Edge cases",
+      "role": 6,
+      "claim": "The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D3-docs-authn]",
+      "source": "[^D3-docs-authn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"If your web app runs on another origin than the API, list it in session.trustedOrigins.\" ... \"Behind a proxy that rewrites Host, list the public origin there too.\"",
+      "note": ""
+    },
+    {
+      "id": "D3-C3",
+      "section": "## [D3] Edge cases",
+      "role": 6,
+      "claim": "An app on `@nestjs/authentication` 1.0.0 did so: writes sent with `Origin: http://localhost:3000` answered 200, with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked; the case without the entry was not run ✅[^D3-app]",
+      "source": "[^D3-app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "Not in cache (local artifact [^D3-app] only)",
+      "note": "Local artifact reference only; not saved in cache/."
+    },
+    {
+      "id": "D3-C4",
+      "section": "## [D3] Edge cases",
+      "role": 6,
+      "claim": "The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D3-docs-authn]",
+      "source": "[^D3-docs-authn]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"ignores the cookie on POST, PUT, PATCH and DELETE requests, and on WebSocket handshakes, that come from another origin, judged by the Sec-Fetch-Site, Origin and Host headers\"",
+      "note": ""
+    },
+    {
+      "id": "D3-C5",
+      "section": "## [D3] Edge cases",
+      "role": 6,
+      "claim": "The cookie's name follows `cookie.secure` (`__Host-sid`, or `sid` when the settings rule out the prefix) ✅[^D3-docs-authn]",
+      "source": "[^D3-docs-authn]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"set cookie.secure to false in the session options there; the cookie is then named sid.\" ... \"The session cookie; sid when cookie rules out the __Host- prefix.\"",
+      "note": "Narrows session.cookie (attributes: secure, sameSite, path, domain) to cookie.secure alone, even though the parenthetical refers to 'the settings' generally."
+    },
+    {
+      "id": "D3-C6",
+      "section": "## [D3] Edge cases",
+      "role": 6,
+      "claim": ", so a web-side check for the cookie, such as an optimistic Next.js Proxy check, has to accept the name in use: the app's Proxy accepts both, and found `sid` in development ✅[^D3-app]",
+      "source": "[^D3-app]",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "Not in cache (local artifact [^D3-app] only)",
+      "note": "Local artifact reference only; not saved in cache/."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Edge cases",
+      "rule": "grounding",
+      "evidence": "D1-C1 (overstates): cites only PostgresQueryRunner.ts, which does not show dataSource.query()/manager.query() delegation, RETURNING/SELECT/INSERT handling, or note the useStructuredResult=false and truthy-raw conditions."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Edge cases",
+      "rule": "grounding",
+      "evidence": "D1-C3 (unsupported): claims EntityManager.query() passes through the raw result, which is absent from both PostgresQueryRunner.ts and DataSource.ts."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D2] Summary",
+      "rule": "grounding",
+      "evidence": "D2-C2 (overstates): drops permissions/dangerouslyAllowAllBuilds overrides and the crate: dev dependency exception (ERR_PNPM_CRATE_BUILD_NOT_APPROVED regardless of strictDepBuilds, since v12.29.0)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D2] Steps",
+      "rule": "grounding",
+      "evidence": "D2-C6 (overstates): says pnpm adds 'each' unlisted package with an ignored build to allowBuilds, omitting the crate: dev dependency exception where the key is not added."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D2] Steps",
+      "rule": "grounding",
+      "evidence": "D2-C9 (overstates): says 'only unlisted packages count as unreviewed', going beyond the page's statement that unlisted packages are treated as unreviewed and leaving placeholder entries ambiguous."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D2] Verify",
+      "rule": "grounding",
+      "evidence": "D2-C12 (overstates): states the error and non-zero exit 'come only from' unreviewed build scripts, turning a sufficient condition into an exclusive cause and ignoring other failures documented on the page."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D2] Rollback",
+      "rule": "grounding",
+      "evidence": "D2-C22 (overstates): unconditionally says removing the allowBuilds key makes the install fail as before, dropping the strictDepBuilds: true, no-permissions-override, and dangerouslyAllowAllBuilds: false conditions."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D3] Edge cases",
+      "rule": "grounding",
+      "evidence": "D3-C1 (overstates): proxy-request.ts shows changeOrigin: true and x-forwarded-host, but does not itself show that Next.js external rewrites invoke proxyRequest."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D3] Edge cases",
+      "rule": "grounding",
+      "evidence": "D3-C5 (overstates): says the cookie name follows 'cookie.secure' instead of 'session.cookie' settings (secure, sameSite, path, domain) that rule out the __Host- prefix."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Edge cases",
+      "action": "D1-C1: Cite DataSource.ts (and EntityManager.ts if verified) or scope the claim to PostgresQueryRunner.query() with default useStructuredResult=false, and note that raw.command comes from the pg driver for UPDATE/DELETE vs other commands."
+    },
+    {
+      "section": "## [D1] Edge cases",
+      "action": "D1-C3: Fetch and cite EntityManager.ts at TypeORM 1.1.4 to back EntityManager.query(), or drop EntityManager.query() from the claim."
+    },
+    {
+      "section": "## [D2] Summary",
+      "action": "D2-C2: Qualify that unlisted npm packages fail with ERR_PNPM_IGNORED_BUILDS under default strictDepBuilds: true when not covered by permissions or dangerouslyAllowAllBuilds, and note that since v12.29.0 crate: dev dependencies fail with ERR_PNPM_CRATE_BUILD_NOT_APPROVED regardless of strictDepBuilds (or limit Summary scope to npm dependencies)."
+    },
+    {
+      "section": "## [D2] Steps",
+      "action": "D2-C6: Note the crate: dev dependency exception (since v12.29.0, pnpm does not add crate: keys to allowBuilds automatically) instead of saying 'each unlisted package'."
+    },
+    {
+      "section": "## [D2] Steps",
+      "action": "D2-C9: Rewrite 'only unlisted packages count as unreviewed' to match the source (unlisted packages are treated as unreviewed until set to true or false; note placeholder entries must still be replaced)."
+    },
+    {
+      "section": "## [D2] Verify",
+      "action": "D2-C12: Narrow 'The error and the non-zero exit come only from' to 'ERR_PNPM_IGNORED_BUILDS comes from' (under strictDepBuilds: true), so it does not claim unreviewed builds are the sole cause of non-zero pnpm install exits."
+    },
+    {
+      "section": "## [D2] Rollback",
+      "action": "D2-C22: Qualify that removing the allowBuilds key makes the package unreviewed and fails the install provided strictDepBuilds is still true, no permissions entry overrides it, and dangerouslyAllowAllBuilds is not true."
+    },
+    {
+      "section": "## [D3] Edge cases",
+      "action": "D3-C1: Cite the Next.js v16.5.2 caller that dispatches external rewrites to proxyRequest(), or state precisely that proxyRequest() in proxy-request.ts uses changeOrigin: true and x-forwarded-host: req.headers.host || ''."
+    },
+    {
+      "section": "## [D3] Edge cases",
+      "action": "D3-C5: Replace 'cookie.secure' with 'session.cookie' (or 'cookie settings such as cookie.secure') to match the option reference table ('when cookie rules out the __Host- prefix')."
+    }
+  ],
+  "final": {
+    "verdict": "FAIL",
+    "checkable": 26,
+    "claims": 31,
+    "share": 0.84,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

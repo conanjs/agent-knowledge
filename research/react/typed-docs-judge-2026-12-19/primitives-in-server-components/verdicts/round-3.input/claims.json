@@ -1,0 +1,132 @@
+{
+ "doc_claims": 105,
+ "pool": 15,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 15,
+ "seed": 20261219,
+ "strata": {
+  "## Problem": [
+   2,
+   2
+  ],
+  "## How it works": [
+   7,
+   7
+  ],
+  "## Worked example": [
+   4,
+   4
+  ],
+  "## Edge cases": [
+   2,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^react-use-client]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^radix-dialog][^baseui-dialogroot][^hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^rac-index][^rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^react-use-client], or they pass a render function or a `forwardRef` child from server code and hit errors."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^react-use-client]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^react-use-client]. A component defined in a file with no directive, and that is not a transitive dependency of a client-marked module (imported by one, directly or through other modules), is therefore a Server Component ✅[^react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^radix-dialog][^baseui-dialogroot][^hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^rac-index][^rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^react-use-client], or they pass a render function or a `forwardRef` child from server code and hit errors."
+  },
+  {
+   "id": "S3",
+   "line": 67,
+   "heading": "## How it works",
+   "claim": "- Base UI: `button/Button.mjs` defines `Button` with `React.forwardRef` and calls the `useButton` hook ✅[^baseui-button]",
+   "context": "- Base UI: `button/Button.mjs` defines `Button` with `React.forwardRef` and calls the `useButton` hook ✅[^baseui-button]."
+  },
+  {
+   "id": "S4",
+   "line": 75,
+   "heading": "## How it works",
+   "claim": "; those parts come from files such as `./root/DialogRoot.mjs` ✅[^baseui-dialog-parts]",
+   "context": "| `@base-ui/react` 1.9.0 | `./index.mjs`, and `./dialog/index.mjs` for the `./dialog` subpath ✅[^baseui-pkg]; the root file re-exports each component folder with `export * from` and has no directive ✅[^baseui-index] | `dialog/index.mjs` has none and re-exports the parts as the `Dialog` namespace ✅[^baseui-dialog-index]; those parts come from files such as `./root/DialogRoot.mjs` ✅[^baseui-dialog-parts], which starts with `'use client';`, as does `button/Button.mjs` ✅[^baseui-dialogroot][^baseui-button] | Dialog and Button carry their own marker |"
+  },
+  {
+   "id": "S5",
+   "line": 75,
+   "heading": "## How it works",
+   "claim": "`dialog/index.mjs` has none and re-exports the parts as the `Dialog` namespace ✅[^baseui-dialog-index]",
+   "context": "| `@base-ui/react` 1.9.0 | `./index.mjs`, and `./dialog/index.mjs` for the `./dialog` subpath ✅[^baseui-pkg]; the root file re-exports each component folder with `export * from` and has no directive ✅[^baseui-index] | `dialog/index.mjs` has none and re-exports the parts as the `Dialog` namespace ✅[^baseui-dialog-index]; those parts come from files such as `./root/DialogRoot.mjs` ✅[^baseui-dialog-parts], which starts with `'use client';`, as does `button/Button.mjs` ✅[^baseui-dialogroot][^baseui-button] | Dialog and Button carry their own marker |"
+  },
+  {
+   "id": "S6",
+   "line": 76,
+   "heading": "## How it works",
+   "claim": "`./dist/exports/index.mjs` for `import`, with `client-only` `^0.0.1` among the dependencies ✅[^rac-pkg]",
+   "context": "| `react-aria-components` 1.23.0 | `./dist/exports/index.mjs` for `import`, with `client-only` `^0.0.1` among the dependencies ✅[^rac-pkg] | No `'use client'`; the root entry and `dist/exports/Button.mjs` both contain `import \"client-only\";` ✅[^rac-index][^rac-button-entry] | Build-time error, per the files' own comment ✅[^rac-index][^rac-button-entry] |"
+  },
+  {
+   "id": "S7",
+   "line": 93,
+   "heading": "## How it works",
+   "claim": "Its `SSRProvider` page gives the React-version rule above ✅[^ra-ssrprovider]",
+   "context": "7. **Library: each project's own App Router or SSR advice.** React Aria Components is the only one whose files state an App Router outcome: the comment next to `import \"client-only\"` names Next.js as a framework where importing it from a React Server Component causes a build-time error ✅[^rac-index]. Its `SSRProvider` page gives the React-version rule above ✅[^ra-ssrprovider]. Headless UI's Menu page has a Next.js section, but it concerns `Link` in Next.js v12 or older ✅[^hui-menu]. No saved Radix or Base UI page gives an App Router setup step."
+  },
+  {
+   "id": "S8",
+   "line": 93,
+   "heading": "## How it works",
+   "claim": "Headless UI's Menu page has a Next.js section, but it concerns `Link` in Next.js v12 or older ✅[^hui-menu]",
+   "context": "7. **Library: each project's own App Router or SSR advice.** React Aria Components is the only one whose files state an App Router outcome: the comment next to `import \"client-only\"` names Next.js as a framework where importing it from a React Server Component causes a build-time error ✅[^rac-index]. Its `SSRProvider` page gives the React-version rule above ✅[^ra-ssrprovider]. Headless UI's Menu page has a Next.js section, but it concerns `Link` in Next.js v12 or older ✅[^hui-menu]. No saved Radix or Base UI page gives an App Router setup step."
+  },
+  {
+   "id": "S9",
+   "line": 93,
+   "heading": "## How it works",
+   "claim": "**Library: each project's own App Router or SSR advice.** React Aria Components is the only one whose files state an App Router outcome: the comment next to `import \"client-only\"` names Next.js as a framework where importing it from a React Server Component causes a build-time error ✅[^rac-index]",
+   "context": "7. **Library: each project's own App Router or SSR advice.** React Aria Components is the only one whose files state an App Router outcome: the comment next to `import \"client-only\"` names Next.js as a framework where importing it from a React Server Component causes a build-time error ✅[^rac-index]. Its `SSRProvider` page gives the React-version rule above ✅[^ra-ssrprovider]. Headless UI's Menu page has a Next.js section, but it concerns `Link` in Next.js v12 or older ✅[^hui-menu]. No saved Radix or Base UI page gives an App Router setup step."
+  },
+  {
+   "id": "S10",
+   "line": 101,
+   "heading": "## Worked example",
+   "claim": "- `index.parts.mjs`: `export { DialogRoot as Root } from \"./root/DialogRoot.mjs\";` ✅[^baseui-dialog-parts]",
+   "context": "- `index.parts.mjs`: `export { DialogRoot as Root } from \"./root/DialogRoot.mjs\";` ✅[^baseui-dialog-parts]."
+  },
+  {
+   "id": "S11",
+   "line": 102,
+   "heading": "## Worked example",
+   "claim": "- `DialogRoot.mjs`: first statement `'use client';` ✅[^baseui-dialogroot]",
+   "context": "- `DialogRoot.mjs`: first statement `'use client';` ✅[^baseui-dialogroot]."
+  },
+  {
+   "id": "S12",
+   "line": 104,
+   "heading": "## Worked example",
+   "claim": "**Passing an element through `render`.** Base UI's docs render `<Accordion.Header render={<h2 />}>` to fit a page's heading levels ✅[^baseui-composition]",
+   "context": "2. **Passing an element through `render`.** Base UI's docs render `<Accordion.Header render={<h2 />}>` to fit a page's heading levels ✅[^baseui-composition]. From the server page that element is JSX, a supported prop ✅[^react-use-client], and Base UI 1.9.0 unwraps the lazy wrapper such an element arrives in before merging props ✅[^baseui-render]. The function form, `render={(props, state) => …}` ✅[^baseui-composition], is a plain function and is not supported as a prop from a Server Component ✅[^react-use-client]: move that part into a `'use client'` file."
+  },
+  {
+   "id": "S13",
+   "line": 108,
+   "heading": "## Worked example",
+   "claim": "The class-name function `({isSelected}) => isSelected ? 'selected' : 'unselected'` from React Aria's styling page ✅[^ra-styling]",
+   "context": "- Fix: import `Button` in a file that starts with `'use client'` and render that component from the page. The class-name function `({isSelected}) => isSelected ? 'selected' : 'unselected'` from React Aria's styling page ✅[^ra-styling] lives there too."
+  },
+  {
+   "id": "S14",
+   "line": 119,
+   "heading": "## Edge cases",
+   "claim": ", builds `Slot` with `React.forwardRef` and calls the `useComposedRefs` hook inside it ✅[^radix-slot]",
+   "context": "| `Slot` from `@radix-ui/react-slot` 1.5.3 used directly in a server file | Not shown to work: the file has no directive ✅[^radix-slot], builds `Slot` with `React.forwardRef` and calls the `useComposedRefs` hook inside it ✅[^radix-slot] | React lists `forwardRef` and Hooks among the APIs that must run on the client ✅[^react-use-client]; keep `Slot` in a `'use client'` file |"
+  },
+  {
+   "id": "S15",
+   "line": 127,
+   "heading": "## Edge cases",
+   "claim": "Only React Aria documents one ✅[^ra-ssrprovider]",
+   "context": "| Generated ids in Radix, Base UI or Headless UI | No saved page of these three describes an `SSRProvider` equivalent or an id hydration rule | Only React Aria documents one ✅[^ra-ssrprovider] |"
+  }
+ ]
+}

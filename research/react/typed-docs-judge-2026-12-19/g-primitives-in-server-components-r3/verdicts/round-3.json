@@ -1,0 +1,545 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Unstyled primitive libraries and the server-client boundary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## [D1] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": 5
+    },
+    {
+      "heading": "## [D1] Verification status",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-lab]",
+      "url": "research/nextjs/lab-gaps-2026-12-16/",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local lab artifact (not a probe file in INPUT)"
+    },
+    {
+      "ref": "[^D1-react-use-client]",
+      "url": "https://react.dev/reference/rsc/use-client",
+      "cache": "cache/710e8089a449.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react.dev/"
+    },
+    {
+      "ref": "[^D1-radix-composition]",
+      "url": "https://www.radix-ui.com/primitives/docs/guides/composition",
+      "cache": "cache/93e7bd972cf0.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: radix-ui.com/primitives/docs/"
+    },
+    {
+      "ref": "[^D1-baseui-composition]",
+      "url": "https://base-ui.com/react/handbook/composition",
+      "cache": "cache/4a7e101b5193.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: base-ui.com/react/"
+    },
+    {
+      "ref": "[^D1-ra-ssrprovider]",
+      "url": "https://react-spectrum.adobe.com/react-aria/SSRProvider.html",
+      "cache": "cache/f0f984a2e894.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react-spectrum.adobe.com/react-aria/"
+    },
+    {
+      "ref": "[^D1-ra-styling]",
+      "url": "https://react-spectrum.adobe.com/react-aria/styling.html",
+      "cache": "cache/ee8ddb72bc12.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: react-spectrum.adobe.com/react-aria/"
+    },
+    {
+      "ref": "[^D1-hui-menu]",
+      "url": "https://headlessui.com/react/menu",
+      "cache": "cache/a67ad884c7c9.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: headlessui.com/"
+    },
+    {
+      "ref": "[^D1-radix-pkg]",
+      "url": "https://unpkg.com/radix-ui@1.8.4/package.json",
+      "cache": "cache/ac1fa5dd31e1.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/radix-ui@"
+    },
+    {
+      "ref": "[^D1-radix-index]",
+      "url": "https://unpkg.com/radix-ui@1.8.4/dist/index.mjs",
+      "cache": "cache/d99618674efa.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/radix-ui@"
+    },
+    {
+      "ref": "[^D1-radix-dialog]",
+      "url": "https://unpkg.com/@radix-ui/react-dialog@1.3.4/dist/index.mjs",
+      "cache": "cache/fb2104892069.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@radix-ui/"
+    },
+    {
+      "ref": "[^D1-radix-slot]",
+      "url": "https://unpkg.com/@radix-ui/react-slot@1.5.3/dist/index.mjs",
+      "cache": "cache/6743adf198cf.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@radix-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-pkg]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/package.json",
+      "cache": "cache/d6d85225b490.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-index]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/index.mjs",
+      "cache": "cache/56af065966ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-dialog-index]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/dialog/index.mjs",
+      "cache": "cache/81d7cccf58b4.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-dialog-parts]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/dialog/index.parts.mjs",
+      "cache": "cache/fa67e9c83ec2.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-dialogroot]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/dialog/root/DialogRoot.mjs",
+      "cache": "cache/4c6a93e8e476.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-button]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/button/Button.mjs",
+      "cache": "cache/0dac76047270.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-baseui-render]",
+      "url": "https://unpkg.com/@base-ui/react@1.9.0/internals/useRenderElement.mjs",
+      "cache": "cache/9f4b086aa4f2.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@base-ui/"
+    },
+    {
+      "ref": "[^D1-rac-pkg]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/package.json",
+      "cache": "cache/394207ba9482.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/react-aria-components@"
+    },
+    {
+      "ref": "[^D1-rac-index]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/exports/index.mjs",
+      "cache": "cache/572f9a930159.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/react-aria-components@"
+    },
+    {
+      "ref": "[^D1-rac-button-entry]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/exports/Button.mjs",
+      "cache": "cache/b29c8ad71586.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/react-aria-components@"
+    },
+    {
+      "ref": "[^D1-rac-button-private]",
+      "url": "https://unpkg.com/react-aria-components@1.23.0/dist/private/Button.mjs",
+      "cache": "cache/6e4a8aaee9b1.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/react-aria-components@"
+    },
+    {
+      "ref": "[^D1-hui-pkg]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/package.json",
+      "cache": "cache/40d3084a98fc.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@headlessui/"
+    },
+    {
+      "ref": "[^D1-hui-index]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/dist/headlessui.esm.js",
+      "cache": "cache/de8efd6d8b53.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@headlessui/"
+    },
+    {
+      "ref": "[^D1-hui-dialog]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/dist/components/dialog/dialog.js",
+      "cache": "cache/7181b4c4419e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@headlessui/"
+    },
+    {
+      "ref": "[^D1-hui-close]",
+      "url": "https://unpkg.com/@headlessui/react@2.2.10/dist/internal/close-provider.js",
+      "cache": "cache/a23354330f80.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: unpkg.com/@headlessui/"
+    },
+    {
+      "ref": "[^D1-rs-5876]",
+      "url": "https://github.com/adobe/react-spectrum/issues/5876",
+      "cache": "cache/9aff893c2601.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^D1-baseui-4045]",
+      "url": "https://github.com/mui/base-ui/issues/4045",
+      "cache": "cache/050f269848d4.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^D1-radix-2104]",
+      "url": "https://github.com/radix-ui/primitives/discussions/2104",
+      "cache": "cache/c423f6dda393.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^D1-hui-2021]",
+      "url": "https://github.com/tailwindlabs/headlessui/issues/2021",
+      "cache": "cache/dfbfb71a5720.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 13,
+    "checked_roles_1_5": 13,
+    "claims_role_6": 2,
+    "checked_role_6": 2,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-S1",
+      "section": "## [D1] Problem",
+      "role": 1,
+      "claim": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D1-react-use-client]",
+      "source": "[^D1-react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"For apps that use React Server Components, the app is server-rendered by default. 'use client' introduces a server-client boundary in the module dependency tree\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S2",
+      "section": "## [D1] Problem",
+      "role": 1,
+      "claim": "Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D1-react-use-client]",
+      "source": "[^D1-react-use-client]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Add 'use client' at the top of a file to mark the module and its transitive dependencies as client code.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S3",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "- Base UI: `button/Button.mjs` defines `Button` with `React.forwardRef` and calls the `useButton` hook ✅[^D1-baseui-button]",
+      "source": "[^D1-baseui-button]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"export const Button = /*#__PURE__*/React.forwardRef(function Button(componentProps, forwardedRef) {\" ... \"} = useButton({\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S4",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "; those parts come from files such as `./root/DialogRoot.mjs` ✅[^D1-baseui-dialog-parts]",
+      "source": "[^D1-baseui-dialog-parts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"export { DialogRoot as Root } from \"./root/DialogRoot.mjs\";\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S5",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "`dialog/index.mjs` has none and re-exports the parts as the `Dialog` namespace ✅[^D1-baseui-dialog-index]",
+      "source": "[^D1-baseui-dialog-index]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"export * as Dialog from \"./index.parts.mjs\";\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S6",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "`./dist/exports/index.mjs` for `import`, with `client-only` `^0.0.1` among the dependencies ✅[^D1-rac-pkg]",
+      "source": "[^D1-rac-pkg]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"\"import\": \"./dist/exports/index.mjs\",\" ... \"\"client-only\": \"^0.0.1\",\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S7",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "Its `SSRProvider` page gives the React-version rule above ✅[^D1-ra-ssrprovider]",
+      "source": "[^D1-ra-ssrprovider]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"When using SSR with React Aria in React 16 or 17, applications must be wrapped in an SSRProvider.\" ... \"If you're using React 18 or newer, SSRProvider is not necessary\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S8",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "Headless UI's Menu page has a Next.js section, but it concerns `Link` in Next.js v12 or older ✅[^D1-hui-menu]",
+      "source": "[^D1-hui-menu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Integrating with Next.js\" ... \"If you're using Next.js v12 or older, you can work around this issue by creating your own component that wraps Link\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S9",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "**Library: each project's own App Router or SSR advice.** React Aria Components is the only one whose files state an App Router outcome: the comment next to `import \"client-only\"` names Next.js as a framework where importing it from a React Server Component causes a build-time error ✅[^D1-rac-index]",
+      "source": "[^D1-rac-index]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"import \"client-only\";\" ... \"This will cause a build time error if you try\" ... \"// to import it from a React Server Component in a framework like Next.js.\"",
+      "note": "Wider scope / dropped qualifier: 'React Aria Components is the only one whose files state an App Router outcome' omits 'among the saved files read here', and the single cited source (react-aria-components/dist/exports/index.mjs) cannot establish what Radix, Base UI, or Headless UI files contain. The comment also refers to 'a React Server Component in a framework like Next.js' rather than 'App Router' specifically and appears 32 lines below the import (after other imports and the license block). (Note: Base UI's useRenderElement.mjs line 106 mentions Flight's lazy wrapper for Server Component elements, not a Next.js App Router outcome.)"
+    },
+    {
+      "id": "D1-S10",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "- `index.parts.mjs`: `export { DialogRoot as Root } from \"./root/DialogRoot.mjs\";` ✅[^D1-baseui-dialog-parts]",
+      "source": "[^D1-baseui-dialog-parts]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"export { DialogRoot as Root } from \"./root/DialogRoot.mjs\";\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S11",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "- `DialogRoot.mjs`: first statement `'use client';` ✅[^D1-baseui-dialogroot]",
+      "source": "[^D1-baseui-dialogroot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"'use client';\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S12",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "**Passing an element through `render`.** Base UI's docs render `<Accordion.Header render={<h2 />}>` to fit a page's heading levels ✅[^D1-baseui-composition]",
+      "source": "[^D1-baseui-composition]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"<Accordion.Header render={<h2 />}>\" ... \"so that it fits the heading hierarchy of the page.\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S13",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The class-name function `({isSelected}) => isSelected ? 'selected' : 'unselected'` from React Aria's styling page ✅[^D1-ra-styling]",
+      "source": "[^D1-ra-styling]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"<ListBoxItem className={({isSelected}) => isSelected ? 'selected' : 'unselected'}>\"",
+      "note": "Dropped component qualifier in context: the snippet comes from a <ListBoxItem> example, but step 3 is titled import { Button } from 'react-aria-components' and omits <ListBoxItem> (unlike step 2, which names <Accordion.Header>). In cache/6e4a8aaee9b1.txt (dist/private/Button.mjs lines 50-57), Button's renderValues expose isHovered, isPressed, isFocused, isFocusVisible, isDisabled, and isPending, with no isSelected state."
+    },
+    {
+      "id": "D1-S14",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": ", builds `Slot` with `React.forwardRef` and calls the `useComposedRefs` hook inside it ✅[^D1-radix-slot]",
+      "source": "[^D1-radix-slot]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"const Slot2 = React.forwardRef((props, forwardedRef) => {\" ... \"const composedRef = useComposedRefs(forwardedRef, slottableElementRef);\" ... \"var Slot = /* @__PURE__ */ createSlot(\"Slot\");\"",
+      "note": ""
+    },
+    {
+      "id": "D1-S15",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "Only React Aria documents one ✅[^D1-ra-ssrprovider]",
+      "source": "[^D1-ra-ssrprovider]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "\"When using SSR with React Aria in React 16 or 17, applications must be wrapped in an SSRProvider. This ensures that auto generated ids are consistent\"",
+      "note": "Dropped qualifier / wider scope: React Aria's SSRProvider page only documents React Aria's own rule and cannot prove that only React Aria documents an SSRProvider equivalent or id hydration rule. Although the preceding table cell limits the negative observation to saved pages, this cell omits 'among the saved pages here'."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Whether Radix requires a manual 'use client' wrapper",
+      "winner": "[^D1-radix-dialog] rank 1",
+      "loser": "[^D1-radix-2104] rank 6",
+      "where_loser_is": "## [D1] Edge cases",
+      "ok": true
+    },
+    {
+      "topic": "Whether Headless UI is marked client-side-only and requires a manual 'use client' wrapper",
+      "winner": "[^D1-hui-dialog][^D1-hui-close] rank 1",
+      "loser": "[^D1-hui-2021] rank 6",
+      "where_loser_is": "## [D1] Edge cases",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] How it works",
+      "rule": "grounding",
+      "evidence": "D1-S9: 'React Aria Components is the only one whose files state an App Router outcome' drops the qualifier 'among the saved files read here' and cites only [^D1-rac-index] (which says 'a React Server Component in a framework like Next.js' 32 lines below the import and says nothing about the other three libraries)."
+    },
+    {
+      "severity": "WARN",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-S13: omits <ListBoxItem> from React Aria's styling page example inside Worked example step 3 (which is about Button), even though Button's renderValues in dist/private/Button.mjs do not include isSelected."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Edge cases",
+      "rule": "grounding",
+      "evidence": "D1-S15: 'Only React Aria documents one' drops the 'saved pages' qualifier and cites only [^D1-ra-ssrprovider], which cannot prove the other three libraries lack such documentation."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] How it works",
+      "action": "In step 7, qualify 'React Aria Components is the only one whose files state an App Router outcome' to 'Of the saved files read here, React Aria Components is the only one whose files state a Next.js / React Server Component build outcome' and tighten 'the comment next to' to 'the comment below' (or quote 'a React Server Component in a framework like Next.js')."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "In step 3, name the component from React Aria's styling page — e.g. 'The `<ListBoxItem>` class-name function `({isSelected}) => isSelected ? 'selected' : 'unselected'` from React Aria's styling page' — so readers do not assume `isSelected` applies to `Button`."
+    },
+    {
+      "section": "## [D1] Edge cases",
+      "action": "In the 'Generated ids in Radix, Base UI or Headless UI' row, change 'Only React Aria documents one' to 'Among the saved pages, only React Aria documents one'."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 15,
+    "claims": 15,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -5,7 +5,7 @@ topic: react/ui-libraries
 status: verified
 applies-to: ["Mantine 9.9.1", "Next.js 16 App Router (docs 16.5.2)", "React Server Components", "lab run 2026-12-16: next 16.5.2 (Turbopack), react and react-dom 19.3.1, @mantine/core and @mantine/hooks 9.9.1, Node.js 24.22.1 on Windows 11"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, ui-libraries, mantine, nextjs, app-router, postcss, server-components, setup]
 derived-from: [react/ui-libraries/ui-libraries-deep-dive.md]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # Setting up Mantine in the Next.js App Router
 
 ## Summary
-**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^mantine-next]. No `'use client'` is needed in your own files, because the entry points of all `@mantine/*` packages already have it ✅[^mantine-next]; what the guide says cannot be used in a Server Component file is the dotted form of a compound component such as `Popover.Target` ✅[^mantine-next]. A lab run on these versions also got an error for the flat form when its child was bare text (see Verify) ✅[^lab].
+**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^mantine-next]. You do not need to add `'use client'` to your pages, layouts or components for Mantine's sake, because the entry points of all `@mantine/*` packages already have it ✅[^mantine-next]; what the guide says cannot be used in a Server Component file is the dotted form of a compound component such as `Popover.Target` ✅[^mantine-next]. A lab run on these versions also got an error for the flat form when its child was bare text (see Verify) ✅[^lab].
 **Use this when:** you add Mantine to a Next.js project that uses the App Router (the `app/` directory), or a Mantine component throws inside a Server Component file.
 **Not this doc:** why Mantine's components run on the client although its styles are static CSS → `react/ui-libraries/styling-and-server-components.md`; Mantine's styling rules and version → `react/ui-libraries/ui-libraries-compared.md`.
 
@@ -115,7 +115,7 @@ Not run in the lab: `yarn create next-app --typescript` and the `yarn add` comma
 | A page throws when it uses `Popover.Target` or another `Component.XXX` part. In the lab run the text was `Error: Element type is invalid: expected a string (for built-in components) or a class/function (for composite components) but got: undefined.`; `next build` failed with exit code 1 and `next dev` returned 500; the message does not mention Server Components ✅[^lab] | Compound components cannot be used in Server Components ✅[^mantine-next] | Use the `ComponentXXX` form (`PopoverTarget`), or add `'use client'` to the top of the file ✅[^mantine-next] |
 | HTTP 500 with `Error: Popover.Target component children should be an element or a component that accepts ref. Fragments, strings, numbers and other primitive values are not supported` (lab run, `next dev`) ✅[^lab] | `PopoverTarget` was given bare text as its child ✅[^lab] | Give it an element child such as `<button>Trigger</button>`, which rendered in the lab run ✅[^lab] |
 | The application has both `app/` and `pages/` and only one of them is set up | With both routers in one application, both `pages/_app.tsx` and `app/layout.tsx` need the setup ✅[^mantine-next] | Add the styles imports and `MantineProvider` to `pages/_app.tsx` as well, and a `pages/_document.tsx` with `ColorSchemeScript` ✅[^mantine-next] |
-| You expected Mantine components to render on the server only | All Mantine components require context to support default props and the Styles API, so they render on both the server and the client ✅[^mantine-next] | None needed: this is how the library works; you also do not add `'use client'` to your own files for it ✅[^mantine-next] |
+| You expected Mantine components to render on the server only | All Mantine components require context to support default props and the Styles API, so they render on both the server and the client ✅[^mantine-next] | None needed: this is how the library works; you do not need to add `'use client'` to your own pages, layouts or components for Mantine's sake (dotted compound components such as `Popover.Target` are the exception; see the first row above) ✅[^mantine-next] |
 | Tree shaking (dropping unused exports from the bundle) does not happen with the App Router | It has to be enabled ✅[^mantine-next] | Set the experimental `optimizePackageImports: ['@mantine/core', '@mantine/hooks']` in `next.config.mjs` ✅[^mantine-next] |
 | Another problem with the App Router or Server Components | — | Mantine points to its Help Center article covering the most common issues ✅[^mantine-next] |
 

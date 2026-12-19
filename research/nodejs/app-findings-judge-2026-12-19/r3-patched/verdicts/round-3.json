@@ -1,0 +1,89 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "gemini (Antigravity)",
+    "prompt_sha": "8fdb9db",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D2] Approving dependency build scripts in pnpm with `allowBuilds`",
+      "role": "—"
+    },
+    {
+      "heading": "## [D2] Summary",
+      "role": "—"
+    },
+    {
+      "heading": "## References",
+      "role": "—"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D2-pnpm-build]",
+      "url": "https://pnpm.io/settings/build",
+      "cache": "cache/39e04c365a7e.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "pnpm",
+      "rank_basis": "rule 2 (project's own home): official pnpm documentation at pnpm.io/settings/build covering pnpm build settings"
+    },
+    {
+      "ref": "[^D2-app]",
+      "url": "../../research/social-network-app-2026-12-16/README.md",
+      "cache": null,
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "local research artifact: findings from building an app with pnpm 12.21.0 (entry E3)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 1,
+    "checked_roles_1_5": 1,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D2-P1",
+      "section": "## [D2] Summary",
+      "role": 1,
+      "claim": "For npm dependencies not covered by a `build` entry in `permissions` or by `dangerouslyAllowAllBuilds`, a package not listed in `allowBuilds` is treated as unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` prints an error and exits non-zero (since v12.29.0, unapproved `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says) ✅[^D2-pnpm-build]",
+      "source": "[^D2-pnpm-build]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"treated as unreviewed. By default, an error is printed (strictDepBuilds defaults to true).\" ... \"non-zero exit code\" ... \"since v12.29.0\" ... \"fails with ERR_PNPM_CRATE_BUILD_NOT_APPROVED, whatever strictDepBuilds says.\"",
+      "note": "Supported by strictDepBuilds (Default: true; exits non-zero when dependencies have unreviewed build scripts), allowBuilds Default behavior, Crates (since v12.29.0), permissions build (outranks allowBuilds), and dangerouslyAllowAllBuilds (runs build scripts without requiring approval unless denied)."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 1,
+    "claims": 1,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

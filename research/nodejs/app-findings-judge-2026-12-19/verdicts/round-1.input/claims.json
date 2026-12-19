@@ -1,0 +1,303 @@
+{
+ "sampled": true,
+ "note": "Task C app findings (commit cdd28a4f): D1 has only the TypeORM 1.1.4 UPDATE/DELETE RETURNING row, D2 has all claims of pnpm-dependency-build-approval.md, D3 has only the trusted-origins rewrite row.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "mode": "row",
+   "claims": 3
+  },
+  "D2": {
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "mode": "full",
+   "claims": 22
+  },
+  "D3": {
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "mode": "row",
+   "claims": 6
+  }
+ },
+ "sample_size": 31,
+ "claims": [
+  {
+   "id": "D1-C1",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "claim": "Resolves to `[rows, affectedCount]`, not to the rows; other statements, such as `SELECT` and `INSERT … RETURNING`, resolve to the rows ✅[^D1-typeorm-pg-qr]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | Resolves to `[rows, affectedCount]`, not to the rows; other statements, such as `SELECT` and `INSERT … RETURNING`, resolve to the rows ✅[^D1-typeorm-pg-qr]. An app on TypeORM 1.1.4 found it when a `rows.length === 0` check on an `UPDATE … RETURNING` never held, and reads such results through a small helper ✅[^D1-app] | The PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` when the command is `UPDATE` or `DELETE`, and returns that raw result unless a structured result is asked for; `DataSource.query()` and `EntityManager.query()` pass it through ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds] |"
+  },
+  {
+   "id": "D1-C2",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "claim": "An app on TypeORM 1.1.4 found it when a `rows.length === 0` check on an `UPDATE … RETURNING` never held, and reads such results through a small helper ✅[^D1-app]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | Resolves to `[rows, affectedCount]`, not to the rows; other statements, such as `SELECT` and `INSERT … RETURNING`, resolve to the rows ✅[^D1-typeorm-pg-qr]. An app on TypeORM 1.1.4 found it when a `rows.length === 0` check on an `UPDATE … RETURNING` never held, and reads such results through a small helper ✅[^D1-app] | The PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` when the command is `UPDATE` or `DELETE`, and returns that raw result unless a structured result is asked for; `DataSource.query()` and `EntityManager.query()` pass it through ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds] |"
+  },
+  {
+   "id": "D1-C3",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "claim": "The PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` when the command is `UPDATE` or `DELETE`, and returns that raw result unless a structured result is asked for; `DataSource.query()` and `EntityManager.query()` pass it through ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | Resolves to `[rows, affectedCount]`, not to the rows; other statements, such as `SELECT` and `INSERT … RETURNING`, resolve to the rows ✅[^D1-typeorm-pg-qr]. An app on TypeORM 1.1.4 found it when a `rows.length === 0` check on an `UPDATE … RETURNING` never held, and reads such results through a small helper ✅[^D1-app] | The PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` when the command is `UPDATE` or `DELETE`, and returns that raw result unless a structured result is asked for; `DataSource.query()` and `EntityManager.query()` pass it through ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds] |"
+  },
+  {
+   "id": "D2-C1",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 16,
+   "line": 18,
+   "heading": "## [D2] Summary",
+   "claim": "**TL;DR:** pnpm 12 runs a dependency's build script (`preinstall`, `install`, `postinstall`) only when the package is approved: normally by `true` in `allowBuilds` in `pnpm-workspace.yaml`; also by `build: true` in a `permissions` entry (since v12.11.0) or by `dangerouslyAllowAllBuilds` ✅[^D2-pnpm-build]",
+   "context": "**TL;DR:** pnpm 12 runs a dependency's build script (`preinstall`, `install`, `postinstall`) only when the package is approved: normally by `true` in `allowBuilds` in `pnpm-workspace.yaml`; also by `build: true` in a `permissions` entry (since v12.11.0) or by `dangerouslyAllowAllBuilds` ✅[^D2-pnpm-build]. A package with a build script that the list does not name is unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` then exits with a non-zero code and `ERR_PNPM_IGNORED_BUILDS`, even though every package was linked ✅[^D2-pnpm-build][^D2-app]. The fix is a decision per package: `true` to run its build, `false` to skip it."
+  },
+  {
+   "id": "D2-C2",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 16,
+   "line": 18,
+   "heading": "## [D2] Summary",
+   "claim": "A package with a build script that the list does not name is unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` then exits with a non-zero code and `ERR_PNPM_IGNORED_BUILDS`, even though every package was linked ✅[^D2-pnpm-build][^D2-app]",
+   "context": "**TL;DR:** pnpm 12 runs a dependency's build script (`preinstall`, `install`, `postinstall`) only when the package is approved: normally by `true` in `allowBuilds` in `pnpm-workspace.yaml`; also by `build: true` in a `permissions` entry (since v12.11.0) or by `dangerouslyAllowAllBuilds` ✅[^D2-pnpm-build]. A package with a build script that the list does not name is unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` then exits with a non-zero code and `ERR_PNPM_IGNORED_BUILDS`, even though every package was linked ✅[^D2-pnpm-build][^D2-app]. The fix is a decision per package: `true` to run its build, `false` to skip it."
+  },
+  {
+   "id": "D2-C3",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 24,
+   "line": 26,
+   "heading": "## [D2] Goal & prerequisites",
+   "claim": "The settings `onlyBuiltDependencies`, `onlyBuiltDependenciesFile`, `neverBuiltDependencies`, `ignoredBuiltDependencies` and `ignoreDepScripts` were removed in v11 and replaced by `allowBuilds` ✅[^D2-pnpm-build]",
+   "context": "- pnpm 11 or later. The settings `onlyBuiltDependencies`, `onlyBuiltDependenciesFile`, `neverBuiltDependencies`, `ignoredBuiltDependencies` and `ignoreDepScripts` were removed in v11 and replaced by `allowBuilds` ✅[^D2-pnpm-build], so advice that names them is for older versions."
+  },
+  {
+   "id": "D2-C4",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 25,
+   "line": 27,
+   "heading": "## [D2] Goal & prerequisites",
+   "claim": "- Write access to the workspace root's `pnpm-workspace.yaml`, where `allowBuilds` lives ✅[^D2-pnpm-build]",
+   "context": "- Write access to the workspace root's `pnpm-workspace.yaml`, where `allowBuilds` lives ✅[^D2-pnpm-build]."
+  },
+  {
+   "id": "D2-C5",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 29,
+   "line": 31,
+   "heading": "## [D2] Steps",
+   "claim": "Example from an app on pnpm 12.21.0: the install exited with code 1 and `ERR_PNPM_IGNORED_BUILDS` for `esbuild`, which came in through vite's optional `tsx` peer, while every package was linked and worked ✅[^D2-app]",
+   "context": "1. Run `pnpm install` and note each package the error names. Example from an app on pnpm 12.21.0: the install exited with code 1 and `ERR_PNPM_IGNORED_BUILDS` for `esbuild`, which came in through vite's optional `tsx` peer, while every package was linked and worked ✅[^D2-app]."
+  },
+  {
+   "id": "D2-C6",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 30,
+   "line": 32,
+   "heading": "## [D2] Steps",
+   "claim": "During install, pnpm has already added each unlisted package with an ignored build to `allowBuilds`, with a placeholder value for you to set to `true` or `false` ✅[^D2-pnpm-build]",
+   "context": "2. Open `pnpm-workspace.yaml`. During install, pnpm has already added each unlisted package with an ignored build to `allowBuilds`, with a placeholder value for you to set to `true` or `false` ✅[^D2-pnpm-build]. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^D2-pnpm-build]."
+  },
+  {
+   "id": "D2-C7",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 30,
+   "line": 32,
+   "heading": "## [D2] Steps",
+   "claim": "Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^D2-pnpm-build]",
+   "context": "2. Open `pnpm-workspace.yaml`. During install, pnpm has already added each unlisted package with an ignored build to `allowBuilds`, with a placeholder value for you to set to `true` or `false` ✅[^D2-pnpm-build]. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^D2-pnpm-build]."
+  },
+  {
+   "id": "D2-C8",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 31,
+   "line": 33,
+   "heading": "## [D2] Steps",
+   "claim": "`true` allows the build script to run; `false` disallows it ✅[^D2-pnpm-build]",
+   "context": "3. Set each entry. `true` allows the build script to run; `false` disallows it ✅[^D2-pnpm-build]. Either value makes the package reviewed: only unlisted packages count as unreviewed ✅[^D2-pnpm-build]. The app approved `esbuild`:"
+  },
+  {
+   "id": "D2-C9",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 31,
+   "line": 33,
+   "heading": "## [D2] Steps",
+   "claim": "Either value makes the package reviewed: only unlisted packages count as unreviewed ✅[^D2-pnpm-build]",
+   "context": "3. Set each entry. `true` allows the build script to run; `false` disallows it ✅[^D2-pnpm-build]. Either value makes the package reviewed: only unlisted packages count as unreviewed ✅[^D2-pnpm-build]. The app approved `esbuild`:"
+  },
+  {
+   "id": "D2-C10",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 36,
+   "line": 38,
+   "heading": "## [D2] Steps",
+   "claim": "A key can also name exact versions, such as `nx@21.6.0: false`; a git or tarball dependency is approved only by its exact resolved path or its repository URL, never by its name alone ✅[^D2-pnpm-build]",
+   "context": "A key can also name exact versions, such as `nx@21.6.0: false`; a git or tarball dependency is approved only by its exact resolved path or its repository URL, never by its name alone ✅[^D2-pnpm-build]."
+  },
+  {
+   "id": "D2-C11",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 37,
+   "line": 39,
+   "heading": "## [D2] Steps",
+   "claim": "Instead of editing by hand, `pnpm approve-builds`, or the `--allow-build` flag of `pnpm add` for a new dependency, writes its entries to the same place ✅[^D2-pnpm-build]",
+   "context": "4. Instead of editing by hand, `pnpm approve-builds`, or the `--allow-build` flag of `pnpm add` for a new dependency, writes its entries to the same place ✅[^D2-pnpm-build]."
+  },
+  {
+   "id": "D2-C12",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 41,
+   "line": 43,
+   "heading": "## [D2] Verify",
+   "claim": "The error and the non-zero exit come only from dependencies whose build scripts are unreviewed ✅[^D2-pnpm-build]",
+   "context": "- Run `pnpm install`, then `echo $LASTEXITCODE` in PowerShell (`echo $?` in a POSIX shell). Expected: `0`, and no `ERR_PNPM_IGNORED_BUILDS` line. The error and the non-zero exit come only from dependencies whose build scripts are unreviewed ✅[^D2-pnpm-build], so a run where every such package is listed has none."
+  },
+  {
+   "id": "D2-C13",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 47,
+   "line": 49,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "A dependency's build script is unreviewed, and `strictDepBuilds` (default `true`) turns that into an error ✅[^D2-pnpm-build][^D2-app]",
+   "context": "| `pnpm install` exits non-zero with `ERR_PNPM_IGNORED_BUILDS`, although the app runs | A dependency's build script is unreviewed, and `strictDepBuilds` (default `true`) turns that into an error ✅[^D2-pnpm-build][^D2-app] | Set the package to `true` or `false` in `allowBuilds` (Steps 2–3). Setting `strictDepBuilds: false` turns the error into a warning ✅[^D2-pnpm-build] but leaves the decision unmade |"
+  },
+  {
+   "id": "D2-C14",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 47,
+   "line": 49,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "Setting `strictDepBuilds: false` turns the error into a warning ✅[^D2-pnpm-build]",
+   "context": "| `pnpm install` exits non-zero with `ERR_PNPM_IGNORED_BUILDS`, although the app runs | A dependency's build script is unreviewed, and `strictDepBuilds` (default `true`) turns that into an error ✅[^D2-pnpm-build][^D2-app] | Set the package to `true` or `false` in `allowBuilds` (Steps 2–3). Setting `strictDepBuilds: false` turns the error into a warning ✅[^D2-pnpm-build] but leaves the decision unmade |"
+  },
+  {
+   "id": "D2-C15",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 48,
+   "line": 50,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "pnpm adds unlisted packages with ignored builds there during install ✅[^D2-pnpm-build]",
+   "context": "| `allowBuilds` entries appeared in `pnpm-workspace.yaml` that nobody typed | pnpm adds unlisted packages with ignored builds there during install ✅[^D2-pnpm-build]; the app's log records this as written by pnpm, not by hand ✅[^D2-app] | Expected. Set each value and commit the file |"
+  },
+  {
+   "id": "D2-C16",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 48,
+   "line": 50,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "; the app's log records this as written by pnpm, not by hand ✅[^D2-app]",
+   "context": "| `allowBuilds` entries appeared in `pnpm-workspace.yaml` that nobody typed | pnpm adds unlisted packages with ignored builds there during install ✅[^D2-pnpm-build]; the app's log records this as written by pnpm, not by hand ✅[^D2-app] | Expected. Set each value and commit the file |"
+  },
+  {
+   "id": "D2-C17",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 49,
+   "line": 51,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "Removed in v11 and replaced by `allowBuilds` ✅[^D2-pnpm-build]",
+   "context": "| `onlyBuiltDependencies` (or `neverBuiltDependencies`, `ignoredBuiltDependencies`) has no effect | Removed in v11 and replaced by `allowBuilds` ✅[^D2-pnpm-build] | Move the names into `allowBuilds` (`onlyBuiltDependencies` names → `true`, the other two → `false`), or run the migration codemod `pnpx codemod run pnpm-v10-to-v11` ✅[^D2-pnpm-build] |"
+  },
+  {
+   "id": "D2-C18",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 49,
+   "line": 51,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "Move the names into `allowBuilds` (`onlyBuiltDependencies` names → `true`, the other two → `false`), or run the migration codemod `pnpx codemod run pnpm-v10-to-v11` ✅[^D2-pnpm-build]",
+   "context": "| `onlyBuiltDependencies` (or `neverBuiltDependencies`, `ignoredBuiltDependencies`) has no effect | Removed in v11 and replaced by `allowBuilds` ✅[^D2-pnpm-build] | Move the names into `allowBuilds` (`onlyBuiltDependencies` names → `true`, the other two → `false`), or run the migration codemod `pnpx codemod run pnpm-v10-to-v11` ✅[^D2-pnpm-build] |"
+  },
+  {
+   "id": "D2-C19",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 50,
+   "line": 52,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "A bare name never approves a git or tarball dependency ✅[^D2-pnpm-build]",
+   "context": "| A git-hosted dependency's build is still blocked after you list its name | A bare name never approves a git or tarball dependency ✅[^D2-pnpm-build] | Use the key the error prints, or `<name>@<git URL>` without `#<ref>` to approve any commit of that repository ✅[^D2-pnpm-build] |"
+  },
+  {
+   "id": "D2-C20",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 50,
+   "line": 52,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "Use the key the error prints, or `<name>@<git URL>` without `#<ref>` to approve any commit of that repository ✅[^D2-pnpm-build]",
+   "context": "| A git-hosted dependency's build is still blocked after you list its name | A bare name never approves a git or tarball dependency ✅[^D2-pnpm-build] | Use the key the error prints, or `<name>@<git URL>` without `#<ref>` to approve any commit of that repository ✅[^D2-pnpm-build] |"
+  },
+  {
+   "id": "D2-C21",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 51,
+   "line": 53,
+   "heading": "## [D2] Troubleshooting",
+   "claim": "`dangerouslyAllowAllBuilds: true` runs every dependency's build scripts, now and in future, except those denied with `false` ✅[^D2-pnpm-build]",
+   "context": "| You want every build to run without a list | — | `dangerouslyAllowAllBuilds: true` runs every dependency's build scripts, now and in future, except those denied with `false` ✅[^D2-pnpm-build]. It approves packages nobody has looked at, so prefer the list |"
+  },
+  {
+   "id": "D2-C22",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 54,
+   "line": 56,
+   "heading": "## [D2] Rollback",
+   "claim": "With the key removed, the package is unreviewed again and the install fails as before ✅[^D2-pnpm-build]",
+   "context": "Remove the package's key from `allowBuilds`, or set it to `false`, and run `pnpm install` again. With the key removed, the package is unreviewed again and the install fails as before ✅[^D2-pnpm-build]."
+  },
+  {
+   "id": "D3-C1",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 74,
+   "heading": "## [D3] Edge cases",
+   "claim": "Next.js 16.5.2 proxies a rewrite to an external URL with `changeOrigin: true`, which changes `Host` to the target's, and adds `x-forwarded-host` with the original host ✅[^D3-next-proxy][^D3-httpxy]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | Next.js 16.5.2 proxies a rewrite to an external URL with `changeOrigin: true`, which changes `Host` to the target's, and adds `x-forwarded-host` with the original host ✅[^D3-next-proxy][^D3-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D3-docs-authn]. An app on `@nestjs/authentication` 1.0.0 did so: writes sent with `Origin: http://localhost:3000` answered 200, with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked; the case without the entry was not run ✅[^D3-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D3-docs-authn]. The cookie's name follows `cookie.secure` (`__Host-sid`, or `sid` when the settings rule out the prefix) ✅[^D3-docs-authn], so a web-side check for the cookie, such as an optimistic Next.js Proxy check, has to accept the na"
+  },
+  {
+   "id": "D3-C2",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 74,
+   "heading": "## [D3] Edge cases",
+   "claim": "The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D3-docs-authn]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | Next.js 16.5.2 proxies a rewrite to an external URL with `changeOrigin: true`, which changes `Host` to the target's, and adds `x-forwarded-host` with the original host ✅[^D3-next-proxy][^D3-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D3-docs-authn]. An app on `@nestjs/authentication` 1.0.0 did so: writes sent with `Origin: http://localhost:3000` answered 200, with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked; the case without the entry was not run ✅[^D3-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D3-docs-authn]. The cookie's name follows `cookie.secure` (`__Host-sid`, or `sid` when the settings rule out the prefix) ✅[^D3-docs-authn], so a web-side check for the cookie, such as an optimistic Next.js Proxy check, has to accept the na"
+  },
+  {
+   "id": "D3-C3",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 74,
+   "heading": "## [D3] Edge cases",
+   "claim": "An app on `@nestjs/authentication` 1.0.0 did so: writes sent with `Origin: http://localhost:3000` answered 200, with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked; the case without the entry was not run ✅[^D3-app]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | Next.js 16.5.2 proxies a rewrite to an external URL with `changeOrigin: true`, which changes `Host` to the target's, and adds `x-forwarded-host` with the original host ✅[^D3-next-proxy][^D3-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D3-docs-authn]. An app on `@nestjs/authentication` 1.0.0 did so: writes sent with `Origin: http://localhost:3000` answered 200, with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked; the case without the entry was not run ✅[^D3-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D3-docs-authn]. The cookie's name follows `cookie.secure` (`__Host-sid`, or `sid` when the settings rule out the prefix) ✅[^D3-docs-authn], so a web-side check for the cookie, such as an optimistic Next.js Proxy check, has to accept the na"
+  },
+  {
+   "id": "D3-C4",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 74,
+   "heading": "## [D3] Edge cases",
+   "claim": "The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D3-docs-authn]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | Next.js 16.5.2 proxies a rewrite to an external URL with `changeOrigin: true`, which changes `Host` to the target's, and adds `x-forwarded-host` with the original host ✅[^D3-next-proxy][^D3-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D3-docs-authn]. An app on `@nestjs/authentication` 1.0.0 did so: writes sent with `Origin: http://localhost:3000` answered 200, with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked; the case without the entry was not run ✅[^D3-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D3-docs-authn]. The cookie's name follows `cookie.secure` (`__Host-sid`, or `sid` when the settings rule out the prefix) ✅[^D3-docs-authn], so a web-side check for the cookie, such as an optimistic Next.js Proxy check, has to accept the na"
+  },
+  {
+   "id": "D3-C5",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 74,
+   "heading": "## [D3] Edge cases",
+   "claim": "The cookie's name follows `cookie.secure` (`__Host-sid`, or `sid` when the settings rule out the prefix) ✅[^D3-docs-authn]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | Next.js 16.5.2 proxies a rewrite to an external URL with `changeOrigin: true`, which changes `Host` to the target's, and adds `x-forwarded-host` with the original host ✅[^D3-next-proxy][^D3-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D3-docs-authn]. An app on `@nestjs/authentication` 1.0.0 did so: writes sent with `Origin: http://localhost:3000` answered 200, with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked; the case without the entry was not run ✅[^D3-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D3-docs-authn]. The cookie's name follows `cookie.secure` (`__Host-sid`, or `sid` when the settings rule out the prefix) ✅[^D3-docs-authn], so a web-side check for the cookie, such as an optimistic Next.js Proxy check, has to accept the na"
+  },
+  {
+   "id": "D3-C6",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 74,
+   "heading": "## [D3] Edge cases",
+   "claim": ", so a web-side check for the cookie, such as an optimistic Next.js Proxy check, has to accept the name in use: the app's Proxy accepts both, and found `sid` in development ✅[^D3-app]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | Next.js 16.5.2 proxies a rewrite to an external URL with `changeOrigin: true`, which changes `Host` to the target's, and adds `x-forwarded-host` with the original host ✅[^D3-next-proxy][^D3-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D3-docs-authn]. An app on `@nestjs/authentication` 1.0.0 did so: writes sent with `Origin: http://localhost:3000` answered 200, with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked; the case without the entry was not run ✅[^D3-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D3-docs-authn]. The cookie's name follows `cookie.secure` (`__Host-sid`, or `sid` when the settings rule out the prefix) ✅[^D3-docs-authn], so a web-side check for the cookie, such as an optimistic Next.js Proxy check, has to accept the na"
+  }
+ ]
+}

@@ -5,7 +5,7 @@ topic: react/core
 status: verified
 applies-to: ["react 19.0 to 19.3", "react-dom 19.0 to 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, react-dom, ssr, streaming-ssr, hydrateRoot, renderToPipeableStream, renderToReadableStream, prerender, prerenderToNodeStream, resume, resumeAndPrerender, bootstrapScripts, onShellReady, onError]
 derived-from: [react/core/refs-hooks-and-hydration-deep-dive.md]
 ranked-sources: true
@@ -30,7 +30,7 @@ The server rendering, static generation and hydration entry points of `react-dom
 | `renderToReadableStream(reactNode, options?)` | `react-dom/server` | Web Streams ✅[^rrs]; also Node.js since 19.2 ✅[^r192] | A Promise that resolves to a Readable Web Stream if the shell renders and rejects if the shell fails; the stream has an `allReady` Promise ✅[^rrs] | — |
 | `resume(reactNode, postponedState, options?)` | `react-dom/server` | Web Streams; on Node.js the page points to `resumeToPipeableStream` ✅[^resume]; available in Node.js since 19.2 ✅[^r192] | A Promise that resolves to a Readable Web Stream if a shell was produced and rejects with the error if the shell fails; the stream has `allReady` ✅[^resume] | 19.2 ✅[^r192] |
 | `resumeToPipeableStream` | `react-dom/server` | Node.js Streams ✅[^r192] | — (its page was not saved) | 19.2 ✅[^r192] |
-| `prerender(reactNode, options?)` | `react-dom/static` | Web Streams: browsers, Deno and some modern edge runtimes; Node.js has it for compatibility, but it is not recommended there due to worse performance ✅[^static] | A Promise of `{ prelude, postponed }`; rejected if rendering fails ✅[^prerender] | 19.0 ✅[^r19]; returns a postponed state since 19.2 ✅[^r192] |
+| `prerender(reactNode, options?)` | `react-dom/static` | Web Streams, which includes browsers, Deno and some modern edge runtimes; Node.js has it for compatibility, but it is not recommended there due to worse performance ✅[^static] | A Promise of `{ prelude, postponed }`; rejected if rendering fails ✅[^prerender] | 19.0 ✅[^r19]; returns a postponed state since 19.2 ✅[^r192] |
 | `prerenderToNodeStream` | `react-dom/static` | Node.js Streams ✅[^static] | — (its page was not saved) | 19.0 ✅[^r19] |
 | `resumeAndPrerender` | `react-dom/static` | Web Streams ✅[^static] | In the 19.2 post's example, an object with `prelude`, the complete HTML for SSG ✅[^r192] | 19.2 ✅[^r192] |
 | `resumeAndPrerenderToNodeStream` | `react-dom/static` | Node.js Streams ✅[^static] | — (its page was not saved) | 19.2 ✅[^r192] |

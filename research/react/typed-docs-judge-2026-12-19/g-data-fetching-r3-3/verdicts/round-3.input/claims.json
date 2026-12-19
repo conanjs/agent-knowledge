@@ -1,0 +1,141 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_claims": 47,
+   "pool": 14,
+   "judged_now": 14
+  }
+ },
+ "sample_size": 14,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 17,
+   "line": 10,
+   "heading": "## [D1] Summary",
+   "claim": "**TL;DR:** Put a `QueryClientProvider` in a `'use client'` providers file, prefetch in the Server Component of the route with its own `QueryClient`, and pass `dehydrate(queryClient)` to a `HydrationBoundary` around the Client Component that calls `useQuery` with the same key ✅[^D1-tq-ssr]",
+   "context": "**TL;DR:** Put a `QueryClientProvider` in a `'use client'` providers file, prefetch in the Server Component of the route with its own `QueryClient`, and pass `dehydrate(queryClient)` to a `HydrationBoundary` around the Client Component that calls `useQuery` with the same key ✅[^D1-tq-ssr]. Since React Query v5.40.0 the prefetch need not be awaited: pending queries can be dehydrated and streamed, and the Client Component reads them with `useSuspenseQuery` ✅[^D1-tq-ssr]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 60,
+   "line": 53,
+   "heading": "## [D1] Steps",
+   "claim": "**Prefetch in the route's Server Component.** Create a `QueryClient` inside the component, await the query, and pass the dehydrated state to `HydrationBoundary`, which is a Client Component, so hydration happens there ✅[^D1-tq-ssr]",
+   "context": "3. **Prefetch in the route's Server Component.** Create a `QueryClient` inside the component, await the query, and pass the dehydrated state to `HydrationBoundary`, which is a Client Component, so hydration happens there ✅[^D1-tq-ssr]:"
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 86,
+   "line": 79,
+   "heading": "## [D1] Steps",
+   "claim": "**Read the query in a Client Component with the same key.** The `useQuery` can sit in `Posts` or in any deeper child; the data is available immediately either way ✅[^D1-tq-ssr]",
+   "context": "4. **Read the query in a Client Component with the same key.** The `useQuery` can sit in `Posts` or in any deeper child; the data is available immediately either way ✅[^D1-tq-ssr]:"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 97,
+   "line": 90,
+   "heading": "## [D1] Steps",
+   "claim": "To avoid a server-side waterfall between a page and a nested Server Component, prefetch in `layout.tsx` or in a parallel route, which Next.js fetches in parallel ✅[^D1-tq-ssr]",
+   "context": "5. **Repeat step 3 for every route that prefetches.** With Server Components a `HydrationBoundary` is needed in each route, and it is fine to use it in several places and to create and dehydrate several `QueryClient`s ✅[^D1-tq-ssr]. To avoid a server-side waterfall between a page and a nested Server Component, prefetch in `layout.tsx` or in a parallel route, which Next.js fetches in parallel ✅[^D1-tq-ssr]."
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 97,
+   "line": 90,
+   "heading": "## [D1] Steps",
+   "claim": "**Repeat step 3 for every route that prefetches.** With Server Components a `HydrationBoundary` is needed in each route, and it is fine to use it in several places and to create and dehydrate several `QueryClient`s ✅[^D1-tq-ssr]",
+   "context": "5. **Repeat step 3 for every route that prefetches.** With Server Components a `HydrationBoundary` is needed in each route, and it is fine to use it in several places and to create and dehydrate several `QueryClient`s ✅[^D1-tq-ssr]. To avoid a server-side waterfall between a page and a nested Server Component, prefetch in `layout.tsx` or in a parallel route, which Next.js fetches in parallel ✅[^D1-tq-ssr]."
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 98,
+   "line": 91,
+   "heading": "## [D1] Steps",
+   "claim": "**Optional: stream without awaiting (v5.40.0 or later).** Move `getQueryClient()` out of `app/providers.tsx` into its own file, because the Server Component and the client provider both use it, and tell the client to dehydrate pending queries too ✅[^D1-tq-ssr]",
+   "context": "6. **Optional: stream without awaiting (v5.40.0 or later).** Move `getQueryClient()` out of `app/providers.tsx` into its own file, because the Server Component and the client provider both use it, and tell the client to dehydrate pending queries too ✅[^D1-tq-ssr]:"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 107,
+   "line": 100,
+   "heading": "## [D1] Steps",
+   "claim": "In the page, call `getQueryClient()`, start the query with `void queryClient.query({ … }).catch(noop)` without `await` (the function no longer needs to be `async`), and keep the `HydrationBoundary` ✅[^D1-tq-ssr]",
+   "context": "In the page, call `getQueryClient()`, start the query with `void queryClient.query({ … }).catch(noop)` without `await` (the function no longer needs to be `async`), and keep the `HydrationBoundary` ✅[^D1-tq-ssr]. In `Posts`, call `useSuspenseQuery({ queryKey: ['posts'], queryFn: getPosts })` to use the Promise that was created on the server ✅[^D1-tq-ssr]."
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 115,
+   "line": 108,
+   "heading": "## [D1] Verify",
+   "claim": "That query does not start fetching until it is on the client; mixing both patterns is fine ✅[^D1-tq-ssr]",
+   "context": "| Add a second `useQuery` in `Posts` with a key the server did not prefetch (the guide uses `['posts-comments']`) | That query does not start fetching until it is on the client; mixing both patterns is fine ✅[^D1-tq-ssr] | Not run |"
+  },
+  {
+   "id": "D1-S9",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 123,
+   "line": 116,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "Set a default `staleTime` above 0 in `makeQueryClient()` (step 1) ✅[^D1-tq-ssr]",
+   "context": "| The query refetches right after the page loads; in the lab run with `staleTime: 0` one page load called the data source 2 times (the server prefetch and 1 browser request), against 1 call and 0 browser requests with the 60 s default ✅[^D1-lab] | `staleTime` is 0, so the hydrated data is stale at once | Set a default `staleTime` above 0 in `makeQueryClient()` (step 1) ✅[^D1-tq-ssr] |"
+  },
+  {
+   "id": "D1-S10",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 126,
+   "line": 119,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "Update both, or as a temporary workaround add `{/* @ts-expect-error Server Component */}` where the component is used ✅[^D1-tq-ssr]",
+   "context": "| A type error on an async Server Component | With TypeScript lower than 5.1.3 and `@types/react` lower than 18.2.8 ✅[^D1-tq-ssr] | Update both, or as a temporary workaround add `{/* @ts-expect-error Server Component */}` where the component is used ✅[^D1-tq-ssr] |"
+  },
+  {
+   "id": "D1-S11",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 128,
+   "line": 121,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "A Server Action reference was passed to `queryFn` instead of being called ✅[^D1-tq-ssr]",
+   "context": "| `Only plain objects, and a few built-ins, can be passed to Server Actions...` | A Server Action reference was passed to `queryFn` instead of being called ✅[^D1-tq-ssr] | Same fix as the row above |"
+  },
+  {
+   "id": "D1-S12",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 130,
+   "line": 123,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "The page awaits its query before rendering the nested component: a server-side waterfall ✅[^D1-tq-ssr]",
+   "context": "| Nested Server Components fetch one after another | The page awaits its query before rendering the nested component: a server-side waterfall ✅[^D1-tq-ssr] | Prefetch in `layout.tsx` or a parallel route (step 5) ✅[^D1-tq-ssr] |"
+  },
+  {
+   "id": "D1-S13",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 131,
+   "line": 124,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "Give the persister `dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery }` so only successful queries persist ✅[^D1-tq-ssr]",
+   "context": "| With step 6 and the persist adapter, promises are saved to storage | Pending queries are dehydrated ✅[^D1-tq-ssr] | Give the persister `dehydrateOptions: { shouldDehydrateQuery: defaultShouldDehydrateQuery }` so only successful queries persist ✅[^D1-tq-ssr] |"
+  },
+  {
+   "id": "D1-S14",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 132,
+   "line": 125,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "Set `dehydrate.serializeData` and `hydrate.deserializeData` in `makeQueryClient()` ✅[^D1-tq-ssr]",
+   "context": "| Non-JSON values such as Temporal objects arrive in a different format | The data crosses the server-to-client boundary | Set `dehydrate.serializeData` and `hydrate.deserializeData` in `makeQueryClient()` ✅[^D1-tq-ssr] |"
+  }
+ ]
+}

@@ -1,0 +1,210 @@
+{
+ "sampled": true,
+ "note": "Round 3: every added claim (per analyze.mjs) that rounds 1 and 2 did not judge (excluding Task B patch-round-2 sentence in primitives-in-server-components.md). doc_line is the line in that doc; line is the line in the joined doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_claims": 28,
+   "pool": 7,
+   "judged_now": 7
+  },
+  "D2": {
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_claims": 72,
+   "pool": 14,
+   "judged_now": 14
+  }
+ },
+ "sample_size": 21,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 17,
+   "line": 10,
+   "heading": "## [D1] Summary",
+   "claim": "No `'use client'` is needed in your own files, because the entry points of all `@mantine/*` packages already have it ✅[^D1-mantine-next]",
+   "context": "**TL;DR:** Mantine's own Next.js guide (v9.9.1) sets the library up in the App Router in six steps: create the application, install `@mantine/core` and `@mantine/hooks`, install the PostCSS preset, write its config file, put the styles import, `ColorSchemeScript` and `MantineProvider` into `app/layout.tsx`, and start the development server ✅[^D1-mantine-next]. No `'use client'` is needed in your own files, because the entry points of all `@mantine/*` packages already have it ✅[^D1-mantine-next]; what the guide says cannot be used in a Server Component file is the dotted form of a compound component such as `Popover.Target` ✅[^D1-mantine-next]. A lab run on these versions also got an error for the flat form when its child was bare text (see Verify) ✅[^D1-lab]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 28,
+   "line": 21,
+   "heading": "## [D1] Goal & prerequisites",
+   "claim": "`@mantine/hooks` (hooks for state and UI management) and `@mantine/core` (the core components library) are the base; others such as `@mantine/form`, `@mantine/dates` and `@mantine/notifications` are optional ✅[^D1-mantine-next]",
+   "context": "- A decision on packages. `@mantine/hooks` (hooks for state and UI management) and `@mantine/core` (the core components library) are the base; others such as `@mantine/form`, `@mantine/dates` and `@mantine/notifications` are optional ✅[^D1-mantine-next]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 88,
+   "line": 81,
+   "heading": "## [D1] Verify",
+   "claim": "Mantine's guide ends the setup with \"All set!\" and gives no command output to compare against, so the check is the pair of examples it labels itself ✅[^D1-mantine-next]",
+   "context": "Mantine's guide ends the setup with \"All set!\" and gives no command output to compare against, so the check is the pair of examples it labels itself ✅[^D1-mantine-next]. Each is followed by what this knowledge base's lab run of 2026-12-16 observed on `@mantine/core` 9.9.1, next 16.5.2 (Turbopack) and react 19.3.1 ✅[^D1-lab]; the lab results are observations on these versions, not general rules."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 117,
+   "line": 110,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "With both routers in one application, both `pages/_app.tsx` and `app/layout.tsx` need the setup ✅[^D1-mantine-next]",
+   "context": "| The application has both `app/` and `pages/` and only one of them is set up | With both routers in one application, both `pages/_app.tsx` and `app/layout.tsx` need the setup ✅[^D1-mantine-next] | Add the styles imports and `MantineProvider` to `pages/_app.tsx` as well, and a `pages/_document.tsx` with `ColorSchemeScript` ✅[^D1-mantine-next] |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 118,
+   "line": 111,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "None needed: this is how the library works; you also do not add `'use client'` to your own files for it ✅[^D1-mantine-next]",
+   "context": "| You expected Mantine components to render on the server only | All Mantine components require context to support default props and the Styles API, so they render on both the server and the client ✅[^D1-mantine-next] | None needed: this is how the library works; you also do not add `'use client'` to your own files for it ✅[^D1-mantine-next] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 119,
+   "line": 112,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "Set the experimental `optimizePackageImports: ['@mantine/core', '@mantine/hooks']` in `next.config.mjs` ✅[^D1-mantine-next]",
+   "context": "| Tree shaking (dropping unused exports from the bundle) does not happen with the App Router | It has to be enabled ✅[^D1-mantine-next] | Set the experimental `optimizePackageImports: ['@mantine/core', '@mantine/hooks']` in `next.config.mjs` ✅[^D1-mantine-next] |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/ui-libraries/set-up-mantine-in-the-app-router.md",
+   "doc_line": 120,
+   "line": 113,
+   "heading": "## [D1] Troubleshooting",
+   "claim": "Mantine points to its Help Center article covering the most common issues ✅[^D1-mantine-next]",
+   "context": "| Another problem with the App Router or Server Components | — | Mantine points to its Help Center article covering the most common issues ✅[^D1-mantine-next] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 17,
+   "line": 129,
+   "heading": "## [D2] Summary",
+   "claim": "Runtime engines lean on React context, which Server Components do not have ✅[^D2-mui-pigment]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^D2-mui-sc]) or has it ready before the application runs: CSS files that the library ships and the app imports ✅[^D2-mantine-next], Tailwind's utilities, generated when the CSS is compiled ✅[^D2-tw-utility], or build-time CSS-in-JS such as Pigment CSS ✅[^D2-mui-pigment]. Runtime engines lean on React context, which Server Components do not have ✅[^D2-mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^D2-next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^D2-mantine-next]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 17,
+   "line": 129,
+   "heading": "## [D2] Summary",
+   "claim": "Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^D2-mantine-next]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^D2-mui-sc]) or has it ready before the application runs: CSS files that the library ships and the app imports ✅[^D2-mantine-next], Tailwind's utilities, generated when the CSS is compiled ✅[^D2-tw-utility], or build-time CSS-in-JS such as Pigment CSS ✅[^D2-mui-pigment]. Runtime engines lean on React context, which Server Components do not have ✅[^D2-mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^D2-next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^D2-mantine-next]."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 24,
+   "line": 136,
+   "heading": "## [D2] Problem",
+   "claim": "The symptoms are concrete: a library component that throws when a Server Component file uses it ✅[^D2-mantine-next]",
+   "context": "The symptoms are concrete: a library component that throws when a Server Component file uses it ✅[^D2-mantine-next], an error about passing functions to Client Components ✅[^D2-mui-nextjs], or styles that land in `<body>` instead of `<head>` ✅[^D2-mui-nextjs]. Each has a known cause once you know where the library makes its CSS and why it needs the client."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 66,
+   "line": 178,
+   "heading": "## [D2] How it works",
+   "claim": "The entry points of all `@mantine/*` packages already have the `'use client'` directive, so you do not add it to your own pages, layouts and components ✅[^D2-mantine-next]",
+   "context": "3. **Context is the constraint, not CSS generation.** All Mantine components require context to support default props and the Styles API, so they cannot be used as Server Components and render on both the server and the client ✅[^D2-mantine-next]. The entry points of all `@mantine/*` packages already have the `'use client'` directive, so you do not add it to your own pages, layouts and components ✅[^D2-mantine-next]."
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 72,
+   "line": 184,
+   "heading": "## [D2] How it works",
+   "claim": "The registry is a Client Component at the top of the tree on purpose: Next.js says this avoids re-generating styles on subsequent server renders and prevents them from being sent in the Server Component payload ✅[^D2-next-cssinjs]",
+   "context": "With the registry in place the CSS rules are part of the server-rendered HTML, which prevents a flash of unstyled content (FOUC) on page load ✅[^D2-next-cssinjs]. In the guide's styled-components example, styles from each chunk are collected and appended to the existing styles during streaming, and after client-side hydration the library takes over and injects any further dynamic styles ✅[^D2-next-cssinjs]. The registry is a Client Component at the top of the tree on purpose: Next.js says this avoids re-generating styles on subsequent server renders and prevents them from being sent in the Server Component payload ✅[^D2-next-cssinjs]."
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 81,
+   "line": 193,
+   "heading": "## [D2] Worked example",
+   "claim": "A procedure, not a run: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^D2-mui-nextjs]",
+   "context": "A procedure, not a run: Material UI 9.6.0 in a Next.js App Router project, following Material UI's Next.js integration page ✅[^D2-mui-nextjs] (the build and its output were not run for this doc):"
+  },
+  {
+   "id": "D2-S7",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 113,
+   "line": 225,
+   "heading": "## [D2] Edge cases",
+   "claim": "The server HTML omits that subtree, and the content appears only after the client hydrates, which often causes layout shift; Material UI recommends a fallback whose size and structure approximate the final UI ✅[^D2-mui-nextjs]",
+   "context": "| `fallback={null}` on the `<Suspense>` around a URL-driven toolbar | The server HTML omits that subtree, and the content appears only after the client hydrates, which often causes layout shift; Material UI recommends a fallback whose size and structure approximate the final UI ✅[^D2-mui-nextjs] | With no boundary at all around a component that calls `useSearchParams()`, Next.js may fail the build or report a missing Suspense boundary, depending on its version and on static versus dynamic rendering ✅[^D2-mui-nextjs] |"
+  },
+  {
+   "id": "D2-S8",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 113,
+   "line": 225,
+   "heading": "## [D2] Edge cases",
+   "claim": "With no boundary at all around a component that calls `useSearchParams()`, Next.js may fail the build or report a missing Suspense boundary, depending on its version and on static versus dynamic rendering ✅[^D2-mui-nextjs]",
+   "context": "| `fallback={null}` on the `<Suspense>` around a URL-driven toolbar | The server HTML omits that subtree, and the content appears only after the client hydrates, which often causes layout shift; Material UI recommends a fallback whose size and structure approximate the final UI ✅[^D2-mui-nextjs] | With no boundary at all around a component that calls `useSearchParams()`, Next.js may fail the build or report a missing Suspense boundary, depending on its version and on static versus dynamic rendering ✅[^D2-mui-nextjs] |"
+  },
+  {
+   "id": "D2-S9",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 114,
+   "line": 226,
+   "heading": "## [D2] Edge cases",
+   "claim": "Rules have to be emitted before the HTML they belong to, chunk by chunk ✅[^D2-react18-cssinjs]",
+   "context": "| Collecting every rule into one `<style>` tag for the HTML | The React 18 working group's upgrade guide for CSS-in-JS libraries (a GitHub discussion, Rank 6) says this does not work for streaming, because not all style tags exist up front ✅[^D2-react18-cssinjs] | Rules have to be emitted before the HTML they belong to, chunk by chunk ✅[^D2-react18-cssinjs] |"
+  },
+  {
+   "id": "D2-S10",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 119,
+   "line": 231,
+   "heading": "## [D2] Edge cases",
+   "claim": "Automatic detection ignores what `.gitignore` lists, such as `node_modules` ✅[^D2-tw-v4]",
+   "context": "| A UI library in `node_modules` styled with Tailwind classes | Its files are not scanned by default; add the path with `@source` in the CSS file ✅[^D2-tw-v4] | Automatic detection ignores what `.gitignore` lists, such as `node_modules` ✅[^D2-tw-v4] |"
+  },
+  {
+   "id": "D2-S11",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 119,
+   "line": 231,
+   "heading": "## [D2] Edge cases",
+   "claim": "Its files are not scanned by default; add the path with `@source` in the CSS file ✅[^D2-tw-v4]",
+   "context": "| A UI library in `node_modules` styled with Tailwind classes | Its files are not scanned by default; add the path with `@source` in the CSS file ✅[^D2-tw-v4] | Automatic detection ignores what `.gitignore` lists, such as `node_modules` ✅[^D2-tw-v4] |"
+  },
+  {
+   "id": "D2-S12",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 132,
+   "line": 244,
+   "heading": "## [D2] Trade-offs",
+   "claim": "; a registry or cache provider has to be wired into the root layout ✅[^D2-next-cssinjs]",
+   "context": "| Runtime CSS-in-JS (Emotion in Material UI and Chakra UI v3) | Chakra kept it to reduce the breaking-change surface and preserve the dynamic styling benefits ✅[^D2-chakra-v3] | Theming through context keeps components on the client ✅[^D2-mui-pigment]; a registry or cache provider has to be wired into the root layout ✅[^D2-next-cssinjs] |"
+  },
+  {
+   "id": "D2-S13",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 132,
+   "line": 244,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Theming through context keeps components on the client ✅[^D2-mui-pigment]",
+   "context": "| Runtime CSS-in-JS (Emotion in Material UI and Chakra UI v3) | Chakra kept it to reduce the breaking-change surface and preserve the dynamic styling benefits ✅[^D2-chakra-v3] | Theming through context keeps components on the client ✅[^D2-mui-pigment]; a registry or cache provider has to be wired into the root layout ✅[^D2-next-cssinjs] |"
+  },
+  {
+   "id": "D2-S14",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 133,
+   "line": 245,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Early alpha when announced, and an opt-in, not Material UI's default (see Edge cases) ✅[^D2-mui-pigment]",
+   "context": "| Build-time CSS-in-JS (Pigment CSS) | For the same Material UI app built with Next.js, MUI observed First Load JS of 131 kB with Emotion against 104 kB with Pigment CSS (-20%), and total blocking time of 280 ms against 210 ms (-25%) ✅[^D2-mui-pigment] | Early alpha when announced, and an opt-in, not Material UI's default (see Edge cases) ✅[^D2-mui-pigment] |"
+  }
+ ]
+}

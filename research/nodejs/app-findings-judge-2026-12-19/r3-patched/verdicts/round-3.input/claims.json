@@ -1,0 +1,23 @@
+{
+ "sampled": true,
+ "note": "Task C patch round 2 (verdict round 3): re-check of D2-P1.",
+ "docs": {
+  "D2": {
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "claims": 1
+  }
+ },
+ "sample_size": 1,
+ "claims": [
+  {
+   "id": "D2-P1",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 16,
+   "line": 8,
+   "heading": "## [D2] Summary",
+   "round_2_claim": "D2-P1",
+   "claim": "For npm dependencies not covered by a `build` entry in `permissions` or by `dangerouslyAllowAllBuilds`, a package not listed in `allowBuilds` is treated as unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` prints an error and exits non-zero (since v12.29.0, unapproved `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says) ✅[^D2-pnpm-build]",
+   "context": "**TL;DR:** pnpm 12 runs a dependency's build script (`preinstall`, `install`, `postinstall`) only when the package is approved: normally by `true` in `allowBuilds` in `pnpm-workspace.yaml`; also by `build: true` in a `permissions` entry (since v12.11.0) or by `dangerouslyAllowAllBuilds` ✅[^D2-pnpm-build]. For npm dependencies not covered by a `build` entry in `permissions` or by `dangerouslyAllowAllBuilds`, a package not listed in `allowBuilds` is treated as unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` prints an error and exits non-zero (since v12.29.0, unapproved `crate:` dev dependencies fail with `ERR_PNPM_CRATE_BUILD_NOT_APPROVED` whatever `strictDepBuilds` says) ✅[^D2-pnpm-build]; in the app run, `ERR_PNPM_IGNORED_BUILDS` occurred even though every package was linked ✅[^D2-app]. The fix is a decision per package: `true` to run its build, `false` to skip it."
+  }
+ ]
+}
