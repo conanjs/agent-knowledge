@@ -1,0 +1,39 @@
+{
+ "round": 2,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:e75f3a36b01d6b6f8b0fac7ac3afcccb40cdb4fff3c82f6fa948ebb055ed1a51",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-11",
+   "mode": "verify",
+   "runtime": "next16",
+   "expect": "stdout:result: /about/a/b/c 307->/home cfg=from-config proxy=true; /blog/about 200 proxy=false; /_next/static 200 proxy=false; POST /about/a 307->/home proxy=true action=false; POST /dashboard 200 proxy=false action=true",
+   "uses": null,
+   "repeat": 1,
+   "line": 9,
+   "file": "probe-11.js",
+   "block_sha": "774e1670d02e",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\nbuild exit: 0\nstatic chunk: /_next/static/chunks/0cz1d0mv5g_q7.js\nresult: /about/a/b/c 307->/home cfg=from-config proxy=true; /blog/about 200 proxy=false; /_next/static 200 proxy=false; POST /about/a 307->/home proxy=true action=false; POST /dashboard 200 proxy=false action=true\n",
+   "stderr": "",
+   "duration_ms": 9434,
+   "runs": 1
+  }
+ ],
+ "provenance": "research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/verdicts/round-2.harness.json, rows of the cited probes only"
+}

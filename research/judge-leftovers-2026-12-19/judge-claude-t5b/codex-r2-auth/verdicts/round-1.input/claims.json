@@ -1,0 +1,25 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "claims": 1,
+   "lines_kept": 3
+  }
+ },
+ "sample_size": 1,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "8380ae32",
+   "note": "The only sentence 8380ae32 changed in this row; it replaced the clause 'the browser's `Origin` is still the web app's'. The rest of the row is context (judged in earlier rounds), so its other footnotes are not in scope.",
+   "claim": "In the recorded 2026-12-19 probe with Chromium 161.0.8219.4 (Playwright 1.66.1), a browser sign-in through this rewrite to `@nestjs/authentication` 1.0.0 (NestJS 12.6.3) behind `next dev` 16.5.2 reached the API with `Origin: http://localhost:3000`, the web app's origin, under both `cookie.secure: false` and the default cookie settings ✅[^probe-05]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | In Next.js 16.5.2, a rewrite whose destination has a protocol (an external rewrite) ends route resolution with that URL, and the router server hands it to `proxyRequest` ✅[^D1-next-resolve][^D1-next-router]; `proxyRequest` proxies with `changeOrigin: true`, which changes the `Host` header to match the target URL, and adds `x-forwarded-host` with the original host ✅[^D1-next-proxy][^D1-httpxy]. In the recorded 2026-12-19 probe with Chromium 161.0.8219.4 (Playwright 1.66.1), a browser sign-in through this rewrite to `@nestjs/authentication` 1.0.0 (NestJS 12.6.3) behind `next dev` 16.5.2 reached the API with `Origin: http://localhost:3000`, the web app's origin, under both `cookie.secure: false` and the default cookie settings ✅[^probe-05]. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D1-docs-authn]. In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API "
+  }
+ ]
+}

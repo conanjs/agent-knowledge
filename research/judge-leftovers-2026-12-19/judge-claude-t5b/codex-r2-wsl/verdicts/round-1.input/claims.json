@@ -1,0 +1,58 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/windows/storage/wsl2-docker-disk-reclaim.md",
+   "claims": 4,
+   "lines_kept": 5
+  }
+ },
+ "sample_size": 4,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/windows/storage/wsl2-docker-disk-reclaim.md",
+   "doc_line": 22,
+   "line": 10,
+   "heading": "## [D1] Goal & prerequisites",
+   "change": "eff797f4",
+   "note": "Round-1 WARN (C3): the old text said 'Microsoft's compaction tools'.",
+   "claim": "DiskPart's `compact vdisk` and `Optimize-VHD` require the disk detached or attached read-only ✅[^D1-compact][^D1-optimize]",
+   "context": "Plan downtime and a backup on a drive with enough free space. DiskPart's `compact vdisk` and `Optimize-VHD` require the disk detached or attached read-only ✅[^D1-compact][^D1-optimize]. The Docker branch below is a procedure assembled from official disk-tool and Docker backup documentation; it was **not run** in the local lab. No Docker shrinkage is claimed."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/windows/storage/wsl2-docker-disk-reclaim.md",
+   "doc_line": 84,
+   "line": 14,
+   "heading": "## [D1] Steps",
+   "change": "eff797f4",
+   "note": "Instruction sentence; context for the next claim.",
+   "claim": "Open **PowerShell as Administrator** for the following branch. DiskPart requires membership in the local Administrators group or a group with similar permissions; Microsoft's WSL disk-space procedure opens it from Command Prompt with admin privileges ✅[^D1-diskpart][^D1-space]",
+   "context": "5. **For Docker's data disk, stop Desktop and use one Windows disk tool.** Fully quit Docker Desktop, close WSL terminals and run `wsl --shutdown` again. Back up the disk if you did not already. Open **PowerShell as Administrator** for the following branch. DiskPart requires membership in the local Administrators group or a group with similar permissions; Microsoft's WSL disk-space procedure opens it from Command Prompt with admin privileges ✅[^D1-diskpart][^D1-space]. Reassign `$dockerDisk` to the confirmed path in this new shell."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/windows/storage/wsl2-docker-disk-reclaim.md",
+   "doc_line": 84,
+   "line": 14,
+   "heading": "## [D1] Steps",
+   "change": "eff797f4",
+   "note": "Round-1 CRITICAL_FAIL (C15): the old text said 'DiskPart requires administrator membership and elevation ✅[^diskpart]'.",
+   "claim": "DiskPart requires membership in the local Administrators group or a group with similar permissions; Microsoft's WSL disk-space procedure opens it from Command Prompt with admin privileges ✅[^D1-diskpart][^D1-space]",
+   "context": "5. **For Docker's data disk, stop Desktop and use one Windows disk tool.** Fully quit Docker Desktop, close WSL terminals and run `wsl --shutdown` again. Back up the disk if you did not already. Open **PowerShell as Administrator** for the following branch. DiskPart requires membership in the local Administrators group or a group with similar permissions; Microsoft's WSL disk-space procedure opens it from Command Prompt with admin privileges ✅[^D1-diskpart][^D1-space]. Reassign `$dockerDisk` to the confirmed path in this new shell."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/windows/storage/wsl2-docker-disk-reclaim.md",
+   "doc_line": 114,
+   "line": 20,
+   "heading": "## [D1] Troubleshooting",
+   "change": "eff797f4",
+   "note": "Round-1 SOFT_WARN (C23): the old text said 'Compaction requires detached or read-only state'. Role 6 (Troubleshooting).",
+   "claim": "| Disk is busy | DiskPart's `compact vdisk` and `Optimize-VHD` require detached or read-only state ✅[^D1-compact][^D1-optimize]",
+   "context": "| Disk is busy | DiskPart's `compact vdisk` and `Optimize-VHD` require detached or read-only state ✅[^D1-compact][^D1-optimize] | Quit Desktop, stop WSL, close disk tools, and retry only after finding the holder. |"
+  }
+ ]
+}

@@ -1,0 +1,103 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "browser1": {
+   "image": "kb-probe-browser1:1.66.1",
+   "id": "sha256:e281d312ea41b17eeed225a7ba948afe0ffe827264c3595a51f076deaae41307",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  },
+  "typeorm1": {
+   "image": "kb-probe-typeorm1:1.1.4-pg18.7",
+   "id": "sha256:1e9827349d43ac7beea2efc24be2c81b9599f22a9d4d698dc0cd6c6f389ddc0f",
+   "limits": {
+    "timeout": 30,
+    "cpus": "1",
+    "memory": "512m",
+    "pids": 128,
+    "tmpfs": "256m"
+   }
+  },
+  "pnpm12": {
+   "image": "kb-probe-pnpm12:12.21.0",
+   "id": "sha256:9ebe61a5304aa17a714c8a4b86d7e303f2a55077941898fa83d22c8a6ad7806c",
+   "limits": {
+    "timeout": 60,
+    "cpus": "1",
+    "memory": "512m",
+    "pids": 128,
+    "tmpfs": "256m"
+   }
+  },
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:ebcbe88a935fc1c218d9a349f9aa82c13c243f25d0d488d363b8ffae8b2803a6",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  },
+  "nestauth1": {
+   "image": "kb-probe-nestauth1:1.0.0",
+   "id": "sha256:ad4639d067e03f941d043b6f6797c2a0bb46d5b1cacdbd13f2be67a2a9932f4f",
+   "limits": {
+    "timeout": 120,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-05",
+   "mode": "verify",
+   "runtime": "browser1",
+   "expect": "stdout:result: cookie.secure false: sign-in 200, browser stored sid; Proxy accepting __Host-sid or sid: opened (200), only __Host-sid: redirected to /sign-in, only sid: opened (200); default cookie settings: sign-in 200, browser stored __Host-sid (Secure); Proxy accepting __Host-sid or sid: opened (200), only __Host-sid: opened (200), only sid: redirected to /sign-in",
+   "uses": null,
+   "repeat": 1,
+   "line": 9,
+   "file": "probe-05.js",
+   "block_sha": "df9eb10db599",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "@nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\ncookie.secure false: the API saw {\"origin\":\"http://localhost:3000\",\"sec-fetch-site\":\"same-origin\"}; Set-Cookie: sid=<value>; Max-Age=3600; Path=/; HttpOnly; SameSite=Lax\ndefault cookie settings: the API saw {\"origin\":\"http://localhost:3000\",\"sec-fetch-site\":\"same-origin\"}; Set-Cookie: __Host-sid=<value>; Max-Age=3600; Path=/; HttpOnly; Secure; SameSite=Lax\nresult: cookie.secure false: sign-in 200, browser stored sid; Proxy accepting __Host-sid or sid: opened (200), only __Host-sid: redirected to /sign-in, only sid: opened (200); default cookie settings: sign-in 200, browser stored __Host-sid (Secure); Proxy accepting __Host-sid or sid: opened (200), only __Host-sid: opened (200), only sid: redirected to /sign-in\n",
+   "stderr": "",
+   "duration_ms": 13691,
+   "runs": 1,
+   "from": "research/judge-leftovers-2026-12-19/browser-probe-claude"
+  },
+  {
+   "probe_id": "probe-04",
+   "mode": "verify",
+   "runtime": "nestauth1",
+   "expect": "stdout:result: with the entry: sign-in 200, PATCH with no Origin 200, from localhost:3000 200, from evil.example 401; without the entry: sign-in 403, PATCH with no Origin 200, from localhost:3000 401, from evil.example 401",
+   "uses": null,
+   "repeat": 1,
+   "line": 118,
+   "file": "probe-04.js",
+   "block_sha": "80d84a380b1c",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "@nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2, node v24.22.1\nheaders the API saw through the rewrite: {\"host\":\"localhost:4000\",\"x-forwarded-host\":\"localhost:3000\"}\ntrustedOrigins [\"http://localhost:3000\"]: session cookie name sid\nno trustedOrigins: session cookie name sid\nresult: with the entry: sign-in 200, PATCH with no Origin 200, from localhost:3000 200, from evil.example 401; without the entry: sign-in 403, PATCH with no Origin 200, from localhost:3000 401, from evil.example 401\n",
+   "stderr": "",
+   "duration_ms": 3085,
+   "runs": 1,
+   "from": "research/judge-leftovers-2026-12-19/harness-probes"
+  }
+ ],
+ "provenance": "research/judge-leftovers-2026-12-19/browser-probe-claude/verdicts/round-1.harness.json + research/judge-leftovers-2026-12-19/harness-probes/verdicts/round-1.harness.json, rows of the cited probes only"
+}

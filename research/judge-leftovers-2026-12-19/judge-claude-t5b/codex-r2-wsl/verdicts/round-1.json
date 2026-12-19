@@ -1,0 +1,154 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] WSL 2 and Docker Desktop disk-space reclamation",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: how-to"
+    },
+    {
+      "heading": "## [D1] Goal & prerequisites",
+      "role": 1,
+      "note": "knowledge-doc map: how-to Goal & prerequisites"
+    },
+    {
+      "heading": "## [D1] Steps",
+      "role": 3,
+      "note": "knowledge-doc map: how-to Steps"
+    },
+    {
+      "heading": "## [D1] Troubleshooting",
+      "role": 6,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-space]",
+      "url": "https://learn.microsoft.com/en-us/windows/wsl/disk-space",
+      "cache": "cache/f40b9d2b0ba3.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com"
+    },
+    {
+      "ref": "[^D1-compact]",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/compact-vdisk",
+      "cache": "cache/4e0ba25a40eb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com"
+    },
+    {
+      "ref": "[^D1-optimize]",
+      "url": "https://learn.microsoft.com/en-us/powershell/module/hyper-v/optimize-vhd",
+      "cache": "cache/8720076fb39e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com"
+    },
+    {
+      "ref": "[^D1-diskpart]",
+      "url": "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/diskpart",
+      "cache": "cache/3afc8ead2c19.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: learn.microsoft.com"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 3,
+    "checked_roles_1_5": 3,
+    "claims_role_6": 1,
+    "checked_role_6": 1,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Goal & prerequisites",
+      "role": 1,
+      "claim": "DiskPart's `compact vdisk` and `Optimize-VHD` require the disk detached or attached read-only ✅[^D1-compact][^D1-optimize]",
+      "source": "[^D1-compact] [^D1-optimize]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^D1-compact]: \"You can only use compact dynamically expanding VHDs that are detached or attached as read-only.\"; [^D1-optimize]: \"To use Optimize-VHD, the virtual hard disk must not be attached or must be attached in read-only mode.\"",
+      "note": "Round-1 WARN (line 22) resolved: the requirement is now scoped to the two tools the pages describe. The 'dynamically expanding' condition is left to step 5's Option B (doc line 94), which is outside this re-judge."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Steps",
+      "role": 3,
+      "claim": "Open **PowerShell as Administrator** for the following branch. DiskPart requires membership in the local Administrators group or a group with similar permissions; Microsoft's WSL disk-space procedure opens it from Command Prompt with admin privileges ✅[^D1-diskpart][^D1-space]",
+      "source": "[^D1-diskpart] [^D1-space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^D1-space]: \"Open Windows Command Prompt with admin privileges and then open the diskpart command interpreter\" … \"opening PowerShell as administrator (in an elevated command prompt)\"",
+      "note": "The first sentence is an instruction; the pages that follow it back running the branch elevated (the disk-space page opens DiskPart from an admin Command Prompt, and uses 'PowerShell as administrator' for wsl --shutdown at line 229). The doc does not claim a page names PowerShell for DiskPart. Overlaps D1-J3."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Steps",
+      "role": 3,
+      "claim": "DiskPart requires membership in the local Administrators group or a group with similar permissions; Microsoft's WSL disk-space procedure opens it from Command Prompt with admin privileges ✅[^D1-diskpart][^D1-space]",
+      "source": "[^D1-diskpart] [^D1-space]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^D1-diskpart]: \"You must be in your local Administrators group, or a group with similar permissions, to run diskpart.\"; [^D1-space]: \"Open Windows Command Prompt with admin privileges and then open the diskpart command interpreter by entering:\"",
+      "note": "Round-1 CRITICAL_FAIL (line 84) resolved: the membership rule now keeps 'or a group with similar permissions', and the admin-privileges step is attributed to the disk-space page, which says it."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Troubleshooting",
+      "role": 6,
+      "claim": "| Disk is busy | DiskPart's `compact vdisk` and `Optimize-VHD` require detached or read-only state ✅[^D1-compact][^D1-optimize]",
+      "source": "[^D1-compact] [^D1-optimize]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^D1-compact]: \"You can only use compact dynamically expanding VHDs that are detached or attached as read-only.\"; [^D1-optimize]: \"the virtual hard disk must not be attached or must be attached in read-only mode\"",
+      "note": "Round-1 SOFT_WARN (line 114) resolved, same scoping as D1-J1."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 4,
+    "claims": 4,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

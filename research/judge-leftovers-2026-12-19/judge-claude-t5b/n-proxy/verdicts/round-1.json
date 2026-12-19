@@ -1,0 +1,161 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Next.js Proxy (`proxy.ts`)",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1,
+      "note": "knowledge-doc map; context only (the artifact), no claim in scope"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-proxy-ref]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/proxy.mdx",
+      "cache": "cache/677965898532.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^probe-11]",
+      "url": "probes/probe-11.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/, result in harness.json (status pass, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 6,
+    "checked_roles_1_5": 6,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The table records what next 16.5.2 did in that run ✅[^probe-11]",
+      "source": "[^probe-11]",
+      "verdict": "observed",
+      "probe": "probe-11",
+      "severity": "none",
+      "page_says": "probe-11 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass. The code builds the app the intro describes (proxy.js with matcher '/about/:path*' and a redirect to /home, a headers() rule, two Server Actions in forms), sends the five requests and prints one result line built from the responses and the server log; expect= is that whole line, so every observed cell of the table is checked. A failed build exits 1; a server that never starts makes fetch reject and the script exit non-zero. The doc's output block matches the recorded stdout line for line. Versions printed from the image's package.json files."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`GET /about/a/b/c` | Yes | `307` redirect to `/home`, with `x-cfg-header: from-config` present | `*` means zero or more segments; `headers` from `next.config.js` runs before Proxy ✅[^D1-proxy-ref]",
+      "source": "[^probe-11] [^D1-proxy-ref]",
+      "verdict": "observed",
+      "probe": "probe-11",
+      "severity": "none",
+      "page_says": "probe-11 stdout: \"/about/a/b/c 307->/home cfg=from-config proxy=true\"; [^D1-proxy-ref]: \"`/about/:path*` matches `/about/a/b/c` because `*` is _zero or more_\" and \"1. `headers` from `next.config.js`\"",
+      "note": "Observed cells in the gated result line; the rule cell: the page's execution order lists headers (1), redirects (2), then Proxy (3)."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`GET /blog/about` | No | `200`, no `PROXY_HIT` logged | Patterns are anchored to the start of the path ✅[^D1-proxy-ref]",
+      "source": "[^probe-11] [^D1-proxy-ref]",
+      "verdict": "observed",
+      "probe": "probe-11",
+      "severity": "none",
+      "page_says": "probe-11 stdout: \"/blog/about 200 proxy=false\"; [^D1-proxy-ref]: \"Are anchored to the start of the path: `/about` matches `/about` and `/about/team` but not `/blog/about`\"",
+      "note": "The positive control (row 1, proxy=true) shows the PROXY_HIT log is captured, so proxy=false is a real miss."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`GET /_next/static/chunks/0cz1d0mv5g_q7.js` | No | `200`, no `PROXY_HIT` logged | A `matcher` is set and this path is outside it; with no `matcher`, Proxy would run here too ✅[^D1-proxy-ref]",
+      "source": "[^probe-11] [^D1-proxy-ref]",
+      "verdict": "observed",
+      "probe": "probe-11",
+      "severity": "none",
+      "page_says": "probe-11 stdout: \"/_next/static 200 proxy=false\"; [^D1-proxy-ref]: \"Without a `matcher`, Proxy runs on **every request**, including static files (`_next/static`)\"",
+      "note": "The chunk name is the one the probe printed (static chunk: /_next/static/chunks/0cz1d0mv5g_q7.js)."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`POST /about/a` (`Next-Action` for `aboutAction`) | Yes | `307` redirect to `/home`; `aboutAction` did not log | A Server Function is a POST to the route where it is used ✅[^D1-proxy-ref]",
+      "source": "[^probe-11] [^D1-proxy-ref]",
+      "verdict": "observed",
+      "probe": "probe-11",
+      "severity": "none",
+      "page_says": "probe-11 stdout: \"POST /about/a 307->/home proxy=true action=false\"; [^D1-proxy-ref]: \"They are handled as POST requests to the route where they are used\"",
+      "note": "The action id comes from the built server-reference-manifest.json; row 5 (action=true) is the positive control for the action log."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`POST /dashboard` (`Next-Action` for `dashAction`) | No | `200`; `dashAction` ran and logged | A matcher that excludes a path skips its Server Function calls ✅[^D1-proxy-ref]",
+      "source": "[^probe-11] [^D1-proxy-ref]",
+      "verdict": "observed",
+      "probe": "probe-11",
+      "severity": "none",
+      "page_says": "probe-11 stdout: \"POST /dashboard 200 proxy=false action=true\"; [^D1-proxy-ref]: \"a Proxy matcher that excludes a path will also skip Server Function calls on that path\"",
+      "note": ""
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 6,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

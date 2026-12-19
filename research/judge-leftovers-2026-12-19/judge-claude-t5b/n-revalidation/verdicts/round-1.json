@@ -1,0 +1,245 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "fa08cae",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Revalidation in Next.js 16",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-server-actions]",
+      "url": "https://nextjs.org/docs/app/guides/server-actions",
+      "cache": "cache/2afa4435ee71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-revalidate-tag]",
+      "url": "https://nextjs.org/docs/app/api-reference/functions/revalidateTag",
+      "cache": "cache/c1c2fcf7b227.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-cachelife]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/03-api-reference/04-functions/cacheLife.mdx",
+      "cache": "cache/ecbe425e41ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-migrating]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx",
+      "cache": "cache/3ca9e5fc0045.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^probe-13]",
+      "url": "probes/probe-13.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/, result in harness.json (status pass, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 9,
+    "checked_roles_1_5": 9,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Observed in next 16.5.2 in that run ✅[^probe-13]",
+      "source": "[^probe-13]",
+      "verdict": "observed",
+      "probe": "probe-13",
+      "severity": "none",
+      "page_says": "probe-13 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass. The code matches the intro: 'use cache' + cacheLife('hours') + cacheTag('products') over a mock API whose label changes only on /bump, a Server Action calling updateTag, two Route Handlers calling revalidateTag with 'max' and { expire: 0 }. expire= is the result line, which pins every stage (v1/v1, v2/v2, 0/v2/v3, 0/v4); a build failure exits 1. The doc's output block matches the recorded stdout."
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`next build` called `/products` once (`buildApiHits: 1`), and two `GET /products` requests returned `catalog-v1` with `apiHits=1` (cached).",
+      "source": "[^probe-13]",
+      "verdict": "observed",
+      "probe": "probe-13",
+      "severity": "none",
+      "page_says": "probe-13 stdout: \"build exit: 0, buildApiHits: 1\" and \"before: g1=v1 g2=v1 apiHits=1\"",
+      "note": "initial=v1 cached=v1 is in expect; the hit counts are recorded only. That the route is cached is still checked: without the cache, the SWR stage's first GET would read v3, not the expected v2. '/products' in 'called /products' is the mock API's path; the label buildApiHits makes that clear."
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`POST /products` returned HTTP `200` with `x-action-revalidated: 1`, its own response body already contained `catalog-v2` (single roundtrip ✅[^D1-server-actions]",
+      "source": "[^probe-13] [^D1-server-actions]",
+      "verdict": "observed",
+      "probe": "probe-13",
+      "severity": "none",
+      "page_says": "probe-13 stdout: \"updateTag: status=200 revalidatedHdr=1 bodyV=v2 nextGet=v2\"; [^D1-server-actions]: \"includes a newly rendered RSC Payload in the action's response, so the page reflects the change in the same roundtrip\"",
+      "note": "actionBody=v2 is in expect; the action itself returns 'updated', so catalog-v2 in its response can only come from the re-rendered route. Status and header are recorded details."
+    },
+    {
+      "id": "D1-J4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "Browser-side clearing of prefetched routes in the Client Cache was not observed (no browser in the harness) ✅[^D1-cachelife]",
+      "source": "[^D1-cachelife]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "\"Calling a revalidation function from a Server Action can clear client cache entries before the `stale` time is reached\" … \"including inline `{ expire: 0 }`, clear prefetched routes and the pages kept for back/forward navigation\"",
+      "note": "The rule the sentence presupposes (updateTag from a Server Action clears prefetched routes, cacheLife lines 262-264) is on the page; 'not observed' is true of probe-13, which drives no browser. The ✅ on a sentence about what was not observed is a wording problem, see violations."
+    },
+    {
+      "id": "D1-J5",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`POST /api/webhook/swr` returned `{\"ok\":true}` with `hitsDelta=0` (nothing regenerated on the webhook call ✅[^D1-revalidate-tag]",
+      "source": "[^probe-13] [^D1-revalidate-tag]",
+      "verdict": "observed",
+      "probe": "probe-13",
+      "severity": "none",
+      "page_says": "probe-13 stdout: \"swr: webhook={\"ok\":true} hitsDelta=0 firstGet=v2\"; [^D1-revalidate-tag]: \"Calling revalidateTag marks the tagged data as stale. The next request for that data kicks off a revalidation\"",
+      "note": "webhookHitsDelta=0 is in expect."
+    },
+    {
+      "id": "D1-J6",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The first `GET /products` returned stale `catalog-v2` and triggered background revalidation (`apiHitsAfterWait=3` after 500 ms); the next `GET /products` returned `catalog-v3`.",
+      "source": "[^probe-13]",
+      "verdict": "observed",
+      "probe": "probe-13",
+      "severity": "none",
+      "page_says": "probe-13 stdout: \"swr: webhook={\"ok\":true} hitsDelta=0 firstGet=v2 apiHitsAfterWait=3 laterGet=v3\"",
+      "note": "Stale then fresh (firstGet=v2, laterGet=v3) is in expect. The probe does not isolate which request started the background fetch; the revalidateTag page says the next request does (line 291), so 'triggered' matches the docs."
+    },
+    {
+      "id": "D1-J7",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "That a Route Handler call does not refresh an open page's Client Cache was not observed in a browser ✅[^D1-revalidate-tag]",
+      "source": "[^D1-revalidate-tag]",
+      "verdict": "overstates",
+      "severity": "WARN",
+      "page_says": "\"Route Handler calls invalidate server-side cached data without immediately refreshing an open page's client cache.\"",
+      "note": "The page limits it to 'without immediately refreshing'; the doc's presupposed rule drops 'immediately' (a dropped qualifier). 'Not observed' is true of probe-13 (no browser)."
+    },
+    {
+      "id": "D1-J8",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`updateTag` is not available in a Route Handler ✅[^D1-revalidate-tag] ✅[^D1-migrating]",
+      "source": "[^D1-revalidate-tag] [^D1-migrating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "[^D1-revalidate-tag]: \"for example a webhook or another service calling a Route Handler, updateTag is not available\"; [^D1-migrating]: \"`updateTag` can only be called from a Server Action; calling it elsewhere throws\"",
+      "note": ""
+    },
+    {
+      "id": "D1-J9",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "`POST /api/webhook/expire` returned `{\"ok\":true}` with `hitsDelta=0`, and the immediately following `GET /products` returned fresh `catalog-v4` (`apiHits=4`) without serving stale `v3` ✅[^D1-revalidate-tag]",
+      "source": "[^probe-13] [^D1-revalidate-tag]",
+      "verdict": "observed",
+      "probe": "probe-13",
+      "severity": "none",
+      "page_says": "probe-13 stdout: \"expire0: webhook={\"ok\":true} hitsDelta=0 firstGet=v4 apiHits=4\"; [^D1-revalidate-tag]: \"{ expire: 0 }: Stale content is never served, so the next request is a blocking revalidate/cache miss.\"",
+      "note": "expire0 webhookHitsDelta=0 firstGet=v4 is in expect; the cache held v3 from the SWR stage, so v4 on the first GET means no stale content was served."
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "WARN",
+      "section": "## [D1] Worked example",
+      "rule": "grounding",
+      "evidence": "D1-J7 (doc line 92): 'does not refresh an open page's Client Cache'; the revalidateTag page says Route Handler calls invalidate server-side data 'without immediately refreshing an open page's client cache'. The qualifier 'immediately' is dropped."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Two ✅ marks close sentences whose assertion is what the run did not observe (doc lines 91 and 92: 'Browser-side clearing … was not observed (no browser in the harness) ✅[^cachelife]', 'That a Route Handler call … was not observed in a browser ✅[^revalidate-tag]'). The rule each page backs is only presupposed, so a reader cannot tell what the mark verifies."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "The command block (doc line 77) names a placeholder, `run <probe-12-13-run-dir> 1`; the scratch folder was removed and verdicts/round-2.harness.json merges that run with round-1 rows by hand, so the command cannot be rerun as written."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Item A: state the rule, then the gap: 'From a Server Action, updateTag also clears prefetched routes and the pages kept for back/forward navigation in the Client Cache ✅[^cachelife]; the harness has no browser, so this was not observed.'"
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Item B: 'A Route Handler call invalidates server-side cached data without immediately refreshing an open page's Client Cache ✅[^revalidate-tag]; not observed here (no browser).' (keeps the page's 'immediately')."
+    },
+    {
+      "section": "## [D1] Worked example",
+      "action": "Command block: give the repo command that reruns the recorded probes (`run research/judge-leftovers-2026-12-19/worked-nextjs-antigravity <n>`) and say in one clause that probe-13's recorded row comes from a separate run merged into round-2.harness.json."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 9,
+    "claims": 9,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

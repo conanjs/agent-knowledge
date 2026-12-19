@@ -1,0 +1,39 @@
+{
+ "round": 2,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "next16": {
+   "image": "kb-probe-next16:16.5.2",
+   "id": "sha256:e75f3a36b01d6b6f8b0fac7ac3afcccb40cdb4fff3c82f6fa948ebb055ed1a51",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-16",
+   "mode": "verify",
+   "runtime": "next16",
+   "expect": "stdout:result: aboutTitle=About ogTitle=Acme ogDesc=Acme is a... ogAlt=About Acme ogImg=200:1200x630 icon=200:32x32 blogOgDesc=false",
+   "uses": null,
+   "repeat": 1,
+   "line": 522,
+   "file": "probe-16.js",
+   "block_sha": "5d45f13392f5",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\nbuild exit: 0\nabout og:image=http://127.0.0.1:3128/about/opengraph-image?06d4209a713f7572 type=image/png size=1200x630\nabout icon link=<link rel=\"icon\" href=\"/icon?835b59330fd488c9\" type=\"image/png\" sizes=\"32x32\"/>\nblog title=Blog og:title=Blog\nresult: aboutTitle=About ogTitle=Acme ogDesc=Acme is a... ogAlt=About Acme ogImg=200:1200x630 icon=200:32x32 blogOgDesc=false\n",
+   "stderr": "",
+   "duration_ms": 13354,
+   "runs": 1
+  }
+ ],
+ "provenance": "research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/verdicts/round-2.harness.json, rows of the cited probes only"
+}

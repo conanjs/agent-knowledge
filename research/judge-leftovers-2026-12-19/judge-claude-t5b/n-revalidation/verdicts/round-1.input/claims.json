@@ -1,0 +1,112 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "claims": 9,
+   "lines_kept": 21
+  }
+ },
+ "sample_size": 9,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 89,
+   "line": 25,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Lead-in: it cites the probe for the observed facts of the rows or items below it; ground those facts in the rows' own claims, and here whether the probe recorded a next 16.5.2 run as the doc says.",
+   "claim": "Observed in next 16.5.2 in that run ✅[^probe-13]",
+   "context": "Observed in next 16.5.2 in that run ✅[^probe-13]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 90,
+   "line": 26,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "No mark of its own: an item under the lead-in, so it rests on [^probe-13].",
+   "claim": "`next build` called `/products` once (`buildApiHits: 1`), and two `GET /products` requests returned `catalog-v1` with `apiHits=1` (cached).",
+   "context": "- **Baseline:** `next build` called `/products` once (`buildApiHits: 1`), and two `GET /products` requests returned `catalog-v1` with `apiHits=1` (cached)."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 91,
+   "line": 27,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed part on the lead-in's [^probe-13]; [^D1-server-actions] for the single roundtrip. The words after the mark up to the next sentence ('and apiHits rose to 2') have no mark of their own.",
+   "claim": "`POST /products` returned HTTP `200` with `x-action-revalidated: 1`, its own response body already contained `catalog-v2` (single roundtrip ✅[^D1-server-actions]",
+   "context": "- **A. `updateTag('products')` (own write):** `POST /products` returned HTTP `200` with `x-action-revalidated: 1`, its own response body already contained `catalog-v2` (single roundtrip ✅[^D1-server-actions]), and `apiHits` rose to `2`. Browser-side clearing of prefetched routes in the Client Cache was not observed (no browser in the harness) ✅[^D1-cachelife]."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 91,
+   "line": 27,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Says what the run did not observe; the rule it presupposes (updateTag clears prefetched routes in the Client Cache) is cited to [^D1-cachelife].",
+   "claim": "Browser-side clearing of prefetched routes in the Client Cache was not observed (no browser in the harness) ✅[^D1-cachelife]",
+   "context": "- **A. `updateTag('products')` (own write):** `POST /products` returned HTTP `200` with `x-action-revalidated: 1`, its own response body already contained `catalog-v2` (single roundtrip ✅[^D1-server-actions]), and `apiHits` rose to `2`. Browser-side clearing of prefetched routes in the Client Cache was not observed (no browser in the harness) ✅[^D1-cachelife]."
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 92,
+   "line": 28,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed part on the lead-in's [^probe-13]; [^D1-revalidate-tag] for 'nothing regenerated on the webhook call'.",
+   "claim": "`POST /api/webhook/swr` returned `{\"ok\":true}` with `hitsDelta=0` (nothing regenerated on the webhook call ✅[^D1-revalidate-tag]",
+   "context": "- **B. `revalidateTag('products', 'max')` (webhook SWR):** `POST /api/webhook/swr` returned `{\"ok\":true}` with `hitsDelta=0` (nothing regenerated on the webhook call ✅[^D1-revalidate-tag]). The first `GET /products` returned stale `catalog-v2` and triggered background revalidation (`apiHitsAfterWait=3` after 500 ms); the next `GET /products` returned `catalog-v3`. That a Route Handler call does not refresh an open page's Client Cache was not observed in a browser ✅[^D1-revalidate-tag]."
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 92,
+   "line": 28,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "No mark of its own: rests on the lead-in's [^probe-13].",
+   "claim": "The first `GET /products` returned stale `catalog-v2` and triggered background revalidation (`apiHitsAfterWait=3` after 500 ms); the next `GET /products` returned `catalog-v3`.",
+   "context": "- **B. `revalidateTag('products', 'max')` (webhook SWR):** `POST /api/webhook/swr` returned `{\"ok\":true}` with `hitsDelta=0` (nothing regenerated on the webhook call ✅[^D1-revalidate-tag]). The first `GET /products` returned stale `catalog-v2` and triggered background revalidation (`apiHitsAfterWait=3` after 500 ms); the next `GET /products` returned `catalog-v3`. That a Route Handler call does not refresh an open page's Client Cache was not observed in a browser ✅[^D1-revalidate-tag]."
+  },
+  {
+   "id": "D1-J7",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 92,
+   "line": 28,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Says what the run did not observe; the rule it presupposes is cited to [^D1-revalidate-tag].",
+   "claim": "That a Route Handler call does not refresh an open page's Client Cache was not observed in a browser ✅[^D1-revalidate-tag]",
+   "context": "- **B. `revalidateTag('products', 'max')` (webhook SWR):** `POST /api/webhook/swr` returned `{\"ok\":true}` with `hitsDelta=0` (nothing regenerated on the webhook call ✅[^D1-revalidate-tag]). The first `GET /products` returned stale `catalog-v2` and triggered background revalidation (`apiHitsAfterWait=3` after 500 ms); the next `GET /products` returned `catalog-v3`. That a Route Handler call does not refresh an open page's Client Cache was not observed in a browser ✅[^D1-revalidate-tag]."
+  },
+  {
+   "id": "D1-J8",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 93,
+   "line": 29,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91 (moved from the old walkthrough C)",
+   "claim": "`updateTag` is not available in a Route Handler ✅[^D1-revalidate-tag] ✅[^D1-migrating]",
+   "context": "- **C. `revalidateTag('products', { expire: 0 })` (webhook, no stale):** `updateTag` is not available in a Route Handler ✅[^D1-revalidate-tag] ✅[^D1-migrating]. `POST /api/webhook/expire` returned `{\"ok\":true}` with `hitsDelta=0`, and the immediately following `GET /products` returned fresh `catalog-v4` (`apiHits=4`) without serving stale `v3` ✅[^D1-revalidate-tag]."
+  },
+  {
+   "id": "D1-J9",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 93,
+   "line": 29,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed part on the lead-in's [^probe-13]; [^D1-revalidate-tag] for expire: 0 (no stale content, blocking revalidation).",
+   "claim": "`POST /api/webhook/expire` returned `{\"ok\":true}` with `hitsDelta=0`, and the immediately following `GET /products` returned fresh `catalog-v4` (`apiHits=4`) without serving stale `v3` ✅[^D1-revalidate-tag]",
+   "context": "- **C. `revalidateTag('products', { expire: 0 })` (webhook, no stale):** `updateTag` is not available in a Route Handler ✅[^D1-revalidate-tag] ✅[^D1-migrating]. `POST /api/webhook/expire` returned `{\"ok\":true}` with `hitsDelta=0`, and the immediately following `GET /products` returned fresh `catalog-v4` (`apiHits=4`) without serving stale `v3` ✅[^D1-revalidate-tag]."
+  }
+ ]
+}

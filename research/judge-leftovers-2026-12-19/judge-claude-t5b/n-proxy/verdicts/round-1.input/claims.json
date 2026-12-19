@@ -1,0 +1,80 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "claims": 6,
+   "lines_kept": 38
+  }
+ },
+ "sample_size": 6,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 71,
+   "line": 39,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Lead-in: it cites the probe for the observed facts of the rows or items below it; ground those facts in the rows' own claims, and here whether the probe recorded a next 16.5.2 run as the doc says.",
+   "claim": "The table records what next 16.5.2 did in that run ✅[^probe-11]",
+   "context": "The table records what next 16.5.2 did in that run ✅[^probe-11]."
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 75,
+   "line": 43,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Table row: the 'Did Proxy run?' and 'Observed outcome' cells rest on the lead-in's [^probe-11]; the 'Rule explained by the docs' cell cites [^D1-proxy-ref].",
+   "claim": "`GET /about/a/b/c` | Yes | `307` redirect to `/home`, with `x-cfg-header: from-config` present | `*` means zero or more segments; `headers` from `next.config.js` runs before Proxy ✅[^D1-proxy-ref]",
+   "context": "| `GET /about/a/b/c` | Yes | `307` redirect to `/home`, with `x-cfg-header: from-config` present | `*` means zero or more segments; `headers` from `next.config.js` runs before Proxy ✅[^D1-proxy-ref] |"
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 76,
+   "line": 44,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Table row: observed cells on the lead-in's [^probe-11]; rule cell on [^D1-proxy-ref].",
+   "claim": "`GET /blog/about` | No | `200`, no `PROXY_HIT` logged | Patterns are anchored to the start of the path ✅[^D1-proxy-ref]",
+   "context": "| `GET /blog/about` | No | `200`, no `PROXY_HIT` logged | Patterns are anchored to the start of the path ✅[^D1-proxy-ref] |"
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 77,
+   "line": 45,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Table row: observed cells on the lead-in's [^probe-11]; rule cell on [^D1-proxy-ref].",
+   "claim": "`GET /_next/static/chunks/0cz1d0mv5g_q7.js` | No | `200`, no `PROXY_HIT` logged | A `matcher` is set and this path is outside it; with no `matcher`, Proxy would run here too ✅[^D1-proxy-ref]",
+   "context": "| `GET /_next/static/chunks/0cz1d0mv5g_q7.js` | No | `200`, no `PROXY_HIT` logged | A `matcher` is set and this path is outside it; with no `matcher`, Proxy would run here too ✅[^D1-proxy-ref] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 78,
+   "line": 46,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Table row: observed cells on the lead-in's [^probe-11]; rule cell on [^D1-proxy-ref].",
+   "claim": "`POST /about/a` (`Next-Action` for `aboutAction`) | Yes | `307` redirect to `/home`; `aboutAction` did not log | A Server Function is a POST to the route where it is used ✅[^D1-proxy-ref]",
+   "context": "| `POST /about/a` (`Next-Action` for `aboutAction`) | Yes | `307` redirect to `/home`; `aboutAction` did not log | A Server Function is a POST to the route where it is used ✅[^D1-proxy-ref] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 79,
+   "line": 47,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Table row: observed cells on the lead-in's [^probe-11]; rule cell on [^D1-proxy-ref].",
+   "claim": "`POST /dashboard` (`Next-Action` for `dashAction`) | No | `200`; `dashAction` ran and logged | A matcher that excludes a path skips its Server Function calls ✅[^D1-proxy-ref]",
+   "context": "| `POST /dashboard` (`Next-Action` for `dashAction`) | No | `200`; `dashAction` ran and logged | A matcher that excludes a path skips its Server Function calls ✅[^D1-proxy-ref] |"
+  }
+ ]
+}

@@ -1,0 +1,69 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "claims": 5,
+   "lines_kept": 20
+  }
+ },
+ "sample_size": 5,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 58,
+   "line": 9,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "The rest of the sentence after the mark describes what the probe does (unmarked).",
+   "claim": "The JavaScript counterpart of the Fetching Data page's item example ✅[^D1-fetching]",
+   "context": "**Recorded run** (`probe-12`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The JavaScript counterpart of the Fetching Data page's item example ✅[^D1-fetching] talks to an in-process mock HTTP server where both `/check/<mode>` and `/items/<mode>/42` wait 400 ms before responding. `/item/42` calls `preload('preload', '42')` before awaiting `checkIsAvailable`, then renders `<Item mode=\"preload\" id=\"42\" />` (which calls the same `fetch` URL); `/item-no-preload/42` omits `preload` and calls `getItem` only after `checkIsAvailable`:"
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 72,
+   "line": 23,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Lead-in: it cites the probe for the observed facts of the rows or items below it; ground those facts in the rows' own claims, and here whether the probe recorded a next 16.5.2 run as the doc says.",
+   "claim": "Observed in next 16.5.2 with react 19.3.1 in that run ✅[^probe-12]",
+   "context": "Observed in next 16.5.2 with react 19.3.1 in that run ✅[^probe-12]."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 73,
+   "line": 24,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed part on the lead-in's [^probe-12]; the page [^D1-fetching] is cited for the preloading pattern.",
+   "claim": "On `/item/42`, `preload('preload', '42')` started `GET /items/preload/42` `1 ms` **before** `/check/preload` reached the mock server (`itemMinusCheckStartMs=-1`), so both 400 ms calls overlapped ✅[^D1-fetching]",
+   "context": "1. On `/item/42`, `preload('preload', '42')` started `GET /items/preload/42` `1 ms` **before** `/check/preload` reached the mock server (`itemMinusCheckStartMs=-1`), so both 400 ms calls overlapped ✅[^D1-fetching]."
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 74,
+   "line": 25,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed part on the lead-in's [^probe-12]; the page [^D1-fetching] for request reuse. The parenthesis after the mark has no mark of its own.",
+   "claim": "The mock server recorded `hits=1` for `/items/preload/42`, so `<Item>` reused the request that `preload()` started instead of issuing a second `fetch` ✅[^D1-fetching]",
+   "context": "2. The mock server recorded `hits=1` for `/items/preload/42`, so `<Item>` reused the request that `preload()` started instead of issuing a second `fetch` ✅[^D1-fetching]. (End-to-end `totalReqMs` was `795 ms` vs `822 ms` because `/item/42` was the first request handled after `next start` printed `Ready` and paid cold route-loading time.)"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 75,
+   "line": 26,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed part on the lead-in's [^probe-12]; the page [^D1-fetching] for the waterfall.",
+   "claim": "On `/item-no-preload/42`, `GET /items/waterfall/42` reached the mock server `402 ms` after `/check/waterfall` started (after the 400 ms check finished): a request waterfall ✅[^D1-fetching]",
+   "context": "3. On `/item-no-preload/42`, `GET /items/waterfall/42` reached the mock server `402 ms` after `/check/waterfall` started (after the 400 ms check finished): a request waterfall ✅[^D1-fetching]."
+  }
+ ]
+}

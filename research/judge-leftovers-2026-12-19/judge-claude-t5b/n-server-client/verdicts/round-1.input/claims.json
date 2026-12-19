@@ -1,0 +1,80 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "claims": 6,
+   "lines_kept": 27
+  }
+ },
+ "sample_size": 6,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 77,
+   "line": 13,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "The rest of the sentence after the mark describes what the probe does (unmarked).",
+   "claim": "The JavaScript form of the composition example in the Next.js docs ✅[^D1-sc]",
+   "context": "**Recorded run** (`probe-19`, image `kb-probe-next16:16.5.2`: next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, Linux `6.18.58.1-microsoft-standard-WSL2`, no network). The JavaScript form of the composition example in the Next.js docs ✅[^D1-sc]: `app/ui/cart.js` imports `'server-only'`, holds a string marker `SERVER_CART_MARKER` (only its length is passed to a DOM attribute), and renders `<p>Cart: 2 items</p>`; `app/ui/modal.js` starts with `'use client'` and renders `<div data-modal=\"CLIENT_MODAL_MARKER\">{children}</div>`. Build A passes `<Cart />` from `app/page.js` into `<Modal>` as `children`; Build B changes `modal.js` to import `cart.js` directly:"
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 93,
+   "line": 29,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Lead-in: it cites the probe for the observed facts of the rows or items below it; ground those facts in the rows' own claims, and here whether the probe recorded a next 16.5.2 run as the doc says.",
+   "claim": "The table records what next 16.5.2 with react 19.3.1 did in that run ✅[^probe-19]",
+   "context": "The table records what next 16.5.2 with react 19.3.1 did in that run ✅[^probe-19]."
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 97,
+   "line": 33,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Table row: the observed text rests on the lead-in's [^probe-19]; [^D1-sc] for the rule it illustrates.",
+   "claim": "| 1 | Bundler (`.next/static/chunks/*.js`) | `CLIENT_MODAL_MARKER` appeared in built client JS chunks; `SERVER_CART_MARKER` did not (`cart.js` stayed off the client module graph) ✅[^D1-sc]",
+   "context": "| 1 | Bundler (`.next/static/chunks/*.js`) | `CLIENT_MODAL_MARKER` appeared in built client JS chunks; `SERVER_CART_MARKER` did not (`cart.js` stayed off the client module graph) ✅[^D1-sc] |"
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 98,
+   "line": 34,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed text on the lead-in's [^probe-19]; [^D1-sc] for the step it illustrates.",
+   "claim": "| 2 | Server (`next start`, `GET /`) | The SSR HTML contained both `data-modal=\"CLIENT_MODAL_MARKER\"` and `Cart: 2 items` ✅[^D1-sc]",
+   "context": "| 2 | Server (`next start`, `GET /`) | The SSR HTML contained both `data-modal=\"CLIENT_MODAL_MARKER\"` and `Cart: 2 items` ✅[^D1-sc] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 99,
+   "line": 35,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed text on the lead-in's [^probe-19]; [^D1-sc] for the step it illustrates.",
+   "claim": "| 3 | RSC Payload (`self.__next_f.push` scripts) | The serialized flight payload contained `Cart: 2 items` (rendered server output passed as `children`) ✅[^D1-sc]",
+   "context": "| 3 | RSC Payload (`self.__next_f.push` scripts) | The serialized flight payload contained `Cart: 2 items` (rendered server output passed as `children`) ✅[^D1-sc] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/nextjs/rendering-and-routing/server-and-client-components.md",
+   "doc_line": 100,
+   "line": 36,
+   "heading": "## [D1] Worked example",
+   "change": "dd669f91",
+   "note": "Observed text on the lead-in's [^probe-19]; [^D1-sc] for 'all imports of a marked file enter the client module graph'.",
+   "claim": "| 4 | Counter-case (Build B: `modal.js` imports `cart.js`) | `next build` exited `1` with `'server-only' cannot be imported from a Client Component module`, confirming all imports of a marked file enter the client module graph ✅[^D1-sc]",
+   "context": "| 4 | Counter-case (Build B: `modal.js` imports `cart.js`) | `next build` exited `1` with `'server-only' cannot be imported from a Client Component module`, confirming all imports of a marked file enter the client module graph ✅[^D1-sc] |"
+  }
+ ]
+}
