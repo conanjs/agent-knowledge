@@ -1,0 +1,317 @@
+{
+  "verdict": null,
+  "overall_score": null,
+  "judge": {
+    "model": "gpt-6.1-sol (Codex)",
+    "prompt_sha": "fa08cae",
+    "scope": [
+      "## Applicability",
+      "## How it works",
+      "## Worked example",
+      "## Edge cases",
+      "## Verification status",
+      "## References"
+    ]
+  },
+  "section_map": [
+    {
+      "heading": "## Applicability",
+      "role": "envelope"
+    },
+    {
+      "heading": "# Navigation and prefetching in the Next.js App Router",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [],
+  "deterministic_checks": {},
+  "rubric_scores": null,
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 11,
+    "checked_roles_1_5": 11,
+    "claims_role_6": 1,
+    "checked_role_6": 1,
+    "no_cache": 0,
+    "not_checkable": 2
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Applicability",
+      "role": "envelope",
+      "claim": "applies-to: [\"Next.js 16.x App Router (docs at v16.5.2)\", \"React 19.3\", \"harness probes 2026-12-19 in a browser: next 16.5.2 and react 19.3.1 driven by Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-browser1:1.66.1)\"]",
+      "source": "[^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 6
+    },
+    {
+      "id": "C2",
+      "section": "## How it works",
+      "role": 3,
+      "claim": "3. **How much is prefetched, by default, without Partial Prefetching.** For a static route, the full route is prefetched; for a dynamic route, prefetching is skipped, or the route is partially prefetched if a `loading.tsx` is present, in which case shared layouts and loading skeletons can be requested ahead of time ✅[^linking]. (What a browser run sent for a dynamic route without `loading.tsx` is in Edge cases.) By skipping or partially prefetching dynamic routes, Next.js avoids unnecessary work on the server for routes the users may never visit ✅[^linking].",
+      "source": "[^linking]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Dynamic Route: prefetching is skipped, or the route is partially prefetched if loading.tsx is present.",
+      "note": "cache/8ac29bef0f41.txt:234-278 supports the stated default and purpose. The limitation of the browser observation is preserved in Edge cases.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 62
+    },
+    {
+      "id": "C3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "One recorded run, in the harness probe `probe-21` on 2026-12-19: next 16.5.2 (Turbopack, `next build` then `next start`, so prefetching runs), react 19.3.1, driven by Chromium headless shell 161.0.8219.4 through Playwright 1.66.1, Node.js 24.22.1 on Linux, no network ✅[^probe-21]. The app has the layout above, a static `/blog` page, a dynamic `/dashboard` route (`await connection()`, then 1.5 s) with `app/dashboard/loading.js`, and a `/contact` page; the nav also holds `<Link href=\"/dashboard\">` and a Client Component counter. Partial Prefetching and Cache Components are off. Before the navigation clicks, the probe clicks the counter twice and sets a marker on `window`; a full page load would reset both.",
+      "source": "[^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 81
+    },
+    {
+      "id": "C4",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Output, trimmed (`prefetch` marks a request with `Next-Router-Prefetch: 1`, `segment=` its `Next-Router-Segment-Prefetch` header):",
+      "source": "[^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "fetch /blog RSC prefetch segment=/_tree",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 83
+    },
+    {
+      "id": "C5",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 1 | Opens `/` | Both links are in the viewport, so both routes are prefetched ✅[^link] | Prefetch requests for `/blog` and `/dashboard`, none for `/contact` ✅[^probe-21] |",
+      "source": "[^link] [^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "prefetched: /blog yes, /dashboard yes, /contact no",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 105
+    },
+    {
+      "id": "C6",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 2 | — | `/blog` is static: the full route is prefetched. `/dashboard` is dynamic with a `loading.tsx`: it is partially prefetched, so the shared layout and the loading skeleton are requested ahead of time ✅[^linking] | `/blog`: the route tree and the page segment (`/blog/__PAGE__`). `/dashboard`: the route tree and one more prefetch, whose responses held the loading text and not the page's data ✅[^probe-21] |",
+      "source": "[^linking] [^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "/dashboard prefetch responses hold \"dashboard loading\": yes, \"dashboard data\": no",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 106
+    },
+    {
+      "id": "C7",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 3 | Clicks \"Dashboard\" | The shared layout is kept, and the current page is replaced with the prefetched loading state ✅[^linking] | The page showed `dashboard loading`, and the click sent one request for `/dashboard`; the layout's counter still read 2 and the marker was still set ✅[^probe-21] |",
+      "source": "[^linking] [^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "Dashboard click: home -> dashboard loading -> dashboard data, count 2, marker kept",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 107
+    },
+    {
+      "id": "C8",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 4 | Waits | The fallback is swapped for the actual content once it is ready ✅[^linking] | `dashboard data` replaced the loading text ✅[^probe-21] |",
+      "source": "[^linking] [^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "Dashboard click: home -> dashboard loading -> dashboard data",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 108
+    },
+    {
+      "id": "C9",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 5 | Clicks \"Blog\" | The page is replaced with the prefetched page; the layout does not re-render and keeps its state ✅[^layouts] | `blog page`, with no request for `/blog`; counter 2, marker still set ✅[^probe-21] |",
+      "source": "[^layouts] [^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "Blog click: blog page, 0 non-prefetch requests for /blog, count 2, marker kept",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 109
+    },
+    {
+      "id": "C10",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| 6 | Clicks \"Contact\" | A plain `<a>` was not prefetched ✅[^linking]; it is an ordinary browser navigation, not a `<Link>` transition | A document request for `/contact`; counter 0 and the marker gone: a full page load ✅[^probe-21] |",
+      "source": "[^linking] [^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "Contact click: contact page, 1 document request, count 0, marker gone",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 110
+    },
+    {
+      "id": "C11",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "The same run, for slots, after the Parallel Routes reference: `app/slots/layout.js` renders `children` and two slots, `@team` and `@analytics`; `@team` has a `settings` page and `@analytics` does not; `@analytics` and `children` each have a `default.js` (the reference's example puts the slots in the root layout, at `/settings`). Per the reference, a soft navigation to `/settings` changes the subpage in `@team` and keeps the active subpage of `@analytics`, and a refresh on `/settings` makes Next.js render `default.js` for `@analytics` ✅[^parallel]. In the run ✅[^probe-21]:",
+      "source": "[^parallel] [^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "slots soft navigation: children 'slots home', team 'team settings', analytics 'analytics home', marker kept",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 112
+    },
+    {
+      "id": "C12",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Not run: Partial Prefetching, `prefetch` values other than the default, hover, scrolling, slow networks and `next dev`.",
+      "source": "local/browser-README.md",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found",
+      "note": "Local run bookkeeping, not an externally checkable behavioural claim. Independently checked the mark count or absence of these tests in the included probe code; no substantive error found.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 119
+    },
+    {
+      "id": "C13",
+      "section": "## Edge cases",
+      "role": 6,
+      "claim": "| Dynamic route with no `loading.tsx`, default `prefetch`, no Partial Prefetching | Prefetching is skipped ✅[^linking]; the user waits for a server response before navigation, which can give the impression that the app is not responding ✅[^linking]. In a browser run (next 16.5.2, Chromium 161.0.8219.4, a production build, a page that calls `await connection()`), the router still sent two prefetch requests for such a route once its link was on screen, one of them for the route tree (`Next-Router-Segment-Prefetch: /_tree`); the click then sent one more request for the page before it showed. What those prefetch responses held was not recorded ✅[^probe-22] | There is no loading state to prefetch; the docs' answer is streaming with `loading.tsx` ✅[^linking] |",
+      "source": "[^linking] [^linking] [^probe-22] [^linking]",
+      "verdict": "observed",
+      "probe": "probe-22",
+      "severity": "none",
+      "page_says": "on load 2 prefetch requests for /dyn",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 125
+    },
+    {
+      "id": "C14",
+      "section": "## Verification status",
+      "role": "envelope",
+      "claim": "- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "source": "local/browser-README.md",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found",
+      "note": "Local run bookkeeping, not an externally checkable behavioural claim. Independently checked the mark count or absence of these tests in the included probe code; no substantive error found.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 152
+    },
+    {
+      "id": "C15",
+      "section": "## References",
+      "role": "envelope",
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-21.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-21.js) — the `probe-21` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-browser1:1.66.1` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It builds and starts the app, drives it with Chromium, and prints each request with the router's prefetch headers, what the page showed after each click, the layout's counter, the `window` marker and the slots' contents, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example. [^probe-21]",
+      "source": "[^probe-21]",
+      "verdict": "observed",
+      "probe": "probe-21",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 156
+    },
+    {
+      "id": "C16",
+      "section": "## References",
+      "role": "envelope",
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js) — the `probe-22` block of the same file, run the same way and in the same image: a dynamic page with no `loading.js`, linked with a default `<Link>`, in two production builds; it prints the requests the browser sent for the page at each step. Backs: Edge cases (a dynamic route without `loading.tsx`). [^probe-22]",
+      "source": "[^probe-22]",
+      "verdict": "observed",
+      "probe": "probe-22",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probes 21 and 22 in full. Probe-21 installs its observer before the click; counter, marker, request headers, response text and slot contents are measured. Its response-text catch cannot create a positive loading-state match. Official text: linking cache/8ac29bef0f41.txt:205-238, 246-310; link cache/6564fbd2c5af.txt:300-311 (App Router; the separate Pages Router branch was also read); layouts cache/82ae4782619d.txt:190; parallel cache/4037181ad126.txt:80-129. Every changed output line matches stdout. The docs default remains governing; tree requests are not asserted to contain a fully prefetched dynamic page.",
+      "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+      "doc_line": 157
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": null,
+    "checkable": 14,
+    "claims": 16,
+    "share": 0.88,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

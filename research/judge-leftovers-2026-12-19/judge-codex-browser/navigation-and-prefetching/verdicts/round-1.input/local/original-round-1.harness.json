@@ -1,0 +1,119 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "browser1": {
+   "image": "kb-probe-browser1:1.66.1",
+   "id": "sha256:e281d312ea41b17eeed225a7ba948afe0ffe827264c3595a51f076deaae41307",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  },
+  "reactbrowser1": {
+   "image": "kb-probe-reactbrowser1:1.0.0",
+   "id": "sha256:9d72b509b7a1db8ec043638e3f796a1893aebf9c19b69e8b799db36c89db85ea",
+   "limits": {
+    "timeout": 180,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   },
+   "sandbox": "--network none --read-only --tmpfs /tmp:rw,exec,nosuid,size=1g --cpus 1 --memory 2g --pids-limit 1024 --cap-drop ALL --security-opt no-new-privileges --user 65534:65534"
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-21",
+   "mode": "verify",
+   "runtime": "browser1",
+   "expect": "stdout:result: prefetched on load: /blog yes, /dashboard yes, /contact no; /dashboard prefetch held the loading state yes, the page data no; Dashboard click: home -> dashboard loading -> dashboard data, count 2, marker kept; Blog click: blog page, 0 non-prefetch requests for /blog, count 2, marker kept; Contact click: contact page, 1 document request, count 0, marker gone; slots soft navigation: children 'slots home', team 'team settings', analytics 'analytics home', marker kept; refresh: children 'children default', team 'team settings', analytics 'analytics default'",
+   "uses": null,
+   "repeat": 1,
+   "line": 9,
+   "file": "probe-21.js",
+   "block_sha": "623d714843be",
+   "status": "fail",
+   "exit_code": 0,
+   "stdout": "--- next build: exit 0\n✓ Compiled successfully in 4.8s\n┌ ○ /\n├ ○ /_not-found\n├ ○ /blog\n├ ○ /contact\n├ ƒ /dashboard\n├ ○ /slots\n└ ○ /slots/settings\nversions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- step 1, open / (HTTP 200); requests:\n    document /\n    fetch /blog RSC prefetch segment=/_tree\n    fetch /dashboard RSC prefetch segment=/_tree\n    fetch /dashboard RSC prefetch\n    fetch /blog RSC prefetch segment=/blog/__PAGE__\n--- step 2, prefetched: /blog yes, /dashboard yes, /contact no; /dashboard prefetch responses hold \"dashboard loading\": yes, \"dashboard data\": no\n--- steps 3-4, click Dashboard: #page showed dashboard loading -> dashboard data; layout count 2; window marker kept; URL /dashboard; requests:\n    fetch /dashboard RSC\n--- step 5, click Blog: #page blog page; layout count 2; window marker kept; requests:\n--- step 6, click Contact: #page contact page; layout count 0; window marker gone; requests:\n    document /contact\n    fetch /blog RSC prefetch segment=/_tree\n    fetch /dashboard RSC prefetch segment=/_tree\n--- slots: open /slots: children 'slots home', team 'team home', analytics 'analytics home'\n    <Link> to /slots/settings: children 'slots home', team 'team settings', analytics 'analytics home', marker kept\n    refresh (HTTP 200): children 'children default', team 'team settings', analytics 'analytics default'\nresult: prefetched on load: /blog yes, /dashboard yes, /contact no; /dashboard prefetch held the loading state yes, the page data no; Dashboard click: dashboard loading -> dashboard data, count 2, marker kept; Blog click: blog page, 0 non-prefetch requests for /blog, count 2, marker kept; Contact click: contact page, 1 document request, count 0, marker gone; slots soft navigation: children 'slots home', team 'team settings', analytics 'analytics home', marker kept; refresh: children 'children default', team 'team settings', analytics 'analytics default'\n",
+   "stderr": "",
+   "duration_ms": 12997,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-22",
+   "mode": "verify",
+   "runtime": "browser1",
+   "expect": "stdout:result: no staleTimes: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 2 (1 request for /dyn), back button dyn render 2 (0 requests for /dyn); staleTimes.dynamic 30: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 1 (0 requests for /dyn), back button dyn render 1 (0 requests for /dyn)",
+   "uses": null,
+   "repeat": 1,
+   "line": 181,
+   "file": "probe-22.js",
+   "block_sha": "263946633fa3",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- build (no staleTimes): exit 0\n✓ Compiled successfully in 4.8s\n┌ ○ /\n├ ○ /_not-found\n└ ƒ /dyn\n--- no staleTimes: on load 2 prefetch requests for /dyn; <Link> to /dyn: dyn render 1 (1 request for /dyn); <Link> to / and <Link> to /dyn again: dyn render 2 (1 request for /dyn); <Link> to /, then the back button: dyn render 2 (0 requests for /dyn); request kinds for /dyn: prefetch (segment /_tree), prefetch, fetch, fetch\n--- build (staleTimes.dynamic 30): exit 0\n  · staleTimes\n✓ Compiled successfully in 4.5s\n┌ ○ /\n├ ○ /_not-found\n└ ƒ /dyn\n--- staleTimes.dynamic 30: on load 2 prefetch requests for /dyn; <Link> to /dyn: dyn render 1 (1 request for /dyn); <Link> to / and <Link> to /dyn again: dyn render 1 (0 requests for /dyn); <Link> to /, then the back button: dyn render 1 (0 requests for /dyn); request kinds for /dyn: prefetch (segment /_tree), prefetch, fetch\nresult: no staleTimes: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 2 (1 request for /dyn), back button dyn render 2 (0 requests for /dyn); staleTimes.dynamic 30: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 1 (0 requests for /dyn), back button dyn render 1 (0 requests for /dyn)\n",
+   "stderr": "",
+   "duration_ms": 21283,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-23",
+   "mode": "verify",
+   "runtime": "reactbrowser1",
+   "expect": "stdout:result: first load server 10, client 10 with +0 browser GET; refocus 90 s later: client 11, server 10; useMutation + invalidateQueries: client 12, server 10; Server Function with revalidatePath: server 13, client 13",
+   "uses": null,
+   "repeat": 1,
+   "line": 276,
+   "file": "probe-23.js",
+   "block_sha": "97e3222fd533",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "--- next build: exit 0\n✓ Compiled successfully in 4.7s\n┌ ○ /_not-found\n└ ○ /posts\nversions: next 16.5.2, react 19.3.1, @tanstack/react-query 5.108.9, @tanstack/query-core 5.108.9, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- first load: server 'Nr of posts: 10', client list 10 <li>; API GETs: 1 at build, 0 from the browser\n--- refocus 90 s later (bringToFront of another tab and back: visibilitychange events none; then the probe dispatched a visibilitychange event on document, bubbling as the browser's own does): server 'Nr of posts: 10', client list 11 <li>; browser GETs +1\n--- useMutation + invalidateQueries: server 'Nr of posts: 10', client list 12 <li>; browser GETs +1\n--- Server Function addPost with revalidatePath: server 'Nr of posts: 13', client list 13 <li>; API GETs +1 from the server, +0 from the browser; API has 13 posts\nresult: first load server 10, client 10 with +0 browser GET; refocus 90 s later: client 11, server 10; useMutation + invalidateQueries: client 12, server 10; Server Function with revalidatePath: server 13, client 13\n",
+   "stderr": "",
+   "duration_ms": 14585,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-24",
+   "mode": "verify",
+   "runtime": "reactbrowser1",
+   "expect": "stdout:result: first load: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1'; editPost: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)'; away and back: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)'; Server Function createPost: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)', URL /posts; away and back: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)'",
+   "uses": null,
+   "repeat": 1,
+   "line": 448,
+   "file": "probe-24.js",
+   "block_sha": "8a29ae52a3ab",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "--- next build: exit 0\n✓ Compiled successfully in 5.1s\n┌ ○ /_not-found\n├ ○ /about\n└ ○ /posts\nversions: @reduxjs/toolkit 2.16.0, react-redux 9.3.1, next 16.5.2, react 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- first load: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1' (browser GETs 1)\n--- editPost: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)' (browser GETs +1)\n--- away and back: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)' (browser GETs +0)\n--- Server Function createPost: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)', URL /posts (browser GETs +0)\n--- away and back: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)' (browser GETs +0)\n--- next start log has \"after redirect\": false\nresult: first load: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1'; editPost: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)'; away and back: Server Component: 3 posts, post 1 'post 1'; RTK Query: 3 posts, post 1 'post 1 (edited)'; Server Function createPost: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)', URL /posts; away and back: Server Component: 4 posts, post 1 'post 1 (edited)'; RTK Query: 3 posts, post 1 'post 1 (edited)'\n",
+   "stderr": "",
+   "duration_ms": 13096,
+   "runs": 1
+  },
+  {
+   "probe_id": "probe-25",
+   "mode": "verify",
+   "runtime": "reactbrowser1",
+   "expect": "stdout:result: build exit 0; /mui-wrapped click: /mui-target 'MUI target', marker kept, 0 requests; /mantine-wrapped click: /mantine-target 'Mantine target', marker kept, 0 requests",
+   "uses": null,
+   "repeat": 1,
+   "line": 614,
+   "file": "probe-25.js",
+   "block_sha": "439716e9445d",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "--- next build: exit 0\n✓ Compiled successfully in 6.1s\n┌ ○ /_not-found\n├ ○ /mantine-target\n├ ○ /mantine-wrapped\n├ ○ /mui-target\n└ ○ /mui-wrapped\nversions: next 16.5.2, react 19.3.1, @mui/material 9.6.0, @mui/material-nextjs 9.6.0, @emotion/react 11.14.0, @emotion/cache 11.14.0, @mantine/core 9.9.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1\n--- /mui-wrapped (HTTP 200), clicked: <a class=\"MuiButtonBase-root MuiButton-root MuiButton-contained MuiButton-sizeMedium MuiButton-colorPrimary mui-1sbna68\" tabindex=\"0\" id=\"nav\" href=\"/mui-target\">Go to target</a>\n    after the click: URL /mui-target, #target 'MUI target', window marker set before click, requests: none\n--- /mantine-wrapped (HTTP 200), clicked: <a style=\"--button-color:var(--mantine-color-white)\" class=\"mantine-focus-auto mantine-active m_77c9d27d mantine-Button-root m_87cf2631 mantine-UnstyledButton-root\" id=\"nav\" href=\"/mantine-target\"><sp\n    after the click: URL /mantine-target, #target 'Mantine target', window marker set before click, requests: none\nresult: build exit 0; /mui-wrapped click: /mui-target 'MUI target', marker kept, 0 requests; /mantine-wrapped click: /mantine-target 'Mantine target', marker kept, 0 requests\n",
+   "stderr": "",
+   "duration_ms": 12426,
+   "runs": 1
+  }
+ ]
+}

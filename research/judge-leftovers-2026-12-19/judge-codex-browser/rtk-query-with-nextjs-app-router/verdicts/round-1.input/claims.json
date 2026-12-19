@@ -1,0 +1,86 @@
+{
+  "sampled": true,
+  "note": "Exhaustive changed prose and table rows, including metadata and probe References. Changed output blocks are checked with their adjacent run claims. Full unchanged doc is context, not scope.",
+  "claims": [
+    {
+      "id": "C1",
+      "heading": "## Applicability",
+      "line": 6,
+      "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+      "doc_line": 6,
+      "claim": "applies-to: [\"Redux Toolkit 2.x with RTK Query (docs read 2026-12-16; Redux 'Setup with Next.js' guide last updated 2026-11-14)\", \"Next.js 16.5 App Router (docs at v16.5.2)\", \"harness probe 2026-12-19: @reduxjs/toolkit 2.16.0 with next 16.5.2 and react 19.3.1 (image kb-probe-reactlibs1:1.0.0)\", \"harness probe 2026-12-19 in a browser: @reduxjs/toolkit 2.16.0 with react-redux 9.3.1, next 16.5.2 and react 19.3.1 in Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-reactbrowser1:1.0.0)\"]",
+      "context": "applies-to: [\"Redux Toolkit 2.x with RTK Query (docs read 2026-12-16; Redux 'Setup with Next.js' guide last updated 2026-11-14)\", \"Next.js 16.5 App Router (docs at v16.5.2)\", \"harness probe 2026-12-19: @reduxjs/toolkit 2.16.0 with next 16.5.2 and react 19.3.1 (image kb-probe-reactlibs1:1.0.0)\", \"harness probe 2026-12-19 in a browser: @reduxjs/toolkit 2.16.0 with react-redux 9.3.1, next 16.5.2 and react 19.3.1 in Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-reactbrowser1:1.0.0)\"]",
+      "source": ""
+    },
+    {
+      "id": "C2",
+      "heading": "## Worked example",
+      "line": 92,
+      "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+      "doc_line": 92,
+      "claim": "| 6 | The guide's \"Mutations\" check, in a browser: perform a mutation, navigate away from the route and back ✅[^rdx-next] | Expected by the guide: the data on the original route is updated ✅[^rdx-next]. Observed: below | Both |",
+      "context": "| 6 | The guide's \"Mutations\" check, in a browser: perform a mutation, navigate away from the route and back ✅[^rdx-next] | Expected by the guide: the data on the original route is updated ✅[^rdx-next]. Observed: below | Both |",
+      "source": "[^rdx-next] [^rdx-next]"
+    },
+    {
+      "id": "C3",
+      "heading": "## Worked example",
+      "line": 96,
+      "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+      "doc_line": 96,
+      "claim": "Step 6 ran in a second probe, `probe-24` on 2026-12-19, with the React hooks themselves: `@reduxjs/toolkit` 2.16.0 with react-redux 9.3.1, next 16.5.2 (`next build`, `next start`), react 19.3.1, in Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, Node.js 24.22.1, no network ✅[^probe-24]. The root layout renders the guide's `'use client'` `StoreProvider` (`useState(makeStore)` and react-redux's `Provider`) and `<Link>`s to `/posts` and `/about`. `/posts` shows the Server Component's list, a Client Component's list from `useGetPostsQuery()` with the same slice, a button that calls `editPost` through `useEditPostMutation()`, and the form with `createPost` above. After each mutation the browser goes to `/about` and back to `/posts` with `<Link>`. Output, trimmed:",
+      "context": "Step 6 ran in a second probe, `probe-24` on 2026-12-19, with the React hooks themselves: `@reduxjs/toolkit` 2.16.0 with react-redux 9.3.1, next 16.5.2 (`next build`, `next start`), react 19.3.1, in Chromium headless shell 161.0.8219.4 driven by Playwright 1.66.1, Node.js 24.22.1, no network ✅[^probe-24]. The root layout renders the guide's `'use client'` `StoreProvider` (`useState(makeStore)` and react-redux's `Provider`) and `<Link>`s to `/posts` and `/about`. `/posts` shows the Server Component's list, a Client Component's list from `useGetPostsQuery()` with the same slice, a button that calls `editPost` through `useEditPostMutation()`, and the form with `createPost` above. After each mutation the browser goes to `/about` and back to `/posts` with `<Link>`. Output, trimmed:",
+      "source": "[^probe-24]"
+    },
+    {
+      "id": "C4",
+      "heading": "## Worked example",
+      "line": 109,
+      "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+      "doc_line": 109,
+      "claim": "| `editPost`, RTK Query tags only | Still post 1 `post 1`, both times ✅[^probe-24] | `post 1 (edited)` after one request, and the same after away and back, with no request ✅[^probe-24] |",
+      "context": "| `editPost`, RTK Query tags only | Still post 1 `post 1`, both times ✅[^probe-24] | `post 1 (edited)` after one request, and the same after away and back, with no request ✅[^probe-24] |",
+      "source": "[^probe-24] [^probe-24]"
+    },
+    {
+      "id": "C5",
+      "heading": "## Worked example",
+      "line": 110,
+      "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+      "doc_line": 110,
+      "claim": "| `createPost`, `revalidatePath('/posts')` then `redirect('/posts')` | 4 posts, post 1 `post 1 (edited)`, both times ✅[^probe-24] | Still 3 posts, both times, with no request ✅[^probe-24] |",
+      "context": "| `createPost`, `revalidatePath('/posts')` then `redirect('/posts')` | 4 posts, post 1 `post 1 (edited)`, both times ✅[^probe-24] | Still 3 posts, both times, with no request ✅[^probe-24] |",
+      "source": "[^probe-24] [^probe-24]"
+    },
+    {
+      "id": "C6",
+      "heading": "## Worked example",
+      "line": 112,
+      "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+      "doc_line": 112,
+      "claim": "So in a browser the guide's check passed for each list only after the call that refreshes it: RTK Query's tags for the hook's list, `revalidatePath` for the Server Component's list. With the hook called without options, opening the route again sent no request: the list came from RTK Query's cache ✅[^probe-24].",
+      "context": "So in a browser the guide's check passed for each list only after the call that refreshes it: RTK Query's tags for the hook's list, `revalidatePath` for the Server Component's list. With the hook called without options, opening the route again sent no request: the list came from RTK Query's cache ✅[^probe-24].",
+      "source": "[^probe-24]"
+    },
+    {
+      "id": "C7",
+      "heading": "## Verification status",
+      "line": 145,
+      "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+      "doc_line": 145,
+      "claim": "- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "context": "- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "source": ""
+    },
+    {
+      "id": "C8",
+      "heading": "## References",
+      "line": 154,
+      "doc": "knowledge/react/data-fetching/rtk-query-with-nextjs-app-router.md",
+      "doc_line": 154,
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-24.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-24.js) — the `probe-24` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactbrowser1:1.0.0` (`@reduxjs/toolkit` 2.16.0, react-redux 9.3.1, next 16.5.2 with Turbopack, react 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It serves posts 1 to 3 on loopback, builds and starts the app, and in Chromium runs each mutation, then navigates away and back, printing both lists and the browser's API requests after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example, step 6. [^probe-24]",
+      "context": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-24.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-24.js) — the `probe-24` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, one run in the image `kb-probe-reactbrowser1:1.0.0` (`@reduxjs/toolkit` 2.16.0, react-redux 9.3.1, next 16.5.2 with Turbopack, react 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It serves posts 1 to 3 on loopback, builds and starts the app, and in Chromium runs each mutation, then navigates away and back, printing both lists and the browser's API requests after each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example, step 6. [^probe-24]",
+      "source": "[^probe-24]"
+    }
+  ]
+}

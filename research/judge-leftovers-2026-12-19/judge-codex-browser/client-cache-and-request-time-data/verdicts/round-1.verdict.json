@@ -1,0 +1,198 @@
+{
+  "verdict": null,
+  "overall_score": null,
+  "judge": {
+    "model": "gpt-6.1-sol (Codex)",
+    "prompt_sha": "fa08cae",
+    "scope": [
+      "## Applicability",
+      "## Worked example",
+      "## Verification status",
+      "## References"
+    ]
+  },
+  "section_map": [
+    {
+      "heading": "## Applicability",
+      "role": "envelope"
+    },
+    {
+      "heading": "# Client Cache stale times and request-time data in Next.js 16",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Summary",
+      "role": 1
+    },
+    {
+      "heading": "## Problem",
+      "role": 1
+    },
+    {
+      "heading": "## Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## How it works",
+      "role": 3
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4
+    },
+    {
+      "heading": "# command:",
+      "role": "envelope"
+    },
+    {
+      "heading": "# output (probe-17, exit 0, 29.6 s, trimmed):",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## Takeaways",
+      "role": 1
+    },
+    {
+      "heading": "## Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [],
+  "deterministic_checks": {},
+  "rubric_scores": null,
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 4,
+    "checked_roles_1_5": 4,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 1
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Applicability",
+      "role": "envelope",
+      "claim": "applies-to: [\"Next.js 16.x App Router (docs at v16.5.2)\", \"harness probe 2026-12-19 in a browser: next 16.5.2 driven by Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-browser1:1.66.1)\"]",
+      "source": "[^probe-22]",
+      "verdict": "observed",
+      "probe": "probe-22",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probe-22 in full: two builds, separate contexts, module render counter, navigation and back-button request deltas. The two prefetch requests are confirmed by the request-kind log, not merely the onLoad label. Both output lines match stdout exactly.",
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 6
+    },
+    {
+      "id": "C2",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "A second recorded run, for the Client Cache (`probe-22`, image `kb-probe-browser1:1.66.1`: next 16.5.2 with Turbopack, react 19.3.1, driven by Chromium headless shell 161.0.8219.4 through Playwright 1.66.1, Node.js 24.22.1, no network) ✅[^probe-22]. A dynamic page without Cache Components (`/dyn`: `await connection()`, then a render count kept in the server module, so each server render shows a new number), with no `loading.js`, is reached from `/` through default `<Link>` navigations that do not fully prefetch it (no `prefetch={true}`), in two production builds. In each, a fresh browser goes to `/dyn` and back to `/` with `<Link>`, to `/dyn` with `<Link>` again, then to `/` with `<Link>` and back to `/dyn` with the back button. Output, trimmed:",
+      "source": "[^probe-22]",
+      "verdict": "observed",
+      "probe": "probe-22",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probe-22 in full: two builds, separate contexts, module render counter, navigation and back-button request deltas. The two prefetch requests are confirmed by the request-kind log, not merely the onLoad label. Both output lines match stdout exactly.",
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 119
+    },
+    {
+      "id": "C3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| No `staleTimes` (since v15.0.0, `dynamic` is 0 seconds) ✅[^st] | The client reflects the latest data of the Page components that the navigation activates ✅[^n15]. Run: `dyn render 2`, after one request for `/dyn` ✅[^probe-22] | Restored from cache, so the browser can restore the scroll position ✅[^n15]. Run: `dyn render 2` again, with no request ✅[^probe-22] |",
+      "source": "[^st] [^n15] [^probe-22] [^n15] [^probe-22]",
+      "verdict": "observed",
+      "probe": "probe-22",
+      "severity": "none",
+      "page_says": "<Link> again dyn render 2 (1 request for /dyn), back button dyn render 2 (0 requests for /dyn)",
+      "note": "Read probe-22 in full: two builds, separate contexts, module render counter, navigation and back-button request deltas. The two prefetch requests are confirmed by the request-kind log, not merely the onLoad label. Both output lines match stdout exactly.",
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 128
+    },
+    {
+      "id": "C4",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "| `experimental.staleTimes: { dynamic: 30 }` | The Client Cache behaviour from before Next.js 15 comes back ✅[^n15]: the page segment is cached for a period of 30 seconds ✅[^st]. Run, within those 30 seconds: `dyn render 1` again, with no request ✅[^probe-22] | Unchanged ✅[^st]. Run: `dyn render 1`, with no request ✅[^probe-22] |",
+      "source": "[^n15] [^st] [^probe-22] [^st] [^probe-22]",
+      "verdict": "observed",
+      "probe": "probe-22",
+      "severity": "none",
+      "page_says": "staleTimes.dynamic 30: first <Link> dyn render 1 (1 request for /dyn), <Link> again dyn render 1 (0 requests for /dyn)",
+      "note": "Read probe-22 in full: two builds, separate contexts, module render counter, navigation and back-button request deltas. The two prefetch requests are confirmed by the request-kind log, not merely the onLoad label. Both output lines match stdout exactly.",
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 129
+    },
+    {
+      "id": "C5",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15]. Not run: a page with `loading.js`, a return after the 30 seconds, and the scroll position.",
+      "source": "[^n15]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "loading.js will remain cached for 5 minutes (or the value of the staleTimes.static configuration).",
+      "note": "cache/019e4decb6ce.txt:278-298; cache/2d9f1d7b6bb0.txt:380-403 supports defaults, 30-second configuration, unchanged back/forward. The missing loading.js, elapsed-30-second and scroll tests are explicitly disclosed.",
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 131
+    },
+    {
+      "id": "C6",
+      "section": "## Verification status",
+      "role": "envelope",
+      "claim": "- Verified: 107 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "source": "local/browser-README.md",
+      "verdict": "not_checkable",
+      "severity": "none",
+      "page_says": "not found",
+      "note": "Local run bookkeeping, not an externally checkable behavioural claim. Independently checked the mark count or absence of these tests in the included probe code; no substantive error found.",
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 166
+    },
+    {
+      "id": "C7",
+      "section": "## References",
+      "role": "envelope",
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js) — the `probe-22` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-browser1:1.66.1` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It runs `next build` and `next start` without and with `experimental.staleTimes: { dynamic: 30 }`, drives each with Chromium, and prints what `/dyn` showed and the requests sent for it at each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example (Client Cache part). [^probe-22]",
+      "source": "[^probe-22]",
+      "verdict": "observed",
+      "probe": "probe-22",
+      "severity": "none",
+      "page_says": "versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, playwright 1.66.1, chromium 161.0.8219.4, node v24.22.1",
+      "note": "Read probe-22 in full: two builds, separate contexts, module render counter, navigation and back-button request deltas. The two prefetch requests are confirmed by the request-kind log, not merely the onLoad label. Both output lines match stdout exactly.",
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 172
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": null,
+    "checkable": 6,
+    "claims": 7,
+    "share": 0.86,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

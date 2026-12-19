@@ -1,0 +1,76 @@
+{
+  "sampled": true,
+  "note": "Exhaustive changed prose and table rows, including metadata and probe References. Changed output blocks are checked with their adjacent run claims. Full unchanged doc is context, not scope.",
+  "claims": [
+    {
+      "id": "C1",
+      "heading": "## Applicability",
+      "line": 6,
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 6,
+      "claim": "applies-to: [\"Next.js 16.x App Router (docs at v16.5.2)\", \"harness probe 2026-12-19 in a browser: next 16.5.2 driven by Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-browser1:1.66.1)\"]",
+      "context": "applies-to: [\"Next.js 16.x App Router (docs at v16.5.2)\", \"harness probe 2026-12-19 in a browser: next 16.5.2 driven by Chromium headless shell 161.0.8219.4 with Playwright 1.66.1 (image kb-probe-browser1:1.66.1)\"]",
+      "source": ""
+    },
+    {
+      "id": "C2",
+      "heading": "## Worked example",
+      "line": 119,
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 119,
+      "claim": "A second recorded run, for the Client Cache (`probe-22`, image `kb-probe-browser1:1.66.1`: next 16.5.2 with Turbopack, react 19.3.1, driven by Chromium headless shell 161.0.8219.4 through Playwright 1.66.1, Node.js 24.22.1, no network) ✅[^probe-22]. A dynamic page without Cache Components (`/dyn`: `await connection()`, then a render count kept in the server module, so each server render shows a new number), with no `loading.js`, is reached from `/` through default `<Link>` navigations that do not fully prefetch it (no `prefetch={true}`), in two production builds. In each, a fresh browser goes to `/dyn` and back to `/` with `<Link>`, to `/dyn` with `<Link>` again, then to `/` with `<Link>` and back to `/dyn` with the back button. Output, trimmed:",
+      "context": "A second recorded run, for the Client Cache (`probe-22`, image `kb-probe-browser1:1.66.1`: next 16.5.2 with Turbopack, react 19.3.1, driven by Chromium headless shell 161.0.8219.4 through Playwright 1.66.1, Node.js 24.22.1, no network) ✅[^probe-22]. A dynamic page without Cache Components (`/dyn`: `await connection()`, then a render count kept in the server module, so each server render shows a new number), with no `loading.js`, is reached from `/` through default `<Link>` navigations that do not fully prefetch it (no `prefetch={true}`), in two production builds. In each, a fresh browser goes to `/dyn` and back to `/` with `<Link>`, to `/dyn` with `<Link>` again, then to `/` with `<Link>` and back to `/dyn` with the back button. Output, trimmed:",
+      "source": "[^probe-22]"
+    },
+    {
+      "id": "C3",
+      "heading": "## Worked example",
+      "line": 128,
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 128,
+      "claim": "| No `staleTimes` (since v15.0.0, `dynamic` is 0 seconds) ✅[^st] | The client reflects the latest data of the Page components that the navigation activates ✅[^n15]. Run: `dyn render 2`, after one request for `/dyn` ✅[^probe-22] | Restored from cache, so the browser can restore the scroll position ✅[^n15]. Run: `dyn render 2` again, with no request ✅[^probe-22] |",
+      "context": "| No `staleTimes` (since v15.0.0, `dynamic` is 0 seconds) ✅[^st] | The client reflects the latest data of the Page components that the navigation activates ✅[^n15]. Run: `dyn render 2`, after one request for `/dyn` ✅[^probe-22] | Restored from cache, so the browser can restore the scroll position ✅[^n15]. Run: `dyn render 2` again, with no request ✅[^probe-22] |",
+      "source": "[^st] [^n15] [^probe-22] [^n15] [^probe-22]"
+    },
+    {
+      "id": "C4",
+      "heading": "## Worked example",
+      "line": 129,
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 129,
+      "claim": "| `experimental.staleTimes: { dynamic: 30 }` | The Client Cache behaviour from before Next.js 15 comes back ✅[^n15]: the page segment is cached for a period of 30 seconds ✅[^st]. Run, within those 30 seconds: `dyn render 1` again, with no request ✅[^probe-22] | Unchanged ✅[^st]. Run: `dyn render 1`, with no request ✅[^probe-22] |",
+      "context": "| `experimental.staleTimes: { dynamic: 30 }` | The Client Cache behaviour from before Next.js 15 comes back ✅[^n15]: the page segment is cached for a period of 30 seconds ✅[^st]. Run, within those 30 seconds: `dyn render 1` again, with no request ✅[^probe-22] | Unchanged ✅[^st]. Run: `dyn render 1`, with no request ✅[^probe-22] |",
+      "source": "[^n15] [^st] [^probe-22] [^st] [^probe-22]"
+    },
+    {
+      "id": "C5",
+      "heading": "## Worked example",
+      "line": 131,
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 131,
+      "claim": "In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15]. Not run: a page with `loading.js`, a return after the 30 seconds, and the scroll position.",
+      "context": "In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.static` value ✅[^n15]. Not run: a page with `loading.js`, a return after the 30 seconds, and the scroll position.",
+      "source": "[^n15]"
+    },
+    {
+      "id": "C6",
+      "heading": "## Verification status",
+      "line": 166,
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 166,
+      "claim": "- Verified: 107 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "context": "- Verified: 107 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16",
+      "source": ""
+    },
+    {
+      "id": "C7",
+      "heading": "## References",
+      "line": 172,
+      "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+      "doc_line": 172,
+      "claim": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js) — the `probe-22` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-browser1:1.66.1` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It runs `next build` and `next start` without and with `experimental.staleTimes: { dynamic: 30 }`, drives each with Chromium, and prints what `/dyn` showed and the requests sent for it at each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example (Client Cache part). [^probe-22]",
+      "context": "- [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js) — the `probe-22` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-browser1:1.66.1` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It runs `next build` and `next start` without and with `experimental.staleTimes: { dynamic: 30 }`, drives each with Chromium, and prints what `/dyn` showed and the requests sent for it at each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example (Client Cache part). [^probe-22]",
+      "source": "[^probe-22]"
+    }
+  ]
+}
