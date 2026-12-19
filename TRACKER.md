@@ -28,120 +28,133 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: research/_audit/t200-plan-2026-12-04/README.md section 5: MinIO wrong-region answer (needs a MinIO image source), the Deno GitHub Actions workflow (needs a push and an Actions run, V's OK as T-29), a glibc/ICU collation change (large image downloads): ask V which are worth it
 - from: 2026-12-04
 
-### T-219 Have a judge check the claims the React and Next.js typed docs added beyond their deep dives
+### T-bda7xm Have a judge check the claims the React and Next.js typed docs added beyond their deep dives
 - status: open
 - next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
 - from: 2026-12-16
 
-### T-223 Settle the two definitional Next.js conflicts: what makes a Server Action, and which APIs are request-time APIs
+### T-0az0t0 Settle the two definitional Next.js conflicts: what makes a Server Action, and which APIs are request-time APIs
 - status: open
 - next: No run can settle them: read the next.js source at v16.5.2 (packages/next/src) for how it classifies a Server Action and which APIs it treats as request data, or ask on the Next.js repo; update the ⚖️ entries in nextjs/data-and-caching/server-functions.md, caching-layers.md and data-and-caching-deep-dive.md
 - from: 2026-12-17
 
-### T-224 Re-check the partly settled React lab conflicts on a production build
+### T-382dh5 Re-check the partly settled React lab conflicts on a production build
 - status: open
 - next: research/nextjs/lab-conflicts-2026-12-16/README.md runs 1 and 2 used React's development build: rerun run 1 (several Transitions) with the production build and inside Next.js, and run 2 (compiler) with panicThreshold and the lint rule; update the ⚖️ rows in react/core/suspense-transitions-and-actions.md and react-compiler.md
-### T-219 FastAPI: 16 official docs pages still 'not yet' after the T-218 runs
+- from: 2026-12-17
+
+### T-2p8mnj FastAPI: 16 official docs pages still 'not yet' after the T-pkpnc2 runs
 - status: open
 - next: knowledge/fastapi/learning-path.md map and research/fastapi/research-plan.md section 10 list them (schema-extra-example, extra-data-types, query-param-models, request-forms, request-forms-and-files, frontend, debugging, path-operation-advanced-configuration, response-change-status-code, using-request-directly, dataclasses, advanced-python-types, json-base64-bytes and index pages); ask V whether any matter before another run
 - from: 2026-12-17
-### T-217 Close SSE knowledge gaps left open on 2026-12-16
+
+### T-sbdrg3 Close SSE knowledge gaps left open on 2026-12-16
 - status: open
 - next: Research or lab: the HTTP/2 case of the 6-connection cap (needs a TLS lab), Cloudflare buffering and 125 s between bytes, Google Cloud LB idle timeout, ASP.NET Core keep-alive default, NATS JetStream replay, and the example server's 64 KiB slow-client branch (research/web-apis/sse-lab-2026-12-16/resumable-server.mjs)
 - from: 2026-12-16
 
-### T-218 Point nestjs/learning-path.md SSE row at the new SSE docs
+### T-s9kcbs Point nestjs/learning-path.md SSE row at the new SSE docs
 - status: open
 - next: In knowledge/nestjs/learning-path.md, link the Server-Sent Events row to web-apis/server-sent-events/sse-server-frameworks.md (outside the SSE session's folder, so left for a NestJS-owned change)
 - from: 2026-12-16
-### T-216 PyTorch KB: run the GPU and multi-process claims
+
+### T-ms27wy PyTorch KB: run the GPU and multi-process claims
 - status: open
 - next: knowledge/pytorch/devices-and-speed/ and distributed/ rest on documentation only (lab 2026-12-16 was CPU-only Windows): on a CUDA machine run once each of async timing, allocated vs reserved memory, autocast+GradScaler, a 2-process DDP job with set_epoch; also torch.compile's default backend (lab had no C++ compiler). Record in research/pytorch/ and the matching docs
 - from: 2026-12-16
 
-### T-217 PyTorch KB: docs the runs left out
+### T-8pp3rf PyTorch KB: docs the runs left out
 - status: open
 - next: From the run reports in research/pytorch/*-2026-12-16/report.md: a DDP constructor-options reference, an ExecuTorch how-to (docs read were 1.5, PyPI had 1.6.0 on 2026-12-16), AOTInductor, SafeTensors and CVE-2025-32434 in serialization, data-loading gaps (padding collate example, /dev/shm, forkserver NumPy seeding), torch.func, FSDP; see knowledge/pytorch/learning-path.md 'Not covered here yet'
 - from: 2026-12-16
 
-### T-218 PyTorch runs: tool findings on sources.json, the cap check and the probe timeout
+### T-j1dc7e PyTorch runs: tool findings on sources.json, the cap check and the probe timeout
 - status: open
 - next: Three findings from the research/pytorch runs of 2026-12-16: (1) parallel research workers overwrote sources.json without a lock, already fixed on branch claude/kb-nextjs-react-f2bcd2 (commit c17a796): check it after that branch merges; (2) the ledger and stage1 checks default to cap 4, so CAP 5 runs need --cap 5 passed by hand: make the checks read the run's CAP; (3) the harness's 10-15 s probe timeout was too short under Docker load: raise it or make it configurable
 - from: 2026-12-16
 - updated: 2026-12-19
-### T-216 Babylon.js: cover the physics, particle and loader areas the runs left out
+
+### T-bqx645 Babylon.js: cover the physics, particle and loader areas the runs left out
 - status: open
 - next: Run research-orchestrator (full-verified) for knowledge/babylonjs/physics-and-particles/ and assets-and-animation/: physics constraints, raycast and shape cast, character controller, PhysicsMaterial combine modes, sub-emitters, ParticleHelper, the Node Particle Editor, the GLTF2Export API, Draco/meshopt decoder config, ContainerAssetTask; synthesize into the existing subtopics
 - from: 2026-12-16
 
-### T-217 Babylon.js: textures doc and the uncovered docs sections
+### T-42v82c Babylon.js: textures doc and the uncovered docs sections
 - status: open
 - next: rendering/ has no textures doc (formats and KTX2, sampling modes, render targets); docs sections with no subtopic yet: Audio, Post Processes, Sprites, Frame Graph, Flow Graph, Viewer, Crowd Navigation, Exporters (see knowledge/babylonjs/learning-path.md). Plan one run per area V wants
 - from: 2026-12-16
 
-### T-218 Babylon.js: settle the open conflicts left in the pitfalls sections
+### T-qpb0py Babylon.js: settle the open conflicts left in the pitfalls sections
 - status: open
 - next: Six ⚖️ conflicts in knowledge/babylonjs/: Playground build version, localhost over HTTPS for WebXR, WebGL2 morph-target attribute limit, AssetsManager task count, maxSimultaneousLights ceiling, shadow filter default (docs vs 9.40.0 source). Settle each with one lab run or a source read, then edit the doc
 - from: 2026-12-16
 
-### T-220 fetch-source: parallel workers overwrite sources.json
+### T-8qe4kr fetch-source: parallel workers overwrite sources.json
 - status: open
 - next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
-### T-216 Three.js: re-judge the textures-color-and-assets deep dive (draft)
+- from: 2026-12-16
+
+### T-swtdwt Three.js: re-judge the textures-color-and-assets deep dive (draft)
 - status: open
 - next: knowledge/threejs/textures-color-and-assets/textures-color-and-assets-deep-dive.md is status draft after 3 FAIL rounds (4.0, 3.75, 4.25): fix its 3 warning claims from the saved cache in research/threejs/textures-color-and-assets-2026-12-16/, re-run the knowledge-judge once, set verified on PASS (the typed docs are already verified)
 - from: 2026-12-16
 
-### T-218 Three.js: cover the 31 manual pages not yet in the KB
+### T-f0cc2n Three.js: cover the 31 manual pages not yet in the KB
 - status: open
 - next: knowledge/threejs/learning-path.md lists them (WebXR, physics, fog, text, lines, OffscreenCanvas, Setup, most Tips and Solutions); also settle the R3F legacy prop conflict (Canvas page says Enables, hooks page says Disables) from the @react-three/fiber 9.8.2 source; plan one research run per group with V's approval
 - from: 2026-12-16
 
-### T-219 Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
+### T-mf6csp Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
 - status: open
 - next: fetch-source.mjs rewrites sources.json without a lock, so parallel research workers erased each other's entries (Three.js R8, 2026-12-16); the ledger check takes one --cap for all profiles, so ground-truth runs with cap 6 fail at the default 4: add a file lock and read each profile's cap from plan.md
-### T-217 Vite KB: settle the open conflicts the research left
+- from: 2026-12-16
+
+### T-thgfey Vite KB: settle the open conflicts the research left
 - status: open
 - next: Each is marked in its doc: default build.target Baseline date (2026-01-01 vs 2025-05-01), optimizeDeps.entries default, handleHotUpdate per environment, whether the Environment API is recommended, runner.import return type, runInlinedModule, Node require(esm) on <=22, the Vitest browser provider; re-read the pages after the next Vite/Vitest minor or run a small lab probe
 - from: 2026-12-16
 
-### T-218 Vite lab: find why the dev-mode SSR script printed nothing
+### T-a5s0na Vite lab: find why the dev-mode SSR script printed nothing
 - status: open
 - next: research/vite/lab-2026-12-16/ssr/dev.mjs (createServer middleware mode, ssrLoadModule and createServerModuleRunner) printed nothing in 90 s on vite 8.4.4; rerun with DEBUG=vite:* and a timeout, then add a dev-mode SSR claim to knowledge/vite/environments-and-ssr/server-side-rendering.md
 - from: 2026-12-16
 
-### T-219 research tools: fetch-source overwrites sources.json when workers run in parallel
+### T-578mta research tools: fetch-source overwrites sources.json when workers run in parallel
 - status: open
 - next: Seen in the Vite runs of 2026-12-16 (parallel research workers in one run folder); make fetch-source merge into sources.json under a lock or per-worker files, and add a scenario under frameworks/knowledge/tools/*/tests/
 - from: 2026-12-16
 
-### T-220 Vite/Vitest KB: cover what the research left out
+### T-3bepq6 Vite/Vitest KB: cover what the research left out
 - status: open
 - next: Not covered: CVE-2026-39364, Preview and Worker options pages, Getting Started scaffolding; Vitest 5.0 -> 5.1.2 changes, mockReset/restoreMocks defaults, browser provider pages, the CLI flag list; lab probes suggested: vitest.config without mergeConfig drops define, nested vi.mock error, DEBUG=vitest:projects shared vs own server
-### T-217 TensorFlow KB: run the GPU, TensorFlow Serving and tensorflowjs_converter behaviours in a lab
+- from: 2026-12-16
+
+### T-cgjqsq TensorFlow KB: run the GPU, TensorFlow Serving and tensorflowjs_converter behaviours in a lab
 - status: open
 - next: On a Linux or WSL2 machine with an NVIDIA GPU and Docker, run one probe per documentation-only statement (memory growth, memory_limit, mixed precision speed, XLA, Serving REST call, tfjs conversion) and record it in knowledge/tensorflow/lab-setup.md
 - from: 2026-12-16
 
-### T-218 TensorFlow KB: patch the judge's remaining warnings in the six promoted deep dives
+### T-39pssv TensorFlow KB: patch the judge's remaining warnings in the six promoted deep dives
 - status: open
 - next: Apply the warnings listed in research/tensorflow/*/verdicts/ to knowledge/tensorflow/*/*-deep-dive.md; the typed docs already carry the corrected wording
 - from: 2026-12-16
 
-### T-219 TensorFlow KB: settle the open conflicts and unsourced points
+### T-6n41rn TensorFlow KB: settle the open conflicts and unsourced points
 - status: open
 - next: Work through the open conflicts in each doc's pitfalls section (map parallelism default, tf.lite.Interpreter removal version, ai-edge-litert minimum Python, reset_states vs reset_state, REST regress result key) and the gaps in research/tensorflow/*/report.md
-### T-216 Vue: run the lab probes left open
+- from: 2026-12-16
+
+### T-ht5brk Vue: run the lab probes left open
 - status: open
 - next: Add probes in research/vue/lab-2026-12-16 for Nuxt swr route rules, Vapor .delegate with stopPropagation, getCurrentInstance under Vapor, v-memo issues 4262 and 12708, array params on catch-all routes, devalue escaping; record each result in its vue/ doc
 - from: 2026-12-16
 
-### T-217 Vue: re-judge the TypeScript deep dive (draft, 3 unverified claims)
+### T-59nm5d Vue: re-judge the TypeScript deep dive (draft, 3 unverified claims)
 - status: open
 - next: Run a knowledge-judge round on knowledge/vue/typescript/typescript-deep-dive.md with the lab results in out/vue-tsc-*.txt and out/sfc-types.txt; mark it verified if it passes
 - from: 2026-12-16
 
-### T-218 Vue: cover the 18 guide pages not yet covered
+### T-7d270w Vue: cover the 18 guide pages not yet covered
 - status: open
 - next: Pick from the map in knowledge/vue/learning-path.md (Template Syntax, Event Handling, Forms, Custom Directives, Plugins, Testing, Security, Web Components...) and run a research run per group
 - from: 2026-12-16

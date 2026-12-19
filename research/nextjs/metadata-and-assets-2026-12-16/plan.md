@@ -1,4 +1,4 @@
-# Plan: Next.js 16 metadata, images and fonts (run R9, T-218)
+# Plan: Next.js 16 metadata, images and fonts (run R9, T-33hcp5)
 
 Written 2026-12-16 · Status: **awaiting V's approval** · Parent plan: `research/nextjs/research-plan.md` §9 (run R9)
 

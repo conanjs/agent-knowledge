@@ -22,7 +22,7 @@ Saved by the calling session from the orchestrator's reply of 2026-12-16.
 
 Saved with `fetch-source.mjs` so the typed docs can state current versions from a saved official page: the chromiumdash stable release feed (Windows), `product-details.mozilla.org/1.0/firefox_versions.json`, `registry.npmjs.org/webgpu/latest`, the GitHub API's latest wgpu release, the Deno v2.9.9 and Bun v1.4.5 release pages, and nodejs.org "previous releases". Apple's Safari release-notes page saved as 53 characters (it needs JavaScript), so no current Safari version is stated.
 
-Later the same day (TRACKER T-217): `developer.apple.com/tutorials/data/documentation/safari-release-notes.json`, the data behind Apple's Safari release-notes index (the HTML page needs JavaScript), saved as `cache/cda3b1bc2c0d.txt`; it gives Safari 27.3 as the newest release. Used in `knowledge/webgpu/support/browser-and-runtime-support.md`.
+Later the same day (TRACKER T-jg4bp0): `developer.apple.com/tutorials/data/documentation/safari-release-notes.json`, the data behind Apple's Safari release-notes index (the HTML page needs JavaScript), saved as `cache/cda3b1bc2c0d.txt`; it gives Safari 27.3 as the newest release. Used in `knowledge/webgpu/support/browser-and-runtime-support.md`.
 
 ## Edits after the judge's PASS
 

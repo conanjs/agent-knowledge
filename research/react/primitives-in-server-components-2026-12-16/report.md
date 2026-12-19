@@ -19,9 +19,9 @@ The orchestrator's step 10 report, saved by its caller (a subagent may not write
 - `verdicts/round-3.json`: FAIL. Doc stays `status: draft` with three ⚠️ claims, as the pipeline requires; no further judge round was run.
 - **Post-FAIL edits (2026-12-16, after the lab run `research/nextjs/lab-gaps-2026-12-16/`, run D):** §6.1 of `knowledge/react/ui-libraries/primitives-in-server-components-deep-dive.md` gains a one-line pointer after "Limit of this evidence" to the lab observation (next 16.5.2: the Radix, Base UI and Headless UI pages built and answered HTTP 200; the React Aria Components page failed `next build`), recorded in `primitives-in-server-components.md`, Edge cases. The three ⚠️ claims and `status: draft` are unchanged. No judge saw this edit.
 
-## Round 4 (2026-12-16, T-222)
+## Round 4 (2026-12-16, T-qdsmdr)
 
 - **Fixes before the round:** the three ⚠️ claims were reworded from the saved pages: the Summary now cites the `radix-ui` 1.8.4 package.json that pins `@radix-ui/react-dialog` 1.3.4 and `@radix-ui/react-slot` 1.5.3; §3.4 gives the Slot error's two messages, without and with a `Slottable`; §6.1 and §6.2 credit the Headless UI report's reading to its reporter. The §6.1 lab pointer stays as plain prose.
-- **Stage 1:** `validator: PASS`, `ledger: FAIL (2 files)`: the workers' ledgers rate 14 sources tier B that the T-221 rules (added after the run) now give tier A. Left as written.
+- **Stage 1:** `validator: PASS`, `ledger: FAIL (2 files)`: the workers' ledgers rate 14 sources tier B that the T-tzqmmt rules (added after the run) now give tier A. Left as written.
 - **Judge round 4** (prompt af565c2): PASS, scores 5/5/4/4, 82 of 82 claims checked: 79 entails, 3 overstates (1 WARN, 2 SOFT_WARN), no CRITICAL_FAIL; 155,776 tokens. `quotes`: 3 found, 2 missing (C26 and C74: the judge's own summary and a joined code excerpt; both back findings that were applied, not claims kept as written). `verdict --write`: final PASS.
 - **Post-PASS edits:** the three patch instructions applied word for word in sense (§3.3 scope of the `'use client'` sentence, §6.2 the `Copyright` example kept as React's example, §6.3 "neither a function nor a valid React element"); the fourth (a run for §4) is optional and was not done. The deep dive is now `status: verified`.

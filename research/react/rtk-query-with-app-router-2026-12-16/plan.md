@@ -1,6 +1,6 @@
 # Research plan: Redux Toolkit and RTK Query in the Next.js App Router
 
-- Requested: 2026-12-16 by V (tracker item T-218, gaps of the `react/` topic).
+- Requested: 2026-12-16 by V (tracker item T-33hcp5, gaps of the `react/` topic).
 - Versions on 2026-12-16: `@reduxjs/toolkit` 2.16.0, `react-redux` 9.3.1, Next.js 16.5.2, React 19.3.1.
 - Status: awaiting V's approval.
 

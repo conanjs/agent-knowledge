@@ -1,4 +1,4 @@
-# WebGPU browser lab, 2026-12-16 (TRACKER T-217)
+# WebGPU browser lab, 2026-12-16 (TRACKER T-jg4bp0)
 
 Behaviours that only a browser can show, run once in each of three browsers: the code of `knowledge/webgpu/support/detect-support-and-fall-back.md` assembled into one page (F), canvas configuration and presentation (C), and a real device loss (D). V approved Chrome, Firefox and Edge on 2026-12-16; Safari does not run on Windows, so its current version was read from Apple's release-notes data instead (saved in `research/webgpu/support-and-webgl2-2026-12-16/cache/cda3b1bc2c0d.txt`).
 

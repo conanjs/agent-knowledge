@@ -88,7 +88,7 @@ The chapter lists are those of the two Candidate Recommendation Drafts named in 
 
 ## Lookup notes
 - Chapter numbers belong to the drafts named in `applies-to`; a later draft may renumber them, so cite a chapter by its title as well.
-- "Left to the specification" marks material these docs do not copy: long tables and signature lists that the specification itself is the best lookup for (decided 2026-12-16, TRACKER T-218). `research/webgpu/` holds the research reports, which say what was left out and why.
+- "Left to the specification" marks material these docs do not copy: long tables and signature lists that the specification itself is the best lookup for (decided 2026-12-16, TRACKER T-jf9kgr). `research/webgpu/` holds the research reports, which say what was left out and why.
 - Rendering engines built on WebGPU are separate topics: `threejs/` and `babylonjs/`.
 
 ## Takeaways

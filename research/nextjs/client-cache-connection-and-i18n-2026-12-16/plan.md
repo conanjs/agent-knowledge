@@ -1,6 +1,6 @@
 # Research plan: Client Cache settings, `connection()`, uncached reads outside `<Suspense>`, and i18n in Next.js 16
 
-- Requested: 2026-12-16 by V (tracker item T-218, gaps of the `nextjs` topic).
+- Requested: 2026-12-16 by V (tracker item T-33hcp5, gaps of the `nextjs` topic).
 - Versions: Next.js 16.x, the Active LTS line; latest 16.5.2 (npm, 2026-12-15). Docs read at 16.5.2 (nextjs.org, or `github.com/vercel/next.js` docs sources at tag `v16.5.2`).
 - Doc: `RUN/doc.md`, `schema: deep-dive/v1`, `topic: nextjs/rendering-and-routing`.
 - MODE: `full-verified`. CAP: 4 sources per profile. Profiles: `ground-truth` and `pitfall` only (V asked to keep the run small).

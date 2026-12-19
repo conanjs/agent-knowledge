@@ -1,6 +1,6 @@
 # Plan: headless UI primitives and React Server Components
 
-Run: `research/react/primitives-in-server-components-2026-12-16/` · requested 2026-12-16 · tracker item T-218 (gaps of the React topic).
+Run: `research/react/primitives-in-server-components-2026-12-16/` · requested 2026-12-16 · tracker item T-33hcp5 (gaps of the React topic).
 
 ## Question
 How do headless (unstyled) UI primitive libraries behave with React Server Components (RSC) in the Next.js App Router?

@@ -4,117 +4,127 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
-### T-217 Settle or re-check the five open conflicts in the React and Next.js docs
-- status: done
-- next: grep '⚖️' knowledge/react knowledge/nextjs; re-read the official pages (Transitions batching in 19.3, compiler vs manual memoization, Server Function vs Server Action naming, request-time API lists, where updateTag may be called, next/link as a component prop)
-- from: 2026-12-16
-- closed: 2026-12-17
-
-### T-222 Re-run the primitives-in-Server-Components deep dive to a judge PASS
-- status: done
-- next: research/react/primitives-in-server-components-2026-12-16 ended FAIL with three ⚠️ claims (Radix package.json link, Slot error without Slottable, Headless UI report reading); fix them from the saved files and run a fresh knowledge-judge round, then set the promoted deep dive to verified
-- from: 2026-12-16
-- closed: 2026-12-16
-
-### T-220 Fix the sources.json write race in fetch-source.mjs
-- status: done
-- next: Parallel research-workers of one run overwrite each other's entries (3 of 7 runs on 2026-12-16); lock or merge on write, and make evaluate-research take the cap per ledger
-- from: 2026-12-16
-- closed: 2026-12-16
-
-### T-221 Decide the source-rank rules proposed by the T-218 follow-up runs
-- status: done
-- next: Read research/nextjs/research-plan.md §9.1 'Proposed rank rules' (nextjs.org/blog/, raw.githubusercontent.com/vercel/next.js/, headlessui.com/, unpkg.com npm scopes) and add the approved ones to source-ranks.json
-- from: 2026-12-16
-- closed: 2026-12-16
-
-### T-218 Fill the gaps listed in react/learning-path.md and nextjs/learning-path.md
-- status: done
-- next: Pick from the 'not yet' rows: refs and custom Hooks, hydration and streaming SSR, Metadata, image and font optimization, i18n, staleTimes defaults, connection(), RTK Query with the App Router, UI primitives in Server Components
-- from: 2026-12-16
-- closed: 2026-12-16
-
-### T-216 Decide the source-rank rules proposed by the Next.js and React research runs
-- status: done
-- next: Read the 'Proposed rules' line of each research/react/*/report.md and research/nextjs/*/report.md (Rank 1 for nextjs.org/docs/, react.dev/, github.com/react/react/ and the library docs hosts; Rank 6 for tkdodo.eu/blog/), then add the approved ones to source-ranks.json
-- from: 2026-12-16
-- closed: 2026-12-16
-### T-218 FastAPI: cover the official docs pages marked 'not yet'
-- status: done
-- next: knowledge/fastapi/learning-path.md map lists them (response status codes, cookies and headers, OpenTelemetry, templates, static files, WSGI, OpenAPI callbacks/webhooks, generate-clients, JSON Lines streaming, GraphQL and others); ask V which matter, then research them as new runs
-- from: 2026-12-16
-- closed: 2026-12-17
-
-### T-217 FastAPI: run the lab items the 2026-12-16 lab left out
-- status: done
-- next: Not run: JSON speed (orjson vs default), Nginx proxy buffering for streams, pydantic-settings case_sensitive on Windows, a dependency override across a relative import, per-worker memory and SIGTTIN/SIGTTOU with --workers. Add probes to research/fastapi/lab-2026-12-16/ (one run each), then update the matching knowledge/fastapi docs
-- from: 2026-12-16
-- closed: 2026-12-17
-
-### T-216 FastAPI: decide the source-rank rules the six runs proposed
-- status: done
-- next: research/fastapi/research-plan.md section 10 lists them (Rank 1: fastapi.tiangolo.com, github.com/fastapi/fastapi, starlette.dev, github.com/Kludex/starlette, uvicorn.dev, docs.sqlalchemy.org, sqlmodel.tiangolo.com, docs.pydantic.dev, github.com/agronholm/anyio; Rank 4: goshippo.com/blog, honeybadger.io/blog, render.com/articles); each run's report.md has the full list. Ask V which to add to the rank rules
-- from: 2026-12-16
-- closed: 2026-12-17
-### T-216 Decide source-ranks rules proposed by the SSE research runs
+### T-sphxee Decide source-ranks rules proposed by the SSE research runs
 - status: done
 - next: Review the proposed rules (redis.io/docs/ 1, fastapi.tiangolo.com/ 1, starlette.dev/ 1, github.com/nestjs/nest/ 1, github.com/sysid/sse-starlette/ 1, mercure.rocks/docs/ 1, developers.cloudflare.com/ 1, bun.com/ 1, evilmartians.com/chronicles/ 4) in research/web-apis/sse-*-2026-12-16/report.md and add the approved ones to source-ranks.json
 - from: 2026-12-16
 - closed: 2026-12-19 · rank rules committed in 4f60585
-### T-219 Source ranks for Babylon.js hosts: V decides
+
+### T-7nx2am Source ranks for Babylon.js hosts: V decides
 - status: done
 - next: research/babylonjs/research-plan.md section 10 lists 8 proposed source-rank rules (doc.babylonjs.com, github.com/BabylonJS, jsDelivr/unpkg/raw @babylonjs, registry.khronos.org/glTF -> 1; blogs.windows.com/windowsdeveloper -> 4). Ask V which to add to the source-ranks config
-### T-217 Three.js: decide the proposed source-ranks rules
+- from: 2026-12-16
+- closed: 2026-12-19
+
+### T-9xnjtb Three.js: decide the proposed source-ranks rules
 - status: done
 - next: research/threejs/research-plan.md section 10 lists the proposed Rank 1 rules (threejs.org docs and manual, mrdoob/three.js source, Khronos glTF registry, gltf-transform.dev, pmndrs R3F/postprocessing/drei, three-types); V decides which to add to source-ranks.json
 - from: 2026-12-16
 - closed: 2026-12-19
-### T-216 Vite KB: add source-rank rules for Vite and Vitest sites
+
+### T-h96fy0 Vite KB: add source-rank rules for Vite and Vitest sites
 - status: done
 - next: V decides: vite.dev/, github.com/vitejs/ and raw.githubusercontent.com/vitejs/ (issues and pulls stay 6), rolldown.rs/, v6/v7.vite.dev/guide/, vitest.dev/, github.com/vitest-dev/vitest/ -> Rank 1; voidzero.dev/posts/, offsec.com/blog/, mercedes-benz.io/blog/ -> Rank 4; the judges ranked these by hand in research/vite/*/verdicts/
 - from: 2026-12-16
 - closed: 2026-12-19 · rank rules committed in de7fd1a
-### T-216 TensorFlow KB: decide source-rank rules for tensorflow.org, keras.io, ai.google.dev/edge/litert, openxla.org, github.com/tensorflow and github.com/keras-team/keras
+
+### T-bbhf85 TensorFlow KB: decide source-rank rules for tensorflow.org, keras.io, ai.google.dev/edge/litert, openxla.org, github.com/tensorflow and github.com/keras-team/keras
 - status: done
 - next: V reads the proposed rules in research/tensorflow/*/report.md and approves or rejects each; none was added
 - from: 2026-12-16
 - closed: 2026-12-19 · rank rules committed in 978d5fa
-### T-219 Vue: decide source-rank rules for Vue sites
+
+### T-ak7jqz Vue: decide source-rank rules for Vue sites
 - status: done
 - next: V decides whether to add vuejs.org, blog.vuejs.org, router.vuejs.org, pinia.vuejs.org, nuxt.com/docs, volarjs.dev and github.com/vuejs as Rank 1 (svelte.dev/blog Rank 4) in source-ranks.json
 - from: 2026-12-16
 - closed: 2026-12-19 · rank rules committed in dad51cb
-### T-221 source-ranks: developer.chrome.com/docs/ and webkit.org/blog/ rules
+
+### T-raj5py source-ranks: developer.chrome.com/docs/ and webkit.org/blog/ rules
 - status: done
 - next: V decides: as host-wide rules they contradict existing docs (cloudflare/turnstile and js-runtime rate Chrome docs Rank 1, WebKit blog Rank 4); options: no rule (rate per claim), or the rule plus changing those docs
 - from: 2026-12-16
 - closed: 2026-12-19
 
-### T-216 webgpu: decide the source-rank rules the five runs proposed
+### T-qww5xj Settle or re-check the five open conflicts in the React and Next.js docs
+- status: done
+- next: grep '⚖️' knowledge/react knowledge/nextjs; re-read the official pages (Transitions batching in 19.3, compiler vs manual memoization, Server Function vs Server Action naming, request-time API lists, where updateTag may be called, next/link as a component prop)
+- from: 2026-12-16
+- closed: 2026-12-17
+
+### T-pkpnc2 FastAPI: cover the official docs pages marked 'not yet'
+- status: done
+- next: knowledge/fastapi/learning-path.md map lists them (response status codes, cookies and headers, OpenTelemetry, templates, static files, WSGI, OpenAPI callbacks/webhooks, generate-clients, JSON Lines streaming, GraphQL and others); ask V which matter, then research them as new runs
+- from: 2026-12-16
+- closed: 2026-12-17
+
+### T-zfz6w6 FastAPI: run the lab items the 2026-12-16 lab left out
+- status: done
+- next: Not run: JSON speed (orjson vs default), Nginx proxy buffering for streams, pydantic-settings case_sensitive on Windows, a dependency override across a relative import, per-worker memory and SIGTTIN/SIGTTOU with --workers. Add probes to research/fastapi/lab-2026-12-16/ (one run each), then update the matching knowledge/fastapi docs
+- from: 2026-12-16
+- closed: 2026-12-17
+
+### T-cxafnd FastAPI: decide the source-rank rules the six runs proposed
+- status: done
+- next: research/fastapi/research-plan.md section 10 lists them (Rank 1: fastapi.tiangolo.com, github.com/fastapi/fastapi, starlette.dev, github.com/Kludex/starlette, uvicorn.dev, docs.sqlalchemy.org, sqlmodel.tiangolo.com, docs.pydantic.dev, github.com/agronholm/anyio; Rank 4: goshippo.com/blog, honeybadger.io/blog, render.com/articles); each run's report.md has the full list. Ask V which to add to the rank rules
+- from: 2026-12-16
+- closed: 2026-12-17
+
+### T-qdsmdr Re-run the primitives-in-Server-Components deep dive to a judge PASS
+- status: done
+- next: research/react/primitives-in-server-components-2026-12-16 ended FAIL with three ⚠️ claims (Radix package.json link, Slot error without Slottable, Headless UI report reading); fix them from the saved files and run a fresh knowledge-judge round, then set the promoted deep dive to verified
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-4px9xm Fix the sources.json write race in fetch-source.mjs
+- status: done
+- next: Parallel research-workers of one run overwrite each other's entries (3 of 7 runs on 2026-12-16); lock or merge on write, and make evaluate-research take the cap per ledger
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-tzqmmt Decide the source-rank rules proposed by the T-33hcp5 follow-up runs
+- status: done
+- next: Read research/nextjs/research-plan.md §9.1 'Proposed rank rules' (nextjs.org/blog/, raw.githubusercontent.com/vercel/next.js/, headlessui.com/, unpkg.com npm scopes) and add the approved ones to source-ranks.json
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-33hcp5 Fill the gaps listed in react/learning-path.md and nextjs/learning-path.md
+- status: done
+- next: Pick from the 'not yet' rows: refs and custom Hooks, hydration and streaming SSR, Metadata, image and font optimization, i18n, staleTimes defaults, connection(), RTK Query with the App Router, UI primitives in Server Components
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-6m9kke Decide the source-rank rules proposed by the Next.js and React research runs
+- status: done
+- next: Read the 'Proposed rules' line of each research/react/*/report.md and research/nextjs/*/report.md (Rank 1 for nextjs.org/docs/, react.dev/, github.com/react/react/ and the library docs hosts; Rank 6 for tkdodo.eu/blog/), then add the approved ones to source-ranks.json
+- from: 2026-12-16
+- closed: 2026-12-16
+
+### T-qwck2c webgpu: decide the source-rank rules the five runs proposed
 - status: done
 - next: V decides: gpuweb.github.io/gpuweb/ 1, dawn.googlesource.com/dawn/ 1, webkit.org/blog/ 1, www.firefox.com/en-US/firefox/ 1, codelabs.developers.google.com/ 4, developer.chrome.com/docs/ 4, toji.dev/ 6, and webgpufundamentals.org/ (judges rated it 3 in one run and 6 in three); reports are in research/webgpu/*/report.md
 - from: 2026-12-16
 - closed: 2026-12-16
 
-### T-218 webgpu: cover the specification chapters the learning path marks not yet
+### T-jf9kgr webgpu: cover the specification chapters the learning path marks not yet
 - status: done
 - next: A second research wave: render bundles, draw calls, blending and stencil, occlusion queries, external textures, canvas colour spaces, per-feature behaviour, texture format tables; WGSL statements, operators, texture and sampler types, per-function built-in signatures; a Direct3D 12 / Metal / Vulkan mapping table (no source found yet)
 - from: 2026-12-16
 - closed: 2026-12-16
 
-### T-220 webgpu: link threejs and babylonjs once those topics are merged
+### T-22q3w6 webgpu: link threejs and babylonjs once those topics are merged
 - status: done
 - next: Check that knowledge/threejs/ and knowledge/babylonjs/ exist, then re-add the Related line removed from knowledge/webgpu/wgsl/entry-points-and-built-ins.md and confirm the other webgpu docs' path links resolve
 - from: 2026-12-16
 - closed: 2026-12-16
 
-### T-219 webgpu: re-read the unsampled claims of the wgsl typed docs
+### T-cc861t webgpu: re-read the unsampled claims of the wgsl typed docs
 - status: done
 - next: The review of 2026-12-16 re-read 87 of 346 claims in knowledge/webgpu/wgsl/ and corrected 4 (dropped conditions); re-read the rest against research/webgpu/wgsl-2026-12-16/cache, and merge the uniformity rules that entry-points-and-built-ins.md and what-the-compiler-rejects.md both state
 - from: 2026-12-16
 - closed: 2026-12-16
 
-### T-217 webgpu: run the browser-only behaviours in real browsers
+### T-jg4bp0 webgpu: run the browser-only behaviours in real browsers
 - status: done
 - next: In Chrome, Firefox and Safari: the detect-and-fall-back how-to's code (assembled, never executed), a device loss with reason unknown, canvas presentation; record each browser version. Also read the current Safari version (Apple's release-notes page needs JavaScript)
 - from: 2026-12-16

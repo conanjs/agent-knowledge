@@ -1,4 +1,4 @@
-# Plan: FastAPI OpenAPI customization and integrations (run 8 of 8, T-218)
+# Plan: FastAPI OpenAPI customization and integrations (run 8 of 8, T-pkpnc2)
 
 Date: 2026-12-16. Run folder: `research/fastapi/openapi-and-integrations-2026-12-16/`. A lean run: V asked for "just enough to collect and conclude", so `CAP: 3` and at most about 60 claims.
 

@@ -120,9 +120,9 @@ Lab: `research/nextjs/lab-2026-12-16/` (Next.js 16.5.2, React 19.3.1, @tanstack/
 
 Open at the end, carried to the tracker: the source-rank rules the runs proposed (V decides); five open conflicts between official pages (`⚖️` in the docs); the gaps each `learning-path.md` lists; the claims the synthesis added from saved pages beyond the judged deep dives (sampled in the pre-commit review, not judged); the `sources.json` write race in `fetch-source.mjs`.
 
-## 9. Follow-up runs for the gaps (T-218, 2026-12-16)
+## 9. Follow-up runs for the gaps (T-33hcp5, 2026-12-16)
 
-V asked on 2026-12-16, in chat, for the gaps named in tracker item T-218 to be covered and checked with a quick lab. That request is the approval of each run's `plan.md` below, as long as it stays inside this section. Versions as in section 2.
+V asked on 2026-12-16, in chat, for the gaps named in tracker item T-33hcp5 to be covered and checked with a quick lab. That request is the approval of each run's `plan.md` below, as long as it stays inside this section. Versions as in section 2.
 
 | Run | Doc topic | Question | Profiles, CAP |
 |---|---|---|---|
@@ -142,7 +142,7 @@ Phases as in section 5: plan, check plan, approved run, synthesis into typed doc
 | R9 metadata and assets | PASS, round 2 | 4.5 | 691,827 | `nextjs/metadata-and-assets/` (new subtopic): metadata-api-and-files, images-and-fonts, metadata-images-and-fonts-reference |
 | R10 Client Cache, `connection()`, i18n | PASS, round 2 | 4.75 | 519,424 | `nextjs/rendering-and-routing/`: client-cache-and-request-time-data, internationalize-routes (how-to) |
 | R11 RTK Query with the App Router | PASS, round 1 | 4.5 | 267,954 | `react/data-fetching/`: rtk-query-with-nextjs-app-router |
-| R12 primitives in Server Components | FAIL, round 3; PASS 4.5 in a fourth round on 2026-12-16 (T-222) | — | 656,480 (+ judge round 4: 155,776) | `react/ui-libraries/`: primitives-in-server-components (only the claims the judge accepted; the deep dive's three ⚠️ claims were fixed from the saved pages and it is now `verified`) |
+| R12 primitives in Server Components | FAIL, round 3; PASS 4.5 in a fourth round on 2026-12-16 (T-qdsmdr) | — | 656,480 (+ judge round 4: 155,776) | `react/ui-libraries/`: primitives-in-server-components (only the claims the judge accepted; the deep dive's three ⚠️ claims were fixed from the saved pages and it is now `verified`) |
 
 - **Deviation:** R9's ground-truth cap raised from 4 to 6 (its four seeds filled the cap and left no room for the metadata-file pages).
 - **Lab** (`research/nextjs/lab-gaps-2026-12-16/`, one run per claim, leftovers removed): with Cache Components, `await cookies()` outside `<Suspense>` fails `next build` (exit 1) while `next dev` serves 200; React 19.3.1 reports a text hydration mismatch as an uncaught error (or through `onRecoverableError` when given); a ref callback without cleanup is called with `null` on unmount; `react-aria-components` 1.23.0 imported from a Server Component file fails `next build`, Radix, Base UI and Headless UI build and render; static `metadata` lands in `<head>`, a slow `generateMetadata` in `<body>` for browsers and Googlebot; `sharp` 0.35.6 is installed with `next` as an optional dependency.

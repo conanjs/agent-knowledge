@@ -1,6 +1,6 @@
 # Research plan: refs, custom Hooks, hydration and streaming in React 19
 
-Requested by V on 2026-12-16 (tracker item T-218, gaps of the `react/` topic). React version: 19.3.1 (npm `latest` on 2026-12-16).
+Requested by V on 2026-12-16 (tracker item T-33hcp5, gaps of the `react/` topic). React version: 19.3.1 (npm `latest` on 2026-12-16).
 
 ## Question
 
