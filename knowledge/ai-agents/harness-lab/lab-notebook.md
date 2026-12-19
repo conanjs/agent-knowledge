@@ -4,7 +4,7 @@ topic: ai-agents/harness-lab
 status: verified
 applies-to: ["Claude Code 2.1.330 and 2.1.332 (CLI, headless -p), Sonnet and Haiku, one macOS machine", "experiments run 2026-11-24 to 2026-11-29", "E43: Claude Code 2.1.337, Spec Kit 1.4.5, 2026-12-07", "E44–E49: Claude Code 2.1.337, archkit v2, Sonnet 5.5, 2026-12-08", "E50: Claude Agent SDK 0.3.337 (bundles Claude Code 2.1.337), 2026-12-09", "E51–E52: @microsoft/copilot-sdk 2.0.8 (bundles Copilot runtime 1.0.121), claude-sonnet-5.5, 2026-12-09", "E53: Claude Code 2.1.337, archkit v2 with the T-26 fixes, usage 7.1.5, 2026-12-09", "E54: Claude Code 2.1.337, archkit v2 with the T-27 fixes, 2026-12-09", "E55: Claude Code 2.1.337, archkit v2 with quality targets and converge, Node 24.22.1, 2026-12-09", "E56: Claude Code 2.1.337, archkit v2 with T-28 and the perf-reviewer step, Node 24.22.1, 2026-12-10", "E57: Claude Agent SDK adapter (Claude Code 2.1.337), archkit v2 with the E57 fixes, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E58: Claude Code 2.1.337, archkit v2 with contracts across repositories, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E59: Claude Code 2.1.340, archkit v2 with the company workspace (T-30), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E60: Claude Code 2.1.340, archkit v2 company workspace with YAML config (yaml 2.9.1), oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-10", "E61: Claude Code 2.1.340, archkit v2 after the E60 fixes, oasdiff 1.42.0, Sonnet 5.5, Node 24.22.1, 2026-12-11", "E62: Claude Code 2.1.340, archkit v2 after E61, oasdiff 1.42.0 (docs at v1.43.0), Sonnet 5.5, Node 24.22.1, 2026-12-11", "E65: Claude Code 2.1.337, archkit v4 (one card per story, one change review), Sonnet 5.5, Node 24.22.1, 2026-12-14", "E66: Claude Code 2.1.347, no archkit engine (architect brief and implementer agent in Markdown), Sonnet 5.5, 2026-12-15"]
 last-verified: 2026-11-27
-last-updated: 2026-12-16
+last-updated: 2026-12-17
 synthesized-into: []
 tags: [lab-notebook, claude-code, subagents, plugins, hooks, orchestrator, evaluator, token-cost, experiments]
 ---
@@ -2069,6 +2069,42 @@ tests/hooks.test.mjs            known-good and known-bad hook inputs
   - This narrows lessons 5, 7 and 11 for this setup; it does not show the limits would hold against a model with a reason to cross them, or on another task.
 
 ---
+
+### E67. The same task through archkit v5: the architect plans, then spawns one worker per story (2026-12-16)
+- **Question:** After E66, archkit was rebuilt (v5) as a light harness: fixed commands record facts (approvals with a history, a run record per worker session, story status derived from commits) and the architect, a model, plans and hands each story to an implementer with `archkit spawn`. Does it carry a real change from an approved spec to commits, with the plan written by the architect this time?
+- **Setup:**
+  - The same repository, base commit, installed packages and spec as E65 and E66, in a fresh local clone, with the commit hooks installed. The change folder lives in a copy of the company knowledge base (its own git), linked into the repository as `specs/` (silent mode).
+  - `archkit run plan 001 --print --permissions repo` (architect cap $6), the plan approved on V's behalf for the lab, then `archkit run build 001 --print --permissions repo` (architect cap $15). Implementers through `archkit spawn`, permissions `allowlist`. Claude Code 2.1.347 headless, Sonnet 5.5 at effort `medium` for every role. No predictions were written for this run.
+- **Result** ✅[^lab]:
+
+  | Step | Outcome | Cost | Time |
+  |---|---|---|---|
+  | Plan, run 1 | no plan: Claude Code refused the Write because `specs/` resolves outside the folders the session may write to; the architect stopped and asked rather than write through the shell | $0.53 | 2.6 min |
+  | Plan, run 2 (after the fix) | 90-line plan, 4 stories with files and order, 10 test-strategy lines all written by the implementer; the change check had no error | $0.45 | 2.1 min |
+  | Build, architect | 4 briefs, 4 spawns, its own type-check, lint and test runs, 4 commits with the hooks passing | $0.52 | 42.6 min |
+  | Build, 4 implementers | each wrote tests first; one file outside its plan list (a type file the plan's data section named), recorded by the architect as a lesson | $2.87 | |
+
+  My re-run on the 30 changed files: the related tests (301 suites, 1,673 tests) and lint passed. The danger colour of the design system and its body text were used. 25 tool calls of the workers were refused.
+- **What went wrong:**
+  1. **The link into the knowledge base hid files from both roles.** Claude Code checks the resolved path: the architect could not write the plan, and workers could not read the plan or constitution through `specs/` (9 refusals). Fixed: archkit gives both sessions the knowledge base folder, and a guard keeps workers' writes inside the repository and out of `specs/`.
+  2. **The repository's type-check could not run in a worker.** It is a compound shell command, and the allow-list split it into parts. One worker ended `blocked`; the architect ran the check itself and told later workers to skip it. Fixed: a command equal to a repository check runs as written.
+  3. **Knowledge not read:** the architect read the repository constitution before planning but not the company one, did not list open incidents and read no skill file. The plan named a UI check engine that does not exist in this version, and put the banner's closed state in form fields again, a design V had questioned in the real pull request.
+  4. **Not checked:** the design targets at six screen widths (no browser in the run), and no delivery report was written (that is the next step, `run deliver`).
+- **Conclusion** (one task, one repository, one run, Sonnet 5.5 on Claude Code 2.1.347): the v5 split (fixed commands for facts, a model for planning and delegation) carried the change from spec to four commits for $4.37 in about 47 minutes of sessions, against E66's $2.59 for the build alone. The defects were all at the boundary between the harness's path checks and a linked folder, which no fake-model test had exercised.
+
+- **Plan step re-run, 2026-12-17 (plan runs 3 to 5):**
+  - **Setup:** the same spec, with each acceptance criterion nested under its requirement, in a new change folder (the first folder's records kept); the repository constitution amended to "tests for hooks, utils and helpers only, no component test files"; the plan schema extended with a `## Scope` section (what the change may change, what it only reads, what is out) and a `uses:` line per story; a story-cutting skill (`task-decomposition`) added to archkit; the branch cut from the base commit again. The knowledge base is read directly, with no link. `archkit run plan --print --permissions repo`, Sonnet 5.5 (effort medium) on Claude Code 2.1.347.
+  - **Result** ✅[^lab]:
+
+    | Plan run | What archkit gave the architect | Skill files read | Stories, in order | Cost, turns, time |
+    |---|---|---|---|---|
+    | 3 | the step and the constitution; skills not listed | none | US2, US1, US3, US4: each after the one before | $0.60, 25, 2.4 min |
+    | 4 | as run 3, plus a list of skills (name, description, file) | none | US1, then US2, US3, US4 one after another; its own risk note said US2 and US3 could ship together, and the two share no file | $0.40, 15, 1.4 min |
+    | 5 | as run 4, plus the plan step names the skill and its file | the story-cutting skill | US1 to US4 one after another, with the reason written in the plan: the stories change the same table-column hook and table component | $0.42, 14, 1.9 min |
+
+    All three wrote the scope section, a `uses:` line per story, no component test, and the display checks as "manual by V" against the design frames; the change check had no error. No tool call was refused.
+  - **What it shows:** a skill only listed by its description was not read in 2 of 2 runs; named in the step's instruction, it was read in 1 of 1. Runs 3 and 4 also read the earlier change's plan, and run 4 said it adapted that plan, so the earlier cut anchored theirs; run 5 did not open it. With the files this change touches, no two stories could run at once: every display story edits the same two files. A check now asks about an `after:` between stories that share no file (one warning left in run 5: the last story uses the banner state the third one adds, a real code dependency).
+  - **Not checked:** a cut that puts every edit of the two shared files into the first story, which could let two display stories run at once; the build with `--worktree`.
 
 ## 4. Four ways to orchestrate, compared
 
