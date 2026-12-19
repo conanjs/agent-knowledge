@@ -1,0 +1,27 @@
+--- server side (this process)
+[69.032 ms] Observable subscribed by Nest; next(connected)
+[69.566 ms] res.writeHead(200)
+[71.616 ms] res.flushHeaders()
+[71.742 ms] socket write -> kernel: 1 piece(s), 279 bytes: "HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: kee
+[71.933 ms] res.write("\n")  socket corked=0
+[72.023 ms] res.cork()
+[72.256 ms] res.write("event: connected\nid: 1\nretry: 1000\ndata: {\"ok\":true}\n\n")  socket corked=1
+[72.355 ms] next(connected) returned (still in the same synchronous call)
+[72.386 ms] a Promise.then queued right after next(connected) runs
+[72.484 ms] res.uncork()  <- connectionCorkNT on process.nextTick
+[72.681 ms] socket writev -> kernel: 5 piece(s), 61 bytes: "37" + "\r\n" + "\n" + "event: connected\nid: 1\nretry: 1000\ndata: {\"ok\":true}\n\n" + "\r\n"
+[72.782 ms] a nextTick queued right after next(connected) runs
+[173.509 ms] timer: next(payment)
+[173.671 ms] res.write("event: payment\nid: 2\ndata: {\"n\":1}\n\n")  socket corked=0
+[173.677 ms] res.cork()
+[173.777 ms] res.uncork()  <- connectionCorkNT on process.nextTick
+[173.899 ms] socket writev -> kernel: 4 piece(s), 42 bytes: "24" + "\r\n" + "event: payment\nid: 2\ndata: {\"n\":1}\n\n" + "\r\n"
+[273.821 ms] timer: complete
+[275.958 ms] socket write -> kernel: 1 piece(s), 5 bytes: "0\r\n\r\n"
+[276.061 ms] res.uncork()  <- connectionCorkNT on process.nextTick
+--- client side (separate process; times are its own)
+[39.115 ms] TCP read #1 (279 bytes): "HTTP/1.1 200 OK…<headers>…\r\n\r\n"
+[39.807 ms] TCP read #2 (61 bytes): "37\r\n\nevent: connected\nid: 1\nretry: 1000\ndata: {\"ok\":true}\n\n\r\n"
+[141.113 ms] TCP read #3 (42 bytes): "24\r\nevent: payment\nid: 2\ndata: {\"n\":1}\n\n\r\n"
+[243.186 ms] TCP read #4 (5 bytes): "0\r\n\r\n"
+[73249.336 ms] end

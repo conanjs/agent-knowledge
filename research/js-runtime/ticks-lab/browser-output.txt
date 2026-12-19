@@ -1,0 +1,19 @@
+Run 2026-12-19 in the Claude desktop app's browser pane, tab visible, page https://example.com
+ua: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Claude/19.39161.4 Chrome/156.0.8078.129 Safari/537.36
+visibility: visible
+typeof process: undefined          typeof setImmediate: undefined
+A_order:            sync > promise > queueMicrotask > timeout0 > messageChannel
+B_insideMicrotask:  promise > queueMicrotask > timeout0
+C_betweenTimers:    t1 > t1-promise > t2
+D_zeroVsOne:        set with 0 > set with -5 > set with 1
+E_nested (from a fresh task, 3 runs):
+  L1:0.10 L2:0.00 L3:0.00 L4:0.00 L5:0.00 L6:0.00 L7:4.60 L8:4.50 L9:4.60 L10:4.50
+  L1:0.00 L2:0.00 L3:0.00 L4:0.00 L5:0.00 L6:0.00 L7:4.50 L8:4.50 L9:4.50 L10:4.60
+  L1:0.00 L2:0.00 L3:0.00 L4:0.00 L5:0.00 L6:0.00 L7:4.50 L8:4.60 L9:4.40 L10:4.60
+setInterval(0) gaps from a fresh task: 0.10, 0.00, 0.00, 0.00, 0.00, 0.00, 4.60, 4.50
+F_freshTimeout0 (50 runs): min 0.00 p50 0.00 max 0.10 ms
+Note: performance.now() here has 0.1 ms resolution (page not cross-origin isolated).
+First attempt of E started inside a promise job that followed several chained timers, so the chain inherited a
+nesting level: it was clamped from its 3rd step (0.10, 0.00, 4.50, ...). The table above starts from a message task.
+Extra check (same day, from a message task): typeof setTimeout(...) handle = number;
+  setTimeout set with 1, then 0.5, then 0.9 -> order: set with 0.5 > set with 0.9 > set with 1

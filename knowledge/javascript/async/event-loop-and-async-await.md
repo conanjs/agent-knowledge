@@ -87,6 +87,7 @@ Load a profile and its settings, which are independent:
 - [Using promises](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Using_promises) — MDN, living. Background: task queues versus microtasks.
 
 ## Related
+- [js-runtime/event-loop-ticks-nexttick-and-timers-deep-dive.md](../../js-runtime/event-loop-ticks-nexttick-and-timers-deep-dive.md) — Node.js's next-tick queue versus microtasks, libuv phases and timers, and the browser loop, from source and measured
 - `javascript/async/promises.md`
 - `js-runtime/promise-rejections.md`
 - `js-runtime/worker-thread-pools.md`

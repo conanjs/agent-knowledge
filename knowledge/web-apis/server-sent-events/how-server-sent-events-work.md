@@ -126,6 +126,7 @@ The server logged reconnects 3,063 to 3,074 ms apart: Chrome's default reconnect
 - `web-apis/server-sent-events/sse-protocol-and-transport-deep-dive.md` and `web-apis/server-sent-events/sse-servers-and-choosing-deep-dive.md` — the deep dives this doc was synthesized from.
 
 ## Related
+- [eventsource-reconnection.md](eventsource-reconnection.md) — what the page should do in `onerror`, first connection included; [sse-on-the-wire.md](sse-on-the-wire.md) — the bytes of one SSE response on HTTP/1.1 and HTTP/2; [sse-proxy-timeouts.md](sse-proxy-timeouts.md) — Cloudflare and Google Cloud load balancer timeouts.
 - `web-apis/server-sent-events/event-stream-format-and-eventsource.md` — the full field and parser reference.
 - `web-apis/server-sent-events/serve-a-resumable-sse-stream.md` — building a stream on these rules.
 - `javascript/browser/network-requests-in-depth.md` — `EventSource` next to `fetch`, XHR and WebSocket in the browser.

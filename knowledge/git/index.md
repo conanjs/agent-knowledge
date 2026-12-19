@@ -12,7 +12,7 @@ How git and GitHub behave in daily work: identities, clones and pull requests. N
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
-| [merge-stacked-pull-requests.md](merge-stacked-pull-requests.md) | how-to | Merge a stack of PRs into main bottom-up; retarget before deleting a branch (branch deletion closed the next PR in a test) | verified |
+| [merge-stacked-pull-requests.md](merge-stacked-pull-requests.md) | how-to | Merge a stack of PRs into main bottom-up; retarget before deleting a branch (branch deletion closed the next PR in a test); after a lower PR is force-pushed, `rebase --onto` | verified |
 | [multi-account-ssh-identity.md](multi-account-ssh-identity.md) | legacy | Two GitHub accounts on one machine through SSH host aliases | — |
 | [shallow-clone-sonarqube-new-code.md](shallow-clone-sonarqube-new-code.md) | legacy | Shallow clones and SonarQube's new-code detection | — |
 

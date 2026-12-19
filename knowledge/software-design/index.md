@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: software-design
-last-updated: 2026-12-16
+last-updated: 2026-12-18
 ---
 
 # Software design
@@ -22,6 +22,7 @@ Software design covers design principles, model structure, boundaries, and depen
 | [ddd/](ddd/) | Domain-Driven Design tactical and strategic patterns for business-model boundaries. |
 | [architecture-styles/](architecture-styles/) | Hexagonal (ports and adapters), clean architecture's dependency rule, onion, and how they combine with DDD; the modular monolith (one deployable, business areas with checked boundaries). |
 | [functional-modeling/](functional-modeling/) | Functional modeling practices for immutable data, pipelines, and effects at the edge. |
+| [messaging/](messaging/index.md) | Delivery semantics (at-most-once, at-least-once, exactly-once), ack/nack and redelivery, Idempotent Consumer and Competing Consumers. |
 | [batch-commands/](batch-commands/index.md) | Learning path: batch validation and error contracts, synchronization, atomic writes and retries, measured ordering costs, and reproducible tests. |
 
 ## References
@@ -35,3 +36,4 @@ Software design covers design principles, model structure, boundaries, and depen
 - `software-design/ddd/`
 - `software-design/functional-modeling/`
 - `software-design/architecture-styles/`
+- `software-design/messaging/`

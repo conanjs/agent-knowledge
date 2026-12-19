@@ -2,7 +2,7 @@
 schema: topic-index/v1
 kind: topic
 topic: web-apis
-last-updated: 2026-11-23
+last-updated: 2026-12-19
 ---
 
 # Web APIs
