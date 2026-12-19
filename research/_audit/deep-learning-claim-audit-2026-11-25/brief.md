@@ -8,7 +8,7 @@ The deep-learning docs in V's knowledge base were written by agents that marked 
 - AUDIT = <scratch>/audit. Write your ledgers to AUDIT/ledgers/ and your working files to AUDIT/work/<doc-slug>/ (create it).
 
 ## Read first
-- REPO/plugin/skills/review-knowledge-doc/SKILL.md (checks a–h), REPO/frameworks/knowledge/schemas/_system.md and knowledge-doc.schema.md.
+- REPO/skills/review-knowledge-doc/SKILL.md (checks a–h), REPO/frameworks/knowledge/schemas/_system.md and knowledge-doc.schema.md.
 
 ## Reading sources
 - HTML pages (PyTorch docs, d2l.ai, Distill, CS231n, ar5iv/arXiv HTML): WebFetch, or the `web-fetch` agent if you lack WebFetch. WebFetch returns a model's summary and may cut long pages: ask it for the exact passage you need, and use offsets/ask for later sections when a page is long. arXiv papers: `https://ar5iv.labs.arxiv.org/html/<id>` or `https://arxiv.org/html/<id>`.

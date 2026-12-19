@@ -64,7 +64,7 @@ Each subtopic holds `index.md`, `<subtopic>-deep-dive.md` (deep-dive/v1, `ranked
 
 ## 5. Runs
 
-Each run uses the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator/body.md`) with `RUN = research/tensorflow/<slug>-2026-12-16`, `REPO` = this worktree, `MODE: full-verified`, CAP 4. The six runs are independent and start together. Seeds are candidates from general knowledge; workers confirm each URL and rank.
+Each run uses the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator.md`) with `RUN = research/tensorflow/<slug>-2026-12-16`, `REPO` = this worktree, `MODE: full-verified`, CAP 4. The six runs are independent and start together. Seeds are candidates from general knowledge; workers confirm each URL and rank.
 
 | Run (slug) | Question | Seeds | Misconceptions to target |
 |---|---|---|---|

@@ -97,7 +97,7 @@ Source verification only: current official pages were read; illustrative configu
 - [GitHub Copilot CLI command reference](https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference) — GitHub, living, read 2026-11-11. Backs: Copilot CLI skill fields, locations, `copilot skill`, `ignoredSkillsLocations`. [^ghref]
 - [Agent Skills in VS Code](https://code.visualstudio.com/docs/agent-customization/agent-skills) — Microsoft, living, read 2026-11-11. Backs: VS Code locations per harness, fields, loading levels, forked context. [^vscode]
 - Local test, 2026-11-19, GitHub Copilot CLI 1.0.109 (macOS): `ignoredSkillsLocations` added to `~/.copilot/settings.json`, then `copilot skill list` with and without a probe skill in `~/.agents/skills`. [^cptest]
-- `plugin/skills/review-knowledge-doc/SKILL.md` (this repo) — the source and meaning review used for this document, shipped as a plugin skill.
+- `skills/review-knowledge-doc/SKILL.md` (this repo) — the source and meaning review used for this document, shipped as a plugin skill.
 
 ## Related
 - [How a plugin gets from a marketplace to a loaded skill](plugin-marketplace-install-flow.md).

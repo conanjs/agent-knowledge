@@ -53,7 +53,7 @@ Each subtopic holds `index.md`, the run's deep dive (`<subtopic>-deep-dive.md`, 
 
 ## 4. Runs
 
-Each run is one `research-orchestrator` run (`frameworks/knowledge/agents/research-orchestrator/body.md`), `RUN = research/fastapi/<slug>-2026-12-16`, `MODE: full-verified`, `CAP: 4`. No code probes inside the runs: the harness's `python3` image has no FastAPI, so behaviour the documentation does not settle goes to the lab (section 6).
+Each run is one `research-orchestrator` run (`frameworks/knowledge/agents/research-orchestrator.md`), `RUN = research/fastapi/<slug>-2026-12-16`, `MODE: full-verified`, `CAP: 4`. No code probes inside the runs: the harness's `python3` image has no FastAPI, so behaviour the documentation does not settle goes to the lab (section 6).
 
 | # | Run slug | Subtopic | Question | Typed docs planned (synthesis) |
 |---|---|---|---|---|

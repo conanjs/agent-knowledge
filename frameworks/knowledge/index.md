@@ -84,7 +84,7 @@ draft ──(sources checked, claims marked)──► verified ──(applies-to
 4. One doc, one type. A concept doc that grows a how-to section gets split. If the subject resists splitting, write a deep dive and synthesize it (§4.1).
 5. These rules and the schemas apply to **new docs only**. Existing (legacy) docs are kept as they are and never retrofitted (`schemas/_system.md` §6).
 6. The doc stands alone (no replies to a chat the reader cannot see) and copies nothing another doc already holds: link instead (KB-7, KB-8).
-7. Before committing, run the `review-knowledge-doc` skill (`plugin/skills/review-knowledge-doc/SKILL.md`): it runs `pnpm run verify-before-commit` from the repo root, then the checks the validator cannot do. CI runs the same command on every pull request.
+7. Before committing, run the `review-knowledge-doc` skill (`skills/review-knowledge-doc/SKILL.md`): it runs `pnpm run verify-before-commit` from the repo root, then the checks the validator cannot do. CI runs the same command on every pull request.
 
 ## 7. Files
 

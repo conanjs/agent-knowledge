@@ -10,7 +10,7 @@ The docs are about to be committed. You are the last check. Assume nothing is ri
 
 ## Your job, per file
 1. Read the CURRENT file in full (not only the diff).
-2. Apply checklist a–j of `plugin/skills/review-knowledge-doc/SKILL.md` (read it) with the rules in
+2. Apply checklist a–j of `skills/review-knowledge-doc/SKILL.md` (read it) with the rules in
    `frameworks/knowledge/schemas/_system.md`, `deep-dive.schema.md`, `knowledge-doc.schema.md`.
 3. Highest priority: every sentence ADDED or CHANGED by today's edits (the diff `+` lines). Verify each new
    factual claim yourself against its cited source (open the URL; GitHub blob pages: use

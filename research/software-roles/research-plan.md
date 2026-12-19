@@ -67,7 +67,7 @@ Anti-patterns and misconceptions live in each doc's pitfalls section (Trade-offs
 
 ## 4. How each run works
 
-Each run uses the existing pipeline: the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator/body.md`), started with `REQUEST`, `RUN = research/software-roles/<role>-<date>`, `REPO`, `MODE`. It writes `RUN/plan.md` and stops for V's approval, then runs four `research-worker` profiles and the `knowledge-judge`.
+Each run uses the existing pipeline: the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator.md`), started with `REQUEST`, `RUN = research/software-roles/<role>-<date>`, `REPO`, `MODE`. It writes `RUN/plan.md` and stops for V's approval, then runs four `research-worker` profiles and the `knowledge-judge`.
 
 Per-role sub-questions follow one template, so the deep dives line up:
 

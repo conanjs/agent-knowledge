@@ -88,7 +88,7 @@ The typed-doc list is the expected outcome; synthesis follows what each verified
 
 ## 4. How each run works
 
-Each run uses the repo's pipeline: the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator/body.md`) with `REQUEST`, `RUN = <REPO>/research/vue/<slug>-2026-12-16`, `REPO` = this worktree's root, `MODE: full-verified`, `CAP` 4. It writes `RUN/plan.md` and stops; the caller checks it against section 5 and resumes it with `APPROVED: yes`. It then runs four `research-worker` profiles (`taxonomy`, `ground-truth`, `practitioner`, `pitfall`) and the `knowledge-judge`, with at most 2 patch rounds. The caller saves its reply as `RUN/report.md` and promotes the doc into `knowledge/vue/<subtopic>/`.
+Each run uses the repo's pipeline: the `research-orchestrator` agent (`frameworks/knowledge/agents/research-orchestrator.md`) with `REQUEST`, `RUN = <REPO>/research/vue/<slug>-2026-12-16`, `REPO` = this worktree's root, `MODE: full-verified`, `CAP` 4. It writes `RUN/plan.md` and stops; the caller checks it against section 5 and resumes it with `APPROVED: yes`. It then runs four `research-worker` profiles (`taxonomy`, `ground-truth`, `practitioner`, `pitfall`) and the `knowledge-judge`, with at most 2 patch rounds. The caller saves its reply as `RUN/report.md` and promotes the doc into `knowledge/vue/<subtopic>/`.
 
 Profiles per run follow one template, so the deep dives line up:
 

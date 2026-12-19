@@ -16,6 +16,7 @@ Date: 2026-11-22. Design: `frameworks/knowledge/research-agent.design.md` §4.2 
 | v8 | `d4787fb` | KB-17's open conflicts are marked `⚖️ open conflict` (V, 2026-11-22), not `⚠️ unverified`: the judge checks each side against its own source instead of skipping it |
 | v9 | `450720c` | Reader comments: every line from the `READER COMMENTS BELOW` line on is Rank 6, whatever the page's rank, and a claim supported only there is held to Rank 6 (KB-15); a criterion that names several sections is met only when each one meets it, unless it says "together" |
 | v10 | `af565c2` | Two search rules (tracker T-8): before `unsupported` or a "missing name, number, version or date" note, search every page the claim cites and name them in `page_says`; before `entails`, read every hit on the page, not only the first |
+| v11 | `5675c76` | The same instructions as v10, now in one file, `frameworks/knowledge/agents/knowledge-judge.md` (2026-12-19): front matter with `name`, `description` and `metadata`, and one sentence of tool rules in the body (start no agent, never search or fetch the web) in place of the header's `disallowedTools`. The id is the first 7 hex of SHA-256 of that file. Not calibrated again: the gold set was not re-run on this version |
 
 ## 2. Calibration docs
 

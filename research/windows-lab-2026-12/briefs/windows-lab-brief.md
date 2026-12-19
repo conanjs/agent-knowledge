@@ -37,7 +37,7 @@ Record every result in the doc the item names, and say on which machine and arch
 4. Timing-sensitive measurements are NOT for wave 1: other agents run at the same time. Do behaviour checks only, and
    leave timing claims for the quiet-machine pass (say which ones in your report).
 5. Before writing a doc, read `frameworks/knowledge/index.md`, `frameworks/knowledge/schemas/_system.md`, the doc's
-   schema, and `plugin/skills/review-knowledge-doc/SKILL.md`. Every claim is marked ✅ with a source you opened or a
+   schema, and `skills/review-knowledge-doc/SKILL.md`. Every claim is marked ✅ with a source you opened or a
    recorded run (what ran, versions, OS and machine, date, result). Windows results go next to the macOS ones, as
    their own rows, columns or paragraphs. Never overwrite or delete macOS results. Never shorten a doc silently.
 6. Public repo, so no personal data in docs: no user name, no `C:\Users\<name>` paths. Write `%LOCALAPPDATA%`,

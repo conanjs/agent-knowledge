@@ -1,6 +1,6 @@
 # Review brief: one TensorFlow subtopic before commit
 
-For an agent that did not write the docs. `REPO` is the worktree root. You review every file of one folder `REPO/knowledge/tensorflow/<subtopic>/` with the `review-knowledge-doc` skill's checklist (`REPO/plugin/skills/review-knowledge-doc/SKILL.md`, step 3, rows a to j; read it first, and `REPO/frameworks/knowledge/schemas/knowledge-doc.schema.md`).
+For an agent that did not write the docs. `REPO` is the worktree root. You review every file of one folder `REPO/knowledge/tensorflow/<subtopic>/` with the `review-knowledge-doc` skill's checklist (`REPO/skills/review-knowledge-doc/SKILL.md`, step 3, rows a to j; read it first, and `REPO/frameworks/knowledge/schemas/knowledge-doc.schema.md`).
 
 1. Read every file of the folder in full (the deep dive too).
 2. For each typed doc (not the deep dive), check rows a, b, c, d, h, i, j by reading, and row e by sampling: pick at least 12 ✅ claims per doc, spread over its sections and favouring numbers, version numbers, defaults, error messages, "always/never/only" statements and lab values. For each, open the cited source: a saved page in `REPO/research/tensorflow/<run>-2026-12-16/cache/` (find the file through that run's `sources.json` by URL) or a lab output in `REPO/research/tensorflow/lab-2026-12-16/` (`out-*.txt`, `err-*.txt`, `README.md`). A claim must say no more than the passage: same modal verb, conditions, numbers, versions. A lab claim must quote the printed value exactly and be worded as an observation of that run.
