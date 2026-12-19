@@ -33,11 +33,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
 - from: 2026-12-16
 
-### T-0az0t0 Settle the two definitional Next.js conflicts: what makes a Server Action, and which APIs are request-time APIs
-- status: open
-- next: No run can settle them: read the next.js source at v16.5.2 (packages/next/src) for how it classifies a Server Action and which APIs it treats as request data, or ask on the Next.js repo; update the ⚖️ entries in nextjs/data-and-caching/server-functions.md, caching-layers.md and data-and-caching-deep-dive.md
-- from: 2026-12-17
-
 ### T-382dh5 Re-check the partly settled React lab conflicts on a production build
 - status: open
 - next: research/nextjs/lab-conflicts-2026-12-16/README.md runs 1 and 2 used React's development build: rerun run 1 (several Transitions) with the production build and inside Next.js, and run 2 (compiler) with panicThreshold and the lint rule; update the ⚖️ rows in react/core/suspense-transitions-and-actions.md and react-compiler.md
@@ -94,11 +89,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
 - from: 2026-12-16
 
-### T-swtdwt Three.js: re-judge the textures-color-and-assets deep dive (draft)
-- status: open
-- next: knowledge/threejs/textures-color-and-assets/textures-color-and-assets-deep-dive.md is status draft after 3 FAIL rounds (4.0, 3.75, 4.25): fix its 3 warning claims from the saved cache in research/threejs/textures-color-and-assets-2026-12-16/, re-run the knowledge-judge once, set verified on PASS (the typed docs are already verified)
-- from: 2026-12-16
-
 ### T-f0cc2n Three.js: cover the 31 manual pages not yet in the KB
 - status: open
 - next: knowledge/threejs/learning-path.md lists them (WebXR, physics, fog, text, lines, OffscreenCanvas, Setup, most Tips and Solutions); also settle the R3F legacy prop conflict (Canvas page says Enables, hooks page says Disables) from the @react-three/fiber 9.8.2 source; plan one research run per group with V's approval
@@ -149,12 +139,22 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Add probes in research/vue/lab-2026-12-16 for Nuxt swr route rules, Vapor .delegate with stopPropagation, getCurrentInstance under Vapor, v-memo issues 4262 and 12708, array params on catch-all routes, devalue escaping; record each result in its vue/ doc
 - from: 2026-12-16
 
-### T-59nm5d Vue: re-judge the TypeScript deep dive (draft, 3 unverified claims)
-- status: open
-- next: Run a knowledge-judge round on knowledge/vue/typescript/typescript-deep-dive.md with the lab results in out/vue-tsc-*.txt and out/sfc-types.txt; mark it verified if it passes
-- from: 2026-12-16
-
 ### T-7d270w Vue: cover the 18 guide pages not yet covered
 - status: open
 - next: Pick from the map in knowledge/vue/learning-path.md (Template Syntax, Event Handling, Forms, Custom Directives, Plugins, Testing, Security, Web Components...) and run a research run per group
 - from: 2026-12-16
+
+### T-aytwn9 Vue TypeScript deep dive: patch the round-4 judge warnings
+- status: open
+- next: research/vue/typescript-2026-12-16/report.md Round 4 lists them: §1 'the same runtime options' holds only outside production (KB-17); the peer-dep message also needs an fs option (R6); with a loader registered and TypeScript missing a relative import fails too, so 'takes the fast path instead' misleads (R7); a commenter's hedge was dropped (R25); §4.6 shows no run. Patch them, then run one knowledge-judge round, since a change no judge saw makes the PASS stale
+- from: 2026-12-19
+
+### T-mzftj7 Three.js textures deep dive: patch the round-4 soft warnings
+- status: open
+- next: research/threejs/textures-color-and-assets-2026-12-16/report.md Round 4 lists them: claims C60 and C62 in §6.1 overstate their sources, and §4 still has only two real runs. Patch §6.1, add a run only if a claim needs one, then run one knowledge-judge round
+- from: 2026-12-19
+
+### T-9zhskp Research tooling: stage1 ledger check fails runs recorded before the 2026-12-19 rank rules
+- status: open
+- next: evaluate-research.mjs stage1 failed the Vue and Three.js runs of 2026-12-16 on 2026-12-19 only because their ledgers record tier B where the rank rules added that day give tier A; make the check accept a ledger's recorded tier for runs older than the rule, or migrate the old ledgers
+- from: 2026-12-19

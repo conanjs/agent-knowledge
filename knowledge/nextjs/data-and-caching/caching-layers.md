@@ -5,7 +5,7 @@ topic: nextjs/data-and-caching
 status: verified
 applies-to: ["Next.js 16.x (docs at v16.5.2)", "React 19.3", "lab run 2026-12-16: next 16.5.2 (Turbopack), react and react-dom 19.3.1, Node.js 24.22.1 on Windows 11"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, app-router, caching, memoization, use-cache, cache-components, data-cache, static-shell, partial-prerendering, client-cache]
 derived-from: [nextjs/data-and-caching/data-and-caching-deep-dive.md]
 ranked-sources: true
@@ -96,7 +96,7 @@ The `hours` profile means `stale` 5 minutes, `revalidate` 1 hour, `expire` 1 day
 | The same deduplication in a Route Handler | `fetch` is not memoized there ✅[^glossary] | Route Handlers are not part of the React component tree ✅[^glossary] |
 | A proxy that sends a request to the cached route only when it carries no cookies | In one audit this sent effectively 100% of real users to dynamic rendering of a page that was already cached, because real visitors always carry cookies (consent, locale, analytics) ✅[^antipatterns] (Rank 1) | Its rule: only inputs that change the rendered document belong in the cache key or in a bypass condition, and preview, auth and cart data are never cached ✅[^antipatterns] |
 | `cacheComponents: true` with no `partialPrefetching` option | In the lab run on next 16.5.2, `next build` and `next start` both printed a warning, not an error, and the build passed: "`cacheComponents` is enabled without a corresponding `partialPrefetching` option. Set `partialPrefetching` to either `true` or `false`." ✅[^lab] | The warning's own text: "New projects should enable both Cache Components and Partial Prefetching."; the lab did not set the option ✅[^lab] |
-| ⚖️ open conflict: which APIs count as reading the request | The glossary's "Request-time APIs" are `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^glossary] (Rank 1). The Caching page's "runtime APIs" are `cookies`, `headers`, `searchParams` and `params` ✅[^caching] (Rank 1) | Two official pages list them differently and no other Rank 1 page settles it; this doc takes no side |
+| Which APIs count as reading the request (formerly an open conflict; settled for v16.5.2 by the source) | The glossary's "Request-time APIs" are `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^glossary] (Rank 1). The Caching page's "runtime APIs" are `cookies`, `headers`, `searchParams` and `params` ✅[^caching] (Rank 1). In the v16.5.2 source, during a Cache Components prerender `cookies()` and `headers()` return a promise that never resolves ✅[^src-cookies][^src-headers], `searchParams` always does the same ✅[^src-search-params], `params` resolves when every param is static and never resolves only when a param is a fallback param (not known at build time) ✅[^src-params], and `draftMode()` returns a disabled draft mode, with only `enable()` and `disable()` tracked as dynamic ✅[^src-draft-mode] | Neither list matches the code: reading `draftMode()` does not stop a prerender, `params` stops it only for values not known at build time (the Caching page's own note on `generateStaticParams`), and `connection()`, on neither list, also returns a promise that never resolves there ✅[^src-connection]. The source read is in `research/nextjs/source-read-v16.5.2-2026-12-19/README.md` |
 
 ## Trade-offs
 | Option | Gains | Costs |
@@ -114,7 +114,7 @@ The `hours` profile means `stale` 5 minutes, `revalidate` 1 hour, `expire` 1 day
 - Read request data outside the cached scope and pass the values in as arguments. [rule-candidate]
 
 ## Verification status
-- Verified: 72 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 77 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/data-and-caching/data-and-caching-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -129,6 +129,13 @@ The `hours` profile means `stale` 5 minutes, `revalidate` 1 hour, `expire` 1 day
 - [Migrating to Cache Components (v16.5.2 docs source)](https://github.com/vercel/next.js/blob/v16.5.2/docs/01-app/02-guides/migrating-to-cache-components.mdx) — Vercel / Next.js, 2026. Rank 1. Backs: `fetch` under Cache Components, persistence of the Data Cache against `use cache`. [^migrating]
 - [Next.js 16](https://nextjs.org/blog/next-16) — Next.js blog, 2025. Rank 1. Backs: opt-in caching with Cache Components. [^next16]
 - [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 1. Backs: what belongs in a cache key. [^antipatterns]
+- [cookies.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/cookies.ts) — Vercel / Next.js, 2026. Rank 1. Backs: `cookies()` in a Cache Components prerender. [^src-cookies]
+- [headers.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/headers.ts) — Vercel / Next.js, 2026. Rank 1. Backs: `headers()` in a Cache Components prerender. [^src-headers]
+- [search-params.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/search-params.ts) — Vercel / Next.js, 2026. Rank 1. Backs: `searchParams` in a Cache Components prerender. [^src-search-params]
+- [params.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/params.ts) — Vercel / Next.js, 2026. Rank 1. Backs: static against fallback `params` in a Cache Components prerender. [^src-params]
+- [draft-mode.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/draft-mode.ts) — Vercel / Next.js, 2026. Rank 1. Backs: reading `draftMode()` in a prerender; `enable()` and `disable()` tracked as dynamic. [^src-draft-mode]
+- [connection.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/connection.ts) — Vercel / Next.js, 2026. Rank 1. Backs: `connection()` in a Cache Components prerender. [^src-connection]
+- `research/nextjs/source-read-v16.5.2-2026-12-19/README.md` — the source read of 2026-12-19 behind the v16.5.2 rows: every file, line range and what it shows. Local artifact.
 
 ## Related
 - `nextjs/data-and-caching/revalidation.md` — how each layer is made fresh after a write or after time passes.

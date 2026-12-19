@@ -2,16 +2,17 @@
 schema: topic-index/v1
 kind: topic
 topic: nodejs
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 ---
 
 # Node.js: building and structuring services
 
-Node.js as a platform for services: how a service with several business areas is laid out, checked and run. The runtime itself (event loop, modules, type stripping, the test runner) is under `js-runtime/` and `javascript/node/`; the NestJS framework is under `nestjs/`. This topic also keeps one legacy note on Node.js version managers and package managers on Windows.
+Node.js as a platform for services: how a service with several business areas is laid out, checked and run. The runtime itself (event loop, modules, type stripping, the test runner) is under `js-runtime/` and `javascript/node/`; the NestJS framework is under `nestjs/`. This topic also keeps a how-to on pnpm's approval of dependency build scripts and one legacy note on Node.js version managers and package managers on Windows.
 
 ## Docs
 | Doc | Type | Summary | Status |
 |---|---|---|---|
+| [pnpm-dependency-build-approval.md](pnpm-dependency-build-approval.md) | how-to | pnpm 11 and later runs a dependency's build script only when `allowBuilds` approves it; fixing `ERR_PNPM_IGNORED_BUILDS` (`strictDepBuilds`), the placeholders pnpm writes, the settings removed in v11 | verified |
 | [node-nvm-corepack-pnpm-yarn-architecture.md](node-nvm-corepack-pnpm-yarn-architecture.md) | legacy | How typing `pnpm`, `yarn` or `npm` reaches a real executable on Windows: nvm's proxy and link layer, corepack's per-project versions, shims | — |
 
 ## Subtopics

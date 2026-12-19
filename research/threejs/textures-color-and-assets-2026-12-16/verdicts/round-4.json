@@ -1,0 +1,1338 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## Summary",
+      "role": "envelope (Summary: each claim takes the strictest role of the sections it summarizes)"
+    },
+    {
+      "heading": "## 1. Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## 2. Concept architecture",
+      "role": 2
+    },
+    {
+      "heading": "## 3. How it works",
+      "role": 3
+    },
+    {
+      "heading": "### 3.1 A texture's life: load, upload, update",
+      "role": 3
+    },
+    {
+      "heading": "### 3.2 Sampling: filters, mipmaps and anisotropy",
+      "role": 3
+    },
+    {
+      "heading": "### 3.3 The color pipeline",
+      "role": 3
+    },
+    {
+      "heading": "### 3.4 The loading layer",
+      "role": 3
+    },
+    {
+      "heading": "### 3.5 Loading glTF with compressed content",
+      "role": 3
+    },
+    {
+      "heading": "## 4. Worked examples",
+      "role": 4
+    },
+    {
+      "heading": "### 4.1 A color texture, labelled",
+      "role": 4
+    },
+    {
+      "heading": "### 4.2 Many textures, one manager, a progress bar",
+      "role": 4
+    },
+    {
+      "heading": "### 4.3 A Draco-compressed glTF, and the KTX2 loader setup",
+      "role": 4
+    },
+    {
+      "heading": "### 4.4 What \"sRGB to linear\" does to one number",
+      "role": 4
+    },
+    {
+      "heading": "### 4.5 Compressing a glTF with glTF Transform",
+      "role": 4
+    },
+    {
+      "heading": "### 4.6 Recognising a GLB file by its first four bytes",
+      "role": 4
+    },
+    {
+      "heading": "## 5. Reference & invariants",
+      "role": 5
+    },
+    {
+      "heading": "### 5.1 `Texture` properties and r187 defaults",
+      "role": 5
+    },
+    {
+      "heading": "### 5.2 Constants (`src/constants.js`, r187)",
+      "role": 5
+    },
+    {
+      "heading": "### 5.3 Renderer and cache defaults",
+      "role": 5
+    },
+    {
+      "heading": "### 5.4 Rules for textures and color",
+      "role": 5
+    },
+    {
+      "heading": "### 5.5 Rules for loaders",
+      "role": 5
+    },
+    {
+      "heading": "### 5.6 glTF 2.0 rules (Khronos specification)",
+      "role": 5
+    },
+    {
+      "heading": "### 5.7 Renames and removals that old code hits (Migration Guide)",
+      "role": 5
+    },
+    {
+      "heading": "## 6. Trade-offs, pitfalls & misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "### 6.1 Misconceptions",
+      "role": 6
+    },
+    {
+      "heading": "### 6.2 Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "### 6.3 Conflicts and outdated advice",
+      "role": 6
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    },
+    {
+      "heading": "## Related",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^tex]",
+      "url": "https://threejs.org/docs/pages/Texture.html",
+      "cache": "cache/655b8c325918.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/docs/"
+    },
+    {
+      "ref": "[^texsrc]",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/textures/Texture.js",
+      "cache": "cache/9dfacd050dea.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/mrdoob/three.js/"
+    },
+    {
+      "ref": "[^const]",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/constants.js",
+      "cache": "cache/514ef8e5aca7.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/mrdoob/three.js/"
+    },
+    {
+      "ref": "[^cmsrc]",
+      "url": "https://github.com/mrdoob/three.js/blob/r187/src/math/ColorManagement.js",
+      "cache": "cache/b502e2600a9a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/mrdoob/three.js/"
+    },
+    {
+      "ref": "[^cmman]",
+      "url": "https://threejs.org/manual/pages/color-management.html",
+      "cache": "cache/3b86ed0227b2.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/manual/"
+    },
+    {
+      "ref": "[^texman]",
+      "url": "https://threejs.org/manual/pages/textures.html",
+      "cache": "cache/964d80939361.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/manual/"
+    },
+    {
+      "ref": "[^faq]",
+      "url": "https://threejs.org/manual/pages/faq.html",
+      "cache": "cache/139d84a7fa35.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/manual/"
+    },
+    {
+      "ref": "[^ctex]",
+      "url": "https://threejs.org/docs/pages/CompressedTexture.html",
+      "cache": "cache/75739d6fdb7a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/docs/"
+    },
+    {
+      "ref": "[^ktx2]",
+      "url": "https://threejs.org/docs/pages/KTX2Loader.html",
+      "cache": "cache/4140924650cc.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/docs/"
+    },
+    {
+      "ref": "[^draco]",
+      "url": "https://threejs.org/docs/pages/DRACOLoader.html",
+      "cache": "cache/8a5ac7ce77e9.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/docs/"
+    },
+    {
+      "ref": "[^gltfl]",
+      "url": "https://threejs.org/docs/pages/GLTFLoader.html",
+      "cache": "cache/33b6589fa149.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/docs/"
+    },
+    {
+      "ref": "[^lm]",
+      "url": "https://threejs.org/docs/pages/LoadingManager.html",
+      "cache": "cache/84c6ca5c8a2c.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/docs/"
+    },
+    {
+      "ref": "[^cache]",
+      "url": "https://threejs.org/docs/pages/Cache.html",
+      "cache": "cache/7f3a4a8407ee.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/docs/"
+    },
+    {
+      "ref": "[^loader]",
+      "url": "https://threejs.org/docs/pages/Loader.html",
+      "cache": "cache/a922c0c87ee6.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/docs/"
+    },
+    {
+      "ref": "[^renderer]",
+      "url": "https://threejs.org/docs/pages/WebGLRenderer.html",
+      "cache": "cache/39f75100ae3a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: threejs.org/docs/"
+    },
+    {
+      "ref": "[^spec]",
+      "url": "https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html",
+      "cache": "cache/19dad275ad22.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: registry.khronos.org/glTF/"
+    },
+    {
+      "ref": "[^mig]",
+      "url": "https://github.com/mrdoob/three.js/wiki/Migration-Guide",
+      "cache": "cache/af1467f1ef69.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/mrdoob/three.js/"
+    },
+    {
+      "ref": "[^gt]",
+      "url": "https://gltf-transform.dev/",
+      "cache": "cache/db7b80b41470.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: gltf-transform.dev/"
+    },
+    {
+      "ref": "[^gtmo]",
+      "url": "https://gltf-transform.dev/modules/extensions/classes/EXTMeshoptCompression",
+      "cache": "cache/9bdafb47012a.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: gltf-transform.dev/ (the doc itself describes it as Rank 4 for the Meshopt codec in general; either rank is allowed where it is cited, roles 3 and 6)"
+    },
+    {
+      "ref": "[^gtbu]",
+      "url": "https://gltf-transform.dev/modules/extensions/classes/KHRTextureBasisu",
+      "cache": "cache/957c2dca50c3.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: gltf-transform.dev/ (the doc itself describes it as Rank 4 for GPU texture formats in general; cited only in role 6)"
+    },
+    {
+      "ref": "[^r152]",
+      "url": "https://discourse.threejs.org/t/updates-to-color-management-in-three-js-r152/50791",
+      "cache": "cache/b607a50187c3.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: discourse.threejs.org/"
+    },
+    {
+      "ref": "[^dark]",
+      "url": "https://discourse.threejs.org/t/loaded-gltf-glb-model-always-shows-dark/83404",
+      "cache": "cache/637de6209089.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: discourse.threejs.org/"
+    },
+    {
+      "ref": "[^i26403]",
+      "url": "https://github.com/mrdoob/three.js/issues/26403",
+      "cache": "cache/5c27ca90c05c.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^i27301]",
+      "url": "https://github.com/mrdoob/three.js/issues/27301",
+      "cache": "cache/2ba5313844f8.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^probe-01]",
+      "url": "probes/probe-01.js",
+      "cache": "harness.json (probe-01, status pass)",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "code probe run by the harness on node:24.22.1-alpine"
+    },
+    {
+      "ref": "[^probe-03]",
+      "url": "probes/probe-03.js",
+      "cache": "harness.json (probe-03, status pass)",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "code probe run by the harness on node:24.22.1-alpine"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 4,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": false,
+    "claims_roles_1_5": 57,
+    "checked_roles_1_5": 57,
+    "claims_role_6": 24,
+    "checked_role_6": 24,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "C1",
+      "section": "## Summary",
+      "role": 5,
+      "claim": "In the r187 source its `colorSpace` defaults to `NoColorSpace`, and a texture that holds color data should be labelled with `SRGBColorSpace` (or `LinearSRGBColorSpace`)",
+      "source": "[^texsrc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Textures containing color data should be annotated with `SRGBColorSpace` or `LinearSRGBColorSpace`. ... @default NoColorSpace",
+      "note": "Summarizes §5.1/§5.4, so role 5. Constructor default colorSpace = NoColorSpace also at line 52 of the r187 source."
+    },
+    {
+      "id": "C2",
+      "section": "## Summary",
+      "role": 3,
+      "claim": "Lighting runs in a linear working color space, Linear-sRGB. The conversion to the output color space is defined by `renderer.outputColorSpace`, and with post-processing it requires `OutputPass`",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In three.js, the working color space is Linear-sRGB. ... The conversion is defined by (`WebGLRenderer.outputColorSpace`). When using post-processing, this requires OutputPass.",
+      "note": "Summarizes §3.3, so role 3."
+    },
+    {
+      "id": "C3",
+      "section": "## Summary",
+      "role": 1,
+      "claim": "glTF is the asset format the project recommends",
+      "source": "[^faq]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The recommended format for importing and exporting assets is glTF (GL Transmission Format).",
+      "note": ""
+    },
+    {
+      "id": "C4",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Images often take more memory than anything else in a three.js app: textures are \"often the part of a three.js app that use the most memory\"",
+      "source": "[^texman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Textures are often the part of a three.js app that use the most memory.",
+      "note": ""
+    },
+    {
+      "id": "C5",
+      "section": "## 1. Mental model",
+      "role": 1,
+      "claim": "Lighting must generally be computed in a linear color space, but input textures and the final rendered image generally use the nonlinear sRGB color space",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Lighting calculations and other rendering operations must generally occur in a linear color space. ... input textures and the final rendered image will generally use the nonlinear sRGB color space.",
+      "note": "Both 'generally' qualifiers kept."
+    },
+    {
+      "id": "C6",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "`Texture`: The base class for all textures",
+      "source": "[^tex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Base class for all textures.",
+      "note": ""
+    },
+    {
+      "id": "C7",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "`ColorManagement`: A singleton object; its r187 source starts with `enabled: true` and `workingColorSpace: LinearSRGBColorSpace`",
+      "source": "[^cmsrc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "enabled: true, ... workingColorSpace: LinearSRGBColorSpace, ... export const ColorManagement = /*@__PURE__*/ createColorManagement();",
+      "note": "One module-level instance is exported, which supports 'singleton object'."
+    },
+    {
+      "id": "C8",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "`LoadingManager`: Handles and keeps track of loaded and pending data; loaders use a default global instance unless one is supplied",
+      "source": "[^lm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Handles and keeps track of loaded and pending data. A default global instance of this class is created and used by loaders if not supplied manually.",
+      "note": ""
+    },
+    {
+      "id": "C9",
+      "section": "## 2. Concept architecture",
+      "role": 2,
+      "claim": "glTF 2.0: An API-neutral runtime asset delivery format: a `.gltf` JSON scene description plus `.bin` buffers and image files, or all of it in one GLB container",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "glTF is an API-neutral runtime asset delivery format. ... Binary and image resources MAY also be embedded directly in JSON using Data URI or stored side-by-side with JSON in GLB container.",
+      "note": "Spec §2.4 lists the .gltf JSON file, .bin files and image files."
+    },
+    {
+      "id": "C10",
+      "section": "### 3.1 A texture's life: load, upload, update",
+      "role": 3,
+      "claim": "`TextureLoader.load()` returns a texture at once. The texture stays transparent until three.js has loaded the image asynchronously, and then updates it with the downloaded image",
+      "source": "[^texman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "our texture will be transparent until the image is loaded asynchronously by three.js at which point it will update the texture with the downloaded image.",
+      "note": "The page also says the load method 'returns a Texture object'."
+    },
+    {
+      "id": "C11",
+      "section": "### 3.1 A texture's life: load, upload, update",
+      "role": 3,
+      "claim": "When the texture is uploaded to the GPU, `flipY` (on by default) flips it along the vertical axis. `flipY` has no effect on an `ImageBitmap`, whose flip is set when the bitmap is created",
+      "source": "[^tex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If set to true, the texture is flipped along the vertical axis when uploaded to the GPU. Note that this property has no effect when using ImageBitmap.",
+      "note": "Default is true; flip configured on bitmap creation."
+    },
+    {
+      "id": "C12",
+      "section": "### 3.1 A texture's life: load, upload, update",
+      "role": 3,
+      "claim": "Setting `texture.needsUpdate = true` tells the engine that the texture must be updated in the next render, which triggers an upload to the GPU and ensures correct parameter configuration. After the texture's first use, its dimensions, format and type cannot be changed: call `dispose()` on it and create a new one",
+      "source": "[^tex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After the initial use of a texture, its dimensions, format, and type cannot be changed. Instead, call Texture#dispose on the texture and instantiate a new one.",
+      "note": "needsUpdate text matches: 'must be updated in the next render. This triggers a texture upload to the GPU'."
+    },
+    {
+      "id": "C13",
+      "section": "### 3.2 Sampling: filters, mipmaps and anisotropy",
+      "role": 3,
+      "claim": "`magFilter` decides how the texture is sampled when a texel covers more than one pixel, and `minFilter` when a texel covers less than one pixel. `generateMipmaps` makes the renderer generate mipmaps \"if possible\"; set it to `false` when you create the mipmaps yourself",
+      "source": "[^tex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Whether to generate mipmaps (if possible) for a texture. Set this to false if you are creating mipmaps manually.",
+      "note": "magFilter/minFilter texel-coverage wording found at lines 219 and 246."
+    },
+    {
+      "id": "C14",
+      "section": "### 3.2 Sampling: filters, mipmaps and anisotropy",
+      "role": 3,
+      "claim": "The textures manual describes the filters (NearestFilter closest pixel, pixelated; LinearFilter blends 4 closest; mips halve down to 1x1; LinearMipmapLinearFilter blends 8; NearestFilter and LinearFilter do not use mips and flicker far away)",
+      "source": "[^texman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "LinearFilter means choose the 4 pixels from the texture that are closest ... choose 2 mips, choose 4 pixels from each and blend all 8 into 1 pixel",
+      "note": "Each bullet found: 1x1 pixel mip, 'very pixelated look', 'they flicker in the distance'."
+    },
+    {
+      "id": "C15",
+      "section": "### 3.2 Sampling: filters, mipmaps and anisotropy",
+      "role": 3,
+      "claim": "`anisotropy` is the number of samples taken along the axis through the pixel that has the highest density of texels. A higher value gives a less blurry result than a basic mipmap, at the cost of more texture samples",
+      "source": "[^tex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A higher value gives a less blurry result than a basic mipmap, at the cost of more texture samples being used.",
+      "note": ""
+    },
+    {
+      "id": "C16",
+      "section": "### 3.3 The color pipeline",
+      "role": 3,
+      "claim": "sRGB and Linear-sRGB share primaries, white point and gamut, and differ only in the transfer function. Linear-sRGB is linear with respect to physical light intensity. sRGB is nonlinear and closer to how the eye perceives light",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Both use the same primaries and white point, and therefore have the same color gamut. ... They differ only in the transfer functions",
+      "note": ""
+    },
+    {
+      "id": "C17",
+      "section": "### 3.3 The color pipeline",
+      "role": 3,
+      "claim": "Input: every color supplied to three.js has a color space. Colors not already in Linear-sRGB must be converted, and textures must be given the correct `texture.colorSpace`. When `ColorManagement` is enabled, `Color` setters convert hexadecimal and CSS inputs from sRGB to Linear-sRGB",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Those not already in the Linear-sRGB working color space must be converted, and textures be given the correct texture.colorSpace assignment.",
+      "note": "Setter conversion: 'Color methods will automatically convert these inputs from sRGB to Linear-sRGB in setters'."
+    },
+    {
+      "id": "C18",
+      "section": "### 3.3 The color pipeline",
+      "role": 3,
+      "claim": "Working space: Rendering, interpolation and many other operations must be performed in an open-domain linear working color space, where values run from 0 to ∞. In three.js that space is Linear-sRGB",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Rendering, interpolation, and many other operations must be performed in an open domain linear working color space",
+      "note": "Open domain defined on the page as r, g, b ∈ [0,∞]."
+    },
+    {
+      "id": "C19",
+      "section": "### 3.3 The color pipeline",
+      "role": 3,
+      "claim": "Output: the conversion from the working space to the display, image or video is defined by `WebGLRenderer.outputColorSpace`. With post-processing it requires `OutputPass`",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The conversion is defined by (`WebGLRenderer.outputColorSpace`). When using post-processing, this requires OutputPass.",
+      "note": ""
+    },
+    {
+      "id": "C20",
+      "section": "### 3.3 The color pipeline",
+      "role": 3,
+      "claim": "`ColorManagement.convert(color, source, target)` returns unchanged when disabled, same, or missing; decodes sRGB if source uses it; converts through XYZ when primaries differ; encodes sRGB if target uses it; `getTransfer(NoColorSpace)` returns `LinearTransfer`",
+      "source": "[^cmsrc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if ( this.enabled === false || sourceColorSpace === targetColorSpace || ! sourceColorSpace || ! targetColorSpace ) { ... if ( colorSpace === NoColorSpace ) return LinearTransfer;",
+      "note": "The transfer and toXYZ/fromXYZ branches are at lines 56-77."
+    },
+    {
+      "id": "C21",
+      "section": "### 3.4 The loading layer",
+      "role": 3,
+      "claim": "A `LoadingManager` fires four callbacks: onStart, onProgress (single item loaded), onLoad (all loaded), onError",
+      "source": "[^lm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Executes when an item starts loading. ... Executes when single items have been loaded. ... Executes when all items have been loaded.",
+      "note": "onError: 'Executes when an error occurs.'"
+    },
+    {
+      "id": "C22",
+      "section": "### 3.4 The loading layer",
+      "role": 3,
+      "claim": "`setURLModifier()` rewrites each resource URL before the request is sent, for example to load assets from ZIP files, drag-and-drop or data URIs. `addHandler()` registers a loader for file names that match a regular expression, typically to replace the default texture loader",
+      "source": "[^lm]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "the callback will be passed each resource URL before a request is sent. ... A typical use case is to overwrite the default loader for textures.",
+      "note": "The callback may return the original URL or a new one; 'rewrites' read as passing each URL through the modifier."
+    },
+    {
+      "id": "C23",
+      "section": "### 3.4 The loading layer",
+      "role": 3,
+      "claim": "`Cache` is separate from the browser's HTTP cache. `Loader.cache` is the HTTP cache mode passed to `fetch()`, and that mode does not affect `Cache`, nor loaders that use `HTMLImageElement`",
+      "source": "[^loader]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The HTTP cache mode passed to fetch(). This does not affect Cache or loaders using HTMLImageElement.",
+      "note": ""
+    },
+    {
+      "id": "C24",
+      "section": "### 3.5 Loading glTF with compressed content",
+      "role": 3,
+      "claim": "`GLTFLoader` resolves to a result object: scene (default scene, a Group), scenes, animations (AnimationClip array), cameras, asset (metadata), parser",
+      "source": "[^gltfl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Loader result of GLTFLoader. ... The default scene. ... glTF assets might define multiple scenes.",
+      "note": "All six fields found in the LoadObject type definition."
+    },
+    {
+      "id": "C25",
+      "section": "### 3.5 Loading glTF with compressed content",
+      "role": 3,
+      "claim": "The `GLTFLoader` docs page marks three helpers as required (setDRACOLoader for KHR_draco_mesh_compression, setMeshoptDecoder for EXT_meshopt_compression, setKTX2Loader for KTX2), and its extension list names both KHR_meshopt_compression and EXT_meshopt_compression",
+      "source": "[^gltfl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Sets the given meshopt decoder. Required for decoding assets compressed with the EXT_meshopt_compression extension.",
+      "note": "Both extension names appear in the supported list; Draco and KTX2 setters also say 'Required'."
+    },
+    {
+      "id": "C26",
+      "section": "### 3.5 Loading glTF with compressed content",
+      "role": 3,
+      "claim": "`DRACOLoader`: `GLTFLoader` uses the instance internally; it picks the JS or the WASM decoding library by browser capability",
+      "source": "[^draco]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "an instance of DRACOLoader will be used internally by GLTFLoader. ... DRACOLoader will automatically use either the JS or the WASM decoding library, based on browser capabilities.",
+      "note": ""
+    },
+    {
+      "id": "C27",
+      "section": "### 3.5 Loading glTF with compressed content",
+      "role": 3,
+      "claim": "Meshopt decoder: Decompresses before upload to the GPU, considerably faster than Draco decoding",
+      "source": "[^gtmo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Be aware that decompression happens before uploading to the GPU. While Meshopt decoding is considerably faster than Draco decoding",
+      "note": ""
+    },
+    {
+      "id": "C28",
+      "section": "### 3.5 Loading glTF with compressed content",
+      "role": 3,
+      "claim": "`KTX2Loader`: Parses the KTX 2.0 container and transcodes Basis Universal data to a GPU compressed format the hardware supports. It does not yet parse KTX 2.0's other hardware-specific formats",
+      "source": "[^ktx2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "While KTX 2.0 also allows other hardware-specific formats, this loader does not yet parse them. This loader parses the KTX 2.0 container and transcodes to a supported GPU compressed texture format.",
+      "note": ""
+    },
+    {
+      "id": "C29",
+      "section": "### 4.1 A color texture, labelled",
+      "role": 4,
+      "claim": "Snippet: `new THREE.TextureLoader()`, `loader.load( 'resources/images/wall.jpg' )`, `texture.colorSpace = THREE.SRGBColorSpace`",
+      "source": "[^texman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "+const texture = loader.load( 'resources/images/wall.jpg' ); +texture.colorSpace = THREE.SRGBColorSpace;",
+      "note": "Quoted unchanged from the manual."
+    },
+    {
+      "id": "C30",
+      "section": "### 4.2 Many textures, one manager, a progress bar",
+      "role": 4,
+      "claim": "Snippet: LoadingManager passed to TextureLoader, six flower-N.jpg loads, onLoad builds the mesh, onProgress sets scaleX(itemsLoaded / itemsTotal)",
+      "source": "[^texman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "+loadManager.onProgress = (urlOfLastItemLoaded, itemsLoaded, itemsTotal) => { + const progress = itemsLoaded / itemsTotal;",
+      "note": "Six flower-1..6.jpg loads and the onLoad mesh build are on the page."
+    },
+    {
+      "id": "C31",
+      "section": "### 4.3 A Draco-compressed glTF, and the KTX2 loader setup",
+      "role": 4,
+      "claim": "The `GLTFLoader` docs example: DRACOLoader with setDecoderPath('/examples/jsm/libs/draco/'), setDRACOLoader, loadAsync duck.gltf, scene.add(gltf.scene)",
+      "source": "[^gltfl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "dracoLoader.setDecoderPath( '/examples/jsm/libs/draco/' ); loader.setDRACOLoader( dracoLoader ); const gltf = await loader.loadAsync( 'models/gltf/duck/duck.gltf' );",
+      "note": "Matches the docs example except for its comment line."
+    },
+    {
+      "id": "C32",
+      "section": "### 4.3 A Draco-compressed glTF, and the KTX2 loader setup",
+      "role": 4,
+      "claim": "The `KTX2Loader` docs example: setTranscoderPath('examples/jsm/libs/basis/'), detectSupport(renderer), loadAsync('diffuse.ktx2')",
+      "source": "[^ktx2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "loader.setTranscoderPath( 'examples/jsm/libs/basis/' ); loader.detectSupport( renderer ); const texture = loader.loadAsync( 'diffuse.ktx2' );",
+      "note": "The doc correctly notes the missing await."
+    },
+    {
+      "id": "C33",
+      "section": "### 4.4 What \"sRGB to linear\" does to one number",
+      "role": 4,
+      "claim": "After `color.r = 0.5; color.convertSRGBToLinear();`, `color.r` is 0.214041140",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "color.r = 0.5; color.convertSRGBToLinear(); console.log( color.r ); // → 0.214041140",
+      "note": ""
+    },
+    {
+      "id": "C34",
+      "section": "### 4.4 What \"sRGB to linear\" does to one number",
+      "role": 4,
+      "claim": "On Node.js 24.22.1 it printed `0.214041140`, matching the manual, and `0.500006` for the round trip",
+      "source": "[^probe-01]",
+      "verdict": "observed",
+      "probe": "probe-01",
+      "severity": "none",
+      "page_says": "harness.json probe-01: status pass, exit 0, stdout \"0.214041140\\n0.500006\\n\", runtime node:24.22.1-alpine",
+      "note": "Probe code is a verbatim copy of SRGBToLinear/LinearToSRGB at lines 190-200 of the r187 ColorManagement.js cache; it prints computed values and can fail. Worded as an observation with its version."
+    },
+    {
+      "id": "C35",
+      "section": "### 4.5 Compressing a glTF with glTF Transform",
+      "role": 4,
+      "claim": "The CLI is installed with `npm install --global @gltf-transform/cli`; its home page documents the optimize, draco, meshopt, uastc and etc1s commands shown",
+      "source": "[^gt]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "npm install --global @gltf-transform/cli ... gltf-transform etc1s output1.glb output2.glb --quality 255 --verbose",
+      "note": "All five commands match the page character for character."
+    },
+    {
+      "id": "C36",
+      "section": "### 4.6 Recognising a GLB file by its first four bytes",
+      "role": 4,
+      "claim": "Reading the bytes `g l T F` as a little-endian `uint32` printed `0x46546C67` on Node.js 24.22.1",
+      "source": "[^probe-03]",
+      "verdict": "observed",
+      "probe": "probe-03",
+      "severity": "none",
+      "page_says": "harness.json probe-03: status pass, exit 0, stdout \"0x46546C67\\n\", runtime node:24.22.1-alpine",
+      "note": "Probe reads Buffer 'glTF' with readUInt32LE and prints the hex; it can fail. Worded as an observation with its version."
+    },
+    {
+      "id": "C37",
+      "section": "### 5.1 `Texture` properties and r187 defaults",
+      "role": 5,
+      "claim": "Table of Texture properties and defaults (colorSpace NoColorSpace, flipY true, generateMipmaps true, magFilter LinearFilter, minFilter LinearMipmapLinearFilter, wrapS/wrapT ClampToEdgeWrapping, anisotropy DEFAULT_ANISOTROPY = 1, needsUpdate false, version 0)",
+      "source": "[^tex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Default is NoColorSpace. ... Default is LinearMipmapLinearFilter. ... This starts at 0 and counts how many times Texture#needsUpdate is set to true.",
+      "note": "Every row found on the live page; the r187 labels are also backed by [^texsrc] (C38)."
+    },
+    {
+      "id": "C38",
+      "section": "### 5.1 `Texture` properties and r187 defaults",
+      "role": 5,
+      "claim": "The r187 source agrees: constructor defaults for wrap and filters; generateMipmaps = true, flipY = true, DEFAULT_ANISOTROPY = 1; needsUpdate setter increments version and sets source.needsUpdate",
+      "source": "[^texsrc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "wrapS = ClampToEdgeWrapping, wrapT = ClampToEdgeWrapping, magFilter = LinearFilter, minFilter = LinearMipmapLinearFilter ... this.version ++; this.source.needsUpdate = true; ... Texture.DEFAULT_ANISOTROPY = 1;",
+      "note": "generateMipmaps = true (line 261), flipY = true (line 296)."
+    },
+    {
+      "id": "C39",
+      "section": "### 5.1 `Texture` properties and r187 defaults",
+      "role": 5,
+      "claim": "On a `CompressedTexture`, `flipY` and `generateMipmaps` are read-only and default to `false`: compressed textures cannot be flipped, and mipmaps cannot be generated for compressed data, so they must be embedded in the compressed texture file",
+      "source": "[^ctex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Overwritten and set to false by default since it is not possible to flip compressed textures. ... Mipmaps must be embedded in the compressed texture file.",
+      "note": "Both properties marked (readonly)."
+    },
+    {
+      "id": "C40",
+      "section": "### 5.2 Constants (`src/constants.js`, r187)",
+      "role": 5,
+      "claim": "Color spaces '', 'srgb', 'srgb-linear'; tone mapping constants 0-7, CustomToneMapping expects a custom fragment-shader implementation",
+      "source": "[^const]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Expects a custom implementation by modifying shader code of the material's fragment shader. ... export const NeutralToneMapping = 7;",
+      "note": "All eight tone-mapping values and the three color-space strings match."
+    },
+    {
+      "id": "C41",
+      "section": "### 5.2 Constants (`src/constants.js`, r187)",
+      "role": 5,
+      "claim": "Wrapping 1000-1002 with descriptions; filters 1003-1008; older MipMap spellings remain as aliases marked legacy",
+      "source": "[^const]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The last pixel of the texture stretches to the edge of the mesh. ... export const LinearMipMapLinearFilter = 1008; // legacy",
+      "note": ""
+    },
+    {
+      "id": "C42",
+      "section": "### 5.3 Renderer and cache defaults",
+      "role": 5,
+      "claim": "`outputColorSpace` accepts SRGBColorSpace or LinearSRGBColorSpace, default SRGBColorSpace; toneMapping default NoToneMapping; toneMappingExposure 1; capabilities getMaxAnisotropy() returns the maximum available anisotropy",
+      "source": "[^renderer]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": ".outputColorSpace : SRGBColorSpace | LinearSRGBColorSpace ... Default is SRGBColorSpace. ... Returns the maximum available anisotropy.",
+      "note": ""
+    },
+    {
+      "id": "C43",
+      "section": "### 5.3 Renderer and cache defaults",
+      "role": 5,
+      "claim": "`Cache` is used internally by `FileLoader` and is off by default; set `THREE.Cache.enabled = true` once to cache across all loaders that use `FileLoader`; its `files` dictionary holds the cached files",
+      "source": "[^cache]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "A simple caching system, used internally by FileLoader. To enable caching across all loaders that use FileLoader, add THREE.Cache.enabled = true. once in your app.",
+      "note": "enabled 'Default is false'; files 'A dictionary that holds cached files'."
+    },
+    {
+      "id": "C44",
+      "section": "### 5.4 Rules for textures and color",
+      "role": 5,
+      "claim": "Color textures should be annotated with SRGBColorSpace or LinearSRGBColorSpace; if repeat > 1 in a direction, the matching wrap should be RepeatWrapping or MirroredRepeatWrapping",
+      "source": "[^tex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If repeat is set greater than 1 in either direction, the corresponding wrap parameter should also be set to RepeatWrapping or MirroredRepeatWrapping",
+      "note": "Modals kept as should."
+    },
+    {
+      "id": "C45",
+      "section": "### 5.4 Rules for textures and color",
+      "role": 5,
+      "claim": "The r187 `Texture.js` doc comment for `colorSpace` has the same wording as the first rule",
+      "source": "[^texsrc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Textures containing color data should be annotated with `SRGBColorSpace` or `LinearSRGBColorSpace`.",
+      "note": ""
+    },
+    {
+      "id": "C46",
+      "section": "### 5.4 Rules for textures and color",
+      "role": 5,
+      "claim": "Non-color textures generally use the default NoColorSpace; in rare cases non-color data may use another nonlinear encoding. Colors written to a WebGL canvas for display should be in the sRGB color space",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "In rare cases, non-color data may be represented with other nonlinear encodings for technical reasons. ... Colors written to a WebGL canvas for display should be in the sRGB color space.",
+      "note": ""
+    },
+    {
+      "id": "C47",
+      "section": "### 5.4 Rules for textures and color",
+      "role": 5,
+      "claim": "If you change `wrapS` or `wrapT` on a texture, you must also set `texture.needsUpdate`; the manual says the other settings are applied automatically",
+      "source": "[^texman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "if you change wrapS or wrapT on the texture you must also set texture.needsUpdate so three.js knows to apply those settings. The other settings are automatically applied.",
+      "note": ""
+    },
+    {
+      "id": "C48",
+      "section": "### 5.4 Rules for textures and color",
+      "role": 5,
+      "claim": "A DataTexture, DataArrayTexture or Data3DTexture (named DataTexture2DArray and DataTexture3D before r138) needs needsUpdate set to true as soon as its data are ready (since r136)",
+      "source": "[^mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "If you create an instance of DataTexture, DataTexture2DArray or DataTexture3D, you have to set needsUpdate to true as soon as the texture data are ready.",
+      "note": "That line sits in section '135 → 136'; the two renames sit in '137 → 138'."
+    },
+    {
+      "id": "C49",
+      "section": "### 5.5 Rules for loaders",
+      "role": 5,
+      "claim": "`GLTFLoader` is an addon and must be imported explicitly: `import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';`",
+      "source": "[^gltfl]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "GLTFLoader is an addon, and must be imported explicitly, see Installation#Addons. import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';",
+      "note": ""
+    },
+    {
+      "id": "C50",
+      "section": "### 5.5 Rules for loaders",
+      "role": 5,
+      "claim": "KTX2Loader: detectSupport must be called before loading; transcoder loads from examples/jsm/libs/basis by default, setTranscoderPath points elsewhere (CDN); relies on WebAssembly; dispose() should be called when no longer required",
+      "source": "[^ktx2]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Must be called before loading a texture. ... This loader relies on Web Assembly which is not supported in older browsers. ... This method should be called when the loader is no longer required.",
+      "note": "Modals match (must / should)."
+    },
+    {
+      "id": "C51",
+      "section": "### 5.5 Rules for loaders",
+      "role": 5,
+      "claim": "DRACOLoader: docs recommend one reused instance; setDecoderPath() takes a path or a config object with explicit URLs; configuration cannot be changed after decoding begins",
+      "source": "[^draco]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "It is recommended to create one DRACOLoader instance and reuse it to avoid loading and creating multiple decoder instances. ... Configuration cannot be changed after decoding begins.",
+      "note": ""
+    },
+    {
+      "id": "C52",
+      "section": "### 5.6 glTF 2.0 rules (Khronos specification)",
+      "role": 5,
+      "claim": "Base color and emissive textures MUST be 8-bit sRGB, MUST be decoded to linear, SHOULD decode before linear interpolation; metallic-roughness MUST be linear and MAY exceed 8 bits; normal textures store XYZ linearly",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The base color texture MUST contain 8-bit values encoded with the sRGB opto-electronic transfer function ... This texture MUST be encoded with linear transfer function and MAY use more than 8 bits per channel.",
+      "note": "Emissive has the same MUST/SHOULD wording; modals match."
+    },
+    {
+      "id": "C53",
+      "section": "### 5.6 glTF 2.0 rules (Khronos specification)",
+      "role": 5,
+      "claim": "All linear distances are in meters and angles in radians. Right-handed, +Y up, +Z forward, -X right; the front faces +Z",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "glTF uses a right-handed coordinate system. glTF defines +Y as up, +Z as forward, and -X as right; the front of a glTF asset faces +Z.",
+      "note": "Meters and radians at lines 1350-1352."
+    },
+    {
+      "id": "C54",
+      "section": "### 5.6 glTF 2.0 rules (Khronos specification)",
+      "role": 5,
+      "claim": "Extensions required to load or render an asset MUST be listed in `extensionsRequired`, which is a subset of `extensionsUsed`",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "All glTF extensions required to load and/or render an asset MUST be listed in the top-level extensionsRequired array ... extensionsRequired is a subset of extensionsUsed.",
+      "note": ""
+    },
+    {
+      "id": "C55",
+      "section": "### 5.6 glTF 2.0 rules (Khronos specification)",
+      "role": 5,
+      "claim": "GLB SHOULD use .glb and model/gltf-binary; little endian, 12-byte header of three uint32; magic MUST equal 0x46546C67; version is the container version, so a loader MUST also check the JSON asset version",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "glTF files stored in GLB container SHOULD use .glb extension and model/gltf-binary Media Type. ... magic MUST be equal to equal 0x46546C67.",
+      "note": "'Client implementations that load GLB format MUST also check for the asset version properties in the JSON chunk'."
+    },
+    {
+      "id": "C56",
+      "section": "### 5.6 glTF 2.0 rules (Khronos specification)",
+      "role": 5,
+      "claim": "Chunks 4-byte aligned in fixed order; JSON chunk MUST be first, space-padded; binary chunk MUST be second, zero-padded, SHOULD be omitted when empty; clients MUST ignore unknown chunk types",
+      "source": "[^spec]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This chunk MUST be padded with trailing Space chars (0x20) ... When the binary buffer is empty or when it is stored by other means, this chunk SHOULD be omitted.",
+      "note": "Alignment and order are MUST in the spec, so the plain statement is fine."
+    },
+    {
+      "id": "C57",
+      "section": "### 5.7 Renames and removals that old code hits (Migration Guide)",
+      "role": 5,
+      "claim": "Table rows r50, r126, r148, r150, r152, r153, r154, r155, r177, r180, r181, r184, r185; the guide recommends updating in increments of 10 releases because deprecation warnings last for 10 releases",
+      "source": "[^mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "it's recommended to update the library in increments of 10 ... deprecation warnings last for 10 releases",
+      "note": "Each row checked in its own section (e.g. r126 in 'r125 → r126', r185 in '184 → 185', r50 in 'r49 → r50'); every rename and default matches."
+    },
+    {
+      "id": "C58",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Wrong: `Texture.colorSpace` defaults to `NoColorSpace` in the r187 source",
+      "source": "[^texsrc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "@default NoColorSpace",
+      "note": ""
+    },
+    {
+      "id": "C59",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Harm: a misconfigured color or texture appears darker or lighter than expected",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When an individual color or texture is misconfigured, it will appear darker or lighter than expected.",
+      "note": ""
+    },
+    {
+      "id": "C60",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Wrong: textures that store no color information, such as `.normalMap` or `.roughnessMap`, have no color space and generally keep `NoColorSpace`. Labelling one sRGB is a misconfiguration that makes it read darker or lighter than intended",
+      "source": "[^cmman]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "generally use the (default) texture annotation of texture.colorSpace = NoColorSpace. In rare cases, non-color data may be represented with other nonlinear encodings for technical reasons.",
+      "note": "The page never calls an sRGB label on a non-color texture a misconfiguration. The second sentence drops the page's 'generally' and its rare-case exception."
+    },
+    {
+      "id": "C61",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Wrong: since r152, three.js recognises CSS and hex colors as sRGB, so there is no need to convert them yourself; the migration is to drop the `convertSRGBToLinear()` call",
+      "source": "[^r152]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there’s no need to convert them yourself. three.js now recognizes CSS and hex colors as sRGB.",
+      "note": "Before/after example: setHex( 0x112233 ).convertSRGBToLinear() becomes setHex( 0x112233 ). Rank 6 allowed in role 6; consistent with [^cmman]."
+    },
+    {
+      "id": "C62",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Harm: when both the input and the output are wrong, overall brightness may look fine while colors shift under different lighting and shading looks blown out; \"these two wrongs do not make a right\"",
+      "source": "[^cmman]",
+      "verdict": "overstates",
+      "severity": "SOFT_WARN",
+      "page_says": "the overall brightness levels may be fine, but colors may change unexpectedly under different lighting, or shading may appear more blown-out and less soft than intended.",
+      "note": "The page says each effect 'may' happen and joins them with 'or'. The doc states both as plain facts joined with 'and'."
+    },
+    {
+      "id": "C63",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Harm: issue #27301, reported on r159, closed by #31315 for the r178 milestone: FileLoader, ImageBitmapLoader and ImageLoader all stored entries in THREE.Cache keyed by URL alone, so loading the same URL through a different loader produced an incorrect result",
+      "source": "[^i27301]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "they all key by URL & it means loading the same URL the second time through a different loader will produce an incorrect result.",
+      "note": "Version r159; 'closed this as completed in #31315'; milestone r178."
+    },
+    {
+      "id": "C64",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Forum case: model loaded but rendered black; a reply suggested metalness near 1 needs an environment map or metalness 0; another said online viewers load such a map and add lights; the asker's fix: cleanup code disposed of the scene's light",
+      "source": "[^dark]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The web previewers load this map to provide some default light for materials to reflect. They usually also add an ambient light or a directional light.",
+      "note": "Metalness reply and the asker's light-disposal fix are both on the page."
+    },
+    {
+      "id": "C65",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Harm: the model renders black. The change that stops this, AmbientLight and HemisphereLight adding specular reflections so metals no longer render black without an environment map, is in the Migration Guide's '187 → 188' section, so r187 does not have it",
+      "source": "[^mig]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "AmbientLight and HemisphereLight now also add specular reflections to MeshStandardMaterial and MeshPhysicalMaterial, see #35580. Without an environment map, metals no longer render black",
+      "note": "Found under the '187 → 188' heading."
+    },
+    {
+      "id": "C66",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Wrong: decompression happens before upload to the GPU, and neither method improves runtime performance directly. To improve the frame rate you simplify the geometry by reducing vertex count or draw calls",
+      "source": "[^gtmo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "neither compression method will improve runtime performance directly. To improve framerate, you'll need to simplify the geometry by reducing vertex count or draw calls",
+      "note": ""
+    },
+    {
+      "id": "C67",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "The GPU in general requires the texture data uncompressed; a texture takes about width × height × 4 × 1.33 bytes; 3024 × 3761 image = 60505764.5 bytes, about 60 MB; \"a few textures like that and you'll be out of memory\"",
+      "source": "[^texman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "3024 * 3761 * 4 * 1.33 = 60505764.5 That image will take 60 MEG OF MEMORY! in three.js. A few textures like that and you'll be out of memory.",
+      "note": ""
+    },
+    {
+      "id": "C68",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "In issue #26403 (opened July 2023), bundlers did not detect DRACOLoader's worker JS and WASM files; setDecoderPath() names a folder at runtime, which bundlers cannot follow; files had to be placed by hand or referenced from external hosting",
+      "source": "[^i26403]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "its dependencies (the worker JavaScript file and WASM file) are not detected by bundlers and thus you have to do some manual work to place the files",
+      "note": "Opened Jul 10, 2023; 'the bundlers don't support referencing a whole folder of files in this way'."
+    },
+    {
+      "id": "C69",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Harm: the build output does not include the decoder files `DRACOLoader` needs",
+      "source": "[^i26403]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "aren't able to produce an output folder that includes the necessary dependencies of DRACOLoader.",
+      "note": ""
+    },
+    {
+      "id": "C70",
+      "section": "### 6.1 Misconceptions",
+      "role": 6,
+      "claim": "Status: closed as completed by #33564 on May 18, 2026; the saved page does not say what that change does. A collaborator noted that Meshopt compression does not have these bundler difficulties",
+      "source": "[^i26403]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "As a workaround, I would just add that Meshopt compression does not have these bundler difficulties, and decodes very quickly.",
+      "note": "'closed this as completed in #33564 on May 18, 2026'; donmccurdy shown as Collaborator."
+    },
+    {
+      "id": "C71",
+      "section": "### 6.2 Trade-offs",
+      "role": 6,
+      "claim": "Meshopt: lightweight decoder, very fast runtime decompression, any model size, lossy, so compression last and keep originals; full benefit needs gzip, brotli or other lossless compression",
+      "source": "[^gtmo]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "compression should generally be the last stage of an art workflow, and uncompressed original files should be kept.",
+      "note": "Lightweight decoder, any size and gzip/brotli all on the page."
+    },
+    {
+      "id": "C72",
+      "section": "### 6.2 Trade-offs",
+      "role": 6,
+      "claim": "ETC1S may give poor results on RGB normal maps and occlusion/roughness/metalness maps; larger UASTC often avoids this; KHR_texture_basisu added by the tool should always be required; no PNG/JPEG fallbacks; required means whether OK to load when unrecognized",
+      "source": "[^gtbu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "When the KHR_texture_basisu extension is added to a file by glTF Transform, the extension should always be required. This tool does not support writing assets that \"fall back\"",
+      "note": "ETC1S/UASTC notice and isRequired wording also on the page."
+    },
+    {
+      "id": "C73",
+      "section": "### 6.3 Conflicts and outdated advice",
+      "role": 6,
+      "claim": "The `Texture` API page says color textures *should* be annotated with `SRGBColorSpace` or `LinearSRGBColorSpace`",
+      "source": "[^tex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Textures containing color data should be annotated with SRGBColorSpace or LinearSRGBColorSpace.",
+      "note": "Disagreement claim, checked."
+    },
+    {
+      "id": "C74",
+      "section": "### 6.3 Conflicts and outdated advice",
+      "role": 6,
+      "claim": "The color-management manual (Rank 1) is stricter about one case: PNG or JPEG textures with color information *must* be annotated with `SRGBColorSpace`, while OpenEXR uses `LinearSRGBColorSpace`",
+      "source": "[^cmman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "PNG or JPEG `Texture` containing color information (like .map or .emissiveMap) use the closed domain sRGB color space, and must be annotated with texture.colorSpace = SRGBColorSpace.",
+      "note": ""
+    },
+    {
+      "id": "C75",
+      "section": "### 6.3 Conflicts and outdated advice",
+      "role": 6,
+      "claim": "The `Texture` API page describes `wrapT` as wrapping \"horizontally\" and corresponding to V",
+      "source": "[^tex]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This defines how the texture is wrapped horizontally and corresponds to V in UV mapping.",
+      "note": ""
+    },
+    {
+      "id": "C76",
+      "section": "### 6.3 Conflicts and outdated advice",
+      "role": 6,
+      "claim": "The r187 source comment says the same, and uses \"horizontally\" for `wrapS` (U) too",
+      "source": "[^texsrc]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This defines how the texture is wrapped horizontally and corresponds to *V* in UV mapping.",
+      "note": "wrapS comment also says horizontally, U."
+    },
+    {
+      "id": "C77",
+      "section": "### 6.3 Conflicts and outdated advice",
+      "role": 6,
+      "claim": "The textures manual calls `wrapS` horizontal wrapping and `wrapT` vertical wrapping",
+      "source": "[^texman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "there are 2 properties, wrapS for horizontal wrapping and wrapT for vertical wrapping.",
+      "note": ""
+    },
+    {
+      "id": "C78",
+      "section": "### 6.3 Conflicts and outdated advice",
+      "role": 6,
+      "claim": "The textures manual says the GPU \"in general\" requires uncompressed texture data",
+      "source": "[^texman]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "GPU in general requires the texture data to be uncompressed.",
+      "note": ""
+    },
+    {
+      "id": "C79",
+      "section": "### 6.3 Conflicts and outdated advice",
+      "role": 6,
+      "claim": "glTF Transform's KTX2 page says GPU texture formats remain compressed in GPU memory, so they upload faster and need much less GPU memory. They may also be smaller files than PNG or JPEG, but that is not guaranteed",
+      "source": "[^gtbu]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "GPU texture formats, unlike traditional image formats, remain compressed in GPU memory. As a result, they (1) upload to the GPU much more quickly, and (2) require much less GPU memory.",
+      "note": ""
+    },
+    {
+      "id": "C80",
+      "section": "### 6.3 Conflicts and outdated advice",
+      "role": 6,
+      "claim": "The r152 announcement post told ShaderMaterial users to #include <encodings_fragment>; for post-processing it said to set outputColorSpace = LinearSRGBColorSpace and enable a GammaCorrectionShader pass; the saved text also names OutputPass in the same sentence",
+      "source": "[^r152]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "set renderer.outputColorSpace = THREE.LinearSRGBColorSpace and enable a GammaCorrectionShader pass use OutputPass.",
+      "note": "Rank 6 claim kept in role 6 and marked outdated; superseded by Migration Guide r154/r155 rows."
+    },
+    {
+      "id": "C81",
+      "section": "### 6.3 Conflicts and outdated advice",
+      "role": 6,
+      "claim": "In a 2025 forum thread, the asker quotes a three.js example that loads an `.hdr` environment map with `RGBELoader`",
+      "source": "[^dark]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The example from the three.js web: new RGBELoader() .setPath( 'textures/equirectangular/' )",
+      "note": "Thread dated May 31, 2025; loads royal_esplanade_1k.hdr."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "Labelling color textures: should (API page, r187 source) or must for PNG/JPEG (color-management manual)",
+      "winner": "[^tex] rank 1, with [^texsrc] rank 1 (weaker 'should' wording used in §5.4 and the Summary)",
+      "loser": "[^cmman] rank 1 (stricter 'must' for PNG/JPEG, kept as the recommended practice)",
+      "where_loser_is": "### 6.3 Conflicts and outdated advice",
+      "ok": true
+    },
+    {
+      "topic": "Direction of wrapT (API page and r187 source say horizontally, manual says vertical)",
+      "winner": "none: marked ⚖️ open conflict, all three sides rank 1, each with its own source",
+      "loser": "[^tex], [^texsrc] and [^texman], all rank 1",
+      "where_loser_is": "### 6.3 Conflicts and outdated advice",
+      "ok": true
+    },
+    {
+      "topic": "Uncompressed GPU memory: manual 'in general' versus GPU-compressed KTX2 formats staying compressed",
+      "winner": "both hold for different texture kinds: [^texman] rank 1 for ordinary images, [^gtbu] for GPU formats",
+      "loser": "none (reconciled by scope)",
+      "where_loser_is": "### 6.3 Conflicts and outdated advice",
+      "ok": true
+    },
+    {
+      "topic": "r152 forum advice (encodings_fragment, GammaCorrectionShader) versus later renames",
+      "winner": "[^mig] rank 1 (r154 colorspace_fragment, r155 OutputPass)",
+      "loser": "[^r152] rank 6",
+      "where_loser_is": "### 6.3 Conflicts and outdated advice",
+      "ok": true
+    },
+    {
+      "topic": "RGBELoader in a 2025 forum example versus its r180 rename",
+      "winner": "[^mig] rank 1 (r180: RGBELoader renamed HDRLoader)",
+      "loser": "[^dark] rank 6",
+      "where_loser_is": "### 6.3 Conflicts and outdated advice",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.1 Misconceptions",
+      "rule": "grounding",
+      "evidence": "C60: 'Labelling one sRGB is a misconfiguration that makes it read darker or lighter than intended' drops the manual's 'generally' and its rare-case exception for other nonlinear encodings. The manual never calls an sRGB label on a non-color texture a misconfiguration."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "### 6.1 Misconceptions",
+      "rule": "grounding",
+      "evidence": "C62: 'colors shift under different lighting and shading looks blown out' turns the manual's 'colors may change ... or shading may appear more blown-out' into plain statements joined by 'and'."
+    },
+    {
+      "severity": "SOFT_WARN",
+      "section": "## 4. Worked examples",
+      "rule": "structure",
+      "evidence": "Four of six subsections (4.1, 4.2, 4.3, 4.5) are quoted doc snippets that were not run and show no output. Only 4.4 and 4.6 are real runs with inputs and outputs. The doc says so openly, but role 4 is still thin."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "### 6.1 Misconceptions",
+      "action": "In the entry \"To be safe, mark every texture sRGB.\", replace 'Labelling one sRGB is a misconfiguration that makes it read darker or lighter than intended' with 'In rare cases non-color data use another nonlinear encoding; otherwise an sRGB label is a misconfiguration, and a misconfigured texture appears darker or lighter than expected' ✅[^cmman] (manual: 'In rare cases, non-color data may be represented with other nonlinear encodings'; 'When an individual color or texture is misconfigured, it will appear darker or lighter than expected')."
+    },
+    {
+      "section": "### 6.1 Misconceptions",
+      "action": "In the entry \"Wrong colors can be fixed by turning the lights up or down.\", change the Harm line to: 'when both the input and the output are wrong, overall brightness may look fine, but colors may change unexpectedly under different lighting, or shading may appear more blown-out and less soft than intended; \"these two wrongs do not make a right\"' ✅[^cmman]."
+    },
+    {
+      "section": "## 4. Worked examples",
+      "action": "Give at least one of the snippet examples (4.1-4.3, 4.5) a real input and its observed output. For example, run §4.5's gltf-transform commands on a sample GLB and record the output file sizes and CLI log, with the CLI version and date. If no run is possible, keep the 'quoted and not run' note and state what result the snippet produces, citing [^texman] / [^gltfl] / [^gt]."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 81,
+    "claims": 81,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
