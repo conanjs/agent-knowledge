@@ -4,7 +4,7 @@ topic: tensorflow/core
 status: verified
 applies-to: ["TensorFlow 2.22.0 (API page and source files at tag v2.22.0; tensorflow.org guides last updated 2026-11-05, which do not name the version behind their printed outputs)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 synthesized-into:
   - { path: tensorflow/core/tensors-and-variables.md, on: 2026-12-16 }
   - { path: tensorflow/core/tf-function-tracing-and-autograph.md, on: 2026-12-16 }
@@ -179,7 +179,7 @@ The API page gives these defaults and rules ✅[^api-function]:
 | Item | Value |
 |---|---|
 | Signature defaults | `input_signature=None`, `autograph=True`, `jit_compile=None`, `reduce_retracing=False`; returns `tf.types.experimental.PolymorphicFunction` |
-| Deprecated arguments | `experimental_relax_shapes` (use `reduce_retracing`) and `experimental_compile` (use `jit_compile`) |
+| Deprecated arguments | `experimental_relax_shapes` (use `reduce_retracing`), `experimental_compile` (use `jit_compile`) and `experimental_follow_type_hints` (use `input_signature` or `reduce_retracing`) |
 | `input_signature` | a possibly nested sequence of `tf.TensorSpec`; if `None`, a separate function is instantiated for each inferred input signature; if specified, every input to the function must be a `Tensor`, and it cannot accept `**kwargs` |
 | `autograph` | data-dependent Python control flow statements require `autograph=True` |
 
@@ -215,7 +215,7 @@ When a target is not connected to a source, `gradient` returns `None`; passing `
 
 ### 6.1 Misconception: "`tf.function` just makes Python faster"
 
-**This belief is wrong.** `tf.function` builds a graph of TensorFlow ops: Python operations run only once, at trace time, and results of Python operations are frozen into the graph ✅[^api-function]. Even for TensorFlow code the gain varies: `tf.function` can be faster especially for graphs with many small ops, while graphs with a few expensive ops such as convolutions may not see much speedup ✅[^function].
+**This belief is wrong.** `tf.function` builds a graph of TensorFlow ops: Python operations run only once, at trace time, and if TensorFlow operations depend on results from Python operations, those results are frozen into the graph ✅[^api-function]. Even for TensorFlow code the gain varies: `tf.function` can be faster especially for graphs with many small ops, while graphs with a few expensive ops such as convolutions may not see much speedup ✅[^function].
 **Harm:** tracing is expensive, and a `tf.function` that retraces a new graph for every call executes more slowly than the same code without `tf.function` ✅[^function].
 **Instead:** debug in eager mode, then decorate, and keep the work in TensorFlow ops (§1, Scope).
 
@@ -264,13 +264,22 @@ When a target is not connected to a source, `gradient` returns `None`; passing `
 
 ### 6.9 The retracing warning in practice (TensorFlow 2.3, community report)
 
-- A user on TensorFlow 2.3.0 and that day's nightly reported that the warning "5 out of the last 5 calls to <function Model.make_predict_function..predict_function …> triggered tf.function retracing" fired constantly when creating many independent models and calling `predict`, and guessed that the warning's counter was global rather than per model. A TensorFlow team member answered that `predict` manages its own `tf.function`, so each new model falls under the warning's cause (1), "creating @tf.function repeatedly in a loop", and suggested `model.predict_step()`, which the reporter confirmed removed the warning ✅[^issue-42441].
+- A user on TensorFlow 2.3.0 and that day's nightly reported that the warning "5 out of the last 5 calls to <function Model.make_predict_function..predict_function …> triggered tf.function retracing" fired constantly when creating many independent models and calling `predict`, and guessed that the warning's counter was global rather than per model. A TensorFlow team member answered that `predict` manages its own `tf.function` and that they thought each new model fell under the warning's cause (1), "creating @tf.function repeatedly in a loop", and suggested `model.predict_step()`, which the reporter said "did indeed work" ✅[^issue-42441].
 - The v2.22.0 source settles part of the guess: detectors are kept per key, and the key is the wrapped Python function's `__code__` object when it has one, which the docstring calls "a best-effort to preserve global consistency". The v2.22.0 warning text recommends `reduce_retracing=True` for cause (2), where the 2.3 text in the issue named `experimental_relax_shapes=True` ✅[^polyfn-py], now deprecated (§5.1).
 
 ### 6.10 Where the sources disagree
 
 - **Which variables the tape watches.** One passage of the autodiff guide says the tape "will automatically watch a `tf.Variable` but not a `tf.Tensor`", without the trainable condition ✅[^autodiff]. The trainable condition governs: the same guide's section on what the tape watches (§3.6) and the v2.22.0 `tf.Variable` docstring both state it ✅[^variables-py].
 - ⚖️ open conflict — **shapes in conditionals.** The AutoGraph limitations page at v2.22.0 (Rank 1) says that a tensor set conditionally by `tf.cond` or an AutoGraph `if` "must have the same shape and dtype in both branches" ✅[^autograph-limits], and a few lines later (Rank 1, same page) that "Shapes are allowed to be inconsistent in conditionals. The result will be a partially dynamic shape." ✅[^autograph-limits] No other saved source settles it; dtype consistency is stated by both passages (§5.2).
+
+### 6.11 Choosing how to limit retracing
+
+| Option | Effect | Trade-off |
+|---|---|---|
+| Fixed `input_signature` | Constrains the function to one `FunctionType` ✅[^function] | Calls that cannot be dispatched to it throw an error ✅[^function] |
+| `reduce_retracing=True` | Traces more generalized graphs by identifying input supertypes ✅[^function] | Less efficient than setting `input_signature` directly ✅[^function] |
+| Tensor arguments | One trace per dtype and shape (`TraceType`) ✅[^function] | Retraces when dtype or shape changes |
+| Python arguments | Treated as compile-time constants; one trace per value ✅[^api-function] | Only for few distinct values, such as hyperparameters like the number of layers ✅[^api-function] |
 
 ## References
 

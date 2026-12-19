@@ -5,7 +5,7 @@ topic: react/data-fetching
 status: verified
 applies-to: ["@tanstack/react-query v5 (docs marked v5 latest, read 2026-12-16; pending-query streaming since 5.40.0)", "swr 2.x (SWR docs read 2026-12-16; cacheData needs 2.5.0-beta.1 or later)", "RTK Query in @reduxjs/toolkit (docs read 2026-12-16; the pages state no version)", "@apollo/client 4 (docs marked v4 latest, read 2026-12-16)", "@apollo/client-integration-nextjs 0.14.5", "Next.js App Router"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 derived-from: [react/data-fetching/data-fetching-libraries-deep-dive.md]
 tags: [react, nextjs, app-router, server-components, hydration, prefetch, streaming, tanstack-query, swr, apollo-client, invalidation, revalidation]
 ranked-sources: true
@@ -14,7 +14,7 @@ ranked-sources: true
 # A client cache next to the Next.js App Router: which layer owns what
 
 ## Summary
-**TL;DR:** In the App Router a Server Component prefetches into a library client that lives for one request and hands the data to the browser's cache; from then on the browser cache owns that data. React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^tq-ssr]. A mutation therefore has two jobs: invalidate the library's client cache, and refresh what Next.js rendered on the server, which the Next.js docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^next-mutating].
+**TL;DR:** In the App Router a Server Component prefetches into a library client that lives for one request and hands the data to the browser's cache; from then on the browser cache owns that data. React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^tq-ssr]. A mutation therefore touches two layers. For the library's client cache, see How it works, step 8, and the invalidation APIs listed in `react/data-fetching/libraries-compared.md` (Invalidation after a mutation). What Next.js rendered on the server is refreshed the Next.js way, which its docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^next-mutating].
 **Use this when:** you add TanStack Query, SWR or Apollo Client to an App Router app, decide whether a Server Component or a Client Component should render a piece of data, see old data after a mutation or after navigating back, or review where a `QueryClient` is created on the server.
 **Not this doc:** the setup steps for TanStack Query → `react/data-fetching/prefetch-and-hydrate-tanstack-query.md`; the client cache on its own → `react/data-fetching/client-cache-model.md`; Next.js's own Data Cache, Full Route Cache and Router Cache → `nextjs/data-and-caching/`.
 

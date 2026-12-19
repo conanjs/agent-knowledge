@@ -1,0 +1,503 @@
+{
+ "sampled": true,
+ "note": "Patch round 2: the claims written or rewritten after round 1 in the passages shown. round_1_claim names the round-1 claim (in that doc's round-1 group) that a claim replaces, or null for a claim added by a fix (a KB-17 or structure finding, or a sibling cell fixed with the same rule). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "round_1_group": "nextjs/g-data-and-caching-1",
+   "claims": 11,
+   "lines_kept": 21
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "round_1_group": "nextjs/g-data-and-caching-1",
+   "claims": 2,
+   "lines_kept": 2
+  },
+  "D3": {
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "round_1_group": "nextjs/g-data-and-caching-2",
+   "claims": 5,
+   "lines_kept": 7
+  },
+  "D4": {
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "round_1_group": "nextjs/g-data-and-caching-2",
+   "claims": 2,
+   "lines_kept": 2
+  },
+  "D5": {
+   "doc": "knowledge/nextjs/learning-path.md",
+   "round_1_group": "nextjs/g-best-practices-and-learning-path",
+   "claims": 8,
+   "lines_kept": 7
+  },
+  "D6": {
+   "doc": "knowledge/nextjs/best-practices.md",
+   "round_1_group": "nextjs/g-best-practices-and-learning-path",
+   "claims": 1,
+   "lines_kept": 5
+  },
+  "D7": {
+   "doc": "knowledge/nextjs/rendering-and-routing/rendering-modes-and-streaming.md",
+   "round_1_group": "nextjs/g-rendering-and-routing",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D8": {
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "round_1_group": "nextjs/g-rendering-and-routing",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D9": {
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "round_1_group": "nextjs/g-client-cache-connection-and-i18n",
+   "claims": 1,
+   "lines_kept": 7
+  },
+  "D10": {
+   "doc": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md",
+   "round_1_group": "nextjs/g-client-cache-connection-and-i18n",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D11": {
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "round_1_group": "nextjs/g-metadata-and-assets",
+   "claims": 3,
+   "lines_kept": 5
+  },
+  "D12": {
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "round_1_group": "nextjs/g-metadata-and-assets",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D13": {
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "round_1_group": "nextjs/g-metadata-and-assets",
+   "claims": 3,
+   "lines_kept": 4
+  },
+  "D14": {
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "round_1_group": "nextjs/g-build-and-deployment",
+   "claims": 1,
+   "lines_kept": 3
+  }
+ },
+ "sample_size": 41,
+ "claims": [
+  {
+   "id": "D1-P1",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 37,
+   "line": 13,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": null,
+   "claim": "In 16 without Cache Components: fetched once during `next build` if it is reachable before any Request-time API is used; discovered after one, it runs on every request ✅[^D1-prev-model]",
+   "context": "| A `fetch` with no `cache` option | — | In 16 without Cache Components: fetched once during `next build` if it is reachable before any Request-time API is used; discovered after one, it runs on every request ✅[^D1-prev-model] | For a component that requires fresh data on every request: no `use cache`, and a `<Suspense>` boundary with a fallback around it ✅[^D1-caching] |"
+  },
+  {
+   "id": "D1-P2",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 39,
+   "line": 15,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": "D1-S2",
+   "claim": "In 16: pages are not cached by default but are reused during browser back/forward navigation; the duration is set globally with `staleTimes`, or per route with the `stale` property of `cacheLife` (recommended), which requires `cacheComponents` ✅[^D1-glossary] ✅[^D1-cachelife]",
+   "context": "| Page segments in the Client Cache | The guide to 15 words the change as \"no longer reused\" ✅[^D1-upgrade-15] | Not reused on `<Link>` or `useRouter` navigation; still reused on browser back/forward navigation and for shared layouts; `staleTimes` opts pages back in (the guide's example sets `experimental.staleTimes` to `dynamic: 30`, `static: 180`) ✅[^D1-upgrade-15] | In 16: pages are not cached by default but are reused during browser back/forward navigation; the duration is set globally with `staleTimes`, or per route with the `stale` property of `cacheLife` (recommended), which requires `cacheComponents` ✅[^D1-glossary] ✅[^D1-cachelife] |"
+  },
+  {
+   "id": "D1-P3",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 40,
+   "line": 16,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": null,
+   "claim": "In 16: served without a server request during client-side navigation ✅[^D1-glossary]",
+   "context": "| Layouts and loading states in the Client Cache | — | Still cached and reused on navigation ✅[^D1-upgrade-15] | In 16: served without a server request during client-side navigation ✅[^D1-glossary] |"
+  },
+  {
+   "id": "D1-P4",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 41,
+   "line": 17,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": null,
+   "claim": "In 16 without Cache Components: opts the whole route into dynamic rendering ✅[^D1-migrating]",
+   "context": "| Reading `cookies()`, `headers()` or `searchParams` | — | In 16 without Cache Components: opts the whole route into dynamic rendering ✅[^D1-migrating] | Outside a `<Suspense>` boundary it surfaces the blocking-prerender-runtime insight; inside one, the rest of the page prerenders as a static shell ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-P5",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 42,
+   "line": 18,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": null,
+   "claim": "In 16 without Cache Components: available on a Page, Layout or Route Handler ✅[^D1-prev-model]",
+   "context": "| Route segment config `dynamic`, `revalidate`, `fetchCache` | — | In 16 without Cache Components: available on a Page, Layout or Route Handler ✅[^D1-prev-model] | A segment that still exports one of them errors ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-P6",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 43,
+   "line": 19,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": null,
+   "claim": "In 16 without Cache Components: `false`; a heuristic caches the `fetch` requests that set `'force-cache'` or are discovered before a Request-time API is used ✅[^D1-prev-model]",
+   "context": "| Route `revalidate` default | — | In 16 without Cache Components: `false`; a heuristic caches the `fetch` requests that set `'force-cache'` or are discovered before a Request-time API is used ✅[^D1-prev-model] | Replaced by `cacheLife` inside a `use cache` scope ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-P7",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 49,
+   "line": 21,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": "D1-S3",
+   "claim": "In 16 without Cache Components: always rendered on demand and never cached ✅[^D1-prev-model]",
+   "context": "| Pages in development | — | In 16 without Cache Components: always rendered on demand and never cached ✅[^D1-prev-model] | — |"
+  },
+  {
+   "id": "D1-P8",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 67,
+   "line": 23,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": "D1-S4",
+   "claim": "All rows ✅[^D1-cachelife]",
+   "context": "All rows ✅[^D1-cachelife]."
+  },
+  {
+   "id": "D1-P9",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 104,
+   "line": 33,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": null,
+   "claim": "Not available in a Route Handler; use `revalidateTag` there ✅[^D1-migrating] ✅[^D1-revalidate-tag]",
+   "context": "| `updateTag` | Used as `updateTag('posts')` ✅[^D1-migrating] | Not available in a Route Handler; use `revalidateTag` there ✅[^D1-migrating] ✅[^D1-revalidate-tag]. Which Server Functions may call it: the pages differ (Lookup notes) | Expires the tag, so the next request waits for fresh data instead of serving stale content ✅[^D1-migrating] |"
+  },
+  {
+   "id": "D1-P10",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 197,
+   "line": 38,
+   "heading": "## [D1] Catalog",
+   "round_1_claim": null,
+   "claim": "APIs restricted to Server Actions | `refresh` ✅[^D1-next16]",
+   "context": "| APIs restricted to Server Actions | `refresh` ✅[^D1-next16]; for `updateTag` the pages differ on whether any Server Function may call it (Lookup notes) |"
+  },
+  {
+   "id": "D1-P11",
+   "doc": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md",
+   "doc_line": 203,
+   "line": 42,
+   "heading": "## [D1] Lookup notes",
+   "round_1_claim": "D1-S11",
+   "claim": "**A tag over 256 characters is skipped with only a console warning** ✅[^D1-cache-tag]",
+   "context": "- **A tag over 256 characters is skipped with only a console warning** ✅[^D1-cache-tag]: it is never assigned to cached data, so revalidating it does nothing ✅[^D1-revalidate-tag]."
+  },
+  {
+   "id": "D2-P1",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 53,
+   "line": 51,
+   "heading": "## [D2] How it works",
+   "round_1_claim": "D3-S4",
+   "claim": "`<Suspense>` is more granular: content outside the boundary can be shown immediately while the content inside streams in, as long as nothing outside the boundary is awaited first (the sequential case in Edge cases) ✅[^D2-fetching]",
+   "context": "8. **Streaming.** Breaking the page into smaller chunks and progressively sending them from the server to the client is called streaming; there are two ways to use it, a `loading.js` file that wraps a page, and a `<Suspense>` boundary that wraps a component ✅[^D2-fetching]. `loading.js` is nested inside `layout.js` and automatically wraps `page.js` and any children below in a `<Suspense>` boundary ✅[^D2-fetching]. `<Suspense>` is more granular: content outside the boundary can be shown immediately while the content inside streams in, as long as nothing outside the boundary is awaited first (the sequential case in Edge cases) ✅[^D2-fetching]."
+  },
+  {
+   "id": "D2-P2",
+   "doc": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md",
+   "doc_line": 58,
+   "line": 54,
+   "heading": "## [D2] Worked example",
+   "round_1_claim": null,
+   "claim": "A trace of the Fetching Data page's own item example for the URL `/item/42`, not a recorded run ✅[^D2-fetching]",
+   "context": "A trace of the Fetching Data page's own item example for the URL `/item/42`, not a recorded run ✅[^D2-fetching]. `item.tsx` exports the component and a `preload` function next to it; the page calls `preload` before a slower check:"
+  },
+  {
+   "id": "D3-P1",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 65,
+   "line": 61,
+   "heading": "## [D3] How it works",
+   "round_1_claim": null,
+   "claim": "An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^D3-upgrade-16]",
+   "context": "4. **`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^D3-upgrade-16]. The upgrade guide calls it Server Actions-only ✅[^D3-upgrade-16], while the `cacheTag` reference says it is only available inside Server Functions ✅[^D3-cache-tag] (Edge cases). The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^D3-server-actions]."
+  },
+  {
+   "id": "D3-P2",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 65,
+   "line": 61,
+   "heading": "## [D3] How it works",
+   "round_1_claim": null,
+   "claim": "The upgrade guide calls it Server Actions-only ✅[^D3-upgrade-16]",
+   "context": "4. **`updateTag(tag)`.** An API with read-your-writes semantics, called after a mutation: it expires the data and immediately refreshes it within the same request ✅[^D3-upgrade-16]. The upgrade guide calls it Server Actions-only ✅[^D3-upgrade-16], while the `cacheTag` reference says it is only available inside Server Functions ✅[^D3-cache-tag] (Edge cases). The next read, including the route re-render that ships with the action's response, waits for fresh data ✅[^D3-server-actions]."
+  },
+  {
+   "id": "D3-P3",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 85,
+   "line": 65,
+   "heading": "## [D3] Worked example",
+   "round_1_claim": null,
+   "claim": "The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^D3-revalidate-tag] ✅[^D3-migrating]",
+   "context": "**C. The same webhook, when the old data must not be served at all.** The Route Handler calls `revalidateTag('products', { expire: 0 })`: `updateTag` is not available in a Route Handler ✅[^D3-revalidate-tag] ✅[^D3-migrating], and with `{ expire: 0 }` stale content is never served, so the next request is a blocking revalidate ✅[^D3-revalidate-tag]."
+  },
+  {
+   "id": "D3-P4",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 91,
+   "line": 71,
+   "heading": "## [D3] Edge cases",
+   "round_1_claim": null,
+   "claim": "Use `revalidateTag` with a cache profile there ✅[^D3-migrating]",
+   "context": "| `updateTag` in a Route Handler or webhook | It throws ✅[^D3-migrating] | Use `revalidateTag` with a cache profile there ✅[^D3-migrating]; `updateTag` is not available when the invalidation comes from a webhook or another service calling a Route Handler ✅[^D3-revalidate-tag] |"
+  },
+  {
+   "id": "D3-P5",
+   "doc": "knowledge/nextjs/data-and-caching/revalidation.md",
+   "doc_line": 100,
+   "line": 74,
+   "heading": "## [D3] Edge cases",
+   "round_1_claim": "D2-S7",
+   "claim": "It did none of the things that add a re-render to the response ✅[^D3-server-actions]",
+   "context": "| An action that calls none of the invalidation APIs or `refresh`, does not set or delete a cookie, and does not call `redirect` | The response carries only its return value, and the current route is not re-rendered ✅[^D3-server-actions] | It did none of the things that add a re-render to the response ✅[^D3-server-actions] |"
+  },
+  {
+   "id": "D4-P1",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 32,
+   "line": 80,
+   "heading": "## [D4] Steps",
+   "round_1_claim": "D1-S2",
+   "claim": "Steps 1-2 and the block of steps 3-12 follow the order the migration guide gives for migrating by hand: enable, choose an approach, then follow validation ✅[^D4-migrating]",
+   "context": "Steps 1-2 and the block of steps 3-12 follow the order the migration guide gives for migrating by hand: enable, choose an approach, then follow validation ✅[^D4-migrating]. The order inside steps 3-11 is this doc's own; the guide covers them as separate per-key sections."
+  },
+  {
+   "id": "D4-P2",
+   "doc": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md",
+   "doc_line": 85,
+   "line": 82,
+   "heading": "## [D4] Steps",
+   "round_1_claim": "D1-S3",
+   "claim": "Exception: in a route that uses `generateStaticParams` without Partial Prefetching, `await` `params` outside `<Suspense>` to preserve ISR (Incremental Static Regeneration) for unlisted paths ✅[^D4-migrating]",
+   "context": "6. **Move every read of `cookies()`, `headers()` or `searchParams` into a component wrapped in `<Suspense>`.** The rest of the page then prerenders as a static shell and the dynamic part streams in at request time ✅[^D4-migrating]. Pass the `params` or `searchParams` promise to that component as a prop and `await` it there, not at the top of the page ✅[^D4-migrating]. Exception: in a route that uses `generateStaticParams` without Partial Prefetching, `await` `params` outside `<Suspense>` to preserve ISR (Incremental Static Regeneration) for unlisted paths ✅[^D4-migrating]."
+  },
+  {
+   "id": "D5-P1",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 21,
+   "line": 88,
+   "heading": "## [D5] Scope",
+   "round_1_claim": null,
+   "claim": "An API Reference page shows the entries of its own group only, while an error-message page such as blocking-route shows the whole sidebar expanded ✅[^D5-route-msg]",
+   "context": "The map follows the sidebar of nextjs.org/docs as seven saved pages show it on 2026-12-16. The sidebar is labelled \"Using App Router\" and v16.5.2, and has the parts Getting Started (18 pages, from Installation to Upgrading), Guides, API Reference, Glossary, Architecture (Accessibility, Fast Refresh, Next.js Compiler, Supported Browsers) and Community (Contribution Guide, Rspack) ✅[^D5-guides-nav]. The API Reference has the groups Directives, Components, File-system conventions, Functions, Configuration, CLI, Adapters, Edge Runtime and Turbopack ✅[^D5-fc-nav]. An API Reference page shows the entries of its own group only, while an error-message page such as blocking-route shows the whole sidebar expanded ✅[^D5-route-msg]. The entries of Directives, File-system conventions and Functions are copied from three API Reference pages, those of Components from the Image Component page ✅[^D5-comp-nav], those of Configuration from the `staleTimes` page ✅[^D5-config-nav], and those of CLI and Adapters from the blocking-route message page ✅[^D5-route-msg]."
+  },
+  {
+   "id": "D5-P2",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 21,
+   "line": 88,
+   "heading": "## [D5] Scope",
+   "round_1_claim": null,
+   "claim": "The entries of Directives, File-system conventions and Functions are copied from three API Reference pages, those of Components from the Image Component page ✅[^D5-comp-nav]",
+   "context": "The map follows the sidebar of nextjs.org/docs as seven saved pages show it on 2026-12-16. The sidebar is labelled \"Using App Router\" and v16.5.2, and has the parts Getting Started (18 pages, from Installation to Upgrading), Guides, API Reference, Glossary, Architecture (Accessibility, Fast Refresh, Next.js Compiler, Supported Browsers) and Community (Contribution Guide, Rspack) ✅[^D5-guides-nav]. The API Reference has the groups Directives, Components, File-system conventions, Functions, Configuration, CLI, Adapters, Edge Runtime and Turbopack ✅[^D5-fc-nav]. An API Reference page shows the entries of its own group only, while an error-message page such as blocking-route shows the whole sidebar expanded ✅[^D5-route-msg]. The entries of Directives, File-system conventions and Functions are copied from three API Reference pages, those of Components from the Image Component page ✅[^D5-comp-nav], those of Configuration from the `staleTimes` page ✅[^D5-config-nav], and those of CLI and Adapters from the blocking-route message page ✅[^D5-route-msg]."
+  },
+  {
+   "id": "D5-P3",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 21,
+   "line": 88,
+   "heading": "## [D5] Scope",
+   "round_1_claim": null,
+   "claim": "those of Configuration from the `staleTimes` page ✅[^D5-config-nav]",
+   "context": "The map follows the sidebar of nextjs.org/docs as seven saved pages show it on 2026-12-16. The sidebar is labelled \"Using App Router\" and v16.5.2, and has the parts Getting Started (18 pages, from Installation to Upgrading), Guides, API Reference, Glossary, Architecture (Accessibility, Fast Refresh, Next.js Compiler, Supported Browsers) and Community (Contribution Guide, Rspack) ✅[^D5-guides-nav]. The API Reference has the groups Directives, Components, File-system conventions, Functions, Configuration, CLI, Adapters, Edge Runtime and Turbopack ✅[^D5-fc-nav]. An API Reference page shows the entries of its own group only, while an error-message page such as blocking-route shows the whole sidebar expanded ✅[^D5-route-msg]. The entries of Directives, File-system conventions and Functions are copied from three API Reference pages, those of Components from the Image Component page ✅[^D5-comp-nav], those of Configuration from the `staleTimes` page ✅[^D5-config-nav], and those of CLI and Adapters from the blocking-route message page ✅[^D5-route-msg]."
+  },
+  {
+   "id": "D5-P4",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 21,
+   "line": 88,
+   "heading": "## [D5] Scope",
+   "round_1_claim": null,
+   "claim": "and those of CLI and Adapters from the blocking-route message page ✅[^D5-route-msg]",
+   "context": "The map follows the sidebar of nextjs.org/docs as seven saved pages show it on 2026-12-16. The sidebar is labelled \"Using App Router\" and v16.5.2, and has the parts Getting Started (18 pages, from Installation to Upgrading), Guides, API Reference, Glossary, Architecture (Accessibility, Fast Refresh, Next.js Compiler, Supported Browsers) and Community (Contribution Guide, Rspack) ✅[^D5-guides-nav]. The API Reference has the groups Directives, Components, File-system conventions, Functions, Configuration, CLI, Adapters, Edge Runtime and Turbopack ✅[^D5-fc-nav]. An API Reference page shows the entries of its own group only, while an error-message page such as blocking-route shows the whole sidebar expanded ✅[^D5-route-msg]. The entries of Directives, File-system conventions and Functions are copied from three API Reference pages, those of Components from the Image Component page ✅[^D5-comp-nav], those of Configuration from the `staleTimes` page ✅[^D5-config-nav], and those of CLI and Adapters from the blocking-route message page ✅[^D5-route-msg]."
+  },
+  {
+   "id": "D5-P5",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 100,
+   "line": 95,
+   "heading": "## [D5] Catalog",
+   "round_1_claim": null,
+   "claim": "`Font`, `Form Component`, `Image Component`, `Link Component`, `Script Component` ✅[^D5-comp-nav]",
+   "context": "| Components ✅[^D5-fc-nav] | `Font`, `Form Component`, `Image Component`, `Link Component`, `Script Component` ✅[^D5-comp-nav] | The `<Link>` page: `rendering-and-routing/navigation-and-prefetching.md`. The Image Component and Font Module pages: `metadata-and-assets/images-and-fonts.md`, `metadata-and-assets/metadata-images-and-fonts-reference.md`. No other component page was read |"
+  },
+  {
+   "id": "D5-P6",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 103,
+   "line": 97,
+   "heading": "## [D5] Catalog",
+   "round_1_claim": null,
+   "claim": "`next.config.js`, with its options listed from `adapterPath` to `webVitalsAttribution`; then TypeScript and ESLint ✅[^D5-config-nav]",
+   "context": "| Configuration ✅[^D5-fc-nav] | `next.config.js`, with its options listed from `adapterPath` to `webVitalsAttribution`; then TypeScript and ESLint ✅[^D5-config-nav] | The option pages `output`, `reactCompiler`, `deploymentId`, `generateBuildId` and `cacheHandlers`: `build-and-deployment/build-and-config-reference.md`; `staleTimes` and `cacheComponents`: `rendering-and-routing/client-cache-and-request-time-data.md`. Topic only: the `images` keys (from the Image Component page) in `metadata-and-assets/metadata-images-and-fonts-reference.md`, and `htmlLimitedBots` (from the `generateMetadata` page) in `metadata-and-assets/metadata-api-and-files.md`. Options the docs here use without having read their reference page: `partialPrefetching`, `cacheHandler`, `cacheMaxMemorySize`, `cacheLife` profiles, `turbopack`, `experimental.serverActions` |"
+  },
+  {
+   "id": "D5-P7",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 104,
+   "line": 98,
+   "heading": "## [D5] Catalog",
+   "round_1_claim": null,
+   "claim": "`create-next-app`, `next CLI` ✅[^D5-route-msg]",
+   "context": "| CLI ✅[^D5-fc-nav] | `create-next-app`, `next CLI` ✅[^D5-route-msg] | No page read. The flags `--webpack` and `--turbopack` and the `next typegen` command come from the upgrade guide: `build-and-deployment/build-and-config-reference.md`, `rendering-and-routing/rendering-modes-and-streaming.md` |"
+  },
+  {
+   "id": "D5-P8",
+   "doc": "knowledge/nextjs/learning-path.md",
+   "doc_line": 105,
+   "line": 99,
+   "heading": "## [D5] Catalog",
+   "round_1_claim": null,
+   "claim": "Adapters has 13 entries under it, from Configuration and Creating an Adapter to Supported Providers; Edge Runtime and Turbopack have none ✅[^D5-route-msg]",
+   "context": "| Adapters, Edge Runtime, Turbopack ✅[^D5-fc-nav] | Adapters has 13 entries under it, from Configuration and Creating an Adapter to Supported Providers; Edge Runtime and Turbopack have none ✅[^D5-route-msg] | Adapters: topic only, one Trade-offs row in `build-and-deployment/build-outputs-and-self-hosting.md`. Edge Runtime: not yet, beyond the fact that `proxy` cannot use it. Turbopack: topic only, its flags and config key in `build-and-deployment/build-and-config-reference.md` |"
+  },
+  {
+   "id": "D6-P1",
+   "doc": "knowledge/nextjs/best-practices.md",
+   "doc_line": 149,
+   "line": 116,
+   "heading": "## [D6] Lookup notes",
+   "round_1_claim": null,
+   "claim": "The probe behind `XB-44`, run once on Node.js 24.22.1: the guide's `hasLocale` returned `true` for `toString` and `constructor`, and `Object.hasOwn` returned `false` for `toString`, an observation on that runtime ✅[^probe-02]",
+   "context": "- **Single runs, not rules.** The lab behind `XB-42` and `XB-48` (`research/nextjs/lab-gaps-2026-12-16/README.md`, runs A and E, Next.js 16.5.2 with React 19.3.1, `next start` for run E) does not close the open conflicts the docs record on the same subjects: whether a runtime read outside `<Suspense>` is an error or an insight (`rendering-and-routing/client-cache-and-request-time-data.md` §Edge cases), and whether static metadata can be streamed (`metadata-and-assets/metadata-api-and-files.md` §Edge cases). The probe behind `XB-44`, run once on Node.js 24.22.1: the guide's `hasLocale` returned `true` for `toString` and `constructor`, and `Object.hasOwn` returned `false` for `toString`, an observation on that runtime ✅[^probe-02]."
+  },
+  {
+   "id": "D7-P1",
+   "doc": "knowledge/nextjs/rendering-and-routing/rendering-modes-and-streaming.md",
+   "doc_line": 57,
+   "line": 123,
+   "heading": "## [D7] How it works",
+   "round_1_claim": null,
+   "claim": "The two lists differ (`draftMode()` in one, `params` in the other), and both pages introduce theirs with \"These include\" ✅[^D7-gloss] ✅[^D7-caching]",
+   "context": "2. **Which reads need a request.** The glossary lists the Request-time APIs as `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^D7-gloss]. The Caching page lists the *runtime APIs* as `cookies`, `headers`, `searchParams` and `params`, and adds that `generateStaticParams` can prerender specific `params` values at build time ✅[^D7-caching]. The two lists differ (`draftMode()` in one, `params` in the other), and both pages introduce theirs with \"These include\" ✅[^D7-gloss] ✅[^D7-caching]; `nextjs/data-and-caching/caching-layers.md` compares them in its pitfalls section."
+  },
+  {
+   "id": "D8-P1",
+   "doc": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md",
+   "doc_line": 100,
+   "line": 132,
+   "heading": "## [D8] Edge cases",
+   "round_1_claim": "D2-S7",
+   "claim": "The deferred content is rendered at prefetch time; without Partial Prefetching, `\"navigation\"` behaves like `true` ✅[^D8-link]",
+   "context": "| `prefetch=\"navigation\"` with Partial Prefetching enabled, on content that reads request data such as cookies | Each of these prefetches is a server render for one user and one link ✅[^D8-link] | The deferred content is rendered at prefetch time; without Partial Prefetching, `\"navigation\"` behaves like `true` ✅[^D8-link] |"
+  },
+  {
+   "id": "D9-P1",
+   "doc": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md",
+   "doc_line": 104,
+   "line": 144,
+   "heading": "## [D9] Worked example",
+   "round_1_claim": "D1-S4",
+   "claim": "the page segment is cached for a period of 30 seconds ✅[^D9-st]",
+   "context": "| `experimental.staleTimes: { dynamic: 30 }` | The Client Cache behaviour from before Next.js 15 comes back ✅[^D9-n15]: the page segment is cached for a period of 30 seconds ✅[^D9-st] | Unchanged ✅[^D9-st] |"
+  },
+  {
+   "id": "D10-P1",
+   "doc": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md",
+   "doc_line": 134,
+   "line": 159,
+   "heading": "## [D10] Troubleshooting",
+   "round_1_claim": "D2-S6",
+   "claim": "a locale code that is not a dictionary key fails `hasLocale` (on Node.js 24.22.1 the probe returned `false` for `de`; inherited names such as `toString` still pass, row above) ✅[^probe-02]",
+   "context": "| A locale that Proxy accepts renders the not-found UI | The guide's snippets use three locale lists ✅[^D10-i18n]; a locale code that is not a dictionary key fails `hasLocale` (on Node.js 24.22.1 the probe returned `false` for `de`; inherited names such as `toString` still pass, row above) ✅[^probe-02], and the page then calls `notFound()` ✅[^D10-i18n] | Use the same list in `proxy.js`, the dictionary keys and `generateStaticParams` |"
+  },
+  {
+   "id": "D11-P1",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 24,
+   "line": 166,
+   "heading": "## [D11] Scope",
+   "round_1_claim": "D3-S1",
+   "claim": "**Static file versus generated file**: a metadata file can be a plain asset (`icon.png`) or a `.js`, `.ts` or `.tsx` route whose default export produces it (`icon.tsx`) ✅[^D11-meta-files][^D11-og][^D11-icons]",
+   "context": "- **Static file versus generated file**: a metadata file can be a plain asset (`icon.png`) or a `.js`, `.ts` or `.tsx` route whose default export produces it (`icon.tsx`) ✅[^D11-meta-files][^D11-og][^D11-icons], like a printed sign versus a sign printed on demand."
+  },
+  {
+   "id": "D11-P2",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 59,
+   "line": 172,
+   "heading": "## [D11] Catalog",
+   "round_1_claim": null,
+   "claim": "By default at build time and cached, unless it uses request-time APIs or uncached data ✅[^D11-icons]",
+   "context": "| `icon`, `apple-icon` | `Blob`, `ArrayBuffer`, `TypedArray`, `DataView`, `ReadableStream` or `Response` ✅[^D11-icons] | `size` (`{ width, height }`), `contentType` (an image MIME type) ✅[^D11-icons] | By default at build time and cached, unless it uses request-time APIs or uncached data ✅[^D11-icons] |"
+  },
+  {
+   "id": "D11-P3",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 60,
+   "line": 173,
+   "heading": "## [D11] Catalog",
+   "round_1_claim": null,
+   "claim": "By default at build time and cached, unless it uses request-time APIs or uncached data ✅[^D11-og]",
+   "context": "| `opengraph-image`, `twitter-image` | A `Response` ✅[^D11-og] | `alt`, `size`, `contentType` ✅[^D11-og] | By default at build time and cached, unless it uses request-time APIs or uncached data ✅[^D11-og] |"
+  },
+  {
+   "id": "D12-P1",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 67,
+   "line": 180,
+   "heading": "## [D12] How it works",
+   "round_1_claim": "D2-S4",
+   "claim": "generated OG images are, by default, generated at build time and cached unless they use request-time APIs, uncached data or a dynamic config option ✅[^D12-og]",
+   "context": "9. **Metadata files become assets and tags.** Each file convention can be a static file (for example `opengraph-image.jpg`) or a code variant that generates it (for example `opengraph-image.js`); Next.js serves the file, with hashes in production for caching, and updates the head elements with its URL, type and size ✅[^D12-meta-files]. Special Route Handlers such as `sitemap.ts`, `opengraph-image.tsx` and `icon.tsx`, like the other metadata files, are cached by default ✅[^D12-meta-files], and generated OG images are, by default, generated at build time and cached unless they use request-time APIs, uncached data or a dynamic config option ✅[^D12-og]."
+  },
+  {
+   "id": "D13-P1",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 17,
+   "line": 186,
+   "heading": "## [D13] Summary",
+   "round_1_claim": null,
+   "claim": "a font is preloaded only on the routes related to the type of file where it is used ✅[^D13-font]",
+   "context": "**TL;DR:** The `next/image` component extends the HTML `<img>` element for automatic image optimization ✅[^D13-img]: it points the browser at resized and re-encoded copies served from `/_next/image`, only for sources that `next.config.js` allows, and the `sizes` prop decides which widths the browser can pick from ✅[^D13-img]. `next/font` downloads Google fonts at build time and serves every font from your own domain, so the browser sends no requests to Google ✅[^D13-font]; a font is preloaded only on the routes related to the type of file where it is used ✅[^D13-font]."
+  },
+  {
+   "id": "D13-P2",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 102,
+   "line": 192,
+   "heading": "## [D13] Edge cases",
+   "round_1_claim": "D1-S6",
+   "claim": "Preloading follows the type of file where the font is used: page, layout or root layout ✅[^D13-font]",
+   "context": "| A font loaded in one page | Preloaded only on that page's route ✅[^D13-font] | Preloading follows the type of file where the font is used: page, layout or root layout ✅[^D13-font]; a font exported from a font definitions file and imported where needed is preloaded only where it is rendered ✅[^D13-font] |"
+  },
+  {
+   "id": "D13-P3",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 102,
+   "line": 192,
+   "heading": "## [D13] Edge cases",
+   "round_1_claim": null,
+   "claim": "a font exported from a font definitions file and imported where needed is preloaded only where it is rendered ✅[^D13-font]",
+   "context": "| A font loaded in one page | Preloaded only on that page's route ✅[^D13-font] | Preloading follows the type of file where the font is used: page, layout or root layout ✅[^D13-font]; a font exported from a font definitions file and imported where needed is preloaded only where it is rendered ✅[^D13-font] |"
+  },
+  {
+   "id": "D14-P1",
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_line": 115,
+   "line": 201,
+   "heading": "## [D14] Troubleshooting",
+   "round_1_claim": "D4-S6",
+   "claim": "Alpine uses musl libc, the slim image glibc; the README chose slim for compatibility and lists when to consider Alpine instead: image size is critical, the npm packages need no native binaries that depend on glibc, all dependencies were tested with musl libc, or the deployment is security-focused ✅[^D14-docker-readme]",
+   "context": "| Issues with some npm packages after switching the base image to Alpine | Alpine uses musl libc, the slim image glibc; the README chose slim for compatibility and lists when to consider Alpine instead: image size is critical, the npm packages need no native binaries that depend on glibc, all dependencies were tested with musl libc, or the deployment is security-focused ✅[^D14-docker-readme] | Stay on the `slim` tag, or test all dependencies on Alpine first ✅[^D14-docker-readme] |"
+  }
+ ]
+}

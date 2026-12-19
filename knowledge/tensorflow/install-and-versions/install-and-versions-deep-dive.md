@@ -4,7 +4,7 @@ topic: tensorflow/install-and-versions
 status: verified
 last-verified: 2026-12-16
 applies-to: ["tensorflow 2.22.0 (PyPI, uploaded 2026-11-30)", "tensorflow 2.16–2.21 for the release history", "tf-keras (Keras 2)", "ai-edge-litert (LiteRT)"]
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 synthesized-into:
   - { path: tensorflow/install-and-versions/install-tensorflow.md, on: 2026-12-16 }
   - { path: tensorflow/install-and-versions/packages-and-build-configurations.md, on: 2026-12-16 }
@@ -17,7 +17,7 @@ ranked-sources: true
 
 ## Summary
 
-**TL;DR:** TensorFlow is officially released only to PyPI, and each release is tested against one Python range and, for GPU builds, one cuDNN and CUDA pair: for 2.22.0 that is Python 3.10-3.14 with cuDNN 9.10 and CUDA 12.5, or cuDNN 9.12 and CUDA 13.0 in the separate `tensorflow-cuda13` build ✅[^pip][^src]. On Linux and WSL2 (Windows Subsystem for Linux 2), `pip install tensorflow[and-cuda]` pulls the matching NVIDIA libraries; native Windows has had no GPU support since 2.10. Several names changed: `tensorflow-gpu` was removed, Keras 2 lives on as `tf-keras`, and TensorFlow Lite is now LiteRT.
+**TL;DR:** TensorFlow is officially released only to PyPI, and each minor release in the tested build configurations table lists one Python range and, for GPU builds, one cuDNN and CUDA pair: for 2.22.0 that is Python 3.10-3.14 with cuDNN 9.10 and CUDA 12.5, and, for the separate `tensorflow-cuda13` build, Python 3.11-3.14 with cuDNN 9.12 and CUDA 13.0 ✅[^pip][^src]. On Linux and WSL2 (Windows Subsystem for Linux 2), `pip install tensorflow[and-cuda]` pulls the matching NVIDIA libraries; native Windows has had no GPU support after 2.10, the last release with it ✅[^pip]. Several names changed: `tensorflow-gpu` was removed, Keras 2 lives on as `tf-keras`, and TensorFlow Lite is now LiteRT.
 
 **Use this when:** you install or upgrade TensorFlow on Linux, macOS, Windows or WSL2; you pick a Docker image; you see a GPU-not-found or library-mismatch message; you need to know whether a TensorFlow component (Keras 2, TensorFlow Lite, Estimators, Addons, TensorFlow.js) is current, renamed or in maintenance; or you decide how long to stay on an old release.
 
@@ -25,7 +25,7 @@ ranked-sources: true
 
 ## 1. Mental model
 
-**The problem.** A TensorFlow wheel is a compiled build, and the project lists for every release the Python versions, compiler and build tool it was tested with, plus the cuDNN and CUDA versions for GPU builds ✅[^src]. Outside that list you are on a combination nobody tested.
+**The problem.** A TensorFlow wheel is a compiled build, and the project lists for each minor release (one row per version, for example `tensorflow-2.22.0`) the Python versions, compiler and build tool it was tested with, plus the cuDNN and CUDA versions for GPU builds ✅[^src]. Outside that list you are on a combination nobody tested.
 
 **The thesis.** Let pip pick the build. The guide recommends pip "since TensorFlow is only officially released to PyPI", and says not to install TensorFlow with conda, which may not have the latest stable version ✅[^pip]. On Linux and WSL2 the `and-cuda` extra then installs the NVIDIA libraries the release expects (§3.1), so you install only the NVIDIA driver by hand.
 
@@ -43,7 +43,7 @@ ranked-sources: true
 | `tensorflow[and-cuda]` | An optional install method for Linux, added in 2.14, that installs the necessary NVIDIA CUDA libraries through pip, as long as the NVIDIA driver is already installed; aside from the driver, no other pre-existing NVIDIA CUDA packages are necessary ✅[^rel] |
 | `tensorflow-cpu`, `tf-nightly`, `tensorflow_cuda13` | `tensorflow-cpu` is the CPU-only build and `tf-nightly` the preview (nightly) build; for Linux x86, 2.22.0 also has a separate `tensorflow_cuda13` wheel labelled "GPU support (CUDA 13)", listed for Python 3.11 to 3.14 ✅[^pip] |
 | `tensorflow-intel` | Since 2.10, Windows CPU builds for x86/x64 are built, maintained, tested and released by Intel; installing the Windows-native `tensorflow` or `tensorflow-cpu` package installs Intel's `tensorflow-intel` package, provided as-is ✅[^pip] |
-| `tensorflow-gpu`, `tensorflow-macos` | Retired. 2.12 removed `tensorflow-gpu` and `tf-nightly-gpu` and replaced them with packages that direct users to switch to `tensorflow` or `tf-nightly`; the 2.16.1 notes tell Apple Silicon users who installed `tensorflow-macos` to use `pip install tensorflow` from now on ✅[^rel] |
+| `tensorflow-gpu`, `tensorflow-macos` | `tensorflow-gpu` removed; `tensorflow-macos` superseded. 2.12 removed `tensorflow-gpu` and `tf-nightly-gpu` and replaced them with packages that direct users to switch to `tensorflow` or `tf-nightly`; the 2.16.1 notes tell Apple Silicon users who installed `tensorflow-macos` to use `pip install tensorflow` from now on ✅[^rel] |
 
 ### 2.2 The Keras family
 
@@ -86,6 +86,8 @@ ranked-sources: true
 3. The images live in the `tensorflow/tensorflow` Docker Hub repository and are tested for each release: `latest` is the latest CPU release, `nightly` the unstable nightly, a version tag pins a release, and each tag has `-gpu` and `-jupyter` variants that can be combined, such as `latest-gpu-jupyter` ✅[^docker].
 
 ## 4. Worked examples
+
+The blocks below repeat the cited guides' commands and described outputs; no run output was captured in this research run.
 
 ### 4.1 Linux or WSL2 with an NVIDIA GPU
 
@@ -185,13 +187,13 @@ On Windows, the tested CPU configuration of 2.22.0 is Python 3.10-3.14, CLANG 18
 | Estimators | The `tf.estimator` API was removed in 2.16.1 ✅[^rel] |
 | TensorFlow Addons | Ended development and entered a minimal maintenance and release mode until a planned end of life in May 2024; the repository was archived by the owner on Mar 11, 2026 and is read-only ✅[^addons] |
 | TensorFlow.js | The releases page marks `tfjs-v4.22.0` as Latest, released "21 Oct" (the page shows no year), and its Core notes list only the monorepo version bump and documentation typo fixes ✅[^tfjs] |
-| `ai-edge-litert` | Needs Python 3.11 or later: the LiteRT Python packages are dropping Python 3.10 ✅[^litertmig] |
+| `ai-edge-litert` | The migration guide says to use Python 3.11 or later; the LiteRT Python packages are dropping Python 3.10 ✅[^litertmig] |
 
 ## 6. Trade-offs, pitfalls & misconceptions
 
 ### 6.1 Six misconceptions
 
-**Misconception 1: "`pip install tensorflow` gives GPU support on native Windows."** This is false for every release after 2.10. TensorFlow 2.10 was the last release that supported GPU on native Windows; the guide's Windows GPU recipe pins `tensorflow<2.11` with the comment "Anything above 2.10 is not supported on the GPU on Windows Native", and the Windows-native `tensorflow` package installs Intel's CPU build, `tensorflow-intel` ✅[^pip]. The harm: a Windows user who expects the GPU gets a CPU-only TensorFlow. Do instead: install TensorFlow in WSL2 with `tensorflow[and-cuda]` (§3.3), or stay on native Windows with `tensorflow-cpu` and the optional TensorFlow-DirectML-Plugin. The README at v2.22.0 still says the current release "includes support for CUDA-enabled GPU cards (Ubuntu and Windows)" ✅[^readme]; the install guide, the Windows source guide and the 2.11.1 notes all say otherwise, so that README line is out of date.
+**Misconception 1: "`pip install tensorflow` gives GPU support on native Windows."** This is false for every release after 2.10. TensorFlow 2.10 was the last release that supported GPU on native Windows; the guide's Windows GPU recipe pins `tensorflow<2.11` with the comment "Anything above 2.10 is not supported on the GPU on Windows Native", and the Windows-native `tensorflow` package installs Intel's CPU build, `tensorflow-intel` ✅[^pip]. The harm: a Windows user who expects the GPU gets a CPU-only TensorFlow. Do instead: install TensorFlow in WSL2 with `tensorflow[and-cuda]` (§3.3), or stay on native Windows with `tensorflow-cpu` and the optional TensorFlow-DirectML-Plugin. The README at v2.22.0 still says the current release "includes support for CUDA-enabled GPU cards (Ubuntu and Windows)" ✅[^readme], and the pip guide itself still carries the stale note "GPU support is available for Ubuntu and Windows with CUDA®-enabled cards." under System requirements ✅[^pip]; the rest of the install guide, the Windows source guide and the 2.11.1 notes all say otherwise, so both lines are out of date.
 
 **Misconception 2: "Any CUDA version works."** False: each GPU release is tested with one cuDNN and CUDA pair (§5.1), and the `and-cuda` extra of 2.22.0 accepts only CUDA 12 packages below 13.0 and cuDNN 9 from `9.10.2.21` ✅[^pypi]. The harm: the guide names a conflict with the existing system CUDA installation as the most likely cause of a failed GPU check (§3.2), and in GitHub issue 62412 a TensorFlow 2.19 GPU image tried to load cuDNN 9 (`libcudnn.so.9`) while the image shipped cuDNN 8, so TensorFlow printed "Cannot dlopen some GPU libraries" and skipped registering the GPU devices ✅[^issue62412]. Do instead: on Linux and WSL2 let `tensorflow[and-cuda]` install the CUDA libraries, or use a `-gpu` Docker image, which needs only the host driver (§3.4).
 
@@ -205,10 +207,10 @@ On Windows, the tested CPU configuration of 2.22.0 is Python 3.10-3.14, CLANG 18
 
 ### 6.2 Other install pitfalls
 
-- **A `==X.Y.Z` pin can miss a `.post1` fix.** TensorFlow 2.15.0 requested `tensorrt` packages that pip could not find, so `pip install tensorflow[and-cuda]` installed 2.14 instead or failed with an installation error; 2.15.0.post1 fixed it for Linux x86_64, but `tensorflow[and-cuda]==2.15.0` does not install the fix: use `==2.15.0.post1` or `==2.15.*` ✅[^rel].
+- **A `==X.Y.Z` pin can miss a `.post1` fix.** TensorFlow 2.15.0 requested `tensorrt` packages that cannot be found unless the user installs them beforehand or provides additional installation flags, so `pip install tensorflow[and-cuda]` installed 2.14 instead or failed with an installation error; 2.15.0.post1 fixed it for Linux x86_64, but `tensorflow[and-cuda]==2.15.0` does not install the fix: use `==2.15.0.post1` or `==2.15.*` ✅[^rel].
 - **Old GPUs and PTX.** The packages contain no PTX code except for the latest supported CUDA architecture, so TensorFlow fails to load on older GPUs when `CUDA_FORCE_PTX_JIT=1` is set; the error "Status: device kernel image is invalid" means the package has no PTX for your architecture ✅[^pip].
 - **A GPU image that does not see the GPU.** In issue 62412, the `2.15.0-gpu-jupyter` image printed "Could not find cuda drivers on your machine, GPU will not be used." and returned an empty device list while `nvidia-smi` reported the GPU, and the same machine worked with a TF 2.14 image ✅[^issue62412].
-- **Python 3.10 is fine for TensorFlow 2.22 but not for LiteRT.** TensorFlow 2.22.0 accepts Python 3.10 (§3.1), while `ai-edge-litert` needs 3.11 or later (§5.5), so a project that uses both needs Python 3.11 or later.
+- **Python 3.10 is fine for TensorFlow 2.22, while LiteRT tells users to move to 3.11+.** TensorFlow 2.22.0 accepts Python 3.10 (§3.1), while the migration guide says to use Python 3.11 or later with `ai-edge-litert` because the LiteRT Python packages are dropping Python 3.10 (§5.5).
 
 ### 6.3 Conflicts between the project's own pages
 

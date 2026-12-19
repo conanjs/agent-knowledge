@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: how-to
 topic: pytorch/distributed
 status: verified
-applies-to: ["PyTorch 2.15 (docs 2.15, source tag v2.15.0, tutorials 2.15.0+cu132)", "pytorch/examples at commit a308b4e, pytorch/tutorials at commit 046a3f3", "CPU lab of 2026-12-16: PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64"]
-last-verified: 2026-12-16
-last-updated: 2026-12-16
+applies-to: ["PyTorch 2.15 (docs 2.15, source tag v2.15.0, tutorials 2.15.0+cu132)", "pytorch/examples at commit a308b4e, pytorch/tutorials at commit 046a3f3", "CPU lab of 2026-12-16: PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64", "GPU lab of 2026-12-19: PyTorch 2.15.0+cu132 (NCCL 2.30.7), Python 3.12.3, Ubuntu 24.04 on WSL2, one NVIDIA GeForce GTX 1650 Ti shared by 2 processes"]
+last-verified: 2026-12-19
+last-updated: 2026-12-19
 tags: [pytorch, distributed, ddp, torchrun, init_process_group, local-rank, distributedsampler, set-epoch, snapshot, checkpoint, map-location, destroy_process_group, syncbatchnorm]
 derived-from: [pytorch/distributed/distributed-deep-dive.md]
 ranked-sources: true
@@ -29,7 +29,7 @@ You need:
 - The `nccl` backend (NCCL is NVIDIA's collective communications library), which the script below names. By default for Linux, the Gloo and NCCL backends are built and included in PyTorch distributed, NCCL only when building with CUDA ✅[^dist]. On Windows the package supports only the Gloo backend, as a comment in the tutorial code says ✅[^tut].
 - A single-GPU script that already works.
 
-**Evidence.** These steps are the ones the official tutorials and the example script `multigpu_torchrun.py` show. No multi-process or multi-GPU run was made for this doc, and the tutorials show no printed output of a real run; the expected output under Verify is read from the script's `print` calls.
+**Evidence.** These steps are the ones the official tutorials and the example script `multigpu_torchrun.py` show. That script was not run, and the tutorials show no printed output of a real run; the expected output under Verify is read from the script's `print` calls. The GPU lab of 2026-12-19 ran a shorter script with steps 3 and 7 (with device 0 for both processes in place of `LOCAL_RANK`, since the machine had one GPU), 8, 9, 10 and 12, as 2 processes started by `torchrun`; it ran with `gloo`, and with `nccl` only once `NCCL_MULTI_RANK_GPU_ENABLE=1` was set (Troubleshooting) ✅[^gpulab]. No multi-GPU run stands behind this doc.
 
 ## Steps
 1. **Keep one `main()` entry point.** With `torchrun` you do not call `mp.spawn` in the script and you do not set environment variables or pass the rank and world size explicitly; the same script can then run in non-distributed, single-node and multi-node setups ✅[^ft].
@@ -103,11 +103,12 @@ You need:
 15. **Optional: get tracebacks in the error summary.** Decorate the entry point with `@record` from `torch.distributed.elastic.multiprocessing.errors`; if it is not decorated, the summary `torchrun` prints on worker errors contains only the exit code ✅[^torchrun].
 
 ## Verify
-No run was made for this doc: the lines below are what the example script's `print` calls produce by its code ✅[^script].
+The example script was not run: the first three bullets below are what its `print` calls produce by its code ✅[^script]. The fourth bullet was run in the GPU lab's shorter script.
 
 - **During training.** Every process prints one line per epoch in the format `[GPU{gpu_id}] Epoch {epoch} | Batchsize: {b_sz} | Steps: {len(train_data)}`, where `gpu_id` is the process's `LOCAL_RANK` and `b_sz` is the length of the first batch ✅[^script]. With the command of step 13, expect four such lines per epoch, one for each of GPU 0 to GPU 3.
 - **Snapshots.** Only the process whose `LOCAL_RANK` is 0 prints `Epoch {epoch} | Training snapshot saved at snapshot.pt`, when `epoch % save_every == 0` ✅[^script]: with `50 10`, that is at epochs 0, 10, 20, 30 and 40.
 - **Resume.** Run the same command again while `snapshot.pt` exists: each process prints `Loading snapshot` and then `Resuming training from snapshot at Epoch {epochs_run}` ✅[^script]. On a failure, `torchrun` itself terminates all the processes and restarts them, and each one loads the last saved snapshot the same way ✅[^ft].
+- **The ranks agree.** Print `model.module.weight.grad.sum()` (any parameter) after `backward()` on every rank: the values should be the same on every rank, while the losses may differ (`pytorch/distributed/distributed-data-parallel.md`, step 6 of How it works). In the GPU lab both ranks printed 19.617468 after the last step of the first epoch, with local losses of 0.1299 and 0.6187, and both ended with the weight sum -0.038818 ✅[^gpulab].
 - **Who am I.** Inside the script, `torch.distributed.get_rank()` returns the rank of the current process and `get_world_size()` the number of processes in the group ✅[^dist].
 - **Are the ranks in step.** Set `TORCH_CPP_LOG_LEVEL=INFO` and `TORCH_DISTRIBUTED_DEBUG=DETAIL` for one debugging run: it triggers additional consistency and synchronization checks on every collective call, and may impact performance ✅[^dist].
 
@@ -121,9 +122,9 @@ No run was made for this doc: the lines below are what the example script's `pri
 | After a resume, all processes on one machine use the same devices | `torch.load` without `map_location` first loads to the CPU and then copies each parameter to where it was saved ✅[^tut] | Pass `map_location` for this process's device (step 6). When a process saves and others load in the same run, also make sure no process starts loading before the saving is finished; the tutorial calls `dist.barrier()` after the save and maps `{f'{acc}:0': f'{acc}:{rank}'}` ✅[^tut] |
 | `RuntimeError` about missing or unexpected keys when a plain model loads a DDP checkpoint | The DDP state dict carries the prefix `module.` ✅[^ddp-api]. In the lab run, a model wrapped in `nn.DataParallel` printed `wrapped keys: ['module.lin.weight', 'module.lin.bias']` and loading that state dict into the bare model raised `RuntimeError` ✅[^lab] | Save `model.module.state_dict()` (step 11), or apply `consume_prefix_in_state_dict_if_present()` to strip the prefix before loading ✅[^ddp-api]. A forum reply confirms the idiom: save on rank 0, load on all ranks when resuming ✅[^forum-ckpt] |
 | `RuntimeError: Expected to have finished reduction in the prior iteration before starting a new one` | The module has parameters that were not used in producing the loss ✅[^dist] | Pass `find_unused_parameters=True` to DDP and make sure all `forward` outputs take part in the loss, as the message itself says; `TORCH_DISTRIBUTED_DEBUG=INFO` makes the crash log name the unused parameters ✅[^dist] |
-| The data comes in the same order every epoch | `set_epoch()` is not called ✅[^sampler]. A forum user had seen examples that skip it ✅[^forum-epoch] | Step 9 |
+| The data comes in the same order every epoch | `set_epoch()` is not called ✅[^sampler]. A forum user had seen examples that skip it ✅[^forum-epoch]. In the GPU lab without the call, rank 0 got the indices `[4, 7, 2, 1]` in three epochs in a row ✅[^gpulab] | Step 9 |
 | Deadlocks with a multi-worker `DataLoader` under `nccl`, or `gloo` over InfiniBand | Those backends are not fork safe ✅[^ddp-api] | Change the multiprocessing start method to `forkserver` or `spawn` ✅[^ddp-api] |
-| Deadlock or an NCCL "invalid usage" error with several processes per machine | Processes share a GPU: with `nccl`, each process must have exclusive access to every GPU it uses ✅[^dist] | One GPU per process; keep `--nproc_per_node` at or below the number of GPUs ✅[^torchrun] |
+| Deadlock or an NCCL "invalid usage" error with several processes per machine | Processes share a GPU: with `nccl`, each process must have exclusive access to every GPU it uses ✅[^dist]. In the GPU lab, 2 processes on one GPU failed inside `init_process_group(backend="nccl")` with `RuntimeError: Failed to initialize NCCL communicator: invalid usage (run with NCCL_DEBUG=WARN for details)` ✅[^gpulab]; the NCCL warning behind it is quoted in `pytorch/distributed/distributed-data-parallel.md` (Edge cases) | One GPU per process; keep `--nproc_per_node` at or below the number of GPUs ✅[^torchrun]. To test the script on one GPU, `gloo` with device 0 for every process ran in the GPU lab ✅[^gpulab]; NCCL's experimental switch for several ranks on one GPU, and its risk, are in the same Edge cases row |
 | `ValueError: SyncBatchNorm expected input tensor to be on GPU or XPU or …` | A synchronizing forward of `SyncBatchNorm` received an input that is not on a `cuda`, `hpu`, `xpu` or PrivateUse1 device ✅[^sbn-src] | Move the input to the process's GPU; `SyncBatchNorm` currently supports only DDP with a single GPU per process ✅[^sbn] |
 | The job hangs on exit | Not all ranks of a process group called `destroy_process_group()` within the timeout; `ProcessGroupNCCL`'s destructor calls `ncclCommAbort`, which must be called collectively ✅[^dist] | Step 12, on every rank ✅[^dist] |
 | `error: unrecognized arguments: --local-rank=<rank>` | Since 2.0.0 `torchrun` passes `--local-rank=<rank>` to the script, and the script's parser only knows `--local_rank` ✅[^torchrun] | `parser.add_argument("--local-rank", "--local_rank", type=int)` ✅[^torchrun] |
@@ -141,10 +142,11 @@ No run was made for this doc: the lines below are what the example script's `pri
 - Structure `main()` as load snapshot, initialize, train, so that a `torchrun` restart resumes by itself.
 
 ## Verification status
-- Verified: 90 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 95 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
 - `research/pytorch/lab-2026-12-16/` — CPU lab of 2026-12-16 (PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64); `out/p07_saving.txt` holds this run. [^lab]
+- `research/pytorch/gpu-lab-2026-12-19/` — GPU lab of 2026-12-19 (PyTorch 2.15.0+cu132, NCCL 2.30.7, Python 3.12.3, Ubuntu 24.04 on WSL2, one NVIDIA GeForce GTX 1650 Ti), one run per backend: `g05_ddp.py` with 2 processes started by `torchrun` on the one GPU (`out/g05_ddp_gloo.txt`, `out/g05_ddp_nccl.txt`, `out/g05_ddp_nccl_legacy.txt`, `out/g05_ddp_nccl_multi_rank_gpu.txt`) and `g06_default_backend.py` with 1 process (`out/g06_default_backend.txt`). [^gpulab]
 - [Distributed communication package - torch.distributed](https://docs.pytorch.org/docs/2.15/distributed.html) — PyTorch, 2026 (2.15). Rank 1. Backs: `env://` initialization, blocking, builds, timeout, shutdown, exclusive GPU access, the unused-parameter error, debugging aids. [^dist]
 - [DistributedDataParallel](https://docs.pytorch.org/docs/2.15/generated/torch.nn.parallel.DistributedDataParallel.html) — PyTorch, 2026 (2.15). Rank 1. Backs: initialization recipe, `device_id`, `output_device` default, `map_location`, the `module.` prefix, `join`, start methods. [^ddp-api]
 - [torchrun (Elastic Launch)](https://docs.pytorch.org/docs/2.15/elastic/run.html) — PyTorch, 2026 (2.15). Rank 1. Backs: environment variables, processes per node, `device_ids` rule, `--local-rank`, ports, logging, `@record`, rank stability. [^torchrun]

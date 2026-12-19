@@ -126,7 +126,7 @@ All eight runs finished; each deep dive was synthesized into typed docs, and the
 |---|---|---|---|---|
 | R1 fundamentals | PASS round 1, 4.5 | verified | 3 | 743,915 |
 | R2 geometry-and-materials | PASS round 1, 4.25 | verified | 4 | 813,768 |
-| R3 textures-color-and-assets | FAIL rounds 1–3 (4.0, 3.75, 4.25) | draft, 3 ⚠️ with a Known issues line | 3 | ~1,250,800 |
+| R3 textures-color-and-assets | FAIL rounds 1–3 (4.0, 3.75, 4.25); round 4 PASS 4.5 (2026-12-19, T-swtdwt) | verified after round 4 (was draft, 3 ⚠️ with a Known issues line) | 3 | ~1,250,800 |
 | R4 animation-and-interaction | PASS round 3, 4.5 | verified | 3 | 1,154,163 |
 | R5 renderers-and-tsl | PASS round 2, 4.5 | verified | 4 | 969,979 |
 | R6 post-processing | PASS round 2, 4.5 | verified | 3 | 935,820 |

@@ -3,8 +3,10 @@ schema: deep-dive/v1
 topic: vue/typescript
 status: draft
 applies-to: ["vue 3.5.47 (source read at tag v3.5.47)", "vue-tsc and Vue Language Tools 3.4.2 (tag v3.4.2)", "create-vue v3.20261210.0"]
-last-updated: 2026-12-16
-synthesized-into: []
+last-updated: 2026-12-19
+synthesized-into:
+  - { path: vue/typescript/typing-components.md, on: 2026-12-19 }
+  - { path: vue/typescript/type-checking-with-vue-tsc.md, on: 2026-12-19 }
 tags: [vue, typescript, vue-tsc, volar, language-tools, defineProps, defineEmits, defineModel, defineSlots, generic-components, injectionkey, template-refs, module-augmentation, tsconfig]
 ranked-sources: true
 ---
@@ -15,7 +17,6 @@ ranked-sources: true
 
 **TL;DR:** In a Vite project the dev server and the bundler only transpile TypeScript and do not type-check, so the guide relies on the IDE and on `vue-tsc`, a wrapper around `tsc` that also understands `.vue` files ✅[^ov]. Separately, the SFC compiler reads the type argument of `defineProps<...>()` and similar macros to generate runtime props by syntax-tree (AST) analysis, not by real type analysis, which is why some types (such as a conditional type for the whole props object) are not supported there ✅[^ss].
 **Use this when:** setting up `tsconfig.json` and a type-check script for a Vue 3.5 project; typing props, emits, `v-model`, slots, refs, `computed`, provide/inject, template refs or event handlers; writing a generic component; adding global properties, components or directives to Vue's types; or reading a compiler error such as "Unresolvable type reference or unsupported built-in utility type".
-**Known issues:** the judge's last round (round 3 of 3) failed the doc on three claims, now marked ⚠️ unverified: the version note on `ExtractPropTypes` (section 2.3), a dropped condition in the "Failed to resolve extends base type" rule (section 5.3), and which message a missing TypeScript produces (section 6).
 **Depth:** the two consumers of types in a Vue project (the SFC compiler and the language tools), the resolver in `compiler-sfc` at `v3.5.47` (what it can resolve, what it raises), how `vue-tsc` 3.4.2 wraps `tsc`, the `tsconfig` options the guide names, every typed macro and Composition API function the request covers with the guide's examples, the `create-vue` layout, augmentation rules, and the misconceptions recorded in the guide, the changelogs and issues. Runtime behaviour of props, emits, slots and refs is out of scope (see Related).
 
 ## 1. Mental model
@@ -64,7 +65,7 @@ ranked-sources: true
 | `PropType<T>` | Annotates a prop with a more advanced type in runtime props declarations |
 | `MaybeRef<T>` (3.3+) | Alias for `T \| Ref<T>`, for composable arguments |
 | `MaybeRefOrGetter<T>` (3.3+) | Alias for `T \| Ref<T> \| (() => T)`, for composable arguments |
-| `ExtractPropTypes<T>` / `ExtractPublicPropTypes<T>` (3.3+) | Prop types from a runtime props object: internal facing (boolean and defaulted props always defined) versus public facing (what a parent may pass) ⚠️ unverified: the Utility Types page marks only `ExtractPublicPropTypes` as 3.3+, so the "(3.3+)" here should not be read as applying to `ExtractPropTypes` |
+| `ExtractPropTypes<T>` / `ExtractPublicPropTypes<T>` (the latter 3.3+) | Prop types from a runtime props object: internal facing (boolean and defaulted props always defined) versus public facing (what a parent may pass) |
 | `InjectionKey<T>` | A generic type extending `Symbol` that syncs the injected value's type between provider and consumer |
 | `ComponentInstance<T>` | Instance type of a component; its doc comment says it works with all valid component definition types and is meant to replace `InstanceType<typeof Comp>`, which only works for constructor-based definitions |
 | `ComponentCustomProperties`, `ComponentCustomProps`, `GlobalComponents`, `GlobalDirectives` | Interfaces you augment: custom global instance properties, extra TSX props, globally registered components, global directives |
@@ -134,12 +135,20 @@ The guide recommends placing the key in a separate file so several components ca
 ### 4.4 Template refs and event handlers
 
 - With Vue 3.5 and `@vue/language-tools` 2.1, in SFCs the type of a ref created by `useTemplateRef()` can be inferred automatically for static refs from the element or component its `ref` attribute is on; where it cannot (for example non-SFC usage or dynamic components), pass the type as the generic argument, for example `useTemplateRef<HTMLInputElement>('el')` ✅[^ca].
-- For an imported component, the guide takes `InstanceType<typeof Foo>`; for a generic component such as `MyGenericModal`, `InstanceType` does not work and `ComponentExposed<typeof MyGenericModal>` from `vue-component-type-helpers` is used, after which `modal.value?.open('newValue')` type-checks ✅[^ca].
+- For an imported component, the guide takes `InstanceType<typeof Foo>`; for a generic component such as `MyGenericModal`, `InstanceType` does not work and `ComponentExposed<typeof MyGenericModal>` from `vue-component-type-helpers` is used, after which `modal.value?.open('newValue')` type-checks ✅[^ca]. In the lab, `Generic.vue` (`generic="T"`, `defineExpose({ count: 1 })`) and a parent with `const g = useTemplateRef<ComponentExposed<typeof Generic>>('g')` and `const count: number | undefined = g.value?.count` gave no error with `vue-tsc` 3.4.2 ✅[^lab].
 - An untyped handler parameter `function handleChange(event)` is implicitly `any`, an error under `"strict": true` or `"noImplicitAny": true`; the guide recommends `function handleChange(event: Event)` with `(event.target as HTMLInputElement).value` ✅[^ca].
 
 ### 4.5 A type error in a template
 
 With `let x: string | number = 1`, the template `{{ x.toFixed(2) }}` is an error because `x` could be a string; the inline cast `{{ (x as number).toFixed(2) }}` works around it ✅[^ov].
+
+A lab run of the same kind of error: `Parent.vue` declares `const n = ref<string>('a')` and its template has `<p>{{ n.toFixed(2) }}</p>` on line 13. With `vue-tsc` 3.4.2 and TypeScript 6.0.3, `npx vue-tsc --noEmit -p ts/tsconfig.json` printed one line and exited with code 2 ✅[^lab]:
+
+```text
+ts/src/Parent.vue(13,11): error TS2551: Property 'toFixed' does not exist on type 'string'. Did you mean 'fixed'?
+```
+
+The same project with `"strictTemplates": true` in `vueCompilerOptions` also reported `<Child msg="hi" unknown-prop="x" @unknown-event="() => {}" />`, for a child that declares only a `msg` prop and a `done` event: two `error TS2353: Object literal may only specify known properties` lines, for `'unknownProp'` and for `'onUnknownEvent'`. With `"strictTemplates": false` neither was reported ✅[^lab].
 
 ### 4.6 The `create-vue` scaffold
 
@@ -160,7 +169,18 @@ declare module 'vue' {
 }
 ```
 
-This is the guide's working form; the same block without `export {}` "does not work, overwrites the original types" ✅[^oa].
+This is the guide's working form; the same block without `export {}` "does not work, overwrites the original types" ✅[^oa]. In the lab, removing `export {}` from such a file made `vue-tsc` 3.4.2 print `error TS2305: Module '"vue"' has no exported member 'ref'.` and the same for `useTemplateRef`, at the `import` line of `Parent.vue` ✅[^lab].
+
+### 4.8 What the SFC compiler emits for type-based props
+
+A lab script compiled `<script setup lang="ts">` with `defineProps<{ foo: string; bar?: number; cb: () => void; b: boolean }>()` through `compileScript` of `@vue/compiler-sfc` 3.5.47 and printed the `props` option ✅[^lab]:
+
+| `isProd` | Printed `props` option |
+|---|---|
+| `false` | `{ foo: { type: String, required: true }, bar: { type: Number, required: false }, cb: { type: Function, required: true }, b: { type: Boolean, required: true } }` |
+| `true` | `{ foo: {}, bar: {}, cb: { type: Function }, b: { type: Boolean } }` |
+
+The same script gave `{ a: { type: null, required: true } }` for `defineProps<{ a: C<string> }>()` with a conditional type `C`, and the error `[@vue/compiler-sfc] Unresolvable type: TSConditionalType` when the whole props type was `C<string>` ✅[^lab]. Both outputs match the rules in section 3.1 (steps 4 and 5) and the pitfall on complex types in section 6.
 
 ## 5. Reference & invariants
 
@@ -187,7 +207,7 @@ This is the guide's working form; the same block without `export {}` "does not w
 - Since 3.3 the type parameter may reference imported types and a limited set of complex types; a conditional type may be the type of a single prop but not of the entire props object. The props type may come from a relative import, a path alias or `node_modules`; the guide says this feature requires TypeScript to be a peer dependency of Vue ✅[^ca].
 - `withDefaults`: its first argument must be a `defineProps` call, it only works with type-based `defineProps`, and its second argument is required ✅[^dp]. It type-checks the defaults and removes the optional flag from props that have a default; with it, defaults of mutable reference types (arrays, objects) should be wrapped in functions so each instance gets its own copy, which destructure defaults do not need ✅[^ca]. In 3.4 and below it is needed for defaults with type-based props; in 3.5+ destructure defaults work instead ✅[^ss].
 - `defineSlots()` accepts only a type parameter, no runtime arguments; the first argument of each slot function types that slot's props; the return type is currently ignored ✅[^ss].
-- When the props type is resolved, an interface whose `extends` base cannot be resolved raises "Failed to resolve extends base type" (during runtime type inference of a single prop the failure is silenced), which suggests `interface Props extends /* @vue-ignore */ Base {}` and notes that the base's properties are then treated as fallthrough attrs at runtime ⚠️ unverified: the error text offers `/* @vue-ignore */` only for code that worked in 3.2, a condition this sentence leaves out.
+- When the props type is resolved, an interface whose `extends` base cannot be resolved raises "Failed to resolve extends base type" (during runtime type inference of a single prop the failure is silenced). The message says that if the code previously worked in 3.2, adding `/* @vue-ignore */` before the base (`interface Props extends /* @vue-ignore */ Base {}`) makes the compiler ignore that extend, and notes that both in 3.2 and with the ignore the base's properties are treated as fallthrough attrs at runtime ✅[^rt].
 
 ### 5.4 Typing the Composition API ✅[^ca]
 
@@ -214,7 +234,7 @@ This is the guide's working form; the same block without `export {}` "does not w
 
 **Pitfall: complex types and silent loss of runtime checks.** Any type node the resolver does not handle raises "Unresolvable type: <node type>", so a conditional type for the whole props object fails the compile. For a single prop the same type compiles, but the prop gets no runtime check, because per-prop inference fails softly ✅[^rt].
 
-**Pitfall: TypeScript missing for imported types.** Without TypeScript, a module import in a props type fails with "Failed to resolve import source … TypeScript is required as a peer dep for vue in order to support resolving types from module imports."; when TypeScript cannot be found (a "Cannot find module" error), the message asks for TypeScript "installed as a project dependency", and other load failures read "Failed to load TypeScript for resolving imported types." ⚠️ unverified: in the source the "peer dep" message appears only when no TypeScript loader is registered; with a loader, a missing TypeScript gives the "project dependency" message instead. The `<script setup>` API page words it as imported types being resolved provided TypeScript is installed as a peer dependency ✅[^ss]. A resolver alias set in the build tool must also be configured for TypeScript in `compilerOptions.paths` ✅[^ov].
+**Pitfall: TypeScript missing for imported types.** A module or aliased import in a props type needs TypeScript, and which error a missing TypeScript produces depends on whether a TypeScript loader was registered with the compiler's `registerTS()` (marked `@private` in the source). With no loader registered, the import fails with "Failed to resolve import source … TypeScript is required as a peer dep for vue in order to support resolving types from module imports." With a loader registered, a "Cannot find module" error while loading TypeScript becomes "Failed to load TypeScript, which is required for resolving imported types. Please make sure "TypeScript" is installed as a project dependency.", and any other load failure "Failed to load TypeScript for resolving imported types." ✅[^rt]. A relative import takes the fast path instead (section 3.1, step 2): in the lab, with `@vue/compiler-sfc` 3.5.47 given only an `fs` option, a props type imported from `./types` compiled to the same props before and after `registerTS` ✅[^lab]. The `<script setup>` API page words it as imported types being resolved provided TypeScript is installed as a peer dependency ✅[^ss]. A resolver alias set in the build tool must also be configured for TypeScript in `compilerOptions.paths` ✅[^ov].
 
 **Misconception: "`reactive<T>()` is the way to type a reactive object."** The guide does not recommend the generic argument of `reactive()`, because the returned type, which unwraps nested refs, differs from the generic argument type; that mismatch is the harm. Do instead: annotate the variable, `const book: Book = reactive(...)` ✅[^ca].
 
@@ -224,12 +244,12 @@ This is the guide's working form; the same block without `export {}` "does not w
 
 **Pitfall: a `defineModel` default the parent never sets.** If the parent passes no value, parent and child can desynchronize: in the guide's example the parent's `myRef` is `undefined` while the child's model is `1` ✅[^ss].
 
-**Disagreement: what production props look like.** The `<script setup>` API page (Rank 1, living) says that in prod mode the compiler generates the array format declaration, so `foo` and `bar` compile into `['foo', 'bar']` ✅[^ss]. The source at tag `v3.5.47` (Rank 1) builds an object with one entry per prop instead (section 3.1, step 5). This doc follows the source, because it is read at the version the doc applies to.
+**Disagreement: what production props look like.** The `<script setup>` API page (Rank 1, living) says that in prod mode the compiler generates the array format declaration, so `foo` and `bar` compile into `['foo', 'bar']` ✅[^ss]. The source at tag `v3.5.47` (Rank 1) builds an object with one entry per prop instead (section 3.1, step 5). This doc follows the source, because it is read at the version the doc applies to. Observation: in the lab, `@vue/compiler-sfc` 3.5.47 with `isProd: true` printed the object form, `{ foo: {}, bar: {}, cb: { type: Function }, b: { type: Boolean } }` (section 4.8) ✅[^lab].
 
 **Misconception: "An augmentation file only needs `declare module`."** Without a top-level `import` or `export` the file is not a module and overwrites the original types ✅[^oa]. Harm, from a 2021 Vite discussion (Rank 6): adding `declare module '@vue/runtime-core'` to a non-module `vue-shims.d.ts` broke the build with TS2305, "has no exported member 'defineComponent'"; moving it to its own file with `export {}` fixed it ✅[^vite2164].
 
-**Misconception: "Augment `@vue/runtime-core`."** Nuxt's 3.13 release post (Rank 4) says the ecosystem long augmented `@vue/runtime-core`, which breaks the types of projects that augment `vue`, the "officially recommended and documented way" for `ComponentCustomProperties`, `GlobalComponents` and similar interfaces; every library had to switch. Do instead, per the post: augment `vue`; its workaround for libraries not yet updated is a root `declarations.d.ts` whose `@vue/runtime-core` interfaces extend the ones imported from `vue` ✅[^nuxt].
-⚖️ open conflict (two Rank 1 sources): the guide's augmentation examples declare the interfaces in `declare module 'vue'` ✅[^ut], while the doc comments of `GlobalComponents` and `GlobalDirectives` at `v3.5.47` show `declare module '@vue/runtime-core'` ✅[^comp].
+**Misconception: "Augment `@vue/runtime-core`."** Nuxt's 3.13 release post (Rank 1) says the ecosystem long augmented `@vue/runtime-core`, which breaks the types of projects that augment `vue`, the "officially recommended and documented way" for `ComponentCustomProperties`, `GlobalComponents` and similar interfaces; every library had to switch. Do instead, per the post: augment `vue`; its workaround for libraries not yet updated is a root `declarations.d.ts` whose `@vue/runtime-core` interfaces extend the ones imported from `vue` ✅[^nuxt].
+⚖️ open conflict (two Rank 1 sources): the guide's augmentation examples declare the interfaces in `declare module 'vue'` ✅[^ut], while the doc comments of `GlobalComponents` and `GlobalDirectives` at `v3.5.47` show `declare module '@vue/runtime-core'` ✅[^comp]. Observation: in the lab, `vue-tsc` 3.4.2 accepted `{{ $myGlobal }}` in a template with a `ComponentCustomProperties` augmentation in `declare module 'vue'` alone, and again with it in `declare module '@vue/runtime-core'` alone ✅[^lab]. One project checks with either form; that does not settle the guidance, nor Nuxt's point about projects that mix both.
 
 **Misconception: "Use Takeover Mode" (advice from the 1.x era).** Language-tools 2.0.0 (2024-03-02) deprecated Takeover Mode, moved TypeScript support from the Vue language server to the TypeScript plugin, and warns when the built-in TypeScript extension is disabled or the "TypeScript Vue Plugin" extension is installed. 2.0.7 then disabled Hybrid Mode by default behind `vue.server.hybridMode` ✅[^cl2], and 3.0.0 removed the hybrid mode configuration altogether, forwarding requests to `tsserver` instead ✅[^cl]. Harm, as the changelog states it: the extension warns about both of those setups. Do instead: keep VS Code's built-in TypeScript extension enabled and do not install the "TypeScript Vue Plugin" extension.
 
@@ -256,10 +276,11 @@ This is the guide's working form; the same block without `export {}` "does not w
 - [create-vue README](https://github.com/vuejs/create-vue) — Vue team, living. Rank 1. Backs: §4.6. [^cv]
 - [create-vue template/config/typescript/package.json at v3.20261210.0](https://github.com/vuejs/create-vue/blob/v3.20261210.0/template/config/typescript/package.json) — Vue team, 2026. Rank 1. Backs: §4.6, §6. [^cvpkg]
 - [create-vue template/tsconfig/base/tsconfig.app.json at v3.20261210.0](https://github.com/vuejs/create-vue/blob/v3.20261210.0/template/tsconfig/base/tsconfig.app.json) — Vue team, 2026. Rank 1. Backs: §4.6. [^cvapp]
-- [Nuxt 3.13](https://nuxt.com/blog/v3-13) — Nuxt team, 2024. Rank 4. Backs: §6 (augmenting `vue`). [^nuxt]
+- [Nuxt 3.13](https://nuxt.com/blog/v3-13) — Nuxt team, 2024. Rank 1. Backs: §6 (augmenting `vue`). [^nuxt]
 - [vuejs/core issue #8612](https://github.com/vuejs/core/issues/8612) — issue reporter and commenters, 2023. Rank 6. Backs: §6 (types outside the current file). [^i8612]
 - [vuejs/language-tools issue #5018](https://github.com/vuejs/language-tools/issues/5018) — issue reporter and commenters, 2024. Rank 6. Backs: §6 (TypeScript 5.7 crash). [^i5018]
 - [vitejs/vite discussion #2164](https://github.com/vitejs/vite/discussions/2164) — discussion participants, 2021. Rank 6. Backs: §6 (non-module augmentation). [^vite2164]
+- `vue/lab-setup.md` — the Vue lab of 2026-12-16 (Node.js 24.22.1 on Windows 11 x64; `@vue/compiler-sfc` 3.5.47, `vue-tsc` 3.4.2, TypeScript 6.0.3, `vue-component-type-helpers` 3.4.2). Local artifact. Script `research/vue/lab-2026-12-16/src/sfc-types.mjs`, output `out/sfc-types.txt`: type-based props with `isProd` false and true, a type imported from `./types` before and after `registerTS`, conditional types. Project `research/vue/lab-2026-12-16/ts/` run with `npx vue-tsc --noEmit -p ts/tsconfig.json`: `out/vue-tsc-strictTemplates-false.txt` (TS2551 only; the `ComponentExposed` ref and `$myGlobal` with `declare module 'vue'` gave no error), `out/vue-tsc-strictTemplates-true.txt` (adds TS2353 for `unknownProp` and `onUnknownEvent`), `out/vue-tsc-augment-without-export.txt` (TS2305 for `ref` and `useTemplateRef`), `out/vue-tsc-augment-runtime-core.txt` (`$myGlobal` with `@vue/runtime-core` only: TS2551 only). Backs: §4.4, §4.5, §4.7, §4.8, §6. [^lab]
 
 ## Related
 

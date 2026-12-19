@@ -1,0 +1,77 @@
+{
+ "doc_claims": 37,
+ "pool": 17,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   0
+  ],
+  "## Problem": [
+   1,
+   1
+  ],
+  "## How it works": [
+   7,
+   2
+  ],
+  "## Worked example": [
+   1,
+   1
+  ],
+  "## Edge cases": [
+   4,
+   1
+  ],
+  "## Trade-offs": [
+   3,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "The same docs name the work this creates: deduplicating several requests for the same data into one, knowing when data is out of date, updating it in the background, and managing memory and garbage collection ✅[^tq-overview]",
+   "context": "Data that lives on a server behaves differently from state a component owns. TanStack Query's docs list why: server state is persisted remotely in a location you may not control, needs asynchronous APIs for fetching and updating, can be changed by other people without your knowledge, and can become out of date in your application ✅[^tq-overview]. The same docs name the work this creates: deduplicating several requests for the same data into one, knowing when data is out of date, updating it in the background, and managing memory and garbage collection ✅[^tq-overview]. Code that fetches in an effect and keeps the answer in component state has to solve each of these by hand, once per component."
+  },
+  {
+   "id": "S2",
+   "line": 46,
+   "heading": "## How it works",
+   "claim": "A `refetchInterval` refetches periodically and is independent of `staleTime` ✅[^tq-defaults]",
+   "context": "4. **When a stale query refetches.** Stale queries are refetched automatically in the background when a new instance of the query mounts, the window is refocused, or the network is reconnected ✅[^tq-defaults]. Setting `staleTime` is the recommended way to avoid excessive refetches; `refetchOnMount`, `refetchOnWindowFocus` and `refetchOnReconnect` change the trigger points ✅[^tq-defaults]. A `refetchInterval` refetches periodically and is independent of `staleTime` ✅[^tq-defaults]."
+  },
+  {
+   "id": "S3",
+   "line": 52,
+   "heading": "## How it works",
+   "claim": "The cache recipe for adding a todo ✅[^tq-optimistic]",
+   "context": "10. **After a mutation: optimistic update.** React Query offers two ways to update the UI before a mutation has completed: update the cache directly in `onMutate`, or render the mutation's returned `variables` ✅[^tq-optimistic]. The cache recipe for adding a todo ✅[^tq-optimistic]:"
+  },
+  {
+   "id": "S4",
+   "line": 60,
+   "heading": "## Worked example",
+   "claim": "The docs' caching walk-through, with the default `staleTime` of 0 and the default `gcTime` of 5 minutes ✅[^tq-caching]",
+   "context": "The docs' caching walk-through, with the default `staleTime` of 0 and the default `gcTime` of 5 minutes ✅[^tq-caching]:"
+  },
+  {
+   "id": "S5",
+   "line": 86,
+   "heading": "## Edge cases",
+   "claim": "Since v5, `refetchOnWindowFocus` listens only to the `visibilitychange` event and no longer to `focus` ✅[^tkdodo-practical]",
+   "context": "| A developer switches between the app and the browser's developer tools on v5 | Since v5, `refetchOnWindowFocus` listens only to the `visibilitychange` event and no longer to `focus` ✅[^tkdodo-practical] | Fewer unwanted refetches in development |"
+  },
+  {
+   "id": "S6",
+   "line": 92,
+   "heading": "## Trade-offs",
+   "claim": "Every place on screen that reads the entry shows the update ✅[^tq-optimistic]",
+   "context": "| Optimistic update through the cache (`onMutate`) | Every place on screen that reads the entry shows the update ✅[^tq-optimistic] | You snapshot, roll back on error and invalidate afterwards (How it works step 10) |"
+  }
+ ]
+}

@@ -5,7 +5,7 @@ topic: react/core
 status: verified
 applies-to: ["react 19.0 to 19.3", "react-dom 19.0 to 19.3", "Node.js 24.22.1 (probe)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, react-19, useEffect, effects, cleanup, dependencies, object-is, race-condition, derived-state, useEffectEvent, strict-mode]
 derived-from: [react/core/react-core-deep-dive.md]
 ranked-sources: true
@@ -89,7 +89,7 @@ The `async` function is declared inside the setup, and the Effect still returns 
 | Fetching in an Effect | Allowed, with four downsides react.dev lists: Effects do not run on the server, network waterfalls are easy to create, data is usually not preloaded or cached, and the race-safe code is boilerplate ✅[^useeffect] | react.dev recommends a framework's built-in data fetching, otherwise a client-side cache ✅[^useeffect]. A Suspense boundary does not detect data fetched inside an Effect or event handler ✅[^suspense] |
 | An interval Effect with `[]` that calls `setCount(count + 1)` | The counter increments only once: the first render's Effect keeps calling `setCount(0 + 1)` every second ✅[^overreacted] | The Effect reads `count` but the list says it does not. With `setCount(c => c + 1)` the Effect no longer needs to depend on `count` ✅[^useeffect] |
 | The linter's dependency warning is suppressed | A high risk of introducing bugs ✅[^useeffect] | The list no longer matches the code; prove a value is not reactive (move it out of the component) instead ✅[^useeffect] |
-| An Effect re-runs in a loop although it has a dependency array | One of the dependencies is different on every re-render ✅[^useeffect] | Remove the object or function dependency (How it works 5); wrapping its creation in `useMemo` or `useCallback` is the last resort ✅[^useeffect] |
+| An Effect re-runs in a loop although it has a dependency array | One of the dependencies is different on every re-render ✅[^useeffect] | Find the dependency that changes, then use one of react.dev's usual fixes: update state based on the previous state, remove an unnecessary object or function dependency (How it works 5), or read the latest props and state through an Effect Event (How it works 7); wrap its creation in `useMemo` or `useCallback` only as a last resort, if these did not help ✅[^useeffect] |
 | An Effect runs twice on mount in development | Expected: a React collaborator closed the bug report with the note that Effects firing twice in `<React.StrictMode>` was added in React 18 ✅[^issue-24502] | Implement the cleanup function ✅[^useeffect]. An `ignore` flag does not prevent the second fetch in development; it ignores the first result, and production makes only one fetch ✅[^issue-24502] |
 | A visual Effect flickers (a tooltip that is positioned after paint) | The delay is noticeable ✅[^useeffect] | Replace `useEffect` with `useLayoutEffect` ✅[^useeffect] |
 | An app with no caching layer fetches in Effects | Clicking the Back button always shows a spinner instead of cached data ✅[^issue-24502] | Nothing keeps the previous response; see `react/data-fetching/` |

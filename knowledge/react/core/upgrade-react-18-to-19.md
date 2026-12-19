@@ -5,7 +5,7 @@ topic: react/core
 status: verified
 applies-to: ["react 18.3 to 19.0", "react-dom 18.3 to 19.0", "@types/react and @types/react-dom 19", "React 19 Upgrade Guide (react.dev, read 2026-12-16)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, react-19, react-18, upgrade, migration, breaking-changes, codemod, typescript, removed-apis]
 derived-from: [react/core/react-core-deep-dive.md]
 ranked-sources: true
@@ -44,7 +44,7 @@ Everything the React 19 Upgrade Guide lists for moving an application from React
 | Module pattern factories ✅[^upgrade] | August 2019 (v16.9.0) | Regular functions | — |
 | `React.createFactory` ✅[^upgrade] | February 2020 (v16.13.0) | JSX | — |
 | `react-test-renderer/shallow` ✅[^upgrade] | — | Install `react-shallow-renderer` directly; the guide recommends migrating tests to `@testing-library/react` or `@testing-library/react-native` | — |
-| `act` from `react-dom/test-utils` ✅[^upgrade] | — | `act` from `react`; all other test-utils functions error when called | `react/19/replace-act-import` |
+| `react-dom/test-utils`, every function except `act` ✅[^upgrade] | — | None in the package: they error when called; the warning page lists alternatives | — |
 | `ReactDOM.render` ✅[^upgrade] | March 2022 (v18.0.0) | `createRoot` from `react-dom/client` | `react/19/replace-reactdom-render` |
 | `ReactDOM.hydrate` ✅[^upgrade] | March 2022 (v18.0.0) | `hydrateRoot` from `react-dom/client` | `react/19/replace-reactdom-render` |
 | `ReactDOM.unmountComponentAtNode` ✅[^upgrade] | March 2022 (v18.0.0) | `root.unmount()` | `react/19/replace-reactdom-render` |
@@ -58,6 +58,7 @@ Everything the React 19 Upgrade Guide lists for moving an application from React
 | `element.ref` | `element.props.ref`, because `ref` is now a regular prop | ✅[^upgrade] |
 | `react-test-renderer` (logs a deprecation warning and has switched to concurrent rendering) | `@testing-library/react` or `@testing-library/react-native` | ✅[^upgrade] |
 | `ReactDOM.useFormState`, the Canary-release name | `React.useActionState` | ✅[^blog-19] |
+| `act` from `react-dom/test-utils`, which logs that it is deprecated in favor of `React.act` | `act` from `react` (codemod `react/19/replace-act-import`) | ✅[^upgrade] |
 | `forwardRef` (not yet deprecated: the post says future versions will deprecate and remove it) | `ref` as a prop of a function component; new function components no longer need `forwardRef` | ✅[^blog-19] |
 | `<Context.Provider>` (not yet deprecated: the post says future versions will deprecate it) | Render `<Context>` itself as the provider | ✅[^blog-19] |
 | Calling a ref callback with `null` on unmount (not yet deprecated: the post says future versions will deprecate it) | Return a cleanup function from the ref callback; React then calls the cleanup on unmount and skips the `null` call | ✅[^blog-19] |
@@ -98,7 +99,7 @@ Everything the React 19 Upgrade Guide lists for moving an application from React
 - After the upgrade, re-test error reporting, loading states and anything that ran once per mount in development.
 
 ## Verification status
-- Verified: 45 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 46 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `react/core/react-core-deep-dive.md` — the deep dive this doc was distilled from (§3.6, §3.8, §5.6).

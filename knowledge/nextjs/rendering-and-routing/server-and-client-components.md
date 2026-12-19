@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: nextjs/rendering-and-routing
 status: verified
-applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3"]
+applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3", "lab run 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, Node.js 24.22.1 on Windows 11"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, react, app-router, server-components, client-components, use-client, rsc-payload, hydration, serialization, server-only]
 derived-from: [nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md]
 ranked-sources: true
@@ -118,6 +118,7 @@ Had `modal.tsx` imported `cart.tsx` itself, step 1 would put `Cart` and its data
 | A module that reads `process.env.API_KEY` is imported by client code | It can be imported and executed on the client, but will not work as expected: only variables prefixed with `NEXT_PUBLIC_` are included in the client bundle, and others are replaced with an empty string ✅[^sc] | JavaScript modules can be shared between Server and Client Component modules ✅[^sc] |
 | The same module with `import 'server-only'` at the top | Importing it into a Client Component is a build-time error ✅[^sc] | The `server-only` package exists to prevent that accidental usage; a matching `client-only` package marks modules with client-only logic such as code that accesses `window` ✅[^sc] |
 | A third-party component that uses `useState` but whose module has no `"use client"` | It works inside a Client Component; used directly in a Server Component it causes an error ✅[^sc] | Next.js does not know it uses client-only features; the fix is to re-export it from your own file that starts with `'use client'` ✅[^sc]. Library-specific placement is in `react/ui-libraries/styling-and-server-components.md` |
+| A Server Component calls a plain function exported from a `'use client'` module, for example a parser kept next to the Client Component that uses it | The call throws "Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component." ✅[^flight-refs][^lab-client-fn]. In a lab on next 16.5.2, a prerendered page with the call failed `next build`; a page that awaits `searchParams` built cleanly and answered a request with status 500 ✅[^lab-client-fn]. An app on 16.5.2 hit it on such a per-request page, which `next build` had passed, and fixed it by moving the function to a module without the directive ✅[^app] | A server module that imports from a `'use client'` module may use what it imports only as a component or as serializable prop values: "Any other use case will throw an exception" ✅[^useclient]. The error is thrown where the page renders, so in the lab `next build` reported it only for the page it prerendered ✅[^lab-client-fn] |
 | `"use client"` added to every file below a boundary | Not needed ✅[^mistakes] | Siblings of a component that is already inside the client boundary become Client Components (a vendor engineering blog, Rank 4) ✅[^mistakes] |
 
 ## Trade-offs
@@ -138,7 +139,7 @@ The Next.js docs list when each type fits: Client Components for state and event
 - Render context providers as deep in the tree as possible, in a Client Component that takes `children`.
 
 ## Verification status
-- Verified: 57 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 62 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/rendering-and-routing/rendering-and-routing-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -146,9 +147,12 @@ The Next.js docs list when each type fits: Client Components for state and event
 - [Glossary](https://nextjs.org/docs/app/glossary) — Vercel (Next.js docs), living (v16.5.2). Rank 1. Backs: definitions of Server Component, Client Component and module graph. [^gloss]
 - [Server Components](https://react.dev/reference/rsc/server-components) — React team, living (v19.3). Rank 1. Backs: React's definition of a Server Component, SSR as an optional step, no directive for Server Components. [^rsc]
 - ['use client'](https://react.dev/reference/rsc/use-client) — React team, living (v19.3). Rank 1. Backs: directive rules, the module dependency tree, serializable props, Server Components as JSX props. [^useclient]
+- [ReactFlightWebpackReferences.js at v19.3.1](https://github.com/react/react/blob/v19.3.1/packages/react-server-dom-webpack/src/ReactFlightWebpackReferences.js) — React team, 2026. Rank 1. Backs: Edge cases, the error a server call of a client function throws. [^flight-refs]
 - [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024 (updated December 2026). Rank 4. Backs: Edge cases, `"use client"` on every file. [^mistakes]
 - [Why do Client Components get SSR'd to HTML? (reactwg/server-components discussion 4)](https://github.com/reactwg/server-components/discussions/4) — React working group discussion, 2023. Rank 6. Backs: Edge cases, the two "Client" and SSR misconceptions. [^rwg]
 - [Hydration Error (discussion 72537)](https://github.com/vercel/next.js/discussions/72537) — GitHub discussion, 2024. Rank 6. Backs: Edge cases, the hydration error text. [^hydration]
+- [`research/nextjs/lab-client-function-2026-12-19/`](../../../research/nextjs/lab-client-function-2026-12-19/README.md) — the lab of 2026-12-19: next 16.5.2 (Turbopack), react 19.3.1, Node.js 24.22.1 on Windows 11; raw outputs `out/build-1-static-and-dynamic.txt`, `out/build-2-dynamic-only.txt`, `out/start.txt`, `out/curl-dynamic.txt`. [^lab-client-fn]
+- [`research/social-network-app-2026-12-16/`](../../../research/social-network-app-2026-12-16/README.md) — findings from building an app on next 16.5.2 (entry E1). [^app]
 
 ## Related
 - `nextjs/rendering-and-routing/rendering-modes-and-streaming.md` — when the server render happens: ahead of time or per request.

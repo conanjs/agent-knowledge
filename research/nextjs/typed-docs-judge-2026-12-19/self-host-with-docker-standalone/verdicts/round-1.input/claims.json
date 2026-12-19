@@ -1,0 +1,73 @@
+{
+ "doc_claims": 60,
+ "pool": 30,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   3,
+   1
+  ],
+  "## Goal & prerequisites": [
+   6,
+   1
+  ],
+  "## Steps": [
+   7,
+   1
+  ],
+  "## Verify": [
+   5,
+   1
+  ],
+  "## Troubleshooting": [
+   9,
+   2
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "The pitfalls its sources document are static files (the standalone folder does not contain `public` and `.next/static` until they are copied ✅[^output]",
+   "context": "**TL;DR:** Set `output: \"standalone\"`, build with the three-stage Dockerfile of the official `with-docker` example, and start the container with `node server.js` as the non-root `node` user ✅[^docker-file][^docker-readme]. The pitfalls its sources document are static files (the standalone folder does not contain `public` and `.next/static` until they are copied ✅[^output]) and environment variables (`.env` is kept out of the image, and `NEXT_PUBLIC_` values must exist while the image is built ✅[^docker-readme])."
+  },
+  {
+   "id": "S2",
+   "line": 31,
+   "heading": "## Goal & prerequisites",
+   "claim": "The example's base image is `node:24.13.0-slim`, set through the `NODE_VERSION` build argument; the README says to keep that argument on the latest Node.js LTS (long-term support) version ✅[^docker-readme]",
+   "context": "The example's base image is `node:24.13.0-slim`, set through the `NODE_VERSION` build argument; the README says to keep that argument on the latest Node.js LTS (long-term support) version ✅[^docker-readme]."
+  },
+  {
+   "id": "S3",
+   "line": 40,
+   "heading": "## Steps",
+   "claim": "Copy the example's `Dockerfile` to the project root ✅[^docker-readme]",
+   "context": "2. Copy the example's `Dockerfile` to the project root ✅[^docker-readme]."
+  },
+  {
+   "id": "S4",
+   "line": 96,
+   "heading": "## Verify",
+   "claim": "Expected: the app's page, with its CSS, JavaScript and `public` files, because `server.js` serves `public` and `.next/static` automatically once they are in place ✅[^output]",
+   "context": "- Open `http://localhost:3000` in a browser, the README's own check after `docker run` ✅[^docker-readme]. Expected: the app's page, with its CSS, JavaScript and `public` files, because `server.js` serves `public` and `.next/static` automatically once they are in place ✅[^output]. Observed with `curl -i` against the container ✅[^lab]:"
+  },
+  {
+   "id": "S5",
+   "line": 113,
+   "heading": "## Troubleshooting",
+   "claim": "; for a value that must differ per environment at run time, serve it from your own API ✅[^env-vars]",
+   "context": "| A `NEXT_PUBLIC_` value is missing or the same in every environment | It is inlined into the JavaScript sent to the browser, so it has to be present while `next build` runs ✅[^docker-readme]; after the build the app no longer responds to changes of it ✅[^env-vars]. In the lab run, server code (a dynamically rendered Server Component and a Route Handler) showed the build-time value too, while the container's environment held another one ✅[^lab] | Pass it as a build argument (steps 5 and 6) ✅[^docker-readme]; for a value that must differ per environment at run time, serve it from your own API ✅[^env-vars] |"
+  },
+  {
+   "id": "S6",
+   "line": 115,
+   "heading": "## Troubleshooting",
+   "claim": "Alpine uses musl libc, the slim image glibc; the README chose slim for compatibility and names Alpine only for images where size is critical and the dependencies were tested ✅[^docker-readme]",
+   "context": "| Issues with some npm packages after switching the base image to Alpine | Alpine uses musl libc, the slim image glibc; the README chose slim for compatibility and names Alpine only for images where size is critical and the dependencies were tested ✅[^docker-readme] | Stay on the `slim` tag, or test all dependencies on Alpine first ✅[^docker-readme] |"
+  }
+ ]
+}

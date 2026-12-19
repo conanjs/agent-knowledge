@@ -1,0 +1,174 @@
+$ curl -s http://localhost:8501/v1/models/my_model
+{
+ "model_version_status": [
+  {
+   "version": "1",
+   "state": "AVAILABLE",
+   "status": {
+    "error_code": "OK",
+    "error_message": ""
+   }
+  }
+ ]
+}
+
+
+$ curl -s -d {"instances": [[1.0, 2.0]]} -X POST http://localhost:8501/v1/models/my_model:predict
+{
+    "predictions": [[9.0]
+    ]
+}
+
+$ curl -s -d {"inputs": {"keras_tensor": [[1.0, 2.0], [0.0, 0.0]]}} -X POST http://localhost:8501/v1/models/my_model:predict
+{
+    "outputs": [
+        [
+            9.0
+        ],
+        [
+            1.0
+        ]
+    ]
+}
+
+$ curl -s -d {"instances": [[1.0, 2.0]]} -X POST http://localhost:8501/v1/models/my_model/versions/1:predict
+{
+    "predictions": [[9.0]
+    ]
+}
+
+$ curl -s -i -d {"instances": [[1.0, 2.0]]} -X POST http://localhost:8501/v1/models/half:predict
+HTTP/1.1 404 Not Found
+Content-Type: application/json
+Date: Sat, 19 Dec 2026 07:20:31 GMT
+Content-Length: 63
+
+{
+    "error": "Servable not found for request: Latest(half)"
+}
+
+$ curl -s -i -d {"instances": [[1.0, 2.0]], "inputs": [[1.0, 2.0]]} -X POST http://localhost:8501/v1/models/my_model:predict
+HTTP/1.1 400 Bad Request
+Content-Type: application/json
+Date: Sat, 19 Dec 2026 07:20:31 GMT
+Content-Length: 184
+
+{
+    "error": "JSON Value: {\n    \"instances\": [[1.0, 2.0]],\n    \"inputs\": [[1.0, 2.0]]\n} Not formatted correctly expecting only one of 'inputs' or 'instances' keys to exist "
+}
+
+$ curl -s http://localhost:8501/v1/models/my_model/metadata
+{
+"model_spec":{
+ "name": "my_model",
+ "version": "1",
+ "signature_name": ""
+}
+,
+"metadata": {"signature_def": {
+ "signature_def": {
+  "serving_default": {
+   "inputs": {
+    "keras_tensor": {
+     "name": "serving_default_keras_tensor:0",
+     "dtype": "DT_FLOAT",
+     "tensor_shape": {
+      "dim": [
+       {
+        "size": "-1",
+        "name": ""
+       },
+       {
+        "size": "2",
+        "name": ""
+       }
+      ],
+      "unknown_rank": false
+     }
+    }
+   },
+   "outputs": {
+    "output_0": {
+     "name": "StatefulPartitionedCall_1:0",
+     "dtype": "DT_FLOAT",
+     "tensor_shape": {
+      "dim": [
+       {
+        "size": "-1",
+        "name": ""
+       },
+       {
+        "size": "1",
+        "name": ""
+       }
+      ],
+      "unknown_rank": false
+     }
+    }
+   },
+   "method_name": "tensorflow/serving/predict",
+   "defaults": {}
+  },
+  "__saved_model_init_op": {
+   "inputs": {},
+   "outputs": {
+    "__saved_model_init_op": {
+     "name": "NoOp",
+     "dtype": "DT_INVALID",
+     "tensor_shape": {
+      "dim": [],
+      "unknown_rank": true
+     }
+    }
+   },
+   "method_name": "",
+   "defaults": {}
+  },
+  "serve": {
+   "inputs": {
+    "keras_tensor": {
+     "name": "serve_keras_tensor:0",
+     "dtype": "DT_FLOAT",
+     "tensor_shape": {
+      "dim": [
+       {
+        "size": "-1",
+        "name": ""
+       },
+       {
+        "size": "2",
+        "name": ""
+       }
+      ],
+      "unknown_rank": false
+     }
+    }
+   },
+   "outputs": {
+    "output_0": {
+     "name": "StatefulPartitionedCall:0",
+     "dtype": "DT_FLOAT",
+     "tensor_shape": {
+      "dim": [
+       {
+        "size": "-1",
+        "name": ""
+       },
+       {
+        "size": "1",
+        "name": ""
+       }
+      ],
+      "unknown_rank": false
+     }
+    }
+   },
+   "method_name": "tensorflow/serving/predict",
+   "defaults": {}
+  }
+ }
+}
+}
+}
+
+

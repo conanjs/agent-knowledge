@@ -1,0 +1,354 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_claims": 86,
+   "pool": 33,
+   "round_1_sample": 7,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     0
+    ],
+    "## Problem": [
+     1,
+     1
+    ],
+    "## Mental model": [
+     5,
+     1
+    ],
+    "## How it works": [
+     11,
+     2
+    ],
+    "## Worked example": [
+     2,
+     1
+    ],
+    "## Edge cases": [
+     8,
+     1
+    ],
+    "## Trade-offs": [
+     5,
+     1
+    ]
+   },
+   "judged_now": 7
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_claims": 77,
+   "pool": 31,
+   "round_1_sample": 7,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     2,
+     1
+    ],
+    "## Problem": [
+     1,
+     0
+    ],
+    "## Mental model": [
+     4,
+     1
+    ],
+    "## How it works": [
+     10,
+     2
+    ],
+    "## Worked example": [
+     2,
+     1
+    ],
+    "## Edge cases": [
+     7,
+     1
+    ],
+    "## Trade-offs": [
+     5,
+     1
+    ]
+   },
+   "judged_now": 7
+  },
+  "D3": {
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_claims": 125,
+   "pool": 63,
+   "round_1_sample": 13,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     1,
+     0
+    ],
+    "## Scope": [
+     1,
+     1
+    ],
+    "## Catalog": [
+     58,
+     11
+    ],
+    "## Lookup notes": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 13
+  }
+ },
+ "sample_size": 27,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 22,
+   "line": 15,
+   "heading": "## [D1] Problem",
+   "claim": "; a remote image whose host matches no allowed pattern gets 400 Bad Request instead of rendering ✅[^D1-img]",
+   "context": "A plain `<img>` sends every visitor the same file, so a phone can download the image made for a wide desktop screen, and a font loaded from a third-party host adds a request to another origin on every visit. `next/image` and `next/font` remove both costs, but only when they are configured to: without `sizes`, the browser assumes the image is as wide as the viewport, which can cause unnecessarily large downloads ✅[^D1-img]; a remote image whose host matches no allowed pattern gets 400 Bad Request instead of rendering ✅[^D1-img]; and because Google font files are downloaded at build time ✅[^D1-font], the build machine itself has to reach the font host (Edge cases)."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 43,
+   "line": 36,
+   "heading": "## [D1] Mental model",
+   "claim": "Example: `weight: '100 900'` declares the range from 100 to 900 for a variable font ✅[^D1-font]",
+   "context": "- **Variable font:** one font file that covers a range of weights instead of one file per weight, like a dimmer instead of a row of on/off switches. Example: `weight: '100 900'` declares the range from 100 to 900 for a variable font ✅[^D1-font]."
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 53,
+   "line": 46,
+   "heading": "## [D1] How it works",
+   "claim": "The smaller `imageSizes` widths are used only for images that have `sizes` ✅[^D1-img]",
+   "context": "2. **`sizes` shapes the `srcset`.** Without `sizes`, an image with a `width` gets a limited `srcset` (for example 1x, 2x), and a `fill` image gets one built from `deviceSizes` only, as if it spanned the full viewport; with `sizes`, Next.js generates a full `srcset` (for example 640w, 750w) ✅[^D1-img]. The smaller `imageSizes` widths are used only for images that have `sizes` ✅[^D1-img]."
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 72,
+   "line": 65,
+   "heading": "## [D1] How it works",
+   "claim": "The `subsets` you list get a preload `<link>` in `<head>` when `preload` is `true`, the default ✅[^D1-font]",
+   "context": "5. **Preloading follows the file type.** A font is preloaded only on the routes related to where it is called: a page's own route, every route wrapped by a layout, or every route for the root layout ✅[^D1-font]. The `subsets` you list get a preload `<link>` in `<head>` when `preload` is `true`, the default ✅[^D1-font]."
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 76,
+   "line": 69,
+   "heading": "## [D1] Worked example",
+   "claim": "A responsive gallery from the Vercel Academy images lesson (Rank 1) ✅[^D1-academy-img]",
+   "context": "A responsive gallery from the Vercel Academy images lesson (Rank 1) ✅[^D1-academy-img]:"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 102,
+   "line": 95,
+   "heading": "## [D1] Edge cases",
+   "claim": "Preloading follows the file that calls the loader ✅[^D1-font]",
+   "context": "| A font loaded in one page | Preloaded only on that page's route ✅[^D1-font] | Preloading follows the file that calls the loader ✅[^D1-font] |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md",
+   "doc_line": 110,
+   "line": 103,
+   "heading": "## [D1] Trade-offs",
+   "claim": "Starts loading one known LCP image, such as a hero image, before the browser discovers its `<img>` ✅[^D1-img]",
+   "context": "| `preload` | Starts loading one known LCP image, such as a hero image, before the browser discovers its `<img>` ✅[^D1-img] | Not for several possible LCP images or together with `loading`, and sets no fetch priority on its own ✅[^D1-img] |"
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 17,
+   "line": 128,
+   "heading": "## [D2] Summary",
+   "claim": "**TL;DR:** A layout or page declares its `<head>` tags with a static `metadata` object or a `generateMetadata` function, and Next.js resolves them into tags ✅[^D2-gm]",
+   "context": "**TL;DR:** A layout or page declares its `<head>` tags with a static `metadata` object or a `generateMetadata` function, and Next.js resolves them into tags ✅[^D2-gm]. The objects of all segments on a route are merged shallowly from the root down, so a nested field such as `openGraph` that a page sets replaces the layout's whole object ✅[^D2-gm]. Special files (`icon`, `opengraph-image`, `sitemap` and others) add icons, social preview images and a sitemap, either as static files or generated by code ✅[^D2-meta-files]; on a page that cannot be prerendered, the tags can arrive late, at the end of `<body>`, except for bots that read only HTML ✅[^D2-gm]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 51,
+   "line": 162,
+   "heading": "## [D2] Mental model",
+   "claim": "- **`ImageResponse`:** a constructor imported from `next/og` that generates an image from JSX (the HTML-like syntax of React components) and CSS (Cascading Style Sheets) ✅[^D2-imgresp]",
+   "context": "- **`ImageResponse`:** a constructor imported from `next/og` that generates an image from JSX (the HTML-like syntax of React components) and CSS (Cascading Style Sheets) ✅[^D2-imgresp]. Example: an `opengraph-image.tsx` that returns `new ImageResponse(<div>About Acme</div>)`."
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 67,
+   "line": 178,
+   "heading": "## [D2] How it works",
+   "claim": "**Metadata files become assets and tags.** Each file convention can be a static file (for example `opengraph-image.jpg`) or a code variant that generates it (for example `opengraph-image.js`); Next.js serves the file, with hashes in production for caching, and updates the head elements with its URL, type and size ✅[^D2-meta-files]",
+   "context": "9. **Metadata files become assets and tags.** Each file convention can be a static file (for example `opengraph-image.jpg`) or a code variant that generates it (for example `opengraph-image.js`); Next.js serves the file, with hashes in production for caching, and updates the head elements with its URL, type and size ✅[^D2-meta-files]. Special Route Handlers such as `sitemap.ts`, `opengraph-image.tsx` and `icon.tsx`, like the other metadata files, are cached by default ✅[^D2-meta-files], and generated OG images are generated at build time unless they use request-time APIs or uncached data ✅[^D2-og]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 67,
+   "line": 178,
+   "heading": "## [D2] How it works",
+   "claim": ", and generated OG images are generated at build time unless they use request-time APIs or uncached data ✅[^D2-og]",
+   "context": "9. **Metadata files become assets and tags.** Each file convention can be a static file (for example `opengraph-image.jpg`) or a code variant that generates it (for example `opengraph-image.js`); Next.js serves the file, with hashes in production for caching, and updates the head elements with its URL, type and size ✅[^D2-meta-files]. Special Route Handlers such as `sitemap.ts`, `opengraph-image.tsx` and `icon.tsx`, like the other metadata files, are cached by default ✅[^D2-meta-files], and generated OG images are generated at build time unless they use request-time APIs or uncached data ✅[^D2-og]."
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 78,
+   "line": 189,
+   "heading": "## [D2] Worked example",
+   "claim": "Base values for every route ✅[^D2-gm]",
+   "context": "| 1 | `app/layout.js`: `title: 'Acme'`, `openGraph: { title: 'Acme', description: 'Acme is a...' }` | Base values for every route ✅[^D2-gm] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 88,
+   "line": 199,
+   "heading": "## [D2] Edge cases",
+   "claim": "Shallow merge: the page's `openGraph` replaces the whole object; the reference suggests a shared variable spread into each segment's `openGraph` to keep common fields ✅[^D2-gm]",
+   "context": "| A page sets `openGraph: { title }` under a layout that also set a description | `og:description` disappears ✅[^D2-gm] | Shallow merge: the page's `openGraph` replaces the whole object; the reference suggests a shared variable spread into each segment's `openGraph` to keep common fields ✅[^D2-gm] |"
+  },
+  {
+   "id": "D2-S7",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md",
+   "doc_line": 109,
+   "line": 220,
+   "heading": "## [D2] Trade-offs",
+   "claim": "Improves perceived performance by reducing TTFB (time to first byte) and can help lower LCP (Largest Contentful Paint) time ✅[^D2-gm]",
+   "context": "| Default streaming metadata | Improves perceived performance by reducing TTFB (time to first byte) and can help lower LCP (Largest Contentful Paint) time ✅[^D2-gm] | Tags arrive in `<body>` for clients not on the bot list ✅[^D2-gm] |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 24,
+   "line": 248,
+   "heading": "## [D3] Scope",
+   "claim": "- **Static file versus generated file**: a metadata file can be a plain asset (`icon.png`) or a `.js`, `.ts` or `.tsx` route whose default export produces it (`icon.tsx`) ✅[^D3-meta-files]",
+   "context": "- **Static file versus generated file**: a metadata file can be a plain asset (`icon.png`) or a `.js`, `.ts` or `.tsx` route whose default export produces it (`icon.tsx`) ✅[^D3-meta-files], like a printed sign versus a sign printed on demand."
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 51,
+   "line": 275,
+   "heading": "## [D3] Catalog",
+   "claim": "Yes ✅[^D3-og]",
+   "context": "| `opengraph-image` | `.jpg`, `.jpeg`, `.png`, `.gif` ✅[^D3-og] | Yes ✅[^D3-og] | Not in `[...slug]` or `[[...slug]]` ✅[^D3-og] | At most 8MB, or the build fails; alt text in `opengraph-image.alt.txt` ✅[^D3-og] |"
+  },
+  {
+   "id": "D3-S3",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 68,
+   "line": 292,
+   "heading": "## [D3] Catalog",
+   "claim": "A string or a `Date` ✅[^D3-sitemap]",
+   "context": "| `lastModified` | No | A string or a `Date` ✅[^D3-sitemap] |"
+  },
+  {
+   "id": "D3-S4",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 70,
+   "line": 294,
+   "heading": "## [D3] Catalog",
+   "claim": "A number ✅[^D3-sitemap]",
+   "context": "| `priority` | No | A number ✅[^D3-sitemap] |"
+  },
+  {
+   "id": "D3-S5",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 81,
+   "line": 305,
+   "heading": "## [D3] Catalog",
+   "claim": "`'twemoji'`, `'blobmoji'`, `'noto'`, `'openmoji'` ✅[^D3-imgresp]",
+   "context": "| `emoji` | `'twemoji'` ✅[^D3-imgresp] | `'twemoji'`, `'blobmoji'`, `'noto'`, `'openmoji'` ✅[^D3-imgresp] |"
+  },
+  {
+   "id": "D3-S6",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 93,
+   "line": 317,
+   "heading": "## [D3] Catalog",
+   "claim": "`alt=\"\"` for a purely decorative image ✅[^D3-img]",
+   "context": "| `alt` | Required ✅[^D3-img] | `alt=\"\"` for a purely decorative image ✅[^D3-img] |"
+  },
+  {
+   "id": "D3-S7",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 113,
+   "line": 337,
+   "heading": "## [D3] Catalog",
+   "claim": "`['image/webp']` ✅[^D3-img]",
+   "context": "| `formats` | Output formats; the first one matching the `Accept` header is used ✅[^D3-img] | `['image/webp']` ✅[^D3-img] |"
+  },
+  {
+   "id": "D3-S8",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 118,
+   "line": 342,
+   "heading": "## [D3] Catalog",
+   "claim": "50 MB ✅[^D3-img]",
+   "context": "| `maximumResponseBody` | Largest source image fetched ✅[^D3-img] | 50 MB ✅[^D3-img] |"
+  },
+  {
+   "id": "D3-S9",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 138,
+   "line": 362,
+   "heading": "## [D3] Catalog",
+   "claim": "Required if the font is not variable; a range such as `'100 900'` for a variable font ✅[^D3-font]",
+   "context": "| `weight` | Yes | Yes | Required if the font is not variable; a range such as `'100 900'` for a variable font ✅[^D3-font] |"
+  },
+  {
+   "id": "D3-S10",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 142,
+   "line": 366,
+   "heading": "## [D3] Catalog",
+   "claim": "`'auto'`, `'block'`, `'swap'`, `'fallback'`, `'optional'`; default `'swap'` ✅[^D3-font]",
+   "context": "| `display` | Yes | Yes | `'auto'`, `'block'`, `'swap'`, `'fallback'`, `'optional'`; default `'swap'` ✅[^D3-font] |"
+  },
+  {
+   "id": "D3-S11",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 145,
+   "line": 369,
+   "heading": "## [D3] Catalog",
+   "claim": "Boolean, default `true` ✅[^D3-font]",
+   "context": "| `adjustFontFallback` | Boolean, default `true` ✅[^D3-font] | `'Arial'`, `'Times New Roman'` or `false`, default `'Arial'` ✅[^D3-font] | An automatic fallback font to reduce Cumulative Layout Shift ✅[^D3-font] |"
+  },
+  {
+   "id": "D3-S12",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 148,
+   "line": 372,
+   "heading": "## [D3] Catalog",
+   "claim": "A loaded font object exposes `className`, a `style` object and, with `variable`, a `.variable` class name that declares the CSS variable ✅[^D3-font]",
+   "context": "A loaded font object exposes `className`, a `style` object and, with `variable`, a `.variable` class name that declares the CSS variable ✅[^D3-font]."
+  },
+  {
+   "id": "D3-S13",
+   "doc": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md",
+   "doc_line": 151,
+   "line": 375,
+   "heading": "## [D3] Lookup notes",
+   "claim": "The Image Component reference (Rank 1) says the field is required starting with Next.js 16 and also gives `[75]` as the default used when no configuration is provided ✅[^D3-img]",
+   "context": "- **\"`qualities` is required\" versus a default.** A DEV Community post (Rank 6) calls `qualities` a required config in 16 ✅[^D3-devto]. The Image Component reference (Rank 1) says the field is required starting with Next.js 16 and also gives `[75]` as the default used when no configuration is provided ✅[^D3-img]; read \"required\" as \"list every value you use\"."
+  }
+ ]
+}

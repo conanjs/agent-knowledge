@@ -1,0 +1,24 @@
+▲ Next.js 16.5.2 (Turbopack)
+✓ Running next.config took 76ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 4.4s
+  Running TypeScript ...
+  Finished TypeScript in 31ms ...
+  Collecting page data using 5 workers ...
+  Generating static pages using 5 workers (0/4) ...
+  Generating static pages using 5 workers (1/4) 
+  Generating static pages using 5 workers (2/4) 
+Error occurred prerendering page "/static". Read more: https://nextjs.org/docs/messages/prerender-error
+Error: Attempted to call parseTab() from the server but parseTab is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.
+    at <unknown> (app\static\page.js:3:27)
+  1 | import { parseTab } from '../../lib/tabs'
+  2 | export default function Page() {
+> 3 |   return <p>tab: {parseTab('b')}</p>
+    |                           ^
+  4 | }
+  5 | {
+  digest: '3854269057'
+}
+Export encountered an error on /static/page: /static, exiting the build.
+exit=1

@@ -3,15 +3,15 @@ schema: deep-dive/v1
 topic: nextjs/data-and-caching
 status: verified
 applies-to: ["Next.js 16.x (docs at v16.5.2)", "React 19.3"]
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 last-verified: 2026-12-16
 synthesized-into:
-  - { path: nextjs/data-and-caching/caching-layers.md, on: 2026-12-16 }
-  - { path: nextjs/data-and-caching/fetching-data-in-server-components.md, on: 2026-12-16 }
-  - { path: nextjs/data-and-caching/revalidation.md, on: 2026-12-16 }
-  - { path: nextjs/data-and-caching/server-functions.md, on: 2026-12-16 }
-  - { path: nextjs/data-and-caching/caching-and-revalidation-reference.md, on: 2026-12-16 }
-  - { path: nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md, on: 2026-12-16 }
+  - { path: nextjs/data-and-caching/caching-layers.md, on: 2026-12-19 }
+  - { path: nextjs/data-and-caching/fetching-data-in-server-components.md, on: 2026-12-19 }
+  - { path: nextjs/data-and-caching/revalidation.md, on: 2026-12-19 }
+  - { path: nextjs/data-and-caching/server-functions.md, on: 2026-12-19 }
+  - { path: nextjs/data-and-caching/caching-and-revalidation-reference.md, on: 2026-12-19 }
+  - { path: nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md, on: 2026-12-19 }
 tags: [nextjs, app-router, caching, use-cache, cachelife, revalidation, server-functions, server-actions, security]
 ranked-sources: true
 ---
@@ -274,8 +274,8 @@ Inside the `use cache` scope the `fetch` is cached automatically, and `revalidat
 
 ### Conflicts and version notes
 
-- ⚖️ open conflict — **what makes a Server Function a Server Action.** The Next.js glossary: a Server Function passed to a Client Component as a prop or bound to a form action ✅[^glossary] (Rank 1). React's docs: a Server Function passed to an action prop or called from inside an action ✅[^react-sf] (Rank 1).
-- ⚖️ open conflict — **which APIs read request data.** The glossary's "Request-time APIs" are `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^glossary] (Rank 1); the Caching page's "runtime APIs" are `cookies`, `headers`, `searchParams` and `params` ✅[^caching] (Rank 1).
+- **What makes a Server Function a Server Action** (formerly an open conflict; settled for v16.5.2 by the source). The Next.js glossary: a Server Function passed to a Client Component as a prop or bound to a form action ✅[^glossary] (Rank 1). React's docs: a Server Function passed to an action prop or called from inside an action ✅[^react-sf] (Rank 1). The v16.5.2 source decides it from the directive alone: the build gives every export of a `"use server"` file a reference ID whose type bit is 0, and in the client bundle wraps each export in `createServerReference(…)` with `callServer` ✅[^src-transform]; an ID whose type bit is 0 is decoded as `'server-action'` (1 is `'use-cache'`) ✅[^src-ref-id]; references that arrive in the RSC payload, such as props, get the same `callServer` ✅[^src-app-index], which is documented as "Invoke a Server Action" ✅[^src-call-server]; and the server treats a POST carrying the `next-action` header as a Server Action request ✅[^src-action-meta]. For Next.js's own behaviour, every client call of a `"use server"` function is a Server Action, whether the function arrived as a prop, sits in a form `action`, was imported into a Client Component or is called from an event handler: no step of the build or request path read at v16.5.2 looks at how the function is used. The two pages define the term by usage; the source read is in `research/nextjs/source-read-v16.5.2-2026-12-19/README.md`.
+- **Which APIs read request data** (formerly an open conflict; settled for v16.5.2 by the source). The glossary's "Request-time APIs" are `cookies()`, `headers()`, `searchParams` and `draftMode()` ✅[^glossary] (Rank 1); the Caching page's "runtime APIs" are `cookies`, `headers`, `searchParams` and `params` ✅[^caching] (Rank 1). In the v16.5.2 source, during a Cache Components prerender `cookies()` and `headers()` return a promise that never resolves ✅[^src-cookies][^src-headers], `searchParams` always does the same ✅[^src-search-params], `params` resolves when every param is static and never resolves only when a param is a fallback param (not known at build time) ✅[^src-params], and `draftMode()` returns a disabled draft mode, with only `enable()` and `disable()` tracked as dynamic ✅[^src-draft-mode]. Neither list matches the code: reading `draftMode()` does not stop a prerender, `params` stops it only for values not known at build time (the Caching page's own note on `generateStaticParams`), and `connection()`, on neither list, also returns a promise that never resolves there ✅[^src-connection]. The source read is in `research/nextjs/source-read-v16.5.2-2026-12-19/README.md`.
 - **Action IDs in 2023.** The October 2023 security post, written just before Next.js 14 (it calls 14 the upcoming release), says an action's identifier is currently a hash of the source code location ✅[^security-2023] (Rank 4). The Rank 1 data-security guide of the 16 docs describes encrypted, non-deterministic IDs (§5.5) and governs.
 - **"Next 16.3+".** A Vercel audit checklist (Rank 1) names `revalidateTag(tag, 'max')` for "Next 16.3+" ✅[^antipatterns]; the upgrade guide to 16 makes the profile argument part of 16 itself (§5.1), so "16.3+" is narrower than the version that added it.
 
@@ -298,6 +298,18 @@ Inside the `use cache` scope the `fetch` is cached automatically, and `revalidat
 - [Next.js 16](https://nextjs.org/blog/next-16) — Next.js blog, 2025. Rank 1. Backs: opt-in caching, `refresh`, choosing `updateTag` or `revalidateTag`. [^next16]
 - [Server Functions](https://react.dev/reference/rsc/server-functions) — React docs (v19.3), 2026. Rank 1. Backs: React's definition of a Server Action. [^react-sf]
 - [Caching audits: Five antipatterns that cost you performance and money](https://vercel.com/kb/fde/caching-antipatterns) — Vercel Knowledge Base, 2026. Rank 1. Backs: cache-key, tag and purge-endpoint pitfalls. [^antipatterns]
+- [server_actions.rs at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/crates/next-custom-transforms/src/transforms/server_actions.rs) — Vercel / Next.js, 2026. Rank 1. Backs: the reference ID's type bit, set from the directive (`"use server"` exports get 0). [^src-transform]
+- [server-reference-info.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/shared/lib/server-reference-info.ts) — Vercel / Next.js, 2026. Rank 1. Backs: an ID is decoded as `'server-action'` or `'use-cache'`. [^src-ref-id]
+- [app-call-server.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/client/app-call-server.ts) — Vercel / Next.js, 2026. Rank 1. Backs: the client's `callServer`, "Invoke a Server Action". [^src-call-server]
+- [app-index.tsx at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/client/app-index.tsx) — Vercel / Next.js, 2026. Rank 1. Backs: the RSC payload is read with the same `callServer`. [^src-app-index]
+- [server-action-request-meta.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/server-action-request-meta.ts) — Vercel / Next.js, 2026. Rank 1. Backs: a POST with the `next-action` header is a Server Action request. [^src-action-meta]
+- [cookies.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/cookies.ts) — Vercel / Next.js, 2026. Rank 1. Backs: `cookies()` in a Cache Components prerender. [^src-cookies]
+- [headers.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/headers.ts) — Vercel / Next.js, 2026. Rank 1. Backs: `headers()` in a Cache Components prerender. [^src-headers]
+- [search-params.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/search-params.ts) — Vercel / Next.js, 2026. Rank 1. Backs: `searchParams` in a Cache Components prerender. [^src-search-params]
+- [params.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/params.ts) — Vercel / Next.js, 2026. Rank 1. Backs: static against fallback `params` in a Cache Components prerender. [^src-params]
+- [draft-mode.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/draft-mode.ts) — Vercel / Next.js, 2026. Rank 1. Backs: reading `draftMode()` in a prerender; `enable()` and `disable()` tracked as dynamic. [^src-draft-mode]
+- [connection.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/request/connection.ts) — Vercel / Next.js, 2026. Rank 1. Backs: `connection()` in a Cache Components prerender. [^src-connection]
+- `research/nextjs/source-read-v16.5.2-2026-12-19/README.md` — the source read of 2026-12-19 behind the v16.5.2 rows: every file, line range and what it shows. Local artifact.
 - [How to Think About Security in Next.js](https://nextjs.org/blog/security-nextjs-server-components-actions) — Next.js blog, 2023. Rank 4. Backs: the Next.js 14 action identifier. [^security-2023]
 - [Are Next.js server actions a security risk?](https://blog.arcjet.com/next-js-server-action-security/) — Arcjet blog, 2024 (updated 2026). Rank 4. Backs: actions as public endpoints, closures, keys across replicas, middleware. [^arcjet]
 - [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024. Rank 4. Backs: the losing side on fetching with Server Actions. [^mistakes]

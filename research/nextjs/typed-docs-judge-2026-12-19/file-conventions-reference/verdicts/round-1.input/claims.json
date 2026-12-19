@@ -1,0 +1,132 @@
+{
+ "doc_claims": 118,
+ "pool": 74,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 15,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   0
+  ],
+  "## Scope": [
+   1,
+   1
+  ],
+  "## Catalog": [
+   65,
+   13
+  ],
+  "## Lookup notes": [
+   7,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 23,
+   "heading": "## Scope",
+   "claim": "Example: `app/blog/authors/page.tsx` has the segments `blog` and `authors` and serves `/blog/authors` ✅[^structure]",
+   "context": "- **Route segment**: a part of the URL path between two slashes, defined by a folder in the `app` directory ✅[^gloss]. Like one folder level in a file path. Example: `app/blog/authors/page.tsx` has the segments `blog` and `authors` and serves `/blog/authors` ✅[^structure]."
+  },
+  {
+   "id": "S2",
+   "line": 42,
+   "heading": "## Catalog",
+   "claim": "Global error UI ✅[^structure]",
+   "context": "| `global-error` | `.js` `.jsx` `.tsx` | Global error UI ✅[^structure] | — |"
+  },
+  {
+   "id": "S3",
+   "line": 60,
+   "heading": "## Catalog",
+   "claim": "`children` (required) ✅[^template]",
+   "context": "| Props | `children`, a page or another layout ✅[^layouts] | `children` (required) ✅[^template] |"
+  },
+  {
+   "id": "S4",
+   "line": 67,
+   "heading": "## Catalog",
+   "claim": "Dynamic segment, one param ✅[^structure]",
+   "context": "| `[segment]` | Dynamic segment, one param ✅[^structure] | `app/blog/[slug]/page.tsx` | `/blog/my-first-post` ✅[^structure] |"
+  },
+  {
+   "id": "S5",
+   "line": 71,
+   "heading": "## Catalog",
+   "claim": "Private folder: colocates non-routable files ✅[^structure]",
+   "context": "| `_folder` | Private folder: colocates non-routable files ✅[^structure] | `app/blog/_components/Post.tsx` | Not routable ✅[^structure] |"
+  },
+  {
+   "id": "S6",
+   "line": 74,
+   "heading": "## Catalog",
+   "claim": "Intercept a route of the parent level ✅[^structure]",
+   "context": "| `(..)folder` | Intercept a route of the parent level ✅[^structure] | — | Typical use: open a child of the parent as an overlay ✅[^structure] |"
+  },
+  {
+   "id": "S7",
+   "line": 82,
+   "heading": "## Catalog",
+   "claim": "`{ slug: 'a' }` ✅[^dynroutes]",
+   "context": "| `app/blog/[slug]/page.js` | `/blog/a` | `{ slug: 'a' }` ✅[^dynroutes] |"
+  },
+  {
+   "id": "S8",
+   "line": 89,
+   "heading": "## Catalog",
+   "claim": "`layout`, `page`, `route` and `generateMetadata` functions ✅[^dynroutes]",
+   "context": "| Who receives `params` | `layout`, `page`, `route` and `generateMetadata` functions ✅[^dynroutes] |"
+  },
+  {
+   "id": "S9",
+   "line": 92,
+   "heading": "## Catalog",
+   "claim": "`string`, `string[]`, or `undefined` for optional catch-all segments ✅[^dynroutes]",
+   "context": "| Value types | `string`, `string[]`, or `undefined` for optional catch-all segments ✅[^dynroutes] |"
+  },
+  {
+   "id": "S10",
+   "line": 100,
+   "heading": "## Catalog",
+   "claim": "During `next dev`, when you navigate to the route; during `next build`, before the corresponding layouts or pages are generated; not called again during revalidation (ISR) ✅[^gsp]",
+   "context": "| When it runs | During `next dev`, when you navigate to the route; during `next build`, before the corresponding layouts or pages are generated; not called again during revalidation (ISR) ✅[^gsp] |"
+  },
+  {
+   "id": "S11",
+   "line": 128,
+   "heading": "## Catalog",
+   "claim": "Renders another route inside the current layout without changing the URL, for example a details view as a modal over a list ✅[^structure]",
+   "context": "| What interception does | Renders another route inside the current layout without changing the URL, for example a details view as a modal over a list ✅[^structure] |"
+  },
+  {
+   "id": "S12",
+   "line": 141,
+   "heading": "## Catalog",
+   "claim": "Optional; a `NextRequest`, an extension of the Web Request API ✅[^routeref]",
+   "context": "| First parameter, `request` | Optional; a `NextRequest`, an extension of the Web Request API ✅[^routeref] |"
+  },
+  {
+   "id": "S13",
+   "line": 151,
+   "heading": "## Catalog",
+   "claim": "Cannot be used directly inside a Route Handler body; extract it to a helper function ✅[^handlers]",
+   "context": "| With Cache Components: `use cache` | Cannot be used directly inside a Route Handler body; extract it to a helper function ✅[^handlers] |"
+  },
+  {
+   "id": "S14",
+   "line": 152,
+   "heading": "## Catalog",
+   "claim": "The `dynamic`, `dynamicParams`, `revalidate`, `fetchCache` and `runtime` exports are not supported ✅[^routeref]",
+   "context": "| With Cache Components: segment config | The `dynamic`, `dynamicParams`, `revalidate`, `fetchCache` and `runtime` exports are not supported ✅[^routeref] |"
+  },
+  {
+   "id": "S15",
+   "line": 157,
+   "heading": "## Lookup notes",
+   "claim": "- **Only the optional catch-all matches the bare path.** `app/docs/[[...slug]]` matches `/docs`; the difference from a catch-all segment is that the route without the parameter is also matched ✅[^dynroutes]",
+   "context": "- **Only the optional catch-all matches the bare path.** `app/docs/[[...slug]]` matches `/docs`; the difference from a catch-all segment is that the route without the parameter is also matched ✅[^dynroutes]."
+  }
+ ]
+}

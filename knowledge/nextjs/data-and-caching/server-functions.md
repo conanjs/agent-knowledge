@@ -5,7 +5,7 @@ topic: nextjs/data-and-caching
 status: verified
 applies-to: ["Next.js 16.x (docs at v16.5.2)", "React 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [nextjs, app-router, server-functions, server-actions, use-server, forms, progressive-enhancement, useactionstate, security, authorization, csrf]
 derived-from: [nextjs/data-and-caching/data-and-caching-deep-dive.md]
 ranked-sources: true
@@ -98,7 +98,7 @@ Validating the argument with a schema would not have helped the unsafe version: 
 ## Edge cases
 | Case | What happens | Why |
 |---|---|---|
-| ⚖️ open conflict: what makes a Server Function a Server Action | The Next.js glossary: a Server Function that is passed to a Client Component as a prop or bound to a form action ✅[^glossary] (Rank 1). React's docs: a Server Function that is passed to an action prop or called from inside an action ✅[^react-sf] (Rank 1) | Two official definitions that do not cover the same cases; no other Rank 1 page settles it, and this doc takes no side |
+| What makes a Server Function a Server Action (formerly an open conflict; settled for v16.5.2 by the source) | The Next.js glossary: a Server Function that is passed to a Client Component as a prop or bound to a form action ✅[^glossary] (Rank 1). React's docs: a Server Function that is passed to an action prop or called from inside an action ✅[^react-sf] (Rank 1). The v16.5.2 source decides it from the directive alone: the build gives every export of a `"use server"` file a reference ID whose type bit is 0, and in the client bundle wraps each export in `createServerReference(…)` with `callServer` ✅[^src-transform]; an ID whose type bit is 0 is decoded as `'server-action'` (1 is `'use-cache'`) ✅[^src-ref-id]; references that arrive in the RSC payload, such as props, get the same `callServer` ✅[^src-app-index], which is documented as "Invoke a Server Action" ✅[^src-call-server]; and the server treats a POST carrying the `next-action` header as a Server Action request ✅[^src-action-meta] | For Next.js's own behaviour, every client call of a `"use server"` function is a Server Action, whether the function arrived as a prop, sits in a form `action`, was imported into a Client Component or is called from an event handler: no step of the build or request path read at v16.5.2 looks at how the function is used. The two pages define the term by usage; the source read is in `research/nextjs/source-read-v16.5.2-2026-12-19/README.md` |
 | Server Functions used to fetch data | Calls wait for each other; `Promise.all` on the client does not parallelize them ✅[^server-actions] | They are designed for mutations. For parallel reads, fetch in Server Components, or do the parallel work inside a single Server Function or Route Handler ✅[^mutating] |
 | The same, as reported by a developer | While one Server Action runs, other requests "seem to get blocked" (the author is unsure whether Next.js or TanStack Query causes it), and pending uploads cannot be aborted; a collaborator answers that Server Actions are primarily for mutations and quotes React's docs: frameworks typically process one action at a time and have no way to cache the return value ✅[^discussion] (Rank 6) | One report, consistent with the Rank 1 pages above |
 | Older advice: call Server Actions from Client Components to fetch data | A 2024 Vercel blog post suggests calling Server Actions directly from Client Components, instead of writing a `fetch` and a Route Handler, to fetch or mutate data ✅[^mistakes] (Rank 4) | The Rank 1 Mutating Data page governs: the advice holds for mutations only ✅[^mutating] |
@@ -132,7 +132,7 @@ Validating the argument with a schema would not have helped the unsafe version: 
 - Keep secrets out of closures of inline actions, and set one `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` for all instances.
 
 ## Verification status
-- Verified: 74 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 79 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
 
 ## References
 - `nextjs/data-and-caching/data-and-caching-deep-dive.md` — the deep dive this doc was synthesized from.
@@ -143,6 +143,12 @@ Validating the argument with a schema would not have helped the unsafe version: 
 - [revalidateTag](https://nextjs.org/docs/app/api-reference/functions/revalidateTag) — Next.js docs, 2026. Rank 1. Backs: Route Handlers as the call site outside a Server Action. [^revalidate-tag]
 - [Server Functions](https://react.dev/reference/rsc/server-functions) — React docs (v19.3), 2026. Rank 1. Backs: React's definition of a Server Action, `useActionState` with a Server Function, `permalink`. [^react-sf]
 - [useActionState](https://react.dev/reference/react/useActionState) — React docs (v19.3), 2026. Rank 1. Backs: the hook's signature, serializable `initialState`. [^use-action-state]
+- [server_actions.rs at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/crates/next-custom-transforms/src/transforms/server_actions.rs) — Vercel / Next.js, 2026. Rank 1. Backs: the reference ID's type bit, set from the directive (`"use server"` exports get 0). [^src-transform]
+- [server-reference-info.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/shared/lib/server-reference-info.ts) — Vercel / Next.js, 2026. Rank 1. Backs: an ID is decoded as `'server-action'` or `'use-cache'`. [^src-ref-id]
+- [app-call-server.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/client/app-call-server.ts) — Vercel / Next.js, 2026. Rank 1. Backs: the client's `callServer`, "Invoke a Server Action". [^src-call-server]
+- [app-index.tsx at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/client/app-index.tsx) — Vercel / Next.js, 2026. Rank 1. Backs: the RSC payload is read with the same `callServer`. [^src-app-index]
+- [server-action-request-meta.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/server-action-request-meta.ts) — Vercel / Next.js, 2026. Rank 1. Backs: a POST with the `next-action` header is a Server Action request. [^src-action-meta]
+- `research/nextjs/source-read-v16.5.2-2026-12-19/README.md` — the source read of 2026-12-19 behind the v16.5.2 rows: every file, line range and what it shows. Local artifact.
 - [How to Think About Security in Next.js](https://nextjs.org/blog/security-nextjs-server-components-actions) — Next.js blog, 2023. Rank 4. Backs: the 2023 action identifier, `.bind()` arguments. [^security-2023]
 - [Are Next.js server actions a security risk?](https://blog.arcjet.com/next-js-server-action-security/) — Arcjet blog, 2024 (updated 2026). Rank 4. Backs: action IDs are not a control, keys across replicas, middleware alone. [^arcjet]
 - [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024. Rank 4. Backs: the older advice on fetching with Server Actions. [^mistakes]

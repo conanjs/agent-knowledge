@@ -1,0 +1,430 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nextjs/build-and-deployment/build-and-config-reference.md",
+   "doc_claims": 70,
+   "pool": 28,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     2,
+     1
+    ],
+    "## Scope": [
+     1,
+     0
+    ],
+    "## Catalog": [
+     19,
+     4
+    ],
+    "## Lookup notes": [
+     6,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D2": {
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_claims": 61,
+   "pool": 22,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     2,
+     1
+    ],
+    "## Mental model": [
+     1,
+     1
+    ],
+    "## How it works": [
+     7,
+     1
+    ],
+    "## Edge cases": [
+     8,
+     2
+    ],
+    "## Trade-offs": [
+     4,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D3": {
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_claims": 48,
+   "pool": 17,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Problem": [
+     2,
+     1
+    ],
+    "## Mental model": [
+     1,
+     0
+    ],
+    "## How it works": [
+     3,
+     1
+    ],
+    "## Worked example": [
+     1,
+     1
+    ],
+    "## Edge cases": [
+     7,
+     2
+    ],
+    "## Trade-offs": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 6
+  },
+  "D4": {
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_claims": 60,
+   "pool": 30,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     3,
+     1
+    ],
+    "## Goal & prerequisites": [
+     6,
+     1
+    ],
+    "## Steps": [
+     7,
+     1
+    ],
+    "## Verify": [
+     5,
+     1
+    ],
+    "## Troubleshooting": [
+     9,
+     2
+    ]
+   },
+   "judged_now": 6
+  },
+  "D5": {
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_claims": 58,
+   "pool": 35,
+   "round_1_sample": 7,
+   "seed": 20261219,
+   "strata": {
+    "## Summary": [
+     3,
+     1
+    ],
+    "## Catalog": [
+     26,
+     5
+    ],
+    "## Lookup notes": [
+     6,
+     1
+    ]
+   },
+   "judged_now": 7
+  }
+ },
+ "sample_size": 31,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/nextjs/build-and-deployment/build-and-config-reference.md",
+   "doc_line": 17,
+   "line": 10,
+   "heading": "## [D1] Summary",
+   "claim": "**TL;DR:** The lookup tables for building and running Next.js 16: the bundler flags (Turbopack is the default, `--webpack` opts out ✅[^D1-upgrade-16]",
+   "context": "**TL;DR:** The lookup tables for building and running Next.js 16: the bundler flags (Turbopack is the default, `--webpack` opts out ✅[^D1-upgrade-16]), the `reactCompiler` option (stable, not enabled by default ✅[^D1-upgrade-16]), the `output` modes and what a static export cannot do ✅[^D1-static-exports], which environment variables are read at build time and which at run time ✅[^D1-env-vars], and the cache and deployment-ID options that matter with several instances ✅[^D1-self-hosting][^D1-deployment-id]."
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/nextjs/build-and-deployment/build-and-config-reference.md",
+   "doc_line": 88,
+   "line": 81,
+   "heading": "## [D1] Catalog",
+   "claim": "The port and host name the standalone server listens on ✅[^D1-output]",
+   "context": "| `PORT`, `HOSTNAME` | Start of `server.js` | The port and host name the standalone server listens on ✅[^D1-output] |"
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/nextjs/build-and-deployment/build-and-config-reference.md",
+   "doc_line": 89,
+   "line": 82,
+   "heading": "## [D1] Catalog",
+   "claim": "A base64-encoded value with a valid AES key length of 16, 24 or 32 bytes; embedded in the build output and used automatically at run time; by default Next.js generates a unique 32-byte key for each build ✅[^D1-self-hosting]",
+   "context": "| `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` | Build time (`NEXT_SERVER_ACTIONS_ENCRYPTION_KEY=… next build`) | A base64-encoded value with a valid AES key length of 16, 24 or 32 bytes; embedded in the build output and used automatically at run time; by default Next.js generates a unique 32-byte key for each build ✅[^D1-self-hosting] |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/nextjs/build-and-deployment/build-and-config-reference.md",
+   "doc_line": 113,
+   "line": 106,
+   "heading": "## [D1] Catalog",
+   "claim": "`Cache-Control` headers that Next.js sets by itself ✅[^D1-self-hosting]",
+   "context": "`Cache-Control` headers that Next.js sets by itself ✅[^D1-self-hosting]:"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/nextjs/build-and-deployment/build-and-config-reference.md",
+   "doc_line": 128,
+   "line": 121,
+   "heading": "## [D1] Catalog",
+   "claim": "Gets a `data-dpl-id` attribute ✅[^D1-deployment-id]",
+   "context": "| The `<html>` element | Gets a `data-dpl-id` attribute ✅[^D1-deployment-id] |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/nextjs/build-and-deployment/build-and-config-reference.md",
+   "doc_line": 138,
+   "line": 131,
+   "heading": "## [D1] Lookup notes",
+   "claim": "In Next.js terms the compiler still runs through the Babel plugin, and the SWC step chooses the files it runs on ✅[^D1-react-compiler]",
+   "context": "- **\"swc-invoked\".** react.dev says Next.js users can enable the swc-invoked React Compiler from v15.3.1 ✅[^D1-react-dev]. In Next.js terms the compiler still runs through the Babel plugin, and the SWC step chooses the files it runs on ✅[^D1-react-compiler]."
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 17,
+   "line": 151,
+   "heading": "## [D2] Summary",
+   "claim": "**TL;DR:** `next build` produces one of three things: the input of a Node.js server (`next start`), a self-contained `.next/standalone` folder with its own `server.js`, or a static `out` folder with no server; the Node.js server and a Docker container support all Next.js features, a static export only a limited set ✅[^D2-deploying][^D2-output][^D2-static-exports]",
+   "context": "**TL;DR:** `next build` produces one of three things: the input of a Node.js server (`next start`), a self-contained `.next/standalone` folder with its own `server.js`, or a static `out` folder with no server; the Node.js server and a Docker container support all Next.js features, a static export only a limited set ✅[^D2-deploying][^D2-output][^D2-static-exports]. One server process handles every feature correctly ✅[^D2-platforms]. Several instances do not agree by themselves: each keeps its own cache, each build has its own Server Functions encryption key, and clients can meet two versions during a rollout, so a shared cache handler, one encryption key, a deployment ID and unbuffered streaming have to be set up ✅[^D2-self-hosting]."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 27,
+   "line": 161,
+   "heading": "## [D2] Mental model",
+   "claim": "**Artifact:** the four settings that correspond to those decisions, each taken from the self-hosting guide and the `output` reference ✅[^D2-self-hosting][^D2-output]",
+   "context": "**Artifact:** the four settings that correspond to those decisions, each taken from the self-hosting guide and the `output` reference ✅[^D2-self-hosting][^D2-output]:"
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 52,
+   "line": 186,
+   "heading": "## [D2] How it works",
+   "claim": "**The response has to stream through everything in front.** The self-hosting guide recommends a reverse proxy such as nginx in front of the Next.js server rather than exposing it directly to the internet ✅[^D2-self-hosting]",
+   "context": "8. **The response has to stream through everything in front.** The self-hosting guide recommends a reverse proxy such as nginx in front of the Next.js server rather than exposing it directly to the internet ✅[^D2-self-hosting]. Behind nginx or a similar proxy, buffering must be disabled to enable streaming, for example by sending the `X-Accel-Buffering: no` header from `headers()` in `next.config.js`; load balancers must support chunked transfer encoding or HTTP/2 streaming, and reverse proxies between them and Next.js must pass chunked responses through without buffering ✅[^D2-self-hosting]."
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 71,
+   "line": 205,
+   "heading": "## [D2] Edge cases",
+   "claim": "Each instance maintains its own cache independently ✅[^D2-platforms]",
+   "context": "| No shared cache at all | Features still work correctly on each instance, but revalidation events do not propagate across instances ✅[^D2-platforms] | Each instance maintains its own cache independently ✅[^D2-platforms] |"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 80,
+   "line": 214,
+   "heading": "## [D2] Edge cases",
+   "claim": "Streaming needs every hop to pass chunks through ✅[^D2-self-hosting]",
+   "context": "| A cloud load balancer in front | Some may buffer responses by default ✅[^D2-self-hosting] | Streaming needs every hop to pass chunks through ✅[^D2-self-hosting] |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/nextjs/build-and-deployment/build-outputs-and-self-hosting.md",
+   "doc_line": 90,
+   "line": 224,
+   "heading": "## [D2] Trade-offs",
+   "claim": "; no `node_modules` install in the image ✅[^D2-output]",
+   "context": "| Docker container with `output: 'standalone'` | Supports all features; runs on any provider that supports Docker containers, including orchestrators such as Kubernetes ✅[^D2-deploying]; no `node_modules` install in the image ✅[^D2-output] | `public` and `.next/static` must be copied or served by a CDN ✅[^D2-output]; several containers need the shared settings of this doc ✅[^D2-self-hosting] |"
+  },
+  {
+   "id": "D3-S1",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 22,
+   "line": 249,
+   "heading": "## [D3] Problem",
+   "claim": "That check is skipped whenever the request does not pass through Proxy: a `matcher` that excludes the path also skips Server Function calls on that path, and a matcher change or a refactor that moves a Server Function to another route can silently remove Proxy coverage ✅[^D3-proxy-ref]",
+   "context": "A file that sees every request looks like the natural place for access control, and many apps put their only authorization check there. That check is skipped whenever the request does not pass through Proxy: a `matcher` that excludes the path also skips Server Function calls on that path, and a matcher change or a refactor that moves a Server Function to another route can silently remove Proxy coverage ✅[^D3-proxy-ref]. It was also skipped for every affected app in CVE-2025-29927 (CVE = Common Vulnerabilities and Exposures, the public catalog of security flaws), where authorization checks could be bypassed when they occurred in middleware ✅[^D3-ghsa]."
+  },
+  {
+   "id": "D3-S2",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 52,
+   "line": 279,
+   "heading": "## [D3] How it works",
+   "claim": "Proxy is meant to be invoked separately from the render code, so it should not rely on shared modules or globals; information goes from Proxy to the application through headers, cookies, rewrites, redirects or the URL ✅[^D3-proxy-ref]",
+   "context": "5. **Where it runs.** The `proxy` runtime is `nodejs` and cannot be configured; the `edge` runtime is not supported in `proxy`, and an app that wants to keep `edge` keeps using `middleware` ✅[^D3-upgrade-16]. The `runtime` config option is not available in Proxy files, and setting it throws an error ✅[^D3-proxy-ref]. Proxy is meant to be invoked separately from the render code, so it should not rely on shared modules or globals; information goes from Proxy to the application through headers, cookies, rewrites, redirects or the URL ✅[^D3-proxy-ref]."
+  },
+  {
+   "id": "D3-S3",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 58,
+   "line": 285,
+   "heading": "## [D3] Worked example",
+   "claim": "The outcomes follow from the matcher rules and the execution order of the convention page ✅[^D3-proxy-ref]",
+   "context": "The artifact above (`matcher: '/about/:path*'`, redirect to `/home`) under five requests. The outcomes follow from the matcher rules and the execution order of the convention page ✅[^D3-proxy-ref]:"
+  },
+  {
+   "id": "D3-S4",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 78,
+   "line": 305,
+   "heading": "## [D3] Edge cases",
+   "claim": "Performance issues ✅[^D3-auth]",
+   "context": "| A session check in Proxy that queries the database | Performance issues ✅[^D3-auth] | Proxy runs on every route, including prefetched routes, so the guide says to read only the session from the cookie there ✅[^D3-auth] |"
+  },
+  {
+   "id": "D3-S5",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 78,
+   "line": 305,
+   "heading": "## [D3] Edge cases",
+   "claim": "Proxy runs on every route, including prefetched routes, so the guide says to read only the session from the cookie there ✅[^D3-auth]",
+   "context": "| A session check in Proxy that queries the database | Performance issues ✅[^D3-auth] | Proxy runs on every route, including prefetched routes, so the guide says to read only the session from the cookie there ✅[^D3-auth] |"
+  },
+  {
+   "id": "D3-S6",
+   "doc": "knowledge/nextjs/build-and-deployment/proxy.md",
+   "doc_line": 87,
+   "line": 314,
+   "heading": "## [D3] Trade-offs",
+   "claim": "Runs on every route, so it centralizes redirect logic and pre-filters unauthorized users; the way to protect static routes ✅[^D3-auth]",
+   "context": "| Optimistic check in Proxy (read the session cookie, redirect) | Runs on every route, so it centralizes redirect logic and pre-filters unauthorized users; the way to protect static routes ✅[^D3-auth] | Must not query the database; not sufficient alone ✅[^D3-auth] |"
+  },
+  {
+   "id": "D4-S1",
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_line": 17,
+   "line": 332,
+   "heading": "## [D4] Summary",
+   "claim": "The pitfalls its sources document are static files (the standalone folder does not contain `public` and `.next/static` until they are copied ✅[^D4-output]",
+   "context": "**TL;DR:** Set `output: \"standalone\"`, build with the three-stage Dockerfile of the official `with-docker` example, and start the container with `node server.js` as the non-root `node` user ✅[^D4-docker-file][^D4-docker-readme]. The pitfalls its sources document are static files (the standalone folder does not contain `public` and `.next/static` until they are copied ✅[^D4-output]) and environment variables (`.env` is kept out of the image, and `NEXT_PUBLIC_` values must exist while the image is built ✅[^D4-docker-readme])."
+  },
+  {
+   "id": "D4-S2",
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_line": 31,
+   "line": 346,
+   "heading": "## [D4] Goal & prerequisites",
+   "claim": "The example's base image is `node:24.13.0-slim`, set through the `NODE_VERSION` build argument; the README says to keep that argument on the latest Node.js LTS (long-term support) version ✅[^D4-docker-readme]",
+   "context": "The example's base image is `node:24.13.0-slim`, set through the `NODE_VERSION` build argument; the README says to keep that argument on the latest Node.js LTS (long-term support) version ✅[^D4-docker-readme]."
+  },
+  {
+   "id": "D4-S3",
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_line": 40,
+   "line": 355,
+   "heading": "## [D4] Steps",
+   "claim": "Copy the example's `Dockerfile` to the project root ✅[^D4-docker-readme]",
+   "context": "2. Copy the example's `Dockerfile` to the project root ✅[^D4-docker-readme]."
+  },
+  {
+   "id": "D4-S4",
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_line": 96,
+   "line": 411,
+   "heading": "## [D4] Verify",
+   "claim": "Expected: the app's page, with its CSS, JavaScript and `public` files, because `server.js` serves `public` and `.next/static` automatically once they are in place ✅[^D4-output]",
+   "context": "- Open `http://localhost:3000` in a browser, the README's own check after `docker run` ✅[^D4-docker-readme]. Expected: the app's page, with its CSS, JavaScript and `public` files, because `server.js` serves `public` and `.next/static` automatically once they are in place ✅[^D4-output]. Observed with `curl -i` against the container ✅[^D4-lab]:"
+  },
+  {
+   "id": "D4-S5",
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_line": 113,
+   "line": 428,
+   "heading": "## [D4] Troubleshooting",
+   "claim": "; for a value that must differ per environment at run time, serve it from your own API ✅[^D4-env-vars]",
+   "context": "| A `NEXT_PUBLIC_` value is missing or the same in every environment | It is inlined into the JavaScript sent to the browser, so it has to be present while `next build` runs ✅[^D4-docker-readme]; after the build the app no longer responds to changes of it ✅[^D4-env-vars]. In the lab run, server code (a dynamically rendered Server Component and a Route Handler) showed the build-time value too, while the container's environment held another one ✅[^D4-lab] | Pass it as a build argument (steps 5 and 6) ✅[^D4-docker-readme]; for a value that must differ per environment at run time, serve it from your own API ✅[^D4-env-vars] |"
+  },
+  {
+   "id": "D4-S6",
+   "doc": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md",
+   "doc_line": 115,
+   "line": 430,
+   "heading": "## [D4] Troubleshooting",
+   "claim": "Alpine uses musl libc, the slim image glibc; the README chose slim for compatibility and names Alpine only for images where size is critical and the dependencies were tested ✅[^D4-docker-readme]",
+   "context": "| Issues with some npm packages after switching the base image to Alpine | Alpine uses musl libc, the slim image glibc; the README chose slim for compatibility and names Alpine only for images where size is critical and the dependencies were tested ✅[^D4-docker-readme] | Stay on the `slim` tag, or test all dependencies on Alpine first ✅[^D4-docker-readme] |"
+  },
+  {
+   "id": "D5-S1",
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_line": 17,
+   "line": 448,
+   "heading": "## [D5] Summary",
+   "claim": "Next.js 16 needs Node.js 20.9.0 and TypeScript 5.1.0 at least ✅[^D5-upgrade-16]",
+   "context": "**TL;DR:** On 2026-12-16, Next.js 16.x is the Active LTS (long-term support) line and 15.x is in Maintenance LTS, with security releases for 15 published through Jan. 31, 2027 ✅[^D5-support-policy]. Next.js 16 needs Node.js 20.9.0 and TypeScript 5.1.0 at least ✅[^D5-upgrade-16]. The upgrade from 15 has a codemod; four of its changes fail a build or change behaviour without one: Turbopack as the default bundler, the `middleware` → `proxy` rename with its `nodejs`-only runtime, the removal of synchronous request APIs, and the removal of `next lint` ✅[^D5-upgrade-16]."
+  },
+  {
+   "id": "D5-S2",
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_line": 44,
+   "line": 475,
+   "heading": "## [D5] Catalog",
+   "claim": "✅[^D5-support-policy]",
+   "context": "| 16.x | Active LTS | Oct. 21, 2025 | ✅[^D5-support-policy] |"
+  },
+  {
+   "id": "D5-S3",
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_line": 45,
+   "line": 476,
+   "heading": "## [D5] Catalog",
+   "claim": "31, 2027 ✅[^D5-support-policy]",
+   "context": "| 15.x | Maintenance LTS | Oct. 21, 2024 | Extended beyond its original end date of Oct. 21, 2026: security releases continue through Jan. 31, 2027 ✅[^D5-support-policy] |"
+  },
+  {
+   "id": "D5-S4",
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_line": 54,
+   "line": 485,
+   "heading": "## [D5] Catalog",
+   "claim": "✅[^D5-upgrade-16]",
+   "context": "| Browsers | Chrome 111+, Edge 111+, Firefox 111+, Safari 16.4+ | ✅[^D5-upgrade-16] |"
+  },
+  {
+   "id": "D5-S5",
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_line": 81,
+   "line": 512,
+   "heading": "## [D5] Catalog",
+   "claim": "`images.minimumCacheTTL` default: 60 seconds → 4 hours (14400 seconds) ✅[^D5-upgrade-16]",
+   "context": "| Images | `images.minimumCacheTTL` default: 60 seconds → 4 hours (14400 seconds) ✅[^D5-upgrade-16] | Set a lower value, for example `60`, to get the previous behaviour ✅[^D5-upgrade-16] |"
+  },
+  {
+   "id": "D5-S6",
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_line": 82,
+   "line": 513,
+   "heading": "## [D5] Catalog",
+   "claim": "`images.qualities` default: all qualities → only `[75]` ✅[^D5-upgrade-16]",
+   "context": "| Images | `images.qualities` default: all qualities → only `[75]` ✅[^D5-upgrade-16] | List every quality level the app uses in `images.qualities` ✅[^D5-upgrade-16] |"
+  },
+  {
+   "id": "D5-S7",
+   "doc": "knowledge/nextjs/versions-and-upgrade.md",
+   "doc_line": 87,
+   "line": 518,
+   "heading": "## [D5] Lookup notes",
+   "claim": "- **\"Automated\" does not mean complete.** The Next.js 16 release post presents `npx @next/codemod@canary upgrade latest` as the automated upgrade CLI, and sends readers to the upgrade guide for cases where the codemod cannot fully migrate the code ✅[^D5-blog-16]",
+   "context": "- **\"Automated\" does not mean complete.** The Next.js 16 release post presents `npx @next/codemod@canary upgrade latest` as the automated upgrade CLI, and sends readers to the upgrade guide for cases where the codemod cannot fully migrate the code ✅[^D5-blog-16]. The guide names one such case: the `upgrade` codemod does not run every migration codemod, so code with synchronous request API access also needs `next-async-request-api` ✅[^D5-upgrade-16]."
+  }
+ ]
+}

@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: how-to
 topic: tensorflow/install-and-versions
 status: verified
-applies-to: ["tensorflow 2.22.0 (PyPI, uploaded 2026-11-30)", "Linux x86_64 and aarch64, WSL2 on Windows 10 19044 or higher, macOS 12 or higher on arm64, native Windows x86_64 (CPU only)", "tensorflow/tensorflow Docker images", "lab: Windows 11 x86_64, CPython 3.12.7, CPU only, 2026-12-16"]
-last-verified: 2026-12-16
-last-updated: 2026-12-16
+applies-to: ["tensorflow 2.22.0 (PyPI, uploaded 2026-11-30)", "Linux x86_64 and aarch64, WSL2 on Windows 10 19044 or higher, macOS 12 or higher on arm64, native Windows x86_64 (CPU only)", "tensorflow/tensorflow Docker images", "lab: Windows 11 x86_64, CPython 3.12.7, CPU only, 2026-12-16", "GPU lab: tensorflow[and-cuda] 2.22.0 on CPython 3.12.3, Ubuntu 24.04.5 in WSL2 on Windows 11, NVIDIA GeForce GTX 1650 Ti, Windows driver 592.00, 2026-12-19"]
+last-verified: 2026-12-19
+last-updated: 2026-12-19
 derived-from: [tensorflow/install-and-versions/install-and-versions-deep-dive.md]
 tags: [tensorflow, install, pip, venv, and-cuda, cuda, cudnn, wsl2, windows, macos, docker, tensorboard, long-paths]
 ranked-sources: true
@@ -67,6 +67,8 @@ Prerequisites (the full table of requirements per platform is in `packages-and-b
 2. Install WSL2 and follow NVIDIA's setup for CUDA in WSL, both linked from the pip guide ✅[^pip].
 3. Inside WSL2, run the Linux steps 1 to 4 and 6: the commands are the same, `pip install tensorflow[and-cuda]` for GPU and `pip install tensorflow` for CPU ✅[^pip].
 
+   In the GPU lab of 2026-12-19 (Ubuntu 24.04.5 in WSL2, Windows driver 592.00, no CUDA toolkit installed by hand), `nvidia-smi` inside WSL2 listed the GeForce GTX 1650 Ti, and `pip install "tensorflow[and-cuda]==2.22.0"` was enough: it resolved `nvidia-cudnn-cu12` 9.29.0.40, `nvidia-cublas-cu12` 12.9.3.13 and `nvidia-cuda-runtime-cu12` 12.9.79 among the other `nvidia-*-cu12` packages, and the GPU check below listed the GPU without the library-linking fix from Troubleshooting ✅[^gpulab]. The image's `python3` had no `python3.12-venv` package, so the lab made the environment with `python3 -m venv --without-pip` and added pip from the `pip.pyz` zipapp ✅[^gpulab].
+
 ### macOS
 1. Check the machine: the 2.22.0 macOS wheels are arm64 only (`macosx_12_0_arm64`) ✅[^pypi], the system requirement is macOS 12.0 (Monterey) or higher, and TensorFlow 2.16 was the last release that supported macOS x86 ✅[^pip].
 2. Create a virtual environment as in Linux step 2, then upgrade pip and install ✅[^pip].
@@ -112,6 +114,7 @@ Prerequisites (the full table of requirements per platform is in `packages-and-b
    ```bash
    python3 -c "import tensorflow as tf; print(tf.config.list_physical_devices('GPU'))"
    ```
+   The GPU lab in WSL2 printed `[PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]`; there, `tf.test.is_built_with_cuda()` returned `True`, `tf.sysconfig.get_build_info()` printed `{'is_cuda_build': True, 'is_rocm_build': False, 'is_tensorrt_build': False}`, without the CUDA and cuDNN version keys, and `tf.config.experimental.get_device_details` returned `{'compute_capability': (7, 5), 'device_name': 'NVIDIA GeForce GTX 1650 Ti'}` ✅[^gpulab]. To read the CUDA versions in use, run a function decorated with `@tf.function(jit_compile=True)` with `TF_CPP_MIN_LOG_LEVEL=0` and look for XLA's `StreamExecutor` log line: the lab's read `Driver: 13.1.0[592.0.0]; Runtime: 12.9.0; Toolkit: 12.5.0; DNN: 9.29.0` ✅[^gpulab]. The line appears only when XLA compiles something: the lab's XLA script logged it, while its three memory runs, also at `TF_CPP_MIN_LOG_LEVEL=0`, did not ✅[^gpulab].
 3. **Versions and build.** This script, the lab's `probe_env.py` with its output tags removed, prints what was installed and how it was built:
    ```python
    import sys, platform
@@ -174,12 +177,13 @@ print(nvidia.cuda_nvcc.__file__)"))/*/bin/) -name ptxas -print -quit) $VIRTUAL_E
 - Pin the exact release you tested, and remember a `==X.Y.Z` pin does not pick up a `.post1` fix ✅[^rel].
 
 ## Verification status
-- Verified: 87 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 92 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
 - `research/tensorflow/lab-2026-12-16/README.md` — lab of 2026-12-16: TensorFlow 2.22.0, Keras 3.16.0, CPython 3.12.7 in a `python -m venv` virtual environment, Windows 11 (10.0.26300) x86_64 native, CPU only, one run; `pip install tensorflow==2.22.0 ai-edge-litert==2.4.1` resolved `keras` 3.16.0, `numpy` 2.5.5, `h5py` 3.14.0, `protobuf` 7.37.0, `ml_dtypes` 0.7.0; `TF_CPP_MIN_LOG_LEVEL=2` and `TF_ENABLE_ONEDNN_OPTS=0`; the first install into a 95-character `site-packages` path failed on a 271-character header path with `LongPathsEnabled = 0`, and the same install into a 38-character path succeeded; `pip install tensorflow==2.22.0` did not install `tensorboard`, and `tf.summary.scalar` raised `TBNotInstalledError` until `pip install tensorboard==2.22.0`. [^lab-setup]
 - `research/tensorflow/lab-2026-12-16/out-env.txt` — lab run of 2026-12-16: TensorFlow 2.22.0, Keras 3.16.0, CPython 3.12.7, Windows 11 x86_64, CPU only, one run of `probe_env.py`; versions, `tf.keras` is Keras 3, build info without CUDA, empty GPU list, `tf.estimator` absent, `tf.lite` present. [^lab-env]
 - `research/tensorflow/lab-2026-12-16/err-env.txt` — standard error of the same run: the native-Windows GPU warning. [^lab-gpuwarn]
+- `research/tensorflow/gpu-lab-2026-12-19/` — GPU lab of 2026-12-19: Ubuntu 24.04.5 in WSL2 on Windows 11, NVIDIA GeForce GTX 1650 Ti, driver 592.00 (`nvidia-smi` in WSL2: `NVIDIA-SMI 590.62`, `Driver Version: 592.00`, `CUDA Version: 13.1`); a `--without-pip` virtual environment with pip from `pip.pyz`; `pip install "tensorflow[and-cuda]==2.22.0"` and the resolved packages (`out/pip-list-tf.txt`); one run of `gpu_env.py` (g60): CUDA build, one GPU, its details; XLA's CUDA version line from `gpu_xla.py`. [^gpulab]
 - `research/tensorflow/lab-2026-12-16/out-install-long-path.txt` — the failed first install of the same lab: the `OSError: [Errno 2]` line with the full header path. [^lab-longpath]
 - `research/tensorflow/lab-2026-12-16/out-deploy-without-tensorboard.txt` — the same lab with `tensorflow==2.22.0` installed and no `tensorboard`: the `TBNotInstalledError` on `tf.summary.scalar`, and the installed package's `Requires:` list without `tensorboard`. [^lab-tb]
 - `tensorflow/install-and-versions/install-and-versions-deep-dive.md` — the deep dive this how-to was synthesized from.

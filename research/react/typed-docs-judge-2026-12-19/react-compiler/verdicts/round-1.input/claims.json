@@ -1,0 +1,77 @@
+{
+ "doc_claims": 36,
+ "pool": 22,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Problem": [
+   1,
+   1
+  ],
+  "## Mental model": [
+   1,
+   1
+  ],
+  "## How it works": [
+   6,
+   1
+  ],
+  "## Worked example": [
+   2,
+   1
+  ],
+  "## Edge cases": [
+   5,
+   1
+  ],
+  "## Trade-offs": [
+   7,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "When a component high in the tree updates, React by default renders every component nested inside it, which is not optimal for performance ✅[^render-commit]",
+   "context": "When a component high in the tree updates, React by default renders every component nested inside it, which is not optimal for performance ✅[^render-commit]. The manual answer is to wrap calculations in `useMemo`, and react.dev's guidance for that is to measure first: memoizing a calculation might make sense when its logged time adds up to a significant amount, say 1 ms or more ✅[^no-effect]. Done by hand across a codebase, this is easy to get wrong and easy to overdo. The compiler does the wrapping at build time, but only for code that follows the Rules of React, so a team needs to know how to turn it on, how to see what it skipped, and how to limit it to part of the code."
+  },
+  {
+   "id": "S2",
+   "line": 27,
+   "heading": "## Mental model",
+   "claim": "**Artifact:** react.dev shows what the build output of a small component looks like after compilation; the import from `react/compiler-runtime` and the cache array `$` are what the compiler added ✅[^compiler-install]",
+   "context": "**Artifact:** react.dev shows what the build output of a small component looks like after compilation; the import from `react/compiler-runtime` and the cache array `$` are what the compiler added ✅[^compiler-install]:"
+  },
+  {
+   "id": "S3",
+   "line": 55,
+   "heading": "## How it works",
+   "claim": "For a gradual rollout there are three main approaches: Babel overrides (apply the compiler to specific directories), opt-in with `\"use memo\"` (only compile components that explicitly opt in), and runtime gating (control compilation with feature flags) ✅[^compiler-incr]",
+   "context": "6. **How to hold it back.** A component that causes issues after compilation can be opted out temporarily with the `\"use no memo\"` directive, which tells the compiler to skip that component; the underlying issue should be fixed and the directive removed ✅[^compiler-install]. For a gradual rollout there are three main approaches: Babel overrides (apply the compiler to specific directories), opt-in with `\"use memo\"` (only compile components that explicitly opt in), and runtime gating (control compilation with feature flags) ✅[^compiler-incr]."
+  },
+  {
+   "id": "S4",
+   "line": 58,
+   "heading": "## Worked example",
+   "claim": "Adding the compiler to a Babel-based build, with the values the installation page gives ✅[^compiler-install]",
+   "context": "Adding the compiler to a Babel-based build, with the values the installation page gives ✅[^compiler-install]:"
+  },
+  {
+   "id": "S5",
+   "line": 84,
+   "heading": "## Edge cases",
+   "claim": "Meant for A/B tests (comparing two variants on real users) and rollouts by user segment ✅[^compiler-incr]",
+   "context": "| The `gating` option | The compiler wraps optimized code in a runtime check: if the gate returns true the optimized version runs, otherwise the original code runs ✅[^compiler-incr] | Meant for A/B tests (comparing two variants on real users) and rollouts by user segment ✅[^compiler-incr] |"
+  },
+  {
+   "id": "S6",
+   "line": 93,
+   "heading": "## Trade-offs",
+   "claim": "The optimized code sits behind a runtime check, and you write and maintain the gating function ✅[^compiler-incr]",
+   "context": "| Runtime gating | Measures real-world impact with feature flags ✅[^compiler-incr] | The optimized code sits behind a runtime check, and you write and maintain the gating function ✅[^compiler-incr] |"
+  }
+ ]
+}

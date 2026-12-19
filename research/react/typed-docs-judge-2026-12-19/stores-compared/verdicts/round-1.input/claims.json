@@ -1,0 +1,65 @@
+{
+ "doc_claims": 78,
+ "pool": 25,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Scope": [
+   3,
+   1
+  ],
+  "## Catalog": [
+   19,
+   4
+  ],
+  "## Lookup notes": [
+   3,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 22,
+   "heading": "## Scope",
+   "claim": "; the MobX site links \"Migrating to MobX 7\", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^mobx-readme][^mobx-react]",
+   "context": "Five stores as their own docs described them on 2026-12-16, used from React 19 function components. Versions the pages name: the React reference shows react@19.3 ✅[^rd-uses]; the Jotai pages are the Jotai v3 documentation ✅[^jotai-docs]; the MobX site links \"Migrating to MobX 7\", and `observer` for function components comes from the `mobx-react-lite` package (`mobx-react` adds class component support) ✅[^mobx-readme][^mobx-react]; the `@xstate/react` and actors pages are marked \"XState v5 stable\" ✅[^xstate-react][^xstate-actors]; the Zustand pages describe behaviour \"since v5\" ✅[^z-shallow]. The Redux pages name no version. Not covered: Valtio, Recoil, signals, data-fetching libraries (RTK Query, TanStack Query, SWR), and exact package versions."
+  },
+  {
+   "id": "S2",
+   "line": 39,
+   "heading": "## Catalog",
+   "claim": "Not needed ✅[^z-compare]",
+   "context": "| Zustand | One immutable store ✅[^z-compare] | The hook that `create` returns, which should take a selector function as its only argument ✅[^z-create] | A value it selects changes ✅[^z-compare]; the default equality check on a selector's result is `Object.is` ✅[^z-shallow] | Not needed ✅[^z-compare] |"
+  },
+  {
+   "id": "S3",
+   "line": 73,
+   "heading": "## Catalog",
+   "claim": "Call `useSelector` many times, each retrieving a smaller amount of data, instead of one larger call that returns several results in an object ✅[^redux-style]",
+   "context": "| Redux | Call `useSelector` many times, each retrieving a smaller amount of data, instead of one larger call that returns several results in an object ✅[^redux-style] | \"prefer\" |"
+  },
+  {
+   "id": "S4",
+   "line": 81,
+   "heading": "## Catalog",
+   "claim": "Do not replace the value of a context `Provider` with a different one; update the shared observable itself ✅[^mobx-react]",
+   "context": "| MobX | Do not replace the value of a context `Provider` with a different one; update the shared observable itself ✅[^mobx-react] | \"we don't recommend ever\" |"
+  },
+  {
+   "id": "S5",
+   "line": 90,
+   "heading": "## Catalog",
+   "claim": "Designed \"context first, and module second\" ✅[^jotai-compare]",
+   "context": "| Jotai | You need a replacement for `useState` plus `useContext`, code splitting is important, or you want to use Suspense ✅[^jotai-compare] | Designed \"context first, and module second\" ✅[^jotai-compare] |"
+  },
+  {
+   "id": "S6",
+   "line": 95,
+   "heading": "## Lookup notes",
+   "claim": "The same page says the Recoil repository was archived in January 2025 and the library is no longer maintained ✅[^z-compare]",
+   "context": "- **Where the first table's classification comes from.** \"One immutable store\", \"composable atoms\", the render-optimization column and \"provider needed\" are from Zustand's comparison page, which describes Redux and Jotai as well as itself ✅[^z-compare]. The same page says the Recoil repository was archived in January 2025 and the library is no longer maintained ✅[^z-compare], which is why Recoil is out of scope."
+  }
+ ]
+}

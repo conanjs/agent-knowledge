@@ -5,7 +5,7 @@ topic: react/ui-libraries
 status: verified
 applies-to: ["@base-ui/react 1.9.0", "@mui/material 9.6.0", "Mantine 9.9.1", "Tailwind CSS 4.3", "Chakra UI v3", "radix-ui (version not confirmed)", "React Aria Components (version not confirmed)", "shadcn/ui CLI (version not confirmed)", "Next.js 16 App Router (docs 16.5.2)", "React Server Components"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, ui-libraries, comparison, radix-ui, base-ui, react-aria, headless-ui, shadcn-ui, material-ui, mantine, chakra-ui, tailwind-css, versions, upgrade]
 derived-from: [react/ui-libraries/ui-libraries-deep-dive.md]
 ranked-sources: true
@@ -95,7 +95,7 @@ Radix Primitives, Base UI, React Aria Components, Headless UI, shadcn/ui, Materi
 | Tailwind CSS | Run the upgrade tool in a new branch, then review the diff and test in the browser ✅[^tw-upgrade] | The tool requires Node.js 20 or higher; for most projects it automates updating dependencies, migrating the configuration file to CSS and changing template files ✅[^tw-upgrade] |
 | Tailwind CSS | Import Tailwind with a regular CSS `@import`, not the v3 `@tailwind` directives ✅[^tw-upgrade] | Customizations can be written in the CSS file that imports Tailwind instead of `tailwind.config.js` ✅[^tw-v4]; a JavaScript config file is still supported but no longer detected automatically, and is loaded with `@config` ✅[^tw-upgrade] |
 | Tailwind CSS | In general, never add two conflicting classes to the same element ✅[^tw-utility] | Of two classes that target the same CSS property, the one later in the stylesheet wins, whatever the order in the `class` attribute ✅[^tw-utility] |
-| Tailwind CSS | In component-based libraries, expose specific props for styling customizations ✅[^tw-utility] | Extra classes added by consumers from outside a component will often conflict ✅[^tw-utility] |
+| Tailwind CSS | In component-based libraries, avoiding conflicting classes often means exposing specific props for styling customizations instead of letting consumers add extra classes ✅[^tw-utility] | Extra classes added by consumers from outside a component will often conflict ✅[^tw-utility] |
 | Tailwind CSS | Use inline styles for values from a dynamic source such as a database or API ✅[^tw-utility] | Inline styles cannot target hover or focus states or use media queries, which variants can ✅[^tw-utility] |
 
 ## Lookup notes

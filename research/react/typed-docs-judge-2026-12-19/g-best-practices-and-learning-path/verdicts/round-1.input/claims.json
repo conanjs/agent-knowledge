@@ -1,0 +1,175 @@
+{
+ "sampled": true,
+ "note": "Each claim names its doc (doc, doc_line: the line in that doc; line: the line in the joined doc.md). The sample of each doc was drawn from the claims that doc adds beyond its deep dive, by stage1 --sample's algorithm; docs lists each doc's pool and sample.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/best-practices.md",
+   "doc_claims": 87,
+   "pool": 36,
+   "round_1_sample": 8,
+   "seed": 20261219,
+   "strata": {
+    "## Catalog": [
+     33,
+     7
+    ],
+    "## Lookup notes": [
+     3,
+     1
+    ]
+   },
+   "judged_now": 8
+  },
+  "D2": {
+   "doc": "knowledge/react/learning-path.md",
+   "doc_claims": 19,
+   "pool": 14,
+   "round_1_sample": 6,
+   "seed": 20261219,
+   "strata": {
+    "## Scope": [
+     2,
+     1
+    ],
+    "## Catalog": [
+     10,
+     4
+    ],
+    "## Lookup notes": [
+     2,
+     1
+    ]
+   },
+   "judged_now": 6
+  }
+ },
+ "sample_size": 14,
+ "claims": [
+  {
+   "id": "D1-S1",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 53,
+   "line": 47,
+   "heading": "## [D1] Catalog",
+   "claim": "react.dev's test is why the code runs: because the user saw the component, or because of a particular interaction ✅[^D1-no-effect]",
+   "context": "| RB-8 | Logic that runs because the user did something (a notification after a click, a request on submit) | Put it in the event handler; keep in an Effect only what runs because the component was displayed | always | react.dev's test is why the code runs: because the user saw the component, or because of a particular interaction ✅[^D1-no-effect]; `core/effects.md` §Edge cases |"
+  },
+  {
+   "id": "D1-S2",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 55,
+   "line": 49,
+   "heading": "## [D1] Catalog",
+   "claim": "; react.dev recommends a framework's built-in data fetching, otherwise a client-side cache ✅[^D1-useeffect]",
+   "context": "| RB-10 | Fetching in an Effect | Add a cleanup that makes the Effect ignore a stale response; consider a framework's data fetching or a client-side cache first | always | Without the cleanup a late response for an older input wins the race ✅[^D1-no-effect]; react.dev recommends a framework's built-in data fetching, otherwise a client-side cache ✅[^D1-useeffect]; `core/effects.md` §Worked example, §Edge cases, §Trade-offs. Chained Effect fetches are `JB-F7` |"
+  },
+  {
+   "id": "D1-S3",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 64,
+   "line": 58,
+   "heading": "## [D1] Catalog",
+   "claim": "Since React 19 a ref callback can return a cleanup, which React calls when the node is removed; a callback that returns none is called with `null` instead, a behaviour that the common-components reference and the React 19 post say will be removed or deprecated in a future version ✅[^D1-common][^D1-blog-19]",
+   "context": "| RB-42 | A ref callback that registers its node somewhere (a `Map` of list items, an observer) | Return a cleanup function that undoes the registration, instead of relying on React calling the callback with `null` | always | Since React 19 a ref callback can return a cleanup, which React calls when the node is removed; a callback that returns none is called with `null` instead, a behaviour that the common-components reference and the React 19 post say will be removed or deprecated in a future version ✅[^D1-common][^D1-blog-19]; react.dev's scroll-to-item example keeps its `Map` up to date this way ✅[^D1-domrefs]. In a lab run on React 19.3.1 (development build, no Strict Mode), a callback without cleanup was called with `null` on unmount and one with a cleanup was not: an observation on that version ✅[^D1-lab-gaps]; `core/refs-and-dom-access.md` §How it works 5, §Worked example, §Edge cases |"
+  },
+  {
+   "id": "D1-S4",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 67,
+   "line": 61,
+   "heading": "## [D1] Catalog",
+   "claim": "react.dev says to avoid the lifecycle wrappers, because the linter only checks direct `useEffect` calls and the page's `useMount` misses changes of `roomId`; it calls a `useFormInput` around one `useState` probably unnecessary; custom Hooks share stateful logic, not state, and each call is independent of every other ✅[^D1-hooks]",
+   "context": "| RB-45 | The same state-and-Effect code repeats in several components | Extract a custom Hook named after its concrete purpose (`useOnlineStatus`, `useChatRoom`); avoid generic lifecycle wrappers (`useMount`, `useEffectOnce`, `useUpdateEffect`) and Hooks around a single `useState`; expect every caller to get its own state, and lift the state up when two components must see one value | always | react.dev says to avoid the lifecycle wrappers, because the linter only checks direct `useEffect` calls and the page's `useMount` misses changes of `roomId`; it calls a `useFormInput` around one `useState` probably unnecessary; custom Hooks share stateful logic, not state, and each call is independent of every other ✅[^D1-hooks]; `core/custom-hooks.md` §How it works 3, §Edge cases, §Trade-offs. Lifting state up is `RB-20` |"
+  },
+  {
+   "id": "D1-S5",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 91,
+   "line": 85,
+   "heading": "## [D1] Catalog",
+   "claim": "; the three rollout approaches are the incremental-adoption page's ✅[^D1-compiler-incr]",
+   "context": "| RB-19 | A component misbehaves after compilation, or the codebase cannot be compiled all at once | Opt the component out with `\"use no memo\"` only temporarily, then fix the cause and remove the directive; for a gradual rollout choose Babel overrides per directory, `\"use memo\"` annotation mode, or runtime gating | compiler | The installation page describes the directive as a temporary opt-out ✅[^D1-compiler-install]; the three rollout approaches are the incremental-adoption page's ✅[^D1-compiler-incr]; `core/react-compiler.md` §How it works 6, §Trade-offs. Manual memoization with the compiler on is `JB-F6` |"
+  },
+  {
+   "id": "D1-S6",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 99,
+   "line": 93,
+   "heading": "## [D1] Catalog",
+   "claim": "React recommends the built-in state Hooks \"when possible\", and re-subscribes whenever a different `subscribe` function is passed ✅[^D1-rd-uses]",
+   "context": "| RB-22 | Deciding whether a value needs a store outside React | Start with `useState` and `useReducer`; when a store outside React is read, read it with `useSyncExternalStore` and declare `subscribe` outside the component | always | React recommends the built-in state Hooks \"when possible\", and re-subscribes whenever a different `subscribe` function is passed ✅[^D1-rd-uses]; the Redux FAQ says not all apps need Redux ✅[^D1-redux-faq]; `state-management/where-state-belongs.md` §How it works 5, §Edge cases, §Trade-offs. The cached snapshot is `JB-F3` |"
+  },
+  {
+   "id": "D1-S7",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 134,
+   "line": 128,
+   "heading": "## [D1] Catalog",
+   "claim": "Of two classes for one CSS property the later one in the stylesheet wins whatever the order in `class`, and classes added from outside a component will often conflict ✅[^D1-tw-utility]",
+   "context": "| RB-39 | Styling a reusable component with Tailwind CSS | In general never put two conflicting classes on one element; expose specific props for styling variations; use inline styles for values that come from a database or an API | library | Of two classes for one CSS property the later one in the stylesheet wins whatever the order in `class`, and classes added from outside a component will often conflict ✅[^D1-tw-utility]; `ui-libraries/ui-libraries-compared.md` §Catalog (Rules each project states) |"
+  },
+  {
+   "id": "D1-S8",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 147,
+   "line": 141,
+   "heading": "## [D1] Lookup notes",
+   "claim": "- When a state setter is only called synchronously in an Effect, remove that state: the same author's test for state that should have been derived ✅[^D1-tkdodo-state]",
+   "context": "- When a state setter is only called synchronously in an Effect, remove that state: the same author's test for state that should have been derived ✅[^D1-tkdodo-state]. `state-management/where-state-belongs.md` §Edge cases; `RB-7` is the Rank 1 form of the same idea."
+  },
+  {
+   "id": "D2-S1",
+   "doc": "knowledge/react/learning-path.md",
+   "doc_line": 21,
+   "line": 166,
+   "heading": "## [D2] Scope",
+   "claim": "The Learn sidebar, labelled v19.3, has a \"GET STARTED\" part (Quick Start, Installation, Setup, React Compiler) and a \"LEARN REACT\" part with four chapters: Describing the UI, Adding Interactivity, Managing State and Escape Hatches ✅[^D2-learn-nav]",
+   "context": "The map follows react.dev as two saved pages show it on 2026-12-16. The Learn sidebar, labelled v19.3, has a \"GET STARTED\" part (Quick Start, Installation, Setup, React Compiler) and a \"LEARN REACT\" part with four chapters: Describing the UI, Adding Interactivity, Managing State and Escape Hatches ✅[^D2-learn-nav]. The Reference sidebar has the groups `react@19.3` (Hooks, Components, APIs), `react-dom@19.3` (Hooks, Components, APIs, Client APIs, Server APIs, Static APIs), React Compiler, React DevTools, eslint-plugin-react-hooks, Rules of React, React Server Components and Legacy APIs ✅[^D2-ref-nav]. Page names in the tables below are copied from those two sidebars; the sidebars are flat lists in the saved text, so the chapter a page belongs to is read from its position after the chapter's name."
+  },
+  {
+   "id": "D2-S2",
+   "doc": "knowledge/react/learning-path.md",
+   "doc_line": 46,
+   "line": 191,
+   "heading": "## [D2] Catalog",
+   "claim": "Learn: GET STARTED ✅[^D2-learn-nav]",
+   "context": "| Learn: GET STARTED ✅[^D2-learn-nav] | Quick Start (Tutorial: Tic-Tac-Toe, Thinking in React); Installation (Creating a React App, Build a React App from Scratch, Add React to an Existing Project); Setup (Editor Setup, Using TypeScript, React Developer Tools); React Compiler (Introduction, Installation, Incremental Adoption, Debugging and Troubleshooting) | React Compiler (the section's landing page), Installation, Incremental Adoption: `core/react-compiler.md`; Introduction: cited by rule `JB-F6` of `javascript/best-practices/browser-component-frameworks.md`; Debugging and Troubleshooting not yet; Quick Start, Installation and Setup not covered (the tutorials teach by building; these docs explain) |"
+  },
+  {
+   "id": "D2-S3",
+   "doc": "knowledge/react/learning-path.md",
+   "doc_line": 48,
+   "line": 193,
+   "heading": "## [D2] Catalog",
+   "claim": "Learn: Adding Interactivity ✅[^D2-learn-nav]",
+   "context": "| Learn: Adding Interactivity ✅[^D2-learn-nav] | Responding to Events, State: A Component's Memory, Render and Commit, State as a Snapshot, Queueing a Series of State Updates, Updating Objects in State, Updating Arrays in State | Render and Commit, Queueing a Series of State Updates: `core/render-commit-and-state.md`; State as a Snapshot: topic only, same doc; the other four pages not yet |"
+  },
+  {
+   "id": "D2-S4",
+   "doc": "knowledge/react/learning-path.md",
+   "doc_line": 50,
+   "line": 195,
+   "heading": "## [D2] Catalog",
+   "claim": "Learn: Escape Hatches ✅[^D2-learn-nav]",
+   "context": "| Learn: Escape Hatches ✅[^D2-learn-nav] | Referencing Values with Refs, Manipulating the DOM with Refs, Synchronizing with Effects, You Might Not Need an Effect, Lifecycle of Reactive Effects, Separating Events from Effects, Removing Effect Dependencies, Reusing Logic with Custom Hooks | You Might Not Need an Effect: `core/effects.md`; Synchronizing with Effects, Lifecycle of Reactive Effects, Removing Effect Dependencies: topic only (`core/effects.md`, from the `useEffect` reference); Separating Events from Effects: topic only (`useEffectEvent` in `core/effects.md` §How it works 7); Referencing Values with Refs, Manipulating the DOM with Refs: `core/refs-and-dom-access.md`; Reusing Logic with Custom Hooks: `core/custom-hooks.md` |"
+  },
+  {
+   "id": "D2-S5",
+   "doc": "knowledge/react/learning-path.md",
+   "doc_line": 51,
+   "line": 196,
+   "heading": "## [D2] Catalog",
+   "claim": "Reference: Hooks ✅[^D2-ref-nav]",
+   "context": "| Reference: Hooks ✅[^D2-ref-nav] | The 18 Hooks of `react@19.3`, from `useActionState` to `useTransition` | All 18 listed in `core/react-19-apis-and-rules.md`. Explained: `useState` in `core/render-commit-and-state.md`; `useEffect`, `useEffectEvent` in `core/effects.md`; `useTransition`, `useActionState`, `useOptimistic` in `core/suspense-transitions-and-actions.md`; `useContext`, `useSyncExternalStore`, and `useReducer` in one step, in `state-management/where-state-belongs.md`; `useMemo`, `useCallback` in rules `JB-F5` and `JB-F6`; `useRef`, `useImperativeHandle` in `core/refs-and-dom-access.md`. Named only: `useDeferredValue`, `useLayoutEffect`. Not yet: `useInsertionEffect`, `useId`, `useDebugValue` |"
+  },
+  {
+   "id": "D2-S6",
+   "doc": "knowledge/react/learning-path.md",
+   "doc_line": 98,
+   "line": 243,
+   "heading": "## [D2] Lookup notes",
+   "claim": "- **The Reference sidebar is versioned.** It is labelled `react@19.3` and `react-dom@19.3` ✅[^D2-ref-nav]",
+   "context": "- **The Reference sidebar is versioned.** It is labelled `react@19.3` and `react-dom@19.3` ✅[^D2-ref-nav]; `core/react-19-apis-and-rules.md` says which 19.x release added each newer API, so check the minor before following a row to an API your project may not have."
+  }
+ ]
+}

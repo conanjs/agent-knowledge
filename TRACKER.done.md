@@ -4,6 +4,72 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 
 ## Done
 
+### T-921t1z Record findings from building the social network app in the knowledge base
+- status: done
+- next: Write up, with the review-knowledge-doc skill: a Server Component calling a function from a 'use client' module fails only at request time (Next.js 16.5.2); TypeORM 1.1.4 UPDATE/DELETE ... RETURNING returns [rows, count]; pnpm 12 allowBuilds for ERR_PNPM_IGNORED_BUILDS; session cookie and trusted origins behind a Next.js rewrite. Evidence: D:/Company/social-network-app/docs/DECISIONS.md
+- from: 2026-12-19 · carried over from 2026-12-16
+- closed: 2026-12-19 · the four findings are in the KB (commit cdd28a4f): nextjs/rendering-and-routing/server-and-client-components.md, nestjs/data/typeorm-module.md, nodejs/pnpm-dependency-build-approval.md (new), nestjs/security-and-observability/authentication-and-authorization.md; evidence in research/social-network-app-2026-12-16/README.md; not judged yet
+
+### T-bda7xm Have a judge check the claims the React and Next.js typed docs added beyond their deep dives
+- status: done
+- next: Typed docs cite saved pages for claims no judge saw (sampled at about 470 claims in the pre-commit review); run knowledge-judge on the typed docs with each run's cache
+- from: 2026-12-16
+- closed: 2026-12-19 · d40100f7: 328 sampled claims judged, 2 patch rounds; research/react/typed-docs-judge-2026-12-19/README.md
+
+### T-0az0t0 Settle the two definitional Next.js conflicts: what makes a Server Action, and which APIs are request-time APIs
+- status: done
+- next: No run can settle them: read the next.js source at v16.5.2 (packages/next/src) for how it classifies a Server Action and which APIs it treats as request data, or ask on the Next.js repo; update the ⚖️ entries in nextjs/data-and-caching/server-functions.md, caching-layers.md and data-and-caching-deep-dive.md
+- from: 2026-12-17
+- closed: 2026-12-19
+
+### T-s9kcbs Point nestjs/learning-path.md SSE row at the new SSE docs
+- status: done
+- next: In knowledge/nestjs/learning-path.md, link the Server-Sent Events row to web-apis/server-sent-events/sse-server-frameworks.md (outside the SSE session's folder, so left for a NestJS-owned change)
+- from: 2026-12-16
+- closed: 2026-12-19 · Linked Server-Sent Events in the HTTP row of knowledge/nestjs/learning-path.md to ../web-apis/server-sent-events/sse-server-frameworks.md (2026-12-19).
+
+### T-8qe4kr fetch-source: parallel workers overwrite sources.json
+- status: done
+- next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
+- from: 2026-12-16
+- closed: 2026-12-19 · fetch-source.mjs merges sources.json under a lock file since c17a796, on main through PR #119
+
+### T-swtdwt Three.js: re-judge the textures-color-and-assets deep dive (draft)
+- status: done
+- next: knowledge/threejs/textures-color-and-assets/textures-color-and-assets-deep-dive.md is status draft after 3 FAIL rounds (4.0, 3.75, 4.25): fix its 3 warning claims from the saved cache in research/threejs/textures-color-and-assets-2026-12-16/, re-run the knowledge-judge once, set verified on PASS (the typed docs are already verified)
+- from: 2026-12-16
+- closed: 2026-12-19
+
+### T-mf6csp Research tooling: lock sources.json in fetch-source.mjs and per-profile ledger caps
+- status: done
+- next: fetch-source.mjs rewrites sources.json without a lock, so parallel research workers erased each other's entries (Three.js R8, 2026-12-16); the ledger check takes one --cap for all profiles, so ground-truth runs with cap 6 fail at the default 4: add a file lock and read each profile's cap from plan.md
+- from: 2026-12-16
+- closed: 2026-12-19 · lock and --cap <profile>=<n> on main through PR #119; reading caps from plan.md moved to T-j1dc7e
+
+### T-a5s0na Vite lab: find why the dev-mode SSR script printed nothing
+- status: done
+- next: research/vite/lab-2026-12-16/ssr/dev.mjs (createServer middleware mode, ssrLoadModule and createServerModuleRunner) printed nothing in 90 s on vite 8.4.4; rerun with DEBUG=vite:* and a timeout, then add a dev-mode SSR claim to knowledge/vite/environments-and-ssr/server-side-rendering.md
+- from: 2026-12-16
+- closed: 2026-12-19 · Reran research/vite/lab-2026-12-16/ssr/dev.mjs with DEBUG=vite:* on 2026-12-19 (vite 8.4.4, Node 24.22.1): did not reproduce the 90 s silence, finished in ~4.6 s printing both renders (640 lodash-es files transformed with noExternal: true; 2026-12-16 cause remains unknown). Added dated section to README.md and one lab-checked row to knowledge/vite/environments-and-ssr/server-side-rendering.md.
+
+### T-578mta research tools: fetch-source overwrites sources.json when workers run in parallel
+- status: done
+- next: Seen in the Vite runs of 2026-12-16 (parallel research workers in one run folder); make fetch-source merge into sources.json under a lock or per-worker files, and add a scenario under frameworks/knowledge/tools/*/tests/
+- from: 2026-12-16
+- closed: 2026-12-19 · same fix as T-8qe4kr: fetch-source.mjs lock, on main through PR #119
+
+### T-39pssv TensorFlow KB: patch the judge's remaining warnings in the six promoted deep dives
+- status: done
+- next: Apply the warnings listed in research/tensorflow/*/verdicts/ to knowledge/tensorflow/*/*-deep-dive.md; the typed docs already carry the corrected wording
+- from: 2026-12-16
+- closed: 2026-12-19 · Applied judge warnings from research/tensorflow/*/verdicts/ (latest rounds) to all six knowledge/tensorflow/*/*-deep-dive.md files using saved verdict quotes and matching typed-doc wording (no new sources; cache/ is not present in the worktree), keeping footnotes and References consistent (2026-12-19).
+
+### T-59nm5d Vue: re-judge the TypeScript deep dive (draft, 3 unverified claims)
+- status: done
+- next: Run a knowledge-judge round on knowledge/vue/typescript/typescript-deep-dive.md with the lab results in out/vue-tsc-*.txt and out/sfc-types.txt; mark it verified if it passes
+- from: 2026-12-16
+- closed: 2026-12-19
+
 ### T-sphxee Decide source-ranks rules proposed by the SSE research runs
 - status: done
 - next: Review the proposed rules (redis.io/docs/ 1, fastapi.tiangolo.com/ 1, starlette.dev/ 1, github.com/nestjs/nest/ 1, github.com/sysid/sse-starlette/ 1, mercure.rocks/docs/ 1, developers.cloudflare.com/ 1, bun.com/ 1, evilmartians.com/chronicles/ 4) in research/web-apis/sse-*-2026-12-16/report.md and add the approved ones to source-ranks.json
@@ -1270,6 +1336,24 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - updated: 2026-12-03
 - closed: 2026-12-03 · 2026-12-02 · run.sh jdbc ran twice on Linux x86-64 (Windows 11 x64, Docker Desktop linux/amd64; Bash in a docker:29-cli container with the Docker socket): 9 PASS each, pgJDBC 42.7.8, PostgreSQL 18.7, Temurin 21.0.13.1+2 (the amd64 build of the pinned image); the jar's SHA-1 matched Maven Central's .sha1 and its SHA-256 the script's pin; every printed value matches jdbc-transactions-and-paging.md; recorded there and in service-lab.md and decision-map.md. Native Windows re-run 2026-12-02 (Windows 11 x64, Smart App Control off): run.sh core and jdbc commands by hand with the Temurin 21.0.13.1+2 Windows x64 zip and PostgreSQL 18.7 from EDB's Windows x64 zip on 127.0.0.1:5432: core printed the same 42 lines as the container run, jdbc 9 PASS twice (only the version string lacks the Debian suffix); under Git Bash 2.56.0 run.sh as written fails (path conversion); with MSYS_NO_PATHCONV=1 core passes and jdbc fails at curl; recorded in jdbc-transactions-and-paging.md and service-lab.md
 
+### T-80 Go best practices: re-run the timing labs on a quiet machine
+- status: done
+- priority: low
+- next: Run the quiet pass of research/go/sync-lab-windows (rebuilt §4 and GB-P15 benchmarks, native Windows 11 x64, Go 1.27.4): pwsh -File research/go/sync-lab-windows/run-quiet.ps1 -Go <go.exe>, about 25 minutes; then compare with benchstat and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
+- waiting-on: V's signal that the machine is quiet (no other agent running)
+- from: 2026-12-01 · 2026-12-01 Go best-practices session; the first runs had load averages of 4.7 to 15.7
+- updated: 2026-12-03
+- closed: 2026-12-03 · Quiet pass of research/go/sync-lab-windows on 2026-12-03, Windows 11 x64 native, Go 1.27.4 (1,664 s): results next to the Apple M2 ones in synchronization-deep-dive.md §4 and §6, concurrency-and-synchronization.md and performance-and-memory.md GB-P15; orders changed for CAS vs mutex, RWMutex vs Mutex (reads, config), sync.Map from 90% reads, Cond vs channel queue, batches vs sequential on 8 CPUs; no practice changed
+- note: Original lab programs stayed on the Mac; rebuilt from the docs' descriptions on 2026-12-03, smoke-tested with -benchtime 1x (all 120 configurations exit 0). Update of 2026-12-02 on PR #52's branch: waited on PR #51 (branch kb/go-best-practices) being merged, since it holds the Go best-practices docs and the lab programs go-lab/sync-deep-dive and go-lab/performance were not on the Windows lab machine; plan then was to build them in golang:1.27.4 (linux/amd64 image pulled on the Windows lab) and check each benchmark starts with -count 1
+
+### T-82 Go API design: check staticcheck SA1019 and apidiff across modules
+- status: done
+- priority: low
+- next: In two modules (library and importer) mark a function Deprecated: and confirm staticcheck 2026.2.2 reports SA1019 in the importer; run golang.org/x/exp/cmd/apidiff on the GB-A2/GB-A3 breaking changes; add the results to knowledge/go/best-practices/package-and-api-design.md
+- from: 2026-12-01 · 2026-12-01: SA1019 did not fire within one module; apidiff not run
+- closed: 2026-12-03 · research/go/api-compat-lab (from PR #52's branch) plus a GB-A3 case (nocompare), re-run in golang:1.27.4 linux/amd64 and natively on Windows 11 x64 (Go 1.27.4, staticcheck 2026.2.2, apidiff x/exp 769317750722): same reports and exit codes; recorded in knowledge/go/best-practices/package-and-api-design.md (GB-A2, GB-A3, GB-A6, [^compat])
+- note: 2026-12-02 on PR #52's branch: lab ran on linux/amd64 with golang:1.27.4, staticcheck 2026.2.2 and apidiff golang.org/x/exp v0.0.0-20261201173642-769317750722 (SA1019 is silent only inside the deprecated object's own package and its tests, and fires from another package of the same module, through replace and through go.work; apidiff exits 0 even when it prints incompatible changes); the item then waited on PR #51 being merged, since that holds package-and-api-design.md
+
 ### T-105 Knowledge tools: evaluate-research scenarios fail on Windows
 - status: done
 - next: Fix the backslash paths
@@ -1326,24 +1410,6 @@ Items closed or dropped in TRACKER.md, newest first. Format and tool: tracker/v1
 - next: This Mac is arm64 (Apple M2): x64 Node.js runs only under emulation, where V8 starts with --no-turbofan and timings mean nothing. On an Intel or AMD machine (Linux, an Intel Mac, or the Windows x64 machine of T-53): (1) confirm the top compiler is on by default (node --v8-options | grep turbofan); (2) run the timing scripts marked 'not run' in the E2 and E9 columns of the 'Other builds and versions' parts of knowledge/js-runtime/v8-compiler-pipeline-deep-dive.md, v8-object-and-value-representation-deep-dive.md, v8-memory-and-startup-deep-dive.md and of the three JavaScript and Node.js catalogs under knowledge/performance/code-review/; (3) on Linux x64 also run them on the unofficial build node-v24.22.3-linux-x64-pointer-compression (same V8 13.6) to get the compute cost of pointer compression, which the emulated runs could not measure; record per doc as the E9 pass did.
 - from: 2026-11-27
 - closed: 2026-12-02 · Done on 2026-12-02 on the Windows x64 laptop (Intel i7-10750H): (1) TurboFan on by default on native x64 (Windows Node.js 22/24/25 and Linux x64 in WSL 2: 24.22.1, 24.22.3, 24.22.3 with pointer compression), so E2/E9's --no-turbofan came from the emulation; (2) the timing scripts of the six docs on Windows x64 and native Linux x64, 3 runs each, CPU below 15 % at each start; (3) node-v24.22.3-linux-x64-pointer-compression (SHA-256 checked) against the official 24.22.3: compute cost per doc in the sections 6.5 and Lookup notes
-
-### T-80 Go best practices: re-run the timing labs on a quiet machine
-- status: done
-- priority: low
-- next: Run the quiet pass of research/go/sync-lab-windows (rebuilt §4 and GB-P15 benchmarks, native Windows 11 x64, Go 1.27.4): pwsh -File research/go/sync-lab-windows/run-quiet.ps1 -Go <go.exe>, about 25 minutes; then compare with benchstat and update the ratios in the deep dive, concurrency-and-synchronization.md and performance-and-memory.md if any order changes
-- waiting-on: V's signal that the machine is quiet (no other agent running)
-- from: 2026-12-01 · 2026-12-01 Go best-practices session; the first runs had load averages of 4.7 to 15.7
-- updated: 2026-12-03
-- closed: 2026-12-03 · Quiet pass of research/go/sync-lab-windows on 2026-12-03, Windows 11 x64 native, Go 1.27.4 (1,664 s): results next to the Apple M2 ones in synchronization-deep-dive.md §4 and §6, concurrency-and-synchronization.md and performance-and-memory.md GB-P15; orders changed for CAS vs mutex, RWMutex vs Mutex (reads, config), sync.Map from 90% reads, Cond vs channel queue, batches vs sequential on 8 CPUs; no practice changed
-- note: Original lab programs stayed on the Mac; rebuilt from the docs' descriptions on 2026-12-03, smoke-tested with -benchtime 1x (all 120 configurations exit 0). Update of 2026-12-02 on PR #52's branch: waited on PR #51 (branch kb/go-best-practices) being merged, since it holds the Go best-practices docs and the lab programs go-lab/sync-deep-dive and go-lab/performance were not on the Windows lab machine; plan then was to build them in golang:1.27.4 (linux/amd64 image pulled on the Windows lab) and check each benchmark starts with -count 1
-
-### T-82 Go API design: check staticcheck SA1019 and apidiff across modules
-- status: done
-- priority: low
-- next: In two modules (library and importer) mark a function Deprecated: and confirm staticcheck 2026.2.2 reports SA1019 in the importer; run golang.org/x/exp/cmd/apidiff on the GB-A2/GB-A3 breaking changes; add the results to knowledge/go/best-practices/package-and-api-design.md
-- from: 2026-12-01 · 2026-12-01: SA1019 did not fire within one module; apidiff not run
-- closed: 2026-12-03 · research/go/api-compat-lab (from PR #52's branch) plus a GB-A3 case (nocompare), re-run in golang:1.27.4 linux/amd64 and natively on Windows 11 x64 (Go 1.27.4, staticcheck 2026.2.2, apidiff x/exp 769317750722): same reports and exit codes; recorded in knowledge/go/best-practices/package-and-api-design.md (GB-A2, GB-A3, GB-A6, [^compat])
-- note: 2026-12-02 on PR #52's branch: lab ran on linux/amd64 with golang:1.27.4, staticcheck 2026.2.2 and apidiff golang.org/x/exp v0.0.0-20261201173642-769317750722 (SA1019 is silent only inside the deprecated object's own package and its tests, and fires from another package of the same module, through replace and through go.work; apidiff exits 0 even when it prints incompatible changes); the item then waited on PR #51 being merged, since that holds package-and-api-design.md
 
 ### T-89 dotnet best practices: push kb/dotnet-best-practices and open its PR
 - status: done

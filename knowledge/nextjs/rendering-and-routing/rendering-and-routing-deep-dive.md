@@ -4,12 +4,12 @@ topic: nextjs/rendering-and-routing
 status: verified
 last-verified: 2026-12-16
 applies-to: ["Next.js 16.x App Router (docs at v16.5.2)", "React 19.3"]
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 synthesized-into:
-  - { path: nextjs/rendering-and-routing/server-and-client-components.md, on: 2026-12-16 }
-  - { path: nextjs/rendering-and-routing/rendering-modes-and-streaming.md, on: 2026-12-16 }
-  - { path: nextjs/rendering-and-routing/navigation-and-prefetching.md, on: 2026-12-16 }
-  - { path: nextjs/rendering-and-routing/file-conventions-reference.md, on: 2026-12-16 }
+  - { path: nextjs/rendering-and-routing/server-and-client-components.md, on: 2026-12-19 }
+  - { path: nextjs/rendering-and-routing/rendering-modes-and-streaming.md, on: 2026-12-19 }
+  - { path: nextjs/rendering-and-routing/navigation-and-prefetching.md, on: 2026-12-19 }
+  - { path: nextjs/rendering-and-routing/file-conventions-reference.md, on: 2026-12-19 }
 tags: [nextjs, react, app-router, server-components, client-components, rsc-payload, prerendering, cache-components, partial-prerendering, streaming, prefetching, routing]
 ranked-sources: true
 ---
@@ -254,7 +254,7 @@ The rows follow the `<Link>` reference, which also records that `"shell"`, `"pre
 ### Conflicts and superseded claims
 
 - **Is a component or the whole route made dynamic?** The glossary says a Request-time API opts a *component* into dynamic rendering (Rank 1, §2). That matches Cache Components; under the previous model a `cookies()` read opted the whole route into dynamic rendering, as the Caching page states (Rank 1, §3.3).
-- **Which APIs count as request-time?** The glossary's list and the Caching page's list in §2 differ (`draftMode()` in one, `params` in the other); the open conflict is recorded in `nextjs/data-and-caching/caching-layers.md` §Edge cases.
+- **Which APIs count as request-time?** The glossary's list and the Caching page's list in §2 differ (`draftMode()` in one, `params` in the other); `nextjs/data-and-caching/caching-layers.md` §Edge cases settles the difference from the v16.5.2 source.
 - **Runtime params and prefetching.** gnoff wrote on 7 January 2026 that, with Cache Components, param values found at runtime are always resolved on navigation, so the page is not prefetched until the link is clicked (Rank 6) ✅[^issue85240]. The closing note of 21 August 2026 says runtime prefetching is now available through Partial Prefetching with `<Link prefetch={true}>` in Next.js 16.3+, including runtime params (Rank 6) ✅[^issue85240]. The Rank 1 Caching page settles it for 16.5.2: with Partial Prefetching, `prefetch={true}` also prefetches cached content that depends on searchParams or dynamic params ✅[^caching]. With Partial Prefetching, the January comment no longer holds for links with `prefetch={true}`; the default App Shell prefetch still leaves runtime-param content out.
 - **Opt-in or default, and which flags.** The 16.0 post calls Cache Components opt-in and enables it with `cacheComponents: true` alone (Rank 1, above). The 16.4 post says Cache Components will become the default in Next.js 17, recommends it for every app from 16.4, has `create-next-app` enable it for new apps, and counts Partial Prefetching, which the first release lacked, as part of the model (Rank 1) ✅[^next164]. Each statement holds for its release.
 - **The upgrade path.** The 16.0 post presents the upgrade codemod as the automated way to upgrade (Rank 1) ✅[^next16]. It holds except for synchronous request API access, which the upgrade guide says needs a second codemod (§5).

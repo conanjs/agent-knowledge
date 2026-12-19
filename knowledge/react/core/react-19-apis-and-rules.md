@@ -5,7 +5,7 @@ topic: react/core
 status: verified
 applies-to: ["react 19.0 to 19.3", "react-dom 19.0 to 19.3", "react.dev reference labelled react@19.3 (read 2026-12-16)"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, react-19, hooks, api-reference, rules-of-react, rules-of-hooks, release-notes, react-19-3]
 derived-from: [react/core/react-core-deep-dive.md]
 ranked-sources: true
@@ -19,7 +19,7 @@ ranked-sources: true
 **Not this doc:** how the mechanisms behind these APIs work → `react/core/render-commit-and-state.md`, `react/core/effects.md`, `react/core/suspense-transitions-and-actions.md`, `react/core/react-compiler.md`; what was removed in React 19 → `react/core/upgrade-react-18-to-19.md`.
 
 ## Scope
-The exports of the `react` package and the entry points of `react-dom` as the react.dev reference labelled react@19.3 lists them; the features each of the four 19.x minor releases (19.0.0 to 19.3.0) added; and the Rules of React, including the Rules of Hooks, with the modal verb each one uses. A Hook is a function such as `useState` whose calls React tracks per component: the reference describes Hooks as JavaScript functions that represent a special type of reusable UI (user interface) logic, with restrictions on where they can be called ✅[^ref-index]. Patch releases, Server Components internals and the options of the React Compiler are outside this catalog.
+The exports of the `react` package and the entry points of `react-dom` as the react.dev reference labelled react@19.3 lists them; the features each of the four 19.x minor releases (19.0.0 to 19.3.0) added; and the Rules of React, including the Rules of Hooks, with the modal verb each one uses. A Hook is a function such as `useState`: the reference describes Hooks as JavaScript functions that represent a special type of reusable UI (user interface) logic, with restrictions on where they can be called ✅[^ref-index]. Patch releases, Server Components internals and the options of the React Compiler are outside this catalog.
 
 ## Catalog
 ### The `react` package in 19.3

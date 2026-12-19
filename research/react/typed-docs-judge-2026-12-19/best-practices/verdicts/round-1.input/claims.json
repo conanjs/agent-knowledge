@@ -1,0 +1,75 @@
+{
+ "doc_claims": 87,
+ "pool": 36,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 8,
+ "seed": 20261219,
+ "strata": {
+  "## Catalog": [
+   33,
+   7
+  ],
+  "## Lookup notes": [
+   3,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 53,
+   "heading": "## Catalog",
+   "claim": "react.dev's test is why the code runs: because the user saw the component, or because of a particular interaction ✅[^no-effect]",
+   "context": "| RB-8 | Logic that runs because the user did something (a notification after a click, a request on submit) | Put it in the event handler; keep in an Effect only what runs because the component was displayed | always | react.dev's test is why the code runs: because the user saw the component, or because of a particular interaction ✅[^no-effect]; `core/effects.md` §Edge cases |"
+  },
+  {
+   "id": "S2",
+   "line": 55,
+   "heading": "## Catalog",
+   "claim": "; react.dev recommends a framework's built-in data fetching, otherwise a client-side cache ✅[^useeffect]",
+   "context": "| RB-10 | Fetching in an Effect | Add a cleanup that makes the Effect ignore a stale response; consider a framework's data fetching or a client-side cache first | always | Without the cleanup a late response for an older input wins the race ✅[^no-effect]; react.dev recommends a framework's built-in data fetching, otherwise a client-side cache ✅[^useeffect]; `core/effects.md` §Worked example, §Edge cases, §Trade-offs. Chained Effect fetches are `JB-F7` |"
+  },
+  {
+   "id": "S3",
+   "line": 64,
+   "heading": "## Catalog",
+   "claim": "Since React 19 a ref callback can return a cleanup, which React calls when the node is removed; a callback that returns none is called with `null` instead, a behaviour that the common-components reference and the React 19 post say will be removed or deprecated in a future version ✅[^common][^blog-19]",
+   "context": "| RB-42 | A ref callback that registers its node somewhere (a `Map` of list items, an observer) | Return a cleanup function that undoes the registration, instead of relying on React calling the callback with `null` | always | Since React 19 a ref callback can return a cleanup, which React calls when the node is removed; a callback that returns none is called with `null` instead, a behaviour that the common-components reference and the React 19 post say will be removed or deprecated in a future version ✅[^common][^blog-19]; react.dev's scroll-to-item example keeps its `Map` up to date this way ✅[^domrefs]. In a lab run on React 19.3.1 (development build, no Strict Mode), a callback without cleanup was called with `null` on unmount and one with a cleanup was not: an observation on that version ✅[^lab-gaps]; `core/refs-and-dom-access.md` §How it works 5, §Worked example, §Edge cases |"
+  },
+  {
+   "id": "S4",
+   "line": 67,
+   "heading": "## Catalog",
+   "claim": "react.dev says to avoid the lifecycle wrappers, because the linter only checks direct `useEffect` calls and the page's `useMount` misses changes of `roomId`; it calls a `useFormInput` around one `useState` probably unnecessary; custom Hooks share stateful logic, not state, and each call is independent of every other ✅[^hooks]",
+   "context": "| RB-45 | The same state-and-Effect code repeats in several components | Extract a custom Hook named after its concrete purpose (`useOnlineStatus`, `useChatRoom`); avoid generic lifecycle wrappers (`useMount`, `useEffectOnce`, `useUpdateEffect`) and Hooks around a single `useState`; expect every caller to get its own state, and lift the state up when two components must see one value | always | react.dev says to avoid the lifecycle wrappers, because the linter only checks direct `useEffect` calls and the page's `useMount` misses changes of `roomId`; it calls a `useFormInput` around one `useState` probably unnecessary; custom Hooks share stateful logic, not state, and each call is independent of every other ✅[^hooks]; `core/custom-hooks.md` §How it works 3, §Edge cases, §Trade-offs. Lifting state up is `RB-20` |"
+  },
+  {
+   "id": "S5",
+   "line": 91,
+   "heading": "## Catalog",
+   "claim": "; the three rollout approaches are the incremental-adoption page's ✅[^compiler-incr]",
+   "context": "| RB-19 | A component misbehaves after compilation, or the codebase cannot be compiled all at once | Opt the component out with `\"use no memo\"` only temporarily, then fix the cause and remove the directive; for a gradual rollout choose Babel overrides per directory, `\"use memo\"` annotation mode, or runtime gating | compiler | The installation page describes the directive as a temporary opt-out ✅[^compiler-install]; the three rollout approaches are the incremental-adoption page's ✅[^compiler-incr]; `core/react-compiler.md` §How it works 6, §Trade-offs. Manual memoization with the compiler on is `JB-F6` |"
+  },
+  {
+   "id": "S6",
+   "line": 99,
+   "heading": "## Catalog",
+   "claim": "React recommends the built-in state Hooks \"when possible\", and re-subscribes whenever a different `subscribe` function is passed ✅[^rd-uses]",
+   "context": "| RB-22 | Deciding whether a value needs a store outside React | Start with `useState` and `useReducer`; when a store outside React is read, read it with `useSyncExternalStore` and declare `subscribe` outside the component | always | React recommends the built-in state Hooks \"when possible\", and re-subscribes whenever a different `subscribe` function is passed ✅[^rd-uses]; the Redux FAQ says not all apps need Redux ✅[^redux-faq]; `state-management/where-state-belongs.md` §How it works 5, §Edge cases, §Trade-offs. The cached snapshot is `JB-F3` |"
+  },
+  {
+   "id": "S7",
+   "line": 134,
+   "heading": "## Catalog",
+   "claim": "Of two classes for one CSS property the later one in the stylesheet wins whatever the order in `class`, and classes added from outside a component will often conflict ✅[^tw-utility]",
+   "context": "| RB-39 | Styling a reusable component with Tailwind CSS | In general never put two conflicting classes on one element; expose specific props for styling variations; use inline styles for values that come from a database or an API | library | Of two classes for one CSS property the later one in the stylesheet wins whatever the order in `class`, and classes added from outside a component will often conflict ✅[^tw-utility]; `ui-libraries/ui-libraries-compared.md` §Catalog (Rules each project states) |"
+  },
+  {
+   "id": "S8",
+   "line": 147,
+   "heading": "## Lookup notes",
+   "claim": "- When a state setter is only called synchronously in an Effect, remove that state: the same author's test for state that should have been derived ✅[^tkdodo-state]",
+   "context": "- When a state setter is only called synchronously in an Effect, remove that state: the same author's test for state that should have been derived ✅[^tkdodo-state]. `state-management/where-state-belongs.md` §Edge cases; `RB-7` is the Rank 1 form of the same idea."
+  }
+ ]
+}

@@ -1,0 +1,250 @@
+{
+  "verdict": "PASS",
+  "overall_score": 4.75,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "af565c2",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "## [D1] Redux Toolkit and RTK Query in a Next.js App Router app: what runs where",
+      "role": "envelope (title and metadata)"
+    },
+    {
+      "heading": "## [D1] Summary",
+      "role": "envelope (Summary; its claims summarize How it works, so they are held to role 3, ranks 1-4)"
+    },
+    {
+      "heading": "## [D1] Problem",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] Mental model",
+      "role": 1
+    },
+    {
+      "heading": "## [D1] How it works",
+      "role": 3
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Trade-offs",
+      "role": 6
+    },
+    {
+      "heading": "## [D1] Takeaways",
+      "role": "envelope (summary of rules, no ✅ claims)"
+    },
+    {
+      "heading": "## [D1] Verification status",
+      "role": "envelope"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-rdx-next]",
+      "url": "https://redux.js.org/usage/nextjs",
+      "cache": "cache/d66cc5715c71.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux.js.org/"
+    },
+    {
+      "ref": "[^D1-rtkq-ssr]",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/server-side-rendering",
+      "cache": "cache/59cb8a19ac69.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux-toolkit.js.org/"
+    },
+    {
+      "ref": "[^D1-rtkq-refetch]",
+      "url": "https://redux-toolkit.js.org/rtk-query/usage/automated-refetching",
+      "cache": "cache/2e52b3c140eb.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: redux-toolkit.js.org/"
+    },
+    {
+      "ref": "[^D1-next-mutating]",
+      "url": "https://nextjs.org/docs/app/getting-started/mutating-data",
+      "cache": "cache/71e1d57d6ade.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^D1-gh-4251]",
+      "url": "https://github.com/reduxjs/redux-toolkit/discussions/4251",
+      "cache": "cache/2f4cc7ec2c3a.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/discussions/"
+    },
+    {
+      "ref": "[^D1-gh-3508]",
+      "url": "https://github.com/reduxjs/redux-toolkit/issues/3508",
+      "cache": "cache/a2bb72405a11.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^D1-gh-4181]",
+      "url": "https://github.com/reduxjs/redux-toolkit/issues/4181",
+      "cache": "cache/58031b8256cb.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    },
+    {
+      "ref": "[^D1-gh-5489]",
+      "url": "https://github.com/reduxjs/redux-toolkit/issues/5489",
+      "cache": "cache/8f032f469da4.txt",
+      "tier": "A",
+      "rank": 6,
+      "rank_basis": "tier A: github.com/*/*/issues/"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 4
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 44,
+    "checked_roles_1_5": 4,
+    "claims_role_6": 25,
+    "checked_role_6": 2,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-S1",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "Data that is genuinely global, such as the current user, a theme preference or a shopping cart, does not need the reset",
+      "source": "[^D1-rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "Data that is genuinely global - the current user, a theme preference, a shopping cart - does not need to be reset, because it is meant to persist across routes.",
+      "note": "cache/d66cc5715c71.txt line 388. Also read the other hits for 'global' and 'reset' (lines 98, 384, 540): none narrows it."
+    },
+    {
+      "id": "D1-S2",
+      "section": "## [D1] How it works",
+      "role": 3,
+      "claim": "the Redux guide's Caching section says that after a mutation you should also call `revalidatePath` or `revalidateTag` as appropriate",
+      "source": "[^D1-rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "After a mutation you should also invalidate the cache by calling revalidatePath or revalidateTag as appropriate.",
+      "note": "cache/d66cc5715c71.txt line 514, under the 'Caching' heading (line 503). Same modal (should) as the claim."
+    },
+    {
+      "id": "D1-S3",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The post IDs are the RTK Query page's own example values",
+      "source": "[^D1-rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The /posts request is fired off, and server responds with posts with IDs 1, 2 & 3",
+      "note": "cache/2e52b3c140eb.txt, the example scenario at lines 729-751; the doc's posts 1, 2 and 3 and the tags { type: 'Post', id: 1..3 } match it."
+    },
+    {
+      "id": "D1-S4",
+      "section": "## [D1] Worked example",
+      "role": 4,
+      "claim": "The `editPost` mutation, declared with `invalidatesTags: ['Post']`, completes",
+      "source": "[^D1-rtkq-refetch]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "The example below declares that the addPost and editPost mutation endpoints invalidate any cached data with the 'Post' tag, using the invalidatesTags property for a mutation endpoint",
+      "note": "cache/2e52b3c140eb.txt line 564; the code at lines 625-643 declares editPost with invalidatesTags: ['Post'], and the scenario (line 749) says 'Upon completion'. A later example (line 755) switches editPost to per-ID tags, but that is a separate, labelled example and does not narrow this one."
+    },
+    {
+      "id": "D1-S5",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "The two caches have separate calls (How it works step 7); `refresh()` on its own does not revalidate tagged data either",
+      "source": "[^D1-next-mutating]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "This refreshes the client router, ensuring the UI reflects the latest state. The refresh() function does not revalidate tagged data. To revalidate tagged data, use updateTag or revalidateTag instead.",
+      "note": "cache/71e1d57d6ade.txt line 467. The first clause is a cross-reference to How it works step 7, not a separately cited fact."
+    },
+    {
+      "id": "D1-S6",
+      "section": "## [D1] Trade-offs",
+      "role": 6,
+      "claim": "Route-specific data has to be reset on every route change (How it works step 5)",
+      "source": "[^D1-rdx-next]",
+      "verdict": "entails",
+      "severity": "none",
+      "page_says": "However, if you are using the store for per-route data then you will need to reset the route-specific data in the store when the route changes.",
+      "note": "cache/d66cc5715c71.txt line 384; line 98 says the same ('selectively reset on route navigation'). The row is the cost of a layout-level StoreProvider, so the 'per-route data' condition is carried by the row."
+    }
+  ],
+  "conflicts": [
+    {
+      "topic": "RTK Query not refetching after a mutation followed by router.push in the App Router (issue #4181: the reporter's bug versus a contributor who could not reproduce it and pointed at Next.js page caching)",
+      "winner": "none: both sides are [^D1-gh-4181] rank 6; no Rank 1 page settles it",
+      "loser": "none: recorded as an open conflict",
+      "where_loser_is": "## [D1] Edge cases (marked ⚖️ open conflict, each side with its source)",
+      "ok": true
+    },
+    {
+      "topic": "RTK Query's next-redux-wrapper SSR workflow ([^D1-rtkq-ssr] rank 1) versus the Redux guide's 'RTK Query on the client only' in the App Router ([^D1-rdx-next] rank 1)",
+      "winner": "[^D1-rdx-next] rank 1 for the App Router",
+      "loser": "[^D1-rtkq-ssr] rank 1, scoped to the Pages Router",
+      "where_loser_is": "## [D1] How it works step 8 and ## [D1] Edge cases, both labelled as the Pages Router workflow",
+      "ok": true
+    }
+  ],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Worked example",
+      "rule": "structure",
+      "evidence": "Rows 1-4 trace the RTK Query page's documented scenario and row 5 describes a Server Function in prose; row 6 is the guide's 'Mutations' test step with an 'Expected' result, not an observed run with real output. The section is a walkthrough of documented behaviour rather than a run with real inputs and outputs (role 4)."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Worked example",
+      "action": "Either relabel row 6 as a check to run (for example move it under Takeaways or Edge cases as 'How to test'), or replace it with an observed run of the Mutations check (perform a mutation, navigate away and back) recording the app's actual output, as the Redux guide's Testing list describes ([^D1-rdx-next], 'Mutations - Check that the store is compatible with the Next.js App Router caches ...')."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 6,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

@@ -3,7 +3,7 @@ schema: deep-dive/v1
 topic: tensorflow/deployment
 status: verified
 applies-to: ["tensorflow 2.22 (API reference pages marked v2.22.0)", "keras 3 (keras.io pages read 2026-12-16)", "LiteRT and ai-edge-litert (ai.google.dev pages updated 2026-12)", "tfjs-converter README at tag tfjs-v4.22.0", "TensorFlow Serving guides (updated 2021-2023)", "TensorBoard get-started guide (updated 2024-11-12)"]
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 last-verified: 2026-12-16
 synthesized-into:
   - { path: tensorflow/deployment/checkpoints-and-savedmodel.md, on: 2026-12-16 }
@@ -19,7 +19,7 @@ ranked-sources: true
 
 ## Summary
 
-**TL;DR:** A checkpoint stores only the values of a model's variables, while a SavedModel also stores a serialized description of the computation, so it is independent of the code that built it and suitable for deployment through TensorFlow Serving, TensorFlow Lite and TensorFlow.js ✅[^ckpt]. In Keras 3, `model.save()` no longer writes a SavedModel; `model.export(filepath)` does ✅[^kmig]. TensorFlow Lite is now LiteRT, its Python packages move to `ai-edge-litert`, and the TensorFlow 2.20.0 release notes say `tf.lite` will be deprecated ✅[^litmig][^rel220].
+**TL;DR:** A checkpoint stores only the values of a model's variables, while a SavedModel also stores a serialized description of the computation, so it is independent of the code that built it and suitable for deployment through TensorFlow Serving, TensorFlow Lite and TensorFlow.js ✅[^ckpt]. In Keras 3, `model.save()` no longer writes a SavedModel; `model.export(filepath)` does ✅[^kmig]. TensorFlow Lite is now LiteRT, its `tflite-runtime` Python package is replaced by `ai-edge-litert`, and the TensorFlow 2.20.0 release notes say `tf.lite` will be deprecated ✅[^litmig][^rel220].
 
 **Use this when:** choosing between a checkpoint, a `.keras` file and a SavedModel; getting a Keras 3 model into TensorFlow Serving; converting a model to a `.tflite` file or a TensorFlow.js model and finding why it fails; moving Python inference code from `tf.lite` to LiteRT; logging a training run for TensorBoard.
 
@@ -60,7 +60,7 @@ The table summarizes the bullets below, which carry the sources.
 ### 2.2 TensorFlow Serving's parts
 
 - A **servable** is the underlying object clients use to perform computation, such as a lookup or an inference, and a typical servable is a TensorFlow SavedModelBundle; **versions** let more than one version of a servable be loaded at once, a **servable stream** is the sequence of versions sorted by increasing version number, and Serving represents a **model** as one or more servables ✅[^arch].
-- **Loaders** standardize loading and unloading a servable; **Sources** find servables and supply one Loader per version; **aspired versions** are the versions that should be loaded and ready; the **Manager** loads, serves and unloads servables and may refuse to load an aspired version if resources are not available; a version policy sets the order, either Availability Preserving (typically load a new version before unloading an old one) or Resource Preserving (unload an old version before loading a new one) ✅[^arch].
+- **Loaders** standardize loading and unloading a servable; **Sources** find servables and supply one Loader per version; **aspired versions** are the versions that should be loaded and ready; the **Manager** loads, serves and unloads servables and may refuse to load an aspired version if resources are not available; Serving includes two version policies that cover most known use-cases, Availability Preserving (typically load a new version before unloading an old one) and Resource Preserving (unload an old version before loading a new one); the version policy is also an extension point ✅[^arch].
 
 ### 2.3 LiteRT, TensorFlow.js and TensorBoard
 
@@ -150,7 +150,7 @@ with open('model.tflite', 'wb') as f:
     f.write(tflite_model)
 ```
 
-The LiteRT conversion guide converts a SavedModel directory and writes `model.tflite` with these lines ✅[^conv]. The file then runs with the interpreter calls of §3.5.
+The LiteRT conversion guide converts a SavedModel directory and writes `model.tflite` with these lines (the cited page prints no output) ✅[^conv]. The file then runs with the interpreter calls of §3.5.
 
 ### 4.6 Converting a SavedModel for TensorFlow.js
 
@@ -164,7 +164,7 @@ tensorflowjs_converter \
     /mobilenet/web_model
 ```
 
-This is the README's SavedModel example, and in Node.js with `@tensorflow/tfjs-node` the result loads from the file system with `tf.loadGraphModel('file:///tmp/mobilenet/model.json')` ✅[^tfjsreadme].
+This is the README's SavedModel example (the cited page prints no output), and in Node.js with `@tensorflow/tfjs-node` the result loads from the file system with `tf.loadGraphModel('file:///tmp/mobilenet/model.json')` ✅[^tfjsreadme].
 
 ### 4.7 Logging a custom training loop
 
@@ -177,7 +177,7 @@ for epoch in range(EPOCHS):
         tf.summary.scalar('loss', train_loss.result(), step=epoch)
 ```
 
-The TensorBoard guide writes train and test logs under `logs/gradient_tape/<time>/train` and `.../test` this way, then opens them with `%tensorboard --logdir logs/gradient_tape` in a notebook, or the same command without `%` on the command line ✅[^tb].
+The TensorBoard guide writes train and test logs under `logs/gradient_tape/<time>/train` and `.../test` this way (its per-epoch loss and accuracy output is omitted here), then opens them with `%tensorboard --logdir logs/gradient_tape` in a notebook, or the same command without `%` on the command line ✅[^tb].
 
 ## 5. Reference & invariants
 
@@ -188,7 +188,7 @@ The TensorBoard guide writes train and test logs under `logs/gradient_tape/<time
 | Serving Docker image | port 8500 for gRPC, 8501 for REST; `MODEL_NAME` defaults to `model`, `MODEL_BASE_PATH` to `/models` | ✅[^docker] |
 | REST status and metadata | `GET .../v1/models/${MODEL_NAME}[/versions/${VERSION}\|/labels/${LABEL}]` returns status for all versions when no version is given; `.../metadata` returns the latest version's metadata | ✅[^rest] |
 | `Model.export` formats | `"tf_saved_model"` (default), `"xla_saved_model"`, `"onnx"`, `"openvino"`, `"litert"`, `"torch"` | ✅[^kexport] |
-| `tensorflowjs_converter` | `--output_format` is `tfjs_layers_model`, `tfjs_graph_model` or `keras` (not all input-output pairs are supported); `--signature_name` defaults to `serving_default` for SavedModel; `--saved_model_tags` defaults to `serve`; `--weight_shard_size_bytes` defaults to 4 MB (4194304 bytes) | ✅[^tfjsreadme] |
+| `tensorflowjs_converter` | `--output_format`: the flag table lists `tfjs_layers_model`, `tfjs_graph_model` or `keras` (not all input-output pairs are supported), and the README's conversion table also lists `keras_saved_model` as an output format (from `tfjs_layers_model`); `--signature_name` defaults to `serving_default` for SavedModel; `--saved_model_tags` defaults to `serve`; `--weight_shard_size_bytes` defaults to 4 MB (4194304 bytes) | ✅[^tfjsreadme] |
 
 ### 5.2 Rules
 
@@ -210,7 +210,7 @@ The TensorBoard guide writes train and test logs under `logs/gradient_tape/<time
 
 ### 6.3 Misconception: "any model converts to LiteRT or TensorFlow.js"
 
-**The belief:** conversion is a format change that always succeeds. **Wrong for LiteRT:** not every model is convertible (§3.5), and a common conversion error is `Some ops are not supported by the native TFLite runtime, you can enable TF kernels fallback using TF Select`, for which the recommended fix is to use the TensorFlow op in the LiteRT model ✅[^conv]. **Harm:** running LiteRT models with TensorFlow ops pulls in the core TensorFlow runtime, which increases the interpreter's binary size; on Android the guide measures a C++ binary of 796 KB with only built-in ops against 23.0 MB with built-in plus TensorFlow ops (APK 561 KB against 8.0 MB) ✅[^ops]. **Wrong for TensorFlow.js:** an unsupported operation makes the conversion fail, and the converter prints the operation's name; the Keras-to-graph-model route does not yet support some layer types, such as recurrent layers like LSTM ✅[^tfjs][^tfjsreadme]. **Instead:** convert early, read the failing op names, and enable `SELECT_TF_OPS` only when the size cost is acceptable.
+**The belief:** conversion is a format change that always succeeds. **Wrong for LiteRT:** not every model is convertible (§3.5), and a common conversion error is `Some ops are not supported by the native TFLite runtime, you can enable TF kernels fallback using TF Select`, for which the recommended fix is to use the TensorFlow op in the LiteRT model ✅[^conv]. **Harm:** running LiteRT models with TensorFlow ops pulls in the core TensorFlow runtime, which increases the interpreter's binary size; on Android the guide measures a C++ binary of 796 KB with only built-in ops against 23.0 MB with built-in plus TensorFlow ops (APK 561 KB against 8.0 MB) ✅[^ops]. **Wrong for TensorFlow.js:** an unsupported operation makes the conversion fail, and the converter prints the operation's name; the Keras-to-graph-model route does not yet support some layer types, such as recurrent layers like LSTM ✅[^tfjs][^tfjsreadme]. **Instead:** convert early, read the failing op names, and enable `SELECT_TF_OPS` only when the size cost is acceptable — noting the open conflict with the LiteRT migration guide on Flex delegate availability (§6.8).
 
 ### 6.4 Misconception: "`tf.lite` is still the home of the interpreter"
 
@@ -224,7 +224,7 @@ The TensorBoard guide writes train and test logs under `logs/gradient_tape/<time
 
 ### 6.6 Misconception: "H5 is the recommended Keras format"
 
-**The belief:** save Keras models as `.h5`. **Wrong:** Keras 3's save error calls `.keras` the native Keras format "(recommended)" with `.h5` as the alternative, and its load error calls H5 a "legacy" format ✅[^kmig]; the Keras saving guide says the only supported format in Keras 3 is the "Keras v3" format with the `.keras` extension ✅[^kser]. **Where the belief comes from:** the TensorFlow.js conversion guide (last updated 2023-10-12) says Keras models are generally saved as an HDF5 file, and the converter's `keras` input format means Keras HDF5 ✅[^tfjs][^tfjsreadme]. **Harm:** the saved pages state no concrete failure from saving `.h5`. **Instead:** save `.keras` for Keras and use `model.export()` for serving; the saved pages show no TensorFlow.js route for a `.keras` file.
+**The belief:** save Keras models as `.h5`. **Wrong:** Keras 3's save error calls `.keras` the native Keras format "(recommended)" with `.h5` as the alternative, and its load error calls H5 a "legacy" format ✅[^kmig]; the Keras saving guide says the only supported format in Keras 3 is the "Keras v3" format with the `.keras` extension ✅[^kser] (see §6.8 for the open conflict on whether `.h5` saving is still supported). **Where the belief comes from:** the TensorFlow.js conversion guide (last updated 2023-10-12) says Keras models are generally saved as an HDF5 file, and the converter's `keras` input format means Keras HDF5 ✅[^tfjs][^tfjsreadme]. **Harm:** the saved pages state no concrete failure from saving `.h5`. **Instead:** save `.keras` for Keras and use `model.export()` for serving; the saved pages show no TensorFlow.js route for a `.keras` file.
 
 ### 6.7 Other pitfalls
 
@@ -236,6 +236,8 @@ The TensorBoard guide writes train and test logs under `logs/gradient_tape/<time
 - ⚖️ open conflict: **minimum Python version for `ai-edge-litert`.** The LiteRT home page gives `pip install ai-edge-litert` for Linux, macOS and Windows with Python 3.9+ ✅[^litert] (Rank 1). The LiteRT migration guide says to use Python 3.11 or later with `ai-edge-litert`, because these packages are dropping Python 3.10 ✅[^litmig] (Rank 1).
 - ⚖️ open conflict: **key of the REST `regress` response.** The REST guide's format section names it `"result"` ✅[^rest] (Rank 1); its curl example on the same page returns `"results": [3.5, 4.0]` ✅[^rest] (Rank 1).
 - ⚖️ open conflict: **what `tf.loadGraphModel` returns.** The TensorFlow.js conversion guide says it returns a `tf.FrozenModel` whose parameters are fixed ✅[^tfjs] (Rank 1); the converter README at tfjs-v4.22.0 points to `tf.GraphModel` for the loaded model's methods ✅[^tfjsreadme] (Rank 1).
+- ⚖️ open conflict: **select TensorFlow ops in LiteRT.** The conversion guide recommends using the TensorFlow op in the LiteRT model to fix unsupported ops ✅[^conv] (Rank 1), while the LiteRT migration guide says the LiteRT Maven packages do not include the select TensorFlow ops (Flex) delegate, lists `"None"` as the replacement for `tensorflow-lite-select-tf-ops`, and advises converting with built-in LiteRT ops only ✅[^litmig] (Rank 1).
+- ⚖️ open conflict: **is `.h5` still a save format in Keras 3?** The Keras migration guide's `save()` error accepts a `.keras` extension `(recommended)` or a `.h5` extension ✅[^kmig] (Rank 1), while the Keras saving guide says the only supported format in Keras 3 is the `"Keras v3"` format with the `.keras` extension ✅[^kser] (Rank 1).
 
 ## References
 
@@ -243,15 +245,15 @@ The TensorBoard guide writes train and test logs under `logs/gradient_tape/<time
 - [Using the SavedModel format](https://www.tensorflow.org/guide/saved_model?hl=en) — TensorFlow, 2026. Rank 1. Backs: §1, §2.1, §3.2, §3.4, §4.2, §6.2. [^sm]
 - [tf.train.Checkpoint (TensorFlow v2.22.0 API)](https://www.tensorflow.org/api_docs/python/tf/train/Checkpoint?hl=en) — TensorFlow, 2026. Rank 1. Backs: §3.1, §5.2. [^ckptapi]
 - [Model export for inference](https://keras.io/api/models/model_saving_apis/export/) — Keras, living. Rank 1. Backs: §2.1, §3.3, §5, §6.4. [^kexport]
-- [Save, serialize, and export models](https://keras.io/guides/serialization_and_saving/) — Keras, 2023. Rank 1. Backs: §2.1, §6.6. [^kser]
-- [Migrating Keras 2 code to multi-backend Keras 3](https://keras.io/guides/migrating_to_keras_3/) — Keras, 2023. Rank 1. Backs: Summary, §3.3, §4.3, §6.2, §6.5–6.7. [^kmig]
+- [Save, serialize, and export models](https://keras.io/guides/serialization_and_saving/) — Keras, 2023. Rank 1. Backs: §2.1, §6.6, §6.8. [^kser]
+- [Migrating Keras 2 code to multi-backend Keras 3](https://keras.io/guides/migrating_to_keras_3/) — Keras, 2023. Rank 1. Backs: Summary, §3.3, §4.3, §6.2, §6.5–6.8. [^kmig]
 - [TensorFlow Serving architecture](https://www.tensorflow.org/tfx/serving/architecture?hl=en) — TensorFlow, 2021. Rank 1. Backs: §2.2, §3.4. [^arch]
 - [Serving a TensorFlow Model](https://www.tensorflow.org/tfx/serving/serving_basic?hl=en) — TensorFlow, 2021. Rank 1. Backs: §5.2, §6.7. [^basic]
 - [RESTful API](https://www.tensorflow.org/tfx/serving/api_rest?hl=en) — TensorFlow, 2023. Rank 1. Backs: §3.4, §4.4, §5, §6.8. [^rest]
 - [TensorFlow Serving with Docker](https://www.tensorflow.org/tfx/serving/docker?hl=en) — TensorFlow, 2021. Rank 1. Backs: §3.4, §4.4, §5.1, §6.5. [^docker]
 - [LiteRT](https://ai.google.dev/edge/litert) — Google AI Edge, 2026. Rank 1. Backs: §2.3, §6.8. [^litert]
 - [Migrate from TensorFlow Lite to LiteRT](https://ai.google.dev/edge/litert/migration?hl=en) — Google AI Edge, 2026. Rank 1. Backs: Summary, §2.3, §3.5, §6.4, §6.8. [^litmig]
-- [Convert TensorFlow models](https://ai.google.dev/edge/litert/models/convert_tf?hl=en) — Google AI Edge, 2026. Rank 1. Backs: §2.3, §3.5, §4.5, §6.3. [^conv]
+- [Convert TensorFlow models](https://ai.google.dev/edge/litert/models/convert_tf?hl=en) — Google AI Edge, 2026. Rank 1. Backs: §2.3, §3.5, §4.5, §6.3, §6.8. [^conv]
 - [Select TensorFlow operators](https://ai.google.dev/edge/litert/models/ops_select?hl=en) — Google AI Edge, 2026. Rank 1. Backs: §3.5, §5.2, §6.3. [^ops]
 - [tf.lite.Interpreter (TensorFlow v2.22.0 API)](https://www.tensorflow.org/api_docs/python/tf/lite/Interpreter?hl=en) — TensorFlow, 2026. Rank 1. Backs: §3.5, §5.2, §6.4. [^interp]
 - [Release 2.20.0](https://github.com/tensorflow/tensorflow/releases/tag/v2.20.0) — TensorFlow, n.d. (the saved page shows "13 Aug" without a year). Rank 1. Backs: Summary, §6.4. [^rel220]

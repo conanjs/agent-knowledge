@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: pytorch/devices-and-speed
 status: verified
-applies-to: ["PyTorch 2.15 (docs.pytorch.org/docs/2.15, tutorials 2.15.0+cu132)", "Lab: PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64"]
-last-verified: 2026-12-16
-last-updated: 2026-12-16
+applies-to: ["PyTorch 2.15 (docs.pytorch.org/docs/2.15, tutorials 2.15.0+cu132)", "Lab: PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64", "GPU lab: PyTorch 2.15.0+cu132, Python 3.12.3, Ubuntu 24.04 on WSL2, NVIDIA GeForce GTX 1650 Ti (4 GiB, compute capability 7.5), driver 592.00, 2026-12-19"]
+last-verified: 2026-12-19
+last-updated: 2026-12-19
 tags: [pytorch, cuda, device, asynchronous-execution, synchronize, streams, caching-allocator, memory_allocated, memory_reserved, out-of-memory, pytorch_alloc_conf, timing]
 derived-from: [pytorch/devices-and-speed/devices-and-speed-deep-dive.md]
 ranked-sources: true
@@ -18,7 +18,7 @@ ranked-sources: true
 **Use this when:** you time GPU code, debug a GPU error whose stack trace points at the wrong line, read `nvidia-smi`, hit `CUDA out of memory`, set `PYTORCH_ALLOC_CONF`, write code on a non-default CUDA stream, or `torch.cuda.is_available()` returns `False`.
 **Not this doc:** mixed precision → `pytorch/devices-and-speed/use-automatic-mixed-precision.md`; `torch.compile` → `pytorch/devices-and-speed/torch-compile.md`; seeds, deterministic algorithms, channels-last and profiler options → `pytorch/devices-and-speed/reproducibility-and-profiling-settings.md`; pinned memory and `non_blocking` copies in a `DataLoader` → `pytorch/data-loading/workers-and-pinned-memory.md`; multi-GPU training → `machine-learning/deep-learning/distributed-training.md`; which wheel to install and what Python and driver it needs → `pytorch/versions-and-install.md`.
 
-**Evidence note:** the lab behind this subtopic ran on a CPU-only build on Windows with no CUDA device. Every statement here about GPU behaviour rests on the PyTorch 2.15 documentation; the lab shows only what a CPU-only build does.
+**Evidence note:** two labs stand behind this doc. The CPU lab of 2026-12-16 ran a CPU-only build on Windows with no CUDA device. The GPU lab of 2026-12-19 ran each check once on an NVIDIA GeForce GTX 1650 Ti in WSL2 (Windows Subsystem for Linux 2): asynchronous timing, `CUDA_LAUNCH_BLOCKING`, allocated versus reserved memory, `empty_cache()` and the `nvidia-smi` figure ✅[^gpulab]. Streams, error reporting, fragmentation, the allocator options and out-of-memory recovery still rest on the PyTorch 2.15 documentation only.
 
 ## Problem
 Code that is correct on the CPU keeps working on a GPU, but four things stop meaning what they appear to mean:
@@ -66,7 +66,7 @@ elapsed_time_ms = start_event.elapsed_time(end_event)
 12. **Seeing what the allocator holds.** PyTorch can generate memory snapshots that record the state of allocated CUDA memory, optionally with the history of allocation events: call `torch.cuda.memory._record_memory_history()`, run the code, then `torch.cuda.memory._dump_snapshot("my_snapshot.pickle")` and drop the file onto the viewer at pytorch.org/memory_viz, a JavaScript application that runs locally and does not upload any snapshot data ✅[^cuda-mem].
 
 ## Worked example
-One documented GPU run (a saved tutorial page, not the lab), followed by what the lab's CPU-only build printed for the same device.
+One documented GPU run (a saved tutorial page), two runs of the GPU lab that check it, and what the CPU lab's build without CUDA printed for the same device.
 
 **The run: timing one function on a GPU, the documented way.** The `torch.compile` tutorial times `foo3(x)` (`x + 1`, then `relu`, then `* 2`) on `inp = torch.randn(4096, 4096).cuda()` with a helper that records two CUDA events around the call, calls `torch.cuda.synchronize()`, and returns `start.elapsed_time(end) / 1000` seconds, the pattern of the artifact above ✅[^compile-tut]. The page's recorded output:
 
@@ -78,6 +78,28 @@ One documented GPU run (a saved tutorial page, not the lab), followed by what th
 
 The recipe is the point: the helper synchronizes before it reads the elapsed time between the two events, as How it works step 5 requires. The page does not say why the first eager call took longer than the later ten.
 
+**GPU lab, run 1: reading the clock too early.** The script `g02_async_timing.py` ran 20 products of two 4096 × 4096 float32 matrices on the GTX 1650 Ti and timed the work in four ways. The values are one run's; they show when the clock was read, not how fast the card is ✅[^gpulab]:
+
+| Clock read | Default | With `CUDA_LAUNCH_BLOCKING=1` |
+|---|---|---|
+| Right after the loop, no synchronization | `0.0021 s` | `1.7837 s` |
+| After `torch.cuda.synchronize()` | `1.7444 s` | `1.7850 s` |
+| Two `torch.cuda.Event` objects, then `synchronize()` | `1.7642 s` | `1.7925 s` |
+| After `y.sum().item()` | `1.9071 s` | `1.8380 s` |
+
+Without a synchronization the loop "took" 2 ms: the calls had been enqueued, not run (How it works, step 2). The synchronized clock, the events and `.item()`, which copies to the CPU and so waits (step 4), all covered the work: 1.74 to 1.91 s in this run, each over its own loop of 20 products. With `CUDA_LAUNCH_BLOCKING=1` every call waited for its kernel, so even the early reading covered the work (step 6).
+
+**GPU lab, run 2: allocated versus reserved.** The script `g03_memory.py` created and freed tensors and printed the allocator's two counters with `nvidia-smi`'s figure for the whole card ✅[^gpulab]:
+
+| Step | `memory_allocated()` | `memory_reserved()` | `nvidia-smi` used |
+|---|---|---|---|
+| CUDA initialized, no tensor | 0 MiB | 0 MiB | 88 MiB |
+| A 256 MiB and a 64 MiB tensor | 320 MiB | 320 MiB | 408 MiB |
+| `del` of the 256 MiB tensor | 64 MiB | 320 MiB | 408 MiB |
+| `torch.cuda.empty_cache()`, the 64 MiB tensor still alive | 64 MiB | 64 MiB | 152 MiB |
+
+After the `del`, the tensors needed 64 MiB while `nvidia-smi` still counted the 256 MiB that the caching allocator kept (step 8). `empty_cache()` handed the unused 256 MiB back and left the live tensor alone. In the same run, `torch.cuda.mem_get_info()` reported about 717 MiB more memory in use than `nvidia-smi` at every step of the table, and about 202 MiB more while the 8 GiB tensor below was alive; the lab did not find why.
+
 **Lab note: a build without CUDA.** The lab script `p05_speed.py` ran once on Windows with a CPU-only wheel. Its first line printed ✅[^lab]:
 ```
 torch 2.15.0+cpu | cuda build: None | cuda available: False
@@ -86,7 +108,7 @@ Moving a tensor to the missing device with `torch.ones(1).to("cuda")` printed �
 ```
 AssertionError: Torch not compiled with CUDA enabled
 ```
-So in this run the failure was reported at the `.to("cuda")` call, as an `AssertionError`. The lab has no GPU, so it shows nothing about asynchronous execution, streams or GPU memory.
+So in this run the failure was reported at the `.to("cuda")` call, as an `AssertionError`. That CPU lab has no GPU; the two GPU lab runs above cover asynchronous execution and memory, and no lab covers streams.
 
 ## Edge cases
 | Case | What happens | Why |
@@ -94,8 +116,9 @@ So in this run the failure was reported at the `.to("cuda")` call, as an `Assert
 | `total_loss += loss` in the training loop | `total_loss` accumulates autograd history across the loop; the FAQ's fix is `total_loss += float(loss)` ✅[^faq] | `loss` is a differentiable variable with autograd history ✅[^faq] |
 | A local assigned inside a loop, such as `intermediate = f(input[i])` | It remains live after the loop, even while later code runs; free it earlier with `del intermediate` ✅[^faq] | Python does not deallocate a local until it goes out of scope, and its scope extends past the end of the loop ✅[^faq] |
 | OOM recovery code inside the `except` clause (retry with a smaller batch) | The recovery code cannot allocate either; the FAQ's solution is to set a flag in the `except` clause and run the recovery after it ✅[^faq] | The Python exception object holds a reference to the stack frame where the error was raised, which prevents the original tensors from being freed ✅[^faq] |
-| Calling `empty_cache()` to fix an OOM | It cannot increase the amount of GPU memory available to PyTorch ✅[^cuda] | It releases only unused cached memory; memory occupied by tensors is not freed ✅[^cuda] |
-| `nvidia-smi` shows far more memory than the tensors need | Expected: compare `memory_allocated()` with `memory_reserved()` instead ✅[^cuda] | The unused memory managed by the allocator still shows as used in `nvidia-smi` ✅[^cuda] |
+| Calling `empty_cache()` to fix an OOM | It cannot increase the amount of GPU memory available to PyTorch ✅[^cuda] | It releases only unused cached memory; memory occupied by tensors is not freed ✅[^cuda]. In the GPU lab, `empty_cache()` lowered reserved memory from 320 to 64 MiB and left the live 64 MiB tensor allocated ✅[^gpulab] |
+| `nvidia-smi` shows far more memory than the tensors need | Expected: compare `memory_allocated()` with `memory_reserved()` instead ✅[^cuda] | The unused memory managed by the allocator still shows as used in `nvidia-smi` ✅[^cuda]. In the GPU lab, after a 256 MiB tensor was deleted, `memory_allocated()` read 64 MiB, `memory_reserved()` 320 MiB and `nvidia-smi` 408 MiB for the card ✅[^gpulab] |
+| A tensor larger than the card, under WSL2 | In the GPU lab, `torch.empty(8 * 2**30, dtype=torch.uint8, device="cuda")` on the 4 GiB GTX 1650 Ti raised no error; the tensor was filled and read back, `memory_allocated()` reported 8256 MiB and `nvidia-smi` 3894 MiB ✅[^gpulab] | The CUDA and PyTorch pages cited here do not explain it, and the lab ran only under WSL2 on Windows. Do not use an out-of-memory error as a size check there |
 | GPU memory is still held after Python quits | Very likely some Python subprocesses are still alive; the FAQ finds them with `ps -elf \| grep python` and kills them with `kill -9 [pid]` ✅[^faq] | The FAQ names no other cause |
 | An allocation fails although reserved memory still exists | The snapshot viewer's Allocator State History reports out-of-memory errors as OOM events, and the state of memory at such an event may show why the allocation failed ✅[^cuda-mem] | Free slices at the ends of segments cannot always be reused (How it works, step 9) ✅[^cuda] |
 | Batch size grows from N to N + 1 (for example in batched inference) | Unusable slivers of free memory accumulate; with models 50 or more layers deep the pattern might repeat 50 or more times ✅[^cuda] | Larger allocations fit into the old segments only imperfectly ✅[^cuda] |
@@ -112,7 +135,7 @@ So in this run the failure was reported at the `.to("cuda")` call, as an `Assert
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| `CUDA_LAUNCH_BLOCKING=1` | Forces synchronous computation, handy when an error occurs on the GPU ✅[^cuda] | Gives up asynchronous execution, which is what allows more computations to run in parallel ✅[^cuda] |
+| `CUDA_LAUNCH_BLOCKING=1` | Forces synchronous computation, handy when an error occurs on the GPU ✅[^cuda]. In the GPU lab it made the clock read without a synchronization match the synchronized one (Worked example, run 1) ✅[^gpulab] | Gives up asynchronous execution, which is what allows more computations to run in parallel ✅[^cuda] |
 | `torch.cuda.synchronize()` before each timing | Precise measurements ✅[^cuda] | Each one is a CPU-GPU synchronization, the thing the tuning guide says to avoid when possible ✅[^tuning] |
 | `max_split_size_mb` | Stops the native allocator from splitting blocks larger than the given size, which can reduce fragmentation and may allow some borderline workloads to complete without running out of memory ✅[^cuda] | Performance cost from "zero" to "substantial" depending on allocation patterns; a last resort for a workload that aborts with OOM and shows a large amount of inactive split blocks; ignored with `backend:cudaMallocAsync` ✅[^cuda] |
 | `expandable_segments:True` | The allocator tries to make one segment per stream that grows as necessary, so the N + 1 case tiles into it and does not create as many slivers of unusable memory ✅[^cuda] | Marked experimental; the default is `False` ✅[^cuda] |
@@ -129,12 +152,14 @@ So in this run the failure was reported at the `.to("cuda")` call, as an `Assert
 - Treat `max_split_size_mb` as a last resort; take a memory snapshot first.
 - On a non-default stream, add `wait_stream` and `record_stream` yourself, even when the side stream only writes.
 - If `torch.cuda.is_available()` is `False`, print `torch.__version__` before touching drivers or toolkits.
+- Under WSL2 an allocation larger than the card can succeed: compare `memory_allocated()` with the card's `torch.cuda.get_device_properties(0).total_memory` when sizing batches, instead of relying on an out-of-memory error.
 
 ## Verification status
-- Verified: 86 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 93 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
 - `research/pytorch/lab-2026-12-16/` — CPU lab of 2026-12-16 (PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64); `out/p05_speed.txt` holds this run. [^lab]
+- `research/pytorch/gpu-lab-2026-12-19/` — GPU lab of 2026-12-19 (PyTorch 2.15.0+cu132, Python 3.12.3, Ubuntu 24.04 on WSL2, NVIDIA GeForce GTX 1650 Ti 4 GiB, driver 592.00), one run per check; `out/g02_async_timing.txt`, `out/g02_async_timing_launch_blocking.txt` and `out/g03_memory.txt` hold these runs. [^gpulab]
 - [CUDA semantics — PyTorch 2.15 documentation](https://docs.pytorch.org/docs/2.15/notes/cuda.html) — PyTorch Foundation, 2026. Rank 1. Backs: asynchronous execution, timing, `CUDA_LAUNCH_BLOCKING`, streams, the caching allocator, `PYTORCH_ALLOC_CONF` options, cuBLAS workspaces, `is_available()` and forks. [^cuda]
 - [CUDA semantics (stable URL, redirect stub)](https://docs.pytorch.org/docs/stable/notes/cuda.html) — PyTorch Foundation, 2026. Rank 1. Backs: `stable` resolves to the 2.15 page. [^stable]
 - [Tensor Attributes — PyTorch 2.15 documentation](https://docs.pytorch.org/docs/2.15/tensor_attributes.html) — PyTorch Foundation, 2026. Rank 1. Backs: `torch.device` type and ordinal. [^tensor-attr]

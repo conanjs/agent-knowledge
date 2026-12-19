@@ -1,0 +1,95 @@
+{
+ "doc_claims": 70,
+ "pool": 37,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 8,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Problem": [
+   2,
+   1
+  ],
+  "## Mental model": [
+   4,
+   1
+  ],
+  "## How it works": [
+   8,
+   1
+  ],
+  "## Worked example": [
+   3,
+   1
+  ],
+  "## Edge cases": [
+   13,
+   2
+  ],
+  "## Trade-offs": [
+   6,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": ", and how much is prefetched depends on whether the route is static or dynamic and on whether Partial Prefetching is enabled ✅[^link]",
+   "context": "**TL;DR:** A `<Link>` navigates without a full page load: Next.js keeps the shared layouts and replaces only the current page with the prefetched loading state or the new page ✅[^linking]. Routes linked with `<Link>` are prefetched when the link enters the viewport, in production only ✅[^link], and how much is prefetched depends on whether the route is static or dynamic and on whether Partial Prefetching is enabled ✅[^link]. The browser keeps the prefetched and visited RSC Payload (React Server Component Payload, the serialized render result) in the in-memory Client Cache ✅[^gloss]."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "A server-rendered page has a built-in delay: the client must wait for the server to respond before the new route can be shown ✅[^linking]",
+   "context": "A server-rendered page has a built-in delay: the client must wait for the server to respond before the new route can be shown ✅[^linking]. Traditionally a navigation to a server-rendered page also triggers a full page load, which clears state, resets the scroll position and blocks interactivity ✅[^linking]. Next.js hides both with prefetching and client-side transitions, but the result is easy to misread: a layout that \"does not re-render\" looks like a bug, a link list fires more requests than expected, and a dynamic route with no loading state still waits for the server."
+  },
+  {
+   "id": "S3",
+   "line": 49,
+   "heading": "## Mental model",
+   "claim": "A **hard navigation** is a full-page load, such as a browser refresh ✅[^parallel]",
+   "context": "- **Client-side navigation (soft navigation):** the page content updates without a full page reload, keeping shared layouts interactive and preserving browser state ✅[^gloss]. A **hard navigation** is a full-page load, such as a browser refresh ✅[^parallel]."
+  },
+  {
+   "id": "S4",
+   "line": 60,
+   "heading": "## How it works",
+   "claim": "**The server produces the payload.** On initial and subsequent navigations, the Server Component Payload is generated on the server before being sent to the client ✅[^linking]",
+   "context": "1. **The server produces the payload.** On initial and subsequent navigations, the Server Component Payload is generated on the server before being sent to the client ✅[^linking]."
+  },
+  {
+   "id": "S5",
+   "line": 86,
+   "heading": "## Worked example",
+   "claim": "`/dashboard` is dynamic with a `loading.tsx`: it is partially prefetched, so the shared layout and the loading skeleton are requested ahead of time ✅[^linking]",
+   "context": "| 2 | — | `/blog` is static: the full route is prefetched. `/dashboard` is dynamic with a `loading.tsx`: it is partially prefetched, so the shared layout and the loading skeleton are requested ahead of time ✅[^linking] |"
+  },
+  {
+   "id": "S6",
+   "line": 99,
+   "heading": "## Edge cases",
+   "claim": "Static routes are only fetched when the user clicks the link, and dynamic routes need to be rendered on the server first before the client can navigate to them ✅[^linking]",
+   "context": "| `prefetch={false}` | Static routes are only fetched when the user clicks the link, and dynamic routes need to be rendered on the server first before the client can navigate to them ✅[^linking] | The docs present it for large lists of links, such as an infinite scroll table, and offer prefetching only on hover as a way to reduce resource usage without fully disabling prefetch ✅[^linking] |"
+  },
+  {
+   "id": "S7",
+   "line": 100,
+   "heading": "## Edge cases",
+   "claim": "The deferred content is rendered at prefetch time ✅[^link]",
+   "context": "| `prefetch=\"navigation\"` on content that reads request data such as cookies | Each of these prefetches is a server render for one user and one link ✅[^link] | The deferred content is rendered at prefetch time ✅[^link] |"
+  },
+  {
+   "id": "S8",
+   "line": 111,
+   "heading": "## Trade-offs",
+   "claim": "Static routes arrive in full; dynamic routes with a loading state navigate immediately ✅[^linking]",
+   "context": "| Default prefetch | Static routes arrive in full; dynamic routes with a loading state navigate immediately ✅[^linking] | Dynamic routes without a loading state are not prefetched ✅[^linking] |"
+  }
+ ]
+}

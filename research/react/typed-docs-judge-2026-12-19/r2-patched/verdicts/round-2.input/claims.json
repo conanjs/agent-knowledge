@@ -1,0 +1,317 @@
+{
+ "sampled": true,
+ "note": "Patch round 2: the claims written or rewritten after round 1 in the passages shown. round_1_claim names the round-1 claim (in that doc's round-1 group) that a claim replaces, or null for a claim added by a fix (a KB-17 or structure finding, or a sibling cell fixed with the same rule). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/effects.md",
+   "round_1_group": "react/effects",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D2": {
+   "doc": "knowledge/react/core/react-compiler.md",
+   "round_1_group": "react/g-core",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D3": {
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "round_1_group": "react/g-core",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D4": {
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "round_1_group": "react/g-core",
+   "claims": 2,
+   "lines_kept": 6
+  },
+  "D5": {
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "round_1_group": "react/g-data-fetching",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D6": {
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "round_1_group": "react/g-data-fetching",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D7": {
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "round_1_group": "react/g-data-fetching",
+   "claims": 2,
+   "lines_kept": 4
+  },
+  "D8": {
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "round_1_group": "react/g-primitives-in-server-components",
+   "claims": 4,
+   "lines_kept": 2
+  },
+  "D9": {
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "round_1_group": "react/g-state-management",
+   "claims": 1,
+   "lines_kept": 6
+  },
+  "D10": {
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "round_1_group": "react/g-state-management",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D11": {
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "round_1_group": "react/g-ui-libraries",
+   "claims": 7,
+   "lines_kept": 5
+  },
+  "D12": {
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "round_1_group": "react/g-ui-libraries",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D13": {
+   "doc": "knowledge/react/best-practices.md",
+   "round_1_group": "react/g-best-practices-and-learning-path",
+   "claims": 0,
+   "lines_kept": 2
+  }
+ },
+ "sample_size": 23,
+ "claims": [
+  {
+   "id": "D1-P1",
+   "doc": "knowledge/react/core/effects.md",
+   "doc_line": 92,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "round_1_claim": "S5",
+   "claim": "Find the dependency that changes, then use one of react.dev's usual fixes: update state based on the previous state, remove an unnecessary object or function dependency (How it works 5), or read the latest props and state through an Effect Event (How it works 7); wrap its creation in `useMemo` or `useCallback` only as a last resort, if these did not help ✅[^D1-useeffect]",
+   "context": "| An Effect re-runs in a loop although it has a dependency array | One of the dependencies is different on every re-render ✅[^D1-useeffect] | Find the dependency that changes, then use one of react.dev's usual fixes: update state based on the previous state, remove an unnecessary object or function dependency (How it works 5), or read the latest props and state through an Effect Event (How it works 7); wrap its creation in `useMemo` or `useCallback` only as a last resort, if these did not help ✅[^D1-useeffect] |"
+  },
+  {
+   "id": "D2-P1",
+   "doc": "knowledge/react/core/react-compiler.md",
+   "doc_line": 22,
+   "line": 18,
+   "heading": "## [D2] Problem",
+   "round_1_claim": "D3-S1",
+   "claim": "React by default renders every component nested inside an updated component, which is not optimal for performance if that component is very high in the tree ✅[^D2-render-commit]",
+   "context": "React by default renders every component nested inside an updated component, which is not optimal for performance if that component is very high in the tree ✅[^D2-render-commit]. The manual answer is to wrap calculations in `useMemo`, and react.dev's guidance for that is to measure first: memoizing a calculation might make sense when its logged time adds up to a significant amount, say 1 ms or more ✅[^D2-no-effect]. Done by hand across a codebase, this is easy to get wrong and easy to overdo. The compiler does the wrapping at build time, but only for code that follows the Rules of React, so a team needs to know how to turn it on, how to see what it skipped, and how to limit it to part of the code."
+  },
+  {
+   "id": "D3-P1",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 22,
+   "line": 24,
+   "heading": "## [D3] Scope",
+   "round_1_claim": "D4-S1",
+   "claim": "A Hook is a function such as `useState`: the reference describes Hooks as JavaScript functions that represent a special type of reusable UI (user interface) logic, with restrictions on where they can be called ✅[^D3-ref-index]",
+   "context": "The exports of the `react` package and the entry points of `react-dom` as the react.dev reference labelled react@19.3 lists them; the features each of the four 19.x minor releases (19.0.0 to 19.3.0) added; and the Rules of React, including the Rules of Hooks, with the modal verb each one uses. A Hook is a function such as `useState`: the reference describes Hooks as JavaScript functions that represent a special type of reusable UI (user interface) logic, with restrictions on where they can be called ✅[^D3-ref-index]. Patch releases, Server Components internals and the options of the React Compiler are outside this catalog."
+  },
+  {
+   "id": "D4-P1",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 47,
+   "line": 34,
+   "heading": "## [D4] Catalog",
+   "round_1_claim": "D5-S2",
+   "claim": "`react-dom/test-utils`, every function except `act` ✅[^D4-upgrade]",
+   "context": "| `react-dom/test-utils`, every function except `act` ✅[^D4-upgrade] | — | None in the package: they error when called; the warning page lists alternatives | — |"
+  },
+  {
+   "id": "D4-P2",
+   "doc": "knowledge/react/core/upgrade-react-18-to-19.md",
+   "doc_line": 61,
+   "line": 39,
+   "heading": "## [D4] Catalog",
+   "round_1_claim": null,
+   "claim": "`act` from `react-dom/test-utils`, which logs that it is deprecated in favor of `React.act` | `act` from `react` (codemod `react/19/replace-act-import`) | ✅[^D4-upgrade]",
+   "context": "| `act` from `react-dom/test-utils`, which logs that it is deprecated in favor of `React.act` | `act` from `react` (codemod `react/19/replace-act-import`) | ✅[^D4-upgrade] |"
+  },
+  {
+   "id": "D5-P1",
+   "doc": "knowledge/react/data-fetching/client-cache-with-nextjs-app-router.md",
+   "doc_line": 17,
+   "line": 45,
+   "heading": "## [D5] Summary",
+   "round_1_claim": "D2-S1",
+   "claim": "A mutation therefore touches two layers. The library's client cache is invalidated or updated with the library's own API (How it works, step 8). What Next.js rendered on the server is refreshed the Next.js way, which its docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^D5-next-mutating]",
+   "context": "**TL;DR:** In the App Router a Server Component prefetches into a library client that lives for one request and hands the data to the browser's cache; from then on the browser cache owns that data. React Query has no way to revalidate a Server Component, so data rendered in both a Server Component and a Client Component goes out of sync once the client refetches ✅[^D5-tq-ssr]. A mutation therefore touches two layers. The library's client cache is invalidated or updated with the library's own API (How it works, step 8). What Next.js rendered on the server is refreshed the Next.js way, which its docs do with `refresh`, `revalidatePath` or `revalidateTag` in a Server Function ✅[^D5-next-mutating]."
+  },
+  {
+   "id": "D6-P1",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 153,
+   "line": 52,
+   "heading": "## [D6] Lookup notes",
+   "round_1_claim": "D3-S9",
+   "claim": "The package uses some singleton instances on the browser side; tests must reset them between tests, and the `resetApolloClientSingletons` helper does that (`afterEach(resetApolloClientSingletons)`) ✅[^D6-apollo-nextjs-readme]",
+   "context": "- **Apollo Client with Next.js: `fetch` options and tests.** `fetchOptions` on the `HttpLink` pass Next.js-related `fetch` options, and `context.fetchOptions` overrides them for one query ✅[^D6-apollo-nextjs-readme]. The package uses some singleton instances on the browser side; tests must reset them between tests, and the `resetApolloClientSingletons` helper does that (`afterEach(resetApolloClientSingletons)`) ✅[^D6-apollo-nextjs-readme]."
+  },
+  {
+   "id": "D7-P1",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 29,
+   "line": 59,
+   "heading": "## [D7] Goal & prerequisites",
+   "round_1_claim": "D4-S1",
+   "claim": "For async Server Components: if you get a type error with TypeScript lower than 5.1.3 and `@types/react` lower than 18.2.8, the guide recommends updating both to the latest versions, or, as a temporary workaround, adding `{/* @ts-expect-error Server Component */}` where the component is used inside another ✅[^D7-tq-ssr]",
+   "context": "- For async Server Components: if you get a type error with TypeScript lower than 5.1.3 and `@types/react` lower than 18.2.8, the guide recommends updating both to the latest versions, or, as a temporary workaround, adding `{/* @ts-expect-error Server Component */}` where the component is used inside another ✅[^D7-tq-ssr]."
+  },
+  {
+   "id": "D7-P2",
+   "doc": "knowledge/react/data-fetching/prefetch-and-hydrate-tanstack-query.md",
+   "doc_line": 126,
+   "line": 65,
+   "heading": "## [D7] Troubleshooting",
+   "round_1_claim": null,
+   "claim": "With TypeScript lower than 5.1.3 and `@types/react` lower than 18.2.8 ✅[^D7-tq-ssr]",
+   "context": "| A type error on an async Server Component | With TypeScript lower than 5.1.3 and `@types/react` lower than 18.2.8 ✅[^D7-tq-ssr] | Update both, or as a temporary workaround add `{/* @ts-expect-error Server Component */}` where the component is used ✅[^D7-tq-ssr] |"
+  },
+  {
+   "id": "D8-P1",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 17,
+   "line": 71,
+   "heading": "## [D8] Summary",
+   "round_1_claim": "D1-S1",
+   "claim": "Across the boundary only serializable props travel (primitives, iterables such as arrays, `Date`, plain objects, Server Functions, elements, Promises): a function that is neither a Server Function nor exported from a client-marked module cannot be passed from a Server Component to a Client Component ✅[^D8-react-use-client]",
+   "context": "**TL;DR:** Whether a Server Component file may import an unstyled (\"headless\") primitive depends on where the library marks its client code. React's reference says a library updated for Server Components already carries its own `'use client'` markers and can then be used directly from Server Components ✅[^D8-react-use-client]. Base UI 1.9.0 and Headless UI 2.2.10 put the directive at the top of the component files read here while their root entry files have none ✅[^D8-baseui-dialogroot][^D8-baseui-button][^D8-baseui-index][^D8-hui-dialog][^D8-hui-index]; for Radix, the `@radix-ui/react-dialog` 1.3.4 file starts with it while the `radix-ui` 1.8.4 root entry has none ✅[^D8-radix-dialog][^D8-radix-index]; React Aria Components 1.23.0 imports `client-only` in its entry files, which its own comment says causes a build-time error when imported from a React Server Component ✅[^D8-rac-index][^D8-rac-button-entry]. Across the boundary only serializable props travel (primitives, iterables such as arrays, `Date`, plain objects, Server Functions, elements, Promises): a function that is neither a Server Function nor exported from a client-marked module cannot be passed from a Server Component t"
+  },
+  {
+   "id": "D8-P2",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 74,
+   "heading": "## [D8] Problem",
+   "round_1_claim": "D1-S2",
+   "claim": "A component defined in a file with no directive, and imported by no client-marked module, is therefore a Server Component ✅[^D8-react-use-client]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D8-react-use-client]. A component defined in a file with no directive, and imported by no client-marked module, is therefore a Server Component ✅[^D8-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D8-radix-dialog][^D8-baseui-dialogroot][^D8-hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D8-rac-index][^D8-rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D8-react-use-client], or they pass a render function or a `forwardRef` child from server code and hit errors."
+  },
+  {
+   "id": "D8-P3",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 74,
+   "heading": "## [D8] Problem",
+   "round_1_claim": null,
+   "claim": "for three of the four libraries here the component files read carry the directive ✅[^D8-radix-dialog][^D8-baseui-dialogroot][^D8-hui-dialog]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D8-react-use-client]. A component defined in a file with no directive, and imported by no client-marked module, is therefore a Server Component ✅[^D8-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D8-radix-dialog][^D8-baseui-dialogroot][^D8-hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D8-rac-index][^D8-rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D8-react-use-client], or they pass a render function or a `forwardRef` child from server code and hit errors."
+  },
+  {
+   "id": "D8-P4",
+   "doc": "knowledge/react/ui-libraries/primitives-in-server-components.md",
+   "doc_line": 22,
+   "line": 74,
+   "heading": "## [D8] Problem",
+   "round_1_claim": null,
+   "claim": "while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D8-rac-index][^D8-rac-button-entry]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^D8-react-use-client]. A component defined in a file with no directive, and imported by no client-marked module, is therefore a Server Component ✅[^D8-react-use-client], and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive ✅[^D8-radix-dialog][^D8-baseui-dialogroot][^D8-hui-dialog] (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment causes a build-time error when they are imported from a React Server Component in a framework like Next.js ✅[^D8-rac-index][^D8-rac-button-entry]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^D8-react-use-client], or they pass a render function or a `forwardRef` child from server code and hit errors."
+  },
+  {
+   "id": "D9-P1",
+   "doc": "knowledge/react/state-management/stores-compared.md",
+   "doc_line": 73,
+   "line": 84,
+   "heading": "## [D9] Catalog",
+   "round_1_claim": "D1-S3",
+   "claim": "Call `useSelector` many times, each retrieving a smaller amount of data, instead of one larger call that returns several results in an object, while keeping a balance of granularity: if a component needs all fields in a slice of the state, write one `useSelector` that returns that whole slice ✅[^D9-redux-style]",
+   "context": "| Redux | Call `useSelector` many times, each retrieving a smaller amount of data, instead of one larger call that returns several results in an object, while keeping a balance of granularity: if a component needs all fields in a slice of the state, write one `useSelector` that returns that whole slice ✅[^D9-redux-style] | \"prefer\" |"
+  },
+  {
+   "id": "D10-P1",
+   "doc": "knowledge/react/state-management/where-state-belongs.md",
+   "doc_line": 17,
+   "line": 97,
+   "heading": "## [D10] Summary",
+   "round_1_claim": "D3-S1",
+   "claim": "state should not hold redundant or duplicated information: a value that can be calculated from other state can be calculated while rendering instead of being stored ✅[^D10-rd-managing]",
+   "context": "**TL;DR:** Every piece of state gets one owning component, which React calls a \"single source of truth\" ✅[^D10-rd-sharing], and state should not hold redundant or duplicated information: a value that can be calculated from other state can be calculated while rendering instead of being stored ✅[^D10-rd-managing]. Start with React's own tools (local state, lifting, a reducer, context): React recommends `useState` and `useReducer` over `useSyncExternalStore` when possible ✅[^D10-rd-uses]. Data that a backend owns is server state: TanStack Query's docs say client-state libraries can store it, \"albeit inefficiently\" compared with a server-state library ✅[^D10-tanstack]."
+  },
+  {
+   "id": "D11-P1",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 17,
+   "line": 103,
+   "heading": "## [D11] Summary",
+   "round_1_claim": null,
+   "claim": "A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^D11-mui-sc]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^D11-mui-sc]) or has it ready before the application runs: CSS files that the library ships and the app imports ✅[^D11-mantine-next], Tailwind's utilities, generated when the CSS is compiled ✅[^D11-tw-utility], or build-time CSS-in-JS such as Pigment CSS ✅[^D11-mui-pigment]. Runtime engines lean on React context, which Server Components do not have ✅[^D11-mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^D11-next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^D11-mantine-next]."
+  },
+  {
+   "id": "D11-P2",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 17,
+   "line": 103,
+   "heading": "## [D11] Summary",
+   "round_1_claim": "D2-S1",
+   "claim": "CSS files that the library ships and the app imports ✅[^D11-mantine-next]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^D11-mui-sc]) or has it ready before the application runs: CSS files that the library ships and the app imports ✅[^D11-mantine-next], Tailwind's utilities, generated when the CSS is compiled ✅[^D11-tw-utility], or build-time CSS-in-JS such as Pigment CSS ✅[^D11-mui-pigment]. Runtime engines lean on React context, which Server Components do not have ✅[^D11-mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^D11-next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^D11-mantine-next]."
+  },
+  {
+   "id": "D11-P3",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 17,
+   "line": 103,
+   "heading": "## [D11] Summary",
+   "round_1_claim": "D2-S1",
+   "claim": "Tailwind's utilities, generated when the CSS is compiled ✅[^D11-tw-utility]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^D11-mui-sc]) or has it ready before the application runs: CSS files that the library ships and the app imports ✅[^D11-mantine-next], Tailwind's utilities, generated when the CSS is compiled ✅[^D11-tw-utility], or build-time CSS-in-JS such as Pigment CSS ✅[^D11-mui-pigment]. Runtime engines lean on React context, which Server Components do not have ✅[^D11-mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^D11-next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^D11-mantine-next]."
+  },
+  {
+   "id": "D11-P4",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 17,
+   "line": 103,
+   "heading": "## [D11] Summary",
+   "round_1_claim": "D2-S1",
+   "claim": "or build-time CSS-in-JS such as Pigment CSS ✅[^D11-mui-pigment]",
+   "context": "**TL;DR:** A UI library either generates its CSS while the application runs (runtime CSS-in-JS, for example Emotion, which Material UI uses by default ✅[^D11-mui-sc]) or has it ready before the application runs: CSS files that the library ships and the app imports ✅[^D11-mantine-next], Tailwind's utilities, generated when the CSS is compiled ✅[^D11-tw-utility], or build-time CSS-in-JS such as Pigment CSS ✅[^D11-mui-pigment]. Runtime engines lean on React context, which Server Components do not have ✅[^D11-mui-pigment], so in the Next.js App Router their components run as Client Components and a style registry collects the CSS of each server render and puts it into the HTML ✅[^D11-next-cssinjs]. Static CSS needs no registry, but a library can still need Client Components for another reason: Mantine ships CSS files and still cannot be used as Server Components, because its components need context ✅[^D11-mantine-next]."
+  },
+  {
+   "id": "D11-P5",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 102,
+   "line": 108,
+   "heading": "## [D11] Worked example",
+   "round_1_claim": null,
+   "claim": "Only for a custom font other than Roboto: create `src/theme.ts` with the `'use client'` directive, set `typography.fontFamily` to the font's CSS variable (`'var(--font-inter)'`), and render `<ThemeProvider theme={theme}>` inside the cache provider ✅[^D11-mui-nextjs]",
+   "context": "3. Only for a custom font other than Roboto: create `src/theme.ts` with the `'use client'` directive, set `typography.fontFamily` to the font's CSS variable (`'var(--font-inter)'`), and render `<ThemeProvider theme={theme}>` inside the cache provider ✅[^D11-mui-nextjs]."
+  },
+  {
+   "id": "D11-P6",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 103,
+   "line": 109,
+   "heading": "## [D11] Worked example",
+   "round_1_claim": null,
+   "claim": "Only when a styling solution other than Emotion customizes the components (CSS Modules, Tailwind CSS, plain CSS): pass `options={{ enableCssLayer: true }}`. Material UI's styles are then wrapped in a CSS `@layer mui` rule, which is overridden by anonymous-layer styles: CSS Modules, Tailwind CSS, or plain CSS that does not use `@layer` ✅[^D11-mui-nextjs]",
+   "context": "4. Only when a styling solution other than Emotion customizes the components (CSS Modules, Tailwind CSS, plain CSS): pass `options={{ enableCssLayer: true }}`. Material UI's styles are then wrapped in a CSS `@layer mui` rule, which is overridden by anonymous-layer styles: CSS Modules, Tailwind CSS, or plain CSS that does not use `@layer` ✅[^D11-mui-nextjs]."
+  },
+  {
+   "id": "D11-P7",
+   "doc": "knowledge/react/ui-libraries/styling-and-server-components.md",
+   "doc_line": 104,
+   "line": 110,
+   "heading": "## [D11] Worked example",
+   "round_1_claim": null,
+   "claim": "For a page whose controls read the URL (`useSearchParams()` for filters, tabs, pagination): keep `page.tsx` a Server Component when possible and wrap only the client subtree that calls `useSearchParams` in `<Suspense>` ✅[^D11-mui-nextjs]",
+   "context": "5. For a page whose controls read the URL (`useSearchParams()` for filters, tabs, pagination): keep `page.tsx` a Server Component when possible and wrap only the client subtree that calls `useSearchParams` in `<Suspense>` ✅[^D11-mui-nextjs]."
+  },
+  {
+   "id": "D12-P1",
+   "doc": "knowledge/react/ui-libraries/ui-libraries-compared.md",
+   "doc_line": 98,
+   "line": 120,
+   "heading": "## [D12] Catalog",
+   "round_1_claim": "D3-S7",
+   "claim": "In component-based libraries, avoiding conflicting classes often means exposing specific props for styling customizations instead of letting consumers add extra classes ✅[^D12-tw-utility]",
+   "context": "| Tailwind CSS | In component-based libraries, avoiding conflicting classes often means exposing specific props for styling customizations instead of letting consumers add extra classes ✅[^D12-tw-utility] | Extra classes added by consumers from outside a component will often conflict ✅[^D12-tw-utility] |"
+  }
+ ]
+}

@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: pytorch/devices-and-speed
 status: verified
-applies-to: ["PyTorch 2.15 (docs.pytorch.org/docs/2.15, tutorials 2.15.0+cu132)", "Lab: PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64"]
-last-verified: 2026-12-16
-last-updated: 2026-12-16
+applies-to: ["PyTorch 2.15 (docs.pytorch.org/docs/2.15, tutorials 2.15.0+cu132)", "Lab: PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64", "GPU lab: PyTorch 2.15.0+cu132, Triton 3.9.0, Python 3.12.3, Ubuntu 24.04 on WSL2 without gcc, NVIDIA GeForce GTX 1650 Ti, 2026-12-19"]
+last-verified: 2026-12-19
+last-updated: 2026-12-19
 tags: [pytorch, torch-compile, torchdynamo, torchinductor, guards, recompilation, graph-break, fullgraph, dynamic-shapes, compile-modes, backends]
 derived-from: [pytorch/devices-and-speed/devices-and-speed-deep-dive.md]
 ranked-sources: true
@@ -18,7 +18,7 @@ ranked-sources: true
 **Use this when:** you decide whether to compile a model, the first calls are slow, a compiled function keeps recompiling or falls back to eager execution, you read a graph-break log, or you choose `fullgraph`, `dynamic`, `mode` or `backend`.
 **Not this doc:** GPU timing and memory → `pytorch/devices-and-speed/cuda-semantics-and-memory.md`; mixed precision → `pytorch/devices-and-speed/use-automatic-mixed-precision.md`; deterministic settings → `pytorch/devices-and-speed/reproducibility-and-profiling-settings.md`; `torch.export` and saving models are a different `pytorch/` subtopic.
 
-**Evidence note:** the lab behind this subtopic ran on a CPU-only build on Windows, and its default backend did not run (no C++ compiler). Every speed figure and every statement about GPUs or CUDA graphs here rests on the PyTorch 2.15 documentation and tutorials.
+**Evidence note:** two labs stand behind this doc, and in neither did the default backend run. The CPU lab of 2026-12-16 ran on Windows with no C++ compiler. The GPU lab of 2026-12-19 ran a CUDA build on Linux in WSL2 (Windows Subsystem for Linux 2) with no `gcc` or `g++` installed, and the default backend failed there too, on the GPU and on the CPU ✅[^gpulab]. Every speed figure, every statement about CUDA graphs and every statement about GPUs without the GPU lab mark rests on the PyTorch 2.15 documentation and tutorials.
 
 ## Problem
 `torch.compile` aims to solve the problem of accurate graph capturing and so let PyTorch programs run faster ✅[^compiler]. What it asks in return is easy to miss:
@@ -78,7 +78,7 @@ That backend only runs TorchDynamo (How it works, step 8), so in this run the ca
 ```
 explain: graphs 2 | graph breaks 1
 ```
-One data-dependent `if` gave one graph break and two graphs in this run. The tutorial records the same shape for its own example, a function whose `if b.sum() < 0:` sits between two computations: the first call traced 2 graphs, one up to and including `b.sum()` and one for the code after the branch; a second call that took the other branch traced 1 more graph and reused the cached first one ✅[^compile-tut].
+One data-dependent `if` gave one graph break and two graphs in this run. The GPU lab's run of the same call on a CUDA tensor printed `explain on cuda: graphs 2 | graph breaks 1` ✅[^gpulab]. The tutorial records the same shape for its own example, a function whose `if b.sum() < 0:` sits between two computations: the first call traced 2 graphs, one up to and including `b.sum()` and one for the code after the branch; a second call that took the other branch traced 1 more graph and reused the cached first one ✅[^compile-tut].
 
 **Step 5: what a working default backend does to timings (documented, GPU, not the lab).** The tutorial times a three-operation function on a 4096 × 4096 CUDA tensor with CUDA events and `torch.cuda.synchronize()` ✅[^compile-tut]:
 
@@ -106,7 +106,7 @@ The page attributes the first-call gap to the extra time taken to compile on the
 | A function with many graph breaks or compiler crashes | `@torch.compiler.disable` makes `torch.compile` break the graph, skip tracing that function and resume after the call; by default calls made from the disabled function are disabled too ✅[^troubleshoot] | Setting `torch._dynamo.config.suppress_errors = True` instead skips tracing on a crash, but the page says this is not best practice compared with adding disable annotations ✅[^troubleshoot] |
 | `mode` passed as the second positional argument | The tuning guide's snippet is written `torch.compile(m, "reduce-overhead")` ✅[^tuning], while the 2.15 signature places `fullgraph`, `dynamic`, `backend`, `mode` and the rest after a `*` ✅[^compile] | In Python, parameters after `*` are keyword-only, so write `torch.compile(m, mode="reduce-overhead")`. The deep dive under Related holds a standard-library probe of that call shape |
 | `mode="reduce-overhead"` on a model that is not GPU-only | The reduction of overhead is not guaranteed: today it applies only to CUDA-only graphs that do not mutate their inputs, and `TORCH_LOGS=perf_hints` shows the other cases ✅[^compile] | The mode works through CUDA graphs, a way to keep computation within the GPU without paying the extra cost of kernel launches and host synchronization ✅[^tuning], whose support the tuning guide describes as in development, with possibly increased device memory consumption, and with some models that might not compile ✅[^tuning] |
-| No C++ compiler on the machine | In the lab run on Windows, the first call of a function compiled with the default backend failed with `InductorError InvalidCxxCompiler: Compiler: cl is not found.`, while `backend="eager"` ran ✅[^lab] | The tutorial lists a C++ compiler among its system requirements ✅[^compile-tut] |
+| No C++ compiler on the machine | In the lab run on Windows, the first call of a function compiled with the default backend failed with `InductorError InvalidCxxCompiler: Compiler: cl is not found.`, while `backend="eager"` ran ✅[^lab]. In the GPU lab on Linux without `gcc`, the first call failed on a CUDA tensor with `InductorError: RuntimeError: Failed to find C compiler. Please specify via CC environment variable or set triton.knobs.build.impl.` and on a CPU tensor with `InductorError: InvalidCxxCompiler: No working C++ compiler found in torch._inductor.config.cpp.cxx: (None, 'g++')` ✅[^gpulab] | The tutorial lists a C++ compiler among its system requirements ✅[^compile-tut]. On the GPU too: TorchInductor builds on OpenAI Triton for NVIDIA GPUs ✅[^compiler], and in the GPU lab the CUDA error named `triton.knobs.build.impl` ✅[^gpulab], which suggests (not confirmed) that the Triton step asked for the C compiler |
 | A Python version newer than `torch.compile` supports | An error similar to `RuntimeError: torch.compile is not supported on Python 3.xx.0+` ✅[^compiler] | `torch.compile` may not support recently released major versions of Python; the page's remedy is an earlier Python version ✅[^compiler] |
 | `torch.use_deterministic_algorithms(True)` is set | Inductor's deterministic mode is turned on automatically, and Inductor then avoids on-device benchmarking that affects numerics, for example it does not autotune its kernel templates ✅[^det] | See `pytorch/devices-and-speed/reproducibility-and-profiling-settings.md` |
 | Mixed precision inside a compiled region | `torch._functorch.config.backward_pass_autocast` defaults to `"same_as_forward"`; if backward runs outside autocast, set it to `"off"` for the compiled region ✅[^amp] | See `pytorch/devices-and-speed/use-automatic-mixed-precision.md` |
@@ -132,13 +132,15 @@ The page attributes the first-call gap to the extra time taken to compile on the
 - Fix the graph breaks in the middle of the forward pass first; disable compilation on functions that break often.
 - Use `backend="eager"` to tell a capture problem from a backend problem.
 - Before changing the recompile limit, check which of the two documented setting names your installed version accepts.
-- Without a C++ compiler the default backend did not run in the lab; `backend="eager"` did.
+- Without a C++ compiler the default backend did not run in the CPU lab; `backend="eager"` did.
+- On Linux, install a C and C++ compiler (`gcc`, `g++`) before compiling, also for GPU-only code: without them the GPU lab's default backend failed on CUDA and on CPU tensors. The lab did not confirm that they are enough; its README also names the Python headers (`python3.12-dev`). [rule-candidate]
 
 ## Verification status
-- Verified: 92 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 97 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
 - `research/pytorch/lab-2026-12-16/` — CPU lab of 2026-12-16 (PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64); `out/p06_compile.txt` holds the compile run and `out/p08_recompile_limit.txt` the setting names. [^lab]
+- `research/pytorch/gpu-lab-2026-12-19/` — GPU lab of 2026-12-19 (PyTorch 2.15.0+cu132, Triton 3.9.0, Python 3.12.3, Ubuntu 24.04 on WSL2, NVIDIA GeForce GTX 1650 Ti), one run; `g07_compile.py` and `out/g07_compile_no_gcc.txt`, run on a machine with no `gcc` or `g++`. [^gpulab]
 - [torch.compile — PyTorch 2.15 documentation](https://docs.pytorch.org/docs/2.15/generated/torch.compile.html) — PyTorch Foundation, 2026. Rank 1. Backs: signature, per-frame caching, the limit of 8, `fullgraph`, `dynamic`, modes, the per-call limit, `isolate_recompiles`. [^compile]
 - [torch.compiler — PyTorch 2.15 documentation](https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/torch.compiler.html) — PyTorch Foundation, 2026. Rank 1. Backs: TorchDynamo, TorchInductor, AOT Autograd, the backend requirement, unsupported Python versions. [^compiler]
 - [Dynamo Core Concepts — PyTorch 2.15 documentation](https://docs.pytorch.org/docs/2.15/user_guide/torch_compiler/compile/programming_model.dynamo_core_concepts.html) — PyTorch Foundation, 2026. Rank 1. Backs: tracing, graph breaks, guards, recompilation, dynamic shapes. [^dynamo]

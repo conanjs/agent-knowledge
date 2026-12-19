@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: concept
 topic: nestjs/security-and-observability
 status: verified
-applies-to: ["NestJS 12.6.3", "@nestjs/authentication 0.1.8 (run)", "@nestjs/authorization (docs only)", "Node.js 24.22.1, TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-04 (docs repo commit 6c3251a)"]
+applies-to: ["NestJS 12.6.3", "@nestjs/authentication 0.1.8 (run)", "@nestjs/authentication 1.0.0 and Next.js 16.5.2 (an app, 2026-12-16; the rewrite edge case)", "@nestjs/authorization (docs only)", "Node.js 24.22.1, TypeScript 6.0.3, CommonJS output", "docs.nestjs.com read 2026-12-04 (docs repo commit 6c3251a)"]
 last-verified: 2026-12-04
-last-updated: 2026-12-04
+last-updated: 2026-12-19
 derived-from: [nestjs/security-and-observability/security-reliability-observability-deep-dive.md]
 tags: [nestjs, authentication, authorization, sessions, jwt, guards, csrf]
 ranked-sources: true
@@ -68,6 +68,7 @@ One application with `SessionAuth` (order 0) and `JwtAuth` (order 1), `accessTok
 | Two apps share users, only one configures `mfa` | A user signs in to the other with a password alone ✅[^docs-authn] | Each app decides from its own options |
 | Cached response on a route with record checks | Serves one user's record to another ✅[^docs-authz] | The cache answers before the policy runs |
 | `accessToken.key` missing | The application refuses to start, naming `accessToken.key` ✅[^docs-authn] | The key (at least 32 bytes) is required with `accessToken` ✅[^docs-authn] |
+| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | Next.js 16.5.2 proxies a rewrite to an external URL with `changeOrigin: true`, which changes `Host` to the target's, and adds `x-forwarded-host` with the original host ✅[^next-proxy][^httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^docs-authn]. An app on `@nestjs/authentication` 1.0.0 did so: writes sent with `Origin: http://localhost:3000` answered 200, with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked; the case without the entry was not run ✅[^app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^docs-authn]. The cookie's name follows `cookie.secure` (`__Host-sid`, or `sid` when the settings rule out the prefix) ✅[^docs-authn], so a web-side check for the cookie, such as an optimistic Next.js Proxy check, has to accept the name in use: the app's Proxy accepts both, and found `sid` in development ✅[^app] |
 
 ## Takeaways
 - Keep the global guard on and mark open routes with `@Public()`; never add authentication route by route. [rule-candidate]
@@ -75,13 +76,16 @@ One application with `SessionAuth` (order 0) and `JwtAuth` (order 1), `accessTok
 - Put record-level permission checks in services, after loading the record.
 
 ## Verification status
-- Verified: 23 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
+- Verified: 29 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-04
 
 ## References
 - [`research/nestjs/security-observability-2026-12-04/`](../../../research/nestjs/security-observability-2026-12-04/README.md) — the lab of 2026-12-04, `@nestjs/authentication` 0.1.8 on NestJS 12.6.3; raw outputs `out/probe-auth.txt`, `out/probe-auth-production.txt`, source `src/probe-auth.ts`. [^lab]
 - [Authentication](https://docs.nestjs.com/security/authentication) — NestJS, living. Rank 1. Backs: the guard, providers, sign-in, cookies, tokens, stores, production checklist, module options. [^docs-authn]
 - [Authorization](https://docs.nestjs.com/security/authorization) — NestJS, living. Rank 1. Backs: policies, denial without a check, caching warning. [^docs-authz]
 - [Encryption and Hashing](https://docs.nestjs.com/security/encryption-and-hashing) — NestJS, living. Rank 1. Backs: `PasswordHasher` parameters. [^docs-hashing]
+- [proxy-request.ts at v16.5.2](https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/router-utils/proxy-request.ts) — Vercel / Next.js, 2026. Rank 1. Backs: Edge cases, how a rewrite to an external URL is proxied. [^next-proxy]
+- [httpxy README](https://github.com/unjs/httpxy) — UnJS, living. Rank 1. Backs: Edge cases, what `changeOrigin` does (the proxy library Next.js compiles in). [^httpxy]
+- [`research/social-network-app-2026-12-16/`](../../../research/social-network-app-2026-12-16/README.md) — findings from building an app on Next.js 16.5.2 and `@nestjs/authentication` 1.0.0 (entry E4). [^app]
 - `nestjs/security-and-observability/security-reliability-observability-deep-dive.md` — the deep dive this doc was synthesized from.
 
 ## Related

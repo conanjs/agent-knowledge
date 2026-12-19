@@ -1,0 +1,70 @@
+---
+schema: knowledge-doc/v1
+type: how-to
+topic: nodejs
+status: verified
+applies-to: ["pnpm 12 (the living build settings page, read 2026-12-19 at docs repo commit e19bdde); `allowBuilds` replaced the older build settings in v11", "pnpm 12.21.0 in an app, 2026-12-16 (the `ERR_PNPM_IGNORED_BUILDS` case)"]
+last-verified: 2026-12-19
+last-updated: 2026-12-19
+tags: [pnpm, install, build-scripts, postinstall, allowBuilds, strictDepBuilds, ERR_PNPM_IGNORED_BUILDS, onlyBuiltDependencies, supply-chain, pnpm-workspace-yaml]
+ranked-sources: true
+---
+
+# Approving dependency build scripts in pnpm with `allowBuilds`
+
+## Summary
+**TL;DR:** pnpm 12 runs a dependency's build script (`preinstall`, `install`, `postinstall`) only when the package is approved: normally by `true` in `allowBuilds` in `pnpm-workspace.yaml`; also by `build: true` in a `permissions` entry (since v12.11.0) or by `dangerouslyAllowAllBuilds` ✅[^pnpm-build]. A package with a build script that the list does not name is unreviewed, and because `strictDepBuilds` defaults to `true`, `pnpm install` then exits with a non-zero code and `ERR_PNPM_IGNORED_BUILDS`, even though every package was linked ✅[^pnpm-build][^app]. The fix is a decision per package: `true` to run its build, `false` to skip it.
+**Use this when:** `pnpm install` fails with `ERR_PNPM_IGNORED_BUILDS`; a guide tells you to add `onlyBuiltDependencies`; or `pnpm-workspace.yaml` gained `allowBuilds` entries that nobody wrote.
+**Not this doc:** how typing `pnpm` reaches an executable on Windows (nvm, corepack) → `nodejs/node-nvm-corepack-pnpm-yarn-architecture.md`.
+
+## Goal & prerequisites
+**End state:** every dependency with a build script is listed in `allowBuilds` with `true` or `false`, and `pnpm install` exits with code 0.
+
+**Needed:**
+- pnpm 11 or later. The settings `onlyBuiltDependencies`, `onlyBuiltDependenciesFile`, `neverBuiltDependencies`, `ignoredBuiltDependencies` and `ignoreDepScripts` were removed in v11 and replaced by `allowBuilds` ✅[^pnpm-build], so advice that names them is for older versions.
+- Write access to the workspace root's `pnpm-workspace.yaml`, where `allowBuilds` lives ✅[^pnpm-build].
+- A decision on each package: does it need its build to work? A build script runs code from the package on your machine at install time, so approving it means trusting the package.
+
+## Steps
+1. Run `pnpm install` and note each package the error names. Example from an app on pnpm 12.21.0: the install exited with code 1 and `ERR_PNPM_IGNORED_BUILDS` for `esbuild`, which came in through vite's optional `tsx` peer, while every package was linked and worked ✅[^app].
+2. Open `pnpm-workspace.yaml`. During install, pnpm has already added each unlisted package with an ignored build to `allowBuilds`, with a placeholder value for you to set to `true` or `false` ✅[^pnpm-build]. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^pnpm-build].
+3. Set each entry. `true` allows the build script to run; `false` disallows it ✅[^pnpm-build]. Either value makes the package reviewed: only unlisted packages count as unreviewed ✅[^pnpm-build]. The app approved `esbuild`:
+   ```yaml
+   allowBuilds:
+     esbuild: true
+   ```
+   A key can also name exact versions, such as `nx@21.6.0: false`; a git or tarball dependency is approved only by its exact resolved path or its repository URL, never by its name alone ✅[^pnpm-build].
+4. Instead of editing by hand, `pnpm approve-builds`, or the `--allow-build` flag of `pnpm add` for a new dependency, writes its entries to the same place ✅[^pnpm-build].
+5. Commit `pnpm-workspace.yaml` with the lockfile, so every clone and the CI (continuous integration) server make the same decisions.
+
+## Verify
+- Run `pnpm install`, then `echo $LASTEXITCODE` in PowerShell (`echo $?` in a POSIX shell). Expected: `0`, and no `ERR_PNPM_IGNORED_BUILDS` line. The error and the non-zero exit come only from dependencies whose build scripts are unreviewed ✅[^pnpm-build], so a run where every such package is listed has none.
+- Read `allowBuilds` in `pnpm-workspace.yaml`. Expected: no placeholder value is left; each key is `true` or `false`.
+
+## Troubleshooting
+| Symptom | Cause | Fix |
+|---|---|---|
+| `pnpm install` exits non-zero with `ERR_PNPM_IGNORED_BUILDS`, although the app runs | A dependency's build script is unreviewed, and `strictDepBuilds` (default `true`) turns that into an error ✅[^pnpm-build][^app] | Set the package to `true` or `false` in `allowBuilds` (Steps 2–3). Setting `strictDepBuilds: false` turns the error into a warning ✅[^pnpm-build] but leaves the decision unmade |
+| `allowBuilds` entries appeared in `pnpm-workspace.yaml` that nobody typed | pnpm adds unlisted packages with ignored builds there during install ✅[^pnpm-build]; the app's log records this as written by pnpm, not by hand ✅[^app] | Expected. Set each value and commit the file |
+| `onlyBuiltDependencies` (or `neverBuiltDependencies`, `ignoredBuiltDependencies`) has no effect | Removed in v11 and replaced by `allowBuilds` ✅[^pnpm-build] | Move the names into `allowBuilds` (`onlyBuiltDependencies` names → `true`, the other two → `false`), or run the migration codemod `pnpx codemod run pnpm-v10-to-v11` ✅[^pnpm-build] |
+| A git-hosted dependency's build is still blocked after you list its name | A bare name never approves a git or tarball dependency ✅[^pnpm-build] | Use the key the error prints, or `<name>@<git URL>` without `#<ref>` to approve any commit of that repository ✅[^pnpm-build] |
+| You want every build to run without a list | — | `dangerouslyAllowAllBuilds: true` runs every dependency's build scripts, now and in future, except those denied with `false` ✅[^pnpm-build]. It approves packages nobody has looked at, so prefer the list |
+
+## Rollback
+Remove the package's key from `allowBuilds`, or set it to `false`, and run `pnpm install` again. With the key removed, the package is unreviewed again and the install fails as before ✅[^pnpm-build].
+
+## Takeaways
+- Treat `ERR_PNPM_IGNORED_BUILDS` as a question to answer per package, `true` or `false` in `allowBuilds`, not as an install failure to silence with `strictDepBuilds: false`. [rule-candidate]
+- On pnpm 11 and later, ignore advice that uses `onlyBuiltDependencies`: the setting no longer exists.
+- Commit `pnpm-workspace.yaml`: pnpm itself writes entries there during install.
+
+## Verification status
+- Verified: 22 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
+
+## References
+- [Build Settings](https://pnpm.io/settings/build) — pnpm, living (read 2026-12-19; source `docs/settings/build.md` at commit e19bdde of the pnpm.io repository). Rank 1. Backs: `strictDepBuilds`, `allowBuilds` and its key forms, placeholders written during install, `pnpm approve-builds` and `--allow-build`, the settings removed in v11, `dangerouslyAllowAllBuilds`. [^pnpm-build]
+- [`research/social-network-app-2026-12-16/`](../../research/social-network-app-2026-12-16/README.md) — findings from building an app with pnpm 12.21.0 (entry E3). [^app]
+
+## Related
+- `nodejs/node-nvm-corepack-pnpm-yarn-architecture.md` — how `pnpm` itself is installed and found on Windows.
+- `nodejs/express-service/starting-a-new-project.md` — day-one steps of a Node.js service.

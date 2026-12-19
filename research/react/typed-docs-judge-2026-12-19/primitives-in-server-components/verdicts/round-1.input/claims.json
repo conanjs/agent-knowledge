@@ -1,0 +1,73 @@
+{
+ "doc_claims": 103,
+ "pool": 21,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 6,
+ "seed": 20261219,
+ "strata": {
+  "## Summary": [
+   1,
+   1
+  ],
+  "## Problem": [
+   3,
+   1
+  ],
+  "## How it works": [
+   9,
+   2
+  ],
+  "## Worked example": [
+   5,
+   1
+  ],
+  "## Edge cases": [
+   3,
+   1
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 17,
+   "heading": "## Summary",
+   "claim": "Across the boundary only element props travel: a function that is neither a Server Function nor exported from a client-marked module cannot be passed from a Server Component to a Client Component ✅[^react-use-client]",
+   "context": "**TL;DR:** Whether a Server Component file may import an unstyled (\"headless\") primitive depends on where the library marks its client code. React's reference says a library updated for Server Components already carries its own `'use client'` markers and can then be used directly from Server Components ✅[^react-use-client]. Base UI 1.9.0 and Headless UI 2.2.10 put the directive at the top of the component files read here while their root entry files have none ✅[^baseui-dialogroot][^baseui-button][^baseui-index][^hui-dialog][^hui-index]; for Radix, the `@radix-ui/react-dialog` 1.3.4 file starts with it while the `radix-ui` 1.8.4 root entry has none ✅[^radix-dialog][^radix-index]; React Aria Components 1.23.0 imports `client-only` in its entry files, which its own comment says causes a build-time error when imported from a React Server Component ✅[^rac-index][^rac-button-entry]. Across the boundary only element props travel: a function that is neither a Server Function nor exported from a client-marked module cannot be passed from a Server Component to a Client Component ✅[^react-use-client]."
+  },
+  {
+   "id": "S2",
+   "line": 22,
+   "heading": "## Problem",
+   "claim": "A page file in the Next.js App Router that has no directive is therefore server code, and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment fails the build when a React Server Component imports it ✅[^rac-index]",
+   "context": "In an app built on React Server Components (RSC), the app is server-rendered by default, and `'use client'` is what opens a client part of the module tree ✅[^react-use-client]. A page file in the Next.js App Router that has no directive is therefore server code, and the same one-line import of a dialog behaves differently per library: for three of the four libraries here the component files read carry the directive (How it works, step 3), while React Aria Components marks its entry files client-only, which per its own comment fails the build when a React Server Component imports it ✅[^rac-index]. Without knowing which case applies, developers either wrap every primitive in their own client file, which turns the wrapper's whole import subtree into client code ✅[^react-use-client], or they pass a render function or a `forwardRef` child from server code and hit errors."
+  },
+  {
+   "id": "S3",
+   "line": 65,
+   "heading": "## How it works",
+   "claim": "**React: why primitives are client code.** Third-party components that use `createContext`, React or React DOM Hooks other than `use` and `useId`, `forwardRef`, `memo`, `startTransition`, or client APIs such as DOM (Document Object Model, the browser's tree of page elements) insertion must run on the client ✅[^react-use-client]",
+   "context": "2. **React: why primitives are client code.** Third-party components that use `createContext`, React or React DOM Hooks other than `use` and `useId`, `forwardRef`, `memo`, `startTransition`, or client APIs such as DOM (Document Object Model, the browser's tree of page elements) insertion must run on the client ✅[^react-use-client]. The files read use several of them:"
+  },
+  {
+   "id": "S4",
+   "line": 82,
+   "heading": "## How it works",
+   "claim": "A function is called with `(props, state)`; an element gets merged props and is cloned ✅[^baseui-render]",
+   "context": "- *Base UI `render`.* The `render` prop composes a Base UI part with your own component and takes either a React element or a function ✅[^baseui-composition]; the component must forward the ref and spread all received props on its DOM node ✅[^baseui-composition]. In 1.9.0, a render element created in a Server Component arrives on the client as a lazy wrapper without `.props` or `.ref`, so Base UI unwraps it before reading them, in code the file labels a workaround for a React issue ✅[^baseui-render]. A function is called with `(props, state)`; an element gets merged props and is cloned ✅[^baseui-render]."
+  },
+  {
+   "id": "S5",
+   "line": 103,
+   "heading": "## Worked example",
+   "claim": "Rendering `<Dialog.Root>` from the page is a Client Component usage, and only serializable props may go to it ✅[^react-use-client]",
+   "context": "- React's rule: `Dialog.Root` is a component exported from a `'use client'` module, which a server module may import ✅[^react-use-client]. Rendering `<Dialog.Root>` from the page is a Client Component usage, and only serializable props may go to it ✅[^react-use-client]."
+  },
+  {
+   "id": "S6",
+   "line": 116,
+   "heading": "## Edge cases",
+   "claim": ", though with a `createContext` error rather than a message naming `client-only`; `createContext` is among the APIs React says must run on the client ✅[^react-use-client]",
+   "context": "| React Aria Components 1.23.0 imported in a Server Component file (same lab run) | Its root entry and `dist/private/Button.mjs` do not start with `'use client'` ✅[^lab]. `next build` of a server page importing `Button` failed with exit code 1 while collecting page data: `Failed to collect configuration for /d-aria`, caused by `TypeError: h.default.createContext is not a function` ✅[^lab] | A build-time failure, as the files' own comment announces ✅[^rac-index], though with a `createContext` error rather than a message naming `client-only`; `createContext` is among the APIs React says must run on the client ✅[^react-use-client] |"
+  }
+ ]
+}

@@ -1,0 +1,64 @@
+{ "topic": "nextjs", "group": "r2-patched", "round": 2, "docs": [
+ { "rel": "knowledge/nextjs/data-and-caching/caching-and-revalidation-reference.md", "r1group": "nextjs/g-data-and-caching-1", "items": [
+   { "from": "In 16 without Cache Components: fetched once", "r1": null },
+   { "from": "In 16: pages are not cached by default", "r1": "D1-S2" },
+   { "from": "In 16: served without a server request", "r1": null },
+   { "from": "In 16 without Cache Components: opts the whole route", "r1": null },
+   { "from": "In 16 without Cache Components: available on a Page", "r1": null },
+   { "from": "In 16 without Cache Components: `false`; a heuristic", "r1": null },
+   { "from": "In 16 without Cache Components: always rendered on demand", "r1": "D1-S3" },
+   { "from": "All rows ✅[^cachelife]", "at": 67, "r1": "D1-S4" },
+   { "line": "the server serves the cached version immediately, if one is available" },
+   { "from": "Not available in a Route Handler; use `revalidateTag` there", "r1": null },
+   { "from": "APIs restricted to Server Actions", "r1": null },
+   { "from": "**A tag over 256 characters is skipped with only a console warning**", "r1": "D1-S11" },
+   { "line": "- **Where `updateTag` may be called: ⚖️ open conflict" } ] },
+ { "rel": "knowledge/nextjs/data-and-caching/fetching-data-in-server-components.md", "r1group": "nextjs/g-data-and-caching-1", "items": [
+   { "from": "`<Suspense>` is more granular", "r1": "D3-S4" },
+   { "from": "A trace of the Fetching Data page's own item example", "r1": null } ] },
+ { "rel": "knowledge/nextjs/data-and-caching/revalidation.md", "r1group": "nextjs/g-data-and-caching-2", "items": [
+   { "from": "An API with read-your-writes semantics, called after a mutation", "r1": null },
+   { "from": "The upgrade guide calls it Server Actions-only", "r1": null },
+   { "from": "The Route Handler calls `revalidateTag('products', { expire: 0 })`", "r1": null },
+   { "from": "Use `revalidateTag` with a cache profile there", "r1": null },
+   { "line": "| `updateTag` in a Server Function that is not a Server Action |" },
+   { "from": "It did none of the things that add a re-render", "r1": "D2-S7" } ] },
+ { "rel": "knowledge/nextjs/data-and-caching/migrate-fetch-cache-to-use-cache.md", "r1group": "nextjs/g-data-and-caching-2", "items": [
+   { "from": "Steps 1-2 and the block of steps 3-12", "r1": "D1-S2" },
+   { "from": "Exception: in a route that uses `generateStaticParams`", "r1": "D1-S3" } ] },
+ { "rel": "knowledge/nextjs/learning-path.md", "r1group": "nextjs/g-best-practices-and-learning-path", "items": [
+   { "from": "An API Reference page shows the entries of its own group only", "r1": null },
+   { "from": "The entries of Directives, File-system conventions and Functions are copied", "r1": null },
+   { "from": "those of Configuration from the `staleTimes` page", "r1": null },
+   { "from": "and those of CLI and Adapters from the blocking-route message page", "r1": null },
+   { "from": "`Font`, `Form Component`, `Image Component`", "r1": null },
+   { "from": "`next.config.js`, with its options listed from", "r1": null },
+   { "from": "`create-next-app`, `next CLI`", "r1": null },
+   { "from": "Adapters has 13 entries under it", "r1": null } ] },
+ { "rel": "knowledge/nextjs/best-practices.md", "r1group": "nextjs/g-best-practices-and-learning-path", "items": [
+   { "line": "Two rows also report a single run" },
+   { "line": "| XB-44 |" },
+   { "from": "The probe behind `XB-44`, run once on Node.js 24.22.1", "r1": null } ] },
+ { "rel": "knowledge/nextjs/rendering-and-routing/rendering-modes-and-streaming.md", "r1group": "nextjs/g-rendering-and-routing", "items": [
+   { "from": "The two lists differ (`draftMode()` in one", "r1": null } ] },
+ { "rel": "knowledge/nextjs/rendering-and-routing/navigation-and-prefetching.md", "r1group": "nextjs/g-rendering-and-routing", "items": [
+   { "from": "The deferred content is rendered at prefetch time; without Partial Prefetching", "r1": "D2-S7" } ] },
+ { "rel": "knowledge/nextjs/rendering-and-routing/client-cache-and-request-time-data.md", "r1group": "nextjs/g-client-cache-connection-and-i18n", "items": [
+   { "line": "that do not fully prefetch it (no `prefetch={true}`)" },
+   { "from": "the page segment is cached for a period of 30 seconds", "r1": "D1-S4" },
+   { "line": "error or insight? ⚖️ open conflict between two Rank 1 sources" } ] },
+ { "rel": "knowledge/nextjs/rendering-and-routing/internationalize-routes.md", "r1group": "nextjs/g-client-cache-connection-and-i18n", "items": [
+   { "from": "a locale code that is not a dictionary key fails `hasLocale`", "r1": "D2-S6" } ] },
+ { "rel": "knowledge/nextjs/metadata-and-assets/metadata-images-and-fonts-reference.md", "r1group": "nextjs/g-metadata-and-assets", "items": [
+   { "from": "**Static file versus generated file**", "r1": "D3-S1" },
+   { "from": "By default at build time and cached, unless it uses request-time APIs or uncached data ✅[^icons]", "r1": null },
+   { "from": "By default at build time and cached, unless it uses request-time APIs or uncached data ✅[^og]", "r1": null } ] },
+ { "rel": "knowledge/nextjs/metadata-and-assets/metadata-api-and-files.md", "r1group": "nextjs/g-metadata-and-assets", "items": [
+   { "from": "generated OG images are, by default, generated at build time", "r1": "D2-S4" } ] },
+ { "rel": "knowledge/nextjs/metadata-and-assets/images-and-fonts.md", "r1group": "nextjs/g-metadata-and-assets", "items": [
+   { "from": "a font is preloaded only on the routes related to the type of file", "r1": null },
+   { "from": "Preloading follows the type of file where the font is used", "r1": "D1-S6" },
+   { "from": "a font exported from a font definitions file", "r1": null } ] },
+ { "rel": "knowledge/nextjs/build-and-deployment/self-host-with-docker-standalone.md", "r1group": "nextjs/g-build-and-deployment", "items": [
+   { "from": "Alpine uses musl libc, the slim image glibc", "r1": "D4-S6" } ] }
+] }

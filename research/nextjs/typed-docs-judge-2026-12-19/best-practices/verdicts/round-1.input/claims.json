@@ -1,0 +1,78 @@
+{
+ "doc_claims": 87,
+ "pool": 41,
+ "pool_rule": "the doc's ✅ claims that add to the deep dives: fewer than 60% of the claim's words appear in a deep-dive line that cites the same page; claims citing only the lab are left out (not checkable)",
+ "sample_size": 9,
+ "seed": 20261219,
+ "strata": {
+  "## Catalog": [
+   41,
+   9
+  ]
+ },
+ "claims": [
+  {
+   "id": "S1",
+   "line": 41,
+   "heading": "## Catalog",
+   "claim": "The docs call `children` as a slot \"a common pattern\": a Server Component passed as a prop is not imported into the Client Component's module graph and arrives as rendered output, while everything a marked file imports goes into the client bundle ✅[^sc]",
+   "context": "| XB-1 | A Client Component has to show UI that reads data or secrets on the server | Render that UI in a Server Component and pass it to the Client Component as `children` or another prop; do not import it in the Client Component's file | always | The docs call `children` as a slot \"a common pattern\": a Server Component passed as a prop is not imported into the Client Component's module graph and arrives as rendered output, while everything a marked file imports goes into the client bundle ✅[^sc]; `rendering-and-routing/server-and-client-components.md` §How it works 9, §Worked example |"
+  },
+  {
+   "id": "S2",
+   "line": 44,
+   "heading": "## Catalog",
+   "claim": "The docs say providers \"should\" be rendered as deep as possible, which makes the static parts of Server Components easier to optimize ✅[^sc]",
+   "context": "| XB-4 | Placing a context provider in the tree | Render it as deep as possible, around `{children}` and not around the whole `<html>` document | always | The docs say providers \"should\" be rendered as deep as possible, which makes the static parts of Server Components easier to optimize ✅[^sc]; `rendering-and-routing/server-and-client-components.md` §How it works 10. The provider as its own Client Component is `RB-36` |"
+  },
+  {
+   "id": "S3",
+   "line": 53,
+   "heading": "## Catalog",
+   "claim": "The `connection` page names these cases, says queries from synchronous drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called first, puts the nearest boundary's fallback into the static shell, and says to prefer `io()` for excluding content from the shell and `connection()` only when rendering should wait for a real user request ✅[^conn]",
+   "context": "| XB-41 | A component must render per request but reads no request-time API (`Math.random()`, `new Date()`, a query through a synchronous database driver) | Prefer `io()` to exclude that work from the static shell; call `await connection()` before it only when rendering should wait for a real user request, in a component inside `<Suspense>`, and do not wrap `connection()` in `use cache` | cache-components | The `connection` page names these cases, says queries from synchronous drivers such as `better-sqlite3` complete during prerendering unless `connection()` is called first, puts the nearest boundary's fallback into the static shell, and says to prefer `io()` for excluding content from the shell and `connection()` only when rendering should wait for a real user request ✅[^conn]; the Cache fix does not apply to `connection()` ✅[^bpd]; `rendering-and-routing/client-cache-and-request-time-data.md` §How it works 7 to 9, §Edge cases |"
+  },
+  {
+   "id": "S4",
+   "line": 62,
+   "heading": "## Catalog",
+   "claim": "; the per-link prefetch of URL-dependent cached content costs a server invocation per prefetchable link ✅[^caching]",
+   "context": "| XB-9 | Choosing a `prefetch` value for a link | Leave the default; use `prefetch={false}`, or prefetching on hover only, in large lists of links; with Partial Prefetching, use `prefetch={true}` only where a server invocation per link is acceptable | always | The docs present disabling prefetch as a way to avoid unnecessary use of resources in large link lists ✅[^linking]; the per-link prefetch of URL-dependent cached content costs a server invocation per prefetchable link ✅[^caching]; `rendering-and-routing/navigation-and-prefetching.md` §How it works 4 and 5, §Trade-offs |"
+  },
+  {
+   "id": "S5",
+   "line": 74,
+   "heading": "## Catalog",
+   "claim": "For data access that does not use `fetch`, the docs' instruction is to wrap the function in `React.cache`; identical `fetch` requests are memoized already, and each request gets its own scope ✅[^fetching]",
+   "context": "| XB-15 | Several components need the same database or ORM result during one request | Wrap the read function in `React.cache` and call it in each component that needs the data, instead of passing the result down through props | always | For data access that does not use `fetch`, the docs' instruction is to wrap the function in `React.cache`; identical `fetch` requests are memoized already, and each request gets its own scope ✅[^fetching]; `data-and-caching/fetching-data-in-server-components.md` §How it works 3, §Trade-offs |"
+  },
+  {
+   "id": "S6",
+   "line": 84,
+   "heading": "## Catalog",
+   "claim": "`updateTag` is for read-your-own-writes scenarios ✅[^cache-tag]",
+   "context": "| XB-20 | A Server Function has written data and must invalidate what is cached | After the user's own write, call `updateTag`; for content where a slight delay is acceptable, call `revalidateTag(tag, 'max')`; always pass the second argument; make the call before `redirect()` | always | `updateTag` is for read-your-own-writes scenarios ✅[^cache-tag]; `revalidateTag` serves stale content while fresh data loads, `\"max\"` is its recommended profile, and the form without a second argument is deprecated ✅[^revalidate-tag]; code after `redirect` does not run ✅[^mutating]; `data-and-caching/revalidation.md` §How it works 3, 4 and 9, §Edge cases |"
+  },
+  {
+   "id": "S7",
+   "line": 86,
+   "heading": "## Catalog",
+   "claim": "Entity-specific tags are a Vercel audit's recommendation (Rank 1) ✅[^antipatterns]",
+   "context": "| XB-22 | Naming cache tags | Tag by entity (`product:${slug}`), not by content type alone; keep a tag within 256 characters and a `cacheTag()` call within 128 tags | always | Entity-specific tags are a Vercel audit's recommendation (Rank 1) ✅[^antipatterns]; a longer tag is skipped and tags past the 128th are dropped, each with a console warning ✅[^cache-tag]; `data-and-caching/revalidation.md` §Edge cases, `data-and-caching/caching-and-revalidation-reference.md` §Catalog (Tags and paths: limits) |"
+  },
+  {
+   "id": "S8",
+   "line": 103,
+   "heading": "## Catalog",
+   "claim": "; a matcher change can silently remove Proxy coverage of a Server Function ✅[^proxy-ref]",
+   "context": "| XB-28 | Access control in an app that has a `proxy.ts` | Use Proxy for optimistic checks only: read the session from the cookie and redirect, with no database query; keep the checks that protect data next to the data (`XB-23`, `XB-25`) | proxy | Proxy \"should not\" be used as a full session-management or authorization solution ✅[^proxy-guide]; it \"should not\" be the only line of defense, and because it runs on every route, prefetches included, the guide says to only read the session from the cookie ✅[^auth]; a matcher change can silently remove Proxy coverage of a Server Function ✅[^proxy-ref]; `build-and-deployment/proxy.md` §How it works 4 and 7, §Edge cases, §Trade-offs |"
+  },
+  {
+   "id": "S9",
+   "line": 111,
+   "heading": "## Catalog",
+   "claim": "; the official Docker example says to \"prefer\" run-time values wherever that works ✅[^docker-readme]",
+   "context": "| XB-31 | One build has to run in several environments | Read environment-specific values on the server at run time; treat every `NEXT_PUBLIC_` value as a build input; serve a value the browser needs per environment from your own API | self-hosted | Server-side variables read during dynamic rendering are evaluated at run time, which lets one image be promoted through environments ✅[^self-hosting]; `NEXT_PUBLIC_` values are inlined at build time ✅[^env-vars]; the official Docker example says to \"prefer\" run-time values wherever that works ✅[^docker-readme]; `build-and-deployment/build-outputs-and-self-hosting.md` §How it works 2, §Edge cases |"
+  }
+ ]
+}

@@ -3,9 +3,9 @@ schema: knowledge-doc/v1
 type: reference
 topic: pytorch
 status: verified
-applies-to: ["PyTorch 2.15.0 (released 2026-10-28)", "lab: PyTorch 2.15.0+cpu, Python 3.12.7, Windows 11 x64"]
-last-verified: 2026-12-16
-last-updated: 2026-12-16
+applies-to: ["PyTorch 2.15.0 (released 2026-10-28)", "lab: PyTorch 2.15.0+cpu, Python 3.12.7, Windows 11 x64", "GPU lab of 2026-12-19: PyTorch 2.15.0+cu132, Python 3.12.3, Ubuntu 24.04 on WSL2, one NVIDIA GeForce GTX 1650 Ti"]
+last-verified: 2026-12-19
+last-updated: 2026-12-19
 tags: [pytorch, versions, install, cuda, wheels, python, release-notes, compatibility]
 ranked-sources: true
 ---
@@ -43,7 +43,7 @@ PyTorch 2.15.0 as its release notes and its PyPI page describe it, read on 2026-
 
 | Build | How the release notes say to get it | Conditions |
 |---|---|---|
-| CUDA 13.2 (`cu132`) | `pip install torch`: the default PyPI wheel moved from CUDA 13.0 to CUDA 13.2 | CUDA 13 wheels need NVIDIA driver 580 or newer and a GPU of the Turing generation (`sm_75`) or newer ✅[^rel] |
+| CUDA 13.2 (`cu132`) | `pip install torch`: the default PyPI wheel moved from CUDA 13.0 to CUDA 13.2 | CUDA 13 wheels need NVIDIA driver 580 or newer and a GPU of the Turing generation (`sm_75`) or newer ✅[^rel]. In the GPU lab, the `cu132` wheel ran on a card of compute capability 7.5 in WSL2, where `nvidia-smi` reported `Driver Version: 592.00` and `CUDA Version: 13.1`; `torch.cuda.get_arch_list()` began at `sm_75` ✅[^gpulab] |
 | CUDA 13.4 (`cu134`) | `pip install torch --index-url https://download.pytorch.org/whl/cu134` | Same driver and GPU floor ✅[^rel] |
 | CUDA 12.6, CUDA 13.0 | Not built for 2.15; the notes say hosts with a CUDA 12.x driver, and Maxwell, Pascal and Volta GPUs, should stay on 2.14 (`pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cu126`, or `cu130`) | ✅[^rel] |
 | ROCm 7.14 and 10.0 (AMD GPUs) | `pip install torch --index-url https://download.pytorch.org/whl/rocm7.14`, or `rocm10.0` | ROCm 7.2 wheels are dropped ✅[^rel] |
@@ -75,12 +75,13 @@ PyTorch 2.15.0 as its release notes and its PyPI page describe it, read on 2026-
 - After any install, print `torch.__version__`, `torch.version.cuda` and `torch.cuda.is_available()` before debugging anything else.
 
 ## Verification status
-- Verified: 30 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-16
+- Verified: 31 claims (✅) · Unverified: 0 claims (⚠️) · Last verified: 2026-12-19
 
 ## References
 - [PyTorch 2.15.0 Release](https://github.com/pytorch/pytorch/releases/tag/v2.15.0) — PyTorch, 2026. Rank 1. Backs: release date, Python floor, CUDA and ROCm builds, driver floor, MPS requirement, the breaking changes table. The text read is saved as `research/pytorch/versions-2026-12-16/release-v2.15.0-body.md`. [^rel]
 - [torch 2.15.0 on PyPI](https://pypi.org/project/torch/2.15.0/) — PyTorch on the Python Package Index, 2026. Rank 1. Backs: `requires_python`, the wheel file names, platforms and sizes (saved as `research/pytorch/versions-2026-12-16/pypi-torch-2.15.0-files.json`). [^pypi]
 - [torch release history on PyPI](https://pypi.org/project/torch/#history) — PyTorch on the Python Package Index, living. Rank 1. Backs: the upload dates of 2.13.0 to 2.14.1. [^pypi-all]
+- `research/pytorch/gpu-lab-2026-12-19/` — GPU lab of 2026-12-19 (PyTorch 2.15.0+cu132, the `cu132` wheel, Python 3.12.3, Ubuntu 24.04 on WSL2, one NVIDIA GeForce GTX 1650 Ti); `README.md` holds the install command, `out/g01_env.txt` the build and device lines, and `research/tensorflow/gpu-lab-2026-12-19/out/out-nvidia-smi.txt` the `nvidia-smi` output of the same machine that day. [^gpulab]
 - `research/pytorch/lab-2026-12-16/` — CPU lab of 2026-12-16 (PyTorch 2.15.0+cpu, Python 3.12.7, NumPy 2.5.5, Windows 11 x64); `README.md` holds the install command, `out/p05_speed.txt` the version line and the `.to("cuda")` error. [^lab]
 
 ## Related
