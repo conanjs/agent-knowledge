@@ -43,11 +43,6 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - next: Six ⚖️ conflicts in knowledge/babylonjs/: Playground build version, localhost over HTTPS for WebXR, WebGL2 morph-target attribute limit, AssetsManager task count, maxSimultaneousLights ceiling, shadow filter default (docs vs 9.40.0 source). Settle each with one lab run or a source read, then edit the doc
 - from: 2026-12-16
 
-### T-219 Source ranks for Babylon.js hosts: V decides
-- status: open
-- next: research/babylonjs/research-plan.md section 10 lists 8 proposed source-rank rules (doc.babylonjs.com, github.com/BabylonJS, jsDelivr/unpkg/raw @babylonjs, registry.khronos.org/glTF -> 1; blogs.windows.com/windowsdeveloper -> 4). Ask V which to add to the source-ranks config
-- from: 2026-12-16
-
 ### T-220 fetch-source: parallel workers overwrite sources.json
 - status: open
 - next: frameworks/knowledge/tools fetch-source.mjs rewrites RUN/sources.json without a lock, so parallel workers lose entries (seen in the 2026-12-16 Babylon.js runs; one cache file cc165147ea06.txt has no entry). Add a lock or append-merge, plus a test scenario
