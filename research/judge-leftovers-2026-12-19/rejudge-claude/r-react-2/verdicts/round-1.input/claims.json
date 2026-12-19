@@ -1,0 +1,128 @@
+{
+ "sampled": true,
+ "note": "The claims written or rewritten since an earlier judge round, in the passages shown: not a random sample, every changed claim of these passages. doc_line is the line in the doc; line is the line in this doc.md. change says which edit wrote the claim; note, when present, says where its citation sits.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D2": {
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "claims": 2,
+   "lines_kept": 1
+  },
+  "D3": {
+   "doc": "knowledge/react/best-practices.md",
+   "claims": 1,
+   "lines_kept": 1
+  },
+  "D4": {
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "claims": 1,
+   "lines_kept": 3
+  },
+  "D5": {
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "claims": 4,
+   "lines_kept": 2
+  }
+ },
+ "sample_size": 9,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/react/core/react-19-apis-and-rules.md",
+   "doc_line": 89,
+   "line": 10,
+   "heading": "## [D1] Lookup notes",
+   "change": "fdeb9fbd (patch for D1-P1)",
+   "claim": "**`use` can be called conditionally in render, unlike Hooks.** It can only be called in render, similar to Hooks, and unlike Hooks it may be called conditionally ✅[^D1-blog-19]",
+   "context": "- **`use` can be called conditionally in render, unlike Hooks.** It can only be called in render, similar to Hooks, and unlike Hooks it may be called conditionally ✅[^D1-blog-19], and it is listed under APIs, not Hooks ✅[^D1-ref-index]. 19.3.0 nevertheless warns in development about a component that appears to have been unblocked by a conditional `use()` call; the release notes do not describe the pattern further."
+  },
+  {
+   "id": "D2-J1",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 147,
+   "line": 17,
+   "heading": "## [D2] Lookup notes",
+   "change": "fdeb9fbd (patch for D2-P1)",
+   "claim": "A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a mutation invalidating `'Post'` without an ID still invalidates that query, refetching it if there is an active subscription or removing its data from the cache otherwise ✅[^D2-rtk-refetching]",
+   "context": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a mutation invalidating `'Post'` without an ID still invalidates that query, refetching it if there is an active subscription or removing its data from the cache otherwise ✅[^D2-rtk-refetching]. If mutations invalidate single items by ID, a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^D2-rtk-refetching]. `'LIST'` is an arbitrary string, and a custom ID must not be able to collide with an ID a query result returns ✅[^D2-rtk-refetching]."
+  },
+  {
+   "id": "D2-J2",
+   "doc": "knowledge/react/data-fetching/libraries-compared.md",
+   "doc_line": 147,
+   "line": 17,
+   "heading": "## [D2] Lookup notes",
+   "change": "fdeb9fbd (own mark added; words unchanged)",
+   "claim": "If mutations invalidate single items by ID, a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^D2-rtk-refetching]",
+   "context": "- **RTK Query: a list and its items.** A mutation that invalidates `{ type: 'Post', id: 1 }` does not invalidate a query that provides only `'Post'`; a mutation invalidating `'Post'` without an ID still invalidates that query, refetching it if there is an active subscription or removing its data from the cache otherwise ✅[^D2-rtk-refetching]. If mutations invalidate single items by ID, a list query that should refetch when any item changes has to provide a tag for each item, or a tag with an ID such as `'LIST'` that mutations also invalidate ✅[^D2-rtk-refetching]. `'LIST'` is an arbitrary string, and a custom ID must not be able to collide with an ID a query result returns ✅[^D2-rtk-refetching]."
+  },
+  {
+   "id": "D3-J1",
+   "doc": "knowledge/react/best-practices.md",
+   "doc_line": 150,
+   "line": 24,
+   "heading": "## [D3] Lookup notes",
+   "change": "unchanged; fdeb9fbd changed the byline of its References entry",
+   "note": "fdeb9fbd changed only the References entry [^D3-tkdodo-practical] (shown under References). Check that entry against its saved page as well.",
+   "claim": "TkDodo's blog compares the query key to an Effect's dependency array: when a parameter passed to the query function changes, the author says a refetch is almost always wanted and recalls no query-function variable they left out of the key ✅[^D3-tkdodo-practical]",
+   "context": "  - TkDodo's blog compares the query key to an Effect's dependency array: when a parameter passed to the query function changes, the author says a refetch is almost always wanted and recalls no query-function variable they left out of the key ✅[^D3-tkdodo-practical]. `data-fetching/client-cache-model.md` §Edge cases."
+  },
+  {
+   "id": "D4-J1",
+   "doc": "knowledge/react/ui-libraries/ui-library-families.md",
+   "doc_line": 107,
+   "line": 33,
+   "heading": "## [D4] Trade-offs",
+   "change": "fdeb9fbd (structure patch, Utility CSS Costs cell)",
+   "claim": "By Tailwind's own account the approach contradicts a lot of traditional best practices; complex states and selectors move into the markup as class names (`group-hover` for a hovered parent, arbitrary variants such as `[&>[data-active]+span]:text-blue-600`); repeated class lists need a reuse strategy (loops, multi-cursor editing, components, template partials or custom CSS) ✅[^D4-tw-utility]",
+   "context": "| Utility CSS | No class names to invent; Tailwind says adding or removing a utility class only affects that element ✅[^D4-tw-utility] | By Tailwind's own account the approach contradicts a lot of traditional best practices; complex states and selectors move into the markup as class names (`group-hover` for a hovered parent, arbitrary variants such as `[&>[data-active]+span]:text-blue-600`); repeated class lists need a reuse strategy (loops, multi-cursor editing, components, template partials or custom CSS) ✅[^D4-tw-utility] |"
+  },
+  {
+   "id": "D5-J1",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 30,
+   "line": 40,
+   "heading": "## [D5] Steps",
+   "change": "fdeb9fbd (Steps 2 patch)",
+   "note": "An instruction with no mark of its own; ground it against [^D5-pnpm-build].",
+   "claim": "Open `pnpm-workspace.yaml` if it exists; otherwise create it at the project root and add an `allowBuilds` map with the package keys from the error.",
+   "context": "2. Open `pnpm-workspace.yaml` if it exists; otherwise create it at the project root and add an `allowBuilds` map with the package keys from the error. The saved Build Settings page says that during install pnpm adds dependencies with ignored builds that are not yet listed in `allowBuilds` to `pnpm-workspace.yaml` with placeholder values for you to set to `true` or `false` (see the `crate:` exception in Summary) ✅[^D5-pnpm-build]. It does not specify whether install creates a missing file, so do not rely on a file or placeholder being present. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^D5-pnpm-build]."
+  },
+  {
+   "id": "D5-J2",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 30,
+   "line": 40,
+   "heading": "## [D5] Steps",
+   "change": "fdeb9fbd (Steps 2 patch)",
+   "claim": "The saved Build Settings page says that during install pnpm adds dependencies with ignored builds that are not yet listed in `allowBuilds` to `pnpm-workspace.yaml` with placeholder values for you to set to `true` or `false` (see the `crate:` exception in Summary) ✅[^D5-pnpm-build]",
+   "context": "2. Open `pnpm-workspace.yaml` if it exists; otherwise create it at the project root and add an `allowBuilds` map with the package keys from the error. The saved Build Settings page says that during install pnpm adds dependencies with ignored builds that are not yet listed in `allowBuilds` to `pnpm-workspace.yaml` with placeholder values for you to set to `true` or `false` (see the `crate:` exception in Summary) ✅[^D5-pnpm-build]. It does not specify whether install creates a missing file, so do not rely on a file or placeholder being present. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^D5-pnpm-build]."
+  },
+  {
+   "id": "D5-J3",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 30,
+   "line": 40,
+   "heading": "## [D5] Steps",
+   "change": "fdeb9fbd (Steps 2 patch)",
+   "note": "No mark of its own: a statement of what [^D5-pnpm-build] does not say.",
+   "claim": "It does not specify whether install creates a missing file, so do not rely on a file or placeholder being present.",
+   "context": "2. Open `pnpm-workspace.yaml` if it exists; otherwise create it at the project root and add an `allowBuilds` map with the package keys from the error. The saved Build Settings page says that during install pnpm adds dependencies with ignored builds that are not yet listed in `allowBuilds` to `pnpm-workspace.yaml` with placeholder values for you to set to `true` or `false` (see the `crate:` exception in Summary) ✅[^D5-pnpm-build]. It does not specify whether install creates a missing file, so do not rely on a file or placeholder being present. Exception: if the file already has a `permissions` setting, pnpm writes build decisions there (`<package>: { build: true }`), and a package's `permissions` entry outranks its `allowBuilds` entry ✅[^D5-pnpm-build]."
+  },
+  {
+   "id": "D5-J4",
+   "doc": "knowledge/nodejs/pnpm-dependency-build-approval.md",
+   "doc_line": 41,
+   "line": 43,
+   "heading": "## [D5] Verify",
+   "change": "fdeb9fbd (patch for D6-J3)",
+   "note": "The mark sits inside the sentence; the words after it are the doc's conclusion from the cited rule and the Summary. Ground the whole sentence against [^D5-pnpm-build].",
+   "claim": "Under `strictDepBuilds: true` (default), `pnpm install` exits non-zero if any dependencies have unreviewed build scripts ✅[^D5-pnpm-build], so setting every such package to `true` or `false` in `allowBuilds` (replacing any placeholder present, and using the exact key the error shows for a git-hosted or named-registry package) clears that failure and yields `0` unless another error occurs (for example, the `crate:` exception in Summary).",
+   "context": "- Run `pnpm install`, then `echo $LASTEXITCODE` in PowerShell (`echo $?` in a POSIX shell). Expected: `0`, and no `ERR_PNPM_IGNORED_BUILDS` line. Under `strictDepBuilds: true` (default), `pnpm install` exits non-zero if any dependencies have unreviewed build scripts ✅[^D5-pnpm-build], so setting every such package to `true` or `false` in `allowBuilds` (replacing any placeholder present, and using the exact key the error shows for a git-hosted or named-registry package) clears that failure and yields `0` unless another error occurs (for example, the `crate:` exception in Summary)."
+  }
+ ]
+}
