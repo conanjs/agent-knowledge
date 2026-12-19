@@ -5,7 +5,7 @@ topic: react/core
 status: verified
 applies-to: ["react 19.0 to 19.3", "react-dom 19.0 to 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, react-19, useRef, refs, ref-callback, ref-cleanup, ref-as-prop, forwardRef, useImperativeHandle, dom]
 derived-from: [react/core/refs-hooks-and-hydration-deep-dive.md]
 ranked-sources: true
@@ -122,9 +122,9 @@ The `Map` is read only in the event handler, never while the list renders, which
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| A ref for a value the screen does not show | Changing it does not re-render; it can be changed outside rendering ✅[^refvalues] | It should not be read or written during rendering ✅[^refvalues]; if much of the logic relies on refs, react.dev suggests rethinking the approach ✅[^refvalues] |
+| A ref for a value the screen does not show | Changing it does not re-render; it can be changed outside rendering ✅[^refvalues] | It should not be read or written during rendering ✅[^refvalues]; if much of your application logic and data flow relies on refs, react.dev suggests rethinking the approach ✅[^refvalues] |
 | State for the same value | Changing it re-renders, and it can be read at any time ✅[^refvalues] | Each render has its own snapshot of state, which does not update synchronously ✅[^refvalues] |
-| Pass the `ref` straight to the inner DOM node | The parent can call `focus()` on the node ✅[^domrefs] | The parent can also do anything else to the node ✅[^domrefs] |
+| Pass the `ref` straight to the inner DOM node | The parent can call `focus()` on the node ✅[^domrefs] | The parent can also do something else, for example change the node’s CSS styles ✅[^domrefs] |
 | Expose a handle with `useImperativeHandle` | The parent gets only the methods you choose, such as `focus` and `scrollIntoView`, and no full access to the `<input>` node ✅[^imph] | One more Hook and a dependency list to keep correct (How it works 7) |
 
 ## Takeaways

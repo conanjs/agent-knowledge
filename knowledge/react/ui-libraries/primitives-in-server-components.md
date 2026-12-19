@@ -124,7 +124,7 @@ Result: the page keeps its own server code, the Base UI dialog parts become Clie
 | Older advice to wrap Radix yourself | In 2023 a community answer said to create a wrapper with `"use client"` on top, after benoitgrelard wrote on 24 April 2023 that Radix "may eventually do this" ✅[^radix-2104] (Rank 6) | Superseded at `@radix-ui/react-dialog` 1.3.4, whose file starts with `"use client";` ✅[^radix-dialog]; the Rank 1 package file governs |
 | Older advice that Headless UI is client-side only | In November 2022 a contributor wrote that as of 1.7.4 the package was marked client-side-only and advised using it only in components with `"use client"` ✅[^hui-2021] (Rank 6) | Superseded at 2.2.10, whose Dialog and close-provider files start with `"use client";` ✅[^hui-dialog][^hui-close] |
 | A primitive that ships the directive still fails from a server file | In the 2023 Radix discussion a user suggested some bundlers or tools strip the `"use client"` convention ✅[^radix-2104], and a Headless UI issue comment quotes the Next.js docs of the time saying some bundlers might strip the directives ✅[^hui-2021] (both Rank 6) | Check whether your build keeps the directive |
-| Generated ids in Radix, Base UI or Headless UI | No saved page of these three describes an `SSRProvider` equivalent or an id hydration rule | Only React Aria documents one ✅[^ra-ssrprovider] |
+| Generated ids in Radix, Base UI or Headless UI | No saved page of these three describes an `SSRProvider` equivalent or an id hydration rule | React Aria documents its own rule: `SSRProvider` is required for server rendering with React 16 or 17, and unnecessary with React 18 or newer ✅[^ra-ssrprovider] |
 
 ## Trade-offs
 | Option | Gains | Costs |

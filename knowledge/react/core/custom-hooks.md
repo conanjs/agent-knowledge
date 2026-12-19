@@ -81,7 +81,7 @@ The payoff comes later. This version assumes the browser is online when the comp
 | A `useFormInput` Hook that wraps a single `useState` call | Probably unnecessary ✅[^hooks] | Some duplication is fine; not every small duplicated piece needs a Hook ✅[^hooks] |
 | A `useSorted(items)` that calls no Hooks | Avoid: name it `getSorted` ✅[^hooks] | A regular function can be called conditionally; a Hook cannot (How it works 2) |
 | Custom "lifecycle" Hooks: `useMount(fn)`, `useEffectOnce(fn)`, `useUpdateEffect(fn)` | Avoid them ✅[^hooks] | The page's `useMount` example does not react to `roomId` or `serverUrl` changes, and the linter does not warn, because it only checks direct `useEffect` calls ✅[^hooks] |
-| Two Effects in one component fetch different things (cities, then areas) | Keep them as separate Effects; extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^hooks] | They synchronize two different things, so they should not be merged into one Effect ✅[^hooks] |
+| Two Effects in one component fetch different things (cities, then areas) | Keep them as separate Effects; you can extract their shared code into one Hook (`useData(url)`) that is called twice ✅[^hooks] | They synchronize two different things, so they should not be merged into one Effect ✅[^hooks] |
 | No clear name comes to mind for the Hook | The Effect may be too coupled to the rest of the component, and not yet ready to be extracted ✅[^hooks] | Ideally, the name is clear enough that even a person who does not write code often could guess what the Hook does, takes and returns ✅[^hooks] |
 | A Hook for an external system uses that system's jargon (`useMediaQuery(query)`, `useSocket(url)`) | Fine ✅[^hooks] | It only has to be clear to a person familiar with that system ✅[^hooks] |
 | An event handler such as `onReceiveMessage` passed into a Hook | The chat re-connects on every re-render while the handler is a dependency ✅[^hooks] | Wrap it in an Effect Event (How it works 5) |
@@ -89,7 +89,7 @@ The payoff comes later. This version assumes the browser is online when the comp
 ## Trade-offs
 | Option | Gains | Costs |
 |---|---|---|
-| Wrap an Effect in a custom Hook named after its purpose (`useChatRoom`, `useImpressionLog`) | The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^hooks]; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^hooks] | An abstract Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^hooks] |
+| Wrap an Effect in a custom Hook named after its purpose (`useChatRoom`, `useImpressionLog`) | The data flow in and out is explicit, components show intent instead of implementation, and when React adds new features the Effect can be removed without changing any component ✅[^hooks]; hiding the Effect also keeps others from adding unnecessary dependencies to it ✅[^hooks] | A very abstract custom Hook API that does not constrain its use cases is likely, in the long run, to introduce more problems than it solves ✅[^hooks] |
 | Keep the raw `useEffect` calls in the component | What the page recommends as the starting point when writing an Effect ✅[^hooks] | Repeated code across components until a clear purpose and name emerge |
 
 ## Takeaways

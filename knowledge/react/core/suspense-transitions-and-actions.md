@@ -5,7 +5,7 @@ topic: react/core
 status: verified
 applies-to: ["react 19.0 to 19.3", "react-dom 19.0 to 19.3"]
 last-verified: 2026-12-16
-last-updated: 2026-12-16
+last-updated: 2026-12-19
 tags: [react, react-19, suspense, transitions, startTransition, useTransition, actions, form-actions, useActionState, useOptimistic, use, useFormStatus]
 derived-from: [react/core/react-core-deep-dive.md]
 ranked-sources: true
@@ -84,14 +84,14 @@ The reference describes the same flow in general terms: the optimistic value ren
 |---|---|---|
 | A navigation makes a component suspend and the closest boundary is near the root | The whole layout is replaced by the big fallback ✅[^suspense] | The closest parent boundary shows its fallback. Wrap the navigation's set call in `startTransition` and React keeps showing the previous page ✅[^suspense] |
 | A Transition renders a page that contains a new, nested boundary | That nested boundary shows its fallback; the Transition does not wait for it ✅[^suspense] | A Transition only waits long enough to avoid hiding already revealed content ✅[^suspense] |
-| Navigating to different content of the same kind (another user's profile) inside a Transition | The previous content stays visible while the next loads, unless the boundary has a `key` ✅[^suspense] | With a different key React treats it as different content and resets the boundary, so the fallback shows ✅[^suspense] |
+| Navigating to different content of the same kind (another user's profile) inside a Transition | The previous content stays visible while the next loads, unless a different `key` on the boundary or a component above it resets the boundary ✅[^suspense] | With a different key React treats it as different content and resets the boundary, so the fallback shows ✅[^suspense] |
 | A search box types "a", waits, then "ab" | The results for "a" are replaced by the loading fallback ✅[^suspense] | The update is urgent. Passing the query through `useDeferredValue` keeps the previous results until the new ones are ready ✅[^suspense] |
 | A state update after an `await` inside an Action | It is not marked as a Transition unless it is wrapped in another `startTransition` ✅[^usetransition] | React loses the scope of the async context, a JavaScript limitation that react.dev expects to remove when AsyncContext is available ✅[^usetransition] |
 | A state update inside `setTimeout` within `startTransition` | Not marked as a Transition ✅[^usetransition] | Only updates scheduled while the function executes are marked ✅[^usetransition] |
 | A text input controlled by state that is updated in a Transition | Not supported: Transition updates cannot be used to control text inputs ✅[^usetransition] | Keep one state for the input (updated synchronously) and a second one, or a deferred value, for the slow part ✅[^usetransition] |
 | The same Action is started several times quickly | Earlier requests can finish after later ones, and the state updates out of order ✅[^usetransition] | Actions within a Transition do not guarantee execution order; `useActionState` and `<form>` actions handle ordering ✅[^usetransition] |
 | The `useOptimistic` set function is called outside an Action | React warns "An optimistic state update occurred outside a Transition or Action", and the optimistic state appears briefly and then reverts ✅[^useoptimistic] | No Transition holds the optimistic state while the work runs ✅[^useoptimistic] |
-| A Promise is created during render and passed to `use` | React warns that the component was suspended by an uncached promise ✅[^blog-19] | Each render creates a new Promise; pass one from a library or framework that caches Promises ✅[^blog-19] |
+| A Promise is created during render and passed to `use` | React warns that the component was suspended by an uncached promise ✅[^blog-19] | Pass a Promise from a Suspense-powered library or framework that supports caching Promises ✅[^blog-19] |
 | A component suspends before it has mounted for the first time | React keeps no state for that render and retries rendering the suspended tree from scratch once it has loaded ✅[^suspense] | Nothing was committed yet |
 | A component is unblocked by a conditional `use()` call, on React 19.3.0 | A development-only warning ✅[^rel-1930] | The release notes add the warning without describing the pattern further |
 | A boundary around every component | Too many separate loading states: react.dev says boundaries should not be more granular than the loading sequence you want the user to experience ✅[^suspense] | Each boundary reveals on its own |
