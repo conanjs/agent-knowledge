@@ -153,3 +153,8 @@ Work this repo still owes, carried from one session to the next. Format and tool
 - status: open
 - next: Write up, with the review-knowledge-doc skill: a Server Component calling a function from a 'use client' module fails only at request time (Next.js 16.5.2); TypeORM 1.1.4 UPDATE/DELETE ... RETURNING returns [rows, count]; pnpm 12 allowBuilds for ERR_PNPM_IGNORED_BUILDS; session cookie and trusted origins behind a Next.js rewrite. Evidence: D:/Company/social-network-app/docs/DECISIONS.md
 - from: 2026-12-19 · carried over from 2026-12-16
+
+### T-4h8yd2 KB doc: driving the Antigravity agent from another agent (agentapi CLI, permission grants)
+- status: open
+- next: Write a knowledge-doc/v1 how-to under knowledge/ai-agents/ from the 2026-12-19 runs: agentapi lives in %LOCALAPPDATA%/Programs/Antigravity/resources/bin/language_server.exe (agentapi subcommand; needs ANTIGRAVITY_LS_ADDRESS=127.0.0.1:<httpPort> and ANTIGRAVITY_CSRF_TOKEN from ~/.gemini/antigravity/daemon/hub_*.json of the live pid); new-conversation sets no workspace (metadata workspaces: []), so every file and command asked for approval although the global preset was TURBO; adding allow grants command(*), read_url(*), read_file(<dir>), write_file(<dir>) to ~/.gemini/config/config.json userSettings.globalPermissionGrants took effect without restarting (probe conversation 147ca1ff finished unattended); transcript via POST /exa.language_server_pb.LanguageServerService/ConvertTrajectoryToMarkdown with header x-codeium-csrf-token. Check Antigravity's official docs before writing; Antigravity language server 2.32.1.
+- from: 2026-12-19
