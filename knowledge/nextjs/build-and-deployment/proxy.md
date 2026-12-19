@@ -74,7 +74,7 @@ The table records what next 16.5.2 did in that run ✅[^probe-11].
 |---|---|---|---|
 | `GET /about/a/b/c` | Yes | `307` redirect to `/home`, with `x-cfg-header: from-config` present | `*` means zero or more segments; `headers` from `next.config.js` runs before Proxy ✅[^proxy-ref] |
 | `GET /blog/about` | No | `200`, no `PROXY_HIT` logged | Patterns are anchored to the start of the path ✅[^proxy-ref] |
-| `GET /_next/static/chunks/0cz1d0mv5g_q7.js` | No | `200`, no `PROXY_HIT` logged | A `matcher` is set and this path is outside it; with no `matcher`, Proxy would run here too ✅[^proxy-ref] |
+| `GET` of a JavaScript chunk the build wrote under `/_next/static/chunks/` | No | `200`, no `PROXY_HIT` logged | A `matcher` is set and this path is outside it; with no `matcher`, Proxy would run here too ✅[^proxy-ref] |
 | `POST /about/a` (`Next-Action` for `aboutAction`) | Yes | `307` redirect to `/home`; `aboutAction` did not log | A Server Function is a POST to the route where it is used ✅[^proxy-ref] |
 | `POST /dashboard` (`Next-Action` for `dashAction`) | No | `200`; `dashAction` ran and logged | A matcher that excludes a path skips its Server Function calls ✅[^proxy-ref] |
 

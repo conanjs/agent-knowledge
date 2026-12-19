@@ -99,7 +99,7 @@ The table records what next 16.5.2 with react 19.3.1 did in that run ✅[^probe-
 | 3 | RSC Payload (`self.__next_f.push` scripts) | The serialized flight payload contained `Cart: 2 items` (rendered server output passed as `children`) ✅[^sc] |
 | 4 | Counter-case (Build B: `modal.js` imports `cart.js`) | `next build` exited `1` with `'server-only' cannot be imported from a Client Component module`, confirming all imports of a marked file enter the client module graph ✅[^sc] |
 
-Browser hydration of `Modal` after the initial HTML preview was not observed (no browser in the harness); the hydration step is covered in How it works, step 6. The other recorded runs on next 16.5.2 are the lab and `probe-03` in Edge cases.
+Browser hydration of `Modal` after the initial HTML preview was not observed (`probe-19` runs no browser); the hydration step is covered in How it works, step 6. The other recorded runs on next 16.5.2 are the lab and `probe-03` in Edge cases.
 
 ## Edge cases
 | Case | What happens | Why |

@@ -84,28 +84,30 @@ export async function completeItem(itemId: string) {
 }
 ```
 
-`/tmp/items-db.json` starts with `i1` (owner `u1`), `i7` (owner `u2`) and `i8` (owner `u2`), all with `completed: false`. A Client Component imports both actions so neither is eliminated; the probe reads the built action IDs from `.next/server/server-reference-manifest.json` and sends four direct `POST /items` requests carrying `Cookie: session=u1` and `Next-Action`:
+`/tmp/items-db.json` starts with `i1` (owner `u1`), `i7` (owner `u2`) and `i8` (owner `u2`), all with `completed: false`. A Client Component imports both actions so neither is eliminated; the probe reads the built action IDs from `.next/server/server-reference-manifest.json` and sends four direct `POST /items` requests carrying `Cookie: session=u1` and `Next-Action`, each with the call's argument list as a JSON array in the body:
 
 ```text
 # command:
-node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/worked-nextjs-antigravity 1
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14 1
 
-# output (probe-14, exit 0, 10.6 s, trimmed):
+# output (probe-14, exit 0, 7.3 s, trimmed):
 versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
 build exit: 0
-evilOrigin body: 0:{"a":"$@1","q":"","i":false,"b":"jN5lsiahzQ9vtinXmGMQI"} 1:E{"digest":"2305204540"}
-safeForeign body: 0:{"a":"$@1","q":"","i":false,"b":"jN5lsiahzQ9vtinXmGMQI"} 1:{"ok":false,"reason":"forbidden"}
-result: evilOrigin status=500 i7=false; unsafeSameHost status=200 i7=true; safeForeign status=200 i8=false; safeOwner status=200 i1=true
+evilOrigin body: 0:{"a":"$@1","q":"","i":false,"b":"5zLFMBFUYH-YHNezyFCjN"} 1:E{"digest":"2305204540"}
+safeForeign body: 0:{"a":"$@1","q":"","i":false,"b":"5zLFMBFUYH-YHNezyFCjN"} 1:{"ok":false,"reason":"forbidden"}
+result: evilOrigin status=500 digest=true i7=false; unsafeSameHost status=200 i7=true; safeForeign status=200 reason=forbidden i8=false; safeOwner status=200 i1=true
 ```
+
+In the `result:` line, `digest=true` means that the response body held an error row with a digest (`E{"digest":"…"}`), and `reason` is the refusal reason in the action's returned object.
 
 The table records what next 16.5.2 did in that run ✅[^probe-14].
 
 | Request (`Cookie: session=u1`) | HTTP status | Outcome in `/tmp/items-db.json` |
 |---|---|---|
-| `Origin: http://evil.example`, `completeItemUnsafe([{ id: 'i7', ownerId: 'u2', completed: false }])` | `500` (error digest) | `i7.completed` stayed `false` (rejected by the built-in Origin/Host check) |
-| `Origin: http://127.0.0.1:3126`, `completeItemUnsafe([{ id: 'i7', ownerId: 'u2', completed: false }])` | `200` | `i7.completed` became `true`: with a matching `Origin`, anyone who can POST can mark any item complete ✅[^server-actions] |
-| `Origin: http://127.0.0.1:3126`, `completeItem(['i8'])` | `200` (`{ ok: false, reason: 'forbidden' }`) | `i8.completed` stayed `false`: ownership check blocked the foreign item |
-| `Origin: http://127.0.0.1:3126`, `completeItem(['i1'])` | `200` | `i1.completed` became `true`: owner's write succeeded |
+| `Origin: http://evil.example`, `completeItemUnsafe({ id: 'i7', ownerId: 'u2', completed: false })` (body `[{"id":"i7","ownerId":"u2","completed":false}]`) | `500` (error digest) | `i7.completed` stayed `false` (rejected by the built-in Origin/Host check) |
+| `Origin: http://127.0.0.1:3126`, `completeItemUnsafe({ id: 'i7', ownerId: 'u2', completed: false })` (same body) | `200` | `i7.completed` became `true`: with a matching `Origin`, anyone who can POST can mark any item complete ✅[^server-actions] |
+| `Origin: http://127.0.0.1:3126`, `completeItem('i8')` (body `["i8"]`) | `200` (`{ ok: false, reason: 'forbidden' }`) | `i8.completed` stayed `false`: ownership check blocked the foreign item |
+| `Origin: http://127.0.0.1:3126`, `completeItem('i1')` (body `["i1"]`) | `200` | `i1.completed` became `true`: owner's write succeeded |
 
 Validating the argument with a schema would not have helped the unsafe version: schema validation only checks the shape of the input, and a well-formed `Item` object can still refer to a row the caller does not own. The guide's rule is to send a reference, typically an ID, plus the user's change, and to re-read the rest from a trusted source using the session ✅[^server-actions].
 
@@ -167,7 +169,7 @@ Validating the argument with a schema would not have helped the unsafe version: 
 - [Are Next.js server actions a security risk?](https://blog.arcjet.com/next-js-server-action-security/) — Arcjet blog, 2024 (updated 2026). Rank 4. Backs: action IDs are not a control, keys across replicas, middleware alone. [^arcjet]
 - [Common mistakes with the Next.js App Router and how to fix them](https://vercel.com/blog/common-mistakes-with-the-next-js-app-router-and-how-to-fix-them) — Vercel blog, 2024. Rank 4. Backs: the older advice on fetching with Server Actions. [^mistakes]
 - [Next.js innovation vs stability: Server Actions still lack parallelism and abort capabilities (Discussion #84893)](https://github.com/vercel/next.js/discussions/84893) — GitHub discussion, 2025. Rank 6. Backs: one report of queued Server Actions. [^discussion]
-- [`research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-14.js`](../../../research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-14.js) — `probe-14`, verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network), 2026-12-19; result in `verdicts/round-1.harness.json`. Backs: Worked example. [^probe-14]
+- [`research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14/probes/probe-14.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14/probes/probe-14.js) — the `probe-14` block of `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). Its `result:` line, which `expect=` checks whole, carries each request's status and the `completed` flag read back from `/tmp/items-db.json`, whether the cross-origin call's body held an error digest, and the refusal reason of the foreign-item call; the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-14/verdicts/round-1.harness.json`. Backs: Worked example. [^probe-14]
 
 ## Related
 - `nextjs/data-and-caching/revalidation.md` — what to call after the write, and what the response then carries.

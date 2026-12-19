@@ -90,21 +90,22 @@ Three actors take part:
 
 ```text
 # command:
-node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/worked-nextjs-antigravity 1
+node frameworks/knowledge/tools/run-code-harness/run-code-harness.mjs run research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17 1
 
-# output (probe-17, exit 0, 29.6 s, trimmed):
+# output (probe-17, exit 0, 25.1 s, trimmed):
 versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1
 --- build A (connection + Suspense): exit 0
 ┌ ◐ /
-req1=0.2071318947313322 req2=0.6090625026147043
+req1=0.15497079074464626 req2=0.5958964098876375
 --- build B (connection without Suspense): exit 1
 Error: Route "/": Next.js encountered uncached or runtime data during prerendering.
 - [cache] For uncached data (`fetch`, database calls): cache the access with `"use cache"` (does not apply to `connection()`)
 - [block] Set `export const instant = false` to allow a blocking route
+Learn more: https://nextjs.org/docs/messages/blocking-prerender-dynamic
 --- build C (unstable_noStore with cacheComponents): exit 1
 Error: Route "/": Next.js encountered the unstable value `Math.random()` while prerendering.
 Learn more: https://nextjs.org/docs/messages/blocking-prerender-random
-result: buildA exit=0 shellHasFallback=true shellHasNumber=false reqsDiffer=true; buildB exit=1; buildC exit=1
+result: buildA exit=0 routePartial=true shellHasFallback=true shellHasNumber=false reqsDiffer=true; buildB exit=1 blockingDynamic=true cacheFixNotForConnection=true; buildC exit=1 blockingRandom=true mathRandom=true
 ```
 
 The table records what next 16.5.2 did in that run ✅[^probe-17].
@@ -112,7 +113,7 @@ The table records what next 16.5.2 did in that run ✅[^probe-17].
 | Moment / variant | Observed outcome | Rule explained by the docs |
 |---|---|---|
 | Build A (`connection()` in `<Suspense>`) | `next build` exited `0`, route `/` was `◐`; `.next/server/app/index.html` held `<h1>Today</h1>` and `Drawing…` and no `Your number:` | Rendering stops at `await connection()`, and the nearest fallback ships in the static shell ✅[^conn] |
-| Two `GET /` requests (`next start`) | Returned two distinct random values (`0.2071318947313322`, `0.6090625026147043`) | Code after `connection()` runs at request time ✅[^conn] |
+| Two `GET /` requests (`next start`) | Returned two different random numbers after `Your number:` | Code after `connection()` runs at request time ✅[^conn] |
 | Build B (`<Suspense>` removed) | `next build` exited `1` with `blocking-prerender-dynamic`, stating the `[cache]` fix does not apply to `connection()` | Without a boundary, navigations block and Cache does not apply to `connection()` ✅[^bpd] |
 | Build C (`unstable_noStore()` in `<Suspense>`) | `next build` exited `1` with `blocking-prerender-random` pointing at `Math.random()` | `unstable_noStore()` did not defer `Math.random()` under Cache Components; the guide's replacement is `connection()` plus `<Suspense>` ✅[^mig] |
 
@@ -168,7 +169,7 @@ In both rows, `loading.js` stays cached for 5 minutes, or for the `staleTimes.st
 ## References
 - `nextjs/rendering-and-routing/client-cache-connection-and-i18n-deep-dive.md` — the deep dive this doc was synthesized from.
 - `research/nextjs/lab-gaps-2026-12-16/` — lab run on 2026-12-16 (commands and results in its `README.md`, run A; raw output in `out/A1-build-no-suspense.txt`, `out/A2-dev-curl.txt`, `out/A2-next-dev-log.txt`, `out/A2-next-dev-stderr.txt` and `out/A3-build-with-suspense.txt`): next 16.5.2 (Turbopack), react and react-dom 19.3.1, Node.js 24.22.1 on Windows 11, a tiny app with `cacheComponents: true`, `next build`, `next dev` and curl. It showed the build exit code and messages for `await cookies()` without `<Suspense>`, the HTTP status and log of the same page under `next dev`, and the passing build with `<Suspense>`. The `[cache]` and `[block]` fixes, `headers()`, `searchParams` and `next start` were not run. Backs: Edge cases (runtime data outside `<Suspense>`). [^lab]
-- [`research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-17.js`](../../../research/judge-leftovers-2026-12-19/worked-nextjs-antigravity/probes/probe-17.js) — `probe-17`, verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network), 2026-12-19; result in `verdicts/round-1.harness.json`. Backs: Worked example (first part). [^probe-17]
+- [`research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17/probes/probe-17.js`](../../../research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17/probes/probe-17.js) — the `probe-17` block of `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-next16:16.5.2` (next 16.5.2, react 19.3.1, react-dom 19.3.1, Node.js 24.22.1, no network). Its `result:` line, which `expect=` checks whole, carries each build's exit code, Build A's route marker, shell and request checks, and whether the Build B and Build C messages name `blocking-prerender-dynamic` (with the `[cache]` fix not applying to `connection()`) and `blocking-prerender-random` (with `Math.random()`); the harness result is in `research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-17/verdicts/round-1.harness.json`. Backs: Worked example (first part). [^probe-17]
 - [`research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js`](../../../research/judge-leftovers-2026-12-19/browser-round-claude/probes/probe-22.js) — the `probe-22` block of `research/judge-leftovers-2026-12-19/browser-round-claude/doc.md`, as `run-code-harness.mjs` extracted and ran it on 2026-12-19: verify, image `kb-probe-browser1:1.66.1` (next 16.5.2 with Turbopack, react 19.3.1, react-dom 19.3.1, Playwright 1.66.1 with Chromium headless shell 161.0.8219.4, Node.js 24.22.1, no network). It runs `next build` and `next start` without and with `experimental.staleTimes: { dynamic: 30 }`, drives each with Chromium, and prints what `/dyn` showed and the requests sent for it at each step, then a `result:` line; the harness result is in `research/judge-leftovers-2026-12-19/browser-round-claude/verdicts/round-2.harness.json`. Backs: Worked example (Client Cache part). [^probe-22]
 - [staleTimes](https://nextjs.org/docs/app/api-reference/config/next-config-js/staleTimes) — Vercel (Next.js docs), 2026. Rank 1. Backs: `staleTimes` keys, defaults, history, experimental status. [^st]
 - [connection](https://nextjs.org/docs/app/api-reference/functions/connection) — Vercel (Next.js docs), 2026. Rank 1. Backs: `connection()` purpose, signature, scope, use with Cache Components, `io()`. [^conn]
