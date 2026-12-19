@@ -1,0 +1,161 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Rendering modes and streaming in Next.js 16",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4,
+      "note": "the doc's own heading line, kept in the excerpt; knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-caching]",
+      "url": "https://nextjs.org/docs/app/getting-started/caching",
+      "cache": "cache/f13b7501daa8.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: nextjs.org/docs/"
+    },
+    {
+      "ref": "[^probe-18]",
+      "url": "probes/probe-18.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/ (block_sha d444fda76fef matches), result in harness.json (status pass, 1 run, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 6,
+    "checked_roles_1_5": 6,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "The table records what next 16.5.2 did in that run ✅[^probe-18]",
+      "verdict": "observed",
+      "source": "[^probe-18]",
+      "page_says": "probe-18 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass, exit 0, one run in kb-probe-next16:16.5.2; block_sha d444fda76fef matches probes/probe-18.js. Build B failing exits 1; expect= is the whole result line. The intro's new wording (UserPreferences awaits cookies() and then waits 300 ms; the probe reads /blog chunk by chunk) matches the code.",
+      "severity": "none",
+      "probe": "probe-18"
+    },
+    {
+      "id": "D1-J2",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Prerendering `/blog` | `.next/server/app/blog.html` contained `Our Blog`, `Cached Post 1` and `Loading your preferences...`, and no `Your theme:` | Static header, cached component and Suspense fallback in the static shell ✅[^D1-caching]",
+      "verdict": "observed",
+      "source": "[^probe-18] [^D1-caching]",
+      "page_says": "probe-18 stdout: \"result: blogShell=ok\"; caching: \"During prerendering, the header (static) and blog posts (cached with use cache) become part of the static shell, along with the fallback UI for user preferences.\"",
+      "note": "blogShell=ok needs all three strings in blog.html and no \"Your theme:\".",
+      "severity": "none",
+      "probe": "probe-18"
+    },
+    {
+      "id": "D1-J3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`GET /blog` (no `theme` cookie) | The fallback arrived in an earlier chunk of the response than `Your theme: light` | `UserPreferences` ran at request time behind `<Suspense>` ✅[^D1-caching]",
+      "verdict": "observed",
+      "source": "[^probe-18] [^D1-caching]",
+      "page_says": "probe-18 stdout: \"blogNoCookie=light blogFallbackFirst=true\"; caching: \"The UI preferences stored in cookies stream in at request time.\"",
+      "note": "Earlier SOFT_WARN fixed: the order is now checked. readStream notes the response chunk in which each text first appears, and blogFallbackFirst is true only when the theme first appears in a later chunk than the fallback. The times are no longer in the row.",
+      "severity": "none",
+      "probe": "probe-18"
+    },
+    {
+      "id": "D1-J4",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`GET /blog` (`Cookie: theme=dark`) | Streamed `Your theme: dark` | Cookie-specific content streamed per request ✅[^D1-caching]",
+      "verdict": "observed",
+      "source": "[^probe-18] [^D1-caching]",
+      "page_says": "probe-18 stdout: \"blogFallbackFirst=true blogDarkCookie=dark\"; caching: \"The UI preferences stored in cookies stream in at request time.\"",
+      "note": "",
+      "severity": "none",
+      "probe": "probe-18"
+    },
+    {
+      "id": "D1-J5",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`app/shop/[slug]/layout.js`, Build A | `next build` exited `1` with `Route \"/shop/[slug]\": Next.js encountered uncached or runtime data during prerendering` | A param not provided by `generateStaticParams` is runtime data, so a layout that awaits it at the top cannot be prerendered ✅[^D1-caching]; under Cache Components, this build then failed |",
+      "verdict": "observed",
+      "source": "[^probe-18] [^D1-caching]",
+      "page_says": "probe-18 stdout: \"shopTopAwaitExit=1 shopTopAwaitRuntimeData=true\"; caching: \"If this param is dynamic (not provided by generateStaticParams), it is runtime data and the layout cannot be prerendered.\"",
+      "note": "Earlier WARN fixed: the rule cell now says what the page says (line 644, for the top-level await at lines 625-642), and the build failure is given as what this run did. The quoted error is checked (shopTopAwaitRuntimeData needs Route \"/shop/[slug]\": Next.js encountered uncached or runtime data during prerendering).",
+      "severity": "none",
+      "probe": "probe-18"
+    },
+    {
+      "id": "D1-J6",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`app/shop/[slug]/layout.js`, Build B | `next build` exited `0`; `.next/server/app/shop/[slug].html` held `Sidebar` and `Loading title...` (no `boots`); `GET /shop/boots` streamed `<h1>boots</h1>` | Passing the `params` promise into `<Suspense>` keeps siblings in the shell and streams the heading ✅[^D1-caching]",
+      "verdict": "observed",
+      "source": "[^probe-18] [^D1-caching]",
+      "page_says": "probe-18 stdout: \"shopSuspenseExit=0 shopShell=ok shopStream=boots\"; caching: \"Only SlugHeading streams in at request time. You can also pass the entire params promise and await it in the child component.\"",
+      "note": "shopShell=ok needs Sidebar and Loading title... and no boots in [slug].html; shopStream needs <h1>boots</h1> in the response.",
+      "severity": "none",
+      "probe": "probe-18"
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 6,
+    "claims": 6,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

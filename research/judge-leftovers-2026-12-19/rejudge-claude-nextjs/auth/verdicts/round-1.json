@@ -1,0 +1,174 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] Authentication and authorization with @nestjs/authentication and @nestjs/authorization",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Edge cases",
+      "role": 6,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-docs-authn]",
+      "url": "https://docs.nestjs.com/security/authentication",
+      "cache": "cache/3cf4e083ca14.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "NestJS and its @nestjs/authentication package",
+      "rank_basis": "tier B, rule 2: the project's own docs site (docs.nestjs.com), page about @nestjs/authentication (line 511)"
+    },
+    {
+      "ref": "[^D1-next-proxy]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/router-utils/proxy-request.ts",
+      "cache": "cache/8030cfe62959.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-next-resolve]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/router-utils/resolve-routes.ts",
+      "cache": "cache/d19d39f4761e.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-next-router]",
+      "url": "https://github.com/vercel/next.js/blob/v16.5.2/packages/next/src/server/lib/router-server.ts",
+      "cache": "cache/31d04bc74ded.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: github.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-httpxy]",
+      "url": "https://github.com/unjs/httpxy",
+      "cache": "cache/b6470134b964.txt",
+      "tier": "B",
+      "rank": 1,
+      "rank_scope": "httpxy",
+      "rank_basis": "tier B, rule 2: the project's own repository (github.com/unjs/httpxy)"
+    },
+    {
+      "ref": "[^probe-05]",
+      "url": "probes/probe-05.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/ (block_sha fd195ed99d21 matches), result in harness.json (status pass, 1 run, image kb-probe-browser1:1.66.1)"
+    },
+    {
+      "ref": "[^probe-04]",
+      "url": "probes/probe-04.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/ (block_sha d7718bca4eb9 matches), result in harness.json (status pass, 1 run, image kb-probe-browser1:1.66.1)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 0,
+    "checked_roles_1_5": 0,
+    "claims_role_6": 3,
+    "checked_role_6": 3,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In the recorded 2026-12-19 probe with Chromium 161.0.8219.4 (Playwright 1.66.1), a browser sign-in through this rewrite to `@nestjs/authentication` 1.0.0 (NestJS 12.6.3) behind `next dev` 16.5.2 reached the API with `Origin: http://localhost:3000`, the web app's origin, under both `cookie.secure: false` and the default cookie settings ✅[^probe-05]",
+      "verdict": "observed",
+      "source": "[^probe-05]",
+      "page_says": "probe-05 stdout: \"cookie.secure false: sign-in 200, the API saw Origin http://localhost:3000 and Sec-Fetch-Site same-origin\" … \"default cookie settings: sign-in 200, the API saw Origin http://localhost:3000\"",
+      "note": "Earlier CRITICAL_FAIL fixed. Status pass, exit 0, one run in kb-probe-browser1:1.66.1; block_sha fd195ed99d21 matches probes/probe-05.js. The sign-in handler records the request's Origin; the record is cleared before each sign-in and prints \"no request\" if the handler did not run, and expect= now holds the Origin for both cookie settings. Versions printed: playwright 1.66.1, chromium 161.0.8219.4, @nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2.",
+      "severity": "none",
+      "probe": "probe-05"
+    },
+    {
+      "id": "D1-J2",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API saw `Host: localhost:4000` and `x-forwarded-host: localhost:3000`, and requests sent through the rewrite with an `Origin` header and no `Sec-Fetch-Site` got: with `http://localhost:3000` in `session.trustedOrigins`, sign-in 200 and a session-cookie `PATCH` 200 with `Origin: http://localhost:3000`, 401 with `Origin: http://evil.example`; without the entry, sign-in 403 and the `PATCH` 401 with `Origin: http://localhost:3000`, while the same cookie sent with no `Origin` got 200 ✅[^probe-04]",
+      "verdict": "observed",
+      "source": "[^probe-04]",
+      "page_says": "probe-04 stdout: \"through the rewrite the API saw Host localhost:4000, x-forwarded-host localhost:3000, Sec-Fetch-Site none; with the entry: sign-in 200, PATCH with no Origin 200\"",
+      "note": "Fixed (named out of scope in the earlier round): Host and x-forwarded-host are now in expect=, with every status the sentence gives. Status pass, one run in kb-probe-browser1:1.66.1 (block_sha d7718bca4eb9), which the References entry says, with the versions the run printed (@nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2, node v24.22.1). Weak spot for \"no Sec-Fetch-Site\" (see violations): the probe prints none both when the header is absent and when its value is the valid value none, and it reads the headers of a separate GET, not of the writes.",
+      "severity": "none",
+      "probe": "probe-04"
+    },
+    {
+      "id": "D1-J3",
+      "section": "## [D1] Edge cases",
+      "role": 6,
+      "claim": "In a probe in which Chromium 161.0.8219.4 (Playwright 1.66.1) signed in through that rewrite to `@nestjs/authentication` 1.0.0 behind `next dev` 16.5.2 on `http://localhost:3000`, the browser stored `sid` with `cookie.secure: false` and `__Host-sid` (`Secure`) with the default cookie settings, and a Next.js Proxy check that only looks for whether the cookie exists opened the page when it accepted the name in use and otherwise redirected to sign-in: one that accepts `__Host-sid` or `sid` opened it both times, one that accepts only `__Host-sid` redirected with `sid`, and one that accepts only `sid` redirected with `__Host-sid` ✅[^probe-05]",
+      "verdict": "observed",
+      "source": "[^probe-05]",
+      "page_says": "probe-05 stdout: \"browser stored sid; Proxy accepting __Host-sid or sid: opened (200), only __Host-sid: redirected to /sign-in, only sid: opened (200)\"",
+      "note": "The stored cookie names and the three Proxy outcomes for both cookie settings are in expect= (the default-settings half: \"browser stored __Host-sid (Secure); … only sid: redirected to /sign-in\").",
+      "severity": "none",
+      "probe": "probe-05"
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [
+    {
+      "severity": "SOFT_WARN",
+      "section": "## [D1] Edge cases",
+      "rule": "structure",
+      "evidence": "Expect coverage, probe-04, doc line 71 (\"no `Sec-Fetch-Site`\"): the code prints `req.headers['sec-fetch-site'] ?? 'none'`, so \"Sec-Fetch-Site none\" in expect= also matches a header whose value is none, a valid Sec-Fetch-Site value; and the header is read on a GET to /api/auth/headers, not on the sign-in and PATCH requests. The sentence's main points (Host, x-forwarded-host, every status) are checked."
+    }
+  ],
+  "patch_instructions": [
+    {
+      "section": "## [D1] Edge cases",
+      "action": "probe-04: print a value that no header can have for a missing Sec-Fetch-Site (for example absent), or record the header in the sign-in handler as probe-05 does; rerun once. No doc text change needed if the run agrees."
+    }
+  ],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 3,
+    "claims": 3,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}

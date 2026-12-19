@@ -1,0 +1,13 @@
+{ "round": 1, "title": "Re-judge of commit fe92d939 (Claude), revalidation.md: the Worked example and the probe-13 References entry (HEAD fcb9d8e5)", "probes": { "dir": "research/judge-leftovers-2026-12-19/fix-t5-nextjs-claude/probe-13", "harness": "verdicts/round-1.harness.json" }, "docs": [
+ { "rel": "knowledge/nextjs/data-and-caching/revalidation.md", "items": [
+  { "range": [72, 95] },
+  { "from": "Observed in next 16.5.2 in that run", "at": 91, "change": "unchanged; its probe was rerun (fe92d939)", "note": "Lead-in: it cites the probe for the observed facts of the rows or items below it; ground those facts in the rows' own claims, and here whether the probe recorded a next 16.5.2 run as the doc says." },
+  { "from": "`next build` called `/products` once", "to": "(cached).", "at": 92, "change": "unchanged; its probe was rerun", "note": "No mark of its own: an item under the lead-in, so it rests on [^probe-13]." },
+  { "from": "`POST /products` returned HTTP `200`", "to": "rose to `2`.", "at": 93, "change": "unchanged; its probe was rerun", "note": "Observed parts on the lead-in's [^probe-13]; [^D1-server-actions] for the single roundtrip." },
+  { "from": "Called from a Server Action, `updateTag` also clears", "at": 93, "change": "fe92d939 (earlier SOFT_WARN: a mark closed 'was not observed')", "note": "A rule cited to [^D1-cachelife]; the clause after the mark says the probe did not observe it." },
+  { "from": "`POST /api/webhook/swr` returned", "at": 94, "change": "unchanged; its probe was rerun", "note": "Observed part on the lead-in's [^probe-13]; [^D1-revalidate-tag] for 'nothing regenerated on the webhook call'." },
+  { "from": "The first `GET /products` returned stale", "to": "returned `catalog-v3`.", "at": 94, "change": "unchanged; its probe was rerun", "note": "No mark of its own: rests on the lead-in's [^probe-13]." },
+  { "from": "Route Handler calls invalidate server-side cached data", "at": 94, "change": "fe92d939 (earlier WARN: dropped 'immediately')", "note": "A rule cited to [^D1-revalidate-tag]; the clause after the mark says the probe did not observe it." },
+  { "from": "`POST /api/webhook/expire` returned", "at": 95, "change": "unchanged; its probe was rerun", "note": "Observed part on the lead-in's [^probe-13]; [^D1-revalidate-tag] for expire: 0." }
+ ] }
+] }

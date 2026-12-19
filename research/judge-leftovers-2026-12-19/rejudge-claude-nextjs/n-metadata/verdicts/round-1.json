@@ -1,0 +1,157 @@
+{
+  "verdict": "PASS",
+  "overall_score": 5,
+  "judge": {
+    "model": "claude-opus-5-5",
+    "prompt_sha": "c69dca7",
+    "scope": "all"
+  },
+  "section_map": [
+    {
+      "heading": "# Judge input: …",
+      "role": "envelope",
+      "note": "excerpt wrapper"
+    },
+    {
+      "heading": "## [D1] The Next.js Metadata API and metadata files",
+      "role": "envelope",
+      "note": "document-metadata heading; metadata line gives type: concept"
+    },
+    {
+      "heading": "## [D1] Worked example",
+      "role": 4,
+      "note": "knowledge-doc map"
+    },
+    {
+      "heading": "## Worked example",
+      "role": 4,
+      "note": "the doc's own heading line, kept in the excerpt; knowledge-doc map"
+    },
+    {
+      "heading": "## References",
+      "role": "envelope"
+    }
+  ],
+  "sources": [
+    {
+      "ref": "[^D1-og]",
+      "url": "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/opengraph-image.mdx",
+      "cache": "cache/c699c65bc912.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: raw.githubusercontent.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^D1-icons]",
+      "url": "https://raw.githubusercontent.com/vercel/next.js/v16.5.2/docs/01-app/03-api-reference/03-file-conventions/01-metadata/app-icons.mdx",
+      "cache": "cache/97a30da6b102.txt",
+      "tier": "A",
+      "rank": 1,
+      "rank_basis": "tier A: raw.githubusercontent.com/vercel/next.js/"
+    },
+    {
+      "ref": "[^probe-16]",
+      "url": "probes/probe-16.js",
+      "cache": "harness.json",
+      "tier": "B",
+      "rank": "local",
+      "rank_basis": "probe: code in probes/ (block_sha 0732c862d24b matches), result in harness.json (status pass, 1 run, image kb-probe-next16:16.5.2)"
+    }
+  ],
+  "deterministic_checks": {
+    "checked_by": "judge",
+    "sections_present": true,
+    "zero_orphan_citations": true,
+    "rank_quarantine_intact": true,
+    "core_claims_cited": true
+  },
+  "rubric_scores": {
+    "citation_integrity": 5,
+    "rank_compliance": 5,
+    "factual_grounding": 5,
+    "diataxis_rigor": 5
+  },
+  "coverage": {
+    "sampled": true,
+    "claims_roles_1_5": 5,
+    "checked_roles_1_5": 5,
+    "claims_role_6": 0,
+    "checked_role_6": 0,
+    "no_cache": 0,
+    "not_checkable": 0
+  },
+  "claim_checks": [
+    {
+      "id": "D1-J1",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "The probe prints each generated URL's hexadecimal hash as `<hash>` in the `result:` line, after checking its form. Observed in next 16.5.2 in that run ✅[^probe-16]",
+      "verdict": "observed",
+      "source": "[^probe-16]",
+      "page_says": "probe-16 stdout: \"versions: next 16.5.2, react 19.3.1, react-dom 19.3.1, node v24.22.1\"",
+      "note": "Status pass, exit 0, one run in kb-probe-next16:16.5.2; block_sha 0732c862d24b matches probes/probe-16.js. A failed build exits 1. The hash sentence is accurate: hashed() replaces only a trailing ?<8 or more hexadecimal characters> with ?<hash>, so any other URL form would print as is and fail expect=.",
+      "severity": "none",
+      "probe": "probe-16"
+    },
+    {
+      "id": "D1-J2",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`/about` rendered `<title>About</title>`, inherited `og:title=\"Acme\"` and `og:description=\"Acme is a...\"`, and emitted `og:image` with the URL `http://127.0.0.1:3128/about/opengraph-image?` followed by a hash, `og:image:alt=\"About Acme\"`, `og:image:type=\"image/png\"`, `og:image:width=\"1200\"` and `og:image:height=\"630\"`, plus a `<link rel=\"icon\">` with `href` `/icon?` followed by a hash, `type=\"image/png\"` and `sizes=\"32x32\"`.",
+      "verdict": "observed",
+      "source": "[^probe-16]",
+      "page_says": "probe-16 stdout: \"ogImage=http://127.0.0.1:3128/about/opengraph-image?<hash> ogAlt=About Acme ogImgType=image/png ogImgWidth=1200 ogImgHeight=630\" … \"iconHref=/icon?<hash> iconType=image/png iconSizes=32x32\"",
+      "note": "Earlier SOFT_WARN fixed: every value the item gives (title, og:title, og:description, og:image URL form, alt, type, width, height, the icon link's href form, type and sizes) is in the result line, each read from its own tag. The item now gives each href as \"followed by a hash\", not the run's hash.",
+      "severity": "none",
+      "probe": "probe-16"
+    },
+    {
+      "id": "D1-J3",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "Fetching the generated `og:image` URL returned `200` with a PNG (`89 50 4e 47`) of `1200×630` pixels; fetching the icon URL returned `200` with a PNG of `32×32` pixels.",
+      "verdict": "observed",
+      "source": "[^probe-16]",
+      "page_says": "probe-16 stdout: \"ogImg=200:1200x630 iconHref\" … \"icon=200:32x32; blog title=Blog\"",
+      "note": "pngInfo checks the PNG signature 0x89504e47 and reads the IHDR width and height; both results in expect.",
+      "severity": "none",
+      "probe": "probe-16"
+    },
+    {
+      "id": "D1-J4",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "`/blog` rendered `<title>Blog</title>` and `og:title=\"Blog\"`, and omitted `og:description` because its `openGraph` object replaced the layout's.",
+      "verdict": "observed",
+      "source": "[^probe-16]",
+      "page_says": "probe-16 stdout: \"blog title=Blog ogTitle=Blog ogDesc=false\"",
+      "note": "Earlier SOFT_WARN fixed: the /blog title and og:title are now in expect. The \"because\" rests on the run's own contrast, as in the earlier round: /about sets no openGraph and keeps the layout's description; /blog sets openGraph with a title only and has none.",
+      "severity": "none",
+      "probe": "probe-16"
+    },
+    {
+      "id": "D1-J5",
+      "section": "## Worked example",
+      "role": 4,
+      "claim": "These tags match the `<head>` output that the file-convention references show for the same exports: `og:image`, `og:image:alt`, `og:image:type=\"image/png\"`, `og:image:width=\"1200\"` and `og:image:height=\"630\"` for an `opengraph-image` with `alt = 'About Acme'`, `size = { width: 1200, height: 630 }` and `contentType = 'image/png'`, and `<link rel=\"icon\" href=\"/icon?<generated>\" type=\"image/png\" sizes=\"32x32\" />` for an `icon` with `size = { width: 32, height: 32 }` and `contentType = 'image/png'` ✅[^D1-og][^D1-icons][^probe-16]",
+      "verdict": "observed",
+      "source": "[^D1-og] [^D1-icons] [^probe-16]",
+      "page_says": "og: `<meta property=\"og:image:type\" content=\"image/png\" />` and `<meta property=\"og:image:height\" content=\"630\" />`; icons: `<link rel=\"icon\" href=\"/icon?<generated>\" type=\"image/png\" sizes=\"32x32\" />`; probe-16 stdout: `ogImgType=image/png ogImgWidth=1200 ogImgHeight=630`",
+      "note": "Earlier CRITICAL_FAIL fixed. The pages' <head> outputs: opengraph-image lines 221-225 for the export at lines 116-122 (alt About Acme, 1200x630, image/png); app-icons line 168 for the icon export at lines 88-95 (32x32, image/png). The run's values for every tag the sentence lists are now in expect=, so a mismatch would fail the run.",
+      "severity": "none",
+      "probe": "probe-16"
+    }
+  ],
+  "conflicts": [],
+  "criteria_checks": [],
+  "violations": [],
+  "patch_instructions": [],
+  "final": {
+    "verdict": "PASS",
+    "checkable": 5,
+    "claims": 5,
+    "share": 1,
+    "threshold": 0.7,
+    "by": "evaluate-research.mjs verdict"
+  }
+}
