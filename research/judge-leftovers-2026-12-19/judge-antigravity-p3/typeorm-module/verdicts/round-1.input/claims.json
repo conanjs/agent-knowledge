@@ -1,0 +1,84 @@
+{
+ "sampled": true,
+ "note": "Claims added or changed by commits 61dc3c81 and db35827f in the passages shown (plus one unchanged prior no_cache claim where noted). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "claims": 7,
+   "lines_kept": 3
+  }
+ },
+ "sample_size": 7,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 (D1-C1)",
+   "claim": "In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]. In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]. An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^D1-app] | When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^D1-typeorm-pg-qr]. `DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^D1-typeorm-ds][^D1-typeorm-em]. node-postgres gives the command type in `result.command` ✅[^D1-pg-result]; PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^D1-pg-update][^D1-pg-delete] |"
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "db35827f (probe-01, D1-C2)",
+   "claim": "In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]. In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]. An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^D1-app] | When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^D1-typeorm-pg-qr]. `DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^D1-typeorm-ds][^D1-typeorm-em]. node-postgres gives the command type in `result.command` ✅[^D1-pg-result]; PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^D1-pg-update][^D1-pg-delete] |"
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "db35827f (D1-C2 wording updated to reference probe sentence)",
+   "claim": "An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^D1-app]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]. In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]. An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^D1-app] | When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^D1-typeorm-pg-qr]. `DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^D1-typeorm-ds][^D1-typeorm-em]. node-postgres gives the command type in `result.command` ✅[^D1-pg-result]; PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^D1-pg-update][^D1-pg-delete] |"
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 (D1-C3 part 1)",
+   "claim": "When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^D1-typeorm-pg-qr]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]. In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]. An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^D1-app] | When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^D1-typeorm-pg-qr]. `DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^D1-typeorm-ds][^D1-typeorm-em]. node-postgres gives the command type in `result.command` ✅[^D1-pg-result]; PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^D1-pg-update][^D1-pg-delete] |"
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 (D1-C3 part 2)",
+   "claim": "`DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^D1-typeorm-ds][^D1-typeorm-em]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]. In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]. An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^D1-app] | When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^D1-typeorm-pg-qr]. `DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^D1-typeorm-ds][^D1-typeorm-em]. node-postgres gives the command type in `result.command` ✅[^D1-pg-result]; PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^D1-pg-update][^D1-pg-delete] |"
+  },
+  {
+   "id": "D1-J6",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 (D1-C3 part 3)",
+   "claim": "node-postgres gives the command type in `result.command` ✅[^D1-pg-result]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]. In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]. An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^D1-app] | When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^D1-typeorm-pg-qr]. `DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^D1-typeorm-ds][^D1-typeorm-em]. node-postgres gives the command type in `result.command` ✅[^D1-pg-result]; PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^D1-pg-update][^D1-pg-delete] |"
+  },
+  {
+   "id": "D1-J7",
+   "doc": "knowledge/nestjs/data/typeorm-module.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 (D1-C3 part 4)",
+   "claim": "PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^D1-pg-update][^D1-pg-delete]",
+   "context": "| `dataSource.query()` or `manager.query()` with `UPDATE … RETURNING` or `DELETE … RETURNING` on PostgreSQL | In TypeORM 1.1.4 with pg, resolves to `[rows, rowCount]`, not to the rows; other commands, such as `SELECT` and `INSERT`, resolve to the rows array ✅[^D1-typeorm-pg-qr][^D1-typeorm-ds][^D1-typeorm-em][^D1-pg-result][^D1-pg-update][^D1-pg-delete]. In a probe on TypeORM 1.1.4 with pg 8.23.1 and PostgreSQL 18.7, `dataSource.query()` of an `UPDATE … RETURNING` that matched no row resolved to `[[],0]`, so a `rows.length === 0` check on the result was `false` ✅[^probe-01]. An app on TypeORM 1.1.4 found it when such a check never held, and reads such results through a small helper ✅[^D1-app] | When the driver returns a result, the PostgreSQL query runner sets the raw result to `[raw.rows, raw.rowCount]` if the command is `UPDATE` or `DELETE` and to `raw.rows` for any other command, and returns that raw result unless a structured result is asked for (`useStructuredResult`, `false` by default) ✅[^D1-typeorm-pg-qr]. `DataSource.query()` returns what the query runner's `query()` returns, called without that flag, and `EntityManager.query()` returns what `DataSource.query()` returns ✅[^D1-typeorm-ds][^D1-typeorm-em]. node-postgres gives the command type in `result.command` ✅[^D1-pg-result]; PostgreSQL ends a successful `UPDATE` or `DELETE` with the command tag `UPDATE count` or `DELETE count`, and with a `RETURNING` clause also returns rows, like a `SELECT` ✅[^D1-pg-update][^D1-pg-delete] |"
+  }
+ ]
+}

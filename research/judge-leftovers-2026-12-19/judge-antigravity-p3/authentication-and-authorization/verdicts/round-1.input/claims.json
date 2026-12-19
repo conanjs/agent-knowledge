@@ -1,0 +1,64 @@
+{
+ "sampled": true,
+ "note": "Claims added or changed by commits 61dc3c81 and db35827f in the passages shown (plus one unchanged prior no_cache claim where noted). doc_line is the line in the doc; line is the line in this doc.md.",
+ "docs": {
+  "D1": {
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "claims": 5,
+   "lines_kept": 3
+  }
+ },
+ "sample_size": 5,
+ "claims": [
+  {
+   "id": "D1-J1",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 (D3-C1 part 1)",
+   "claim": "In Next.js 16.5.2, a rewrite whose destination has a protocol (an external rewrite) ends route resolution with that URL, and the router server hands it to `proxyRequest` ✅[^D1-next-resolve][^D1-next-router]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | In Next.js 16.5.2, a rewrite whose destination has a protocol (an external rewrite) ends route resolution with that URL, and the router server hands it to `proxyRequest` ✅[^D1-next-resolve][^D1-next-router]; `proxyRequest` proxies with `changeOrigin: true`, which changes the `Host` header to match the target URL, and adds `x-forwarded-host` with the original host ✅[^D1-next-proxy][^D1-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D1-docs-authn]. In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API saw `Host: localhost:4000` and `x-forwarded-host: localhost:3000`, and requests sent through the rewrite with an `Origin` header and no `Sec-Fetch-Site` got: with `http://localhost:3000` in `session.trustedOrigins`, sign-in 200 and a session-cookie `PATCH` 200 with `Origin: http://localhost:3000`, 401 with `Origin: http://evil.example`; without the entry, sign-in 403 and the `PATCH` 401 with `Origin: http://localhost:3000`, while the same cookie sent with no `Origin` got 200 ✅[^probe-04]. An app on `@nestjs/authentication` 1.0.0 also listed the origin: its writes sent with `Origin: http://localhost:3000` answered 200 and with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked ✅[^D1-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D1-docs-authn]. The cookie "
+  },
+  {
+   "id": "D1-J2",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 (D3-C1 part 2)",
+   "claim": "`proxyRequest` proxies with `changeOrigin: true`, which changes the `Host` header to match the target URL, and adds `x-forwarded-host` with the original host ✅[^D1-next-proxy][^D1-httpxy]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | In Next.js 16.5.2, a rewrite whose destination has a protocol (an external rewrite) ends route resolution with that URL, and the router server hands it to `proxyRequest` ✅[^D1-next-resolve][^D1-next-router]; `proxyRequest` proxies with `changeOrigin: true`, which changes the `Host` header to match the target URL, and adds `x-forwarded-host` with the original host ✅[^D1-next-proxy][^D1-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D1-docs-authn]. In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API saw `Host: localhost:4000` and `x-forwarded-host: localhost:3000`, and requests sent through the rewrite with an `Origin` header and no `Sec-Fetch-Site` got: with `http://localhost:3000` in `session.trustedOrigins`, sign-in 200 and a session-cookie `PATCH` 200 with `Origin: http://localhost:3000`, 401 with `Origin: http://evil.example`; without the entry, sign-in 403 and the `PATCH` 401 with `Origin: http://localhost:3000`, while the same cookie sent with no `Origin` got 200 ✅[^probe-04]. An app on `@nestjs/authentication` 1.0.0 also listed the origin: its writes sent with `Origin: http://localhost:3000` answered 200 and with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked ✅[^D1-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D1-docs-authn]. The cookie "
+  },
+  {
+   "id": "D1-J3",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "db35827f (probe-04, D3-C3)",
+   "claim": "In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API saw `Host: localhost:4000` and `x-forwarded-host: localhost:3000`, and requests sent through the rewrite with an `Origin` header and no `Sec-Fetch-Site` got: with `http://localhost:3000` in `session.trustedOrigins`, sign-in 200 and a session-cookie `PATCH` 200 with `Origin: http://localhost:3000`, 401 with `Origin: http://evil.example`; without the entry, sign-in 403 and the `PATCH` 401 with `Origin: http://localhost:3000`, while the same cookie sent with no `Origin` got 200 ✅[^probe-04]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | In Next.js 16.5.2, a rewrite whose destination has a protocol (an external rewrite) ends route resolution with that URL, and the router server hands it to `proxyRequest` ✅[^D1-next-resolve][^D1-next-router]; `proxyRequest` proxies with `changeOrigin: true`, which changes the `Host` header to match the target URL, and adds `x-forwarded-host` with the original host ✅[^D1-next-proxy][^D1-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D1-docs-authn]. In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API saw `Host: localhost:4000` and `x-forwarded-host: localhost:3000`, and requests sent through the rewrite with an `Origin` header and no `Sec-Fetch-Site` got: with `http://localhost:3000` in `session.trustedOrigins`, sign-in 200 and a session-cookie `PATCH` 200 with `Origin: http://localhost:3000`, 401 with `Origin: http://evil.example`; without the entry, sign-in 403 and the `PATCH` 401 with `Origin: http://localhost:3000`, while the same cookie sent with no `Origin` got 200 ✅[^probe-04]. An app on `@nestjs/authentication` 1.0.0 also listed the origin: its writes sent with `Origin: http://localhost:3000` answered 200 and with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked ✅[^D1-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D1-docs-authn]. The cookie "
+  },
+  {
+   "id": "D1-J4",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "db35827f (D3-C3 app sentence reworded)",
+   "claim": "An app on `@nestjs/authentication` 1.0.0 also listed the origin: its writes sent with `Origin: http://localhost:3000` answered 200 and with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked ✅[^D1-app]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | In Next.js 16.5.2, a rewrite whose destination has a protocol (an external rewrite) ends route resolution with that URL, and the router server hands it to `proxyRequest` ✅[^D1-next-resolve][^D1-next-router]; `proxyRequest` proxies with `changeOrigin: true`, which changes the `Host` header to match the target URL, and adds `x-forwarded-host` with the original host ✅[^D1-next-proxy][^D1-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D1-docs-authn]. In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API saw `Host: localhost:4000` and `x-forwarded-host: localhost:3000`, and requests sent through the rewrite with an `Origin` header and no `Sec-Fetch-Site` got: with `http://localhost:3000` in `session.trustedOrigins`, sign-in 200 and a session-cookie `PATCH` 200 with `Origin: http://localhost:3000`, 401 with `Origin: http://evil.example`; without the entry, sign-in 403 and the `PATCH` 401 with `Origin: http://localhost:3000`, while the same cookie sent with no `Origin` got 200 ✅[^probe-04]. An app on `@nestjs/authentication` 1.0.0 also listed the origin: its writes sent with `Origin: http://localhost:3000` answered 200 and with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked ✅[^D1-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D1-docs-authn]. The cookie "
+  },
+  {
+   "id": "D1-J5",
+   "doc": "knowledge/nestjs/security-and-observability/authentication-and-authorization.md",
+   "doc_line": 71,
+   "line": 12,
+   "heading": "## [D1] Edge cases",
+   "change": "61dc3c81 (D3-C5)",
+   "claim": "The cookie is named `__Host-sid` by default (`session.cookieName`), or `sid` when the `session.cookie` attributes (`secure`, `sameSite`, `path`, `domain`) rule out the `__Host-` prefix, for example with `cookie.secure: false` ✅[^D1-docs-authn]",
+   "context": "| The browser reaches the API only through a Next.js rewrite (web app on `http://localhost:3000`, `/api/:path*` rewritten to `http://localhost:4000/api/:path*`) | In Next.js 16.5.2, a rewrite whose destination has a protocol (an external rewrite) ends route resolution with that URL, and the router server hands it to `proxyRequest` ✅[^D1-next-resolve][^D1-next-router]; `proxyRequest` proxies with `changeOrigin: true`, which changes the `Host` header to match the target URL, and adds `x-forwarded-host` with the original host ✅[^D1-next-proxy][^D1-httpxy]; the browser's `Origin` is still the web app's. The docs say to list the web app's origin in `session.trustedOrigins`, and behind a proxy that rewrites `Host` the public origin too ✅[^D1-docs-authn]. In a probe on `@nestjs/authentication` 1.0.0 (NestJS 12.6.3, `cookie.secure: false`) behind `next dev` 16.5.2 with that rewrite, the API saw `Host: localhost:4000` and `x-forwarded-host: localhost:3000`, and requests sent through the rewrite with an `Origin` header and no `Sec-Fetch-Site` got: with `http://localhost:3000` in `session.trustedOrigins`, sign-in 200 and a session-cookie `PATCH` 200 with `Origin: http://localhost:3000`, 401 with `Origin: http://evil.example`; without the entry, sign-in 403 and the `PATCH` 401 with `Origin: http://localhost:3000`, while the same cookie sent with no `Origin` got 200 ✅[^probe-04]. An app on `@nestjs/authentication` 1.0.0 also listed the origin: its writes sent with `Origin: http://localhost:3000` answered 200 and with `Origin: http://evil.example` 401, and in Microsoft Edge every write through the rewrite worked ✅[^D1-app] | The module judges a write's origin by `Sec-Fetch-Site`, `Origin` and `Host`, and ignores the session cookie on cross-origin writes ✅[^D1-docs-authn]. The cookie "
+  }
+ ]
+}

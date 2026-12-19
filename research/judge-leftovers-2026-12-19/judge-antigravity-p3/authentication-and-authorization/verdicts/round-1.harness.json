@@ -1,0 +1,38 @@
+{
+ "round": 1,
+ "doc": "doc.md",
+ "engine": "29.9.2",
+ "kernel": "6.18.58.1-microsoft-standard-WSL2",
+ "runtimes": {
+  "nestauth1": {
+   "image": "kb-probe-nestauth1:1.0.0",
+   "id": "sha256:ad4639d067e03f941d043b6f6797c2a0bb46d5b1cacdbd13f2be67a2a9932f4f",
+   "limits": {
+    "timeout": 120,
+    "cpus": "1",
+    "memory": "2g",
+    "pids": 1024,
+    "tmpfs": "1g"
+   }
+  }
+ },
+ "probes": [
+  {
+   "probe_id": "probe-04",
+   "mode": "verify",
+   "runtime": "nestauth1",
+   "expect": "stdout:result: with the entry: sign-in 200, PATCH with no Origin 200, from localhost:3000 200, from evil.example 401; without the entry: sign-in 403, PATCH with no Origin 200, from localhost:3000 401, from evil.example 401",
+   "uses": null,
+   "repeat": 1,
+   "line": 118,
+   "file": "probe-04.js",
+   "block_sha": "80d84a380b1c",
+   "status": "pass",
+   "exit_code": 0,
+   "stdout": "@nestjs/authentication 1.0.0, @nestjs/core 12.6.3, next 16.5.2, node v24.22.1\nheaders the API saw through the rewrite: {\"host\":\"localhost:4000\",\"x-forwarded-host\":\"localhost:3000\"}\ntrustedOrigins [\"http://localhost:3000\"]: session cookie name sid\nno trustedOrigins: session cookie name sid\nresult: with the entry: sign-in 200, PATCH with no Origin 200, from localhost:3000 200, from evil.example 401; without the entry: sign-in 403, PATCH with no Origin 200, from localhost:3000 401, from evil.example 401\n",
+   "stderr": "",
+   "duration_ms": 3085,
+   "runs": 1
+  }
+ ]
+}
